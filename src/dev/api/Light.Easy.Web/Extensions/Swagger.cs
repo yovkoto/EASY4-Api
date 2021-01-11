@@ -1,17 +1,13 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi.Models;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.AspNetCore.Builder;
-
-namespace Light.Easy.Web.Extensions
+﻿namespace Light.Easy.Web.Extensions
 {
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.OpenApi.Models;
+
     public static class SwaggerExtensions
     {
-        public static void SwaggerSetup(this IServiceCollection services, IConfiguration config)
+        public static IServiceCollection AddSwaggerSetup(this IServiceCollection services, IConfiguration config)
         {
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
@@ -30,6 +26,7 @@ namespace Light.Easy.Web.Extensions
                     //});
                 });
             }
+            return services;
         }
 
         internal static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config)

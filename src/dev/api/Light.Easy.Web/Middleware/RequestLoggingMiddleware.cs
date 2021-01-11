@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
-
-namespace Light.Easy.Web.Middleware
+﻿namespace Light.Easy.Web.Middleware
 {
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
+    using System;
+    using System.Threading.Tasks;
+
     public class RequestLoggingMiddleware
     {
         private readonly RequestDelegate next;
@@ -31,5 +30,10 @@ namespace Light.Easy.Web.Middleware
                 this.logger.LogDebug($"End request: {reqId}");
             }
         }
+    }
+    public static class RequestLoggingMiddlewareExtensions
+    {
+        public static IApplicationBuilder UseRequestLoggin(this IApplicationBuilder app)
+            => app.UseMiddleware<RequestLoggingMiddleware>();
     }
 }

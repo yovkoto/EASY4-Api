@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
 
 namespace Light.Easy.Web.Middleware
 {
@@ -65,5 +66,11 @@ namespace Light.Easy.Web.Middleware
                     new JsonSerializerOptions { IgnoreNullValues = true }));
             }
         }
+    }
+
+    public static class ExceptionMiddlewareExtensions
+    {
+        public static IApplicationBuilder UseExceptionMiddleware(this IApplicationBuilder app)
+            => app.UseMiddleware<ExceptionMiddleware>();
     }
 }

@@ -6,6 +6,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Shared\Light.Easy.Shared.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy\Light.Easy.csproj" />
   </ItemGroup>
 
 </Project>

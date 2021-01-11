@@ -21,7 +21,7 @@ namespace Light.Easy.Store.BusinessLogic
         public async Task<IQueryable<Option>> All()
         {
             return this.mainRepository.Query()
-                .Include(x => x.excludesOptions);
+                .Include(x => x.ExcludesOptions);
         }
 
         public IEnumerable<Option> Get()

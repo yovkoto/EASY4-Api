@@ -52,16 +52,16 @@ namespace Light.Easy.Store.DataAccess
 
             modelBuilder.Entity<OptionExclude>()
                 .HasOne(x => x.option)
-                .WithMany(x => x.excludesOptions)
+                .WithMany(x => x.ExcludesOptions)
                 .HasForeignKey(x => x.optionId);
 
             modelBuilder.Entity<OptionExclude>()
                 .HasOne(x => x.exclude)
-                .WithMany(x => x.excludedByOptions)
+                .WithMany(x => x.ExcludedByOptions)
                 .HasForeignKey(x => x.excludeId);
 
             modelBuilder.Entity<Option>()
-                .HasMany(x=>x.excludesOptions);
+                .HasMany(x=>x.ExcludesOptions);
 
             modelBuilder.Entity<Product>()
                 .HasMany(x => x.productHardware);
@@ -77,9 +77,9 @@ namespace Light.Easy.Store.DataAccess
                 .HasForeignKey(x => x.brandId);
 
             modelBuilder.Entity<Option>()
-                .HasOne(x => x.brand)
+                .HasOne(x => x.Brand)
                 .WithMany(x => x.options)
-                .HasForeignKey(x => x.brandId);
+                .HasForeignKey(x => x.BrandId);
 
             modelBuilder.Entity<ProductHardware>()
                 .HasMany(x=>x.optionMaps);

@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Core.Domain;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -9,12 +10,19 @@ namespace Light.Easy.Store.Domain
     [Table("StoreOption")]
     public class Option : BaseEntityIdIntNameKey
     {
-        public int brandId { get; set; }
-        public virtual Brand brand { get; set; }
-        public virtual ICollection<OptionExclude> excludesOptions { get; set; }
-        public virtual ICollection<OptionExclude> excludedByOptions { get; set; }
+        [JsonProperty("brandId")]
+        public int BrandId { get; set; }
+
+        [JsonProperty("brand")]
+        public virtual Brand Brand { get; set; }
+
+        [JsonProperty("excludesOptions")]
+        public virtual ICollection<OptionExclude> ExcludesOptions { get; set; }
+
+        [JsonProperty("excludedByOptions")]
+        public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }
 
         [NotMapped]
-        public IEnumerable<string> excludes { get; set; }
+        public IEnumerable<string> Excludes { get; set; }
     }
 }
