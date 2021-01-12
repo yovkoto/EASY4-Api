@@ -1,10 +1,10 @@
 namespace Light.Easy.Web.EPM.Api
 {
-    using Light.Easy.Infrastructure;
+    using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess;
     using Light.Easy.Store.DataAccess.Abstractions;
-    using Light.Easy.Web.Extensions;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

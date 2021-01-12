@@ -5,7 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Light.Easy.Core.DataAccess\Light.Easy.Core.DataAccess.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

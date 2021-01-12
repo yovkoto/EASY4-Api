@@ -3,17 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29519.181
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Shared", "Light.Easy.Shared\Light.Easy.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Light.Easy.Data\Light.Easy.Data.csproj", "{16241727-8C9E-4DB0-BF6F-96B69EBF3D92}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Data", "Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj", "{16241727-8C9E-4DB0-BF6F-96B69EBF3D92}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web", "Light.Easy.Web\Light.Easy.Web.csproj", "{B8843BEE-E66C-4B1E-9CDD-14FE2CA8E939}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Web", "Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj", "{B8843BEE-E66C-4B1E-9CDD-14FE2CA8E939}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Api", "Light.Easy.Web.EPM.Api\Light.Easy.Web.EPM.Api.csproj", "{5CAC4A40-9553-4106-A245-00E54CDF54C1}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.BusinessLogic", "Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj", "{E07C228E-E15D-4577-A7CE-06CD182195A5}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.BusinessLogic", "Light.Easy.Core.BusinessLogic\Light.Easy.Core.BusinessLogic.csproj", "{485867C0-AC9A-4613-ACA6-D194A4CBB0FD}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Abstractions", "Light.Easy.Web.EPM.Abstractions\Light.Easy.Web.EPM.Abstractions.csproj", "{4D7B4E29-05FE-44AF-B217-103846B9F97A}"
 EndProject
@@ -21,13 +19,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EPM", "EPM", "{BBC1A91C-594
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.DataAccess", "Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj", "{A22BCA75-6D3D-470E-8730-483927C33B46}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.DataAccess", "Light.Easy.Core.DataAccess\Light.Easy.Core.DataAccess.csproj", "{C994AF89-A82D-4485-AD01-7F35C1F5CC89}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.DataAccess.Abstractions", "Light.Easy.Core.DataAccess.Abstractions\Light.Easy.Core.DataAccess.Abstractions.csproj", "{3C7901A5-1E35-4F84-9488-502D6C98D073}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Domain", "Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj", "{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Domain", "Light.Easy.Core.Domain\Light.Easy.Core.Domain.csproj", "{A5737586-966E-4652-AE95-1D5DABAD400A}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess", "Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj", "{4B971095-1E7F-4F88-89CA-9918AADA2693}"
 EndProject
@@ -41,17 +33,25 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.Domain", "Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj", "{C67153E7-1CF9-4CC9-A845-5878D28DB374}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Web.Mvc", "Light.Easy.Core.Web.Mvc\Light.Easy.Core.Web.Mvc.csproj", "{A7F9BE50-B102-4C11-B6AF-489E63AB9254}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Abstractions", "Light.Easy.Core.Abstractions\Light.Easy.Core.Abstractions.csproj", "{88C012A6-B8A9-460F-A3AD-85B0678AB03A}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.BusinessLogic", "Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj", "{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Services.Mapping", "Light.Easy.Services.Mapping\Light.Easy.Services.Mapping.csproj", "{05779AF9-0695-4BEB-BB25-5B83A5B401D8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain", "Light.Easy.Domain\Light.Easy.Domain.csproj", "{192B097E-A4A2-4952-B22E-C8178D0486A5}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy", "Light.Easy\Light.Easy.csproj", "{192B097E-A4A2-4952-B22E-C8178D0486A5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.Domain.DTO", "Light.Easy.Store.Domain.Models\Light.Easy.Store.Domain.DTO.csproj", "{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Store.Domain.DTO", "Light.Easy.Store.Domain.Models\Light.Easy.Store.Domain.DTO.csproj", "{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Data.DTO", "Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj", "{81DBF69C-DCC5-483F-83A1-63E3B4210240}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Services.Mapping", "Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj", "{8C408A4B-6EEE-46C2-AF95-CB6278191E62}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Web.Mvc", "Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj", "{8668C9D5-75DF-46CE-AD4F-B55747DD9965}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.DataAccess.Abstractions", "Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj", "{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.DataAccess", "Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj", "{8F20997F-AD22-4103-B345-E8A41A06187B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.BusinessLogic", "Light.Easy.Domain.BusinessLogic\Light.Easy.Domain.BusinessLogic.csproj", "{DE7D7C80-3A6A-4B1F-BF3B-FD9462B49524}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Abstractions", "Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj", "{C6177B25-F67C-49E7-B5D7-683AC2F972C2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -79,10 +79,6 @@ Global
 		{E07C228E-E15D-4577-A7CE-06CD182195A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E07C228E-E15D-4577-A7CE-06CD182195A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E07C228E-E15D-4577-A7CE-06CD182195A5}.Release|Any CPU.Build.0 = Release|Any CPU
-		{485867C0-AC9A-4613-ACA6-D194A4CBB0FD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{485867C0-AC9A-4613-ACA6-D194A4CBB0FD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{485867C0-AC9A-4613-ACA6-D194A4CBB0FD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{485867C0-AC9A-4613-ACA6-D194A4CBB0FD}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4D7B4E29-05FE-44AF-B217-103846B9F97A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4D7B4E29-05FE-44AF-B217-103846B9F97A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4D7B4E29-05FE-44AF-B217-103846B9F97A}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -91,22 +87,10 @@ Global
 		{A22BCA75-6D3D-470E-8730-483927C33B46}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A22BCA75-6D3D-470E-8730-483927C33B46}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A22BCA75-6D3D-470E-8730-483927C33B46}.Release|Any CPU.Build.0 = Release|Any CPU
-		{C994AF89-A82D-4485-AD01-7F35C1F5CC89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C994AF89-A82D-4485-AD01-7F35C1F5CC89}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C994AF89-A82D-4485-AD01-7F35C1F5CC89}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C994AF89-A82D-4485-AD01-7F35C1F5CC89}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3C7901A5-1E35-4F84-9488-502D6C98D073}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3C7901A5-1E35-4F84-9488-502D6C98D073}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3C7901A5-1E35-4F84-9488-502D6C98D073}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3C7901A5-1E35-4F84-9488-502D6C98D073}.Release|Any CPU.Build.0 = Release|Any CPU
 		{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A5737586-966E-4652-AE95-1D5DABAD400A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A5737586-966E-4652-AE95-1D5DABAD400A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{A5737586-966E-4652-AE95-1D5DABAD400A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A5737586-966E-4652-AE95-1D5DABAD400A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4B971095-1E7F-4F88-89CA-9918AADA2693}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4B971095-1E7F-4F88-89CA-9918AADA2693}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4B971095-1E7F-4F88-89CA-9918AADA2693}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -119,22 +103,10 @@ Global
 		{C67153E7-1CF9-4CC9-A845-5878D28DB374}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C67153E7-1CF9-4CC9-A845-5878D28DB374}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C67153E7-1CF9-4CC9-A845-5878D28DB374}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A7F9BE50-B102-4C11-B6AF-489E63AB9254}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A7F9BE50-B102-4C11-B6AF-489E63AB9254}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{A7F9BE50-B102-4C11-B6AF-489E63AB9254}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A7F9BE50-B102-4C11-B6AF-489E63AB9254}.Release|Any CPU.Build.0 = Release|Any CPU
-		{88C012A6-B8A9-460F-A3AD-85B0678AB03A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{88C012A6-B8A9-460F-A3AD-85B0678AB03A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{88C012A6-B8A9-460F-A3AD-85B0678AB03A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{88C012A6-B8A9-460F-A3AD-85B0678AB03A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{05779AF9-0695-4BEB-BB25-5B83A5B401D8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{05779AF9-0695-4BEB-BB25-5B83A5B401D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{05779AF9-0695-4BEB-BB25-5B83A5B401D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{05779AF9-0695-4BEB-BB25-5B83A5B401D8}.Release|Any CPU.Build.0 = Release|Any CPU
 		{192B097E-A4A2-4952-B22E-C8178D0486A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{192B097E-A4A2-4952-B22E-C8178D0486A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{192B097E-A4A2-4952-B22E-C8178D0486A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -143,6 +115,34 @@ Global
 		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81DBF69C-DCC5-483F-83A1-63E3B4210240}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81DBF69C-DCC5-483F-83A1-63E3B4210240}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81DBF69C-DCC5-483F-83A1-63E3B4210240}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81DBF69C-DCC5-483F-83A1-63E3B4210240}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8F20997F-AD22-4103-B345-E8A41A06187B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8F20997F-AD22-4103-B345-E8A41A06187B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8F20997F-AD22-4103-B345-E8A41A06187B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8F20997F-AD22-4103-B345-E8A41A06187B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DE7D7C80-3A6A-4B1F-BF3B-FD9462B49524}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE7D7C80-3A6A-4B1F-BF3B-FD9462B49524}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE7D7C80-3A6A-4B1F-BF3B-FD9462B49524}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE7D7C80-3A6A-4B1F-BF3B-FD9462B49524}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C6177B25-F67C-49E7-B5D7-683AC2F972C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C6177B25-F67C-49E7-B5D7-683AC2F972C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C6177B25-F67C-49E7-B5D7-683AC2F972C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C6177B25-F67C-49E7-B5D7-683AC2F972C2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

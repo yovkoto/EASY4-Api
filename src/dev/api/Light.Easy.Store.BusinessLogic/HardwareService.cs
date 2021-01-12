@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Store.BusinessLogic
 {
     using DataAccess.Abstractions;
-    using Domain;
+    using Light.Easy.Domain.Data;
     using System;
     using System.Collections.Generic;
     using System.Linq;

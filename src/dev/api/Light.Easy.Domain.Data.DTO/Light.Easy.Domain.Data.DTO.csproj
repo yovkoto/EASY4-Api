@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+  </ItemGroup>
+
+</Project>
