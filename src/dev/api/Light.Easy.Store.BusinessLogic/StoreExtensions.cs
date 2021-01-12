@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Store.BusinessLogic
 {
-    using Light.Easy.Models.DTO.Store;
-    using Light.Easy.Store.Domain;
+    using Domain;
+    using Domain.DTO;
     using System.Collections.Generic;
     using System.Linq;
 

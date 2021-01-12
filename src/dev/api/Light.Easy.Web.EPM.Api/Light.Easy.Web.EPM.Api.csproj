@@ -12,7 +12,6 @@
     <ProjectReference Include="..\Light.Easy.Core.Abstractions\Light.Easy.Core.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Core.DataAccess.Abstractions\Light.Easy.Core.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Core.DataAccess\Light.Easy.Core.DataAccess.csproj" />
-    <ProjectReference Include="..\Light.Easy.Models.DTO\Light.Easy.Models.DTO.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj" />

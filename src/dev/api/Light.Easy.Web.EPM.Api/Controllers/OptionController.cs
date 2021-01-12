@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
     using Light.Easy.Core.Web.Mvc;
-    using Light.Easy.Models.DTO.Store;
     using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.Domain;
+    using Light.Easy.Store.Domain.DTO;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;

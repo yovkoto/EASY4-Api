@@ -3,8 +3,6 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.29519.181
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Models.DTO", "Light.Easy.Models.DTO\Light.Easy.Models.DTO.csproj", "{ED11F5C9-3E0C-46A2-98E5-629D8BD39123}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Shared", "Light.Easy.Shared\Light.Easy.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Light.Easy.Data\Light.Easy.Data.csproj", "{16241727-8C9E-4DB0-BF6F-96B69EBF3D92}"
@@ -53,16 +51,14 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Services.Mapping
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy", "Light.Easy\Light.Easy.csproj", "{192B097E-A4A2-4952-B22E-C8178D0486A5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Store.Domain.DTO", "Light.Easy.Store.Domain.Models\Light.Easy.Store.Domain.DTO.csproj", "{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{ED11F5C9-3E0C-46A2-98E5-629D8BD39123}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{ED11F5C9-3E0C-46A2-98E5-629D8BD39123}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{ED11F5C9-3E0C-46A2-98E5-629D8BD39123}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{ED11F5C9-3E0C-46A2-98E5-629D8BD39123}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -143,6 +139,10 @@ Global
 		{192B097E-A4A2-4952-B22E-C8178D0486A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{192B097E-A4A2-4952-B22E-C8178D0486A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{192B097E-A4A2-4952-B22E-C8178D0486A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -159,6 +159,7 @@ Global
 		{53F61CC5-E458-41DD-B14C-7677918F61B6} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 		{C67153E7-1CF9-4CC9-A845-5878D28DB374} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 		{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
+		{627BDD6F-B12A-4F08-8FFD-78FD4365B28B} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
