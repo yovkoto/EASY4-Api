@@ -1,11 +1,11 @@
-﻿using Light.Easy.Core.DataAccess;
-using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Domain;
-using Microsoft.EntityFrameworkCore;
-using System;
-
-namespace Light.Easy.Store.DataAccess
+﻿namespace Light.Easy.Store.DataAccess
 {
+    using Light.Easy.Core.DataAccess;
+    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Store.Domain;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+
     public class ProductRepository : EntityFrameworkReadRepository<Product, int, StoreDbContext>, IProductRepository
     {
         private readonly StoreDbContext dbContext;
@@ -25,7 +25,7 @@ namespace Light.Easy.Store.DataAccess
 
         protected override int GetKey(Product entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override StoreDbContext GetDbContext()

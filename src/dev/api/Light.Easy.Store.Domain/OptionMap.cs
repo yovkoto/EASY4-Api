@@ -1,50 +1,60 @@
-﻿using Light.Easy.Core.Domain;
-using Light.Easy.Shared.Enums;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Store.Domain
+﻿namespace Light.Easy.Store.Domain
 {
+    using Light.Easy.Core.Domain;
+    using Light.Easy.Shared.Enums;
+    using Newtonsoft.Json;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("StoreOptionMap")]
     public class OptionMap : BaseEntity<int>
     {
-        public int productHardwareId { get; set; }
+        [JsonProperty("productHardwareId")]
+        public int ProductHardwareId { get; set; }
 
-        public virtual ProductHardware productHardware { get; set; }
+        [JsonProperty("productHardware")]
+        public virtual ProductHardware ProductHardware { get; set; }
 
-        public int optionId { get; set; }
-        public virtual Option option { get; set; }
+        [JsonProperty("optionId")]
+        public int OptionId { get; set; }
 
-        public int businessCaseId { get; set; }
+        [JsonProperty("option")]
+        public virtual Option Option { get; set; }
 
-        public int activationTypeId { get; set; }
+        [JsonProperty("businessCaseId")]
+        public int BusinessCaseId { get; set; }
 
-        public bool? mandatory { get; set; }
+        [JsonProperty("activationTypeId")]
+        public int ActivationTypeId { get; set; }
+        
+        [JsonProperty("mandatory")]
+        public bool? Mandatory { get; set; }
 
-        public bool? available { get; set; }
+        [JsonProperty("available")]
+        public bool? Available { get; set; }
 
         [NotMapped]
-        public EBusinessCase businessCase {
-            get {
-                return (EBusinessCase)this.businessCaseId;
+        public EBusinessCase BusinessCase
+        {
+            get
+            {
+                return (EBusinessCase)this.BusinessCaseId;
             }
-            set {
-                this.businessCaseId = (int)value;
+            set
+            {
+                this.BusinessCaseId = (int)value;
             }
         }
 
         [NotMapped]
-        public EActivationType activationType
+        public EActivationType ActivationType
         {
             get
             {
-                return (EActivationType)this.activationTypeId;
+                return (EActivationType)this.ActivationTypeId;
             }
             set
             {
-                this.activationTypeId = (int)value;
+                this.ActivationTypeId = (int)value;
             }
         }
     }

@@ -1,18 +1,18 @@
-﻿using System;
-
-namespace Light.Easy.Shared.Models
+﻿namespace Light.Easy.Shared.Models
 {
+    using Newtonsoft.Json;
+
     public class IdName
     {
-        public string id { get; set; }
+        [JsonProperty("id")]
+        public string Id { get; set; }
 
-        public string name { get; set; }
+        [JsonProperty("name")]
+        public string Name { get; set; }
 
         public IdName() { }
 
-        public IdName(string id, string name) {
-            this.id = id;
-            this.name = name;
-        }
+        public IdName(string id, string name)
+         => (this.Id, this.Name) = (id, name);
     }
 }

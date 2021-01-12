@@ -1,10 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.EPM.DataAccess
+﻿namespace Light.Easy.Web.EPM.DataAccess
 {
+    using Microsoft.EntityFrameworkCore;
+
     public class EPMDbContext : DbContext
     {
     }

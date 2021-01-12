@@ -1,12 +1,10 @@
-﻿using Light.Easy.Core.Domain;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Store.Domain
+﻿namespace Light.Easy.Store.Domain
 {
+    using Light.Easy.Core.Domain;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("StoreOption")]
     public class Option : BaseEntityIdIntNameKey
     {

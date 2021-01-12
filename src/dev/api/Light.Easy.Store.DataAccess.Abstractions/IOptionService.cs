@@ -1,13 +1,10 @@
-﻿using Light.Easy.Core.Abstractions;
-using Light.Easy.Store.Domain;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Store.DataAccess.Abstractions
+﻿namespace Light.Easy.Store.DataAccess.Abstractions
 {
+    using Light.Easy.Core.Abstractions;
+    using Light.Easy.Store.Domain;
+
     public interface IOptionService : IReadService<Option, int>
     {
-//        Task<IQueryable<Option>> All();
+        //        Task<IQueryable<Option>> All();
     }
 }

@@ -1,11 +1,8 @@
-﻿using Light.Easy.Core.Abstractions;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Core.Web.Mvc
+﻿namespace Light.Easy.Core.Web.Mvc
 {
+    using Light.Easy.Core.Abstractions;
+    using Microsoft.AspNetCore.Mvc;
+
     /// <summary>
     /// Provides an <see cref="ReadWriteController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadWriteService{TEntity, TKey}"/> for business logic layer.
     /// </summary>

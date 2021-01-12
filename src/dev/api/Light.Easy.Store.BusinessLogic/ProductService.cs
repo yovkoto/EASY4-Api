@@ -1,13 +1,12 @@
-﻿using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Microsoft.EntityFrameworkCore;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Store.BusinessLogic
+﻿namespace Light.Easy.Store.BusinessLogic
 {
+    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Store.Domain;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
     public class ProductService : IProductService
     {
         private readonly IProductRepository mainRepository;
@@ -28,12 +27,12 @@ namespace Light.Easy.Store.BusinessLogic
 
         public Product GetById(int key)
         {
-            return this.mainRepository.Query().FirstOrDefault(x => x.id == key);
+            return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
         }
 
         public Product GetByKey(string key)
         {
-            return this.mainRepository.Query().FirstOrDefault(x => x.key == key);
+            return this.mainRepository.Query().FirstOrDefault(x => x.Key == key);
         }
     }
 }

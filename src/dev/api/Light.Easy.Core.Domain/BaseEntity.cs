@@ -1,19 +1,22 @@
-﻿using System;
-
-namespace Light.Easy.Core.Domain
+﻿namespace Light.Easy.Core.Domain
 {
+    using Newtonsoft.Json;
+
     public class BaseEntity<T>
     {
-        public T id { get; set; }
+        [JsonProperty("id")]
+        public T Id { get; set; }
     }
 
     public class BaseEntityIdIntName : BaseEntity<int>
     {
-        public string name { get; set; }
+        [JsonProperty("name")]
+        public string Name { get; set; }
     }
 
     public class BaseEntityIdIntNameKey : BaseEntityIdIntName
     {
-        public string key { get; set; }
+        [JsonProperty("key")]
+        public string Key { get; set; }
     }
 }

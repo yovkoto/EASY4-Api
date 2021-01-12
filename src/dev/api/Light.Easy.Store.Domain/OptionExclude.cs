@@ -1,18 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Store.Domain
+﻿namespace Light.Easy.Store.Domain
 {
+    using Newtonsoft.Json;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("StoreOptionExclude")]
     public class OptionExclude
     {
-        public int optionId { get; set; }
-        public virtual Option option { get; set; }
+        [JsonProperty("optionId")]
+        public int OptionId { get; set; }
 
-        public int excludeId { get; set; }
-        public virtual Option exclude { get; set; }
+        [JsonProperty("option")]
+        public virtual Option Option { get; set; }
+
+        [JsonProperty("excludeId")]
+        public int ExcludeId { get; set; }
+
+        [JsonProperty("exclude")]
+        public virtual Option Exclude { get; set; }
     }
 }

@@ -1,19 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Core.Web.Mvc;
-using Light.Easy.Models.DTO.Store;
-using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Domain;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using Light.Easy.Store.BusinessLogic;
-
-namespace Light.Easy.Web.EPM.Api.Controllers
+﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    [ApiController]
-    [Route("[controller]")]
+    using Light.Easy.Core.Web.Mvc;
+    using Light.Easy.Models.DTO.Store;
+    using Light.Easy.Store.BusinessLogic;
+    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Store.Domain;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
     public class BrandController : ReadController<Brand, int>
     {
         private readonly ILogger<BrandController> logger;
@@ -36,7 +33,7 @@ namespace Light.Easy.Web.EPM.Api.Controllers
         [HttpGet("single/{brand}")]
         public async Task<ActionResult<BrandDTO>> GetSingle(string brand)
         {
-            
+
             var br = this.brandService.GetByKey(brand);
             return this.Ok(br.ToDTO());
         }

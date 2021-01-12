@@ -1,13 +1,13 @@
-﻿using Light.Easy.Core.DataAccess.Abstractions;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-
-namespace Light.Easy.Core.DataAccess
+﻿namespace Light.Easy.Core.DataAccess
 {
+    using Light.Easy.Core.DataAccess.Abstractions;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Linq.Expressions;
+
+
     /// <summary>
     /// Provides an <see cref="IReadRepository{TEntity, TKey}"/> implementation with EntityFramework data access.
     /// </summary>
@@ -42,21 +42,17 @@ namespace Light.Easy.Core.DataAccess
         /// <inheritdoc/>
         public virtual IEnumerable<TEntity> Get()
         {
-            using (var dbContext = this.GetDbContext())
-            {
-                return this.GetQueryable(dbContext).ToArray();
-            }
+            using var dbContext = this.GetDbContext();
+            return this.GetQueryable(dbContext).ToArray();
         }
 
         /// <inheritdoc/>
         public virtual TEntity GetByKey(TKey key)
         {
-            using (var dbContext = this.GetDbContext())
-            {
-                Expression<Func<TEntity, bool>> expression = e => this.GetKey(e).CompareTo(key) == 0;
+            using var dbContext = this.GetDbContext();
+            Expression<Func<TEntity, bool>> expression = e => this.GetKey(e).CompareTo(key) == 0;
 
-                return this.GetQueryable(dbContext).SingleOrDefault(expression.Compile());
-            }
+            return this.GetQueryable(dbContext).SingleOrDefault(expression.Compile());
         }
 
         /// <inheritdoc/>

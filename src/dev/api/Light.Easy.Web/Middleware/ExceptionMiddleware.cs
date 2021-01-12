@@ -49,12 +49,10 @@ namespace Light.Easy.Web.Middleware
                 var statusCode = 500;
                 var message = string.Empty;
                 string debug = null;
-                switch (exception)
+                message = exception switch
                 {
-                    default:
-                        message = "Internal Server Error from the custom middleware.";
-                        break;
-                }
+                    _ => "Internal Server Error from the custom middleware.",
+                };
 
 #if DEBUG
                 debug = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";

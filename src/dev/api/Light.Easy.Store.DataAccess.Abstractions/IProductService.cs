@@ -1,9 +1,8 @@
-﻿using Light.Easy.Core.Abstractions;
-using Light.Easy.Store.Domain;
-using System;
-
-namespace Light.Easy.Store.DataAccess.Abstractions
+﻿namespace Light.Easy.Store.DataAccess.Abstractions
 {
+    using Light.Easy.Core.Abstractions;
+    using Light.Easy.Store.Domain;
+
     public interface IProductService : IReadService<Product, int>
     {
     }

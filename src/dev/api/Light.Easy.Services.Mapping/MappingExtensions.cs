@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Services.Mapping
+﻿namespace Light.Easy.Services.Mapping
 {
     public static class MappingExtensions
     {

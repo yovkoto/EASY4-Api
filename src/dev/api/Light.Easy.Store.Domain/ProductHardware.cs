@@ -1,22 +1,26 @@
-﻿using Light.Easy.Core.Domain;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Store.Domain
+﻿namespace Light.Easy.Store.Domain
 {
+using Light.Easy.Core.Domain;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("StoreProductHardware")]
     public class ProductHardware : BaseEntity<int>
     {
-        public int productId { get; set; }
+        [JsonProperty("productId")]
+        public int ProductId { get; set; }
 
-        public virtual Product product { get; set; }
+        [JsonProperty("product")]
+        public virtual Product Product { get; set; }
 
-        public int hardwareId { get; set; }
+        [JsonProperty("hardwareId")]
+        public int HardwareId { get; set; }
 
-        public virtual Hardware hardware { get; set; }
+        [JsonProperty("hardware")]
+        public virtual Hardware Hardware { get; set; }
 
-        public ICollection<OptionMap> optionMaps { get; set; }
+        [JsonProperty("optionMaps")]
+        public ICollection<OptionMap> OptionMaps { get; set; }
     }
 }

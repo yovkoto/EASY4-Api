@@ -1,16 +1,18 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Core.Web.Mvc
+﻿namespace Light.Easy.Core.Web.Mvc
 {
+    using AutoMapper;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.DependencyInjection;
+
+    [ApiController]
+    [Route("[controller]")]
     public class EasyBaseController : ControllerBase
     {
         private IMapper mapper;
 
         protected IMapper Mapper => this.mapper ??= this.HttpContext.RequestServices.GetService<IMapper>();
+
+        public const string PathSeparator = "/";
+        public const string Id = "{id}";
     }
 }

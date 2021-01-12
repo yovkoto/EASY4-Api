@@ -1,11 +1,9 @@
-﻿using Light.Easy.Core.Abstractions;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Core.Web.Mvc
+﻿namespace Light.Easy.Core.Web.Mvc
 {
+    using Light.Easy.Core.Abstractions;
+    using Microsoft.AspNetCore.Mvc;
+    using System.Collections.Generic;
+
     /// <summary>
     /// Provides an <see cref="ReadController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadService{TEntity, TKey}"/> for business logic layer.
     /// </summary>
@@ -16,6 +14,7 @@ namespace Light.Easy.Core.Web.Mvc
         private readonly IReadService<TEntity, TKey> readService;
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="ReadController{TEntity, TKey}"/> class.
         /// Initalizes a new instance of <see cref="ReadController{TEntity, TKey}"/> class.
         /// </summary>
         /// <param name="readService">The <see cref="IReadService{TEntity, TKey}"/> which is used for business logic layer.</param>
@@ -56,6 +55,7 @@ namespace Light.Easy.Core.Web.Mvc
         protected readonly IReadService<TEntity> readService;
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="ReadController{TEntity}"/> class.
         /// Initalizes a new instance of <see cref="ReadController{TEntity}"/> class.
         /// </summary>
         /// <param name="readService">The <see cref="IReadService{TEntity}"/> which is used for business logic layer.</param>        

@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace Light.Easy.Core.DataAccess.Abstractions
+﻿namespace Light.Easy.Core.DataAccess.Abstractions
 {
+    using System.Linq;
+
     public interface IReadQueryableRepository<TEntity, TKey> : IReadRepository<TEntity, TKey>
     {
         IQueryable<TEntity> Query();

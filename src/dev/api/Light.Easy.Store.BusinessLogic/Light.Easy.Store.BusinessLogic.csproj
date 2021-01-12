@@ -13,5 +13,5 @@
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj" />
   </ItemGroup>
-
+  
 </Project>

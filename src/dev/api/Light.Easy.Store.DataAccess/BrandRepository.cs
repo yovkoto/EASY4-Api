@@ -23,7 +23,7 @@ namespace Light.Easy.Store.DataAccess
 
         protected override int GetKey(Brand entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override StoreDbContext GetDbContext()

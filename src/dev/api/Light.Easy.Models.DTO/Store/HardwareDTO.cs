@@ -1,21 +1,22 @@
-﻿using Light.Easy.Shared.Enums;
-using Light.Easy.Shared.Models;
-using System;
-using System.Collections.Generic;
-
-namespace Light.Easy.Models.DTO.Store
+﻿namespace Light.Easy.Models.DTO.Store
 {
+    using Light.Easy.Shared.Enums;
+    using Light.Easy.Shared.Models;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+
     public class HardwareDTO : IdName
     {
-        public EBusinessCase businessCase { get; set; }
+        [JsonProperty("businessCase")]
+        public EBusinessCase BusinessCase { get; set; }
 
-        public EActivationType activationType { get; set; }
+        [JsonProperty("activationType")]
+        public EActivationType ActivationType { get; set; }
 
-        public List<OptionDTO> options { get; set; }
+        [JsonProperty("options")]
+        public List<OptionDTO> Options { get; set; } = new List<OptionDTO>();
 
         public HardwareDTO(string id, string name) : base(id, name)
-        {
-            this.options = new List<OptionDTO>();
-        }
+        { }
     }
 }
