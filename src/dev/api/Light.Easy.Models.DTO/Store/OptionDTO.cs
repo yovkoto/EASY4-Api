@@ -23,7 +23,8 @@
         [JsonProperty("mandatory")]
         public bool Mandatory { get; set; }
 
-        public bool available { get; set; }
+        [JsonProperty("available")]
+        public bool Available { get; set; }
 
         public OptionDTO(string id, string name) : base(id, name)
         { }
@@ -31,6 +32,7 @@
         public void CreateMappings(IProfileExpression configuration)
             => configuration
                     .CreateMap<Option, OptionDTO>()
-                    .ForMember(x => x.Excludes, y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.exclude.key)));
+                    .ForMember(x => x.Excludes, 
+                                y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
 }

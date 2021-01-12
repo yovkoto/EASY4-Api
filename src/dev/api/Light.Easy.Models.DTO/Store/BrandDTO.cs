@@ -1,16 +1,15 @@
-﻿using Light.Easy.Shared.Models;
-using System;
-using System.Collections.Generic;
-
-namespace Light.Easy.Models.DTO.Store
+﻿namespace Light.Easy.Models.DTO.Store
 {
+    using Light.Easy.Shared.Models;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+
     public class BrandDTO : IdName
     {
-        public List<ProductDTO> products { get; set; }
+        [JsonProperty("products")]
+        public List<ProductDTO> Products { get; set; } = new List<ProductDTO>();
 
         public BrandDTO(string id, string name) : base(id, name)
-        {
-            this.products = new List<ProductDTO>();
-        }
+        { }
     }
 }

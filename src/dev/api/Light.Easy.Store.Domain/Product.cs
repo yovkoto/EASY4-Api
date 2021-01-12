@@ -1,30 +1,36 @@
-﻿using Light.Easy.Core.Domain;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-using System.Text.Json.Serialization;
-
-namespace Light.Easy.Store.Domain
+﻿namespace Light.Easy.Store.Domain
 {
+    using Light.Easy.Core.Domain;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("StoreProduct")]
     public class Product : BaseEntityIdIntNameKey
     {
-        public int brandId { get; set; }
-        public virtual Brand brand { get; set; }
-        public ICollection<ProductHardware> productHardware { get; set; }
+        [JsonProperty("brandId")]
+        public int BrandId { get; set; }
+
+        [JsonProperty("brand")]
+        public virtual Brand Brand { get; set; }
+
+        [JsonProperty("productHardware")]
+        public ICollection<ProductHardware> ProductHardware { get; set; }
 
         [JsonIgnore]
-        public int? activationFee { get; set; }
+        public int? ActivationFee { get; set; }
 
         [NotMapped]
-        public Fee activationPrice {
-            get {
-                return new Fee(this.activationFee ?? 0);
-            } 
-            set {
-                this.activationFee = value.price;
-            } 
+        public Fee ActivationPrice
+        {
+            get
+            {
+                return new Fee(this.ActivationFee ?? 0);
+            }
+            set
+            {
+                this.ActivationFee = value.Price;
+            }
         }
     }
 }

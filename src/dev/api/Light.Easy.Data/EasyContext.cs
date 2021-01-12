@@ -1,8 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-
-namespace Light.Easy.Data
+﻿namespace Light.Easy.Data
 {
+    using Microsoft.EntityFrameworkCore;
+
     public class EasyContext : DbContext
     {
     }

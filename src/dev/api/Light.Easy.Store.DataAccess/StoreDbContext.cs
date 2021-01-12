@@ -1,21 +1,17 @@
-﻿using Light.Easy.Core.DataAccess;
-using Light.Easy.Store.Domain;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-
-namespace Light.Easy.Store.DataAccess
+﻿namespace Light.Easy.Store.DataAccess
 {
+    using Light.Easy.Core.DataAccess;
+    using Light.Easy.Store.Domain;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Configuration;
+
     public class StoreDbContext : SqlServerDbContext
     {
         private readonly string connectionString;
 
         public StoreDbContext(IConfiguration configuration) : base()
         {
-            
+
             this.connectionString = configuration.GetConnectionString("raw");
         }
 
@@ -48,41 +44,41 @@ namespace Light.Easy.Store.DataAccess
             //modelBuilder.Entity<Brand>().HasMany(x => x.hardware).WithOne();
 
             modelBuilder.Entity<OptionExclude>()
-                .HasKey(x => new { x.optionId, x.excludeId });
+                .HasKey(x => new { x.OptionId, x.ExcludeId });
 
             modelBuilder.Entity<OptionExclude>()
-                .HasOne(x => x.option)
+                .HasOne(x => x.Option)
                 .WithMany(x => x.ExcludesOptions)
-                .HasForeignKey(x => x.optionId);
+                .HasForeignKey(x => x.OptionId);
 
             modelBuilder.Entity<OptionExclude>()
-                .HasOne(x => x.exclude)
+                .HasOne(x => x.Exclude)
                 .WithMany(x => x.ExcludedByOptions)
-                .HasForeignKey(x => x.excludeId);
+                .HasForeignKey(x => x.ExcludeId);
 
             modelBuilder.Entity<Option>()
-                .HasMany(x=>x.ExcludesOptions);
+                .HasMany(x => x.ExcludesOptions);
 
             modelBuilder.Entity<Product>()
-                .HasMany(x => x.productHardware);
+                .HasMany(x => x.ProductHardware);
 
             modelBuilder.Entity<Hardware>()
-                .HasOne(x => x.brand)
-                .WithMany(x => x.hardware)
-                .HasForeignKey(x=>x.brandId);
+                .HasOne(x => x.Brand)
+                .WithMany(x => x.Hardware)
+                .HasForeignKey(x => x.BrandId);
 
             modelBuilder.Entity<Product>()
-                .HasOne(x => x.brand)
-                .WithMany(x => x.products)
-                .HasForeignKey(x => x.brandId);
+                .HasOne(x => x.Brand)
+                .WithMany(x => x.Products)
+                .HasForeignKey(x => x.BrandId);
 
             modelBuilder.Entity<Option>()
                 .HasOne(x => x.Brand)
-                .WithMany(x => x.options)
+                .WithMany(x => x.Options)
                 .HasForeignKey(x => x.BrandId);
 
             modelBuilder.Entity<ProductHardware>()
-                .HasMany(x=>x.optionMaps);
+                .HasMany(x => x.OptionMaps);
         }
     }
 }

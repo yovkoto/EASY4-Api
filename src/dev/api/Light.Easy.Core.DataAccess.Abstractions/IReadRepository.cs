@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace Light.Easy.Core.DataAccess.Abstractions
+﻿namespace Light.Easy.Core.DataAccess.Abstractions
 {
+    using System.Collections.Generic;
+    using System.Linq;
+
+
     /// <summary>
     /// Defines methods for a read only data access layer repository.
     /// </summary>

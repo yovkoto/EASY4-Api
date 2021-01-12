@@ -1,11 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Core.Abstractions
+﻿namespace Light.Easy.Core.Abstractions
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
     /// <summary>
     /// Defines methods for a read only business logic layer service.
     /// </summary>

@@ -1,17 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Core.Web.Mvc;
-using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Domain;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-
-namespace Light.Easy.Web.EPM.Api.Controllers
+﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    [ApiController]
-    [Route("[controller]")]
+    using Light.Easy.Core.Web.Mvc;
+    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Store.Domain;
+    using Microsoft.Extensions.Logging;
+
     public class HardwareController : ReadController<Hardware, int>
     {
         private readonly ILogger<HardwareController> logger;

@@ -1,18 +1,17 @@
-﻿using Light.Easy.Shared;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Store.Domain
+﻿namespace Light.Easy.Store.Domain
 {
+    using Light.Easy.Shared;
+    using Newtonsoft.Json;
+
     public class Fee
     {
-        public int price { get; set; }
+        [JsonProperty("price")]
+        public int Price { get; set; } //TODO why is int here???
 
-        public string unit { get; set; } = Constants.Units.CurrencyUnit;
+        [JsonProperty("unit")]
+        public string Unit { get; set; } = Constants.Units.CurrencyUnit;
 
-        public Fee(int value) {
-            this.price = value;
-        }
+        public Fee(int value) =>
+            this.Price = value;
     }
 }

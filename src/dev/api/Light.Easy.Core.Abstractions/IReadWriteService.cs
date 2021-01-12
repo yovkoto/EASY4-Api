@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace Light.Easy.Core.Abstractions
+﻿namespace Light.Easy.Core.Abstractions
 {
+    using System.Collections.Generic;
+
     /// <summary>
     /// Defines methods for a read write business logic layer service.
     /// </summary>

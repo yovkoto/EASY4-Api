@@ -1,25 +1,20 @@
-﻿using Light.Easy.Core.DataAccess.Abstractions;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace Light.Easy.Core.DataAccess
+﻿namespace Light.Easy.Core.DataAccess
 {
+    using Light.Easy.Core.DataAccess.Abstractions;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
     public abstract class BaseReadWriteRepository<TEntity, TKey> : EntityFrameworkReadWriteRepository<TEntity, TKey, DbContext>, IReadWriteQueryableRepository<TEntity, TKey>
         where TEntity : class
         where TKey : IComparable
     {
-        private DbContext _context;
+        private readonly DbContext _context;
 
         public BaseReadWriteRepository(DbContext context) : base()
         {
-            if (context == null)
-            {
-                throw new ArgumentNullException("context");
-            }
-
-            _context = context;
+            _context = context ?? throw new ArgumentNullException("context");
         }
 
         protected override DbSet<TEntity> GetEntities(DbContext context) => context.Set<TEntity>();
@@ -30,9 +25,7 @@ namespace Light.Easy.Core.DataAccess
         }
 
         public IQueryable<TEntity> Query()
-        {
-            return GetEntities(GetDbContext()).AsQueryable();
-        }
+            => this.GetEntities(GetDbContext()).AsQueryable();
 
         public void RemoveRange(IEnumerable<TEntity> entities)
         {

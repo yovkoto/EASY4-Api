@@ -51,7 +51,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.BusinessLo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Services.Mapping", "Light.Easy.Services.Mapping\Light.Easy.Services.Mapping.csproj", "{05779AF9-0695-4BEB-BB25-5B83A5B401D8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy", "Light.Easy\Light.Easy.csproj", "{192B097E-A4A2-4952-B22E-C8178D0486A5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy", "Light.Easy\Light.Easy.csproj", "{192B097E-A4A2-4952-B22E-C8178D0486A5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -1,13 +1,13 @@
-﻿using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Domain;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-
-namespace Light.Easy.Store.BusinessLogic
+﻿namespace Light.Easy.Store.BusinessLogic
 {
+    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Store.Domain;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
     public class BrandService : IBrandService
     {
         private readonly IBrandRepository mainRepository;
@@ -20,9 +20,9 @@ namespace Light.Easy.Store.BusinessLogic
         public async Task<IQueryable<Brand>> All()
         {
             return this.mainRepository.Query()
-                .Include(x => x.products)
-                .Include(x => x.options)
-                .Include(x => x.hardware);
+                .Include(x => x.Products)
+                .Include(x => x.Options)
+                .Include(x => x.Hardware);
         }
 
         public IEnumerable<Brand> Get()
@@ -32,16 +32,16 @@ namespace Light.Easy.Store.BusinessLogic
 
         public Brand GetById(int key)
         {
-            return this.mainRepository.Query().FirstOrDefault(x => x.id == key);
+            return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
         }
 
         public Brand GetByKey(string key)
         {
             return this.mainRepository.Query()
-                .Where(x => x.key == key)
-                .Include(x => x.products).ThenInclude(z=>z.productHardware).ThenInclude(y=>y.optionMaps)
-                .Include(x => x.options)
-                .Include(x => x.hardware)
+                .Where(x => x.Key == key)
+                .Include(x => x.Products).ThenInclude(z => z.ProductHardware).ThenInclude(y => y.OptionMaps)
+                .Include(x => x.Options)
+                .Include(x => x.Hardware)
                 .FirstOrDefault();
         }
     }

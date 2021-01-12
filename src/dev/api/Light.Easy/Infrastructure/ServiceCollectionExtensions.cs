@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Infrastructure
 {
+    using System;
+    using System.Reflection;
+
     using AutoMapper;
     using Light.Easy.Core.Web.Mvc;
     using Light.Easy.Services.Mapping;
-    using Light.Easy.Web.Middleware;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System;
-    using System.Reflection;
 
     public static class ServiceCollectionExtensions
     {
@@ -32,7 +32,7 @@
                     opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
                     opt.JsonSerializerOptions.IgnoreNullValues = true;
                 })
-                .AddApplicationPart(Assembly.GetAssembly(typeof(EasyBaseController))); ;
+                .AddApplicationPart(Assembly.GetAssembly(typeof(EasyBaseController)));
 
             return services;
         }
@@ -82,8 +82,6 @@
 
                         consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
-                            //endpoint.PrefetchCount = 6;
-
                             endpoint.ConfigureConsumer(context, consumer);
                         }));
                     }));
@@ -94,8 +92,9 @@
         }
 
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
-            => services.AddAutoMapper((_, config) => config
+            => services.AddAutoMapper(
+                (_, config) => config
                         .AddProfile(new MappingProfile(assembly)),
-                    Array.Empty<Assembly>());
+                Array.Empty<Assembly>());
     }
 }

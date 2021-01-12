@@ -49,12 +49,12 @@
 
             db.Database.Migrate();
 
-            //var seeders = serviceProvider.GetServices<IDataSeeder>();
+            // var seeders = serviceProvider.GetServices<IDataSeeder>();
 
-            //foreach (var seeder in seeders)
-            //{
+            // foreach (var seeder in seeders)
+            // {
             //    seeder.SeedData();
-            //}
+            // }
 
             return app;
         }

@@ -17,6 +17,8 @@
 
         private void RegisterMappings(Assembly assemblies)
         {
+            this.ForAllMaps((obj, cfg) => cfg.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null)));
+
             var types = assemblies.GetExportedTypes().ToList();
 
             var config = new MapperConfigurationExpression();
@@ -42,6 +44,7 @@
                         map.CreateMappings(configuration);
                     }
                 });
+
             MapperInstance = new Mapper(new MapperConfiguration(config));
         }
 

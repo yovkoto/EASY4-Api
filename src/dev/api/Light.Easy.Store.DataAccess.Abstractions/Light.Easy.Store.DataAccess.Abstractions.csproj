@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
@@ -9,5 +9,5 @@
     <ProjectReference Include="..\Light.Easy.Core.DataAccess.Abstractions\Light.Easy.Core.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj" />
   </ItemGroup>
-
+  
 </Project>
