@@ -6,6 +6,11 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Microsoft.Extensions.Hosting;
+using Light.Easy.Domain.Shared.Context;
+using Light.Easy.Domain.Shared.Configuration;
+using Light.Easy.Domain.Shared;
+using Light.Easy.Domain.Shared.Utils;
+using Newtonsoft.Json;
 
 namespace Light.Easy.Domain.Web.Utils
 {
@@ -13,7 +18,7 @@ namespace Light.Easy.Domain.Web.Utils
     {
         public IConfiguration Configuration { get; protected set; }
 
-        public EasyStartupBase(IConfiguration configuration) : base(configuration)
+        public EasyStartupBase(IConfiguration configuration)  
         {
             this.Configuration = configuration;
         }
@@ -27,6 +32,8 @@ namespace Light.Easy.Domain.Web.Utils
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            this.ConfigureContainer();
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -42,6 +49,23 @@ namespace Light.Easy.Domain.Web.Utils
             {
                 endpoints.MapControllers();
             });
+        }
+
+        void ConfigureContainer() {
+            if (ContainerContext.Current == null) {
+                var section = this.Configuration.GetSection(EasyConfiguration.Key);
+                
+                var config = section.Get<EasyConfiguration>();
+
+                if (config.AppKey != Constants.Containers.Gateway) {
+                    var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+                    if(res.StatusCode == System.Net.HttpStatusCode.OK) {
+                        config.Containers = JsonConvert.DeserializeObject<List<EasyContainer>>(res.Raw);
+                    }
+                }
+
+                ContainerContext.Current = new ContainerContext(config);
+            }
         }
     }
 }

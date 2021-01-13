@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Light.Easy.Domain.Configuration
+namespace Light.Easy.Domain.Shared.Configuration
 {
-    public class Container
+    public class EasyContainer
     {
         public string Key { get; set; }
         public string Url { get; set; }

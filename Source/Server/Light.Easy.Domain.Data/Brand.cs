@@ -16,6 +16,5 @@
 
         [JsonProperty("hardware")]
         public ICollection<Hardware> Hardware { get; set; }
-        //public ICollection<ProductHardware> productsWithHardware { get; set; }
     }
 }

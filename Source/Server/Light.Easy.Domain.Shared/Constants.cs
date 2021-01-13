@@ -19,5 +19,14 @@
             public static string EPM => "epm";
             public static string Gateway => "gateway";
         }
+
+        public static class HttpContentType
+        {
+            public static string ApplicationJson = "application/json";
+
+            public static string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
+
+            public static string ApplicationPdf = "application/pdf";
+        }
     }
 }
