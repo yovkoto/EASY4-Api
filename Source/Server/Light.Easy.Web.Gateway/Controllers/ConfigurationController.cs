@@ -11,9 +11,9 @@ namespace Light.Easy.Web.Gateway.Controllers
     [ApiController]
     public class ConfigurationController : ControllerBase
     {
-        public async Task<ActionResult<IEnumerable<BrandDTO>>> Get()
-        {
-            return this.Ok(this.Mapper.ProjectTo<BrandDTO>(await this.brandService.All()).ToList());
-        }
+        //public async Task<ActionResult<IEnumerable<BrandDTO>>> Get()
+        //{
+        //    return this.Ok(this.Mapper.ProjectTo<BrandDTO>(await this.brandService.All()).ToList());
+        //}
     }
 }
