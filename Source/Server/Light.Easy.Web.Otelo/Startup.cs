@@ -24,5 +24,11 @@ namespace Light.Easy.Web.Otelo
         {
             this.ConfigureBase(app, env);
         }
+        public void ConfigureServices(IServiceCollection services)
+        {
+            this.ConfigureServicesBase(services, new List<Type> {
+                typeof(GetProductsConsumer)
+            });
+        }
     }
 }
