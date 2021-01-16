@@ -44,7 +44,6 @@ namespace Light.Easy.Domain.Shared.Utils
                 {
                     res.Raw = sr.ReadToEnd();
 
-
                     sr.Close();
 
                     res.StatusCode = response.StatusCode;
@@ -59,7 +58,8 @@ namespace Light.Easy.Domain.Shared.Utils
 
                 var response = wex.Response as HttpWebResponse;
 
-                res.StatusCode = response.StatusCode;
+                if(response != null)
+                    res.StatusCode = response.StatusCode;
 
                 res.Raw = new StreamReader(wex.Response.GetResponseStream()).ReadToEnd();
             }

@@ -75,13 +75,21 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.Domain",
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Availability", "Availability", "{B9AB7B56-4419-4D40-9311-B5D29509B70F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Otelo", "Light.Easy.Web.Otelo\Light.Easy.Web.Otelo.csproj", "{C1FD9A61-BC9D-47F5-B77D-C3CFF1B33747}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo", "Light.Easy.Web.Otelo\Light.Easy.Web.Otelo.csproj", "{C1FD9A61-BC9D-47F5-B77D-C3CFF1B33747}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gateway", "Gateway", "{ACB6BE7E-BB26-4654-A9AB-6D0A8839896C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Gateway", "Light.Easy.Web.Gateway\Light.Easy.Web.Gateway.csproj", "{9BF3B2B6-51DE-4851-9A5A-CF4AF818EB5F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Gateway", "Light.Easy.Web.Gateway\Light.Easy.Web.Gateway.csproj", "{9BF3B2B6-51DE-4851-9A5A-CF4AF818EB5F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Vf", "Light.Easy.Web.Vf\Light.Easy.Web.Vf.csproj", "{05B741C6-FB64-4C02-A40A-057C1CB76D86}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf", "Light.Easy.Web.Vf\Light.Easy.Web.Vf.csproj", "{05B741C6-FB64-4C02-A40A-057C1CB76D86}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Store", "Light.Easy.Web.Store\Light.Easy.Web.Store.csproj", "{9C556DAC-78DB-4208-BE0C-9E172FB22D24}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Messaging", "Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj", "{E8C53AD5-CDC8-4D22-8557-868E6FC9A03F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{77452C3D-7AA1-43E8-AEAA-E2214AD81B2C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebTester", "WebTester\WebTester.csproj", "{44C40481-1E32-4E43-AB27-7D027D791FBE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -201,6 +209,18 @@ Global
 		{05B741C6-FB64-4C02-A40A-057C1CB76D86}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{05B741C6-FB64-4C02-A40A-057C1CB76D86}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{05B741C6-FB64-4C02-A40A-057C1CB76D86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9C556DAC-78DB-4208-BE0C-9E172FB22D24}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9C556DAC-78DB-4208-BE0C-9E172FB22D24}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9C556DAC-78DB-4208-BE0C-9E172FB22D24}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9C556DAC-78DB-4208-BE0C-9E172FB22D24}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E8C53AD5-CDC8-4D22-8557-868E6FC9A03F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E8C53AD5-CDC8-4D22-8557-868E6FC9A03F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E8C53AD5-CDC8-4D22-8557-868E6FC9A03F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E8C53AD5-CDC8-4D22-8557-868E6FC9A03F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44C40481-1E32-4E43-AB27-7D027D791FBE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44C40481-1E32-4E43-AB27-7D027D791FBE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44C40481-1E32-4E43-AB27-7D027D791FBE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44C40481-1E32-4E43-AB27-7D027D791FBE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -233,6 +253,9 @@ Global
 		{ACB6BE7E-BB26-4654-A9AB-6D0A8839896C} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{9BF3B2B6-51DE-4851-9A5A-CF4AF818EB5F} = {ACB6BE7E-BB26-4654-A9AB-6D0A8839896C}
 		{05B741C6-FB64-4C02-A40A-057C1CB76D86} = {EEA48BEA-D532-40DB-A28E-9303E0FF147B}
+		{9C556DAC-78DB-4208-BE0C-9E172FB22D24} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{77452C3D-7AA1-43E8-AEAA-E2214AD81B2C} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{44C40481-1E32-4E43-AB27-7D027D791FBE} = {77452C3D-7AA1-43E8-AEAA-E2214AD81B2C}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

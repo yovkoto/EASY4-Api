@@ -4,14 +4,19 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
+    using MassTransit.AspNetCoreIntegration;
+    using Microsoft.AspNetCore.Builder;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
     using System;
     using System.Reflection;
 
     public static class ServiceCollectionExtensions
     {
+        //static IBusControl bus;
+
         public static IServiceCollection AddWebService<TDbContext>(
             this IServiceCollection services,
             IConfiguration configuration)
@@ -58,37 +63,6 @@
                 .Configure<ApplicationSettings>(
                     configuration.GetSection(nameof(ApplicationSettings)),
                     config => config.BindNonPublicProperties = true);
-
-        public static IServiceCollection AddMessaging(
-            this IServiceCollection services,
-            IConfiguration configuration,
-            params Type[] consumers)
-        {
-            services
-                .AddMassTransit(mt =>
-                {
-                    consumers.ForEach(consumer => mt.AddConsumer(consumer));
-
-                    mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
-                    {
-                        rmq.Host("rabbitmq", host =>
-                        {
-                            host.Username("rabbitmq");
-                            host.Password("rabbitmq");
-                        });
-
-                        rmq.UseHealthCheck(context);
-
-                        consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                        {
-                            endpoint.ConfigureConsumer(context, consumer);
-                        }));
-                    }));
-                })
-                .AddMassTransitHostedService();
-
-            return services;
-        }
 
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
             => services.AddAutoMapper(
