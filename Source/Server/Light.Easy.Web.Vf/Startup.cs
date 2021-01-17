@@ -25,14 +25,12 @@ namespace Light.Easy.Web.Vf
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
-
-            //this.services.AddMessaging(app, this.configuration, typeof(GetProductsConsumer));
         }
 
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> { 
-                typeof(GetProductsConsumer)
+                typeof(PortfolioRequestConsumer)
             });
         }
     }

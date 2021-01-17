@@ -14,12 +14,5 @@
     <Folder Include="Controllers\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="MassTransit" Version="7.1.2" />
-    <PackageReference Include="MassTransit.AspNetCore" Version="7.1.2" />
-    <PackageReference Include="MassTransit.Extensions.DependencyInjection" Version="7.1.2" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="7.1.2" />
-  </ItemGroup>
-
 
 </Project>

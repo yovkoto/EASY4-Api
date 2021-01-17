@@ -8,6 +8,8 @@ namespace Light.Easy.Domain.Messaging
     {
         public Guid operationId { get; set; }
 
+        public string containerId { get; set; }
+
         public MessageBase() {
             this.operationId = Guid.NewGuid();
         }

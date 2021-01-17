@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Light.Easy.Domain.Infrastructure;
+using Light.Easy.Web.Otelo.Messaging;
 
 namespace Light.Easy.Web.Otelo
 {
@@ -24,10 +25,11 @@ namespace Light.Easy.Web.Otelo
         {
             this.ConfigureBase(app, env);
         }
+
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> {
-                typeof(GetProductsConsumer)
+                typeof(PortfolioRequestConsumer)
             });
         }
     }

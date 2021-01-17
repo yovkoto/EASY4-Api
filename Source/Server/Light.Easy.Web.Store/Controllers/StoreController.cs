@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Light.Easy.Domain.Messaging;
+using Light.Easy.Domain.Messaging.Requests;
+using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Web.Controllers;
 using MassTransit;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +35,7 @@ namespace Light.Easy.Web.Store.Controllers
 
         async Task NotifyGetProducts()
         {
-            await this.publisher.Publish<GetProductsMessage>(new GetProductsMessage());
+            await this.publisher.Publish<PortfolioRequest>(new PortfolioRequest(ContainerContext.Current.Configuration.AppKey));
         }
     }
 }
