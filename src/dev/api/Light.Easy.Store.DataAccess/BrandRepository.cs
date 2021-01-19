@@ -1,11 +1,11 @@
-﻿using Light.Easy.Core.DataAccess;
-using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Domain;
-using Microsoft.EntityFrameworkCore;
-using System;
-
-namespace Light.Easy.Store.DataAccess
+﻿namespace Light.Easy.Store.DataAccess
 {
+    using DataAccess.Abstractions;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+
     public class BrandRepository : EntityFrameworkReadRepository<Brand, int, StoreDbContext>, IBrandRepository
     {
         private readonly StoreDbContext dbContext;

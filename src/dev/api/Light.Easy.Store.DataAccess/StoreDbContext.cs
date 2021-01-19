@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Store.DataAccess
 {
-    using Light.Easy.Core.DataAccess;
-    using Light.Easy.Store.Domain;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 

@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    using Light.Easy.Core.Web.Mvc;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Store.DataAccess.Abstractions;
-    using Light.Easy.Store.Domain;
     using Microsoft.Extensions.Logging;
 
     public class HardwareController : ReadController<Hardware, int>

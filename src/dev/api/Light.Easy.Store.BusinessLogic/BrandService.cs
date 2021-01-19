@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Store.BusinessLogic
 {
-    using Light.Easy.Store.DataAccess.Abstractions;
-    using Light.Easy.Store.Domain;
+    using DataAccess.Abstractions;
+    using Light.Easy.Domain.Data;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -35,14 +35,16 @@
             return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
         }
 
-        public Brand GetByKey(string key)
+        public async Task<Brand> GetByKey(string key)
         {
-            return this.mainRepository.Query()
+            return await this.mainRepository.Query()
                 .Where(x => x.Key == key)
-                .Include(x => x.Products).ThenInclude(z => z.ProductHardware).ThenInclude(y => y.OptionMaps)
+                .Include(x => x.Products)
+                    .ThenInclude(z => z.ProductHardware)
+                    .ThenInclude(y => y.OptionMaps)
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync();
         }
     }
 }

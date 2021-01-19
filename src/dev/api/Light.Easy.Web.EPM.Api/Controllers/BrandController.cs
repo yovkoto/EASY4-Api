@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    using Light.Easy.Core.Web.Mvc;
-    using Light.Easy.Models.DTO.Store;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess.Abstractions;
-    using Light.Easy.Store.Domain;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
@@ -33,8 +33,7 @@
         [HttpGet("single/{brand}")]
         public async Task<ActionResult<BrandDTO>> GetSingle(string brand)
         {
-
-            var br = this.brandService.GetByKey(brand);
+            var br = await this.brandService.GetByKey(brand);
             return this.Ok(br.ToDTO());
         }
     }

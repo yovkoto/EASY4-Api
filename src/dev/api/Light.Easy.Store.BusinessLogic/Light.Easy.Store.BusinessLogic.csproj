@@ -1,17 +1,16 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Light.Easy.Models.DTO\Light.Easy.Models.DTO.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj" />
-    <ProjectReference Include="..\Light.Easy.Core.Abstractions\Light.Easy.Core.Abstractions.csproj" />
-    <ProjectReference Include="..\Light.Easy.Core.DataAccess.Abstractions\Light.Easy.Core.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
-    <ProjectReference Include="..\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.Domain.Models\Light.Easy.Store.Domain.DTO.csproj" />
   </ItemGroup>
   
 </Project>

@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.Api
 {
     using AutoMapper;
-    using Light.Easy.Models.DTO.Store;
-    using Light.Easy.Store.Domain;
-    using System.Linq;
 
     public class Maps : Profile
     {

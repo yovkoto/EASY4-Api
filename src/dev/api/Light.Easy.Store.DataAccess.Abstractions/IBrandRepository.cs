@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Store.DataAccess.Abstractions
 {
-    using Light.Easy.Core.DataAccess.Abstractions;
-    using Light.Easy.Store.Domain;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.DataAccess.Abstractions;
 
     public interface IBrandRepository : IReadRepository<Brand, int>
     {
