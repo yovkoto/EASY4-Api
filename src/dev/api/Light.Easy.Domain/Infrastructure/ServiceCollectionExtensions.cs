@@ -60,17 +60,16 @@
                     configuration.GetSection(nameof(ApplicationSettings)),
                     config => config.BindNonPublicProperties = true);
 
-        public static IServiceCollection AddMessaging<TState, T>(
+        public static IServiceCollection AddMessaging(
             this IServiceCollection services,
             IConfiguration configuration,
+            Type[] stateMachines = default,
             params Type[] consumers)
-            where TState : class, SagaStateMachine<T>
-            where T : class, SagaStateMachineInstance
         {
             services
                 .AddMassTransit(mt =>
                 {
-                    mt.AddSagaStateMachine<TState, T>();
+                    stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
 
                     consumers.ForEach(consumer => mt.AddConsumer(consumer));
 
@@ -86,6 +85,8 @@
 
                         rmq.ConfigureEndpoints(context);
                     }));
+
+                    mt.SetInMemorySagaRepositoryProvider();
                 })
                 .AddMassTransitHostedService();
 

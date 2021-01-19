@@ -30,7 +30,12 @@ namespace Light.Easy.Products.Gateway
 
             services.AddSingleton<ISagaRepository<Products>, InMemorySagaRepository<Products>>();
             services
-                .AddMessaging<ProductsStateMachine, Products>(this.Configuration)
+                .AddMessaging(
+                this.Configuration,
+                new []
+                { 
+                    typeof(ProductsStateMachine) 
+                })
                 .AddControllers();
 
             services.AddRefitClient<IBrandService>()
