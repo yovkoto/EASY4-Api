@@ -28,12 +28,12 @@ namespace Light.Easy.Web.Store.Controllers
 
         public async Task<IActionResult> Index()
         {
-            await this.NotifyGetProducts();
+            await this.RequestPortfolio();
 
             return Ok();
         }
 
-        async Task NotifyGetProducts()
+        async Task RequestPortfolio()
         {
             await this.publisher.Publish<PortfolioRequest>(new PortfolioRequest(ContainerContext.Current.Configuration.AppKey));
         }
