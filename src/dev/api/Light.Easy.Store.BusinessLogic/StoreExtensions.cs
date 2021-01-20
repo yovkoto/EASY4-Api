@@ -9,11 +9,19 @@
     {
         public static BrandDTO ToDTO(this Brand brand)
         {
-            BrandDTO res = new BrandDTO(brand.Key, brand.Name);
+            var res = new BrandDTO
+            {
+                Id = brand.Key,
+                Name = brand.Name
+            };
 
             foreach (var product in brand.Products)
             {
-                var prod = new ProductDTO(product.Key, product.Name);
+                var prod = new ProductDTO
+                {
+                    Id = product.Key,
+                    Name = product.Name
+                };
 
                 foreach (var ph in product.ProductHardware)
                 {
@@ -30,15 +38,22 @@
                             && x.ProductHardwareId == ph.Id)
                             .ToList();
 
-                        var hardware = new HardwareDTO(ph.Hardware.Key, ph.Hardware.Name)
+                        var hardware = new HardwareDTO
                         {
+                            Id = ph.Hardware.Key,
+                            Name = ph.Hardware.Name,
                             BusinessCase = bc.BusinessCase,
                             ActivationType = bc.ActivationType
                         };
 
                         foreach (var om in maps)
                         {
-                            hardware.Options.Add(new OptionDTO(om.Option.Key, om.Option.Name));
+                            hardware.Options.Add(new OptionDTO
+                            {
+                                Id = om.Option.Key,
+                                Name = om.Option.Name
+                            });
+
                         }
 
                         prod.Hardware.Add(hardware);

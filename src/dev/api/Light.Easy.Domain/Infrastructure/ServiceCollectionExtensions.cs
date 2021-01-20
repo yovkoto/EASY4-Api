@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Infrastructure
 {
     using AutoMapper;
-    using Automatonymous;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
@@ -21,7 +20,6 @@
             services
                 .AddDatabase<TDbContext>(configuration)
                 .AddApplicationSettings(configuration)
-                .AddAutoMapperProfile(Assembly.GetCallingAssembly())
                 .AddCors()
                 .AddHttpContextAccessor();
 
@@ -94,9 +92,7 @@
         }
 
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
-            => services.AddAutoMapper(
-                (_, config) => config
-                        .AddProfile(new MappingProfile(assembly)),
-                Array.Empty<Assembly>());
+            => services.AddAutoMapper(new MappingProfile(assembly).GetType());
+
     }
 }

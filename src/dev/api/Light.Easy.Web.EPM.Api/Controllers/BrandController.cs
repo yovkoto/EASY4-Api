@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess.Abstractions;
@@ -27,7 +28,8 @@
         [HttpGet("list")]
         public async Task<ActionResult<IEnumerable<BrandDTO>>> List()
         {
-            return this.Ok(this.Mapper.ProjectTo<BrandDTO>(await this.brandService.All()).ToList());
+            //return this.Ok(this.Mapper.ProjectTo<BrandDTO>(await this.brandService.All().To<>).ToList());
+            return this.Ok((await this.brandService.All()).To<BrandDTO>());
         }
 
         [HttpGet("single/{brand}")]

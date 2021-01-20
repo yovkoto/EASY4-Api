@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.EPM.Api
 {
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.BusinessLogic;
@@ -10,6 +11,7 @@ namespace Light.Easy.Web.EPM.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using System.Reflection;
 
     public class Startup
     {
@@ -41,6 +43,7 @@ namespace Light.Easy.Web.EPM.Api
 
             services
                 .AddWebService<StoreDbContext>(this.Configuration)
+                .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
 
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IProductRepository, ProductRepository>()

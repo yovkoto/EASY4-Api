@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
     using AutoMapper;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Enums;
-    using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Linq;
 
-    public class OptionDTO : IdName, IMapFrom<Option>, IHaveCustomMappings
+    public class OptionDTO : BaseModel<string>, IMapFrom<Option>, IHaveCustomMappings
     {
-        [JsonProperty("name")]
+        [JsonProperty("type")]
         public EServiceType Type { get; set; }
 
         [JsonProperty("excludes")]
@@ -24,9 +24,6 @@
 
         [JsonProperty("available")]
         public bool Available { get; set; }
-
-        public OptionDTO(string id, string name) : base(id, name)
-        { }
 
         public void CreateMappings(IProfileExpression configuration)
             => configuration

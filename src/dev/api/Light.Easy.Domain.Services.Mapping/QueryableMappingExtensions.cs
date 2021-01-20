@@ -10,25 +10,19 @@
         public static IQueryable<TDestination> To<TDestination>(
             this IQueryable source,
             params Expression<Func<TDestination, object>>[] membersToExpand)
-        {
-            if (source == null)
+            => source switch
             {
-                throw new ArgumentNullException(nameof(source));
-            }
+                null => throw new ArgumentNullException(nameof(source)),
 
-            return source.ProjectTo(MappingProfile.MapperInstance.ConfigurationProvider, null, membersToExpand);
-        }
+                _ => source.ProjectTo(MappingProfile.MapperInstance.ConfigurationProvider, null, membersToExpand)
+            };
 
-        public static IQueryable<TDestination> To<TDestination>(
-            this IQueryable source,
-            object parameters)
-        {
-            if (source == null)
+        public static IQueryable<TDestination> To<TDestination>(this IQueryable source, object parameters)
+            => source switch
             {
-                throw new ArgumentNullException(nameof(source));
-            }
+                null => throw new ArgumentNullException(nameof(source)),
 
-            return source.ProjectTo<TDestination>(MappingProfile.MapperInstance.ConfigurationProvider, parameters);
-        }
+                _ => source.ProjectTo<TDestination>(MappingProfile.MapperInstance.ConfigurationProvider, parameters)
+            };
     }
 }

@@ -1,11 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Enums;
-    using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
 
-    public class HardwareDTO : IdName
+    public class HardwareDTO : BaseModel<string>, IMapFrom<Hardware>
     {
         [JsonProperty("businessCase")]
         public EBusinessCase BusinessCase { get; set; }
@@ -15,8 +16,5 @@
 
         [JsonProperty("options")]
         public List<OptionDTO> Options { get; set; } = new List<OptionDTO>();
-
-        public HardwareDTO(string id, string name) : base(id, name)
-        { }
     }
 }
