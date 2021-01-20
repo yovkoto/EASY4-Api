@@ -15,9 +15,7 @@ namespace Light.Easy.Products.Gateway
     public class Startup
     {
         public Startup(IConfiguration configuration)
-        {
-            Configuration = configuration;
-        }
+            => this.Configuration = configuration;
 
         public IConfiguration Configuration { get; }
 
@@ -31,11 +29,12 @@ namespace Light.Easy.Products.Gateway
             services.AddSingleton<ISagaRepository<Products>, InMemorySagaRepository<Products>>();
             services
                 .AddMessaging(
-                this.Configuration,
-                new []
-                { 
-                    typeof(ProductsStateMachine) 
-                })
+                default,
+                new[]
+                    {
+                        typeof(ProductsStateMachine),
+                    }
+                )
                 .AddControllers();
 
             services.AddRefitClient<IBrandService>()

@@ -60,14 +60,17 @@
 
         public static IServiceCollection AddMessaging(
             this IServiceCollection services,
-            IConfiguration configuration,
+            IConfiguration configuration = default,
             Type[] stateMachines = default,
             params Type[] consumers)
         {
             services
                 .AddMassTransit(mt =>
                 {
-                    stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
+                    if (stateMachines != default)
+                    {
+                        stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
+                    }
 
                     consumers.ForEach(consumer => mt.AddConsumer(consumer));
 
