@@ -26,14 +26,19 @@ namespace Light.Easy.Products.Gateway
                 .GetSection(nameof(ServiceEndpoints))
                 .Get<ServiceEndpoints>(config => config.BindNonPublicProperties = true);
 
-            services.AddSingleton<ISagaRepository<Products>, InMemorySagaRepository<Products>>();
+            services.AddSingleton<ISagaRepository<Brand>, InMemorySagaRepository<Brand>>();
+            services.AddSingleton<ISagaRepository<BrandRequestListener>, InMemorySagaRepository<BrandRequestListener>>();
+            services.AddSingleton<ISagaRepository<ScheduleBrandRequest>, InMemorySagaRepository<ScheduleBrandRequest>>();
+
             services
                 .AddMessaging(
-                default,
-                new[]
-                    {
-                        typeof(ProductsStateMachine),
-                    }
+                configuration: default,
+                stateMachines: new[]
+                {
+                    typeof(BrandStateMachine),
+                    typeof(BrandRequestListenerStateMachine),
+                    typeof(ScheduleBrandRequestStateMachine)
+                }
                 )
                 .AddControllers();
 

@@ -25,6 +25,13 @@
         [HttpGet]
         public async Task<ActionResult> Get()
         {
+            var listenerId = Guid.NewGuid();
+
+            await this.publisher.Publish<INotifyListener>(new
+            {
+                ListenerId = listenerId
+            });
+
             new[]
              {
                 "vf",
@@ -34,15 +41,24 @@
                 "unity"
             }.ForEach(async brand =>
             {
-                await Task.Delay(new Random().Next(500, 10000));
+                var brandRequestId = Guid.NewGuid();
 
-                var brandResponse = await this.brandService.GetBrand(brand);
-
-                await this.publisher.Publish<IAddBrandProducts>(new
+                await this.publisher.Publish<IBrandRequestSended>(new
                 {
-                    ProductsId = brand,
-                    Timestamp = DateTime.UtcNow,
-                    BrandProducts = brandResponse
+                    BrandRequestId = brandRequestId,
+                    BrandRequestListenerId = listenerId
+                });
+
+                //var brandResponse = await this.brandService.GetBrand(brand);
+
+                var rmd = new Random().Next(1000, 10000);
+                await Task.Delay(rmd);
+
+                await this.publisher.Publish<IBrandResponseReceived>(new
+                {
+                    BrandRequestId = brandRequestId,
+                    BrandRequestListenerId = listenerId,
+                    IsSucceeded = true
                 });
             });
 

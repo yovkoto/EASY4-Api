@@ -72,6 +72,8 @@
                         stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
                     }
 
+                    mt.AddRabbitMqMessageScheduler();
+
                     consumers.ForEach(consumer => mt.AddConsumer(consumer));
 
                     mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -83,6 +85,8 @@
                         });
 
                         //rmq.UseHealthCheck(context);
+
+                        rmq.UseDelayedExchangeMessageScheduler();
 
                         rmq.ConfigureEndpoints(context);
                     }));
