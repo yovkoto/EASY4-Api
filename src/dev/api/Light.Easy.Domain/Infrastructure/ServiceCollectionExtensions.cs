@@ -85,8 +85,9 @@
                         });
 
                         //rmq.UseHealthCheck(context);
-
                         rmq.UseDelayedExchangeMessageScheduler();
+
+                        rmq.Lazy = true;
 
                         rmq.ConfigureEndpoints(context);
                     }));

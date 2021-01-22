@@ -7,6 +7,7 @@
     using System.Threading.Tasks;
     using System;
     using Light.Easy.Products.Gateway.StateMachines;
+    using System.Threading;
 
     [ApiController]
     [Route("[controller]")]
@@ -53,8 +54,9 @@
 
                 //var brandResponse = await this.brandService.GetBrand(brand);
 
-                var rmd = new Random().Next(1000, 10000);
-                await Task.Delay(rmd);
+                var rmd = new Random().Next(1000, 7000);
+                Task.Delay(rmd);
+                //Thread.Sleep(rmd);
 
                 await this.publisher.Publish<IBrandResponseReceived>(new
                 {
