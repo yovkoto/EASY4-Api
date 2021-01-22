@@ -1,0 +1,840 @@
+﻿openapi: 3.0.1
+info:
+  title: OSF Installed Base Proxy Service
+  version: 1.0.0
+  description: |
+    #OSF Installed Base Proxy Service
+    The OSF Installed Base Proxy Service forwards requests to the OSF api found at <osf-api-url>/api/installed-base/v3 enriched with DXL Authorization.
+    DXL will neither change/validate the data structures nor the HTTP status code.
+
+  termsOfService: https://www.vodafone.com/business/terms-and-conditions
+  contact:
+    name: DXL Team
+    url: https://de.confluence.agile.vodafone.com/x/B1RhAg
+    email: dl-de-it-tmo-project-dxl@vodafone.com
+
+servers:
+  - url: 'https://dxl.dev.api.vodafone.de/osfinstalledbase/v3/'
+    description: development environment
+  - url: 'https://dxl.test.api.vodafone.de/osfinstalledbase/v3/'
+    description: QA test environment
+  - url: 'https://dxl.preprod.api.vodafone.de/osfinstalledbase/v3/'
+    description: production ready environment
+  - url: 'https://api.vodafone.de/osfinstalledbase/v3/'
+    description: production environment
+
+paths:
+  /installedbase:
+    get:
+      tags:
+        - installedBase
+      summary: Installed base of customer
+      description: Provides the installed base data of a customer based on OSF id.
+      parameters:
+        - name: originator
+          in: query
+          description: Sales Channel (calling application).
+          schema:
+            type: string
+        - name: osfCustomerId
+          in: query
+          description: Unique OSF ID of the customer.
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstalledBase'
+        202:
+          description: Request accepted, but no content in response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        401:
+          description: Unauthorized Access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        403:
+          description: Forbidden Access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: Service Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        500:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        503:
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      deprecated: false
+  /search/installedbase:
+    get:
+      tags:
+        - installedBase
+      summary: Installed base of customer
+      description: Provides the installed base data of a customer based legacy id
+        or phone number.
+      parameters:
+        - name: originator
+          in: query
+          description: Sales Channel (calling application).
+          schema:
+            type: string
+        - name: id
+          in: query
+          description: Unique ID (Legacy ID) of the customer.
+          schema:
+            type: string
+        - name: phoneNumber
+          in: query
+          description: Phone number of the customer.
+          schema:
+            type: string
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstalledBase'
+        202:
+          description: Request accepted, but no content in response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        400:
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        401:
+          description: Unauthorized Access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        403:
+          description: Forbidden Access
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: Service Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        500:
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        503:
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      deprecated: false
+components:
+  schemas:
+    Account:
+      title: Account
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the account.
+        name:
+          type: string
+          description: Name of the account.
+          enum:
+            - Mobile
+            - Cable
+            - Fixed
+        accountType:
+          type: string
+          description: |-
+            A categorization of an account, such as individual, joint, and so forth, whose instances
+            share some of the same characteristics. Note: for flexibility we use a String here but an implementation may use an
+            enumeration with a limited list of valid values.
+          enum:
+            - Private
+            - Soho
+        state:
+          type: string
+          description: Customer account state.
+          enum:
+            - O
+            - C
+            - I
+            - S
+            - N
+            - T
+            - P
+        AccountRelationShip:
+          title: AccountRelationShip
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountRelationShip'
+      description: Account reference. A account may be a party account.
+    AccountRelationShip:
+      title: AccountRelationShip
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique Sharing Group ID.
+        relationshipType:
+          type: string
+          description: |-
+            Type of the Sharing Group. At the moment there are 2 Data Sharing Group Types :
+                 *     One for Skeleton and one for Non-Skeleton
+        status:
+          type: string
+          description: Status of the Sharing Group.
+          enum:
+            - A
+            - I
+            - E
+        name:
+          type: string
+          description: Name of the Sharing Group.
+        startDate:
+          type: string
+          description: Date when the Sharing Group was created.
+          format: date
+        endDate:
+          type: string
+          description: Date when the Sharing Group was expired.
+          format: date
+        numberOfOwner:
+          type: string
+          description: Current number of owner in the sharing group.
+        numberOfMember:
+          type: string
+          description: Current number of member in the sharing group.
+      description: Relationship between different accounts. Significant connection
+        between accounts.
+    AgreementItemRef:
+      title: AgreementItemRef
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the product.
+        activationDate:
+          type: string
+          description: First activation date.
+          format: date
+        possibleCancellationDate:
+          type: string
+          description: Next Possible cancellation date.
+          format: date
+        cancellationNoticePeriod:
+          type: string
+          description: Cancellation Notice Period.
+          format: date
+        cancellationNoticeUnit:
+          type: string
+          description: Cancellation Notice Unit.
+          enum:
+            - D
+            - W
+            - M
+            - Y
+        lastNotificationDate:
+          type: string
+          description: Latest date, on which subscriber has to notify his cancellation
+            wish
+          format: date
+        valueIndicator:
+          type: string
+          description: ValueIndicator
+        simNumber:
+          type: string
+          description: SimNumber
+        lastSubsidyDate:
+          type: string
+          description: Last Date the subscriber got a Subsidy Handset.
+          format: date
+        actualMonthOfContract:
+          type: string
+          description: Contract Actual Month.
+        activeZuhauseIndicator:
+          type: string
+          description: ActiveZuhauseIndicator
+        phoneNumber:
+          type: string
+          description: CTN of the Mobile customer.
+      description: |-
+        Agreement reference. An agreement represents a contract or arrangement, either written or verbal
+         and sometimes enforceable by law, such as a service level agreement or a customer price agreement. An agreement
+         involves a number of other business entities, such as products, services, and resources and/or their specifications.
+    AgreementRef:
+      title: AgreementRef
+      type: object
+      properties:
+        agreementSOC:
+          type: string
+          description: The identification of the SOC.
+        agreementSOCDescription:
+          type: string
+          description: The SOC's description.
+        agreementServiceType:
+          type: string
+          description: The type of service; either Price Plan or SOC, etc.
+          enum:
+            - B
+            - O
+            - P
+            - M
+            - S
+            - R
+        agreementEffectiveDate:
+          type: string
+          description: The date on which the service became active for this Subscriber.
+          format: date
+        agreementExpirationDate:
+          type: string
+          description: Unique identifier SKU.
+          format: date
+        agreementTariffOption:
+          type: string
+          description: The tariff option.
+        initialPeriod:
+          type: string
+          description: Contains the contract initial period.
+        additionalPeriod:
+          type: string
+          description: The contract's additional period.
+        initialCNLNoticeUnit:
+          type: string
+          description: Notice Period.
+        initialCNLNoticePeriod:
+          type: string
+          description: Notice Period Unit.
+        additionalCNLNoticeUnit:
+          type: string
+          description: Extended Notice Period.
+        additionalCNLNoticePeriod:
+          type: string
+          description: Extended Notice Period Unit.
+        noticePeriod:
+          type: string
+          description: NoticePeriod.
+        extendedNoticePeriod:
+          type: string
+          description: ExtendedNoticePeriod.
+        nextPossibleCancellationDate:
+          type: string
+          description: Calculated Contract End Date.
+          format: date
+      description: |-
+        Agreement reference. An agreement represents a contract or arrangement,An agreement involves
+         a number of other business entities, such as products, services, and resources and/or their specifications.
+    Characteristic:
+      title: Characteristic
+      required:
+        - name
+        - value
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name of the characteristic.
+        value:
+          type: string
+          description: The value of the characteristic.
+      description: Describes a given characteristic of an object or entity through
+        a name/value pair.
+    Customer:
+      title: Customer
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: OSF Unique identifier for Customers.
+        account:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        engagedParty:
+          type: array
+          description: |-
+            The party - an organization or an individual - that is engaged as a customer.
+            Either individual or organization must be chosen (not both).
+          items:
+            $ref: '#/components/schemas/EngagedParty'
+      description: Customer details.
+    EngagedParty:
+      title: EngagedParty
+      type: object
+      properties:
+        individual:
+          title: individual
+          type: array
+          items:
+            $ref: '#/components/schemas/Individual'
+        organization:
+          title: organization
+          type: array
+          items:
+            $ref: '#/components/schemas/Organization'
+      description: |-
+        The party - an organization or an individual - that is engaged as a customer. Either individual or
+        organization must be chosen (not both).
+    Error:
+      required:
+        - code
+        - reason
+      type: object
+      properties:
+        code:
+          type: string
+          description: Response code in case of an error response.
+        reason:
+          type: string
+          description: Explanation of the reason for the error which can be shown
+            to a client user.
+        message:
+          type: string
+          description: |-
+            More details and corrective actions related to the error which can be shown to a
+                       client user.
+      description: Used when an API throws an Error, typically with a HTTP error response-code
+        (3xx, 4xx, 5xx).
+    FeaturesRef:
+      title: FeaturesRef
+      type: object
+      properties:
+        type:
+          type: string
+          description: Features type availble for the device.
+          enum:
+            - Supported features
+            - Enabled features
+        characteristic:
+          type: array
+          description: Characteristics of the features.
+          items:
+            $ref: '#/components/schemas/Characteristic'
+      description: All features related the hardware device.
+    Individual:
+      title: Individual
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the individual.
+        birthDate:
+          type: string
+          description: Birth date.
+          format: date
+        familyName:
+          type: string
+          description: Contains the non-chosen or inherited name. Also known as last
+            name in the Western context.
+          format: date
+        givenName:
+          type: string
+          description: First name of the individual.
+      description: |-
+        Individual represents a single human being (a man, woman or child). The individual can be a
+        customer, an employee or any other person that the organization needs to store information about.
+    InstalledBase:
+      title: InstalledBase
+      type: object
+      properties:
+        customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+        productInventory:
+          type: array
+          description: Customer's product inventory.
+          items:
+            $ref: '#/components/schemas/Product'
+      description: InstalledBase Customer details.
+    Organization:
+      title: Organization
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the organization.
+        name:
+          type: string
+          description: Organization name (Company Name).
+        partyCharacteristic:
+          type: array
+          items:
+            $ref: '#/components/schemas/Characteristic'
+      description: |-
+        Organization represents a group of people identified by shared interests or purpose. Examples
+        include business, department and enterprise. Because of the complex nature of many businesses, both organizations and
+        organization units are represented by the same data.
+    Product:
+      title: Product
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the product.
+        partyId:
+          type: string
+          description: Links an product to an account (account.id).
+        productLineCategory:
+          type: string
+          description: |-
+            The root category to which the product belongs to. This is same as the category of the offer
+                   container in shopping cart / product order.
+          enum:
+            - Mobile_Postpaid
+            - Mobile_Prepaid
+            - Cable_Internet_Phone
+            - Cable_TV
+            - Cable_Independent
+            - Fixed
+        startDate:
+          type: string
+          description: Contract Start Date.
+          format: date
+        endDate:
+          type: string
+          description: Contract End Date.
+          format: date
+        agreement:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgreementItemRef'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductRefOrValue'
+        productRelationship:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductRelationship'
+      description: |-
+        A product offering procured by a customer or other interested party playing a party role.
+        A product is realized as one or more service(s) and / or resource(s).
+    ProductOffering:
+      title: ProductOffering
+      required:
+        - attributeSet
+        - category
+        - id
+        - name
+        - packageTypeId
+        - stack
+        - status
+        - vat
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier of a related entity
+        name:
+          type: string
+          description: Commercial name of the product
+        category:
+          type: string
+          description: |-
+            Grouping of products within the package e.g.
+                 Tariff, Hardware, Options.
+        attributeSet:
+          type: string
+          description: Fixed set of attributes capturing all required data of a product.
+        packageTypeId:
+          type: string
+          description: Grouping of products assigned to one specific stack
+        vat:
+          type: string
+          description: Amount percentage of tax added to the product.
+        stack:
+          type: string
+          description: Stack of the product.
+        status:
+          type: string
+          description: Status of the product.
+        summaryText:
+          type: string
+          description: Text, which should be displayed on contract summary per product.
+        minimumContractPeriod:
+          type: string
+          description: Minimum contract duration in months.
+        minimumContractPeriodUnits:
+          type: string
+          description: Unit, how long the minimum runtime of the contract.
+        noticePeriod:
+          type: string
+          description: Notice period in months.
+        noticeUnits:
+          type: string
+          description: Notice period amount.
+        automaticProlongation:
+          type: string
+          description: Automatic Prolongation period in months.
+        automaticProlongationUnit:
+          type: string
+          description: SUnit, how long the runtime of the contract will be prolonged.
+        bandwidthUpstreamMin:
+          type: string
+          description: Minimum upstream bandwidth.
+        bandwidthUpstreamMax:
+          type: string
+          description: Maximum upstream bandwidth.
+        bandwidthUpstreamAvg:
+          type: string
+          description: Average upstream bandwidth.
+        bandwidthDownstreamMin:
+          type: string
+          description: Minimum downstream bandwidth.
+        bandwidthDownstreamMax:
+          type: string
+          description: Maximum downstream bandwidth.
+        bandwidthDownstreamAvg:
+          type: string
+          description: Average downstream bandwidth.
+        bandwidthUnit:
+          type: string
+          description: The unit  with which the bandwidth values are provided.
+        throttleUpstreamMax:
+          type: string
+          description: The maximum upstream bandwith, if throttled.
+        throttleDownstreamMax:
+          type: string
+          description: The maximum downstream bandwidth, if throttled.
+        throttleBandwidthUnit:
+          type: string
+          description: The unit with which the  throttle bandwidth values are provided,
+            e.g. Mbit/s.
+        grossPrice:
+          type: number
+          description: Price including tax.
+          format: float
+        startPeriod:
+          type: string
+          description: Validity period start.
+        endPeriod:
+          type: string
+          description: Validity period end.
+        price:
+          type: number
+          description: price of a product (one time charge).
+          format: float
+        characteristic:
+          type: array
+          description: product PCAT attributes.
+          items:
+            $ref: '#/components/schemas/Characteristic'
+      description: |-
+        ProductOffering reference. A product offering
+        represents entities that are orderable from the provider of the
+        catalog, this resource includes pricing information.
+    ProductRefOrValue:
+      title: ProductRefOrValue
+      required:
+        - id
+      type: object
+      properties:
+        id:
+          type: string
+          description: TechnicalId of the product from Legacy or Unique Id of the
+            device
+        phoneNumbers:
+          type: array
+          description: For products representing an TN(telefonenumber), this is the
+            assigned TN
+          items:
+            type: string
+        name:
+          type: string
+          description: Name of the product.
+        description:
+          type: string
+          description: |-
+            Is the description of the product. It could be copied from the description of the
+                 Product Offering.
+        category:
+          type: string
+          description: Grouping of products within the package e.g. Tariff, Hardware,
+            Options.
+        productSerialNumber:
+          type: string
+          description: The serialnumber of the device.
+        billingFrequency:
+          type: string
+          description: The billing frequency.This field applicable only for Cable
+            stack.
+          enum:
+            - MONTHLY
+            - QUARTERLY
+            - SEMI_ANNUALLY
+            - ANNUALLY
+        nonStandardRate:
+          type: string
+          description: Price in case of freely definable prices.This field applicable
+            only for Cable stack.
+        startDate:
+          type: string
+          description: Start date of this product (if applicable).
+          format: date
+        endDate:
+          type: string
+          description: End date of the product.
+          format: date
+        familyCategory:
+          type: string
+          description: Family category of the product. Ex:Bandbreite ,Internet-Optionen,TV
+            Tarif.
+        componentType:
+          type: string
+          description: ComponentType of the product. Ex:internet, voice.
+        specialPriceInCentExcludingVat:
+          type: string
+          description: Special Price In Cent Excluding Vat.
+        deviceType:
+          type: string
+          description: The type of device used by customer e.g. SMARTCARD,RECEIVER,SMARTDVR,CABLEMODEM,
+            OTTBOX[BC1].
+        macAddress:
+          type: string
+          description: The MAC address of the device.
+        equipmentType:
+          type: string
+          description: The specific equipment type, e.g. HD-DVR or WLAN_EMTA.
+        ownership:
+          type: string
+          description: |-
+            The ownership of the equipment, which can be 'customer' when the customer itself is the
+                   owner or 'lease' when the equipment belongs to VF and is leased by customer.
+          enum:
+            - customer
+            - lease
+        manufacturer:
+          type: string
+          description: Short name of the manufacturer of a device, e.g. AVM, Sagem,Cisco.
+        model:
+          type: string
+          description: Short name of the (converter) model, e.g. FritzB6490, RCI881TB/2,
+            SmartDVR.
+        features:
+          type: array
+          description: Available Features of the device/hardware.
+          items:
+            $ref: '#/components/schemas/FeaturesRef'
+        agreement:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgreementRef'
+        characteristic:
+          type: array
+          description: Product attributes.
+          items:
+            $ref: '#/components/schemas/Characteristic'
+        productOffering:
+          type: array
+          description: |-
+            ProductOffering reference. A product offering
+                  represents entities that are orderable from the provider of the
+                       catalog, this resource includes pricing information.
+          items:
+            $ref: '#/components/schemas/ProductOffering'
+      description: A product to be created defined by value or existing defined by
+        reference.
+    ProductRelationship:
+      title: ProductRelationship
+      required:
+        - relationshipType
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique Sharing Group ID.
+        skeletonContractNumber:
+          type: string
+          description: Skeleton Contract Number.
+        relationshipType:
+          type: string
+          description: Type of the bundle.
+          enum:
+            - GigaKombi
+            - GigaKombiTV
+            - GigaCubeBundle
+            - Red plus
+        relationshipId:
+          type: string
+          description: Relationship Id represents productInventory.id of partner.
+        relationshipSubType:
+          type: string
+          description: Indicator if the Subscriber is a Member or the owner of the
+            group.
+          enum:
+            - O
+            - M
+        relationshipTariffType:
+          type: string
+          description: Unique Identification Code of a Tariff-Group Type.
+        tariff:
+          type: string
+          description: Tariff code.
+        startDate:
+          type: string
+          description: Date when the subscriber was added to the Sharing Group.
+          format: date
+        endDate:
+          type: string
+          description: Date when the subscriber was removed from the Sharing Group.
+          format: date
+        bundleEntitles:
+          type: array
+          description: |-
+            GigaKombi bundle eligibility.Indicates if customer productInventory
+                 is eligible to become part of a GigaKombi bundle.
+          items:
+            type: string
+      description: |-
+        Linked products to the one instantiate, such as [bundled]
+         if the product is a bundle and you want to describe the bundled products inside this bundle.
