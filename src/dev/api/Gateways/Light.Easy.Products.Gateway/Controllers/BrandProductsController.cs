@@ -32,6 +32,7 @@
                 ListenerId = listenerId
             });
 
+            //Console.WriteLine(Environment.NewLine);
             new[]
              {
                 "vf",
@@ -42,6 +43,7 @@
             }.ForEach(async brand =>
             {
                 var brandRequestId = Guid.NewGuid();
+                Console.WriteLine(brand + " is requested with id " + brandRequestId);
 
                 await this.publisher.Publish<IBrandRequestSended>(new
                 {
@@ -58,12 +60,16 @@
                 {
                     BrandRequestId = brandRequestId,
                     BrandRequestListenerId = listenerId,
-                    IsSucceeded = true
+                    IsSucceeded = rmd % 2 == 0 ? "Succeeded" : "Unsucceeded"
                 });
             });
 
-
-            return this.Ok();
+            var now = DateTime.UtcNow;
+            Console.WriteLine(
+                Environment.NewLine
+                + now + 
+                Environment.NewLine);
+            return this.Ok("requested: " + now);
         }
     }
 }

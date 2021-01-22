@@ -9,7 +9,7 @@
     {
         public Guid CorrelationId { get; set; }
 
-        public List<(Guid id, bool isSucceeded)> BrandResponses { get; set; } = new List<(Guid id, bool isSucceeded)>();
+        public List<(Guid id, string isSucceeded)> BrandResponses { get; set; } = new List<(Guid id, string isSucceeded)>();
 
         public List<(Guid requestId, Guid? ExpirationTokenId)> ScheduleRequests { get; set; } = new List<(Guid requestId, Guid? ExpirationTokenId)>();
 

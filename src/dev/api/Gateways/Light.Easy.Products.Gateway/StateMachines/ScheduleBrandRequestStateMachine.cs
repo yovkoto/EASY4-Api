@@ -47,16 +47,17 @@
 
             During(this.Scheduling,
                 When(this.RequestExpired)
-                    .Then(x =>  Console.WriteLine($"Unsuccess received: {x.Data.BrandRequestId} | {false}"))
+                    .Then(x =>  Console.WriteLine($"Time is up: {x.Data.BrandRequestId}"))
                     .PublishAsync(x => x.Init<IExipireBrandRequestInListener>(new
                     {
                         ScheduleId = x.Instance.CorrelationId,
                         x.Data.BrandRequestId,
                         x.Data.BrandRequestListenerId
-                    })),
+                    }))
+                    .Finalize(),
 
                 When(this.EndScheduling)
-                    .Then(x => Console.WriteLine($"End  received: {x.Data.BrandRequestId}"))
+                    .Then(x => Console.WriteLine($"End scheduling: {x.Data.BrandRequestId}"))
                     .Finalize());
 
             SetCompletedWhenFinalized();

@@ -60,7 +60,7 @@
                 When(this.RequestExpired)
                     .Then(x =>
                     {
-                        x.Instance.BrandResponses.Add((id: x.Data.BrandRequestId, isSucceeded: false));
+                        x.Instance.BrandResponses.Add((id: x.Data.BrandRequestId, isSucceeded: "Unsucceeded"));
                     }),
 
                 When(this.ResponseReceived)
@@ -78,7 +78,19 @@
                             context.Data.BrandRequestId,
                             context.Data.BrandRequestListenerId
                         })))
-                ); ;
+                );
+
+            DuringAny(
+                When(this.RequestExpired)
+                    .If(c => c.Instance.BrandResponses.Count == 5,
+                    c => c.Finalize()),
+
+                When(this.ResponseReceived)
+                    .If(c => c.Instance.BrandResponses.Count == 5,
+                    c => c.Finalize())
+                );
+
+            SetCompletedWhenFinalized();
         }
     }
 }

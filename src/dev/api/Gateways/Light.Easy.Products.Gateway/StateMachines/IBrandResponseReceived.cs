@@ -8,6 +8,6 @@
 
         Guid BrandRequestListenerId { get; }
 
-        bool IsSucceeded { get; }
+        string IsSucceeded { get; }
     }
 }
