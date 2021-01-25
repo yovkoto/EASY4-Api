@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using Automatonymous;
+    using Automatonymous.Binders;
     using Light.Easy.Domain.Data.DTO;
     using MassTransit;
     using Newtonsoft.Json;
@@ -23,6 +24,7 @@
         public Event<IBrandResponseReceived> ResponseReceived { get; }
 
         public Event<IExipireBrandRequestInListener> RequestExpired { get; }
+
         public BrandRequestListenerStateMachine()
         {
             InstanceState(x => x.CurrentState, this.Created, this.Listening);
@@ -98,9 +100,8 @@
                     },
                     c => c.Then(context =>
                     {
-                        //Problem with Tuple
-                        var t = JsonConvert.SerializeObject(context.Instance.BrandResponses, Formatting.Indented);
-                        Console.WriteLine(t);
+                        var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                        Console.WriteLine(serObj);
                     })
                     .Finalize()),
 
@@ -111,8 +112,8 @@
                     },
                     c => c.Then(context =>
                     {
-                        var t = JsonConvert.SerializeObject(context.Instance.BrandResponses, Formatting.Indented);
-                        Console.WriteLine(t);
+                        var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                        Console.WriteLine(serObj);
                     })
                     .Finalize())
                 );
