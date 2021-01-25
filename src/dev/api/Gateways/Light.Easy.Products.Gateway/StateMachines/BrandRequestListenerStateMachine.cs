@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using Automatonymous;
+    using Light.Easy.Domain.Data.DTO;
     using MassTransit;
+    using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
     using System.Linq;
 
     public class BrandRequestListenerStateMachine :
@@ -18,7 +21,7 @@
         public Event<IBrandRequestSended> RequestSended { get; }
 
         public Event<IBrandResponseReceived> ResponseReceived { get; }
-        
+
         public Event<IExipireBrandRequestInListener> RequestExpired { get; }
         public BrandRequestListenerStateMachine()
         {
@@ -34,7 +37,12 @@
 
             Initially(
                 When(this.Notify)
-                    .Then(x => x.Instance.CorrelationId = x.Data.ListenerId)
+                    .Then(x =>
+                    {
+                        x.Instance.CorrelationId = x.Data.ListenerId;
+                        x.Instance.BrandResponses = new List<(Guid Id, BrandDTO Brand)>();
+                        x.Instance.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
+                    })
                     .TransitionTo(this.Listening)
                 );
 
@@ -42,13 +50,15 @@
                 When(this.RequestSended)
                     .If(c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
                         c => c
-                        .PublishAsync(context =>
+                        .PublishAsync(async context =>
                         {
                             var scheduleId = Guid.NewGuid();
 
-                            context.Instance.ScheduleRequests.Add((requestId: context.Data.BrandRequestId, scheduleId));
+                            context.Instance.ScheduleRequests.Add((RequestId: context.Data.BrandRequestId, scheduleId));
+
                             Console.WriteLine("Start schedule: " + context.Data.BrandRequestId + Environment.NewLine);
-                            return context.Init<IStartScheduleRequest>(new
+
+                            return await context.Init<IStartScheduleRequest>(new
                             {
                                 ScheduleId = scheduleId,
                                 context.Data.BrandRequestId,
@@ -60,34 +70,51 @@
                 When(this.RequestExpired)
                     .Then(x =>
                     {
-                        x.Instance.BrandResponses.Add((id: x.Data.BrandRequestId, isSucceeded: "Unsucceeded"));
+                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: new BrandDTO()));
                     }),
 
                 When(this.ResponseReceived)
-                    .If(c => !c.Instance.BrandResponses.Select(x => x.id).Contains(c.Data.BrandRequestId) &&
-                             c.Instance.ScheduleRequests.Select(x => x.requestId).Contains(c.Data.BrandRequestId),
+                    .If(c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
+                             c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.BrandRequestId),
                         c => c
                         .PublishAsync(context => context.Init<IEndScheduleRequest>(new
                         {
-                            ScheduleId = context.Instance.ScheduleRequests.FirstOrDefault(x => x.requestId == context.Data.BrandRequestId).ExpirationTokenId.Value,
+                            ScheduleId = context.Instance.ScheduleRequests.FirstOrDefault(x => x.RequestId == context.Data.BrandRequestId).ExpirationTokenId.Value,
                             context.Data.BrandRequestId,
                             context.Data.BrandRequestListenerId
                         }))
                         .Then(x =>
                         {
-                            Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.IsSucceeded}");
-                            x.Instance.BrandResponses.Add((id: x.Data.BrandRequestId, isSucceeded: x.Data.IsSucceeded));
+                            Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.Brand.Products.Count}");
+                            x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
                         }))
                 );
 
             DuringAny(
                 When(this.RequestExpired)
-                    .If(c => c.Instance.BrandResponses.Count == 5,
-                    c => c.Finalize()),
+                    .If(c =>
+                    {
+                        return c.Instance.BrandResponses.Count == 5;
+                    },
+                    c => c.Then(context =>
+                    {
+                        //Problem with Tuple
+                        var t = JsonConvert.SerializeObject(context.Instance.BrandResponses, Formatting.Indented);
+                        Console.WriteLine(t);
+                    })
+                    .Finalize()),
 
                 When(this.ResponseReceived)
-                    .If(c => c.Instance.BrandResponses.Count == 5,
-                    c => c.Finalize())
+                    .If(c =>
+                    {
+                        return c.Instance.BrandResponses.Count == 5;
+                    },
+                    c => c.Then(context =>
+                    {
+                        var t = JsonConvert.SerializeObject(context.Instance.BrandResponses, Formatting.Indented);
+                        Console.WriteLine(t);
+                    })
+                    .Finalize())
                 );
 
             SetCompletedWhenFinalized();

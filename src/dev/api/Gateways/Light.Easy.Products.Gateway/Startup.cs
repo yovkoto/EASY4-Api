@@ -35,8 +35,8 @@ namespace Light.Easy.Products.Gateway
                 configuration: default,
                 stateMachines: new[]
                 {
-                    typeof(BrandStateMachine),
                     typeof(BrandRequestListenerStateMachine),
+                    typeof(BrandStateMachine),
                     typeof(ScheduleBrandRequestStateMachine)
                 }
                 )

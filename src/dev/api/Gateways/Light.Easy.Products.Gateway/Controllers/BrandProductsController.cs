@@ -1,13 +1,16 @@
 ﻿namespace Light.Easy.Products.Gateway.Controllers
 {
     using Light.Easy.Products.Gateway.Services;
-    using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Products.Gateway.StateMachines;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
     using System;
-    using Light.Easy.Products.Gateway.StateMachines;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
+    using System.Diagnostics;
+    using System.Linq;
     using System.Threading;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
@@ -23,9 +26,15 @@
             this.brandService = brandService;
         }
 
+        [HttpGet("w")]
+        public ActionResult Set() => this.Ok();
+
         [HttpGet]
         public async Task<ActionResult> Get()
         {
+            var sw = new Stopwatch();
+            sw.Start();
+
             var listenerId = Guid.NewGuid();
 
             await this.publisher.Publish<INotifyListener>(new
@@ -33,15 +42,16 @@
                 ListenerId = listenerId
             });
 
-            //Console.WriteLine(Environment.NewLine);
-            new[]
+            var brands = new[]
              {
                 "vf",
                 "otelo",
                 "kabel",
                 "dsl",
                 "unity"
-            }.ForEach(async brand =>
+            };
+
+            foreach (var brand in brands.AsParallel())
             {
                 var brandRequestId = Guid.NewGuid();
                 Console.WriteLine(brand + " is requested with id " + brandRequestId);
@@ -52,25 +62,25 @@
                     BrandRequestListenerId = listenerId
                 });
 
-                //var brandResponse = await this.brandService.GetBrand(brand);
-
-                var rmd = new Random().Next(1000, 7000);
-                Task.Delay(rmd);
-                //Thread.Sleep(rmd);
+                var brandResponse = await this.brandService.GetBrand(brand);
 
                 await this.publisher.Publish<IBrandResponseReceived>(new
                 {
                     BrandRequestId = brandRequestId,
                     BrandRequestListenerId = listenerId,
-                    IsSucceeded = rmd % 2 == 0 ? "Succeeded" : "Unsucceeded"
+                    Brand = brandResponse
                 });
-            });
+            }
 
             var now = DateTime.UtcNow;
             Console.WriteLine(
                 Environment.NewLine
-                + now + 
+                + now +
                 Environment.NewLine);
+
+            Console.WriteLine(sw.Elapsed);
+            sw.Stop();
+
             return this.Ok("requested: " + now);
         }
     }

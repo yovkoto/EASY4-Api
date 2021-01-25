@@ -3,6 +3,7 @@
     using Automatonymous;
     using MassTransit;
     using System;
+    using System.Threading.Tasks;
 
     public class ScheduleBrandRequestStateMachine :
         MassTransitStateMachine<ScheduleBrandRequest>
@@ -25,18 +26,21 @@
             Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
             Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-            Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
+            Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromMilliseconds(1200));
 
             Initially(
                 When(this.StartScheduling)
                     .Then(x =>
                     {
-                        x.Instance.CorrelationId = x.Data.ScheduleId;
-                        x.Instance.BrandRequestId = x.Data.BrandRequestId;
-                        x.Instance.BrandRequestListenerId = x.Data.BrandRequestListenerId;
+                        //Task.Run(() =>
+                        //{
+                            x.Instance.CorrelationId = x.Data.ScheduleId;
+                            x.Instance.BrandRequestId = x.Data.BrandRequestId;
+                            x.Instance.BrandRequestListenerId = x.Data.BrandRequestListenerId;
+                        //});
                     })
                     .Schedule(this.BrandRequestExpired,
-                            context => context.Init<IBrandRequestExpired>(new
+                            async context => await context.Init<IBrandRequestExpired>(new
                                 {
                                     ScheduleId = context.Instance.CorrelationId,
                                     context.Data.BrandRequestId,
@@ -57,7 +61,7 @@
                     .Finalize(),
 
                 When(this.EndScheduling)
-                    .Then(x => Console.WriteLine($"End scheduling: {x.Data.BrandRequestId}"))
+                    //.Then(x => Console.WriteLine($"End scheduling: {x.Data.BrandRequestId}"))
                     .Finalize());
 
             SetCompletedWhenFinalized();
