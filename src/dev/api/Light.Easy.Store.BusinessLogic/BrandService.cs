@@ -17,27 +17,21 @@
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
-        public async Task<IQueryable<Brand>> All()
-        {
-            return this.mainRepository.Query()
-                .Include(x => x.Products)
-                .Include(x => x.Options)
-                .Include(x => x.Hardware);
-        }
+        public async Task<Brand> All()
+            => await this.mainRepository.Query()
+                    .Include(x => x.Products)
+                    .Include(x => x.Options)
+                    .Include(x => x.Hardware)
+                    .FirstOrDefaultAsync();
 
         public IEnumerable<Brand> Get()
-        {
-            return this.mainRepository.Query().ToList();
-        }
+            => this.mainRepository.Query().ToList();
 
         public Brand GetById(int key)
-        {
-            return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
-        }
+            => this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
 
         public async Task<Brand> GetByKey(string key)
-        {
-            return await this.mainRepository.Query()
+            => await this.mainRepository.Query()
                 .Where(x => x.Key == key)
                 .Include(x => x.Products)
                     .ThenInclude(z => z.ProductHardware)
@@ -45,6 +39,5 @@
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();
-        }
     }
 }

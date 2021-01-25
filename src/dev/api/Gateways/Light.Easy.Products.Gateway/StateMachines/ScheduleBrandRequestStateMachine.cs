@@ -26,7 +26,7 @@
             Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
             Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
 
-            Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromMilliseconds(1200));
+            Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromMilliseconds(2000));
 
             Initially(
                 When(this.StartScheduling)

@@ -24,7 +24,7 @@
     /// <typeparam name="TKey">The key type</typeparam>
     public interface IReadService<TEntity, TKey>
     {
-        Task<IQueryable<TEntity>> All();
+        Task<TEntity> All();
 
         /// <summary>
         /// Returns all <typeparamref name="TEntity"/>s.
