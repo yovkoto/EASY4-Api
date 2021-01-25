@@ -2,12 +2,10 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Light.Easy.Domain.Messaging.State
+namespace Light.Easy.Domain.Messaging.Abstractions
 {
-    public interface IStateRequestExpired
+    public interface IRequestSended
     {
-        Guid ScheduleId { get; }
-
         Guid RequestId { get; }
 
         Guid RequestListenerId { get; }

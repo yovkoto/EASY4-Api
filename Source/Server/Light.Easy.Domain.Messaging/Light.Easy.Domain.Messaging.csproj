@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain\Light.Easy.Domain.csproj" />
   </ItemGroup>
 

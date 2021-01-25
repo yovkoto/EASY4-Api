@@ -2,14 +2,14 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Light.Easy.Domain.Messaging.State
+namespace Light.Easy.Domain.Messaging.Abstractions
 {
-    public interface IResponseReceived
+    public interface IEndScheduleRequest
     {
+        Guid ScheduleId { get; }
+
         Guid RequestId { get; }
 
         Guid RequestListenerId { get; }
-
-        string IsSucceeded { get; }
     }
 }

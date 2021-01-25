@@ -95,6 +95,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EPOS", "EPOS", "{29B7FEF0-D
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Store.Web", "Light.Easy.Store.Web\Light.Easy.Store.Web.csproj", "{8BC97AE4-70C5-4273-99E7-FD82550D4CB2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Domain.Messaging.Abstractions", "Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj", "{01E89B84-388E-4B45-B1F4-00FE1E4A1023}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -229,6 +231,10 @@ Global
 		{8BC97AE4-70C5-4273-99E7-FD82550D4CB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8BC97AE4-70C5-4273-99E7-FD82550D4CB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8BC97AE4-70C5-4273-99E7-FD82550D4CB2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01E89B84-388E-4B45-B1F4-00FE1E4A1023}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01E89B84-388E-4B45-B1F4-00FE1E4A1023}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01E89B84-388E-4B45-B1F4-00FE1E4A1023}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01E89B84-388E-4B45-B1F4-00FE1E4A1023}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
