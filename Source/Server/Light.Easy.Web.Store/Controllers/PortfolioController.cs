@@ -14,13 +14,13 @@ using Microsoft.Extensions.Logging;
 namespace Light.Easy.Web.Store.Controllers
 {
     [Route("/")]
-    public class StoreController : ApiController
+    public class PortfolioController : ApiController
     {
-        readonly ILogger<StoreController> logger;
+        readonly ILogger<PortfolioController> logger;
         private readonly IBus publisher;
         //readonly IPublishEndpoint publisher;
 
-        public StoreController(IBus publisher)
+        public PortfolioController(IBus publisher)
         {
             //this.logger = logger;
           this.publisher = publisher;

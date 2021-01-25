@@ -45,9 +45,6 @@ namespace Light.Easy.Domain.Infrastructure
                     mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq => ConfigureBus(context, consumers)));
                 });
 
-            // Core registrations
-            //services.AddScoped<IHostedService, MassTransitConsoleHostedService>();
-
             services.AddMassTransitHostedService();
 
             return services;

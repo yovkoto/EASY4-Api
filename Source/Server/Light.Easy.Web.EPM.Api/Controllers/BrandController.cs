@@ -14,6 +14,7 @@
     public class BrandController : ReadController<Brand, int>
     {
         private readonly ILogger<BrandController> logger;
+
         private readonly IBrandService brandService;
 
         public BrandController(

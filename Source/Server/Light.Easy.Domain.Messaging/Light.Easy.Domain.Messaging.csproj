@@ -8,4 +8,8 @@
     <ProjectReference Include="..\Light.Easy.Domain\Light.Easy.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="NewFolder\" />
+  </ItemGroup>
+
 </Project>

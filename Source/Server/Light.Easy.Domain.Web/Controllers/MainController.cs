@@ -11,8 +11,7 @@ namespace Light.Easy.Domain.Web.Controllers
     public class MainController : ApiController
     {
         [HttpGet]
-        [Route("{action}")]
-        public async Task<ActionResult<ContainerContext>> Context()
+        public async Task<ActionResult<ContainerContext>> Get()
         {
             return this.Ok(ContainerContext.Current);
         }
