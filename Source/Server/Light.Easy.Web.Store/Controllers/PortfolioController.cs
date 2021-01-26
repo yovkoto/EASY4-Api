@@ -17,12 +17,11 @@ namespace Light.Easy.Web.Store.Controllers
     public class PortfolioController : ApiController
     {
         readonly ILogger<PortfolioController> logger;
+
         private readonly IBus publisher;
-        //readonly IPublishEndpoint publisher;
 
         public PortfolioController(IBus publisher)
         {
-            //this.logger = logger;
           this.publisher = publisher;
         }
 

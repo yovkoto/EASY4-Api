@@ -18,5 +18,4 @@
     <ProjectReference Include="..\Light.Easy.Domain\Light.Easy.Domain.csproj" />
   </ItemGroup>
 
-
 </Project>
