@@ -5,23 +5,27 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using System;
 
-    public class ScheduleBrandRequestStateMachine :
+    public class ScheduleRequestState :
         MassTransitStateMachine<ScheduleRequest>  
     {
         public State Scheduling { get; }
 
         public Event<IStartScheduleRequest> StartScheduling { get; }
+
         public Event<IEndScheduleRequest> EndScheduling { get; }
+
         public Event<IRequestExpired> RequestExpired { get; }
 
         public Schedule<ScheduleRequest, IRequestExpired> BrandRequestExpired { get; }
 
-        public ScheduleBrandRequestStateMachine()
+        public ScheduleRequestState()
         {
             InstanceState(x => x.CurrentState, this.Scheduling);
 
             Event(() => this.StartScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
+
             Event(() => this.EndScheduling, x => x.CorrelateById(m => m.Message.ScheduleId));
+
             Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.ScheduleId));
 
             Schedule(() => this.BrandRequestExpired, x => x.ExpirationTokenId, x => x.Delay = TimeSpan.FromSeconds(5));
