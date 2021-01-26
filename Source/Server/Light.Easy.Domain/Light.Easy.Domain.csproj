@@ -10,12 +10,17 @@
   
   <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="8.1.0" />
+<<<<<<< HEAD:Source/Server/Light.Easy.Domain/Light.Easy.Domain.csproj
     <PackageReference Include="MassTransit.Extensions.DependencyInjection" Version="7.1.2" />
+=======
+    
+>>>>>>> sample-saga:src/dev/api/Light.Easy/Light.Easy.csproj
     <PackageReference Include="MassTransit.RabbitMQ" Version="7.1.2" />
     <PackageReference Include="MassTransit.AspNetCore" Version="7.1.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="5.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="5.0.1" />
     <PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
+    <PackageReference Include="Refit.HttpClientFactory" Version="5.2.4" />
   </ItemGroup>
 
   <ItemGroup>

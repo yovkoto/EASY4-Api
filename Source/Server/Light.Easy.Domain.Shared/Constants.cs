@@ -11,22 +11,5 @@
         {
             public static string DateISO => "yyyy-MM-dd";
         }
-
-        public static class Containers
-        { 
-            public static string Store => "store";
-            public static string Booking => "booking";
-            public static string EPM => "epm";
-            public static string Gateway => "gateway";
-        }
-
-        public static class HttpContentType
-        {
-            public static string ApplicationJson = "application/json";
-
-            public static string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
-
-            public static string ApplicationPdf = "application/pdf";
-        }
     }
 }

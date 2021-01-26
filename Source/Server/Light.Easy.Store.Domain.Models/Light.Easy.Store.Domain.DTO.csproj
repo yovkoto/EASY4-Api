@@ -5,6 +5,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+<<<<<<< HEAD
+<<<<<<< HEAD:Source/Server/Light.Easy.Store.Domain.Models/Light.Easy.Store.Domain.DTO.csproj
+=======
+    <ProjectReference Include="..\Light.Easy.Data\Light.Easy.Data.csproj" />
+    <ProjectReference Include="..\Light.Easy.Shared\Light.Easy.Shared.csproj" />
+>>>>>>> sample-saga:Source/Server/Light.Easy.Models.DTO/Light.Easy.Models.DTO.csproj
+=======
+>>>>>>> sample-saga
     <ProjectReference Include="..\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj" />
   </ItemGroup>
 
