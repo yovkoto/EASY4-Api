@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines.Schedule
+﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using Automatonymous;
     using System;
@@ -11,7 +11,7 @@
         public Guid? ExpirationTokenId { get; set; }
 
         public Guid BrandRequestId { get; set; }
-
+        
         public Guid BrandRequestListenerId { get; set; }
 
         public int CurrentState { get; set; }

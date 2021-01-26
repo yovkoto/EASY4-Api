@@ -2,7 +2,6 @@
 {
     using Light.Easy.Products.Gateway.Services;
     using Light.Easy.Products.Gateway.StateMachines;
-    using Light.Easy.Products.Gateway.StateMachines.Brand;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System;
@@ -26,6 +25,9 @@
             this.publisher = publisher;
             this.brandService = brandService;
         }
+
+        [HttpGet("w")]
+        public ActionResult Set() => this.Ok();
 
         [HttpGet]
         public async Task<ActionResult> Get()

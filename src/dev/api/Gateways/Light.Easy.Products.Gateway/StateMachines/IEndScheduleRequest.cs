@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines.Schedule
+﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using System;
 

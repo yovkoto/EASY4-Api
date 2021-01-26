@@ -12,8 +12,10 @@
 
         public HardwareController(
             IHardwareService hardwareService,
-            ILogger<HardwareController> logger)
-                : base(hardwareService)
-                    => (this.hardwareService, this.logger) = (hardwareService, logger);
+            ILogger<HardwareController> logger) : base(hardwareService)
+        {
+            this.logger = logger;
+            this.hardwareService = hardwareService;
+        }
     }
 }

@@ -1,10 +1,9 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines.Schedule
+﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using Automatonymous;
-    using Light.Easy.Products.Gateway.StateMachines.Brand;
-    using Light.Easy.Products.Gateway.StateMachines.Listener;
     using MassTransit;
     using System;
+    using System.Threading.Tasks;
 
     public class ScheduleBrandRequestStateMachine :
         MassTransitStateMachine<ScheduleBrandRequest>
@@ -17,6 +16,7 @@
         public Event<IBrandRequestExpired> RequestExpired { get; }
 
         public Schedule<ScheduleBrandRequest, IBrandRequestExpired> BrandRequestExpired { get; }
+
 
         public ScheduleBrandRequestStateMachine()
         {
@@ -32,29 +32,32 @@
                 When(this.StartScheduling)
                     .Then(x =>
                     {
-                        x.Instance.CorrelationId = x.Data.ScheduleId;
-                        x.Instance.BrandRequestId = x.Data.BrandRequestId;
-                        x.Instance.BrandRequestListenerId = x.Data.BrandRequestListenerId;
+                        //Task.Run(() =>
+                        //{
+                            x.Instance.CorrelationId = x.Data.ScheduleId;
+                            x.Instance.BrandRequestId = x.Data.BrandRequestId;
+                            x.Instance.BrandRequestListenerId = x.Data.BrandRequestListenerId;
+                        //});
                     })
                     .Schedule(this.BrandRequestExpired,
                             async context => await context.Init<IBrandRequestExpired>(new
-                            {
-                                ScheduleId = context.Instance.CorrelationId,
-                                context.Data.BrandRequestId,
-                                context.Data.BrandRequestListenerId
-                            }))
+                                {
+                                    ScheduleId = context.Instance.CorrelationId,
+                                    context.Data.BrandRequestId,
+                                    context.Data.BrandRequestListenerId
+                                }))
                     .TransitionTo(this.Scheduling)
                 );
 
             During(this.Scheduling,
                 When(this.RequestExpired)
+                    .Then(x =>  Console.WriteLine($"Time is up: {x.Data.BrandRequestId}"))
                     .PublishAsync(x => x.Init<IExipireBrandRequestInListener>(new
                     {
                         ScheduleId = x.Instance.CorrelationId,
                         x.Data.BrandRequestId,
                         x.Data.BrandRequestListenerId
                     }))
-                    .Then(x => Console.WriteLine($"Time is up: {x.Data.BrandRequestId}"))
                     .Finalize(),
 
                 When(this.EndScheduling)

@@ -1,10 +1,8 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines.Listener
+﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using Automatonymous;
     using Automatonymous.Binders;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Products.Gateway.StateMachines.Brand;
-    using Light.Easy.Products.Gateway.StateMachines.Schedule;
     using MassTransit;
     using Newtonsoft.Json;
     using System;
@@ -29,7 +27,7 @@
 
         public BrandRequestListenerStateMachine()
         {
-            InstanceState(x => x.CurrentState, Created, Listening);
+            InstanceState(x => x.CurrentState, this.Created, this.Listening);
 
             Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
 
@@ -96,31 +94,31 @@
 
             DuringAny(
                 When(this.RequestExpired)
-                    .Print()
-                    .Finalize(),
+                    .If(c =>
+                    {
+                        return c.Instance.BrandResponses.Count == 5;
+                    },
+                    c => c.Then(context =>
+                    {
+                        var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                        Console.WriteLine(serObj);
+                    })
+                    .Finalize()),
 
-                When(this.
-                ResponseReceived)
-                    .Print()
-                    .Finalize()
+                When(this.ResponseReceived)
+                    .If(c =>
+                    {
+                        return c.Instance.BrandResponses.Count == 5;
+                    },
+                    c => c.Then(context =>
+                    {
+                        var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                        Console.WriteLine(serObj);
+                    })
+                    .Finalize())
                 );
 
             SetCompletedWhenFinalized();
         }
-    }
-
-    public static class BrandRequestListenerExtensions
-    {
-        public static EventActivityBinder<BrandRequestListener, TData> Print<TData>(this EventActivityBinder<BrandRequestListener, TData> binder)
-            where TData : class, IBrand
-            => binder.If(condition =>
-                {
-                    return condition.Instance.BrandResponses.Count == 5;
-                },
-                callback => callback.Then(context =>
-                {
-                    var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
-                    Console.WriteLine(serObj);
-                }));
     }
 }

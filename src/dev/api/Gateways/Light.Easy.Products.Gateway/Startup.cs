@@ -1,9 +1,6 @@
 namespace Light.Easy.Products.Gateway
 {
     using Domain.Infrastructure;
-    using Light.Easy.Products.Gateway.StateMachines.Brand;
-    using Light.Easy.Products.Gateway.StateMachines.Listener;
-    using Light.Easy.Products.Gateway.StateMachines.Schedule;
     using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;

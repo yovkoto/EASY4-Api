@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines.Listener
+﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using System;
 

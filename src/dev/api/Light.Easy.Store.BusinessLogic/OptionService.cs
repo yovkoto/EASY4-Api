@@ -18,21 +18,20 @@
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
-        public async Task<Option> All()
+        public async Task<IQueryable<Option>> All()
         {
-            return await this.mainRepository.Query()
-                .Include(x => x.ExcludesOptions)
-                .FirstOrDefaultAsync();
+            return this.mainRepository.Query()
+                .Include(x => x.ExcludesOptions);
         }
 
-        public async Task<IEnumerable<Option>> Get()
+        public IEnumerable<Option> Get()
         {
-            return await this.mainRepository.Query().ToListAsync();
+            return this.mainRepository.Query().ToList();
         }
 
-        public async Task<Option> GetById(int key)
+        public Option GetById(int key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
+            return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
         }
 
         public async Task<Option> GetByKey(string key)

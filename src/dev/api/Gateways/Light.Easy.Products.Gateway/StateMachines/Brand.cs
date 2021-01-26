@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines.Brand
+﻿namespace Light.Easy.Products.Gateway.StateMachines
 {
     using Automatonymous;
     using Light.Easy.Domain.Data.DTO;

@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     /// <summary>
     /// Provides an <see cref="ReadController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadService{TEntity, TKey}"/> for business logic layer.
@@ -29,9 +28,9 @@
         /// </summary>
         /// <returns>All <typeparamref name="TEntity"/>s.</returns>
         [HttpGet]
-        public virtual async Task<IEnumerable<TEntity>> Get()
+        public virtual IEnumerable<TEntity> Get()
         {
-            return await this.readService.Get();
+            return this.readService.Get();
         }
 
         /// <summary>
@@ -40,9 +39,9 @@
         /// <param name="key">The key.</param>
         /// <returns>The <typeparamref name="TEntity"/>s for the given <paramref name="key"/></returns>
         [HttpGet("{key}")]
-        public virtual async Task<TEntity> Get(TKey key)
+        public virtual TEntity Get(TKey key)
         {
-            return await this.readService.GetById(key);
+            return this.readService.GetById(key);
         }
     }
 
@@ -70,9 +69,9 @@
         /// </summary>
         /// <returns>All <typeparamref name="TEntity"/>s.</returns>
         [HttpGet]
-        public virtual async Task<IEnumerable<TEntity>> Get()
+        public virtual IEnumerable<TEntity> Get()
         {
-            return await this.readService.Get();
+            return this.readService.Get();
         }
     }
 }

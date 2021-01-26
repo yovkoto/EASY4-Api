@@ -18,23 +18,23 @@
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
-        public async Task<Hardware> All()
+        public async Task<IQueryable<Hardware>> All()
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync();
+            return this.mainRepository.Query();
         }
 
-        public async Task<IEnumerable<Hardware>> Get()
+        public IEnumerable<Hardware> Get()
         {
-            return await this.mainRepository
+            return this.mainRepository
                 .Query()
-                .ToListAsync();
+                .ToList();
         }
 
-        public async Task<Hardware> GetById(int key)
+        public Hardware GetById(int key)
         {
-            return await this.mainRepository
+            return this.mainRepository
                 .Query()
-                .FirstOrDefaultAsync(x => x.Id == key);
+                .FirstOrDefault(x => x.Id == key);
         }
 
         public async Task<Hardware> GetByKey(string key)
