@@ -28,5 +28,14 @@
 
             public static string ApplicationPdf = "application/pdf";
         }
+
+        public class ErrorCodes
+        {
+            public static class Internal
+            {
+                public static string UnknownError = "0x00001";
+                public static string UnknownResponseError = "0x00002";
+            }
+        }
     }
 }
