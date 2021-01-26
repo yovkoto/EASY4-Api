@@ -87,9 +87,9 @@
                         //rmq.UseHealthCheck(context);
                         rmq.UseDelayedExchangeMessageScheduler();
 
-                        //rmq.Lazy = true;
+                        rmq.Lazy = true;
 
-                        rmq.UseInMemoryOutbox(c => c.ConcurrentMessageDelivery = true );
+                        rmq.UseInMemoryOutbox();
 
                         rmq.ConfigureEndpoints(context);
                     }));
