@@ -14,7 +14,7 @@
         /// Returns all <typeparamref name="TEntity"/>s.
         /// </summary>
         /// <returns>All <typeparamref name="TEntity"/>s.</returns>
-        IEnumerable<TEntity> Get();
+        Task<IEnumerable<TEntity>> Get();
     }
 
     /// <summary>
@@ -24,20 +24,20 @@
     /// <typeparam name="TKey">The key type</typeparam>
     public interface IReadService<TEntity, TKey>
     {
-        Task<IQueryable<TEntity>> All();
+        Task<TEntity> All();
 
         /// <summary>
         /// Returns all <typeparamref name="TEntity"/>s.
         /// </summary>
         /// <returns>All <typeparamref name="TEntity"/>s.</returns>
-        IEnumerable<TEntity> Get();
+        Task<IEnumerable<TEntity>> Get();
 
         /// <summary>
         /// Get the <typeparamref name="TEntity"/> by the given <paramref name="key"/> parameter.
         /// </summary>
         /// <param name="key">The <typeparamref name="TKey"/>.</param>
         /// <returns>The <typeparamref name="TEntity"/> for the given <paramref name="key"/></returns>
-        TEntity GetById(TKey key);
+        Task<TEntity> GetById(TKey key);
 
         Task<TEntity> GetByKey(string key);
     }

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines
+﻿namespace Light.Easy.Products.Gateway.StateMachines.Brand
 {
     using Automatonymous;
 
@@ -29,7 +29,7 @@
             //            context.Instance.BrandRequestListenerId = context.Data.BrandRequestListenerId;
             //        })
             //        .TransitionTo(this.Pended)
-                //);
+            //);
 
             //During(this.Pended,
             //    When())
