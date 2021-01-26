@@ -24,11 +24,11 @@
                     .Include(x => x.Hardware)
                     .FirstOrDefaultAsync();
 
-        public IEnumerable<Brand> Get()
-            => this.mainRepository.Query().ToList();
+        public async Task<IEnumerable<Brand>> Get()
+            => await this.mainRepository.Query().ToListAsync();
 
-        public Brand GetById(int key)
-            => this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
+        public async Task<Brand> GetById(int key)
+            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
 
         public async Task<Brand> GetByKey(string key)
             => await this.mainRepository.Query()

@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Products.Gateway.StateMachines
+﻿namespace Light.Easy.Products.Gateway.StateMachines.Brand
 {
     using System;
 
-    public interface IExipireBrandRequestInListener
+    public interface IBrandRequestExpired
     {
         Guid ScheduleId { get; }
 

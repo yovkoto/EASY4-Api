@@ -16,19 +16,19 @@
         {
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
-        public async Task<IQueryable<Product>> All()
+        public async Task<Product> All()
         {
-            return this.mainRepository.Query();
+            return await this.mainRepository.Query().FirstOrDefaultAsync();
         }
 
-        public IEnumerable<Product> Get()
+        public async Task<IEnumerable<Product>> Get()
         {
-            return this.mainRepository.Query().ToList();
+            return await this.mainRepository.Query().ToListAsync();
         }
 
-        public Product GetById(int key)
+        public async Task<Product> GetById(int key)
         {
-            return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
         }
 
         public async Task<Product> GetByKey(string key)

@@ -28,15 +28,16 @@
         [HttpGet("list")]
         public async Task<ActionResult<IEnumerable<BrandDTO>>> List()
         {
-            //return this.Ok(this.Mapper.ProjectTo<BrandDTO>(await this.brandService.All().To<>).ToList());
-            return this.Ok((await this.brandService.All()).To<BrandDTO>());
+            return this.Ok(
+                               (await this.brandService.All()).To<BrandDTO>()
+                           );
         }
 
         [HttpGet("single/{brand}")]
         public async Task<ActionResult<BrandDTO>> GetSingle(string brand)
-        {
-            var br = await this.brandService.GetByKey(brand);
-            return this.Ok(br.ToDTO());
-        }
+            => this.Ok(
+                (await this.brandService.GetByKey(brand)
+                    ).ToDTO()
+                );
     }
 }
