@@ -16,5 +16,9 @@
 
         [JsonProperty("hardware")]
         public ICollection<Hardware> Hardware { get; set; }
+<<<<<<< HEAD
+=======
+        //public ICollection<ProductHardware> productsWithHardware { get; set; }
+>>>>>>> sample-saga
     }
 }

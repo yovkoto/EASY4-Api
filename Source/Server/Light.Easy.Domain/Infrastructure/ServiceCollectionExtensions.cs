@@ -25,7 +25,6 @@
             services
                 .AddDatabase<TDbContext>(configuration)
                 .AddApplicationSettings(configuration)
-                .AddAutoMapperProfile(Assembly.GetCallingAssembly())
                 .AddCors()
                 .AddHttpContextAccessor();
 
@@ -64,10 +63,58 @@
                     configuration.GetSection(nameof(ApplicationSettings)),
                     config => config.BindNonPublicProperties = true);
 
+<<<<<<< HEAD:Source/Server/Light.Easy.Domain/Infrastructure/ServiceCollectionExtensions.cs
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
             => services.AddAutoMapper(
                 (_, config) => config
                         .AddProfile(new MappingProfile(assembly)),
                 Array.Empty<Assembly>());
+=======
+        public static IServiceCollection AddMessaging(
+            this IServiceCollection services,
+            IConfiguration configuration = default,
+            Type[] stateMachines = default,
+            params Type[] consumers)
+        {
+            services
+                .AddMassTransit(mt =>
+                {
+                    if (stateMachines != default)
+                    {
+                        stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
+                    }
+
+                    mt.AddRabbitMqMessageScheduler();
+
+                    consumers.ForEach(consumer => mt.AddConsumer(consumer));
+
+                    mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
+                    {
+                        rmq.Host("localhost", host =>
+                        {
+                            host.Username("guest");
+                            host.Password("guest");
+                        });
+
+                        //rmq.UseHealthCheck(context);
+                        rmq.UseDelayedExchangeMessageScheduler();
+
+                        rmq.Lazy = true;
+
+                        rmq.UseInMemoryOutbox();
+
+                        rmq.ConfigureEndpoints(context);
+                    }));
+                    mt.SetInMemorySagaRepositoryProvider();
+                })
+                .AddMassTransitHostedService();
+
+            return services;
+        }
+
+        public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
+            => services.AddAutoMapper(new MappingProfile(assembly).GetType());
+
+>>>>>>> sample-saga:src/dev/api/Light.Easy/Infrastructure/ServiceCollectionExtensions.cs
     }
 }
