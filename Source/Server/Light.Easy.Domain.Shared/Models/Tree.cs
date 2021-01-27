@@ -1,11 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
-    public class Tree : IdName
+    using Light.Easy.Domain.Shared.Models.Base;
+    using System.Collections.Generic;
+
+    public class Tree : BaseModel<string>
     {
-        public List<Tree> children { get; set; }
+        public List<Tree> Children { get; set; }
     }
 }

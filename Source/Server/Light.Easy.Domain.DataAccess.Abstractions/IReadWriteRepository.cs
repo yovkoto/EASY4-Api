@@ -91,6 +91,5 @@
         /// </summary>
         /// <param name="entities">The <typeparamref name="TEntity"/>s to remove from the <see cref="IReadWriteRepository{TEntity, TKey}"/>.</param>
         void RemoveRange(IEnumerable<TEntity> entities);
-        System.Linq.IQueryable<TEntity> Query();
     }
 }

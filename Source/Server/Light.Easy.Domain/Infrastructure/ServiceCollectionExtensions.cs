@@ -4,12 +4,9 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
-    using MassTransit.AspNetCoreIntegration;
-    using Microsoft.AspNetCore.Builder;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
     using System;
     using System.Reflection;
 
@@ -63,13 +60,6 @@
                     configuration.GetSection(nameof(ApplicationSettings)),
                     config => config.BindNonPublicProperties = true);
 
-<<<<<<< HEAD:Source/Server/Light.Easy.Domain/Infrastructure/ServiceCollectionExtensions.cs
-        public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
-            => services.AddAutoMapper(
-                (_, config) => config
-                        .AddProfile(new MappingProfile(assembly)),
-                Array.Empty<Assembly>());
-=======
         public static IServiceCollection AddMessaging(
             this IServiceCollection services,
             IConfiguration configuration = default,
@@ -114,7 +104,5 @@
 
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
             => services.AddAutoMapper(new MappingProfile(assembly).GetType());
-
->>>>>>> sample-saga:src/dev/api/Light.Easy/Infrastructure/ServiceCollectionExtensions.cs
     }
 }

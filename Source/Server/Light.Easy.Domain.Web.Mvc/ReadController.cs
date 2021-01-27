@@ -3,10 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using System.Collections.Generic;
-<<<<<<< HEAD:Source/Server/Light.Easy.Domain.Web.Mvc/ReadController.cs
-=======
     using System.Threading.Tasks;
->>>>>>> sample-saga:src/dev/api/Light.Easy.Core.Web.Mvc/ReadController.cs
 
     /// <summary>
     /// Provides an <see cref="ReadController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadService{TEntity, TKey}"/> for business logic layer.

@@ -1,39 +1,37 @@
-﻿using Light.Easy.Domain.Shared.Enums;
-using Light.Easy.Domain.Shared.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Models.DTO.Booking
+﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using Light.Easy.Domain.Shared.Enums;
+    using Light.Easy.Domain.Shared.Models;
+    using System;
+
     public class OrderDTO
     {
-        public Guid id { get; set; }
+        public Guid Id { get; set; }
 
-        public Guid availabilityId { get; set; }
+        public Guid AvailabilityId { get; set; }
 
-        public Tree selection { get; set; }
+        public Tree Selection { get; set; }
 
-        public string catKey { get; set; }
+        public string CatKey { get; set; }
 
-        public string brandKey { get; set; }
+        public string BrandKey { get; set; }
 
-        public string msisdn { get; set; }
+        public string Msisdn { get; set; }
 
-        public string imei { get; set; }
+        public string Imei { get; set; }
 
-        public string activationCode { get; set; }
+        public string ActivationCode { get; set; }
 
-        public ECreditDebit creditDebitType { get; set; }
+        public ECreditDebit CreditDebitType { get; set; }
 
-        public DateTime activationDate { get; set; }
+        public DateTime ActivationDate { get; set; }
 
-        public DateTime portationDate { get; set; }
+        public DateTime PortationDate { get; set; }
 
-        public EPortationType portationType { get; set; }
+        public EPortationType PortationType { get; set; }
 
-        public EActionAddressType deliveryType { get; set; }
+        public EActionAddressType DeliveryType { get; set; }
 
-        public EActionAddressType instType { get; set; }
+        public EActionAddressType InstType { get; set; }
     }
 }

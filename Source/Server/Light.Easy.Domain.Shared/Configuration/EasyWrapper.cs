@@ -1,18 +1,14 @@
-﻿using Light.Easy.Domain.Shared;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Domain.Web.Controllers;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Domain.Infrastructure
+﻿namespace Light.Easy.Domain.Shared.Configuration
 {
+    using Light.Easy.Domain.Shared.Error;
+    using Microsoft.AspNetCore.Mvc;
+    using Newtonsoft.Json;
+    using System;
+    using System.Net;
+    using System.Threading.Tasks;
+
     public enum EStatus
-    { 
+    {
         undefined = 0,
         ok = 1,
         failed = 2
@@ -20,11 +16,11 @@ namespace Light.Easy.Domain.Infrastructure
 
     public class EasyWrapper<T>
     {
-        public T data { get; set; }
+        public T Data { get; set; }
 
-        public EStatus status { get; private set; }
+        public EStatus Status { get; private set; }
 
-        public EasyException exception { get; set; }
+        public EasyException Exception { get; set; }
 
         public static async Task<EasyWrapper<S>> RunAsync<S, V>(Func<S> runnable,
             V model)
@@ -33,32 +29,32 @@ namespace Light.Easy.Domain.Infrastructure
 
             await Task.Run(() =>
             {
-                rapi = EasyWrapper<S>.RunInner<V>(runnable, model);
+                rapi = EasyWrapper<S>.RunInner(runnable, model);
             });
 
-            return rapi; 
+            return rapi;
         }
 
         public static EasyWrapper<T> RunInner<V>(Func<T> runnable, V model)
         {
-            var wrap = new EasyWrapper<T>()
+            var wrap = new EasyWrapper<T>
             {
-                status = EStatus.failed
+                Status = EStatus.failed
             };
 
             try
             {
-                wrap.data = runnable.Invoke();
+                wrap.Data = runnable.Invoke();
 
-                wrap.status = EStatus.ok;
+                wrap.Status = EStatus.ok;
             }
             catch (EasyException aex)
             {
-                wrap.exception = aex;
+                wrap.Exception = aex;
             }
             catch (Exception ex)
             {
-                wrap.exception = new EasyException(ex);
+                wrap.Exception = new EasyException(ex);
             }
 
             return wrap;
@@ -76,14 +72,13 @@ namespace Light.Easy.Domain.Infrastructure
         //    return rapi; 
         //}
 
-        ContentResult GetResult() {
-            ContentResult cr = new ContentResult();
-            cr.Content = JsonConvert.SerializeObject(this);
-            cr.ContentType = Constants.HttpContentType.ApplicationJson;
-            cr.StatusCode = (int) (this.status == EStatus.ok ? HttpStatusCode.OK : HttpStatusCode.InternalServerError);
-
-            return cr;
-        }
+        ContentResult GetResult()
+         => new ContentResult
+         {
+             Content = JsonConvert.SerializeObject(this),
+             ContentType = Constants.HttpContentType.ApplicationJson,
+             StatusCode = (int)(this.Status == EStatus.ok ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
+         };
 
         public static async Task<ContentResult> RunAutoAsync<S, V>(
             Func<S> runnable,
@@ -94,7 +89,7 @@ namespace Light.Easy.Domain.Infrastructure
 
             await Task.Run(() =>
             {
-                rapi = EasyWrapper<S>.RunInner<V>(runnable, model);
+                rapi = EasyWrapper<S>.RunInner(runnable, model);
 
                 completer?.Invoke(rapi);
             });

@@ -1,16 +1,13 @@
-﻿using Light.Easy.Domain.Shared.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Shared.Enums;
+
     public class Tel
     {
-        public string prefix { get; set; }
+        public string Prefix { get; set; }
 
-        public string number { get; set; }
+        public string Number { get; set; }
 
-        public ETelType type { get; set; }
+        public ETelType Type { get; set; }
     }
 }

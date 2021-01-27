@@ -1,15 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Models.DTO.Booking
+﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
+    using System.Collections.Generic;
+
     public class ProcessDTO
     {
-        public Guid id { get; set; }
+        public Guid Id { get; set; }
 
-        public List<OrderDTO> orders { get; set; }
+        public List<OrderDTO> Orders { get; set; }
 
-        public CustomerDTO customer { get; set; }
+        public CustomerDTO Customer { get; set; }
     }
 }

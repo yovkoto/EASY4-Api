@@ -5,7 +5,7 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using System;
 
-    public class ScheduleRequestState :
+    public class ScheduleRequestState : // TODO check do you need to rename
         MassTransitStateMachine<ScheduleRequest>  
     {
         public State Scheduling { get; }

@@ -11,7 +11,6 @@
     <ProjectReference Include="..\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
-    <ProjectReference Include="..\Light.Easy.Store.Domain.Models\Light.Easy.Store.Domain.DTO.csproj" />
   </ItemGroup>
   
 </Project>

@@ -1,11 +1,9 @@
-﻿using Automatonymous;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.State
+﻿namespace Light.Easy.Domain.Messaging.State
 {
-    public class ScheduleRequest : 
+    using Automatonymous;
+    using System;
+
+    public class ScheduleRequest :
         SagaStateMachineInstance
     {
         public Guid CorrelationId { get; set; }

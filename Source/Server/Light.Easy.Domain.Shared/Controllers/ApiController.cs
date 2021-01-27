@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Controllers
+﻿namespace Light.Easy.Domain.Shared.Controllers
 {
     using Microsoft.AspNetCore.Mvc;
 

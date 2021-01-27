@@ -1,15 +1,10 @@
-﻿using Light.Easy.Domain.Messaging;
-using Light.Easy.Domain.Messaging.Requests;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Web.Controllers;
-using MassTransit;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Web.Otelo.Messaging
+﻿namespace Light.Easy.Web.Otelo.Messaging
 {
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Shared.Context;
+    using MassTransit;
+    using System.Threading.Tasks;
+
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequest>
     {
         public PortfolioRequestConsumer() { }

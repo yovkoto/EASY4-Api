@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Shared;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Utils;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-
-namespace Light.Easy.Domain.Web.Controllers
+﻿namespace Light.Easy.Domain.Web.Controllers
 {
     //[Route("{controller}")]
     //[ApiController]

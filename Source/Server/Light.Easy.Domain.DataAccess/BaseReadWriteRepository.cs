@@ -24,10 +24,10 @@
             return this._context;
         }
 
-        public IQueryable<TEntity> Query()
+        public override IQueryable<TEntity> Query()
             => this.GetEntities(GetDbContext()).AsQueryable();
 
-        public void RemoveRange(IEnumerable<TEntity> entities)
+        public override void RemoveRange(IEnumerable<TEntity> entities)
         {
             if (entities != null)
             {

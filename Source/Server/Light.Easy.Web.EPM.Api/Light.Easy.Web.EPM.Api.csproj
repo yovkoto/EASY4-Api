@@ -12,11 +12,7 @@
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
-<<<<<<< HEAD:Source/Server/Light.Easy.Web.EPM.Api/Light.Easy.Web.EPM.Api.csproj
-=======
-    <ProjectReference Include="..\Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj" />
->>>>>>> sample-saga:src/dev/api/Light.Easy.Web.EPM.Api/Light.Easy.Web.EPM.Api.csproj
-    <ProjectReference Include="..\Light.Easy.Domain\Light.Easy.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj" />

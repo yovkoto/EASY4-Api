@@ -1,18 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using System;
+
     /// <summary>
     /// Mobile number portation
     /// </summary>
     public class Mnp
     {
-        public bool differentCustomer { get; set; }
+        public bool DifferentCustomer { get; set; }
 
-        public DateTime? cancellationDate { get; set; }
+        public DateTime? CancellationDate { get; set; }
 
-        public DateTime? contractEndDate { get; set; }
+        public DateTime? ContractEndDate { get; set; }
     }
 }

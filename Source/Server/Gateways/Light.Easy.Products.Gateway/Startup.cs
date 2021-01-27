@@ -12,7 +12,6 @@ namespace Light.Easy.Products.Gateway
     using Microsoft.Extensions.Hosting;
     using Refit;
     using Services;
-    using StateMachines;
     using System;
 
     public class Startup

@@ -17,32 +17,31 @@
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
-        public async Task<IQueryable<Brand>> All()
+        public async Task<Brand> All()
         {
-            return this.mainRepository.Query()
+            return await this.mainRepository.Query()
                 .Include(x => x.Products)
                 .Include(x => x.Options)
-                .Include(x => x.Hardware);
+                .Include(x => x.Hardware)
+                .FirstOrDefaultAsync();
         }
 
-        public IEnumerable<Brand> Get()
-        {
-            return this.mainRepository.Query().ToList();
-        }
+        public async Task<IEnumerable<Brand>> Get()
+            => await this.mainRepository.Query().ToListAsync();
 
-        public Brand GetById(int key)
-        {
-            return this.mainRepository.Query().FirstOrDefault(x => x.Id == key);
-        }
+        public async Task<Brand> GetById(int key)
+            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
 
-        public Brand GetByKey(string key)
+        public async Task<Brand> GetByKey(string key)
         {
-            return this.mainRepository.Query()
+            return await this.mainRepository.Query()
                 .Where(x => x.Key == key)
-                .Include(x => x.Products).ThenInclude(z => z.ProductHardware).ThenInclude(y => y.OptionMaps)
+                .Include(x => x.Products)
+                    .ThenInclude(z => z.ProductHardware)
+                    .ThenInclude(y => y.OptionMaps)
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync();
         }
     }
 }

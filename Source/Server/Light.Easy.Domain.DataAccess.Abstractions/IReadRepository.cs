@@ -3,7 +3,6 @@
     using System.Collections.Generic;
     using System.Linq;
 
-
     /// <summary>
     /// Defines methods for a read only data access layer repository.
     /// </summary>

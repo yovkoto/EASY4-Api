@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Net;
-using System.Net.Http;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Utils
+﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Net;
+    using System.Net.Http;
+    using System.Text;
+
     public class NetHelper
     {
         public static NetResult Get(NetRequest net)
@@ -20,7 +20,7 @@ namespace Light.Easy.Domain.Shared.Utils
             {
                 if (net.TrustSsl)
                     //Trust all certificates
-                    System.Net.ServicePointManager.ServerCertificateValidationCallback =
+                    ServicePointManager.ServerCertificateValidationCallback =
                         ((sender, certificate, chain, sslPolicyErrors) => true);
 
                 if (net.SetTlsVersion)

@@ -1,13 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.Responses
+﻿namespace Light.Easy.Domain.Messaging.Responses
 {
-    public class ResponseBase : MessageBase
+    public interface ResponseBase : MessageBase
     {
-        public object data { get; set; }
-
-        public ResponseBase() : base() { }
+        object Data { get; }
     }
 }

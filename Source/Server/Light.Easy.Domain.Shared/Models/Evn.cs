@@ -1,19 +1,16 @@
-﻿using Light.Easy.Domain.Shared.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Shared.Enums;
+
     /// <summary>
     /// Einzelverbindungsnachweis
     /// </summary>
     public class Evn
     {
-        public EEvnType evnType { get; set; }
+        public EEvnType EvnType { get; set; }
 
-        public EBillingType billingType { get; set; }
+        public EBillingType BillingType { get; set; }
 
-        public ETargetNumber targetNumberType { get; set; }
+        public ETargetNumber TargetNumberType { get; set; }
     }
 }

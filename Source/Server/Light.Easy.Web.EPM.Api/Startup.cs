@@ -1,9 +1,6 @@
 namespace Light.Easy.Web.EPM.Api
 {
-<<<<<<< HEAD:Source/Server/Light.Easy.Web.EPM.Api/Startup.cs
-=======
     using Light.Easy.Domain.Data.DTO.Base;
->>>>>>> sample-saga:src/dev/api/Light.Easy.Web.EPM.Api/Startup.cs
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Store.BusinessLogic;
@@ -26,12 +23,10 @@ namespace Light.Easy.Web.EPM.Api
             this.Configuration = configuration;
             this.env = env;
 
-            var configBuilder = new ConfigurationBuilder()
-                .SetBasePath(env.ContentRootPath)
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
-
-
+            //var configBuilder = new ConfigurationBuilder()
+            //    .SetBasePath(env.ContentRootPath)
+            //    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            //    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
         }
 
         public IConfiguration Configuration { get; }

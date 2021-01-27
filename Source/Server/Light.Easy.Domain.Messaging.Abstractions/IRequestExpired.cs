@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.Abstractions
+﻿namespace Light.Easy.Domain.Messaging.Abstractions
 {
+    using System;
+
     public interface IRequestExpired
     {
         Guid ScheduleId { get; }

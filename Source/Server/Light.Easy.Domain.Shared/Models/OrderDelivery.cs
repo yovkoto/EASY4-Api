@@ -1,19 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
-    public class OrderDelivery 
+    using System;
+
+    public class OrderDelivery
     {
-        public Address address { get; set; }
+        public Address Address { get; set; }
 
-        public Person person { get; set; }
+        public Person Person { get; set; }
 
-        public Tel tel { get; set; }
+        public Tel Tel { get; set; }
 
-        public DateTime? deliveryDate { get; set; }
+        public DateTime? DeliveryDate { get; set; }
 
-        public string callbackTime { get; set; }
+        public string CallbackTime { get; set; }
     }
 }

@@ -12,6 +12,6 @@
         public string Unit { get; set; } = Constants.Units.CurrencyUnit;
 
         public FeeDTO(int value) =>
-            Price = value;
+            this.Price = value;
     }
 }

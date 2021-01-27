@@ -5,15 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-<<<<<<< HEAD
-<<<<<<< HEAD:Source/Server/Light.Easy.Web.EPM.DataAccess/Light.Easy.Web.EPM.DataAccess.csproj
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
-=======
-    <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
->>>>>>> sample-saga:Source/Server/Light.Easy.Store.Domain/Light.Easy.Store.Domain.csproj
-=======
-    <ProjectReference Include="..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
->>>>>>> sample-saga
   </ItemGroup>
 
 </Project>

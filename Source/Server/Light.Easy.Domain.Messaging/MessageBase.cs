@@ -1,17 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging
+﻿namespace Light.Easy.Domain.Messaging
 {
-    public class MessageBase
+    using System;
+
+    public interface MessageBase
     {
-        public Guid operationId { get; set; }
+        Guid OperationId { get; }
 
-        public string containerId { get; set; }
+        string ContainerId { get; }
 
-        public MessageBase() {
-            this.operationId = Guid.NewGuid();
-        }
     }
 }

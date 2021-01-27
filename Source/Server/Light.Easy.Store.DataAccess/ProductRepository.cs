@@ -13,8 +13,6 @@
         public ProductRepository(StoreDbContext dbContext)
             : base()
         {
-
-
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 

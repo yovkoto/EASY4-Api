@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Infrastructure
 {
-    using Light.Easy.Domain.Web.Middleware;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.EntityFrameworkCore;
@@ -13,9 +12,9 @@
             this IApplicationBuilder app,
             IWebHostEnvironment env)
         {
-            app
-                .UseExceptionMiddleware()
-                .UseRequestLoggin();
+            //app
+            //    .UseExceptionMiddleware()
+            //    .UseRequestLoggin();
 
             if (env.IsDevelopment())
             {
@@ -60,4 +59,3 @@
         }
     }
 }
- 

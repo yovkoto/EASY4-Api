@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Models.DTO.Booking
+﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using System;
+
     public class RequestDTO
     {
         public Guid id { get; set; }

@@ -1,13 +1,10 @@
-﻿using MassTransit;
-using Microsoft.Extensions.Hosting;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Domain.Infrastructure
+﻿namespace Light.Easy.Domain.Infrastructure
 {
+    using MassTransit;
+    using Microsoft.Extensions.Hosting;
+    using System.Threading;
+    using System.Threading.Tasks;
+
     public class MassTransitConsoleHostedService :
         IHostedService
     {

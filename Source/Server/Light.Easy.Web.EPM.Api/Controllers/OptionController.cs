@@ -2,12 +2,12 @@
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Store.DataAccess.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
 
 
@@ -28,7 +28,7 @@
         public async Task<ActionResult<IEnumerable<OptionDTO>>> List()
         {
             this.logger.LogInformation("log list");
-            return this.Ok(this.Mapper.ProjectTo<OptionDTO>(await this.optionService.All()).ToList());
+            return this.Ok((await this.optionService.All()).To<OptionDTO>());
         }
     }
 }

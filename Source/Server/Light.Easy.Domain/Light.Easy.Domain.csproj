@@ -10,11 +10,7 @@
   
   <ItemGroup>
     <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="8.1.0" />
-<<<<<<< HEAD:Source/Server/Light.Easy.Domain/Light.Easy.Domain.csproj
     <PackageReference Include="MassTransit.Extensions.DependencyInjection" Version="7.1.2" />
-=======
-    
->>>>>>> sample-saga:src/dev/api/Light.Easy/Light.Easy.csproj
     <PackageReference Include="MassTransit.RabbitMQ" Version="7.1.2" />
     <PackageReference Include="MassTransit.AspNetCore" Version="7.1.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="5.0.1" />
@@ -26,7 +22,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
-    <ProjectReference Include="..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
   </ItemGroup>
   
 </Project>

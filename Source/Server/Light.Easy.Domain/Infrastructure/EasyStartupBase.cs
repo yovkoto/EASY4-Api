@@ -1,27 +1,23 @@
-﻿using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using Microsoft.Extensions.Hosting;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Configuration;
-using Light.Easy.Domain.Shared;
-using Light.Easy.Domain.Shared.Utils;
-using Newtonsoft.Json;
-using MassTransit;
-
-namespace Light.Easy.Domain.Infrastructure
+﻿namespace Light.Easy.Domain.Infrastructure
 {
+    using MassTransit;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+
+
     public class EasyStartupBase
     {
-        public IConfiguration configuration { get; protected set; }
+        public IConfiguration Configuration { get; protected set; }
 
-        public EasyStartupBase(IConfiguration configuration)  
+        public EasyStartupBase(IConfiguration configuration)
         {
-            this.configuration = configuration;
+            this.Configuration = configuration;
         }
 
         // This method gets called by the runtime. Use this method to add services to the container.
@@ -39,10 +35,10 @@ namespace Light.Easy.Domain.Infrastructure
             services
                 .AddMassTransit(mt =>
                 {
-                    if(consumers != null)
+                    if (consumers != null)
                         consumers.ForEach(c => mt.AddConsumer(c));
 
-                    mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq => ConfigureBus(context, consumers)));
+                    mt.AddBus(context => ConfigureBus(context, consumers));
                 });
 
             services.AddMassTransitHostedService();
@@ -63,7 +59,7 @@ namespace Light.Easy.Domain.Infrastructure
 
                 rmq.UseHealthCheck(context);
 
-                if(consumers != null)
+                if (consumers != null)
                     consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                     {
                         endpoint.ConfigureConsumer(context, consumer);
@@ -78,7 +74,7 @@ namespace Light.Easy.Domain.Infrastructure
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        void Configure(IApplicationBuilder app, 
+        void Configure(IApplicationBuilder app,
             IWebHostEnvironment env)
         {
             this.ConfigureContainer();
@@ -102,18 +98,22 @@ namespace Light.Easy.Domain.Infrastructure
 
         protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            this.Configure(app ,env);
+            this.Configure(app, env);
         }
 
-        void ConfigureContainer() {
-            if (ContainerContext.Current == null) {
-                var section = this.configuration.GetSection(EasyConfiguration.Key);
-                
+        void ConfigureContainer()
+        {
+            if (ContainerContext.Current == null)
+            {
+                var section = this.Configuration.GetSection(EasyConfiguration.Key);
+
                 var config = section.Get<EasyConfiguration>();
 
-                if (config.AppKey != Constants.Containers.Gateway) {
+                if (config.AppKey != Constants.Containers.Gateway)
+                {
                     var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
-                    if(res.StatusCode == System.Net.HttpStatusCode.OK) {
+                    if (res.StatusCode == System.Net.HttpStatusCode.OK)
+                    {
                         config.Containers = JsonConvert.DeserializeObject<List<EasyContainer>>(res.Raw);
                     }
                 }
