@@ -10,7 +10,7 @@
 
     public class OptionDTO : BaseModel<string>, IMapFrom<Option>, IHaveCustomMappings
     {
-        [JsonProperty("name")]
+        [JsonProperty("type")]
         public EServiceType Type { get; set; }
 
         [JsonProperty("excludes")]
