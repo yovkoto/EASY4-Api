@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.State.Brand;
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Store.DataAccess.Abstractions;
     using MassTransit;
     using System;

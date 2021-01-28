@@ -50,11 +50,19 @@
                     .TransitionTo(this.Listening)
                 );
 
+            DuringAny(
+                When(this.RequestExpired)
+                    .CheckForFinalize(),
+
+                When(this.ResponseReceived)
+                    .CheckForFinalize()
+                );
+
             During(this.Listening,
                 When(this.RequestSended)
                     .If(c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
                         c => c
-                        .PublishAsync(async context =>
+                        .PublishAsync(context =>
                         {
                             var scheduleId = Guid.NewGuid();
 
@@ -62,7 +70,7 @@
 
                             Console.WriteLine("Start schedule: " + context.Data.BrandRequestId + Environment.NewLine);
 
-                            return await context.Init<IStartScheduleRequest>(new
+                            return context.Init<IStartScheduleRequest>(new
                             {
                                 ScheduleId = scheduleId,
                                 context.Data.BrandRequestId,
@@ -74,7 +82,7 @@
                 When(this.RequestExpired)
                     .Then(x =>
                     {
-                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: new BrandDTO()));
+                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: default));
                     }),
 
                 When(this.ResponseReceived)
@@ -92,14 +100,6 @@
                             Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.Brand.Products.Count}");
                             x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
                         }))
-                );
-
-            DuringAny(
-                When(this.RequestExpired)
-                    .CheckForFinalize(),
-
-                When(this.ResponseReceived)
-                    .CheckForFinalize()
                 );
 
             SetCompletedWhenFinalized();

@@ -31,30 +31,27 @@
         {
             InstanceState(x => x.CurrentState, Created, Listening);
 
-            Event(() => Notify, x => x.CorrelateById(m => m.Message.ListenerId));
-
-            Event(() => RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
-
-            Event(() => RequestExpired, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
-
-            Event(() => ResponseReceived, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+            Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
+            Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+            Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+            Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
 
             Initially(
-                When(Notify)
+                When(this.Notify)
                     .Then(x =>
                     {
                         x.Instance.CorrelationId = x.Data.ListenerId;
                         x.Instance.BrandResponses = new List<(Guid Id, BrandDTO Brand)>();
                         x.Instance.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
                     })
-                    .TransitionTo(Listening)
+                    .TransitionTo(this.Listening)
                 );
 
-            During(Listening,
-                When(RequestSended)
+            During(this.Listening,
+                When(this.RequestSended)
                     .If(c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
                         c => c
-                        .PublishAsync(async context =>
+                        .PublishAsync(context =>
                         {
                             var scheduleId = Guid.NewGuid();
 
@@ -62,7 +59,7 @@
 
                             Console.WriteLine("Start schedule: " + context.Data.BrandRequestId + Environment.NewLine);
 
-                            return await context.Init<IStartScheduleRequest>(new
+                            return context.Init<IStartScheduleRequest>(new
                             {
                                 ScheduleId = scheduleId,
                                 context.Data.BrandRequestId,
@@ -71,13 +68,13 @@
                         })
                         ),
 
-                When(RequestExpired)
+                When(this.RequestExpired)
                     .Then(x =>
                     {
-                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: new BrandDTO()));
+                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: default));
                     }),
 
-                When(ResponseReceived)
+                When(this.ResponseReceived)
                     .If(c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
                              c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.BrandRequestId),
                         c => c
@@ -95,10 +92,10 @@
                 );
 
             DuringAny(
-                When(RequestExpired)
+                When(this.RequestExpired)
                     .CheckForFinalize(),
 
-                When(ResponseReceived)
+                When(this.ResponseReceived)
                     .CheckForFinalize()
                 );
 

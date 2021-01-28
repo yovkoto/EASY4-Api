@@ -80,13 +80,16 @@
 
                     mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
                     {
-                        consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+                        consumers.ForEach(consumer => 
+                        {
+                            rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                             {
                                 endpoint.AutoDelete = true;
                                 endpoint.Durable = true;
                                 endpoint.ExchangeType = "topic";
                                 endpoint.ConfigureConsumer(context, consumer);
-                            }));
+                            });
+                        });
 
                         rmq.Host("localhost", host =>
                         {
@@ -103,6 +106,7 @@
 
                         rmq.ConfigureEndpoints(context);
                     }));
+
                     mt.SetInMemorySagaRepositoryProvider();
                 })
                 .AddMassTransitHostedService();
