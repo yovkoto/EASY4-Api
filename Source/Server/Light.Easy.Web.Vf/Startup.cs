@@ -1,13 +1,16 @@
 namespace Light.Easy.Web.Vf
 {
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Store.BusinessLogic;
+    using Light.Easy.Store.DataAccess;
+    using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Web.Vf.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System;
-    using System.Collections.Generic;
+    using System.Reflection;
 
     public class Startup : EasyStartupBase
     {
@@ -22,9 +25,21 @@ namespace Light.Easy.Web.Vf
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumer)
-            });
+            services
+                .AddWebService<StoreDbContext>(this.Configuration)
+                .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly);
+
+            //this.ConfigureServicesBase(services,
+            //    typeof(PortfolioRequestConsumer));
+
+            services.AddMessaging(
+                this.Configuration,
+                default,
+                typeof(PortfolioRequestConsumer))
+                .AddControllers();
+
+            services.AddScoped<IBrandService, BrandService>();
+            services.AddScoped<IBrandRepository, BrandRepository>();
         }
     }
 }

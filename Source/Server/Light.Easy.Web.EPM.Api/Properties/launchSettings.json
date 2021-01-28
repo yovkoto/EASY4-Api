@@ -17,7 +17,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
-    "Light.Easy.Web.EPMApi": {
+    "Light.Easy.Web.EPM.Api": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {

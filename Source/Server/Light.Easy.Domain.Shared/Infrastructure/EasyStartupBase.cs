@@ -26,7 +26,7 @@
 
         // This method gets called by the runtime. Use this method to add services to the container.
         protected void ConfigureServicesBase(IServiceCollection services,
-            IEnumerable<Type> consumers = null)
+             params Type[] consumers)
         {
             this.AddMessaging(services, consumers);
 
@@ -34,7 +34,7 @@
         }
 
         public IServiceCollection AddMessaging(IServiceCollection services,
-             IEnumerable<Type> consumers)
+              params Type[] consumers)
         {
             services
                 .AddMassTransit(mt =>
@@ -43,6 +43,8 @@
                         consumers.ForEach(c => mt.AddConsumer(c));
 
                     mt.AddBus(context => ConfigureBus(context, consumers));
+
+                    
                 });
 
             services.AddMassTransitHostedService();
@@ -51,7 +53,7 @@
         }
 
         static IBusControl ConfigureBus(IBusRegistrationContext context,
-            IEnumerable<Type> consumers)
+             params Type[] consumers)
         {
             var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
             {
@@ -63,13 +65,12 @@
 
                 rmq.UseHealthCheck(context);
 
-                if (consumers != null)
-                    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                    {
-                        endpoint.ConfigureConsumer(context, consumer);
-                    }));
-
-                //rmq.ConfigureEndpoints(context);
+                //if (consumers != null)
+                //    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+                //    {
+                //        endpoint.ConfigureConsumer(context, consumer);
+                //    }));
+                rmq.ConfigureEndpoints(context);
             });
 
             bus.Start();
@@ -81,7 +82,7 @@
         void Configure(IApplicationBuilder app,
             IWebHostEnvironment env)
         {
-            this.ConfigureContainer();
+            //this.ConfigureContainer();
 
             if (env.IsDevelopment())
             {

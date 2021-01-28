@@ -1,18 +1,44 @@
 ﻿namespace Light.Easy.Web.Vf.Messaging
 {
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Messaging.State.Brand;
+    using Light.Easy.Store.DataAccess.Abstractions;
     using MassTransit;
+    using System;
     using System.Threading.Tasks;
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequest>
     {
-        public PortfolioRequestConsumer() { }
+        private readonly IBus bus;
+        private readonly IBrandService brandService;
 
-        public Task Consume(ConsumeContext<PortfolioRequest> context)
+        public PortfolioRequestConsumer(IBus bus, IBrandService brandService)
         {
-            System.Diagnostics.Trace.WriteLine("consume portfolio for : " + ContainerContext.Current.Configuration.AppKey);
-            return null;
+            this.bus = bus;
+            this.brandService = brandService;
+        }
+
+        public async Task Consume(ConsumeContext<PortfolioRequest> context)
+        {
+            var brandRequestId = Guid.NewGuid();
+            var listenerId = context.Message.ListenerId;
+
+            Console.WriteLine("vodafone");
+
+            await this.bus.Publish<IBrandRequestSended>(new
+            {
+                BrandRequestId = brandRequestId,
+                BrandRequestListenerId = listenerId
+            });
+
+            var brandResponse = await this.brandService.GetByKey("vf");
+
+            await this.bus.Publish<IBrandResponseReceived>(new
+            {
+                BrandRequestId = brandRequestId,
+                BrandRequestListenerId = listenerId,
+                Brand = brandResponse
+            });
         }
     }
 }

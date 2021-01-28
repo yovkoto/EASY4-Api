@@ -80,6 +80,14 @@
 
                     mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
                     {
+                        consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+                            {
+                                endpoint.AutoDelete = true;
+                                endpoint.Durable = true;
+                                endpoint.ExchangeType = "topic";
+                                endpoint.ConfigureConsumer(context, consumer);
+                            }));
+
                         rmq.Host("localhost", host =>
                         {
                             host.Username("guest");

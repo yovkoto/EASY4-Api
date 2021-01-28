@@ -1,0 +1,124 @@
+﻿namespace Light.Easy.Domain.Messaging.State.Listener
+{
+    using Automatonymous;
+    using Automatonymous.Binders;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.State.Brand;
+    using Light.Easy.Domain.Messaging.State.Schedule;
+    using MassTransit;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
+    public class BrandRequestListenerStateMachine :
+        MassTransitStateMachine<BrandRequestListener>
+    {
+        public State Created { get; }
+
+        public State Listening { get; }
+
+
+        public Event<INotifyListener> Notify { get; }
+
+        public Event<IBrandRequestSended> RequestSended { get; }
+
+        public Event<IBrandResponseReceived> ResponseReceived { get; }
+
+        public Event<IExipireBrandRequestInListener> RequestExpired { get; }
+
+        public BrandRequestListenerStateMachine()
+        {
+            InstanceState(x => x.CurrentState, Created, Listening);
+
+            Event(() => Notify, x => x.CorrelateById(m => m.Message.ListenerId));
+
+            Event(() => RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+
+            Event(() => RequestExpired, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+
+            Event(() => ResponseReceived, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+
+            Initially(
+                When(Notify)
+                    .Then(x =>
+                    {
+                        x.Instance.CorrelationId = x.Data.ListenerId;
+                        x.Instance.BrandResponses = new List<(Guid Id, BrandDTO Brand)>();
+                        x.Instance.ScheduleRequests = new List<(Guid requestId, Guid? ExpirationTokenId)>();
+                    })
+                    .TransitionTo(Listening)
+                );
+
+            During(Listening,
+                When(RequestSended)
+                    .If(c => c.Instance.CorrelationId == c.Data.BrandRequestListenerId,
+                        c => c
+                        .PublishAsync(async context =>
+                        {
+                            var scheduleId = Guid.NewGuid();
+
+                            context.Instance.ScheduleRequests.Add((RequestId: context.Data.BrandRequestId, scheduleId));
+
+                            Console.WriteLine("Start schedule: " + context.Data.BrandRequestId + Environment.NewLine);
+
+                            return await context.Init<IStartScheduleRequest>(new
+                            {
+                                ScheduleId = scheduleId,
+                                context.Data.BrandRequestId,
+                                context.Data.BrandRequestListenerId
+                            });
+                        })
+                        ),
+
+                When(RequestExpired)
+                    .Then(x =>
+                    {
+                        x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, Brand: new BrandDTO()));
+                    }),
+
+                When(ResponseReceived)
+                    .If(c => !c.Instance.BrandResponses.Select(x => x.Id).Contains(c.Data.BrandRequestId) &&
+                             c.Instance.ScheduleRequests.Select(x => x.RequestId).Contains(c.Data.BrandRequestId),
+                        c => c
+                        .PublishAsync(context => context.Init<IEndScheduleRequest>(new
+                        {
+                            ScheduleId = context.Instance.ScheduleRequests.FirstOrDefault(x => x.RequestId == context.Data.BrandRequestId).ExpirationTokenId.Value,
+                            context.Data.BrandRequestId,
+                            context.Data.BrandRequestListenerId
+                        }))
+                        .Then(x =>
+                        {
+                            Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.Brand.Products.Count}");
+                            x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
+                        }))
+                );
+
+            DuringAny(
+                When(RequestExpired)
+                    .CheckForFinalize(),
+
+                When(ResponseReceived)
+                    .CheckForFinalize()
+                );
+
+            SetCompletedWhenFinalized();
+        }
+    }
+
+    public static class BrandRequestListenerExtensions
+    {
+        public static EventActivityBinder<BrandRequestListener, TData> CheckForFinalize<TData>(this EventActivityBinder<BrandRequestListener, TData> binder)
+            where TData : class, IBrand
+            => binder.If(condition =>
+                {
+                    return condition.Instance.BrandResponses.Count == 2;
+                },
+                callback => callback.Then(context =>
+                {
+                    var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                    Console.WriteLine(serObj);
+                })
+                .Finalize());
+    }
+}

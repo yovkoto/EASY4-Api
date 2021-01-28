@@ -1,18 +1,18 @@
-﻿namespace Light.Easy.Domain.Messaging.State
+﻿namespace Light.Easy.Domain.Messaging.State.Schedule
 {
     using Automatonymous;
     using System;
 
-    public class ScheduleRequest :
+    public class ScheduleBrandRequest :
         SagaStateMachineInstance
     {
         public Guid CorrelationId { get; set; }
 
         public Guid? ExpirationTokenId { get; set; }
 
-        public Guid RequestId { get; set; }
+        public Guid BrandRequestId { get; set; }
 
-        public Guid RequestListenerId { get; set; }
+        public Guid BrandRequestListenerId { get; set; }
 
         public int CurrentState { get; set; }
     }
