@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Mvc
+﻿namespace Light.Easy.Domain.Shared.Controllers
 {
     using Light.Easy.Domain.Abstractions;
     using Microsoft.AspNetCore.Mvc;

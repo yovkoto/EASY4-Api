@@ -31,8 +31,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Data.DTO"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Services.Mapping", "Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj", "{8C408A4B-6EEE-46C2-AF95-CB6278191E62}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Web.Mvc", "Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj", "{8668C9D5-75DF-46CE-AD4F-B55747DD9965}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.DataAccess.Abstractions", "Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj", "{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.DataAccess", "Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj", "{8F20997F-AD22-4103-B345-E8A41A06187B}"
@@ -135,10 +133,6 @@ Global
 		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8C408A4B-6EEE-46C2-AF95-CB6278191E62}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8668C9D5-75DF-46CE-AD4F-B55747DD9965}.Release|Any CPU.Build.0 = Release|Any CPU
 		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4160F8B6-2149-4FF9-B383-77C0BD07F8FF}.Release|Any CPU.ActiveCfg = Release|Any CPU

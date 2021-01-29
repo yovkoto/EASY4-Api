@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Mvc
+﻿namespace Light.Easy.Domain.Shared.Controllers
 {
     using Light.Easy.Domain.Abstractions;
     using Microsoft.AspNetCore.Mvc;
@@ -10,7 +10,7 @@
     /// <typeparam name="TKey">The key type.</typeparam>
     public abstract class ReadWriteController<TEntity, TKey> : ReadController<TEntity, TKey>
     {
-        private readonly 
+        private readonly
             IReadWriteService<TEntity, TKey> readWriteService;
 
         /// <summary>

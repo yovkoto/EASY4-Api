@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Middleware
+﻿namespace Light.Easy.Domain.Shared.Middleware
 {
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
@@ -22,12 +22,12 @@
             string reqId = Guid.NewGuid().ToString();
             try
             {
-                this.logger.LogDebug($"Start request: {reqId}");
-                await this.next(httpContext);
+                logger.LogDebug($"Start request: {reqId}");
+                await next(httpContext);
             }
             finally
             {
-                this.logger.LogDebug($"End request: {reqId}");
+                logger.LogDebug($"End request: {reqId}");
             }
         }
     }

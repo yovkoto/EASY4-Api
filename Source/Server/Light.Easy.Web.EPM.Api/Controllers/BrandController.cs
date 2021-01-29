@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess.Abstractions;
     using Microsoft.AspNetCore.Mvc;

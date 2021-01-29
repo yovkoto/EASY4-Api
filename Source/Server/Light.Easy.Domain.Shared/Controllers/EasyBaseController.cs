@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Mvc
+﻿namespace Light.Easy.Domain.Shared.Controllers
 {
     using AutoMapper;
     using Microsoft.AspNetCore.Mvc;

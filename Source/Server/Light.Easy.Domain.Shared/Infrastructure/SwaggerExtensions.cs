@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Extensions
+﻿namespace Light.Easy.Domain.Shared.Infrastructure
 {
     using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;

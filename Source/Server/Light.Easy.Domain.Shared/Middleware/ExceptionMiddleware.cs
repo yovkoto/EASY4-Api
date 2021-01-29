@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Web.Middleware
+﻿namespace Light.Easy.Domain.Shared.Middleware
 {
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
@@ -24,18 +24,18 @@
         {
             try
             {
-                await this.next(httpContext);
+                await next(httpContext);
             }
             catch (Exception e)
             {
-                this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
-                await this.HandleExceptionAsync(httpContext, e);
+                logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
+                await HandleExceptionAsync(httpContext, e);
             }
         }
 
         private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
-            this.logger.LogError(exception, "middleware");
+            logger.LogError(exception, "middleware");
 
             if (string.Equals(context.Request.RouteValues["controller"]?.ToString(), "confirm", StringComparison.OrdinalIgnoreCase))
             {
