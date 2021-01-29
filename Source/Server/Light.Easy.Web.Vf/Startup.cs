@@ -5,7 +5,7 @@ namespace Light.Easy.Web.Vf
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess;
     using Light.Easy.Store.DataAccess.Abstractions;
-    using Light.Easy.Web.Vf.Messaging;
+    using Light.Easy.Web.Vf.Consumers;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
