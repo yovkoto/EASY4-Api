@@ -16,7 +16,7 @@
           this IServiceCollection services,
           IConfiguration configuration = default,
           Type[] stateMachines = default,
-          params Type[] consumers)
+          params (Type ConsumerType, Type ConsumerDefinitionType)[] consumers)
         {
             services
                 .AddMassTransit(mt =>
@@ -29,19 +29,10 @@
                     mt.AddRabbitMqMessageScheduler();
 
 
-                    consumers.ForEach(consumer => mt.AddConsumer(consumer));
+                    consumers.ForEach(consumer => mt.AddConsumer(consumer.ConsumerType, consumer.ConsumerDefinitionType));
+
                     mt.UsingRabbitMq((context, rmq) =>
                     {
-                        consumers.ForEach(consumer =>
-                        {
-                            rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                            {
-                                endpoint.AutoDelete = true;
-                                endpoint.Durable = true;
-                                endpoint.ExchangeType = RabbitMQ.Client.ExchangeType.Topic;
-                            });
-                        });
-
                         rmq.Host("localhost", host =>
                         {
                             host.Username("guest");

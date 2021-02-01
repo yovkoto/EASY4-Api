@@ -6,6 +6,8 @@
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using MassTransit.Definition;
+    using MassTransit.RabbitMqTransport;
+    using RabbitMQ.Client;
     using System;
     using System.Threading.Tasks;
 
@@ -46,24 +48,23 @@
         }
     }
 
-
-    ///TEST <=================================================================
     public class PortfolioRequestConsumerDefinition :
-        ConsumerDefinition<PortfolioRequestConsumer>
+       ConsumerDefinition<PortfolioRequestConsumer>
     {
         public PortfolioRequestConsumerDefinition()
         {
             this.EndpointName = this.GetType().FullName;
         }
 
-        protected override void ConfigureConsumer(
-            IReceiveEndpointConfigurator endpointConfigurator, 
-            IConsumerConfigurator<PortfolioRequestConsumer> consumerConfigurator)
+        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator,
+        IConsumerConfigurator<PortfolioRequestConsumer> consumerConfigurator)
         {
-            //consumerConfigurator.Message<PortfolioRequest>(x => x.)
-            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
+            if (endpointConfigurator is IRabbitMqReceiveEndpointConfigurator rabbit)
+            {
+                rabbit.AutoDelete = true;
+                rabbit.Durable = true;
+                rabbit.ExchangeType = ExchangeType.Topic;
+            }
         }
     }
-
-    ///TEST <=================================================================
 }

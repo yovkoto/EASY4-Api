@@ -4,6 +4,10 @@
     using Light.Easy.Domain.Messaging.State.Brand;
     using Light.Easy.Store.DataAccess.Abstractions;
     using MassTransit;
+    using MassTransit.ConsumeConfigurators;
+    using MassTransit.Definition;
+    using MassTransit.RabbitMqTransport;
+    using RabbitMQ.Client;
     using System;
     using System.Threading.Tasks;
 
@@ -37,6 +41,26 @@
                 BrandRequestListenerId = context.Message.ListenerId,
                 Brand = brandResponse
             });
+        }
+    }
+
+    public class PortfolioRequestConsumerDefinition :
+       ConsumerDefinition<PortfolioRequestConsumer>
+    {
+        public PortfolioRequestConsumerDefinition()
+        {
+            this.EndpointName = this.GetType().FullName;
+        }
+
+        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator,
+        IConsumerConfigurator<PortfolioRequestConsumer> consumerConfigurator)
+        {
+            if (endpointConfigurator is IRabbitMqReceiveEndpointConfigurator rabbit)
+            {
+                rabbit.AutoDelete = true;
+                rabbit.Durable = true;
+                rabbit.ExchangeType = ExchangeType.Topic;
+            }
         }
     }
 }

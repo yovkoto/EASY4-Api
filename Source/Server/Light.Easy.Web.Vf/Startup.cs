@@ -35,7 +35,7 @@ namespace Light.Easy.Web.Vf
             services.AddMessaging(
                 this.Configuration,
                 default,
-                typeof(PortfolioRequestConsumer))
+                (typeof(PortfolioRequestConsumer), typeof(PortfolioRequestConsumerDefinition)))
                 .AddControllers();
 
             services.AddScoped<IBrandService, BrandService>();

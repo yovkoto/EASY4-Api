@@ -35,8 +35,8 @@ namespace Light.Easy.Web.Otelo
 
             services.AddMessaging(
                 this.Configuration, 
-                default, 
-                typeof(PortfolioRequestConsumer))
+                default,
+                (typeof(PortfolioRequestConsumer), typeof(PortfolioRequestConsumerDefinition)))
                 .AddControllers();
 
             services.AddScoped<IBrandService, BrandService>();
