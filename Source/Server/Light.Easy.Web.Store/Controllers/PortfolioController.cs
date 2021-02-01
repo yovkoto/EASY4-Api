@@ -18,9 +18,10 @@
 
         public async Task<IActionResult> Index()
         {
-            await this.RequestPortfolio();
-
-            return Ok();
+            var r = (new PortfolioScheduler()).Run(this.publisher);
+            //await this.RequestPortfolio();
+            
+            return Ok(r);
         }
 
         async Task RequestPortfolio()

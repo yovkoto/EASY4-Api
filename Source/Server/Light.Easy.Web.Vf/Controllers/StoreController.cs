@@ -3,10 +3,11 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Store.Web;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    public class StoreController : ApiController
+    public class StoreController : WebStoreController
     {
         [HttpGet]
         [Route("{action}")]
@@ -14,7 +15,7 @@
         {
             return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
             {
-                return default;
+                return this.RequestPortfolio();
             },
             null, null);
         }

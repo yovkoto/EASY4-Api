@@ -2,11 +2,10 @@
 {
     using System;
 
-    public interface MessageBase
+    public interface IMessageBase
     {
         Guid OperationId { get; }
 
         string ContainerId { get; }
-
     }
 }

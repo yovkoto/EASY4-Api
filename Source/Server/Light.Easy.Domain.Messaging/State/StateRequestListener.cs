@@ -4,7 +4,7 @@
     using System;
     using System.Collections.Generic;
 
-    public class BrandRequestListener :
+    public class RequestListener :
         SagaStateMachineInstance
     {
         public Guid CorrelationId { get; set; }
