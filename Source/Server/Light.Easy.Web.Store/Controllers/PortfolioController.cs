@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Messaging.State.Listener;
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Controllers;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;

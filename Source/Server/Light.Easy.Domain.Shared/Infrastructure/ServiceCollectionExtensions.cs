@@ -28,7 +28,10 @@
 
                     mt.AddRabbitMqMessageScheduler();
 
-                    consumers.ForEach(consumer => mt.AddConsumer(consumer.ConsumerType, consumer.ConsumerDefinitionType));
+                    if (consumers != default)
+                    {
+                        consumers.ForEach(consumer => mt.AddConsumer(consumer.ConsumerType, consumer.ConsumerDefinitionType));
+                    }
 
                     mt.UsingRabbitMq((context, rmq) =>
                     {

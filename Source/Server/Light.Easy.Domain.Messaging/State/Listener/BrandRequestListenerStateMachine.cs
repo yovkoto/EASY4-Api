@@ -109,7 +109,7 @@
             where TData : class, IBrand
             => binder.If(condition =>
                 {
-                    return condition.Instance.BrandResponses.Count == 2;
+                    return condition.Instance.BrandResponses.Count == 3;
                 },
                 callback => callback.Then(context =>
                 {
