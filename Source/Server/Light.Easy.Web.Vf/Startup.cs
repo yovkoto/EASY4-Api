@@ -29,13 +29,10 @@ namespace Light.Easy.Web.Vf
                 .AddWebService<StoreDbContext>(this.Configuration)
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly);
 
-            //this.ConfigureServicesBase(services,
-            //    typeof(PortfolioRequestConsumer));
-
             services.AddMessaging(
-                this.Configuration,
-                default,
-                (typeof(PortfolioRequestConsumer), typeof(PortfolioRequestConsumerDefinition)))
+                configuration: this.Configuration,
+                stateMachines: default,
+                consumers: (typeof(PortfolioRequestConsumer), typeof(PortfolioRequestConsumerDefinition)))
                 .AddControllers();
 
             services.AddScoped<IBrandService, BrandService>();

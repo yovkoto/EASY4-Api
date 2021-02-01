@@ -31,7 +31,7 @@
 
             Console.WriteLine("vodafone");
 
-            await bus.Publish<IBrandRequestSended>(new
+            await this.bus.Publish<IBrandRequestSended>(new
             {
                 BrandRequestId = brandRequestId,
                 BrandRequestListenerId = listenerId
@@ -39,7 +39,7 @@
 
             var brandResponse = await brandService.GetByKey(BRAND_NAME);
 
-            await bus.Publish<IBrandResponseReceived>(new
+            await this.bus.Publish<IBrandResponseReceived>(new
             {
                 BrandRequestId = brandRequestId,
                 BrandRequestListenerId = listenerId,
