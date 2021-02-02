@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Messaging.State.Schedule
+﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
     using Automatonymous;
     using System;

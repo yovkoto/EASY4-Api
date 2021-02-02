@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Messaging.State.Brand
+﻿namespace Light.Easy.Domain.Messaging.Requests.Brand
 {
     using System;
 

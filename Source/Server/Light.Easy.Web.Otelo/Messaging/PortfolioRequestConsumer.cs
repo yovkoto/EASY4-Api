@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging
 {
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Messaging.State.Brand;
+    using Light.Easy.Domain.Messaging.Requests.Brand;
     using Light.Easy.Store.DataAccess.Abstractions;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;

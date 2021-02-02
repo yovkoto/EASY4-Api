@@ -1,8 +1,8 @@
 namespace Light.Easy.Web.Store
 {
     using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Messaging.State.Listener;
-    using Light.Easy.Domain.Messaging.State.Schedule;
+    using Light.Easy.Web.Store.Consumers.Listener;
+    using Light.Easy.Web.Store.Consumers.Schedule;
     using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;

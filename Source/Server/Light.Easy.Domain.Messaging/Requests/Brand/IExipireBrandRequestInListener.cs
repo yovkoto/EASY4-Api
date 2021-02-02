@@ -1,6 +1,5 @@
-﻿namespace Light.Easy.Domain.Messaging.State.Listener
+﻿namespace Light.Easy.Domain.Messaging.Requests.Brand
 {
-    using Light.Easy.Domain.Messaging.State.Brand;
     using System;
 
     public interface IExipireBrandRequestInListener : IBrand
