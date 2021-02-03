@@ -31,7 +31,6 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5005
-      - ServiceEndpoints:Brand=https://localhost:5005
   easy4-gate-products:
     image: ${DOCKER_REGISTRY-}easy4-gate-products
     container_name: easy4-gate-products

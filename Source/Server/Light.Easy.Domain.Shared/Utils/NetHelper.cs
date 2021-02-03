@@ -24,7 +24,7 @@
                         ((sender, certificate, chain, sslPolicyErrors) => true);
 
                 if (net.SetTlsVersion)
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls13 | SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
 
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
 
@@ -61,7 +61,10 @@
                 if(response != null)
                     res.StatusCode = response.StatusCode;
 
-                res.Raw = new StreamReader(wex.Response.GetResponseStream()).ReadToEnd();
+                if (wex.Response != null)
+                    res.Raw = new StreamReader(wex.Response.GetResponseStream()).ReadToEnd();
+                else
+                    res.Raw = wex.ToString(); //todo : add something usefull 
             }
             catch (Exception ex)
             {

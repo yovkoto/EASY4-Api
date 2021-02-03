@@ -57,10 +57,10 @@
         {
             var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
             {
-                rmq.Host("rabbit", host =>
+                rmq.Host(ContainerContext.Current.Configuration.Global.Bus.connection.url, host =>
                 {
-                    host.Username("guest");
-                    host.Password("guest");
+                    host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);
+                    host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
                 });
 
                 rmq.UseHealthCheck(context);
