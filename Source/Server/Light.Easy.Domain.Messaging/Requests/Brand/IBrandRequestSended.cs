@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Domain.Messaging.State
+﻿namespace Light.Easy.Domain.Messaging.Requests.Brand
 {
     using System;
 
-    public interface IBrand
+    public interface IBrandRequestSended
     {
         Guid BrandRequestId { get; }
 

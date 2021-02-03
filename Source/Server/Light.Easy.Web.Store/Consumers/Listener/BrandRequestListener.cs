@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Messaging.State.Listener
+﻿namespace Light.Easy.Web.Store.Consumers.Listener
 {
     using Automatonymous;
     using Light.Easy.Domain.Data.DTO;

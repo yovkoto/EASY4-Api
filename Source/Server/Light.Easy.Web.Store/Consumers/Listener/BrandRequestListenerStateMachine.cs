@@ -1,10 +1,10 @@
-﻿namespace Light.Easy.Domain.Messaging.State.Listener
+﻿namespace Light.Easy.Web.Store.Consumers.Listener
 {
     using Automatonymous;
     using Automatonymous.Binders;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging.State.Brand;
-    using Light.Easy.Domain.Messaging.State.Schedule;
+    using Light.Easy.Domain.Messaging.Requests.Brand;
+    using Light.Easy.Web.Store.Consumers.Schedule;
     using MassTransit;
     using Newtonsoft.Json;
     using System;
@@ -109,7 +109,7 @@
             where TData : class, IBrand
             => binder.If(condition =>
                 {
-                    return condition.Instance.BrandResponses.Count == 2;
+                    return condition.Instance.BrandResponses.Count == 3;
                 },
                 callback => callback.Then(context =>
                 {

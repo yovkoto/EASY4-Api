@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Vf.Consumers
 {
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Messaging.State.Brand;
+    using Light.Easy.Domain.Messaging.Requests.Brand;
     using Light.Easy.Store.DataAccess.Abstractions;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
@@ -31,7 +31,7 @@
 
             Console.WriteLine("vodafone");
 
-            await bus.Publish<IBrandRequestSended>(new
+            await this.bus.Publish<IBrandRequestSended>(new
             {
                 BrandRequestId = brandRequestId,
                 BrandRequestListenerId = listenerId
@@ -39,7 +39,7 @@
 
             var brandResponse = await brandService.GetByKey(BRAND_NAME);
 
-            await bus.Publish<IBrandResponseReceived>(new
+            await this.bus.Publish<IBrandResponseReceived>(new
             {
                 BrandRequestId = brandRequestId,
                 BrandRequestListenerId = listenerId,

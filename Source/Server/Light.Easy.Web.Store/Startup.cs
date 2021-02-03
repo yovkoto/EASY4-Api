@@ -1,9 +1,8 @@
 namespace Light.Easy.Web.Store
 {
     using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Messaging.State.Brand;
-    using Light.Easy.Domain.Messaging.State.Listener;
-    using Light.Easy.Domain.Messaging.State.Schedule;
+    using Light.Easy.Web.Store.Consumers.Listener;
+    using Light.Easy.Web.Store.Consumers.Schedule;
     using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -28,14 +27,12 @@ namespace Light.Easy.Web.Store
             services.AddSingleton<ISagaRepository<BrandRequestListener>, InMemorySagaRepository<BrandRequestListener>>();
             services.AddSingleton<ISagaRepository<ScheduleBrandRequest>, InMemorySagaRepository<ScheduleBrandRequest>>();
 
-
             services
                 .AddMessaging(
                 configuration: default,
                 stateMachines: new[]
                 {
                     typeof(BrandRequestListenerStateMachine),
-                    //typeof(BrandStateMachine),
                     typeof(ScheduleBrandRequestStateMachine)
                 }
                 ).AddControllers();

@@ -23,13 +23,15 @@
                 {
                     if (stateMachines != default)
                     {
-                        stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
+                        stateMachines.ForEach(stateMachine => mt.AddSagaStateMachine(stateMachine));
                     }
 
                     mt.AddRabbitMqMessageScheduler();
 
-
-                    consumers.ForEach(consumer => mt.AddConsumer(consumer.ConsumerType, consumer.ConsumerDefinitionType));
+                    if (consumers != default)
+                    {
+                        consumers.ForEach(consumer => mt.AddConsumer(consumer.ConsumerType, consumer.ConsumerDefinitionType));
+                    }
 
                     mt.UsingRabbitMq((context, rmq) =>
                     {
@@ -39,7 +41,6 @@
                             host.Password("guest");
                         });
 
-                        //rmq.UseHealthCheck(context);
                         rmq.UseDelayedExchangeMessageScheduler();
 
                         rmq.Lazy = true;
