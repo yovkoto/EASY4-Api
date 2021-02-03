@@ -1,0 +1,100 @@
+version: '3.4'
+
+services:
+  memcache:
+    image: memcached
+    container_name: "memcached"
+    networks:
+      backend:
+    ports:
+      - "11211:11211"
+  rabbit:
+    image: masstransit/rabbitmq:latest
+    container_name: "rabbit"
+    networks:
+      backend:
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+  easy4-gate-products:
+    image: ${DOCKER_REGISTRY-}easy4-gate-products
+    container_name: easy4-gate-products
+    build:
+        context: .
+        dockerfile: ./Gateways/Light.Easy.Products.Gateway/Dockerfile
+    networks:
+      backend:
+    ports:
+      - "5000:5000"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5000
+      - ServiceEndpoints:Brand=https://localhost:5001
+  easy4-epm:
+    image: ${DOCKER_REGISTRY-}easy4-epm
+    container_name: easy4-epm
+    build:
+        context: .
+        dockerfile: ./Light.Easy.Web.EPM.Api/Dockerfile
+    networks:
+      backend:
+    ports:
+      - "5001:5001"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5001
+  easy4-store:
+    image: ${DOCKER_REGISTRY-}easy4-store
+    build:
+      context: .
+      dockerfile: ./Light.Easy.Web.Store/Dockerfile
+    container_name: "easy4-store"
+    restart: "unless-stopped"
+    networks:
+      backend:
+    ports:
+      - "5002:5002"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5002
+  easy4-otelo:
+    image: ${DOCKER_REGISTRY-}easy4-otelo
+    build:
+      context: .
+      dockerfile: ./Light.Easy.Web.Otelo/Dockerfile
+    container_name: "easy4-otelo"
+    restart: "unless-stopped"
+    networks:
+      backend:
+    ports:
+      - "5003:5003"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5003
+  easy4-vf:
+    image: ${DOCKER_REGISTRY-}easy4-vf
+    build:
+      context: .
+      dockerfile: ./Light.Easy.Web.Vf/Dockerfile
+    container_name: "easy4-vf"
+    restart: "unless-stopped"
+    networks:
+      backend:
+    ports:
+      - "5004:5004"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5004
+networks:
+  backend:
+    driver: bridge

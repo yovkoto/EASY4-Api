@@ -14,6 +14,37 @@
     {
         //static IBusControl bus;
 
+                    mt.AddRabbitMqMessageScheduler();
+
+                    if (consumers != default)
+                    {
+                        consumers.ForEach(consumer => mt.AddConsumer(consumer.ConsumerType, consumer.ConsumerDefinitionType));
+                    }
+
+                    mt.UsingRabbitMq((context, rmq) =>
+                    {
+                        rmq.Host("rabbit", host =>
+                        {
+                            host.Username("guest");
+                            host.Password("guest");
+                        });
+
+                        rmq.UseDelayedExchangeMessageScheduler();
+
+                        rmq.Lazy = true;
+
+                        rmq.UseInMemoryOutbox();
+
+                        rmq.ConfigureEndpoints(context);
+                    });
+
+                    mt.SetInMemorySagaRepositoryProvider();
+                })
+                .AddMassTransitHostedService();
+
+            return services;
+        }
+
         public static IServiceCollection AddWebService<TDbContext>(
             this IServiceCollection services,
             IConfiguration configuration)

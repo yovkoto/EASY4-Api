@@ -1,8 +1,12 @@
 ﻿namespace Light.Easy.Web.Store.Controllers
 {
     using Light.Easy.Domain.Messaging.Requests;
+<<<<<<< HEAD
     using Light.Easy.Domain.Shared.Context;
+=======
+>>>>>>> 29cc605e94c4da19b1d2b90586f779450cea4f54
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Web.Store.Consumers.Listener;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;

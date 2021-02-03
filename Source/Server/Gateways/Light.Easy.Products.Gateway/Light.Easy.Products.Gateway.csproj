@@ -5,6 +5,8 @@
     <UserSecretsId>653510a4-26d3-4899-bafd-08f9dcf2b7cc</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>..\..</DockerfileContext>
+    <DockerComposeProjectPath>..\..\docker-compose.dcproj</DockerComposeProjectPath>
+    <DockerfileTag>easy4-gate-products</DockerfileTag>
   </PropertyGroup>
 
   <ItemGroup>
