@@ -15,7 +15,7 @@
     {
         public static IServiceCollection AddMessaging(
           this IServiceCollection services,
-          IConfiguration configuration = default,
+          IConfiguration configuration,
           Type[] stateMachines = default,
           params (Type ConsumerType, Type ConsumerDefinitionType)[] consumers)
         {
@@ -36,7 +36,8 @@
 
                     mt.UsingRabbitMq((context, rmq) =>
                     {
-                        rmq.Host("rabbit", host =>
+                        
+                        rmq.Host(configuration.GetValue<string>("Services:Rabbit"), host =>
                         {
                             host.Username("guest");
                             host.Password("guest");
