@@ -1,6 +1,7 @@
 namespace Light.Easy.Web.Otelo
 {
     using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -25,6 +26,8 @@ namespace Light.Easy.Web.Otelo
             this.ConfigureServicesBase(services, new List<Type> {
                 typeof(PortfolioRequestConsumer)
             });
+
+            services.AddSingleton<IStoreWebService, StoreWebService>();
         }
     }
 }

@@ -9,7 +9,7 @@
 
         public string ErrorCode { get; set; }
 
-        public new Exception InnerException { get; set; }
+        public new object InnerException { get; set; }
 
         public EasyException(Exception err)
         {
@@ -26,6 +26,11 @@
         public EasyException(string code, object item) : this(code)
         {
             this.Item = item;
+        }
+
+        public EasyException(string code, EasyException exception) : this(code)
+        {
+            this.InnerException = exception;
         }
     }
 }

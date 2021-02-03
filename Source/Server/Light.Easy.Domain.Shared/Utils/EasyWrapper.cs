@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Shared.Configuration
+﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Mvc;

@@ -5,17 +5,23 @@
 
     public class EasyConfiguration
     {
+        public class GlobalContainerConfiguration {
+            public List<EasyContainer> Containers { get; set; }
+
+            public EasyBus Bus { get; set; }
+        }
+
         public static string Key => "Easy";
 
         public string AppKey { get; set; }
 
-        public List<EasyContainer> Containers { get; set; }
+        public GlobalContainerConfiguration Global { get; set; }
 
         public EasyContainer Gateway
         {
             get
             {
-                return this.Containers.Where(x => x.Key == Constants.Containers.Gateway).First();
+                return this.Global.Containers.Where(x => x.Key == Constants.Containers.Gateway).First();
             }
         }
 
@@ -23,7 +29,7 @@
         {
             if (string.IsNullOrEmpty(key)) key = this.AppKey;
 
-            return this.Containers.Where(x => x.Key == key).FirstOrDefault();
+            return this.Global.Containers.Where(x => x.Key == key).FirstOrDefault();
         }
     }
 }

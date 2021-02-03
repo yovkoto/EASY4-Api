@@ -2,12 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Light.Easy.Domain.Shared.Configuration;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Controllers;
-using Light.Easy.Domain.Web.Controllers;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
 
 namespace Light.Easy.Web.Gateway.Controllers
 {
@@ -17,9 +15,9 @@ namespace Light.Easy.Web.Gateway.Controllers
     {
         [HttpGet]
         [Route("{action}")]
-        public async Task<ActionResult<IEnumerable<EasyContainer>>> Containers()
+        public async Task<ActionResult<GlobalContainerConfiguration>> Containers()
         {
-            return this.Ok(ContainerContext.Current.Configuration.Containers);
+            return this.Ok(ContainerContext.Current.Configuration.Global);
         }
     }
 }

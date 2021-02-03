@@ -3,6 +3,7 @@
     using Automatonymous;
     using Automatonymous.Binders;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests.Brand;
     using Light.Easy.Web.Store.Consumers.Schedule;
     using MassTransit;

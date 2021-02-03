@@ -16,6 +16,22 @@ services:
     ports:
       - "15672:15672"
       - "5672:5672"
+  easy4-gateway:
+    image: ${DOCKER_REGISTRY-}easy4-gateway
+    container_name: easy4-gateway
+    build:
+        context: .
+        dockerfile: ./Light.Easy.Web.Gateway/Dockerfile
+    networks:
+      backend:
+    ports:
+      - "5005:5005"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5005
+      - ServiceEndpoints:Brand=https://localhost:5005
   easy4-gate-products:
     image: ${DOCKER_REGISTRY-}easy4-gate-products
     container_name: easy4-gate-products
@@ -31,7 +47,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5000
-      - ServiceEndpoints:Brand=https://localhost:5001
+      - ServiceEndpoints:Brand=https://localhost:5000
   easy4-epm:
     image: ${DOCKER_REGISTRY-}easy4-epm
     container_name: easy4-epm
@@ -44,6 +60,7 @@ services:
       - "5001:5001"
     depends_on:
      - rabbit
+     - easy4-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5001
@@ -60,6 +77,7 @@ services:
       - "5002:5002"
     depends_on:
      - rabbit
+     - easy4-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5002
@@ -76,6 +94,7 @@ services:
       - "5003:5003"
     depends_on:
      - rabbit
+     - easy4-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5003
@@ -92,6 +111,7 @@ services:
       - "5004:5004"
     depends_on:
      - rabbit
+     - easy4-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5004

@@ -20,8 +20,7 @@
         public async Task<IActionResult> Index()
         {
             var r = (new PortfolioScheduler()).Run(this.publisher);
-            //await this.RequestPortfolio();
-            
+
             return Ok(r);
         }
 

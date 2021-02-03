@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Light.Easy.Domain.Shared.Enums;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,6 +9,8 @@ namespace Light.Easy.Domain.Messaging.State
     {
         public Guid id { get; set; }
 
-        public object Data { get; set; }
+        public ERequestState state { get; set; }
+
+        public object data { get; set; }
     }
 }

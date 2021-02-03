@@ -13,7 +13,7 @@
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
-
+    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
 
     public class EasyStartupBase
     {
@@ -22,6 +22,8 @@
         public EasyStartupBase(IConfiguration configuration)
         {
             this.Configuration = configuration;
+
+            this.InitContainer();
         }
 
         // This method gets called by the runtime. Use this method to add services to the container.
@@ -81,8 +83,6 @@
         void Configure(IApplicationBuilder app,
             IWebHostEnvironment env)
         {
-            this.ConfigureContainer();
-
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -105,7 +105,7 @@
             this.Configure(app, env);
         }
 
-        void ConfigureContainer()
+        void InitContainer()
         {
             if (ContainerContext.Current == null)
             {
@@ -116,9 +116,10 @@
                 if (config.AppKey != Constants.Containers.Gateway)
                 {
                     var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {
-                        config.Containers = JsonConvert.DeserializeObject<List<EasyContainer>>(res.Raw);
+                        config.Global = JsonConvert.DeserializeObject<GlobalContainerConfiguration>(res.Raw);
                     }
                 }
 

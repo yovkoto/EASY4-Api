@@ -99,7 +99,8 @@ namespace Light.Easy.Web.Store
         }
     }
 
-    public class PortfolioScheduler : MassTransitStateMachine<ScheduleRequest> {
+    public class PortfolioScheduler : MassTransitStateMachine<ScheduleRequest>
+    {
         public State Scheduling { get; }
 
         public Event<IStartScheduleRequest> StartScheduling { get; }
@@ -160,10 +161,10 @@ namespace Light.Easy.Web.Store
         {
             var p = new Portfolio();
 
-            //await bus.Publish<INotifyListener>(new
-            //{
-            //    ListenerId = listenerId
-            //});
+            bus.Publish<INotifyListener>(new
+            {
+                ListenerId = p.id
+            });
 
             return p;
         }
@@ -171,22 +172,33 @@ namespace Light.Easy.Web.Store
 
     public class PortfolioRequestListener : RequestListener { }
 
-    public class Portfolio {
-        public Guid id { get; set; }
-
+    public class Portfolio : BusOperation
+    {
         public List<BrandPortfolio> Brands { get; set; } = new List<BrandPortfolio>();
 
-        public Portfolio() {
+        public Portfolio() : base()
+        {
             this.id = Guid.NewGuid();
 
-            foreach (var s in "vf;otelo;kabel;dsl;unity".Split(';')) {
+            foreach (var s in "vf;otelo;kabel;dsl;unity".Split(';'))
+            {
                 this.Brands.Add(new BrandPortfolio());
             }
         }
     }
 
     public class BrandPortfolio : MessageBase
-    { 
-        
+    {
+
+    }
+
+    public class BusOperation
+    {
+        public Guid id { get; set; }
+
+        public BusOperation()
+        {
+            this.id = Guid.NewGuid();
+        }
     }
 }
