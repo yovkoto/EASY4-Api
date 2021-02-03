@@ -33,7 +33,7 @@
 
                     mt.UsingRabbitMq((context, rmq) =>
                     {
-                        rmq.Host("localhost", host =>
+                        rmq.Host("rabbit", host =>
                         {
                             host.Username("guest");
                             host.Password("guest");
