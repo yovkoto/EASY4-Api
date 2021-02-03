@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    public interface PortfolioRequest : RequestBase
+    public interface PortfolioRequest : IRequestBase
     {
        
     }

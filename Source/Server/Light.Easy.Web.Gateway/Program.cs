@@ -1,4 +1,3 @@
-<<<<<<< HEAD:Source/Server/Light.Easy.Web.Gateway/Program.cs
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,9 +8,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Light.Easy.Web.Gateway
-=======
-namespace Light.Easy.Web.EPM.Api
->>>>>>> sample-saga:Source/Server/Light.Easy.Web.EPM.Api/Program.cs
 {
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Hosting;

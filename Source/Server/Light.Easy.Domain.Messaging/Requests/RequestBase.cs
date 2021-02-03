@@ -1,6 +1,9 @@
-﻿namespace Light.Easy.Domain.Messaging.Requests
+﻿using System;
+
+namespace Light.Easy.Domain.Messaging.Requests
 {
-    public interface RequestBase : MessageBase
+    public interface IRequestBase  
     {
+        public Guid ListenerId { get; set; }
     }
 }
