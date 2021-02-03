@@ -34,7 +34,7 @@ namespace Light.Easy.Products.Gateway
 
             services
                 .AddMessaging(
-                configuration: default,
+                configuration: this.Configuration,
                 stateMachines: new[]
                 {
                     typeof(BrandRequestListenerStateMachine),
