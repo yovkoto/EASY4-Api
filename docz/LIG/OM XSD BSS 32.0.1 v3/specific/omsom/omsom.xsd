@@ -1,0 +1,875 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2010 rel. 2 (http://www.altova.com) by Michael Lorenz (Trivadis Holding AG) -->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" jaxb:version="2.0">
+	<xsd:element name="omsom">
+		<xsd:annotation>
+			<xsd:documentation>
+				Specification of the omsom XML structure. This structure is created during
+				processing of
+				SOM objects for IPCentrex. It is solely internal to the OM.
+
+				Change history:
+				Version     Datum         		Ersteller                           		Beschreibung
+				---------   	----------------		--------------------------------------      -------------------------------------
+				0.1			26.01.2010		Anton Rasch (Trivadis)			Initiale Version
+				0.2			07.06.2010		Carsten Strauss (Trivadis)		omsom-Namespace eingefügt (zur Nutzung in anderen Schemata)
+				0.3			16.06.2010		Rainer Schulz (Trivadis)			Namespace wieder rausgelöscht, da der Generator Probleme
+				0.4			11.02.2011		Anton Rasch (Trivadis)			Ergänzen Elemente "orderEntryDate", "contractPartnerChange" und "customer"
+																									Elemente "lineChange" und "termination" optional gemacht
+				0.5			17.02.2011		Anton Rasch (Trivadis)			Elemente/Typen für bankAccount
+				0.6			22.02.2011		Anton Rasch (Trivadis)			Elemente/Typen für InternetList
+				0.7			05.03.2011		Michael Lorenz (Trivadis)		Erweiterungen für TvCenter und safetyPackage
+				0.8			26.01.2012		Michael Lorenz (Trivadis)		Erweiterungen für Voice-Access: sipTrunkVoiceChannels
+				0.9			05.11.2013		Michael Lorenz (Trivadis)		Erweiterung für SEPA payment (iban,bic,mandate)
+				1.0			13.03.2014		Michael Lorenz (Trivadis)		Erweiterung für 1032_PrioInfoCom (dialInAccountName, serviceLegal, portingAccessNumbersList)
+				1.1			04.04.2014		Michael Lorenz (Trivadis)		Erweiterung für 1032_PrioInfoCom (dialInAccountName from access to function->internet)
+				1.2			19.05.2014		Michael Lorenz (Trivadis)		Erweiterung für 1010_KueBestCom (carrierConfigured)
+				1.3			23.06.2014		Michael Lorenz (Trivadis)		Erweiterung für 1010_KueBestCom (portingMode 1-10) und 1035_AendernIPadressbereich (desiredDate, ipV6Variant, chargesAndCreditsList/featureService)
+				17.0		03.07.2014		Michael Lorenz (Trivadis)		Erweiterung für PPM170092 – All in One (neues Element serviceCode in tariffOptionsList)
+				18.0		16.11.2015		Michael Lorenz (Trivadis)		Erweiterung für PPM-132323 - DSL-Hardware-Portfolio 2015
+				23.0		07.07.2017		Michael Lorenz (Trivadis)		Erweiterung für PPM-207533-250699 - 1070_AEB
+				23.6        26.06.2017  	Tim Lewen 	(Trivadis)			Änderung von typenlosen Tax auf Decimal
+				24.0.1		16.10.2017		Tim Lewen 	(Trivadis)			Datumsformat einheitlich halten
+				27.0.1		10.03.2019		Michael Lorenz (Trivadis)		Erweiterung für 1070 fibreFee (VFOMS-6524)
+				31.0.1		17.02.2020		Michael Lorenz (Truvadis)		Erweiterung für secureNet (Secure Net Converged, PPM_331202)
+			</xsd:documentation>
+		</xsd:annotation>
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="orderID" type="xsd:string" nillable="false"/>
+				<xsd:element name="orderDetails" type="orderDetails" minOccurs="0"/>
+				<xsd:element name="contractPartnerChange" type="contractPartnerChange" minOccurs="0"/>
+				<xsd:element name="customer" type="customer" minOccurs="0"/>
+				<xsd:element name="neutralOrderPosition" type="neutralOrderPosition" minOccurs="0"/>
+				<xsd:element name="lineChange1040" minOccurs="0">
+					<xsd:complexType>
+						<xsd:sequence>
+							<xsd:element name="site" type="site" maxOccurs="unbounded"/>
+						</xsd:sequence>
+					</xsd:complexType>
+				</xsd:element>
+				<xsd:element name="pricingAEB" type="aebPricingType" minOccurs="0"/>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+	<xsd:complexType name="orderDetails">
+		<xsd:sequence>
+			<xsd:element name="orderEntrySystem" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="orderEntryDate" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="orderReceivedDate" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="orderDesiredDate" type="xsd:dateTime" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="aebPricingType">
+		<xsd:sequence>
+			<xsd:element name="recurringPricing" type="aebPricingTable" minOccurs="0"/>
+			<xsd:element name="oneTimePricing" type="aebPricingTable" minOccurs="0"/>
+			<xsd:element name="creditNew" type="aebPricingTable" minOccurs="0"/>
+			<xsd:element name="creditExisting" type="aebPricingTable" minOccurs="0"/>
+			<xsd:element name="removed" type="aebPricingTable" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="aebPricingTable">
+		<xsd:sequence>
+			<xsd:element name="salesPackage" minOccurs="0">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="aebPricingEntry">
+							<xsd:sequence>
+								<xsd:element name="pricingInfo" type="aebPricingEntry" minOccurs="0" maxOccurs="unbounded"/>
+							</xsd:sequence>
+						</xsd:extension>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="internet" type="aebPricingList" minOccurs="0"/>
+			<xsd:element name="tv" type="aebPricingList" minOccurs="0"/>
+			<xsd:element name="hardware" type="aebPricingList" minOccurs="0"/>
+			<xsd:element name="voice" type="aebPricingList" minOccurs="0"/>
+			<xsd:element name="securityPackage" type="aebPricingList" minOccurs="0"/>
+			<xsd:element name="paymentMethod" type="aebPricingList" minOccurs="0"/>
+			<xsd:element name="secureNet" type="aebPricingList" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="aebPricingList">
+		<xsd:sequence>
+			<xsd:element name="pricingInfo" type="aebPricingEntry" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="aebPricingEntry">
+		<xsd:sequence>
+			<xsd:element name="priceDisplayLabel" type="xsd:string"/>
+			<xsd:element name="priceNetCharge" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="priceGrossCharge" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="chargeType" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="customer">
+		<xsd:sequence>
+			<xsd:element name="defaultCustomer" type="customerData" minOccurs="0"/>
+			<xsd:element name="targetCustomer" type="customerData" minOccurs="0"/>
+			<xsd:element name="bankAccount" type="bankAccount" minOccurs="0"/>
+			<xsd:element name="userPassword" type="userPassword" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="customerData">
+		<xsd:sequence>
+			<xsd:element name="postalAddress" type="customerAddressRow" minOccurs="0"/>
+			<xsd:element name="payment" type="methodOfPaymentList" minOccurs="0"/>
+			<xsd:element name="emailAddress" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="category" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="marketingMailIndicator" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="marketingUseDataIndicator" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="marketingPhoneIndicator" type="xsd:boolean" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="methodOfPaymentList">
+		<xsd:sequence>
+			<xsd:element name="methodOfPayment" type="methodOfPayment" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="methodOfPayment">
+		<xsd:sequence>
+			<xsd:element name="methodOfPayment-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="userPassword">
+		<xsd:sequence>
+			<xsd:element name="userPassword-ChangeType" type="changeType"/>
+			<xsd:element name="userPassword" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="contractPartnerChange">
+		<xsd:sequence>
+			<xsd:element name="accessLte" type="xsd:string"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="customerAddressRow">
+		<xsd:complexContent>
+			<xsd:extension base="addressRow">
+				<xsd:sequence>
+					<xsd:element name="addressrowName1" type="xsd:string" minOccurs="0"/>
+					<xsd:element name="addressrowName2" type="xsd:string" minOccurs="0"/>
+					<xsd:element name="addressrowName3" type="xsd:string" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="addressRow">
+		<xsd:sequence>
+			<xsd:element name="addressrowStreet" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="addressrowCity" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="addressrowCountry" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="bankAccount">
+		<xsd:sequence>
+			<xsd:element name="bankAccount-ChangeType" type="changeType"/>
+			<xsd:element name="bankCode" type="xsd:string"/>
+			<xsd:element name="bankName" type="xsd:string"/>
+			<xsd:element name="bankAccountNumber" type="xsd:string"/>
+			<xsd:element name="bankAccountOwner" type="xsd:string"/>
+			<xsd:element name="sepaBankAccountMandate" type="sepaMandate"/>
+			<xsd:element name="sepaBankAccountIban" type="xsd:string"/>
+			<xsd:element name="sepaBankAccountBic" type="xsd:string"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="sepaMandate">
+		<xsd:sequence>
+			<xsd:element name="umr" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="signatureDate" type="xsd:string"/>
+			<xsd:element name="recurringIndicator" type="xsd:string"/>
+			<xsd:element name="status" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="pricingInfo">
+		<xsd:sequence>
+			<xsd:element name="priceDisplayLabel" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="priceNetCharge" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="priceGrossCharge" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="priceTax" type="xsd:decimal" minOccurs="0"/>
+			<xsd:element name="priceChargeType" type="priceChargeType" minOccurs="0"/>
+			<xsd:element name="displayContext" type="priceDisplayContext" minOccurs="0"/>
+			<xsd:element name="irrelevantForDisplay" type="xsd:boolean" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="salesPackage">
+		<xsd:sequence>
+			<xsd:element name="salesPackage-ChangeType" type="changeType"/>
+			<xsd:element name="name" type="xsd:string"/>
+			<xsd:element name="code" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="validSince" type="xsd:dateTime" minOccurs="0"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="neutralOrderPosition">
+		<xsd:sequence>
+			<xsd:element name="functions" type="functions"/>
+			<xsd:element name="orderPositionType" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="terminationReasonCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="customerIntention" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="salesPackage" type="salesPackage" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<xsd:complexType name="functions">
+		<xsd:sequence>
+			<xsd:element name="voiceList" type="voiceList" minOccurs="0"/>
+			<xsd:element name="internetList" type="internetList" minOccurs="0"/>
+			<xsd:element name="tvCenterList" type="tvCenterList" minOccurs="0"/>
+			<xsd:element name="safetyPackageList" type="safetyPackageList" minOccurs="0"/>
+			<xsd:element name="secureNetList" type="secureNetList" minOccurs="0"/>
+			<xsd:element name="hardware" type="hardware" minOccurs="0"/>
+			<xsd:element name="rentedHardware" type="hardware" minOccurs="0"/>
+			<xsd:element name="accessList" type="accessList" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="accessList">
+		<xsd:sequence>
+			<xsd:element name="access" type="access" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="access">
+		<xsd:sequence>
+			<xsd:element name="access-ChangeType" type="changeType"/>
+			<xsd:element name="ID" type="xsd:string"/>
+			<xsd:element name="name" type="xsd:string"/>
+			<xsd:element name="technology" type="xsd:string"/>
+			<xsd:element name="address" type="addressRow"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="voiceList">
+		<xsd:sequence>
+			<xsd:element name="voice" type="voice" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="internetList">
+		<xsd:sequence>
+			<xsd:element name="internet" type="internet" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="tvCenterList">
+		<xsd:sequence>
+			<xsd:element name="tvCenter" type="tvCenter" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="safetyPackageList">
+		<xsd:sequence>
+			<xsd:element name="safetyPackage" type="safetyPackage" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="secureNetList">
+		<xsd:sequence>
+			<xsd:element name="secureNet" type="secureNet" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="functionBase" abstract="true">
+		<xsd:sequence>
+			<xsd:element name="id" type="xsd:string"/>
+			<xsd:element name="productBillingName" type="productBillingName"/>
+			<xsd:element name="access" type="accessType" minOccurs="0"/>
+			<xsd:element name="pricingStructureCode" type="pricingStructureCode" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="voice">
+		<xsd:complexContent>
+			<xsd:extension base="functionBase">
+				<xsd:sequence>
+					<xsd:element name="serviceLevelServiceName" type="serviceLevelServiceName" minOccurs="0"/>
+					<xsd:element name="phoneNumbersList" type="phoneNumberList" minOccurs="0"/>
+					<xsd:element name="tariffOptionsList" type="tariffOptionsList" minOccurs="0"/>
+					<xsd:element name="sipTrunkVoiceChannels" type="sipTrunkVoiceChannels" minOccurs="0"/>
+					<xsd:element name="serviceLegal" type="serviceLegal" minOccurs="0"/>
+					<xsd:element name="portingAccessNumbersList" type="portingAccessNumbersList" minOccurs="0"/>
+					<xsd:element name="chargesAndCreditsList" type="chargesAndCreditsList" minOccurs="0"/>
+					<xsd:element name="featuresList" type="featuresList" minOccurs="0"/>
+					<xsd:element name="conditionsList" type="conditionsList" minOccurs="0"/>
+					<xsd:element name="mainAccessServiceCode" type="mainAccessServiceCode" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="internet">
+		<xsd:complexContent>
+			<xsd:extension base="functionBase">
+				<xsd:sequence>
+					<xsd:element name="serviceLevelServiceName" type="serviceLevelServiceName" minOccurs="0"/>
+					<xsd:element name="dslBandwidth" type="dslBandwidth" minOccurs="0"/>
+					<xsd:element name="tariffOptionsList" type="tariffOptionsList" minOccurs="0"/>
+					<xsd:element name="serviceLegal" type="serviceLegal" minOccurs="0"/>
+					<xsd:element name="dialInAccountName" type="xsd:string" minOccurs="0"/>
+					<xsd:element name="ipV6Variant" type="ipV6Variant" minOccurs="0"/>
+					<xsd:element name="chargesAndCreditsList" type="chargesAndCreditsList" minOccurs="0"/>
+					<xsd:element name="featuresList" type="featuresList" minOccurs="0"/>
+					<xsd:element name="conditionsList" type="conditionsList" minOccurs="0"/>
+					<xsd:element name="volumeCap" type="internetVolumeCap" minOccurs="0"/>
+					<xsd:element name="fibreFee" type="fibreFee" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="featuresList">
+		<xsd:sequence>
+			<xsd:element name="featureService" minOccurs="0" maxOccurs="unbounded">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="featureService"/>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="conditionsList">
+		<xsd:sequence>
+			<xsd:element name="conditionService" minOccurs="0" maxOccurs="unbounded">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="conditionService"/>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="hardwareConditionsList">
+		<xsd:sequence>
+			<xsd:element name="conditionService" minOccurs="0" maxOccurs="unbounded">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="hardwareConditionService"/>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="chargesAndCreditsList">
+		<xsd:sequence>
+			<xsd:element name="featureService_I128S" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="featureService" minOccurs="0" maxOccurs="unbounded">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="featureService"/>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="ipV6Variant">
+		<xsd:sequence>
+			<xsd:element name="ipV6Variant-ChangeType" type="changeType"/>
+			<xsd:element name="ipV6Variant" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="tvCenter">
+		<xsd:complexContent>
+			<xsd:extension base="functionBase">
+				<xsd:sequence>
+					<xsd:element name="tariffOptionsList" type="tariffOptionsList" minOccurs="0"/>
+					<xsd:element name="featuresList" type="featuresList" minOccurs="0"/>
+					<xsd:element name="conditionsList" type="conditionsList" minOccurs="0"/>
+					<xsd:element name="chargesAndCreditsList" type="chargesAndCreditsList" minOccurs="0"/>
+					<xsd:element name="tvCenterOptionsList" type="tvCenterOptionsList" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="safetyPackage">
+		<xsd:complexContent>
+			<xsd:extension base="functionBase">
+				<xsd:sequence>
+					<xsd:element name="tariffOptionsList" type="tariffOptionsList" minOccurs="0"/>
+					<xsd:element name="conditionsList" type="conditionsList" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="secureNet">
+		<xsd:complexContent>
+			<xsd:extension base="functionBase">
+				<xsd:sequence>
+					<xsd:element name="tariffOptionsList" type="tariffOptionsList" minOccurs="0"/>
+					<xsd:element name="conditionsList" type="conditionsList" minOccurs="0"/>
+					<xsd:element name="featuresList" type="featuresList" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="internetVolumeCap">
+		<xsd:sequence>
+			<xsd:element name="volumeCap-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="fibreFee">
+		<xsd:sequence>
+			<xsd:element name="fibreFee-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="mainAccessServiceCode">
+		<xsd:sequence>
+			<xsd:element name="mainAccessServiceCode-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="pricingStructureCode">
+		<xsd:sequence>
+			<xsd:element name="pricingStructureCode-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="dslBandwidth">
+		<xsd:sequence>
+			<xsd:element name="dslBandwidthServiceBillingName-ChangeType" type="changeType"/>
+			<xsd:element name="dslBandwidthServiceBillingName" type="xsd:string"/>
+			<xsd:element name="dslBandwidthServiceCode" type="xsd:string"/>
+			<xsd:element name="upstreamBandwidthServiceCode" type="xsd:string"/>
+			<xsd:element name="upstreamBandwith" type="bandwidthDefinition"/>
+			<xsd:element name="downstreamBandwith" type="bandwidthDefinition"/>
+			<xsd:element name="bandwithUnit" type="xsd:string"/>
+			<xsd:element name="dslBandwidthPricingInfo-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="bandwidthDefinition">
+		<xsd:sequence>
+			<xsd:element name="max" type="xsd:string"/>
+			<xsd:element name="avg" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="min" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="accessType">
+		<xsd:sequence>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="siteID" type="xsd:string"/>
+				<xsd:element name="siteName" type="xsd:string"/>
+			</xsd:sequence>
+			<xsd:element name="oneGroupID" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="carrierConfigured" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="productBillingName">
+		<xsd:sequence>
+			<xsd:element name="productBillingName-ChangeType" type="changeType"/>
+			<xsd:element name="productBillingName" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="serviceLevelServiceName">
+		<xsd:sequence>
+			<xsd:element name="serviceLevelServiceName-ChangeType" type="changeType"/>
+			<xsd:element name="serviceLevelServiceName" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="serviceLegal">
+		<xsd:sequence>
+			<xsd:element name="serviceLegal-ChangeType" type="changeType"/>
+			<xsd:element name="serviceCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="serviceName" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="additionalInfoKeyV0947" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="additionalInfoValueV0947" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="portingAccessNumbersList">
+		<xsd:sequence>
+			<xsd:element name="portingAccessNumbersList-ChangeType" type="changeType"/>
+			<xsd:element name="accessNumber01" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber02" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber03" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber04" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber05" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber06" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber07" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber08" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber09" type="portingAccessNumber" minOccurs="0"/>
+			<xsd:element name="accessNumber10" type="portingAccessNumber" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="portingAccessNumber">
+		<xsd:sequence>
+			<xsd:element name="countryCode" type="xsd:string"/>
+			<xsd:element name="localAreaCode" type="xsd:string"/>
+			<xsd:element name="pilotNumber" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="startRange" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="endRange" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="centralExtention" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="portingModeConfigured" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="portingModeExisting" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="sipTrunkVoiceChannels">
+		<xsd:sequence>
+			<xsd:element name="sipTrunkVoiceChannels-ChangeType" type="changeType"/>
+			<xsd:element name="sipTrunkVoiceChannels" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="phoneNumberList">
+		<xsd:sequence>
+			<xsd:element name="phoneNumbersList-ChangeType" type="changeType"/>
+			<xsd:element name="phoneNumber" type="phoneNumber" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="tvCenterOptionsList">
+		<xsd:sequence>
+			<xsd:element name="tvCenterOption" maxOccurs="unbounded">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="tvCenterOption"/>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="tariffOptionsList">
+		<xsd:sequence>
+			<xsd:element name="tariffOptionsList-ChangeType" type="changeType"/>
+			<xsd:element name="tariffOption" maxOccurs="unbounded">
+				<xsd:complexType>
+					<xsd:complexContent>
+						<xsd:extension base="tariffOption"/>
+					</xsd:complexContent>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="phoneNumber">
+		<xsd:sequence>
+			<xsd:element name="countryCode" type="xsd:string"/>
+			<xsd:element name="localAreaCode" type="xsd:string"/>
+			<xsd:element name="pilotNumber" type="xsd:string"/>
+			<xsd:element name="startRange" type="xsd:string"/>
+			<xsd:element name="endRange" type="xsd:string"/>
+			<xsd:element name="centralExtention" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="tvCenterOption">
+		<xsd:sequence>
+			<xsd:element name="tvCenterOption-ChangeType" type="changeType" minOccurs="0"/>
+			<xsd:element name="serviceCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="tariffOption">
+		<xsd:sequence>
+			<xsd:element name="serviceBillingName" type="xsd:string"/>
+			<xsd:element name="tariffOption-ChangeType" type="changeType" minOccurs="0"/>
+			<xsd:element name="tariffOptionType" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="serviceCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- featureService from chargesAndCreditsList-->
+	<xsd:complexType name="featureService">
+		<xsd:sequence>
+			<xsd:element name="featureService-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="conditionService">
+		<xsd:sequence>
+			<xsd:element name="conditionService-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="hardwareConditionService">
+		<xsd:sequence>
+			<xsd:element name="conditionService-ChangeType" type="changeType"/>
+			<xsd:element name="pricingInfo" type="pricingInfo" minOccurs="0" maxOccurs="2"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:simpleType name="changeType">
+		<xsd:annotation>
+			<xsd:documentation>
+				Typ zur Festlegung ob sich ein (zukünftiger) Wert geändert hat. In der Regel
+				werden im SOM-Objekt hierzu die "existing" und "configured" Elemente analysiert.
+			</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="ADDED"/>
+			<xsd:enumeration value="CHANGED"/>
+			<xsd:enumeration value="UNCHANGED"/>
+			<xsd:enumeration value="REMOVED"/>
+			<xsd:enumeration value="REMOVED_ITEM"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<!-- ********************************************************************************************* -->
+	<xsd:simpleType name="priceChargeType">
+		<xsd:annotation>
+			<xsd:documentation>
+				Typ zur Festlegung wie ein Preis zu interpretieren ist.
+			</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="oneTimeCharge"/>
+			<xsd:enumeration value="recurringCharge"/>
+			<xsd:enumeration value="limited"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<!-- ********************************************************************************************* -->
+	<xsd:simpleType name="priceDisplayContext">
+		<xsd:annotation>
+			<xsd:documentation>
+				Typ zur Festlegung wo die Anzeige eines Preises zu erfolgen hat
+			</xsd:documentation>
+		</xsd:annotation>
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="Bundle"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="site">
+		<xsd:sequence>
+			<xsd:element name="desiredDate" type="xsd:dateTime"/>
+			<xsd:element name="orderReceivedDate" type="xsd:dateTime"/>
+			<xsd:element name="siteID" type="xsd:string"/>
+			<xsd:element name="siteType" type="xsd:string"/>
+			<xsd:element name="address" type="address"/>
+			<xsd:element name="addSeatCompleted" type="addSeat" minOccurs="0"/>
+			<xsd:element name="addSeatCancelled" type="addSeat" minOccurs="0"/>
+			<xsd:element name="termSeatCompleted" type="termSeat" minOccurs="0"/>
+			<xsd:element name="termSeatCancelled" type="termSeat" minOccurs="0"/>
+			<xsd:element name="changeSeatCompleted" type="changeSeat" minOccurs="0"/>
+			<xsd:element name="changeSeatCancelled" type="changeSeat" minOccurs="0"/>
+			<xsd:element name="addHardwareCompleted" type="hardware" minOccurs="0"/>
+			<xsd:element name="addHardwareCancelled" type="hardware" minOccurs="0"/>
+			<xsd:element name="addServiceCompleted" type="addService" minOccurs="0"/>
+			<xsd:element name="addServiceCancelled" type="addService" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="address">
+		<xsd:sequence>
+			<xsd:element name="street" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="streetNumber" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="streetNumberSuffix" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="addiAddressDesc" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="secondAddiAddressDesc" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="postalCode" type="xsd:string"/>
+			<xsd:element name="city" type="xsd:string"/>
+			<xsd:element name="citySuffix" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="country" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="addService">
+		<xsd:sequence>
+			<xsd:element name="serviceCount" type="xsd:integer"/>
+			<xsd:element name="rows">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="row" type="serviceRow" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="serviceRow">
+		<xsd:sequence>
+			<xsd:element name="count" type="xsd:integer"/>
+			<xsd:element name="installationPackage" type="xsd:string"/>
+			<xsd:element name="desiredDate" type="xsd:dateTime"/>
+			<xsd:element name="phoneNumber" type="xsd:string"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="hardware">
+		<xsd:sequence>
+			<xsd:element name="hardwareCount" type="xsd:integer"/>
+			<xsd:element name="hardwareImeiCount" type="xsd:integer" minOccurs="0"/>
+			<xsd:element name="rows">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="row" type="hardwareRow" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="hardwareRow">
+		<xsd:sequence>
+			<xsd:element name="hardware-ChangeType" type="changeType"/>
+			<xsd:element name="count" type="xsd:integer"/>
+			<xsd:element name="articleNumber" type="xsd:string"/>
+			<xsd:element name="articleName" type="xsd:string"/>
+			<xsd:element name="articleType" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="imei" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="compensationFeeIndicator" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="conditionsList" type="hardwareConditionsList" minOccurs="0"/>
+			<xsd:element name="hardwarePrice" type="pricingInfo" minOccurs="0"/>
+			<xsd:element name="shippingCosts" type="pricingInfo" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="changeSeat">
+		<xsd:sequence>
+			<xsd:element name="seatCount" type="xsd:integer"/>
+			<xsd:element name="rows">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="row" type="changeSeatRow" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="termSeat">
+		<xsd:sequence>
+			<xsd:element name="seatCount" type="xsd:integer"/>
+			<xsd:element name="rows">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="row" type="termSeatRow" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="addSeat">
+		<xsd:sequence>
+			<xsd:element name="seatCount" type="xsd:integer"/>
+			<xsd:element name="rows">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="row" type="addSeatRow" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="changeSeatRow">
+		<xsd:sequence>
+			<xsd:element name="previous" type="changeSeatSubRow"/>
+			<xsd:element name="new" type="changeSeatSubRow"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="changeSeatSubRow">
+		<xsd:complexContent>
+			<xsd:extension base="baseSeatRow">
+				<xsd:sequence>
+					<xsd:element name="rowType" type="xsd:string"/>
+					<xsd:element name="duration" type="duration"/>
+					<xsd:element name="startDate" type="xsd:dateTime"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="termSeatRow">
+		<xsd:complexContent>
+			<xsd:extension base="baseSeatRow">
+				<xsd:sequence>
+					<xsd:element name="count" type="xsd:integer"/>
+					<xsd:element name="expirationDate" type="xsd:dateTime" minOccurs="0"/>
+					<xsd:element name="cancellationDate" type="xsd:dateTime" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="addSeatRow">
+		<xsd:complexContent>
+			<xsd:extension base="baseSeatRow">
+				<xsd:sequence>
+					<xsd:element name="count" type="xsd:integer"/>
+					<xsd:element name="duration" type="duration"/>
+					<xsd:element name="startDate" type="xsd:dateTime"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="baseSeatRow">
+		<xsd:sequence>
+			<xsd:element name="type" type="xsd:string"/>
+			<xsd:element name="tariff" type="tariff"/>
+			<xsd:element name="phoneNumbers">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="fixednumber" type="fixedPhoneNumber" minOccurs="0"/>
+						<xsd:element name="mobilenumber" type="mobilePhoneNumber" minOccurs="0"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="mobilePhoneNumber">
+		<xsd:complexContent>
+			<xsd:extension base="basePhoneNumber">
+				<xsd:sequence>
+					<xsd:element name="status" type="xsd:string"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="fixedPhoneNumber">
+		<xsd:complexContent>
+			<xsd:extension base="basePhoneNumber"/>
+		</xsd:complexContent>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="basePhoneNumber">
+		<xsd:sequence>
+			<xsd:element name="countryCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="areaCode" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="pilotNumber" type="xsd:string" minOccurs="0"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="duration">
+		<xsd:sequence>
+			<xsd:element name="value" type="xsd:integer"/>
+			<xsd:element name="unit" type="xsd:string"/>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+	<!-- ********************************************************************************************* -->
+	<xsd:complexType name="tariff">
+		<xsd:sequence>
+			<xsd:element name="name" type="xsd:string"/>
+			<xsd:element name="options">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="option" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+		<!-- ********************************************************************************************* -->
+	</xsd:complexType>
+</xsd:schema>

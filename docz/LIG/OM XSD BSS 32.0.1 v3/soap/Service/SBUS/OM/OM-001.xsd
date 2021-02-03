@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:this="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:om="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<import namespace="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" schemaLocation="../../../../EPSM-OutputMgmt-002.xsd"/>
+	<annotation>
+		<documentation>
+XML schema definition for endpoint OM (Output Management System)
+History of Changes:
+Vers.	Date			Author				Comment
+====	==========		==================  ===============================
+0.1 	2013-10-02		Reto Renner			Initial draft version
+1.0		2013-10-08		Michael Lorenz		Added OM types
+			</documentation>
+	</annotation>
+	<!-- 
+		  ================ Endpoint Specific Simple Types =================================== 
+	-->
+	<simpleType name="CallbackServiceNameType">
+		<annotation>
+			<documentation>Name of the callback service for async confirm message</documentation>
+		</annotation>
+		<restriction base="string">
+			<maxLength value="100"/>
+		</restriction>
+	</simpleType>
+	<!-- 
+		  ================ Endpoint Specific Complex Types ================================= 
+	-->
+	<!-- 
+		  ================ Endpoint Specific Operations ===================================== 
+	-->
+	<!-- ================ Request =============================================== -->
+	<element name="sendDocumentRequest">
+		<annotation>
+			<documentation>
+				Encapsulates a VersendeDokumentInput as described in EPSM-OutputMgmt-002.
+				Additionally holds the name of a callback service for async confirm message.
+			</documentation>
+		</annotation>
+		<complexType>
+			<sequence>
+				<element name="VersendeDokumentInput" type="om:VersendeDokumentInput"/>
+				<element name="CallbackServiceName" type="this:CallbackServiceNameType" minOccurs="0"/>
+			</sequence>
+		</complexType>
+	</element>
+	<!-- ================ Response =============================================== -->
+	<element name="sendDocumentResponse">
+		<annotation>
+			<documentation>Encapsulates a VersendeDokumentOutput as described in EPSM-OutputMgmt-002</documentation>
+		</annotation>
+		<complexType>
+			<sequence>
+				<element name="VersendeDokumentOutput" type="om:VersendeDokumentOutput"/>
+			</sequence>
+		</complexType>
+	</element>
+</schema>

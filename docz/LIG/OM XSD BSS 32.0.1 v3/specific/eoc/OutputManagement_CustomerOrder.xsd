@@ -1,0 +1,949 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" elementFormDefault="qualified" attributeFormDefault="unqualified" vc:minVersion="1.2">
+	<xs:annotation>
+		<xs:documentation>
+		Output Management innerXML XSD. Version Release 2
+
+		Vers.		Date			Author								Comment
+		========	==========		=============================		===================================================
+		1.1			24.11.2016		Oliver Kirchhoff
+		1.2			17.02.2017		Thomas Hummel						new field categoryNameLevel
+		1.3			20.03.2017		Thomas Hummel						1. Changed from xs:string to xs:decimal
+																		//CustomerOrder/FNOrder/OrderSection/OrderItem/TotalPrices/totalMonthlyPrice
+																		//CustomerOrder/FNOrder/OrderSection/OrderItem/PriceItem/oneTimePrice
+																		//CustomerOrder/FNOrder/OrderSection/OrderItem/PriceItem/monthlyPrice
+																		2. Cardinality from node //CustomerOrder/FNOrder/OrderSection/OrderItem/TotalPrices changed from mandatory to optional
+		1.4			24.03.2017		Thomas Hummel						Cardinality of //Header/rvnr and //FNPortingDetails/msnType changed from mandatory to optional
+		1.5			03.04.2017		Thomas Hummel						fnPassword is mandatory for a new Customer
+		1.6			05.05.2017		Thomas Hummel						copy \\FNOrderDetailsSection\FNPhoneBookSection to \\FNOrderDetailsSection\OrderItem\FNPhoneBookSection
+																		and mark \\FNOrderDetailsSection\FNPhoneBookSection as deprecated (can be deleted with the next version).
+																		But copying it will allow that EOC does not have to deliver at the same time as OM.
+																		OM has to deliver this change before EOC.
+		1.7			14.08.2017		Thomas Hummel						DO R2.1 US 294 new fields BanLabel, BANValue
+																		delete node \\FNOrderDetailsSection\FNPhoneBookSection
+		1.7.1		29.08.2017		Thomas Hummel						update on new Ban values
+		1.8			12.09.2017		Krishnat Pawar						Added creationDate, customerComment element under CustomerOrder
+									Mark Rademacher / Georg Kraft		Added , ProductConfiguration, PriceItem, FeatureType, PriceItemType, Advertising_DataEvaluationAccepted , Advertising_ContactingAccepted
+		1.9			11.10.2017											Added SohoCustomerNumber, chargeType under paymentGroup.  Added printCommercialOrderSoho, printMnpBlankoSoho and printReturnCoverSoho under PrintSections. Added accountType under ContractHolder to hold legitimation type
+		2.0			25.10.2017		Krishnat Pawar						sumPriceListOneTime, sumPriceListMonthly, sumPriceListOneTimeByQuantity, sumPriceListMonthlyByQuantity, sumProductConfigurationListMonthly, sumProductConfigurationListOneTime
+		3.0			04.04.2018		Krishnat Pawar						Added sumProductConfigurationListMonthlyPriceStart, sumProductConfigurationListMonthlyPriceRecent,startingMonth,endingMonth,recentMonth,sumMonthlyPriceStart,sumMonthlyPriceRecent,sumMonthlyPriceStartByQuantity,sumMonthlyPriceRecentByQuantity,priceType,monthlyPriceStart,monthlyPriceRecent,sumProductConfigurationStairwayPrice
+		3.1			18.04.2018		Michaela Dominicus					CustomerOrderItemSummary: new optional fields printIdent, concatenatedDeletedTariffOptions 
+																		FNServiceScheinConditions: new optional field contractNumber
+																		Geographic Address: new optional field name, , added for DO2.3 won't be filled for VFEO 1.0.1
+		3.2			23.04.2018		Krishnat Pawar						Added foreignIBAN field 
+		3.3			07.06.2018		Michaela Dominicus					Add 'promotion' to PriceItemType enumeration, added for future use won't be filled for VFEO 1.0.1
+					07.06.2018		Michaela Dominicus					Add concatenatedProspectiveBankAccountOwner to BANDetails, added for future use won't be filled for VFEO 1.0.1	
+		3.4			14.10.2019		Michaela Dominicus					Add new printSection printFNAdditionalAgreement as well as the following simple and complex types: FNPrice, FNPriceItem, FNPriceItemType, FNPriceItemGroup, FNAdditionalAgreementItem, FNSite 
+		3.4			14.10.2019		Michaela Dominicus					complextype FNAdditionalAgreements
+		3.4			14.10.2019		Michaela Dominicus					remove complexType ContractHolder as it is completely identical to CustomerContact
+		3.4			14.10.2019		Michaela Dominicus					set CustomerOrder/Header/ContractHolder as type CustomerContact
+		</xs:documentation>
+	</xs:annotation>
+	<xs:complexType name="CustomerContact">
+		<xs:sequence>
+			<xs:choice>
+				<xs:sequence minOccurs="0">
+					<xs:element name="name" type="xs:string"/>
+				</xs:sequence>
+				<xs:sequence minOccurs="0">
+					<xs:element name="salutation" type="xs:string"/>
+					<xs:element name="firstName" type="xs:string"/>
+					<xs:element name="lastName" type="xs:string"/>
+					<xs:element name="title" type="xs:string" minOccurs="0"/>
+				</xs:sequence>
+			</xs:choice>
+			<xs:element name="city" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="country" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="houseNumber" type="xs:string" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Changed to optional in V11 "OrderDocuments/OutputManagement_CustomerOrderR2_draft7_wk_0.xml"</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="poBox" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="poBoxLocation" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="street" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="zip" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="partyID" type="xs:string" minOccurs="0"/>
+			<xs:element name="poBoxZIP" type="xs:string" minOccurs="0"/>
+			<xs:element name="Contact" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="salutation" type="xs:string" minOccurs="0"/>
+						<xs:element name="lastname" type="xs:string"/>
+						<xs:element name="firstname" type="xs:string" minOccurs="0"/>
+						<xs:element name="title" type="xs:string" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="telephoneNumber" type="xs:string" minOccurs="0"/>
+			<xs:element name="mobileNumber" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="eMailContact" type="xs:string" minOccurs="0"/>
+			<xs:element name="faxNumber" type="xs:string" minOccurs="0"/>
+			<xs:element name="registrationCity" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="registrationId" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="registrationIdPrefix" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="registrationType" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="birthday" type="xs:date" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SubscriptionGroup">
+		<xs:sequence>
+			<xs:element name="msisdn" type="xs:string"/>
+			<xs:element name="vvl" type="xs:boolean"/>
+			<xs:element name="svg" type="xs:boolean">
+				<xs:annotation>
+					<xs:documentation>Subverzichtsgutschrift</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="description" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>Tag</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="customerOrderItemType" type="xs:string" minOccurs="1">
+				<xs:annotation>
+					<xs:documentation>-Activation or VVL</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="HWItemGroup">
+		<xs:sequence>
+			<xs:element name="name" type="xs:string"/>
+			<xs:element name="serialNumber" type="xs:string"/>
+			<xs:element name="netPrice" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="hwOnCall" type="xs:boolean"/>
+			<xs:element name="msisdn" type="xs:string" minOccurs="0"/>
+			<xs:element name="simSize" type="xs:string" minOccurs="0"/>
+			<xs:element name="simType" type="xs:string" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="CustomerOrder">
+		<xs:sequence>
+			<xs:element name="Header" minOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="externalReferenceNumber" type="xs:string" minOccurs="1">
+							<xs:annotation>
+								<xs:documentation>O-1234 (ID from Order Capture)</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="interactionDate" type="xs:date" minOccurs="1"/>
+						<xs:element name="creationDate" type="xs:date" minOccurs="0"/>
+						<xs:element name="creationTime" type="xs:time" minOccurs="0"/>
+						<xs:element name="Advertising_DataEvaluationAccepted" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="Advertising_ContactingAccepted" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="customerComment" type="xs:string" minOccurs="0"/>
+						<xs:element name="rvnr" type="xs:string" minOccurs="0"/>
+						<xs:element name="ContractHolder" type="CustomerContact" minOccurs="1"/>
+						<xs:element name="CustomerContact" type="CustomerContact" minOccurs="0"/>
+						<xs:element name="CompanyOwner" type="CustomerContact" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="id" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>For Release 1, BAN</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="void" type="xs:string" minOccurs="0"/>
+						<xs:element name="gvoid" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="oem_void" type="xs:string" minOccurs="0"/>
+						<xs:element name="debtorNumber" type="xs:string" minOccurs="0"/>
+						<xs:element name="isTechFundDebtor" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="customerOwnOrderNumber" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Order Number given by customer.</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="fnCustomerNumber" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="ItemizedBillSettings" minOccurs="0">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="itemizedBillLevel" type="xs:string" minOccurs="1"/>
+									<xs:element name="itemizedBillMask" type="xs:string" minOccurs="1"/>
+									<xs:element name="itemizedBillRetention" type="xs:string" minOccurs="0"/>
+									<xs:element name="itemizedBillRetentionMethod" type="xs:string" minOccurs="0"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="PromotionTextList" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>Introduced with V11 . Holds a list of special terms and conditions related to promotions / campaigns</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="promotionTextListItem" type="xs:string" minOccurs="1" maxOccurs="unbounded">
+										<xs:annotation>
+											<xs:documentation>Holds special conditions for a promotion/campaign</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="salesChannel" type="xs:string" minOccurs="0" maxOccurs="1"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="CallOff" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="callOffAmount" type="xs:integer" minOccurs="1"/>
+						<xs:element name="lastCallOffDate" type="xs:date" minOccurs="1"/>
+						<xs:element name="callOffMedia" type="xs:string" minOccurs="1"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="PrintSections" minOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="printCommercialOrder" type="xs:boolean" minOccurs="1"/>
+						<xs:element name="printTarifdetails" type="xs:boolean" minOccurs="1"/>
+						<xs:element name="printMnp" type="xs:boolean" minOccurs="1"/>
+						<xs:element name="printSepa" type="xs:boolean" minOccurs="1"/>
+						<xs:element name="printCancellation" type="xs:boolean" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>Added in V11. Should be mandatory for V12, only optional for backward compatibilty reasons.</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="printFNPorting" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="printFNOrder" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="printFNProductDetails" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="printFNAdditionalAgreement" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="printCommercialOrderSoho" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="printMnpBlankoSoho" type="xs:boolean" minOccurs="0"/>
+						<xs:element name="printReturnCoverSoho" type="xs:boolean" minOccurs="0"/>
+						<xs:sequence minOccurs="0">
+							<xs:element name="createPortfolio" type="xs:boolean"/>
+							<xs:element name="portfolioName" type="xs:string" minOccurs="0"/>
+						</xs:sequence>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="TariffGroup" minOccurs="0" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="tariffName" type="xs:string" minOccurs="1">
+							<xs:annotation>
+								<xs:documentation>expected content: package name + SIM/Sub + Taktung</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="concatenatedTariffOptions" type="xs:string" minOccurs="0"/>
+						<xs:element name="minimumContractLength" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>contractLength, overwritten by BPB Contract Length.</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="amount" type="xs:integer" minOccurs="1"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="HWGroup" minOccurs="0" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="articleNumber" type="xs:string" minOccurs="1"/>
+						<xs:element name="hwName" type="xs:string" minOccurs="1"/>
+						<xs:element name="amount" type="xs:integer" minOccurs="1"/>
+						<xs:element name="netPrice" type="xs:double" minOccurs="0"/>
+						<xs:element name="isHWCalloff" type="xs:boolean" minOccurs="1"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="MnpGroup" type="MnpGroup" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="ProviderCancellationGroup" type="MnpGroup" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="Personalization" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="NewActivation" minOccurs="0">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="CustomerOrderItemSummary" type="CustomerOrderItemSummary" maxOccurs="unbounded"/>
+									<xs:element name="ProductConfigurations" type="ProductConfigurations" minOccurs="0"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="Prolongation" minOccurs="0">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="CustomerOrderItemSummary" type="CustomerOrderItemSummary" maxOccurs="unbounded"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="DeliveryDetails" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="ListOfDeliveryGroups" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="concatenatedHWDeliveryContactName" type="xs:string"/>
+									<xs:element name="concatenatedHWDeliveryContactGeographicAddress" type="xs:string"/>
+									<xs:element name="ListOfItems">
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="CustomerOrderItemSummary" type="CustomerOrderItemSummary" maxOccurs="unbounded"/>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+									<xs:element name="ustId" type="xs:string" minOccurs="0">
+										<xs:annotation>
+											<xs:documentation>Umsatzsteuer (VAT) ID for Delivery address</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="PaymentDetails" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="ListofPaymentGroups" type="PaymentGroup" minOccurs="1" maxOccurs="unbounded"/>
+						<xs:element name="BANDetails" type="PaymentGroup" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Holds information about New Activation BAN (new or selected)</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="HWBillingDetails" type="PaymentGroup" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>HW Billing information</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="FNPortingDetails" minOccurs="0" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="portingRequired" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="currentProviderName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="fnCustomerFirstname" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="fnCustomerLastname" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="fnCustomerStreet" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="fnCustomerHouseNumber" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="fnCustomerZIP" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="fnCustomerCity" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="msnType" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="areaCode" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:choice>
+							<xs:sequence>
+								<xs:element name="singleMSN" type="xs:string" minOccurs="1" maxOccurs="10"/>
+							</xs:sequence>
+							<xs:sequence>
+								<xs:element name="pilotNumber" type="xs:string" minOccurs="1" maxOccurs="1"/>
+								<xs:element name="switchboardNumber" type="xs:string" minOccurs="1" maxOccurs="1"/>
+								<xs:element name="MSNBlocks" minOccurs="1" maxOccurs="3">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="msnBlockStart" type="xs:string" minOccurs="1" maxOccurs="1"/>
+											<xs:element name="msnBlockEnd" type="xs:string" minOccurs="1" maxOccurs="1"/>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:choice>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="FNOrder" minOccurs="0" maxOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="OrderSection" minOccurs="1" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:annotation>
+									<xs:documentation>PositionNumber defined as 1, 2, 3, etc.</xs:documentation>
+								</xs:annotation>
+								<xs:sequence>
+									<xs:element name="positionNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="fnCustomerNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="fnBillingAccountNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="OrderItem" minOccurs="1" maxOccurs="unbounded">
+										<xs:complexType>
+											<xs:annotation>
+												<xs:documentation>OrderItem defined as 1.1, 1.2, 1.3, 2.1, 2.2, etc.</xs:documentation>
+											</xs:annotation>
+											<xs:sequence>
+												<xs:element name="orderItem" type="xs:string" minOccurs="1"/>
+												<xs:element name="site" minOccurs="1" maxOccurs="1">
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="street" type="xs:string" minOccurs="0"/>
+															<xs:element name="houseNumber" type="xs:string" minOccurs="0"/>
+															<xs:element name="zip" type="xs:string" minOccurs="1"/>
+															<xs:element name="city" type="xs:string" minOccurs="1"/>
+														</xs:sequence>
+													</xs:complexType>
+												</xs:element>
+												<xs:element name="productName" type="xs:string" minOccurs="1"/>
+												<xs:element name="concatenatedTariffOptions" type="xs:string" minOccurs="1"/>
+												<xs:element name="PriceItem" minOccurs="0" maxOccurs="unbounded">
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="tariffDescription" type="xs:string" minOccurs="0" maxOccurs="1"/>
+															<xs:element name="priceClauseAbbreviation" type="xs:string" minOccurs="0" maxOccurs="1"/>
+															<xs:element name="oneTimePrice" type="xs:decimal" minOccurs="0" maxOccurs="1"/>
+															<xs:element name="monthlyPrice" type="xs:decimal" minOccurs="0" maxOccurs="1"/>
+														</xs:sequence>
+													</xs:complexType>
+												</xs:element>
+												<xs:element name="TotalPrices" minOccurs="0" maxOccurs="1">
+													<xs:complexType>
+														<xs:sequence minOccurs="1" maxOccurs="1">
+															<xs:element name="totalOneTimePrice" type="xs:decimal" minOccurs="1"/>
+															<xs:element name="totalMonthlyPrice" type="xs:decimal" minOccurs="1"/>
+														</xs:sequence>
+													</xs:complexType>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+									<xs:element name="conditionalDiscounts" minOccurs="0" maxOccurs="1">
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="discountOptionName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+												<xs:element name="discountOptionValue" type="xs:string" minOccurs="1" maxOccurs="1"/>
+												<xs:element name="discountOptionDescription" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="FNDiscounts" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Discount agreement if available</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="billingAccountNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="FNDiscountDetails" minOccurs="1" maxOccurs="unbounded">
+										<xs:complexType>
+											<xs:sequence>
+												<xs:element name="discountProduct" type="xs:string" minOccurs="1" maxOccurs="1"/>
+												<xs:element name="discountValue" type="xs:string" minOccurs="1" maxOccurs="1"/>
+												<xs:element name="discountAgreementText" type="xs:string" minOccurs="1" maxOccurs="1"/>
+												<xs:sequence minOccurs="0">
+													<xs:element name="banLabel" type="xs:string"/>
+													<xs:element name="banValue" type="xs:string"/>
+												</xs:sequence>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="PricingClauses" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Prizing Clauses are optional</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="pricingClause" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="FNNewServiceScheinConditions" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+						<xs:element name="FNServiceScheinConditions" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Special Conditions, if any</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence minOccurs="0">
+									<xs:element name="serviceScheinPositionNumbers" type="xs:string" minOccurs="1"/>
+									<xs:element name="serviceScheinNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="contractNumber" type="xs:string" minOccurs="0"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="Office365PositionNumbers" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="FNProductAdvice" minOccurs="0" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence minOccurs="0">
+									<xs:element name="productName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+									<xs:element name="adviceDetails" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="FNProductDetails" minOccurs="0" maxOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="FNOrderDetailsSection" minOccurs="1" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:annotation>
+									<xs:documentation>PositionNumber defined as 1, 2, 3, etc.</xs:documentation>
+								</xs:annotation>
+								<xs:sequence>
+									<xs:element name="positionNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="customerNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="billingAccountNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="OrderItem" minOccurs="1" maxOccurs="unbounded">
+										<xs:complexType>
+											<xs:annotation>
+												<xs:documentation>OrderItem defined as 1.1, 1.2, 1.3, 2.1, 2.2, etc.</xs:documentation>
+											</xs:annotation>
+											<xs:sequence>
+												<xs:element name="orderItem" type="xs:string" minOccurs="1"/>
+												<xs:element name="productName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+												<xs:element name="productCategory" minOccurs="1" maxOccurs="unbounded">
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="CategoryName" type="xs:string"/>
+															<xs:element name="categoryNameLevel" type="xs:integer"/>
+															<xs:element name="productSubCategory" minOccurs="1" maxOccurs="unbounded">
+																<xs:complexType>
+																	<xs:sequence>
+																		<xs:element name="subCategoryLabel" type="xs:string" minOccurs="0" maxOccurs="1"/>
+																		<xs:element name="subCategoryValue" type="xs:string" minOccurs="1" maxOccurs="1"/>
+																	</xs:sequence>
+																</xs:complexType>
+															</xs:element>
+														</xs:sequence>
+													</xs:complexType>
+												</xs:element>
+												<xs:element name="FNPhoneBookSection" minOccurs="0" maxOccurs="unbounded">
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="phoneBookPublicationMedia" type="xs:string" minOccurs="0"/>
+															<xs:element name="telefonicAdviseForPhoneBookEntry" type="xs:string" minOccurs="0"/>
+															<xs:element name="industry" type="xs:string" minOccurs="0"/>
+															<xs:element name="indexKeyWord" type="xs:string" minOccurs="0"/>
+															<xs:element name="desiredDate" type="xs:string" minOccurs="0"/>
+															<xs:element name="companyName" type="xs:string" minOccurs="0"/>
+															<xs:element name="salutation" type="xs:string" minOccurs="0"/>
+															<xs:element name="firstName" type="xs:string" minOccurs="0"/>
+															<xs:element name="lastName" type="xs:string" minOccurs="0"/>
+															<xs:element name="street" type="xs:string" minOccurs="0"/>
+															<xs:element name="houseNumber" type="xs:string" minOccurs="0"/>
+															<xs:element name="zip" type="xs:string" minOccurs="0"/>
+															<xs:element name="city" type="xs:string" minOccurs="0"/>
+															<xs:choice>
+																<xs:sequence>
+																	<xs:element name="areaCode" type="xs:string"/>
+																	<xs:element name="PhoneNumbers" minOccurs="0" maxOccurs="unbounded">
+																		<xs:complexType>
+																			<xs:sequence maxOccurs="3">
+																				<xs:element name="phoneNumber" type="xs:string" minOccurs="0"/>
+																				<xs:element name="phoneOrFaxType" type="xs:string"/>
+																				<xs:element name="privateOrBusinessType" type="xs:string"/>
+																				<xs:element name="inverseSearchAgreement" type="xs:string"/>
+																			</xs:sequence>
+																		</xs:complexType>
+																	</xs:element>
+																</xs:sequence>
+																<xs:sequence>
+																	<xs:element name="areaCodeMainEntry" type="xs:string"/>
+																	<xs:element name="MainEntry" minOccurs="0">
+																		<xs:complexType>
+																			<xs:sequence>
+																				<xs:element name="phoneNumberMainEntry" type="xs:string"/>
+																				<xs:element name="extensionNumberCentralOffice" type="xs:string"/>
+																			</xs:sequence>
+																		</xs:complexType>
+																	</xs:element>
+																	<xs:element name="inverseSearchAgreement" type="xs:string"/>
+																	<xs:element name="SubsidiaryEntry" minOccurs="0" maxOccurs="unbounded">
+																		<xs:complexType>
+																			<xs:sequence>
+																				<xs:element name="subsidiaryName" type="xs:string"/>
+																				<xs:element name="subsidiaryExtension" type="xs:string" minOccurs="0"/>
+																				<xs:element name="subsidiaryLinePhoneOrFaxType" type="xs:string"/>
+																			</xs:sequence>
+																		</xs:complexType>
+																	</xs:element>
+																</xs:sequence>
+															</xs:choice>
+														</xs:sequence>
+													</xs:complexType>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+									<xs:element name="ProductInformation" minOccurs="0" maxOccurs="unbounded">
+										<xs:complexType>
+											<xs:sequence minOccurs="1" maxOccurs="1">
+												<xs:element name="informationCategory" type="xs:string" minOccurs="1"/>
+												<xs:element name="informationSuBCategory" minOccurs="1">
+													<xs:complexType>
+														<xs:sequence>
+															<xs:element name="subCategoryLabel" type="xs:string" minOccurs="0" maxOccurs="1"/>
+															<xs:element name="subCategoryValue" type="xs:string" minOccurs="1" maxOccurs="1"/>
+														</xs:sequence>
+													</xs:complexType>
+												</xs:element>
+											</xs:sequence>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="FNNewCustomerNumber" minOccurs="0" maxOccurs="1">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="fnParentCustomerNumber" type="xs:string" minOccurs="0" maxOccurs="1"/>
+									<xs:element name="fnPassword" type="xs:string" maxOccurs="1"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="FNBillingData" type="PaymentGroup" minOccurs="0" maxOccurs="unbounded"/>
+						<xs:element name="FNContractConditions" minOccurs="0" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="productName" type="xs:string" minOccurs="1" maxOccurs="1"/>
+									<xs:element name="conditionDetails" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="FNAdditionalAgreements" minOccurs="0" maxOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="FNAdditionalAgreement" minOccurs="1" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="fnCustomerNumber" type="xs:string" minOccurs="1"/>
+									<xs:element name="contractDuration" type="xs:string" minOccurs="1"/>
+									<xs:element name="FNAdditionalAgreementItems" type="FNAdditionalAgreementItem" maxOccurs="unbounded"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ProspectiveUser">
+		<xs:sequence>
+			<xs:element name="name" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Either concatenated company names or first name and last name for individual. Currently applicable only for propective user</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="GeographicAddress">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="city" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="country" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="houseNumber" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="poBox" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="poBoxLocation" type="xs:string" minOccurs="0" maxOccurs="1"/>
+						<xs:element name="street" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="zip" type="xs:string" minOccurs="1" maxOccurs="1"/>
+						<xs:element name="poBoxZIP" type="xs:string" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="CustomerOrderItemSummary">
+		<xs:annotation>
+			<xs:documentation>Indicator for delivery address of this ultracard</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="customerOrderItemNumber" type="xs:string" minOccurs="1"/>
+			<xs:element name="imsi" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>SIM Number</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="msisdn" type="xs:string" minOccurs="0"/>
+			<xs:element name="simCardType" type="xs:string" minOccurs="0"/>
+			<xs:element name="simCardSize" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>deprecated</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ultraCard" type="xs:string" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>Changed to String -> recursion inside OM table not possible. Expected: Plugin, Legal, Nano, Billing.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="requiredActivationDate" type="xs:date" minOccurs="0"/>
+			<xs:element name="subscriberPassword" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCustomerName" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCustomerType" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCustomerDOB" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCustomerID" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Customer Number at current provider</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="mnpCurrentProvider" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpDate" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpDateType" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Wunschdatum, asap, Vertragsende</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="articleNumber" type="xs:string" minOccurs="0"/>
+			<xs:element name="hwName" type="xs:string" minOccurs="0"/>
+			<xs:element name="hwOnCall" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Select Call off in order line item</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="svg" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="ProspectiveUser" type="ProspectiveUser" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>For Activation and VVL, productUser. For HW Only, HW Billing address.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vvlRuntime" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Summenlaufzeit / Neulaufzeit / Restlaufzeit</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="vvlSimSwapRequired" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="vvlConcatenatedSoC" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Concatenation of Legacy SOC names with action code (keep + delete);</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="tariffName" type="xs:string" minOccurs="0"/>
+			<xs:element name="concatenatedTariffOptions" type="xs:string" minOccurs="0"/>
+			<xs:element name="phoneDirectoryEntry" type="xs:boolean" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>from Tariff</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="phoneDirectoryEntryInverseSearch" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="CustomerAccountID" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>BAN ID for Order line item. empty for new Activation with new BAN, BAN from CENT for VVL</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="BPBPeriod" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Added in V9 - months of BasisPreisBefreiung (if specialPeriod = 3/27 -> this field: 3)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DeliveryAddressType" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Signifying the part of the order that will be sent to address (SIM, HW, SIM + HW).</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="concatenatedDeletedTariffOptions" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Concatenation of Legacy SOC names (Lookup from CENT table) that were removed from the subsriber contract.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="printIdent" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Optional field (Rechnungszusatz)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="MnpGroup">
+		<xs:sequence>
+			<xs:element name="mnpCustomerName" type="xs:string" minOccurs="1"/>
+			<xs:element name="mnpCurrentProvider" type="xs:string" minOccurs="1"/>
+			<xs:element name="mnpCustomerDOB" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCustomerID" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Customer Number at current provider</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ListOfMnpActivation" minOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="CustomerOrderItemSummary" type="CustomerOrderItemSummary" maxOccurs="unbounded"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="mnpCustomerType" type="xs:string" minOccurs="0"/>
+			<xs:element name="cancellationType" type="xs:string" minOccurs="0"/>
+			<xs:element name="cancellationText" type="xs:string" minOccurs="0"/>
+			<xs:element name="cancellationAddText" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCurrentProviderStreet" type="xs:string" minOccurs="0"/>
+			<xs:element name="mnpCurrentProviderCity" type="xs:string" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="eoc">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="CustomerOrder" type="CustomerOrder"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="PaymentGroup">
+		<xs:sequence>
+			<xs:element name="customerAccountId" type="xs:string" minOccurs="0"/>
+			<xs:element name="concatenatedCustomerAccountPaymentDetailsName" type="xs:string" minOccurs="0"/>
+			<xs:element name="concatenatedProspectiveInvoiceRecipientName" type="xs:string" minOccurs="0"/>
+			<xs:element name="concatenatedProspectiveInvoiceRecipientGeographicAddress" type="xs:string" minOccurs="0"/>
+			<xs:element name="concatenatedProspectiveBankAccountOwner" type="xs:string" minOccurs="0"/>
+			<xs:element name="customerAccountPassword" type="xs:string" minOccurs="0"/>
+			<xs:element name="ItemizedBillSettings" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="itemizedBillLevel" type="xs:string" minOccurs="1"/>
+						<xs:element name="itemizedBillMask" type="xs:string" minOccurs="1"/>
+						<xs:element name="itemizedBillRetention" type="xs:string" minOccurs="0"/>
+						<xs:element name="itemizedBillRetentionMethod" type="xs:string" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="paymentMethod" type="xs:string" minOccurs="0"/>
+			<xs:element name="BusinessOnlinePortalID" type="xs:string" minOccurs="0"/>
+			<xs:element name="IBAN" type="xs:string" minOccurs="0"/>
+			<xs:element name="BIC" type="xs:string" minOccurs="0"/>
+			<xs:element name="SohoCustomerNumber" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="chargeType" type="xs:string" minOccurs="0"/>
+			<xs:element name="foreignIBAN" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="FNCustomerNumber" type="xs:string" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>FNCustomerNumber ist die Kundennummer, die zu der dem Festnetzanschluß zugeordneten Rechnungskontonummer gehört</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FNEVNMedia" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNEVNType" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNInvoiceMedia" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNProspectiveInvoiceRecipientName" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNProspectiveInvoiceRecipientStreet" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNProspectiveInvoiceRecipientHouseNumber" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNProspectiveInvoiceRecipientZIP" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNProspectiveInvoiceRecipientCity" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="FNProspectiveInvoiceRecipientCountry" type="xs:string" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ProductConfigurations">
+		<xs:sequence>
+			<xs:element name="productConfiguration" type="ProductConfiguration" minOccurs="1" maxOccurs="unbounded"/>
+			<xs:element name="sumProductConfigurationListMonthly" type="xs:decimal" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="sumProductConfigurationListOneTime" type="xs:decimal" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="features" type="FeatureType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="sumProductConfigurationStairwayPrice" type="ProductConfigurationStairwayPrice" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ProductConfigurationStairwayPrice">
+		<xs:sequence>
+			<xs:element name="MonthlyPriceStart" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="startingMonth" type="xs:integer" minOccurs="0"/>
+			<xs:element name="endingMonth" type="xs:integer" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ProductConfiguration">
+		<xs:sequence>
+			<xs:element name="priceList">
+				<xs:complexType>
+					<xs:sequence minOccurs="1" maxOccurs="unbounded">
+						<xs:element name="priceItem" type="PriceItem"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="imageLink" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="quantity" type="xs:integer" minOccurs="1" maxOccurs="1"/>
+			<xs:sequence minOccurs="1" maxOccurs="unbounded">
+				<xs:element name="customerOrderItemNumber"/>
+			</xs:sequence>
+			<xs:element name="rank" type="xs:integer" minOccurs="0"/>
+			<xs:element name="sumPriceListOneTime" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumPriceListMonthly" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumPriceListOneTimeByQuantity" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumPriceListMonthlyByQuantity" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumMonthlyPriceStart" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumMonthlyPriceRecent" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumMonthlyPriceStartByQuantity" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="sumMonthlyPriceRecentByQuantity" type="xs:decimal" minOccurs="0"/>
+			<xs:element name="startingMonth" type="xs:integer" minOccurs="0"/>
+			<xs:element name="endingMonth" type="xs:integer" minOccurs="0"/>
+			<xs:element name="recentMonth" type="xs:integer" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PriceItem">
+		<xs:sequence>
+			<xs:element name="type" type="PriceItemType" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="displayname" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="oneTimePrice" type="xs:decimal" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="monthlyPrice" type="xs:decimal" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="priceType" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="monthlyPriceStart" type="xs:decimal" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="monthlyPriceRecent" type="xs:decimal" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="startingMonth" type="xs:integer" minOccurs="0"/>
+			<xs:element name="endingMonth" type="xs:integer" minOccurs="0"/>
+			<xs:element name="recentMonth" type="xs:integer" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FeatureType">
+		<xs:sequence>
+			<xs:element name="type" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="displayname" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="value" type="xs:string" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="PriceItemType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="tariff"/>
+			<xs:enumeration value="hardware"/>
+			<xs:enumeration value="option"/>
+			<xs:enumeration value="sim"/>
+			<xs:enumeration value="delivery fee"/>
+			<xs:enumeration value="promotion"/>
+			<xs:enumeration value="totalSingle">
+				<xs:annotation>
+					<xs:documentation>total price of a single position of the product configuration</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="total">
+				<xs:annotation>
+					<xs:documentation>total price of the product configuration considering the quantity</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FNPriceItemType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="recurringCharge"/>
+			<xs:enumeration value="nonRecurringCharge"/>
+			<xs:enumeration value="totalRecurringCharge"/>
+			<xs:enumeration value="totalNonRecurringCharge"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="FNPriceItem">
+		<xs:sequence>
+			<xs:annotation>
+				<xs:documentation>PriceItemName not mandatory as not in use for totals.</xs:documentation>
+			</xs:annotation>
+			<xs:element name="priceItemName" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:choice>
+				<xs:element name="priceClauseAbbreviation" type="xs:string" minOccurs="0" maxOccurs="1"/>
+				<xs:element name="prices" type="FNPrice" minOccurs="0" maxOccurs="unbounded"/>
+			</xs:choice>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FNPrice">
+		<xs:sequence>
+			<xs:element name="price" type="xs:decimal" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="priceType" type="FNPriceItemType" minOccurs="1" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FNPriceItemGroup">
+		<xs:sequence>
+			<xs:element name="groupIdentifier" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="priceItem" type="FNPriceItem" minOccurs="1" maxOccurs="unbounded"/>
+			<xs:element name="SubTotalPriceItem" type="FNPriceItem" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FNAdditionalAgreementItem">
+		<xs:sequence>
+			<xs:element name="positionNumber" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="site" type="FNSite" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="productName" type="xs:string" minOccurs="1"/>
+			<xs:element name="PriceItemGroup" type="FNPriceItemGroup" minOccurs="1" maxOccurs="unbounded"/>
+			<xs:element name="TotalPriceItem" type="FNPriceItem" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FNSite">
+		<xs:sequence>
+			<xs:element name="street" type="xs:string" minOccurs="0"/>
+			<xs:element name="houseNumber" type="xs:string" minOccurs="0"/>
+			<xs:element name="zip" type="xs:string" minOccurs="1"/>
+			<xs:element name="city" type="xs:string" minOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

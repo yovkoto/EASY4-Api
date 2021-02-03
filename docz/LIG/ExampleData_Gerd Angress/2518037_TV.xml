@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<versendeDokumentService version="002" xmlns="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:ns2="http://www.arcor.net/Globals/MasterData-002" xmlns:ns4="http://www.arcor.net/Globals/DomTypes-002" xmlns:ns3="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" xmlns:ns6="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" xmlns:ns5="http://www.arcor.net/Globals/DocSpecific-002" xmlns:ns8="http://www.arcor.net/EPSM-CommonTypes-Adresse-002" xmlns:ns7="http://www.arcor.net/EPSM-BaseTypes-001" xmlns:ns13="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:ns9="http://www.arcor.net/EPSM-CommonTypes-Person-002" xmlns:ns12="http://www.arcor.net/EPSM-CommonTypes-Ansprechpartner-001" xmlns:ns11="http://www.arcor.net/EPSM-CommonTypes-JuristischePerson-002" xmlns:ns10="http://www.arcor.net/EPSM-CommonTypes-Kunde-002" xmlns:ns17="http://www.arcor.net/EPSM-CommonTypes-001" xmlns:ns16="http://www.arcor.net/EPSM-CommonTypes-APE-001" xmlns:ns15="http://www.arcor.net/Globals/VarBinding-002" xmlns:ns14="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001">
+    <versendeDokumentInput>
+        <kommunikationsKonfiguration>
+            <kommunikationsZeitpunkt>2020-12-10T13:55:31.352+01:00</kommunikationsZeitpunkt>
+            <dokumentenFormat>letter</dokumentenFormat>
+            <kommunikationsArt>esbMail</kommunikationsArt>
+            <mandant>KD</mandant>
+            <useCase>CableCS</useCase>
+            <archiv>false</archiv>
+            <kommunikationDurchfuehren>true</kommunikationDurchfuehren>
+            <quellenId>WSS_dev2b</quellenId>
+            <auftraggeber>CT</auftraggeber>
+            <externeId>ae9ecf43-5aaf-4b3c-925c-1e26a5785803</externeId>
+            <kostenTraeger>CT</kostenTraeger>
+            <suppressionBestaetigeVersandEvent>false</suppressionBestaetigeVersandEvent>
+        </kommunikationsKonfiguration>
+        <kommunikationsAuftrag version="01.00" applikationsId="WSS_dev2b">
+            <ns2:MasterData>
+                <ns2:Identification>
+                    <ns2:DocumentType>3100_Gen_ContractSummary</ns2:DocumentType>
+                </ns2:Identification>
+                <ns2:DispatchInfo>
+                    <ns2:Receiver>
+                        <ns2:Kundennummer>131865175</ns2:Kundennummer>
+                        <ns2:KundennummerArt>VKD</ns2:KundennummerArt>
+                        <ns2:Kundenklasse>KDR</ns2:Kundenklasse>
+                        <ns2:Sprache>ger</ns2:Sprache>
+                        <ns2:EmailAddress>test@example.com</ns2:EmailAddress>
+                        <ns2:Anrede></ns2:Anrede>
+                        <ns2:Nachname>UNBEKANNT</ns2:Nachname>
+                        <ns2:Ort>UNBEKANNT</ns2:Ort>
+                    </ns2:Receiver>
+                    <ns2:Briefdatum>2020-12-10</ns2:Briefdatum>
+                </ns2:DispatchInfo>
+            </ns2:MasterData>
+            <ns5:Inhalt mitRueckantwort="false"/>
+            <orderModell>
+                <cs:cs xmlns="http://vodafone.de/outputmgmt/eecc" xmlns:ns0="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:ns1="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:cs="http://vodafone.de/outputmgmt/eecc" xmlns:SOAP-ENV="http://www.w3.org/2003/05/soap-envelope">
+                    <Cable>
+                        <Package>
+                            <PackageType>TV</PackageType>
+                            <LegalPartnerId>VKD</LegalPartnerId>
+                            <Tariff>
+                                <TechType>Dummy</TechType>
+                                <Name>Vodafone GigaTV Cable</Name>
+                                <Feature>Große Auswahl an SD- und HD-Sendern sowie die größte Mediathek Deutschlands auch unterwegs mit der GigaTV-App</Feature>
+                                <Feature>Zugriff auf die Videothek &amp; ausgewählte Streaming-Dienste wie Netflix</Feature>
+                                <Feature>1-TB-Festplatte für bis zu 600 Stunden Aufnahmen</Feature>
+                                <Feature>Damit alles gut läuft,brauchst Du eine dauerhafte Internet-Verbindung mit mindestens 10 Mbit/s.</Feature>
+                                <Feature>Zum Empfang aller Sender brauchst Du einen Anschluss an unser modernisiertes Breitbandnetz mit 862 Mhz.</Feature>
+                                <MinimumRuntime>
+                                    <Amount>24</Amount>
+                                    <PeriodType>Month</PeriodType>
+                                </MinimumRuntime>
+                                <CancellationPeriod>
+                                    <Amount>3</Amount>
+                                    <PeriodType>Month</PeriodType>
+                                </CancellationPeriod>
+                                <PriceInfo>
+                                    <SlidingPrice>
+                                        <StartingMonth>1</StartingMonth>
+                                        <MonthlyPriceIncTax>0.00</MonthlyPriceIncTax>
+                                    </SlidingPrice>
+                                    <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                </PriceInfo>
+                            </Tariff>
+                            <Totals>
+                                <SlidingPrice>
+                                    <StartingMonth>1</StartingMonth>
+                                    <MonthlyPriceIncTax>0.00</MonthlyPriceIncTax>
+                                </SlidingPrice>
+                                <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                            </Totals>
+                        </Package>
+                    </Cable>
+                </cs:cs>
+            </orderModell>
+        </kommunikationsAuftrag>
+    </versendeDokumentInput>
+</versendeDokumentService>

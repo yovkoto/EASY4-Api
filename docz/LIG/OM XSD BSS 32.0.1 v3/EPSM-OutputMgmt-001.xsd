@@ -1,0 +1,521 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ar="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-001" xmlns:base="http://www.arcor.net/EPSM-BaseTypes-001" xmlns:common="http://www.arcor.net/EPSM-CommonTypes-001" targetNamespace="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-001" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="http://www.arcor.net/EPSM-BaseTypes-001" schemaLocation="EPSM-BaseTypes-001.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-001" schemaLocation="EPSM-CommonTypes-001.xsd"/>
+	<!--========================================  Dokument Informationen zum Endpunkt ======================================== -->
+	<xs:element name="_Endpunkt_Dokument_Information">
+		<xs:annotation>
+			<xs:documentation>
+Änderungshistorie:
+Version	Datum			Ersteller			Beschreibung
+---------	-------------	----------------	------------------------------------------------------------------------------------------------------------------------------------
+0.1			06.11.2007	Reto Renner 			    Initiale Version
+0.2			03.12.2007	Tekla Kiss(Trivadis)	Version mit Embedded XML
+0.3			07.12.2007	Tekla Kiss(Trivadis)	Services umbenannt, Element auftragGeber->auftraggeber umbenannt, Imports aufgeräumt, Validierung für embedded XML geändert 
+0.4			07.12.2007	Tekla Kiss(Trivadis)	Service Attribute überarbeitet, KommunikationsId-> AuftragId, KommunikationStatus -> AuftragStatus
+0.5			10.12.2007	Tekla Kiss(Trivadis)	Umstruktierung "KommunikationsMetadaten", "auftragsZeitpunkt" einfügen, Service "ermittleDokumentStatusService"
+0.6			11.12.2007	Reto Renner				    Anpassen xmlns
+0.7			13.02.2008	Tekla Kiss(Trivadis)	kostenTrager, useCase eingefuegt
+0.8			20.02.2008	Tekla Kiss(Trivadis)	auftragKommentar eingefügt
+0.9			04.04.2008	Tekla Kiss(Trivadis)	auftragKommentar optional gemacht
+1.0			05.06.2008	Carsten Strauss		    neues Attribut in KommunikationsKonfiguration: execute. Descriptions erweitert, Mandant und UseCase in KommunikationsKonfiguration verschoben (da funktionale Bedeutung!)
+1.1			24.06.2008  El Mokhtar Hamidi		  xmlns mit ein prefix (xmlns:ar) erweitert
+1.2			20.08.2008  Carsten Strauss		    Kommentare korrigiert
+1.3			06.11.2008	El Mokhtar Hamidi		  Erweiterung für MAX (import von EPSM-OutputMgmt-Brief-001.xsd, Quellesystem, usecases
+1.4			17.11.2008	El Mokhtar Hamidi		  Erweiterung für 4 neue MAX Dokumente: nicht_erreicht, Telefonat_nicht_erfolgreich, allgemein_Casio und casio
+1.5 		18.11.2008	El Mokhtar Hamidi		  Alle die 8 usecases von MAX durch "WinbackKampagne" ersetzt (Anforderung von Arcor)
+1.6			28.11.2008	El Mokhtar Hamidi		  neue usecases ("Kuendigungsbestaetigung" und "Abschaltebestaetigung"), und neue QuellSystem ("COM") eingefuegt
+1.7			12.02.2009	El Mokhtar Hamidi		  usecases erweitert. neue usecase eingefügt: "Providerwechsel" / wieder raus genommen
+1.8			16.02.2009	Reto Renner				    Import EPSM-OutputMgmt-Brief entfernt
+1.8a		23.03.2009	El Mokhtar Hamidi		  neue QuelleSystem: BatchSMS eingefuegt
+1.9			07.05.2009	Markus Heinisch			  KIAS Anpassungen
+2.0			08.05.2009	Reto Renner				    KIAS Anpassungen Korrekturen
+2.1  		15.05.2009  Markus Heinisch  		  Anpassungen der Services an WDSL Anforderungen (Neue ComplexTypes)
+2.2			18.05.2009	Reto Renner				    Input/Output-Elemente auf Top-Level gehoben, Element acknowledge zugefügt
+2.3     04.06.2009  Anton Rasch           Änderung Datentyp "ExterneId", Länge von 10 auf 64 Zeichen geändert
+2.4     12.06.2009  Anton Rasch           Neues Element "auftragStatus" in VersendeDokumentOutput und BearbeiteDokumentOutput
+2.5     16.06.2009  Anton Rasch           Typ "AnzeigeArchivDokumentOutput" eingeführt
+2.6     26.06.2009  Anton Rasch           Neue DokumentenFormat "afp", "pdf", "default" eingefuert
+2.7	    31.08.2009  Reto Renner		 	      Neuen Wert KBAWS in QuellSystem eingefügt
+2.8     22.12.2009  Anton Rasch           Neuer Usecase "IPCentrexBestaetigung", neuer Dokumenttyp "IPC_001"
+2.9     09.03.2010  Anton Rasch           Neuer Usecase "VPW, neue Dokumenttypen (in MasterData.xsd)
+3.0     08.06.2010  Carsten Strauss      Enumeration "DokumentenFormat" an Spec angepasst, neuen Usecase "IVRmailWithLinkToWeb" hinzugefügt, BearbeiteDokumentService und AnzeigeArchivDokumentService (plus benötigte Datentypen) entfernt
+3.1     19.11.2010  Anton Rasch           Neues Element "zustellartBrief" unter KommunikationsKonfiguration und entsprechender Typ ZustellartBrief eingefügt
+3.2     07.03.2011  Anton Rasch / Michael Lorenz    Usecases aufgenommen
+	</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Bezugsdokumente">
+					<xs:annotation>
+						<xs:documentation>Dieses Dokument basiert auf und referenziert folgende Dokumente:
+[1] 
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="Realisierendes_System">
+					<xs:annotation>
+						<xs:documentation>Diese Schnittstelle wird durch das Systemen Outputmanagement realisiert.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!-- ========================== simple Datentypen für kommunikationsZeitpunkt ====================================== -->
+	<xs:simpleType name="KommunikationsZeitpunkt">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet den aktuellen Zeitstempel für die Kommunikation</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="common:Zeitstempel"/>
+	</xs:simpleType>
+	<!-- ===================== Nur für Verwendung dieser Strukturen im Web-Servce (B2B-GW) - Verwendung in WSDL ===================  -->
+	<xs:element name="acknowledge">
+		<xs:annotation>
+			<xs:documentation>Acknowledge-Meldung bei Verwendung von Events als Web-Services. Diese Meldung besagt, ob Event empfangen und gelesen werden konnte.
+			result=true:		Verarbeitung in ordnung
+			result=false:	Verarbeitung fehlerhaft 
+			errorCode und errorText werden nicht befüllt.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:complexContent>
+				<xs:extension base="base:OutputData"/>
+			</xs:complexContent>
+		</xs:complexType>
+	</xs:element>
+	<!-- ========================== simple Datentypen für kommunikationsKonfiguration ====================================== -->
+	<xs:simpleType name="DokumentenFormat">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="sms_text"/>
+			<xs:enumeration value="mail_text"/>
+			<xs:enumeration value="letter"/>
+			<xs:enumeration value="mail_assembled"/>
+			<xs:enumeration value="sms_assembled"/>
+			<xs:enumeration value="push_xml"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="KommunikationsArt">
+		<xs:annotation>
+			<xs:documentation>
+				Kommunikationsarten, die vom System unterstützt werden, sprich Outputkanäle.
+				Erlaubte Werte: sms, mail, letter, push, link, fax, localPrint, letterSms, letterMail, webbillMail, webbillSms, print, archive
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="sms"/>
+			<xs:enumeration value="mail"/>
+			<xs:enumeration value="letter"/>
+			<xs:enumeration value="push"/>
+			<xs:enumeration value="link"/>
+			<xs:enumeration value="fax"/>
+			<xs:enumeration value="localPrint"/>
+			<xs:enumeration value="letterSms"/>
+			<xs:enumeration value="letterMail"/>
+			<xs:enumeration value="webbillMail"/>
+			<xs:enumeration value="webbillSms"/>
+			<xs:enumeration value="print"/>
+			<xs:enumeration value="archive"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ZustellartBrief">
+		<xs:annotation>
+			<xs:documentation>
+				Speichert die Art der Zustellung eines Briefes, z.B. Normale Zustellung (=P), Einschreiben eigenhändig (=H).
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="P">
+				<xs:annotation>
+					<xs:documentation>
+									Zustellart für Standardzustellung
+								</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H">
+				<xs:annotation>
+					<xs:documentation>
+								Zustellart für Einschreiben Eigenhändig
+							</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Mandant">
+		<xs:annotation>
+			<xs:documentation>
+				Der Mandant ist ein Unternehmen des Arcor Konzerns oder ein Kundenunternehmen, welches das OM nutzt.
+				Nicht zu verwechseln mit QuellSystem oder Ersteller!
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="A"/>
+			<xs:enumeration value="VR"/>
+			<xs:enumeration value="MMC"/>
+			<xs:enumeration value="MMO"/>
+			<!-- Arcor -->
+			<!-- Vodafone Resale -->
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UseCase">
+		<xs:annotation>
+			<xs:documentation>
+				Der Use Case gibt an, welche Funktionalität des Quellsystems der Benutzer gewählt hat.
+				Wirkt sich massgeblich auf die Wahl des Templates und somit das Layout des Dokumentes aus.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="simpleSMS"/>
+			<xs:enumeration value="simpleSMTP"/>
+			<xs:enumeration value="Tarifwechsel"/>
+			<xs:enumeration value="BankverbindungZahlungsart"/>
+			<xs:enumeration value="WinbackKampagne"/>
+			<xs:enumeration value="Kuendigungsbestaetigung"/>
+			<xs:enumeration value="Abschaltebestaetigung"/>
+			<xs:enumeration value="IPCentrexBestaetigung"/>
+			<xs:enumeration value="VPW"/>
+			<xs:enumeration value="IVRmailWithLinkToWeb"/>
+			<xs:enumeration value="Aenderungsauftrag"/>
+			<xs:enumeration value="Terminverschiebung"/>
+			<xs:enumeration value="Pin"/>
+			<xs:enumeration value="Welcome"/>
+			<xs:enumeration value="RufNrWechsel"/>
+			<xs:enumeration value="Auftragsbestaetigung_Umzug"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Archiv">
+		<xs:annotation>
+			<xs:documentation>
+				Archivierungsflag: Zeigt an, ob archiviert werden soll
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:boolean"/>
+	</xs:simpleType>
+	<xs:simpleType name="KommunikationDurchfuehren">
+		<xs:annotation>
+			<xs:documentation>
+				Boolsches Flag: Zeigt an, ob der Kommunikationsauftrag durchgeführt werden soll.
+				Hintergrund: es muss auch die Möglichkeit geben, dass ein Kommunikationsauftrag nur archiviert wird.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:boolean"/>
+	</xs:simpleType>
+	<!-- ========================== simple Datentypen für kommunikationsReporting ====================================== -->
+	<xs:simpleType name="QuellSystem">
+		<xs:annotation>
+			<xs:documentation>Kurzbezeichnung des Systems, von dem der Kommunikationsauftrag versendet wurde,
+			Erlaubte Werte:
+				ARSTA (für ARS Remedy)
+				IVR (für Interactive Voice Response)
+				MAX
+				COM
+				BatchSMS				
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="ARSTA"/>
+			<xs:enumeration value="IVR"/>
+			<xs:enumeration value="MAX"/>
+			<xs:enumeration value="COM"/>
+			<xs:enumeration value="BatchSMS"/>
+			<xs:enumeration value="KIASMMO"/>
+			<xs:enumeration value="KIASMMC"/>
+			<xs:enumeration value="KBAWS"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Ersteller">
+		<xs:annotation>
+			<xs:documentation>Benutzerkürzel der Person, von der der Kommunikationsauftrag versendet wurde. Wird nicht geprüft oder ausgewertet.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ExterneId">
+		<xs:annotation>
+			<xs:documentation>Eine Id (z.B. Vorgangsnummer) aus dem Quellsystem. Wird nur für das Reporting benötigt und vom OM nicht geprüft, sondern nur durchgeschleust.</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="64"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="KostenTraeger">
+		<xs:annotation>
+			<xs:documentation>
+				Derjenige, der für die Kosten, die das Versenden des Kommunikationsauftrages mit sich bringt, trägt.
+				Wird nur für das Reporting benötigt, daher weder validiert noch ausgewertet.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<!-- ========================== simple Datentypen für die Service Definitionen ====================================== -->
+	<xs:simpleType name="AuftragId">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet eindeutige Kommunikationsauftrags-Id</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[1-9][0-9]{0,32}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AuftragStatus">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet alle Kommunikationsauftrags-Stati</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AuftragKommentar">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet Kommentar für denKommunikationsauftrag Z.B. Antwortfeld von Materna für SMS</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="5000"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="WeitergabeZeitpunkt">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet den Übergangszeitpunkt für die Kommunikation</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="common:Zeitstempel"/>
+	</xs:simpleType>
+	<!-- ===================================== Endpunkt-spezifische komplexe Datentypen =======================================  -->
+	<xs:complexType name="KommunikationsAuftrag">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet die eigentlichen Nutzdaten des Kommunikationsauftrages, also ein vollständiges XML Dokument</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:any namespace="##any" processContents="lax"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="KommunikationsKonfiguration">
+		<xs:annotation>
+			<xs:documentation>
+Enthält die Metadaten, die den Prozess steuern
+	</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="dokumentenFormat" type="ar:DokumentenFormat"/>
+			<xs:element name="kommunikationsArt" type="ar:KommunikationsArt"/>
+			<xs:element name="zustellartBrief" type="ar:ZustellartBrief" minOccurs="0"/>
+			<xs:element name="mandant" type="ar:Mandant"/>
+			<xs:element name="useCase" type="ar:UseCase"/>
+			<xs:element name="archiv" type="ar:Archiv"/>
+			<xs:element name="kommunikationDurchfuehren" type="ar:KommunikationDurchfuehren"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="KommunikationsReporting">
+		<xs:annotation>
+			<xs:documentation>
+Enthält die Metadaten, die nur für das Reporting benötigt werden
+		</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="quellenId" type="ar:QuellSystem"/>
+			<xs:element name="auftraggeber" type="ar:Ersteller"/>
+			<xs:element name="externeId" type="ar:ExterneId"/>
+			<xs:element name="kostenTraeger" type="ar:KostenTraeger"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="InteraktionsSteuerung">
+		<xs:annotation>
+			<xs:documentation>KIAS muss ermitteln und im Request mitteilen, ob es sich um ein interaktive Dokument handelt.</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="externeId" type="ar:ExterneId"/>
+			<xs:element name="userId" type="xs:string"/>
+			<xs:element name="interaktiveUrl" type="xs:string" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!-- ============================================== Servicedefinition ==================================================== -->
+	<!-- VersendeDokumenttService Definition =========================================================== -->
+	<xs:complexType name="VersendeDokumentService">
+		<xs:annotation>
+			<xs:documentation>
+Der VersendeDokumentService bekommt den versendeDokumentInput als Eingabeparameter und schickt einen versendeDokumentOutput als Antwort zurück.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="base:ProviderService">
+				<xs:choice>
+					<xs:element ref="ar:versendeDokumentInput"/>
+					<xs:element ref="ar:versendeDokumentOutput"/>
+				</xs:choice>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:element name="versendeDokumentInput" type="ar:VersendeDokumentInput">
+		<xs:annotation>
+			<xs:documentation>
+Inputdaten für VersendeDokumentService
+Besteht aus den Elementen:
+- kommunikationsZeitpunkt (Zeitstempel)
+- kommunikationsKonfiguration (Metainformationen zur Weiterverarbeitung)
+- kommunikationsAuftrag, kommunikationsReporting)
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="versendeDokumentOutput" type="ar:VersendeDokumentOutput">
+		<xs:annotation>
+			<xs:documentation>
+Outputdaten für VersendeDokumentService
+- auftragId gibt (bei korrekter Annahme der Daten) die Id des neu angelegten Satzes zurück
+- auftragStatus gibt (bei korrekter Annahme der Daten) den initialen Status des Auftrags zurück.Aus Rücksicht auf Altsysteme
+ist minOccurs 0.
+- result (true/false) gibt lediglich Auskunft über die erfolgreiche Entgegennahme des Service-Request, nicht über die Ausführung. Wenn false, dann sind errorCode und errorText gefüllt.
+- errorCode könnte einen detaillierten ErrorCode zurück geben. Bislang wurde diese Anforderung noch von keinem Quellsystem gestellt, deshalb wird die Exception hineingeschrieben.
+- errorText wird zur Zeit nicht befüllt.				
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="VersendeDokumentInput">
+		<xs:complexContent>
+			<xs:extension base="base:InputData">
+				<xs:sequence>
+					<xs:element name="kommunikationsZeitpunkt" type="ar:KommunikationsZeitpunkt"/>
+					<xs:element name="kommunikationsKonfiguration" type="ar:KommunikationsKonfiguration"/>
+					<xs:element name="kommunikationsAuftrag" type="ar:KommunikationsAuftrag"/>
+					<xs:element name="kommunikationsReporting" type="ar:KommunikationsReporting"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="VersendeDokumentOutput">
+		<xs:complexContent>
+			<xs:extension base="base:OutputData">
+				<xs:sequence>
+					<xs:element name="auftragId" type="ar:AuftragId"/>
+					<xs:element name="auftragStatus" type="ar:AuftragStatus" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<!-- ErmittleDokumentStatusService Definition ========================================================== -->
+	<xs:complexType name="ErmittleDokumentStatusService">
+		<xs:annotation>
+			<xs:documentation>
+Der ErmittleDokumentStatusService bekommt den ermittleDokumentStatusInput als Eingabeparameter und schickt einen ermittleDokumentStatusOutput als Antwort zurück.
+							</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="base:ProviderService">
+				<xs:choice>
+					<xs:element ref="ar:ermittleDokumentStatusInput"/>
+					<xs:element ref="ar:ermittleDokumentStatusOutput"/>
+				</xs:choice>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:element name="ermittleDokumentStatusInput" type="ar:ErmittleDokumentStatusInput">
+		<xs:annotation>
+			<xs:documentation>
+Inputdaten für ErmittleArtefaktStatusService
+- auftragId gibt die eindeutige Id des Kommunikationsauftrages an.
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ermittleDokumentStatusOutput" type="ar:ErmittleDokumentStatusOutput">
+		<xs:annotation>
+			<xs:documentation>
+Outputdaten für ErmittleArtefaktStatusService
+- auftragId gibt die eindeutige AuftragsId zurück
+- auftragStatus gibt den Status des Kommunikationsauftrages zurück (archived, finished oder error)
+- auftragKommentar (optional) gibt einen Kommentar zum Kommunikationsauftrag zurück.
+- weitergabeZeitpunkt (optional) gibt das Ausführungsdatum des Kommunikationsauftrages zurück.
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="ErmittleDokumentStatusInput">
+		<xs:complexContent>
+			<xs:extension base="base:InputData">
+				<xs:sequence>
+					<xs:element name="auftragId" type="ar:AuftragId"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ErmittleDokumentStatusOutput">
+		<xs:complexContent>
+			<xs:extension base="base:OutputData">
+				<xs:sequence>
+					<xs:element name="auftragId" type="ar:AuftragId"/>
+					<xs:element name="auftragStatus" type="ar:AuftragStatus"/>
+					<xs:element name="auftragKommentar" type="ar:AuftragKommentar" minOccurs="0"/>
+					<xs:element name="weitergabeZeitpunkt" type="ar:WeitergabeZeitpunkt" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<!-- BestaetigeVersandEvent Definition ================================================================ -->
+	<xs:complexType name="BestaetigeVersandEvent">
+		<xs:annotation>
+			<xs:documentation>
+				Der BestaetigeVersandEvent wird aus dem Outputmanagement angestossen und versendet einen bestaetigeVersandOutput.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="base:ProviderEvent">
+				<xs:sequence>
+					<xs:element ref="ar:bestaetigeVersandOutput"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:element name="bestaetigeVersandOutput" type="ar:BestaetigeVersandOutput">
+		<xs:annotation>
+			<xs:documentation>
+Outputdaten für BestaetigeVersandEvent
+- auftragId gibt die eindeutige AuftragsId zurück
+- auftragStatus gibt den Status des Kommunikationsauftrages zurück (archived, finished oder error)
+- auftragKommentar (optional) gibt einen Kommentar zum Kommunikationsauftrag zurück.
+- weitergabeZeitpunkt (optional) gibt das Ausführungsdatum des Kommunikationsauftrages zurück.
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="BestaetigeVersandOutput">
+		<xs:annotation>
+			<xs:documentation>Outputdaten für Event BestaetigeVersantOutput</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="base:OutputData">
+				<xs:sequence>
+					<xs:element name="auftragId" type="ar:AuftragId"/>
+					<xs:element name="auftragStatus" type="ar:AuftragStatus"/>
+					<xs:element name="externeId" type="ar:ExterneId" minOccurs="0"/>
+					<xs:element name="auftragKommentar" type="ar:AuftragKommentar" minOccurs="0"/>
+					<xs:element name="weitergabeZeitpunkt" type="ar:WeitergabeZeitpunkt" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<!-- ======================================== Elementdefinition der Services =============================================== -->
+	<xs:element name="versendeDokumentService" type="ar:VersendeDokumentService">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet ein Dokument zum Versand über das Output-Management </xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ermittleDokumentStatusService" type="ar:ErmittleDokumentStatusService">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet eine Statusanfrage für ein versandten Dokument ins Output-Management </xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="bestaetigeVersandEvent" type="ar:BestaetigeVersandEvent">
+		<xs:annotation>
+			<xs:documentation>Beinhaltet die VersandbestÃ¤tigung bzw. Fehlermeldung bei Nicht-Versand</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<!-- ============================================= Endpunktdefiition =======================================================-->
+	<xs:element name="_Endpunkt_Diensterbringer_OutputMgmt">
+		<xs:annotation>
+			<xs:documentation>Services und Events des Endpunktes</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:choice>
+				<xs:element ref="ar:versendeDokumentService"/>
+				<xs:element ref="ar:ermittleDokumentStatusService"/>
+				<xs:element ref="ar:bestaetigeVersandEvent"/>
+			</xs:choice>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

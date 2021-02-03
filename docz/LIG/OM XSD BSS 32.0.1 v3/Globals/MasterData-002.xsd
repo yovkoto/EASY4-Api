@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2010 rel. 2 (http://www.altova.com) by Trivadis Holding AG (Trivadis Holding AG) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.arcor.net/Globals/MasterData-002" xmlns:arcorcommon="http://www.arcor.net/EPSM-CommonTypes-001" xmlns:arcorcomon="http://www.arcor.net/EPSM-CommonTypes-Kunde-001" xmlns:arcoradresse="http://www.arcor.net/EPSM-CommonTypes-Adresse-002" xmlns:arcorperson="http://www.arcor.net/EPSM-CommonTypes-Person-002" xmlns:arcorjuristischeperson="http://www.arcor.net/EPSM-CommonTypes-JuristischePerson-002" xmlns:arcoransprechpartner="http://www.arcor.net/EPSM-CommonTypes-Ansprechpartner-001" xmlns:arcorkunde="http://www.arcor.net/EPSM-CommonTypes-Kunde-002" xmlns:kontaktrufnummer="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" targetNamespace="http://www.arcor.net/Globals/MasterData-002" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-001" schemaLocation="../EPSM-CommonTypes-001.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-Adresse-002" schemaLocation="../EPSM-CommonTypes-Adresse-002.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-Person-002" schemaLocation="../EPSM-CommonTypes-Person-002.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-JuristischePerson-002" schemaLocation="../EPSM-CommonTypes-JuristischePerson-002.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-Ansprechpartner-001" schemaLocation="../EPSM-CommonTypes-Ansprechpartner-001.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-Kunde-002" schemaLocation="../EPSM-CommonTypes-Kunde-002.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" schemaLocation="../EPSM-CommonTypes-Kontaktrufnummer-001.xsd"/>
+	<xs:element name="_Endpunkt_Dokument_Information_MasterData-002">
+		<xs:annotation>
+			<xs:documentation>
+Änderungshistorie:
+Version	Datum						Ersteller						Beschreibung
+------	-------------		----------------		------------------------------------------------------------------------------------------------------------------------------------
+2.0			27.04.2010			Reto Renner 				Version 002
+2.1   	07.05.2010    	Anton Rasch      		Entfernen des Enum für DocumentType, Type ist nun String der Länge 50
+2.2   	10.02.2011    	Anton Rasch      		Neues optionales Element "ReplyToEmailAddress" im Element "Sender"
+                                            	Neues optionales Element "SmsString" im Element "Sender"
+                                              Neues optionales Element "EmailAddressCC" im Element "Receiver"
+                                              Neues optionales Element "SmsNumberKopie" im Element "Receiver"
+2.3			01.03.2012			Michael Lorenz			Neue Elemente /Adresszusatz1 /Adresszusatz2 und Provinz im Receiverknoten
+2.4			02.03.2012			Michael Lorenz			Update Postleitzahl: from number to string
+2.5			11.02.2013			Michael Lorenz			Neue Kundennummerlaenge, Neues Feld KundennummerBan
+	add EmailAdressBCC for Outputmanagement email blind copy functionality
+2.6			29.06.2020			Marcus von Appen		Neues Element MultiKundennummern
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="DispatchInfoType">
+		<xs:annotation>
+			<xs:documentation>Versandinstruktionen</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="Receiver">
+				<xs:annotation>
+					<xs:documentation>
+						Die Empfängerdaten werden komplett vom Quellsystem geliefert.
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Kundennummer" type="arcorcommon:Kundennummer"/>
+						<xs:element name="KundennummerArt" type="arcorcommon:KundennummerArt" minOccurs="0"/>
+						<xs:element name="MultiKundennummern" minOccurs="0">
+							<xs:complexType>
+								<xs:sequence minOccurs="2" maxOccurs="unbounded">
+									<xs:element name="Kundennummer">
+										<xs:complexType>
+											<xs:simpleContent>
+												<xs:extension base="arcorcommon:Kundennummer">
+													<xs:attribute name="art" type="arcorcommon:KundennummerArt"/>
+												</xs:extension>
+											</xs:simpleContent>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="MSISDN" type="arcorcommon:MSISDN" minOccurs="0"/>
+						<xs:element name="Rechnungskontonummer" type="arcorcommon:Rechnungskontonummer" minOccurs="0"/>
+						<xs:element name="Kundenklasse" type="arcorkunde:Kundenklasse"/>
+						<xs:element name="Sprache">
+							<xs:annotation>
+								<xs:documentation>zur Zeit nur für deutsche Texte gepflegt, aber in Zukunft auch englisch möglich</xs:documentation>
+							</xs:annotation>
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:enumeration value="ger">
+										<xs:annotation>
+											<xs:documentation>
+												ger: deutsch
+										</xs:documentation>
+										</xs:annotation>
+									</xs:enumeration>
+									<xs:enumeration value="eng">
+										<xs:annotation>
+											<xs:documentation>
+												eng: englisch
+										</xs:documentation>
+										</xs:annotation>
+									</xs:enumeration>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+						<xs:element name="EmailAddress" type="arcorcommon:Email" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Email Adresse des Empfängers. Mandatory falls Dokumente per Email verschickt werden (KommunikationsArt=mail).</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="EmailAddressCC" type="arcorcommon:Email" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Email Adresse des CC-Empfängers. Falls Dokumente per Email verschickt werden (KommunikationsArt=mail).</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+							<xs:element name="EmailAddressBCC" type="arcorcommon:Email" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Email Adresse der BCC-Empfänger. Falls Dokumente per Email verschickt werden (KommunikationsArt=mail).</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SmsNumber" type="kontaktrufnummer:Kontaktrufnummer" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Telefonnummer des Empfängers, auf die SMS geschickt werden sollen. Mandatory falls Dokumente per SMS verschickt werden (KommunikationsArt=sms).</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SmsNumberKopie" type="kontaktrufnummer:Kontaktrufnummer" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>Telefonnummer des Kopie-Empfängers, auf die SMS ebenfalls geschickt werden sollen. Falls Dokumente per SMS verschickt werden (KommunikationsArt=sms).</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:choice>
+							<xs:sequence>
+								<xs:annotation>
+									<xs:documentation>orientiert sich an arcor:Juristische Person und Ansprechpartner (Fall GK)</xs:documentation>
+								</xs:annotation>
+								<xs:element name="Firmenname" type="arcorjuristischeperson:Firmenname"/>
+								<xs:element name="Rechtsform" type="arcorjuristischeperson:Rechtsform" minOccurs="0"/>
+								<xs:element name="Namenszusatz" type="arcorjuristischeperson:Namenszusatz" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>namenzusatz GK, optional</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="AnsprechpartnerVorname" type="arcoransprechpartner:Vorname" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Vorname des Ansprechpartners, optional</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="AnsprechpartnerNachname" type="arcoransprechpartner:Name" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Nachname des Ansprechpartners, optional</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+							<xs:sequence>
+								<xs:annotation>
+									<xs:documentation>orientiert sich an arcor:Person (Fall PK)</xs:documentation>
+								</xs:annotation>
+								<xs:element name="Anrede" type="arcorperson:Anrede" minOccurs="0"/>
+								<xs:element name="Titel" type="arcorperson:Titel" minOccurs="0"/>
+								<xs:element name="Adelstitel" type="arcorperson:Adelstitel" minOccurs="0"/>
+								<xs:element name="Namensvorsatz" type="arcorperson:Namenszusatz" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>namenzustz für PK</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="Vorname" type="arcorperson:Vorname" minOccurs="0"/>
+								<xs:element name="Nachname" type="arcorperson:Nachname"/>
+							</xs:sequence>
+						</xs:choice>
+						<xs:sequence>
+							<xs:annotation>
+								<xs:documentation>orientiert sich an arcor:adresse</xs:documentation>
+							</xs:annotation>
+							<xs:element name="Adresszusatz1" minOccurs="0">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:maxLength value="35"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="Adresszusatz2" minOccurs="0">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:maxLength value="35"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="Strasse" type="arcoradresse:Strasse" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>Falls an ein Postfach geschickt wird, steht hier der String "Postfach", wird also vom Quellsystem geliefert.
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="Hausnummer" type="arcoradresse:Hausnummer" minOccurs="0"/>
+							<xs:element name="Hausnummerzusatz" type="arcoradresse:Hausnummerzusatz" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>z.B. Das „a“ von „10a“</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="Provinz" minOccurs="0">
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:maxLength value="30"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="Ort" type="arcoradresse:Ort"/>
+							<xs:element name="Ortszusatz" type="arcoradresse:Ortszusatz" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>z.B. „am Main“</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="Postfach" type="arcoradresse:Postfach" minOccurs="0"/>
+							<xs:element name="PLZ" type="xs:string" minOccurs="0"/>
+							<xs:element name="Land" type="arcoradresse:Land" minOccurs="0"/>
+						</xs:sequence>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Sender" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Sender kann im OM befüllt werden durch XML-Anreicherung. Die Namen sind identisch mit den Feldnamen aus der Kundenkontaktdatenbank, wobei die Unterstriche ("_") durch CamelCase-Notation ersetzt wurden.
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:all>
+						<xs:element name="RegionRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Region, also z.B. SW für Südwest</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="ClassificationRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Kundenklasse, also z.B. A1</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CategoryRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Kundenkategorie, also z.B. BUSINESS für Geschäftskunden</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AffinityGroupRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zugehörigkeitsgruppe, z.B. EXISIS</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CustomerGroupRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Kontierungsgruppe, z.B. 18 oder 19</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SpokenLanguageRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Sprache des Kunden, z.B. ger für deutsch</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="OrganizationTypeRd" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Rechtsform des Unternehmens, also z.B. GmbH</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SalutationDescription" type="arcorperson:Anrede" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Anrede</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Forename" type="arcorperson:Vorname" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Vorname</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Name" type="arcorperson:Nachname" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Nachname</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="DepartmentDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Abteilung, enthält z.B. "Vodafone-BusinessTeam"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="StreetName" type="arcoradresse:Strasse" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Strassenname</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="StreetNumber" type="arcoradresse:Hausnummer" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Hausnummer</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="StreetNumberSuffix" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Suffix für die Hausnummer, enthält z.B. "- 67"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PostOfficeBoxDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusätzlicher String zur Postfachangabe, enthält z.B. den String "Postfach", wird vor PostOfficeBox positioniert</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PostOfficeBox" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Postfachnummer</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PostalCode" type="arcorcommon:Postleitzahl" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Postleitzahl</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CityName" type="arcoradresse:Ort" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Name der Stadt</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CitySuffixName" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zum Namen der Stadt, enthält z.B. ", Taunus", wird nach CityName positioniert</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="InternetAddress" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Internetadressangabe (-> URL)</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="InternetAddressDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Internetadresse, enthält z.B. "Vodafone im Internet, wird vor InternetAddress positioniert</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PhoneNumber" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Telefonnummer"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PhoneNumberDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Telefonnummer, enthält z.B. "Unsere Rufnummer: ", wird vor PhoneNumber positioniert</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PhoneVanity" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Vanity Telefonnummer, enthält z.B. "0800-ArcorPLUS"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="FaxNumber" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Faxnummer</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="FaxNumberDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Faxnummer,  enthält z.B. "Fax: "</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="FaxVanity" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Vanity Faxnummer,  enthält z.B. "0800-6000FAX"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="EmailAddress" type="arcorcommon:Email" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Email-Adresse</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="EmailAddressDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Email-Adresse,  enthält z.B. "E-Mail:"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="ReplyToEmailAddress" type="arcorcommon:Email" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Explizite ReplyTo EmailAdresse für Versand von Infos per Email</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SmsString" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Explizite Absender-SMS-Nummer oder Absender-SMS-Text für Versand von Infos per SMS</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="HotlinePrice" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Preisangabe für die Hotline. Enthält z.B. "(49 Cent/Min. aus dem deutschen Festnetz)"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="HotlineAvailability" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe für die Hotline. Enthält z.B. "Sie erreichen Ihren Kundenservice täglich von 06:00-22:00 Uhr unter:", wird vor die Telefonnummer gestellt (welche?)</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGNumberDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Telefonnummer der Störungsstelle, enthält z.B. "Technischer Kundenservice", wird vor TSGPhoneNumber positioniert</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGPhoneNumber" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Telefonnummer der Störungsstelle</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGPhoneVanity" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Vanity Telefonnummer der Störungsstelle, enthält z.B. "0800-4000TSG"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGFaxNumberDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Faxnummer der Störungsstelle"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGFaxNumber" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Faxnummer der Störungsstelle</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGFaxVanity" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Vanity Faxnummer der Störungsstelle</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGEmailAddress" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Email-Adresse der Störungsstelle</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TSGEmailAddressDesc" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Zusatzangabe zur Email-Adresse der Störungsstelle, enthält z.B. "E-Mail:"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="KundenkontaktKampagne" type="xs:string" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>Wird von aussen über die Referenzdaten gefüllt, enthält z.B. "11 888 - Die Arcor-<br/>Telefonauskunft"</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:all>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Briefdatum" type="xs:date" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Wenn es nicht existiert wird das Renderdatum als Briefkopfdatum genommen.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Vorausverfuegung" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>z.B. Bei Umzug mit neuer Anschrift zurück</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="70"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="MasterData">
+		<xs:annotation>
+			<xs:documentation>Masterdaten, sind für alle Dokumente immer gleich</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Identification" type="IdentificationType"/>
+				<xs:element name="DispatchInfo" type="DispatchInfoType">
+					<xs:annotation>
+						<xs:documentation>Informationen, die Absender und Empfänger betreffen</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="IdentificationType">
+		<xs:sequence>
+			<xs:annotation>
+				<xs:documentation>Identifikation für den Druckdienstleister genügt (NOP)</xs:documentation>
+			</xs:annotation>
+			<xs:element name="DocumentType">
+				<xs:annotation>
+					<xs:documentation>siehe die Enumeration, welche die IVR Dokumente erhält.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="50"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

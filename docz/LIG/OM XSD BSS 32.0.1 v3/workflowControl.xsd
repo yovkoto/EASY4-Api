@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mit XMLSpy v2010 rel. 2 (x64) (http://www.altova.com) von Carsten Strauss (Trivadis Holding AG) bearbeitet -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:om="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" schemaLocation="EPSM-OutputMgmt-002.xsd"/>
+	<xs:element name="workflowControl">
+		<xs:annotation>
+			<xs:documentation>Das ist der Rootknoten. Unter ihm sind sämtliche Workflows  für das OM zusammengefasst. Es gibt im gesamten OM nur eine einzige Datei, die diesem Schema gehorcht.</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence maxOccurs="unbounded">
+				<xs:element name="workflow">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="in" type="StepMetadata"/>
+							<xs:element name="out" type="StepMetadata" maxOccurs="unbounded"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="StepMetadata">
+		<xs:annotation>
+			<xs:documentation>Dieser komplexe Typ erfüllt zwei Aufgaben: er definiert sowohl die Eingabe- als auch die Ausgabedaten für die zentrale Workflowsteuerung. Somit sind die Daten je nach Kontext unterschiedlich zu lesen. Beispiel: war vorher die kommunikationsart "letter", so kann sie im kommenden Schritt "SMS" sein. Oder der processStep hat als Eingabeparameter die Bedeutung "letzter Workflowschritt" und als Ausgabeparameter "nächster Workflowschritt"</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="workflowName">
+				<xs:annotation>
+					<xs:documentation>Name des Workflows (bleibt über komplette Bearbeitung konstant)</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="workflowStep" type="xs:int">
+				<xs:annotation>
+					<xs:documentation>Workflowschritt</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="processName">
+				<xs:annotation>
+					<xs:documentation>Name des aktuellen Prozesses</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="sequential" type="ChannelFormatComposite">
+				<xs:annotation>
+					<xs:documentation>Für sequentielle Bearbeitung: Die Kombination aus Dokumentenformat und Kommunikationsart, für die die Regel matchen soll</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="parallel" type="ChannelFormatComposite">
+				<xs:annotation>
+					<xs:documentation>Für parallele Bearbeitung: Die Kombination aus Dokumentenformat und Kommunikationsart, für die die Regel matchen soll</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dokumenttyp">
+				<xs:annotation>
+					<xs:documentation>Typ des Dokumentes</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="40"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="doArchive" type="xs:boolean">
+				<xs:annotation>
+					<xs:documentation>Archivierung-Flag: true: Dokument soll archiviert werden</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="doExecute" type="xs:boolean">
+				<xs:annotation>
+					<xs:documentation>Execute-Flag: true: Kommunikation soll durchgeführt (sprich: versendet) werden</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ChannelFormatComposite">
+		<xs:annotation>
+			<xs:documentation>Composite aus DokumentenFormat und KommunikationsArt</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="dokumentenFormat" type="om:DokumentenFormat">
+				<xs:annotation>
+					<xs:documentation>DokumentenFormat aus EPSM-OutputMgmt-002.xsd</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="kommunikationsArt" type="om:KommunikationsArt">
+				<xs:annotation>
+					<xs:documentation>KommunikationsArt aus EPSM-OutputMgmt-002.xsd</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

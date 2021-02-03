@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:tns="http://www.vodafone.de/ESB/Service/SBUS/OM-001.wsdl" xmlns:om="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" 
+xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" name="OM-HTTP-001" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/OM-001.wsdl">
+	<wsdl:documentation>    
+	Version  	Date   			Author             		Comment
+    ------------  	---------------- 	------------------------  	----------------------------------------------------------------------------------------------------------
+    1.0    		2016-07-11	J. Mrkonjic   			Initial version (template)
+    1.1a			2016-09-13	Reto Renner			Definitions for Outputmanagement services:
+																	/CALLBACK-001/sendDocumentCallbackOGW
+	1.2			2016-11-03	R.Renner				Adding WSSE
+	1.2a			2017-02-17	R.Renner				Correction WSSE 
+	</wsdl:documentation>
+	<wsdl:types>
+		<xsd:schema targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/OGW-001.wsdl">
+			<xsd:import namespace="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" schemaLocation="../../../Schema/Common/oasis-200401-wss-wssecurity-secext-1.0.xsd"/>
+			<xsd:import namespace="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" schemaLocation="SendDocumentOmCallback-001.xsd"/>
+		</xsd:schema>
+	</wsdl:types>
+	<wsdl:message name="SendDocumentOmCallbackRequest">
+		<wsdl:part name="SendDocumentOmCallbackRequest" element="om:sendDocumentOmCallbackRequest"/>
+	</wsdl:message>
+	<wsdl:message name="SecurityHeader">
+		<wsdl:part name="security" element="wsse:Security"/>
+	</wsdl:message>
+	<wsdl:portType name="OMCallbackType">
+		<wsdl:operation name="SendDocumentCallback">
+			<wsdl:input message="tns:SendDocumentOmCallbackRequest"/>
+		</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="MethodHTTPEndpointBinding" type="tns:OMCallbackType">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<wsdl:operation name="SendDocumentCallback">
+			<soap:operation soapAction="/CALLBACK-001/SendDocumentCallbackOGW" soapActionRequired="true" style="document"/>
+			<wsdl:input>
+				<soap:body parts="SendDocumentOmCallbackRequest" use="literal"/>
+				<soap:header message="tns:SecurityHeader" part="security" use="literal"/>
+			</wsdl:input>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="OM-Callback-HTTP-001">
+		<wsdl:port name="PORT" binding="tns:MethodHTTPEndpointBinding">
+			<soap:address location="URL"/>
+		</wsdl:port>
+	</wsdl:service>
+</wsdl:definitions>

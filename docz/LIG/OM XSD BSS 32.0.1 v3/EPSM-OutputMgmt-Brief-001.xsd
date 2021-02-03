@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xdb="http://xmlns.oracle.com/xdb" xmlns:md="http://www.arcor.net/Globals/MasterData-002" xmlns:ds="http://www.arcor.net/Globals/DocSpecific-002" elementFormDefault="qualified" attributeFormDefault="unqualified" xdb:storeVarrayAsTable="true">
+	<!-- Am 06.11.08	Erweiterung von applikationsID mit  eine neue Enumeration: MAX  (ELH) -->
+	<!-- 09.06.2010      Umstellung von include auf import, überflüssige includes entfernt (TSC) -->
+	<xs:import namespace="http://www.arcor.net/Globals/MasterData-002" schemaLocation="./Globals/MasterData-002.xsd"/>
+	<xs:import namespace="http://www.arcor.net/Globals/DocSpecific-002" schemaLocation="./Globals/DocSpecific-002.xsd"/>
+	<xs:element name="briefdokument">
+		<xs:annotation>
+			<xs:documentation>Root für EPSM...XMLIN heisst weiter Kundenoutput</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:annotation>
+					<xs:documentation> </xs:documentation>
+				</xs:annotation>
+				<xs:element ref="md:MasterData"/>
+				<xs:element ref="ds:Inhalt"/>
+				<xs:element name="som" type="xs:anyType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+					!DEPRECATED! som Element ab BSS Release 16.0 per EPSM-OutputMgmt-002
+					Som Knoten wird zu BSS Release 17.0 entfernt.
+					Inhalt according to som-order.xsd
+					!DEPRECATED! please move to EPSM-OutputMgmt-002from BSS release 16.0 onwards.
+					Som element will be removed from BSS release 17.0 onwards.
+					Content according to som-order.xsd
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			</xs:sequence>
+			<xs:attribute name="version" type="xs:string" use="required" fixed="01.00">
+				<xs:annotation>
+					<xs:documentation>Fix auf 1.00</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="applikationsId" use="required">
+				<xs:annotation>
+					<xs:documentation>liefernde Applikation</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:enumeration value="IVR"/>
+						<xs:enumeration value="MAX"/>
+						<xs:enumeration value="COM"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

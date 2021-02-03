@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-Sms-001" xmlns:rufnummer="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" xmlns:base="http://www.arcor.net/EPSM-BaseTypes-001" xmlns:common="http://www.arcor.net/EPSM-CommonTypes-001" targetNamespace="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-Sms-001" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-001" schemaLocation="EPSM-CommonTypes-001.xsd"/>
+	<xs:import namespace="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" schemaLocation="EPSM-CommonTypes-Kontaktrufnummer-001.xsd" />
+	
+	<xs:element name="sms">
+		<xs:annotation>
+			<xs:documentation>
+				Änderungshistorie:
+				Version	Datum			Ersteller			Beschreibung
+				---------	-------------	----------------	------------------------------------------------------------------------------------------------------------------------------------
+				0.1			10.12.2007	Tekla Kiss(Trivadis)	Initiale Version
+				0.2			10.12.2007	Tekla Kiss(Trivadis)	Mandant eingefügt für Footer		
+				0.3			11.12.2007	Reto Renner				Anpassung xmlns		
+				0.4			14.02.2008	Tekla Kiss(Trivadis)	Neues Feld für zusätzliche Empfänger, Semder optional
+			</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="smsNachricht" type="SmsNachricht" maxOccurs="10"/>
+			</xs:sequence>
+		</xs:complexType>	
+	</xs:element>
+
+<!-- ====================================== Kommunikations-spezifische simple Datentypen =========================================  -->	
+	<xs:simpleType name="SmsText">
+		<xs:annotation>
+			<xs:documentation>
+				Definition einer SMS-Nachricht
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="2000" />
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="Mandant">
+		<xs:annotation>
+			<xs:documentation></xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10"/>
+		</xs:restriction>
+	</xs:simpleType>	
+
+<!-- ====================================== Kommunikations-spezifische komplexe Datentypen =========================================  -->	
+	<xs:complexType name="SmsNachricht">
+		<xs:annotation>
+			<xs:documentation>
+				Definition des Kommunikationsauftrags SMS
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="kundennummer" type="common:Kundennummer"/>
+			<xs:element name="mandant" type="Mandant"/>	
+			
+			<xs:element name="rufnummerSender" type="rufnummer:Kontaktrufnummer" minOccurs="0"/>
+			<xs:element name="rufnummerEmpfaenger" type="rufnummer:Kontaktrufnummer" />
+			<xs:element name="rufnummerEmpfaengerKopie" type="rufnummer:Kontaktrufnummer" minOccurs="0" maxOccurs="unbounded" />
+			<xs:element name="textNachricht" type="SmsText" />
+		</xs:sequence>
+	</xs:complexType>
+
+</xs:schema>

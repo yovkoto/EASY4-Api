@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:this="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" xmlns:om="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<import namespace="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" schemaLocation="../../../../EPSM-OutputMgmt-002.xsd"/>
+	<annotation>
+		<documentation>
+XML schema definition for endpoint OM Callback (Output Management system)
+History of Changes:
+Vers.	Date			Author				Comment
+====	==========		==================  ===============================
+0.1 	2013-10-02		Reto Renner			Initial draft version
+1.0		2013-10-08		Michael Lorenz		Added OM types
+			</documentation>
+	</annotation>
+	<!-- 
+		  ================ Endpoint Specific Simple Types =================================== 
+	-->
+	<!-- 
+		  ================ Endpoint Specific Complex Types ================================= 
+	-->
+	<!-- 
+		  ================ Endpoint Specific Operations ===================================== 
+	-->
+	<!-- ================ TestServiceOne =============================================== -->
+	<element name="sendDocumentCallbackRequest">
+		<annotation>
+			<documentation>Encapsulates a BestaetigeVersandEvent as described in EPSM-OutputMgmt-002</documentation>
+		</annotation>
+		<complexType>
+			<sequence>
+				<element name="BestaetigeVersandEvent" type="om:BestaetigeVersandEvent"/>
+			</sequence>
+		</complexType>
+	</element>
+</schema>

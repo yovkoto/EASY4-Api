@@ -1,0 +1,634 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	elementFormDefault="qualified" xmlns="http://www.arcor.net/specific/kias/ban"
+	targetNamespace="http://www.arcor.net/specific/kias/ban">
+	<xs:complexType name="Endnote">
+		<xs:sequence>
+			<xs:element name="id" type="xs:integer">
+				<xs:annotation>
+					<xs:documentation>Endnote identifier.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="description" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>Endnote text.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Receiver">
+		<xs:sequence>
+			<xs:element name="salutation" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Receiver salutation, e.g. "Herr", "Frau", "Familie", ...
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="title" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The title (academic degree), e.g. "Dr."
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="titleOfNobility" type="xs:string"
+				minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Peerage (title) e.g. "Graf", ...
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="firstname" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The receiver's first name.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="lastname" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>The receiver's last name</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:choice>
+				<xs:sequence>
+					<xs:element name="street" type="xs:string">
+						<xs:annotation>
+							<xs:documentation>
+								The receiver's street address, if any. This must not be set, if
+								postBox is set.
+							</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="houseNo" type="xs:string" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>
+								The house number of the receiver's street. This must not be set, if
+								street is unset.
+							</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+				</xs:sequence>
+				<xs:element name="postBox" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>
+							The post box of the receiver. This must not be set, if street is
+							set.
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:choice>
+			<xs:element name="zipCode" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>The receiver's city postal code.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="city" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>The receiver's city.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="country" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						The country, the receiver lives in, using ISO 3166-1 alpha-2 code
+						notation. If unset, DE (Deutschland) is assumed.
+					</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:pattern value="[A-Z][A-Z]" />
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="email" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The email address of the receiver.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:group name="netGrossAmount">
+		<xs:sequence>
+			<xs:element name="netAmount" type="xs:double">
+				<xs:annotation>
+					<xs:documentation>The net amount without any discounts.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="grossAmount" type="xs:double">
+				<xs:annotation>
+					<xs:documentation>The gross amount (net amount + 19%).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:group>
+	<xs:group name="periodOfNotice">
+		<xs:sequence>
+			<xs:element name="periodOfNotice" type="xs:integer">
+				<xs:annotation>
+					<xs:documentation>
+						The amount of days, weeks or months in advance to cancel an automatic
+						extension.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="periodOfNoticePeriodType">
+				<xs:annotation>
+					<xs:documentation>
+						Period of notice unit type (days, weeks or months).
+					</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:enumeration value="D">
+							<xs:annotation>
+								<xs:documentation>Days</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="W">
+							<xs:annotation>
+								<xs:documentation>Weeks</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="M">
+							<xs:annotation>
+								<xs:documentation>Months</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:group>
+	<xs:complexType name="Adjustment">
+		<xs:annotation>
+			<xs:documentation>One-time loyalty bonus for a contract/tariff.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="name" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>
+						Short name of the adjustment (e.g. Vodafone Red 10GB Datenoption).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="description" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>The adjustment description.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="numberOfOccurences" type="xs:integer"
+				minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Indicates, how often the adjustment will be applied.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="effectiveSinceDate" type="xs:date" minOccurs="0">
+				<xs:annotation><xs:documentation>The date the adjustment became effective.</xs:documentation></xs:annotation>
+			</xs:element>
+			<xs:element name="expirationDate" type="xs:date" minOccurs="0">
+				<xs:annotation><xs:documentation>The expiration date of the adjustment.</xs:documentation></xs:annotation>
+			</xs:element>
+			<xs:group ref="netGrossAmount" />
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SOC">
+		<xs:annotation>
+			<xs:documentation>Customer-specific tariff options for the tariff.
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="type">
+				<xs:annotation>
+					<xs:documentation>The tariff option type.</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:enumeration value="C">
+							<xs:annotation>
+								<xs:documentation>
+									Regular tariff/contract options, often chosen by the customer or via
+									tariff bundles.
+								</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="E">
+							<xs:annotation>
+								<xs:documentation>Inline prolongation.</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="D">
+							<xs:annotation>
+								<xs:documentation>Discounts (reccuring or one-time).
+								</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="H">
+							<xs:annotation>
+								<xs:documentation>Mobile phone insurance.</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="I">
+							<xs:annotation>
+								<xs:documentation>Mobile phone insurance.</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+						<xs:enumeration value="A">
+							<xs:annotation>
+								<xs:documentation>
+									Addition features, not covered by one of the above.
+								</xs:documentation>
+							</xs:annotation>
+						</xs:enumeration>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="id" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>The VF specific SOC id.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="name" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>
+						Short name of the SOC (e.g. Vodafone Red 10GB Datenoption).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="description" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>SOC description (Servicebeschreibung).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="duration" type="xs:integer" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						The contract duration for the specific SOC in months.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="effectiveSinceDate" type="xs:date" minOccurs="0">
+				<xs:annotation><xs:documentation>The date the SOC became effective.</xs:documentation></xs:annotation>
+			</xs:element>
+			<xs:element name="expirationDate" type="xs:date" minOccurs="0">
+				<xs:annotation><xs:documentation>The expiration date of the SOC.</xs:documentation></xs:annotation>
+			</xs:element>
+			<xs:element name="cancellation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Cancellation information for the SOC (if it can be cancelled).
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:group ref="periodOfNotice" />
+						<xs:element name="extensionDuration" type="xs:integer">
+							<xs:annotation>
+								<xs:documentation>
+									The amount of months of an automatic SOC period extension.
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:sequence minOccurs="0">
+				<xs:element name="autoExpiration" type="xs:integer">
+					<xs:annotation>
+						<xs:documentation>
+							The amount of days, weeks or months for the automatic expiration of
+							the SOC.
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="autoExpirationPeriodType">
+					<xs:annotation>
+						<xs:documentation>
+							auto expiration period type (days, weeks or months).
+						</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:enumeration value="D">
+								<xs:annotation>
+									<xs:documentation>Days</xs:documentation>
+								</xs:annotation>
+							</xs:enumeration>
+							<xs:enumeration value="W">
+								<xs:annotation>
+									<xs:documentation>Weeks</xs:documentation>
+								</xs:annotation>
+							</xs:enumeration>
+							<xs:enumeration value="M">
+								<xs:annotation>
+									<xs:documentation>Months</xs:documentation>
+								</xs:annotation>
+							</xs:enumeration>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+			</xs:sequence>
+			<xs:group ref="netGrossAmount" minOccurs="0" />
+			<xs:element name="endnoteref" type="xs:integer" minOccurs="0"
+				maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						Endnote id references - used within the OM enrichment only.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Tariff">
+		<xs:sequence>
+			<xs:element name="id" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>The unique tariff id (TARIFF_OPTION).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="name" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>
+						The short name of the chosen Tariff (e.g. Vodafone Red S)
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="description" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>The tariff description.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="productLaunchDate" type="xs:date">
+				<xs:annotation>
+					<xs:documentation>Launch date of the tariff (product).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="contractStart" type="xs:date">
+				<xs:annotation>
+					<xs:documentation>Starting date of the contract.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="contractEnd" type="xs:date">
+				<xs:annotation>
+					<xs:documentation>
+						Earliest end date of the contract (if not prolonged manually or
+						automatically).
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="contractDuration" type="xs:integer">
+				<xs:annotation>
+					<xs:documentation>The contract duration in months.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:group ref="periodOfNotice" />
+			<xs:element name="extensionDuration" type="xs:integer"
+				minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						The amount of months of an automatic contract period extension.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="prolongation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Indicates, if a contract prolongation (Vertragsverlängerung) took place.
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="prolongationType">
+							<xs:annotation>
+								<xs:documentation>The prolongation type.</xs:documentation>
+							</xs:annotation>
+							<xs:simpleType>
+								<xs:restriction base="xs:string">
+									<xs:enumeration value="STD">
+										<xs:annotation>
+											<xs:documentation>
+												Standard prolongation - up to 14 days before the contract end date
+											</xs:documentation>
+										</xs:annotation>
+									</xs:enumeration>
+									<xs:enumeration value="INL">
+										<xs:annotation>
+											<xs:documentation>
+												Inlife - up to 12 months before the contract end date with an
+												additional monthly charge (not active anymore)
+											</xs:documentation>
+										</xs:annotation>
+									</xs:enumeration>
+									<xs:enumeration value="INO">
+										<xs:annotation>
+											<xs:documentation>
+												Inlife (see above) - but with a one-time charge instead of a
+												monthly one (not active anymore)
+											</xs:documentation>
+										</xs:annotation>
+									</xs:enumeration>
+									<xs:enumeration value="ART">
+										<xs:annotation>
+											<xs:documentation>
+												Added runtime - up to 6 months before the contract end date
+											</xs:documentation>
+										</xs:annotation>
+									</xs:enumeration>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+						<xs:element name="expirationDate" type="xs:date">
+							<xs:annotation>
+								<xs:documentation>The expiration date of the previous tariff.
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:sequence minOccurs="0">
+							<xs:element name="netCharge" type="xs:double">
+								<xs:annotation>
+									<xs:documentation>The prolongation charge price as net value.
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="grossCharge" type="xs:double">
+								<xs:annotation>
+									<xs:documentation>
+										The prolongation charge price as gross value (net charge + 19%).
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="advancedRCText" type="xs:string"
+				minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Advanced RC description (vorfälliger Basispreis) as text.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:group ref="netGrossAmount" />
+			<xs:element name="soc" type="SOC" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Additional, customer-specific tariff options.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="adjustment" type="Adjustment" minOccurs="0"
+				maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>Loyalty bonus or one-time bonus.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="endnoteref" type="xs:integer" minOccurs="0"
+				maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						Endnote id references - used within the OM enrichment only.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Subscriber">
+		<xs:sequence>
+			<xs:element name="msisdn" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>
+						The mobile phone number of the receiver as MSISDN, e.g.
+						GSM172123456789.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="mobileNumber" type="xs:string">
+				<xs:annotation>
+					<xs:documentation>
+						The mobile phone number of the receiver as customer-readable number,
+						e.g. +49 172 123 456 789.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="owner" type="Receiver" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Subscription owner information - this can be omitted, if the subsriber is the
+						same person/MSISDN as the BAN owner.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="activationDate" type="xs:date">
+				<xs:annotation>
+					<xs:documentation>
+						The very first date, the subscriber, along with a tariff, was
+						activated.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="orderType" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						Activity codes for the contract as concatenated value set, separated by
+						'|', e.g. 'SBZ|CTO|FCA'
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="tariff" type="Tariff">
+				<xs:annotation>
+					<xs:documentation>Tariff covered by the contract.
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="ban">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="callerId">
+					<xs:annotation>
+						<xs:documentation>One-character value indicating the calling
+							system.</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="xs:string">
+							<xs:length value="1" />
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+				<xs:element name="printDate" type="xs:date">
+					<xs:annotation>
+						<xs:documentation>Current printing date from KIAS.
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="customerNumber" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>The customer number (BAN)</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="marketType" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>
+							The Vodafone-specific market type of the BAN contract owner, e.g.
+							MMC or MMO.
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="contract">
+					<xs:annotation>
+						<xs:documentation>Contract information belonging to a BAN.
+						</xs:documentation>
+					</xs:annotation>
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="owner" type="Receiver">
+								<xs:annotation>
+									<xs:documentation>
+										Contract owner information - this has to be mapped to the
+										Receiver-Node in the versendeDokumentService
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+							<xs:element name="sepaMandateId" type="xs:string"
+								minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>
+										The Vodafone-specific market type of the BAN contract owner, e.g.
+										MMC or MMO.
+									</xs:documentation>
+								</xs:annotation>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="subscriber" type="Subscriber"
+					minOccurs="1" maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>
+							Subscriber represents the contract owner with all contract details.
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="endnote" type="Endnote" minOccurs="0"
+					maxOccurs="unbounded">
+					<xs:annotation>
+						<xs:documentation>
+							Endnotes for the tariff and all its SOCs - used within the OM enrichment
+							only.
+						</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

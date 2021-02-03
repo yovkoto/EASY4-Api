@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wsdl:definitions xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:tns="http://www.vodafone.de/ESB/Service/SBUS/OM-001.wsdl" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:cbase="http://www.vodafone.de/ESB/Schema/Common/BaseTypes-ESB-001" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" xmlns:om="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:crs="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" xmlns:ns="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd" xmlns:ns1="http://www.w3.org/2000/09/xmldsig#" name="BKS-HTTP-001" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/OM-001.wsdl">
+	<wsdl:documentation>    
+	Version  	Date   			Author             		Comment
+    ------------  	---------------- 	------------------------  	----------------------------------------------------------------------------------------------------------
+    1.0    		2016-07-11	Garima Narula   	Initial version (template)
+    1.1a			2016-09-13	Reto Renner			Definitions for Outputmanagement services:
+																	/OM-001/sendDocument
+    1.2			2020-06-07	Reto Renner			Definitions for Customer Reaction services:
+																	 /OM-001/UpdateCustomerReactionStatusService
+	</wsdl:documentation>
+	<wsdl:types>
+		<xsd:schema targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/BKS-001.wsdl">
+			<xsd:import namespace="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" schemaLocation="../../../Schema/Common/oasis-200401-wss-wssecurity-secext-1.0.xsd"/>
+			<xsd:import namespace="http://www.vodafone.de/ESB/Schema/Common/BaseTypes-ESB-001" schemaLocation="../../../Schema/Common/BaseTypes-ESB-001.xsd"/>
+			<xsd:import namespace="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" schemaLocation="OM-001.xsd"/>
+			<xsd:import namespace="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" schemaLocation="om-customer-reaction.xsd"/>
+		</xsd:schema>
+	</wsdl:types>
+	<wsdl:message name="SendDocumentRequest">
+		<wsdl:part name="SendDocumentRequest" element="om:sendDocumentRequest"/>
+	</wsdl:message>
+	<wsdl:message name="SendDocumentResponse">
+		<wsdl:part name="SendDocumentResponse" element="om:sendDocumentResponse"/>
+	</wsdl:message>
+	
+	<wsdl:message name="UpdateCustomerReactionStatusServiceRequest">
+		<wsdl:part name="UpdateCustomerReactionStatusServiceRequest" element="crs:updateCustomerReactionStatusService"/>
+	</wsdl:message>
+	<wsdl:message name="CustomerReactionStatusResponse">
+		<wsdl:part name="CustomerReactionStatusResponse" element="crs:customerReactionStatusResponse"/>
+	</wsdl:message>
+	
+	<wsdl:message name="appMonDetails">
+		<wsdl:part name="appMonDetails" element="cbase:appMonDetails"/>
+	</wsdl:message>
+	<wsdl:message name="FunctionalESBException">
+		<wsdl:part name="FunctionalESBException" element="cbase:functionalESBException"/>
+	</wsdl:message>
+	<wsdl:message name="TechnicalESBException">
+		<wsdl:part name="TechnicalESBException" element="cbase:technicalESBException"/>
+	</wsdl:message>
+	<wsdl:message name="SecurityHeader">
+		<wsdl:part name="security" element="wsse:Security"/>
+	</wsdl:message>
+	<wsdl:portType name="OMType">
+		<wsdl:operation name="SendDocument">
+			<wsdl:input message="tns:SendDocumentRequest"/>
+			<wsdl:output message="tns:SendDocumentResponse"/>
+			<wsdl:fault name="functionalESBException" message="tns:FunctionalESBException"/>
+			<wsdl:fault name="technicalESBException" message="tns:TechnicalESBException"/>
+		</wsdl:operation>
+		
+		<wsdl:operation name="UpdateCustomerReactionStatusService">
+			<wsdl:input message="tns:UpdateCustomerReactionStatusServiceRequest"/>
+			<wsdl:output message="tns:CustomerReactionStatusResponse"/>
+			<wsdl:fault name="functionalESBException" message="tns:FunctionalESBException"/>
+			<wsdl:fault name="technicalESBException" message="tns:TechnicalESBException"/>
+		</wsdl:operation>
+		
+		
+	</wsdl:portType>
+	<wsdl:binding name="MethodHTTPEndpointBinding" type="tns:OMType">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<wsdl:operation name="SendDocument">
+			<soap:operation soapAction="/OM-001/SendDocument" soapActionRequired="true" style="document"/>
+			<wsdl:input>
+				<soap:body parts="SendDocumentRequest" use="literal"/>
+				<soap:header message="tns:SecurityHeader" part="security" use="literal"/>
+				<soap:header message="tns:appMonDetails" part="appMonDetails" use="literal"/>
+			</wsdl:input>
+			<wsdl:output>
+				<soap:body parts="SendDocumentResponse" use="literal"/>
+			</wsdl:output>
+			<wsdl:fault name="functionalESBException">
+				<soap:fault name="functionalESBException" use="literal"/>
+			</wsdl:fault>
+			<wsdl:fault name="technicalESBException">
+				<soap:fault name="technicalESBException" use="literal"/>
+			</wsdl:fault>
+		</wsdl:operation>
+		
+			<wsdl:operation name="UpdateCustomerReactionStatusService">
+			<soap:operation soapAction="/OM-001/UpdateCustomerReactionStatusService" soapActionRequired="true" style="document"/>
+			<wsdl:input>
+				<soap:body parts="UpdateCustomerReactionStatusServiceRequest" use="literal"/>
+				<soap:header message="tns:SecurityHeader" part="security" use="literal"/>
+				<soap:header message="tns:appMonDetails" part="appMonDetails" use="literal"/>
+			</wsdl:input>
+			<wsdl:output>
+				<soap:body parts="CustomerReactionStatusResponse" use="literal"/>
+			</wsdl:output>
+			<wsdl:fault name="functionalESBException">
+				<soap:fault name="functionalESBException" use="literal"/>
+			</wsdl:fault>
+			<wsdl:fault name="technicalESBException">
+				<soap:fault name="technicalESBException" use="literal"/>
+			</wsdl:fault>
+		</wsdl:operation>
+		
+		
+		
+		
+	</wsdl:binding>
+	<wsdl:service name="OM-HTTP-001">
+		<!-- wsdl:port name and soap:address location filled with valid values (port, url):
+		<wsdl:port name="${PORT}" binding="tns:MethodHTTPEndpointBinding">
+			<soap:address location="${ENDPOINT_URL}"/>
+		-->
+		<wsdl:port name="PORT" binding="tns:MethodHTTPEndpointBinding">
+			<soap:address location="URL"/>
+		</wsdl:port>
+	</wsdl:service>
+</wsdl:definitions>

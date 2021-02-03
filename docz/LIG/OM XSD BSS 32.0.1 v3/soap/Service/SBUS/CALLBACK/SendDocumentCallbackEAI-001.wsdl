@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+History of Changes:
+Vers.    Date              Author             Comment
+====    =========  ===========  ===================================================
+0.1		2013-10-02	Reto Renner		Initial draft version
+-->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsoap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:soapjms="http://www.w3.org/2008/07/soap/bindings/JMS/" xmlns:wsdlbase="http://www.vodafone.de/ESB/Service/Base/BaseAbstract-001.wsdl" xmlns:omc="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" xmlns:tns="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001.wsdl" xmlns:ns="http://www.vodafone.de/ESB/Schema/Common/BaseTypes-ESB-001" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001.wsdl">
+	<wsdl:import namespace="http://www.vodafone.de/ESB/Service/Base/BaseAbstract-001.wsdl" location="../../Base/BaseAbstract-001.wsdl"/>
+	<wsdl:types>
+		<schema xmlns="http://www.w3.org/2001/XMLSchema">
+			<import namespace="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" schemaLocation="SendDocumentCallbackEAI-001.xsd"/>
+		</schema>
+	</wsdl:types>
+	<wsdl:message name="SendDocumentCallbackRequest">
+		<wsdl:part name="SendDocumentCallbackRequest" element="omc:sendDocumentCallbackRequest"/>
+	</wsdl:message>
+	<wsdl:portType name="OMCallbackPortType">
+		<wsdl:operation name="SendDocumentCallbackEAI">
+			<wsdl:input name="SendDocumentCallbackRequest" message="tns:SendDocumentCallbackRequest"/>
+		</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="OMCallbackJMSBinding" type="tns:OMCallbackPortType">
+		<wsoap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<!--<wsoap12:binding style="document" transport="http://www.w3.org/2008/07/soap/bindings/JMS/"/>-->
+		<wsdl:operation name="SendDocumentCallbackEAI">
+			<wsoap12:operation soapAction="/CALLBACK-001/SendDocumentCallbackEAI" soapActionRequired="true" style="document"/>
+			<soapjms:targetService>OM</soapjms:targetService>
+			<wsdl:input>
+				<wsoap12:body parts="SendDocumentCallbackRequest" use="literal"/>
+				<wsoap12:header message="wsdlbase:appMonDetailsHeader" part="AppMonDetails" use="literal"/>
+			</wsdl:input>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="OMCallbackService">
+		<wsdl:port name="OMCallbackServiceJMSEndpoint" binding="tns:OMCallbackJMSBinding">
+			<wsoap12:address location="jms:queue:endpointQeue"/>
+			<!-- optional: replaces "wsoap12:address": -->
+			<!--
+            <jms:address
+                destinationStyle="queue"
+                jndiDestinationName="endpointQeue"
+                jndiConnectionFactoryName="jmsFactory">
+            </jms:address>
+            -->
+		</wsdl:port>
+	</wsdl:service>
+	<!-- xmlns:jms="http://cxf.apache.org/transports/jms" -->
+</wsdl:definitions>

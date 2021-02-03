@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,19 @@
 
     public static class ServiceCollectionExtensions
     {
-        //static IBusControl bus;
+        public static IServiceCollection AddMessaging(
+          this IServiceCollection services,
+          IConfiguration configuration = default,
+          Type[] stateMachines = default,
+          params (Type ConsumerType, Type ConsumerDefinitionType)[] consumers)
+        {
+            services
+                .AddMassTransit(mt =>
+                {
+                    if (stateMachines != default)
+                    {
+                        stateMachines.ForEach(stateMachine => mt.AddSagaStateMachine(stateMachine));
+                    }
 
                     mt.AddRabbitMqMessageScheduler();
 
@@ -90,48 +103,6 @@
                 .Configure<ApplicationSettings>(
                     configuration.GetSection(nameof(ApplicationSettings)),
                     config => config.BindNonPublicProperties = true);
-
-        public static IServiceCollection AddMessaging(
-            this IServiceCollection services,
-            IConfiguration configuration = default,
-            Type[] stateMachines = default,
-            params Type[] consumers)
-        {
-            services
-                .AddMassTransit(mt =>
-                {
-                    if (stateMachines != default)
-                    {
-                        stateMachines.ForEach(x => mt.AddSagaStateMachinesFromNamespaceContaining(x));
-                    }
-
-                    mt.AddRabbitMqMessageScheduler();
-
-                    consumers.ForEach(consumer => mt.AddConsumer(consumer));
-
-                    mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
-                    {
-                        rmq.Host("localhost", host =>
-                        {
-                            host.Username("guest");
-                            host.Password("guest");
-                        });
-
-                        //rmq.UseHealthCheck(context);
-                        rmq.UseDelayedExchangeMessageScheduler();
-
-                        rmq.Lazy = true;
-
-                        rmq.UseInMemoryOutbox();
-
-                        rmq.ConfigureEndpoints(context);
-                    }));
-                    mt.SetInMemorySagaRepositoryProvider();
-                })
-                .AddMassTransitHostedService();
-
-            return services;
-        }
 
         public static IServiceCollection AddAutoMapperProfile(this IServiceCollection services, Assembly assembly)
             => services.AddAutoMapper(new MappingProfile(assembly).GetType());

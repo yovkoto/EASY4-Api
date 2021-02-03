@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<versendeDokumentService version="002" xmlns="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:ns2="http://www.arcor.net/Globals/MasterData-002" xmlns:ns4="http://www.arcor.net/Globals/DomTypes-002" xmlns:ns3="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" xmlns:ns6="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" xmlns:ns5="http://www.arcor.net/Globals/DocSpecific-002" xmlns:ns8="http://www.arcor.net/EPSM-CommonTypes-Adresse-002" xmlns:ns7="http://www.arcor.net/EPSM-BaseTypes-001" xmlns:ns13="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:ns9="http://www.arcor.net/EPSM-CommonTypes-Person-002" xmlns:ns12="http://www.arcor.net/EPSM-CommonTypes-Ansprechpartner-001" xmlns:ns11="http://www.arcor.net/EPSM-CommonTypes-JuristischePerson-002" xmlns:ns10="http://www.arcor.net/EPSM-CommonTypes-Kunde-002" xmlns:ns17="http://www.arcor.net/EPSM-CommonTypes-001" xmlns:ns16="http://www.arcor.net/EPSM-CommonTypes-APE-001" xmlns:ns15="http://www.arcor.net/Globals/VarBinding-002" xmlns:ns14="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001">
+    <versendeDokumentInput>
+        <kommunikationsKonfiguration>
+            <kommunikationsZeitpunkt>2020-12-10T13:54:06.67+01:00</kommunikationsZeitpunkt>
+            <dokumentenFormat>letter</dokumentenFormat>
+            <kommunikationsArt>esb</kommunikationsArt>
+            <mandant>KD</mandant>
+            <useCase>CableCS</useCase>
+            <archiv>false</archiv>
+            <kommunikationDurchfuehren>true</kommunikationDurchfuehren>
+            <quellenId>WSS_dev2b</quellenId>
+            <auftraggeber>CSC</auftraggeber>
+            <externeId>1da152c6-2aa4-45d5-acb3-6926797e155a</externeId>
+            <kostenTraeger>CSC</kostenTraeger>
+            <suppressionBestaetigeVersandEvent>false</suppressionBestaetigeVersandEvent>
+        </kommunikationsKonfiguration>
+        <kommunikationsAuftrag version="01.00" applikationsId="WSS_dev2b">
+            <ns2:MasterData>
+                <ns2:Identification>
+                    <ns2:DocumentType>3100_Gen_ContractSummary</ns2:DocumentType>
+                </ns2:Identification>
+                <ns2:DispatchInfo>
+                    <ns2:Receiver>
+                        <ns2:Kundennummer>933386615</ns2:Kundennummer>
+                        <ns2:KundennummerArt>VKD</ns2:KundennummerArt>
+                        <ns2:Kundenklasse>KDR</ns2:Kundenklasse>
+                        <ns2:Sprache>ger</ns2:Sprache>
+                        <ns2:Anrede></ns2:Anrede>
+                        <ns2:Nachname>UNBEKANNT</ns2:Nachname>
+                        <ns2:Ort>UNBEKANNT</ns2:Ort>
+                    </ns2:Receiver>
+                    <ns2:Briefdatum>2020-12-10</ns2:Briefdatum>
+                </ns2:DispatchInfo>
+            </ns2:MasterData>
+            <ns5:Inhalt mitRueckantwort="false"/>
+            <orderModell>
+                <cs:cs xmlns="http://vodafone.de/outputmgmt/eecc" xmlns:ns0="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:ns1="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:cs="http://vodafone.de/outputmgmt/eecc" xmlns:SOAP-ENV="http://www.w3.org/2003/05/soap-envelope">
+                    <Cable>
+                        <Package>
+                            <PackageType>KAI</PackageType>
+                            <LegalPartnerId>VKD</LegalPartnerId>
+                            <Tariff>
+                                <TechType>Dummy</TechType>
+                                <Name>Red Internet &amp; Phone 100 Cable</Name>
+                                <Feature>Telefonie Flatrate ins deutsche Festnetz</Feature>
+                                <Feature>Internet Flatrate</Feature>
+                                <MinimumRuntime>
+                                    <Amount>24</Amount>
+                                    <PeriodType>Month</PeriodType>
+                                </MinimumRuntime>
+                                <CancellationPeriod>
+                                    <Amount>3</Amount>
+                                    <PeriodType>Month</PeriodType>
+                                </CancellationPeriod>
+                                <PriceInfo>
+                                    <SlidingPrice>
+                                        <StartingMonth>1</StartingMonth>
+                                        <EndMonth>12</EndMonth>
+                                        <MonthlyPriceIncTax>19.99</MonthlyPriceIncTax>
+                                    </SlidingPrice>
+                                    <SlidingPrice>
+                                        <StartingMonth>13</StartingMonth>
+                                        <MonthlyPriceIncTax>34.99</MonthlyPriceIncTax>
+                                    </SlidingPrice>
+                                    <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                </PriceInfo>
+                                <Bandwidth>
+                                    <Upstream>
+                                        <Min>4200</Min>
+                                        <Max>6000</Max>
+                                        <Avg>5700</Avg>
+                                    </Upstream>
+                                    <Downstream>
+                                        <Min>70000</Min>
+                                        <Max>100000</Max>
+                                        <Avg>95000</Avg>
+                                    </Downstream>
+                                    <Unit>kbit/s</Unit>
+                                </Bandwidth>
+                                <Option>
+                                    <TechType>Dummy</TechType>
+                                    <Name>Option Flat Telefonie (Bundle)</Name>
+                                    <Feature>Telefonie Flatrate ins deutsche Festnetz</Feature>
+                                    <MinimumRuntime>
+                                        <Amount>0</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </MinimumRuntime>
+                                    <CancellationPeriod>
+                                        <Amount>1</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </CancellationPeriod>
+                                    <PriceInfo>
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>0.00</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                                <Option>
+                                    <TechType>Dummy</TechType>
+                                    <Name>Option HomeBox (Fritz!Box 6490)</Name>
+                                    <Feature>Fritzbox Kabelrouter</Feature>
+                                    <MinimumRuntime>
+                                        <Amount>0</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </MinimumRuntime>
+                                    <CancellationPeriod>
+                                        <Amount>1</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </CancellationPeriod>
+                                    <PriceInfo>
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>5.00</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                                <Option>
+                                    <TechType>Dummy</TechType>
+                                    <Name>Phone (Bundle)</Name>
+                                    <Feature>Telefonanschluß mit Minutenabrechung</Feature>
+                                    <MinimumRuntime>
+                                        <Amount>0</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </MinimumRuntime>
+                                    <CancellationPeriod>
+                                        <Amount>3</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </CancellationPeriod>
+                                    <PriceInfo>
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>0.00</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                                <Option>
+                                    <TechType>Dummy</TechType>
+                                    <Name>Internetanschluss 100 (Bundle)</Name>
+                                    <Feature>Internet Flatrate</Feature>
+                                    <MinimumRuntime>
+                                        <Amount>0</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </MinimumRuntime>
+                                    <CancellationPeriod>
+                                        <Amount>1</Amount>
+                                        <PeriodType>Month</PeriodType>
+                                    </CancellationPeriod>
+                                    <PriceInfo>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                    <Bandwidth>
+                                        <Upstream>
+                                            <Min>4200</Min>
+                                            <Max>6000</Max>
+                                            <Avg>5700</Avg>
+                                        </Upstream>
+                                        <Downstream>
+                                            <Min>70000</Min>
+                                            <Max>100000</Max>
+                                            <Avg>95000</Avg>
+                                        </Downstream>
+                                        <Unit>kbit/s</Unit>
+                                    </Bandwidth>
+                                </Option>
+                                <Option>
+                                    <TechType>Dummy</TechType>
+                                    <Name>Option Homespot</Name>
+                                    <Feature>WLAN Homespot Zugang</Feature>
+                                    <PriceInfo>
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>0.00</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                                <Option>
+                                    <TechType>Dummy</TechType>
+                                    <Name>Mobile &amp; Euro-Flat</Name>
+                                    <Feature>Telefonie Flatrate in alle deutschen Mobilfunknetze und ins Festnetz von mehr als 20 europäischen Ländern. Sonderrufnummern abweichend.</Feature>
+                                    <PriceInfo>
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>9.99</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                            </Tariff>
+                            <Hardware>
+                                <Name>HomeBox AVM Fritz!Box 6490</Name>
+                            </Hardware>
+                            <Totals>
+                                <SlidingPrice>
+                                    <StartingMonth>1</StartingMonth>
+                                    <EndMonth>12</EndMonth>
+                                    <MonthlyPriceIncTax>34.98</MonthlyPriceIncTax>
+                                </SlidingPrice>
+                                <SlidingPrice>
+                                    <StartingMonth>13</StartingMonth>
+                                    <MonthlyPriceIncTax>49.98</MonthlyPriceIncTax>
+                                </SlidingPrice>
+                                <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                            </Totals>
+                        </Package>
+                    </Cable>
+                </cs:cs>
+            </orderModell>
+        </kommunikationsAuftrag>
+    </versendeDokumentInput>
+</versendeDokumentService>

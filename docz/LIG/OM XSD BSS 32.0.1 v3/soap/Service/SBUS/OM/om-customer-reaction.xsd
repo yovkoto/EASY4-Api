@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+xmlns:this="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:simpleType name="ReactionStatusType">
+		<xs:annotation>
+			<xs:documentation>Represents the current customer reaction status</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="initiated">
+				<xs:annotation>
+					<xs:documentation>A request that requires a customer reaction was sent to OM and is currently processed. This is a status, which can only be set by OM.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="sent">
+				<xs:annotation>
+					<xs:documentation>The document was sent by OM. This does not necessarily imply that it reached the customer, but that OM could delivery it to the next system successfully. This is a status, which can only be set by OM.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="reminded">
+				<xs:annotation>
+					<xs:documentation>A reminder was issued and sent successfully. This is a status, which can only be set by OM.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="timeout">
+				<xs:annotation>
+					<xs:documentation>The customer did not confirm or react within the permitted timeframe. This is a final status, after which updates are not permitted anymore and rejected by OM (The only exception is a synchronizing effort, if an update from an external system did not reach OM early enough to prevent the timeout from being raised).</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="aborted">
+				<xs:annotation>
+					<xs:documentation>Capturing the reaction was aborted through external or internal means. This is a final status, after which updates are not permitted anymore and rejected by OM.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="confirmed">
+				<xs:annotation>
+					<xs:documentation>The customer confirmed/agreed to the contents of the communication order. This is a final status, after which updates are not permitted anymore and rejected by OM.</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="unreachable">
+				<xs:annotation>
+					<xs:documentation>The message couldn't be transfered to the customer. This is a final status, after which updates are not permitted anymore and rejected by OM</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:element name="updateCustomerReactionStatusService">
+		<xs:annotation>
+			<xs:documentation>Updates the customer reaction status for a previously processed request</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="requestId" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>The request id as provided by the bestaetigeVersandEvent.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="timestamp" type="xs:dateTime">
+					<xs:annotation>
+						<xs:documentation>The date and time at which the update took place. Note: the timestamp allows external systems to override the final status 'timeout', if the provided timestamp is before the recorded timestamp of OM. This is necessary due to the asynchronous nature of the infrastructure, batch processes and possible non-availability of systems.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="reactionStatus">
+					<xs:annotation>
+						<xs:documentation>The reaction status. This can be one of 'aborted' or 'confirmed'</xs:documentation>
+					</xs:annotation>
+					<xs:simpleType>
+						<xs:restriction base="this:ReactionStatusType">
+							<xs:enumeration value="aborted"/>
+							<xs:enumeration value="confirmed"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="getCustomerReactionStatusService">
+		<xs:annotation>
+			<xs:documentation>Queries the current customer reaction status for a request</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="requestId" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>The request id as provided by the bestaetigeVersandEvent.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="customerReactionStatusResponse">
+		<xs:annotation>
+			<xs:documentation>The callback response to be used after updating or querying the customer reaction</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="requestId" type="xs:string">
+					<xs:annotation>
+						<xs:documentation>The request id as provided by the bestaetigeVersandEvent. This is the unique id, which can be used to query or update the customer reaction status in OM.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="changed" type="xs:dateTime">
+					<xs:annotation>
+						<xs:documentation>Indicates the last time, the reaction status was changed or updated.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="reactionStatus" type="this:ReactionStatusType">
+					<xs:annotation>
+						<xs:documentation>The current customer reaction status.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element name="errorCode" type="xs:string" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>If the communication couldn't be transfered to the customer(email bounce etc). Only set if the reaction status is "unreachable" </xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="customerReaction">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="validUntil" type="xs:dateTime">
+					<xs:annotation>
+						<xs:documentation>Indicates the validity period, more specifically the date and time, until when the customer has a chance to confirm the communication order. If a confirmation is not received until that date and time by OM, OM will automatically send back a cancellation reaction to the calling system.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:sequence minOccurs="0">
+					<xs:element name="totalReminders" type="xs:positiveInteger">
+						<xs:annotation>
+							<xs:documentation>Indicates the amount of reminders to be sent by OM. A reminder is the original request being automatically processed again by OM. </xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="interval">
+						<xs:annotation>
+							<xs:documentation>Indicates the timeframe between issueing the reminders after the original document was sent, e.g 3d for three days, 12h for twelve hours.</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:pattern value="[1-9]([0-9]+)*[h|d]"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+				<xs:element name="callbackName" type="xs:string" minOccurs="0">
+					<xs:annotation>
+						<xs:documentation>Possibility for systems to specify a dedicated callback for customer reactions. If this one is not set the one specified in the SendDocumentOmCallback-001.xsd will be takken.</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

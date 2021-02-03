@@ -1,13 +1,7 @@
-<<<<<<< HEAD:Source/Server/Light.Easy.Web.Store/Consumers/ScheduleRequestState.cs
-﻿namespace Light.Easy.Domain.Messaging.State
-{
-    using Automatonymous;
-=======
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
     using Automatonymous;
     using Light.Easy.Domain.Messaging.Requests.Brand;
->>>>>>> 29cc605e94c4da19b1d2b90586f779450cea4f54:Source/Server/Light.Easy.Web.Store/Consumers/Schedule/ScheduleBrandRequestStateMachine.cs
     using MassTransit;
     using Light.Easy.Domain.Messaging.Abstractions;
     using System;

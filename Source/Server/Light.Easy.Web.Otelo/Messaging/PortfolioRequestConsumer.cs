@@ -1,23 +1,42 @@
 ﻿namespace Light.Easy.Web.Otelo.Messaging
 {
     using Light.Easy.Domain.Messaging.Requests;
-<<<<<<< HEAD
-    using Light.Easy.Domain.Shared.Context;
-=======
-    using Light.Easy.Domain.Messaging.Requests.Brand;
-    using Light.Easy.Store.DataAccess.Abstractions;
->>>>>>> 29cc605e94c4da19b1d2b90586f779450cea4f54
     using MassTransit;
+    using MassTransit.ConsumeConfigurators;
+    using MassTransit.Definition;
+    using MassTransit.RabbitMqTransport;
+    using RabbitMQ.Client;
+    using System;
     using System.Threading.Tasks;
 
     public class PortfolioRequestConsumer : IConsumer<PortfolioRequest>
     {
-        public PortfolioRequestConsumer() { }
+        private readonly IBus bus;
 
-        public Task Consume(ConsumeContext<PortfolioRequest> context)
+        public PortfolioRequestConsumer(IBus bus)
         {
-            System.Diagnostics.Trace.WriteLine("consume portfolio for : " + ContainerContext.Current.Configuration.AppKey);
-            return null;
+            this.bus = bus;
+        }
+
+        public async Task Consume(ConsumeContext<PortfolioRequest> context)
+        {
+            //var brandRequestId = Guid.NewGuid();
+
+            //Console.WriteLine("otelo");
+            //await this.bus.Publish<IBrandRequestSended>(new
+            //{
+            //    BrandRequestId = brandRequestId,
+            //    BrandRequestListenerId = context.Message.ListenerId
+            //});
+
+            //var brandResponse = await this.brandService.GetByKey("otelo");
+
+            //await this.bus.Publish<IBrandResponseReceived>(new
+            //{
+            //    BrandRequestId = brandRequestId,
+            //    BrandRequestListenerId = context.Message.ListenerId,
+            //    Brand = brandResponse
+            //});
         }
     }
 }

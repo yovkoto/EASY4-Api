@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.arcor.net/specific/omogw" targetNamespace="http://www.arcor.net/specific/omogw" elementFormDefault="qualified">
+	<xsd:complexType name="Endnote">
+		<xsd:sequence>
+			<xsd:element name="id" type="xsd:integer">
+				<xsd:annotation>
+					<xsd:documentation>Endnote identifier.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="description" type="xsd:string">
+				<xsd:annotation>
+					<xsd:documentation>Endnote text.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:simpleType name="Price">
+		<xsd:restriction base="xsd:decimal">
+			<xsd:fractionDigits value="4"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:group name="UsageIndicators">
+		<xsd:sequence>
+			<xsd:element name="DEVIndicator" type="xsd:boolean"/>
+			<xsd:element name="ADVIndicator" type="xsd:boolean"/>
+		</xsd:sequence>
+	</xsd:group>
+	<xsd:complexType name="PhoneBookEntry">
+		<xsd:sequence>
+			<xsd:element name="EntryType" type="VFDEPhoneBookEntryType"/>
+			<xsd:element name="InverseSearch" type="xsd:boolean" minOccurs="0"/>
+			<xsd:element name="Disclosure" minOccurs="0">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="A"/>
+						<xsd:enumeration value="M"/>
+						<xsd:enumeration value="N"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:simpleType name="VFDEPhoneBookEntryType">
+		<xsd:restriction base="xsd:string">
+			<xsd:enumeration value="none"/>
+			<xsd:enumeration value="standard"/>
+			<xsd:enumeration value="extended"/>
+		</xsd:restriction>
+	</xsd:simpleType>
+	<xsd:complexType name="VFDEBankAccountType">
+		<xsd:sequence>
+			<xsd:element name="AccountOwnerName" type="xsd:string"/>
+			<xsd:element name="CreditInstitute" type="xsd:string"/>
+			<xsd:element name="BIC" type="xsd:string"/>
+			<xsd:element name="IBAN" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDENameType">
+		<xsd:sequence>
+			<xsd:element name="Salutation" minOccurs="0" maxOccurs="1">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="Firma"/>
+						<xsd:enumeration value="Herr"/>
+						<xsd:enumeration value="Frau"/>
+						<xsd:enumeration value="Eheleute"/>
+						<xsd:enumeration value="Frau und Herr"/>
+						<xsd:enumeration value="Herr und Frau"/>
+						<xsd:enumeration value="Familie"/>
+						<!-- F - Firma -->
+						<!-- R - Herr -->
+						<!-- S - Frau -->
+						<!-- E - EHEL -->
+						<!-- FH - FRAU_HERR -->
+						<!-- HF – HERR_FRAU -->
+						<!-- FA – FAMILY -->
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:element name="Title" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="FirstName" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="LastName" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="CompanyName" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDERegisterType">
+		<xsd:sequence>
+			<xsd:element name="Type" type="xsd:string"/>
+			<xsd:element name="Number" type="xsd:string"/>
+			<xsd:element name="Jurisdiction" type="xsd:string"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEAddressDetailsType">
+		<xsd:sequence>
+			<xsd:choice>
+				<xsd:sequence>
+					<xsd:element name="Street" type="xsd:string" maxOccurs="1"/>
+					<xsd:element name="HouseNumber" type="xsd:string" maxOccurs="1"/>
+				</xsd:sequence>
+				<xsd:element name="PostBox" type="xsd:string" maxOccurs="1"/>
+			</xsd:choice>
+			<xsd:element name="Zip" type="xsd:string" maxOccurs="1"/>
+			<xsd:element name="City" type="xsd:string" maxOccurs="1"/>
+			<xsd:element name="Country" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEPlaceDateTime">
+		<xsd:sequence>
+			<xsd:element name="DeliveryDate" type="xsd:date" maxOccurs="1"/>
+			<xsd:sequence minOccurs="0" maxOccurs="1">
+				<xsd:element name="DeliveryTimeFrom" type="xsd:time"/>
+				<xsd:element name="DeliveryTimeTo" type="xsd:time"/>
+			</xsd:sequence>
+			<xsd:element name="DeliveryLocationType" minOccurs="0" maxOccurs="1">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="001-DHL-Packstation"/>
+						<xsd:enumeration value="002-DHL-Store"/>
+						<xsd:enumeration value="003-GLS-Store"/>
+						<xsd:enumeration value="004-UPS-Store"/>
+						<xsd:enumeration value="005–Vodefone-Store"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDESlidingPriceType">
+		<xsd:annotation>
+			<xsd:documentation>Represents sliding/scaled price ranges in the form: Month X-Y [A EUR] [B EUR]</xsd:documentation>
+		</xsd:annotation>
+		<xsd:sequence>
+			<xsd:element name="StartingMonth" type="xsd:positiveInteger"/>
+			<xsd:element name="EndMonth" type="xsd:positiveInteger" minOccurs="0"/>
+			<xsd:element name="MonthlyPriceNoTax" type="Price"/>
+			<xsd:element name="MonthlyPriceIncTax" type="Price"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEPriceInfoType">
+		<xsd:sequence>
+			<xsd:element name="SlidingPrice" type="VFDESlidingPriceType" maxOccurs="unbounded"/>
+			<xsd:sequence>
+				<xsd:element name="OneTimeTotalNoTax" type="Price"/>
+				<xsd:element name="OneTimeTotalIncTax" type="Price"/>
+			</xsd:sequence>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDECustomerContractType">
+		<xsd:sequence>
+			<xsd:element name="CustomerNumber" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="WebBillEmailAddress" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="PaymentMethod">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="directDebit"/>
+						<xsd:enumeration value="cash"/>
+						<xsd:enumeration value="creditCard"/>
+						<xsd:enumeration value="cheque"/>
+						<xsd:enumeration value="moneyTransfer"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:element name="BillingType" minOccurs="0">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="EMAIL"/>
+						<xsd:enumeration value="WEBBILL"/>
+						<xsd:enumeration value="PAPER"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:element name="BillingName" type="VFDENameType" minOccurs="0"/>
+			<xsd:element name="BillingAddress" type="VFDEAddressDetailsType" minOccurs="0"/>
+			<xsd:element name="CallDetailType">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="none"/>
+						<xsd:enumeration value="abbreviated"/>
+						<xsd:enumeration value="complete"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:element name="BankAccount" type="VFDEBankAccountType" minOccurs="0"/>
+			<xsd:group ref="UsageIndicators"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEMobilePostPaidType">
+		<xsd:complexContent>
+			<xsd:extension base="VFDECustomerContractType">
+				<xsd:sequence>
+					<xsd:element name="BillCycle" minOccurs="0">
+						<xsd:simpleType>
+							<xsd:restriction base="xsd:string">
+								<xsd:pattern value="\d{2}"/>
+							</xsd:restriction>
+						</xsd:simpleType>
+					</xsd:element>
+					<xsd:sequence minOccurs="0">
+						<xsd:element name="MyVFUsername" type="xsd:string"/>
+						<xsd:element name="MyVFPassword" type="xsd:string"/>
+					</xsd:sequence>
+					<xsd:element name="CustomerPassword" type="xsd:string" minOccurs="0"/>
+					<xsd:element name="SubscriberInfo" type="VFDESubscriberInfoType" maxOccurs="unbounded"/>
+					<xsd:element name="DeviceInfo" type="VFDEDeviceInfoType" minOccurs="0" maxOccurs="unbounded"/>
+					<xsd:element name="endnote" type="Endnote" minOccurs="0" maxOccurs="unbounded"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="VFDECableType">
+		<xsd:complexContent>
+			<xsd:extension base="VFDECustomerContractType">
+				<xsd:sequence>
+					<xsd:element name="CallbackNumber" type="xsd:string"/>
+					<xsd:element name="DeliveryAddress" type="VFDEAddressDetailsType"/>
+					<xsd:element name="InstallationAddress" type="VFDEAddressDetailsType"/>
+					<xsd:element name="InstallationDate" type="xsd:date"/>
+					<xsd:element name="PortingInformation" type="VFDEPortingInformationType" minOccurs="0"/>
+					<xsd:element name="FNNumberList" minOccurs="0">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="FNN" type="xsd:string" maxOccurs="10"/>
+							</xsd:sequence>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="PackageConfiguration" maxOccurs="3">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="PackageType">
+									<xsd:simpleType>
+										<xsd:restriction base="xsd:string">
+											<xsd:enumeration value="KIP"/>
+											<xsd:enumeration value="TV"/>
+											<xsd:enumeration value="KUD"/>
+										</xsd:restriction>
+									</xsd:simpleType>
+								</xsd:element>
+								<xsd:element name="CommercialProducts" type="VFDECommercialProductsType" maxOccurs="unbounded"/>
+								<xsd:element name="PriceInfo" type="VFDEPriceInfoType"/>
+								<xsd:element name="PhoneBookEntry" type="PhoneBookEntry" minOccurs="0">
+									<xsd:annotation>
+										<xsd:documentation>Only to be set for a KIP product</xsd:documentation>
+									</xsd:annotation>
+								</xsd:element>
+							</xsd:sequence>
+						</xsd:complexType>
+					</xsd:element>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEFixedNetType">
+		<xsd:complexContent>
+			<xsd:extension base="VFDECustomerContractType">
+				<xsd:sequence>
+					<xsd:element name="OrderType">
+						<xsd:simpleType>
+							<xsd:restriction base="xsd:string">
+								<xsd:enumeration value="acquisition"/>
+								<xsd:enumeration value="change"/>
+							</xsd:restriction>
+						</xsd:simpleType>
+					</xsd:element>
+					<xsd:element name="PackageType">
+						<xsd:simpleType>
+							<xsd:restriction base="xsd:string">
+								<xsd:enumeration value="DSL"/>
+							</xsd:restriction>
+						</xsd:simpleType>
+					</xsd:element>
+					<xsd:element name="CallbackNumber" type="xsd:string"/>
+					<xsd:element name="CustomerPassword" type="xsd:string" minOccurs="0"/>
+					<xsd:element name="DeliveryAddress" type="VFDEAddressDetailsType"/>
+					<xsd:element name="InstallationAddress" type="VFDEAddressDetailsType"/>
+					<xsd:element name="InstallationDate" type="xsd:date"/>
+					<xsd:element name="PortingInformation" type="VFDEPortingInformationType" minOccurs="0"/>
+					<xsd:element name="FNNumberList" minOccurs="0">
+						<xsd:complexType>
+							<xsd:sequence>
+								<xsd:element name="FNN" type="xsd:string" maxOccurs="10"/>
+							</xsd:sequence>
+						</xsd:complexType>
+					</xsd:element>
+					<xsd:element name="PhoneBookEntry" type="PhoneBookEntry"/>
+					<xsd:element name="CommercialProducts" type="VFDECommercialProductsType" maxOccurs="unbounded"/>
+					<xsd:element name="PriceInfo" type="VFDEPriceInfoType"/>
+				</xsd:sequence>
+			</xsd:extension>
+		</xsd:complexContent>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEGeneralDocData">
+		<xsd:sequence>
+			<xsd:element name="DocumentInfo" type="VFDEDocumentInfoType" minOccurs="1" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDECommonType">
+		<xsd:sequence>
+			<xsd:element name="RegisterInfo" type="VFDERegisterType" minOccurs="0"/>
+			<xsd:element name="BirthDate" type="xsd:date" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="OmniusOrderNumber" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="ARCNumber" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="OGWOrderId" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="OrderSubmitDate" type="xsd:date" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="ShopLocation" type="xsd:string" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>The city, the shop's located in (for retail scenarios)</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="OrderTotalGrossAmount" type="Price" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="OrderTotalNetAmount" type="Price" minOccurs="1" maxOccurs="1"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDECommercialProductsType">
+		<xsd:sequence>
+			<xsd:element name="ProductName" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="ProductDescription" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="ProductLaunchDate" type="xsd:date" minOccurs="1" maxOccurs="1"/>
+			<!-- TODO: we may need sliding prices here -->
+			<!-- 1:n
+				<PriceInfo>
+					<MonthStart>1</MonthStart>
+					<MonthEnd>1</MonthEnd> [optional]
+					<PriceNoTax>12.0420</PriceNoTax>
+					<PriceIncTax>13.9900</PriceIncTax>
+				</PriceInfo>
+			-->
+			<xsd:element name="ProductPriceNoTax" type="Price" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="ProductPriceIncTax" type="Price" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="ProductTaxClass" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="LinePaymentInterval">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="OTC"/>
+						<xsd:enumeration value="REC"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="LineRecurringChargePeriod">
+					<xsd:simpleType>
+						<xsd:restriction base="xsd:string">
+							<xsd:enumeration value="Month"/>
+							<xsd:enumeration value="Year"/>
+						</xsd:restriction>
+					</xsd:simpleType>
+				</xsd:element>
+				<xsd:element name="LineNumberOfPayments" type="xsd:positiveInteger"/>
+			</xsd:sequence>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="NoticePeriod">
+					<xsd:simpleType>
+						<xsd:restriction base="xsd:string">
+							<xsd:enumeration value="D"/>
+							<xsd:enumeration value="W"/>
+							<xsd:enumeration value="M"/>
+						</xsd:restriction>
+					</xsd:simpleType>
+				</xsd:element>
+				<xsd:element name="NoticePeriod_Trans">
+					<xsd:simpleType>
+						<xsd:restriction base="xsd:string">
+							<xsd:enumeration value="Tag(e)"/>
+							<xsd:enumeration value="Woche(n)"/>
+							<xsd:enumeration value="Monat(e)"/>
+						</xsd:restriction>
+					</xsd:simpleType>
+				</xsd:element>
+				<xsd:element name="NoticeUnit" type="xsd:positiveInteger"/>
+			</xsd:sequence>
+			<xsd:element name="AutomaticProlongation" type="xsd:positiveInteger" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="ConfigurationType" default="Unchanged">
+				<xsd:annotation>
+					<xsd:documentation>Describes, if the product is an additional (new), removed, or unchanged (already existing) service option. Relevant for e.g. tariff changes, for which services could be removed or added upon the change.</xsd:documentation>
+				</xsd:annotation>
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="Added"/>
+						<xsd:enumeration value="Removed"/>
+						<xsd:enumeration value="Unchanged"/>
+						<xsd:enumeration value="Changed"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:element name="Mobile" minOccurs="0">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="TechNameOfTariffSOC" type="xsd:string"/>
+						<xsd:element name="TechSOCType">
+							<xsd:simpleType>
+								<xsd:restriction base="xsd:string">
+									<xsd:enumeration value="HIS"/>
+									<xsd:enumeration value="TariffOption"/>
+									<xsd:enumeration value="ConditionService"/>
+									<xsd:enumeration value="FeatureService"/>
+									<xsd:enumeration value="UltraCard"/>
+									<xsd:enumeration value="Adjustment"/>
+									<xsd:enumeration value="ContractSOC"/>
+									<xsd:enumeration value="Discount"/>
+									<xsd:enumeration value="HWSOC"/>
+								</xsd:restriction>
+							</xsd:simpleType>
+						</xsd:element>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="endnoteref" type="xsd:integer" minOccurs="0" maxOccurs="unbounded"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDESubscriberInfoType">
+		<xsd:sequence>
+			<xsd:element name="MSISDN" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="DebitToCredit" type="xsd:boolean">
+				<xsd:annotation>
+					<xsd:documentation>TODO: Can there be a debit cust. without CallYa?</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="SubscriberSeq" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="CommercialProducts" type="VFDECommercialProductsType" minOccurs="1" maxOccurs="unbounded"/>
+			<xsd:element name="PriceInfo" type="VFDEPriceInfoType"/>
+			<xsd:element name="ContractStartDate" type="xsd:date" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="LatestCancellationDate" type="xsd:date" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="MinContractExpirationDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="AdvancedBaseFeeExemption" type="xsd:boolean" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="PhoneBookEntry" type="PhoneBookEntry"/>
+			<xsd:sequence minOccurs="0">
+				<xsd:element name="PortingMSISDN" type="xsd:string"/>
+				<xsd:element name="PortingOldServiceProvider" type="VFDEPortingOldServiceProviderType"/>
+				<xsd:element name="PortingTimeIndication">
+					<xsd:simpleType>
+						<xsd:restriction base="xsd:string">
+							<xsd:enumeration value="Asap"/>
+							<xsd:enumeration value="Wish/DesiredDate"/>
+							<xsd:enumeration value="ContractEndDate"/>
+						</xsd:restriction>
+					</xsd:simpleType>
+				</xsd:element>
+				<xsd:element name="PortingDesiredDate" type="xsd:date" minOccurs="0"/>
+			</xsd:sequence>
+			<xsd:element name="HomeArea" minOccurs="0">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="ProductName" type="xsd:string" fixed="GigaZuhause"/>
+						<xsd:element name="FNTelephoneBookEntry" type="xsd:boolean"/>
+						<xsd:element name="FNNumberList">
+							<xsd:complexType>
+								<xsd:sequence>
+									<xsd:element name="FNN" type="xsd:string" maxOccurs="10"/>
+								</xsd:sequence>
+							</xsd:complexType>
+						</xsd:element>
+						<xsd:element name="HomeAreaAddress" type="VFDEAddressDetailsType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEPortingInformationType">
+		<xsd:sequence>
+			<xsd:element name="PortingOldServiceProvider" type="VFDEPortingOldServiceProviderType"/>
+			<xsd:element name="TerminateContractIndicator" type="xsd:boolean"/>
+			<xsd:element name="CancellationDate" type="xsd:date" minOccurs="0"/>
+			<xsd:element name="PortingNumberIndicator">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="all"/>
+						<xsd:enumeration value="selection"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+			<xsd:element name="FNNumberList" minOccurs="0">
+				<xsd:annotation>
+					<xsd:documentation>mandatory, if PortingNumberIndicator = "selection"</xsd:documentation>
+				</xsd:annotation>
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="FNN" type="xsd:string" maxOccurs="10"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEPortingOldServiceProviderType">
+		<xsd:sequence>
+			<xsd:element name="CarrierID" type="xsd:string"/>
+			<xsd:element name="CarrierName" type="xsd:string"/>
+			<xsd:element name="CustomerNumber" type="xsd:string" minOccurs="0"/>
+			<xsd:element name="LegalPartner" minOccurs="0" maxOccurs="2">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="Name" type="VFDENameType"/>
+						<xsd:element name="Address" type="VFDEAddressDetailsType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEDeviceInfoType">
+		<xsd:sequence>
+			<xsd:element name="HardwareType" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="SubscriberSeq" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="DevicePrice" type="Price" minOccurs="1" maxOccurs="1"/>
+			<xsd:element name="DeliveryContactName" type="VFDENameType" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="DeliveryAddress" type="VFDEAddressDetailsType" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="StandardDeliveryIndicator" type="xsd:boolean" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="PlaceDateTimeDeliveryRequest" type="VFDEPlaceDateTime" minOccurs="0" maxOccurs="1"/>
+			<xsd:element name="TariffName" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:complexType name="VFDEDocumentInfoType">
+		<xsd:sequence>
+			<xsd:element name="DocumentName" minOccurs="1" maxOccurs="1">
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:string">
+						<xsd:enumeration value="MobileContract"/>
+						<xsd:enumeration value="MobileSepa"/>
+						<xsd:enumeration value="MobileBew"/>
+						<xsd:enumeration value="MobilePorting"/>
+						<xsd:enumeration value="MobileHandsetInsurance"/>
+						<xsd:enumeration value="CableContract"/>
+						<xsd:enumeration value="CableSepa"/>
+						<xsd:enumeration value="CableBew"/>
+						<xsd:enumeration value="CablePorting"/>
+						<xsd:enumeration value="FnContract"/>
+						<xsd:enumeration value="FnSepa"/>
+						<xsd:enumeration value="FnBew"/>
+						<xsd:enumeration value="FnPorting"/>
+						<xsd:enumeration value="FnLiabilityExemption"/>
+						<xsd:enumeration value="Portfolio"/>
+					</xsd:restriction>
+				</xsd:simpleType>
+			</xsd:element>
+		</xsd:sequence>
+	</xsd:complexType>
+	<xsd:element name="omogw">
+		<xsd:complexType>
+			<xsd:sequence>
+				<xsd:element name="SharedCustData" type="VFDECommonType"/>
+				<xsd:element name="StackCustData">
+					<xsd:complexType>
+						<xsd:all>
+							<xsd:element name="MobilePostPaid" type="VFDEMobilePostPaidType" minOccurs="0"/>
+							<xsd:element name="Cable" type="VFDECableType" minOccurs="0"/>
+							<xsd:element name="FixedNet" type="VFDEFixedNetType" minOccurs="0"/>
+						</xsd:all>
+					</xsd:complexType>
+				</xsd:element>
+				<xsd:element name="GeneralDocData" type="VFDEGeneralDocData" minOccurs="1" maxOccurs="1"/>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+</xsd:schema>

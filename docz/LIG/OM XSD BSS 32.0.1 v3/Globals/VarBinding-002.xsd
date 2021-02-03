@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Mit XMLSpy v2010 (http://www.altova.com) von R (Vodafone AG & Co. KG) bearbeitet -->
+<!-- edited with XMLSpy v2009 (http://www.altova.com) by Trivadis Ag (Trivadis AG) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.arcor.net/Globals/VarBinding-002" xmlns:domtypes="http://www.arcor.net/Globals/DomTypes-002" targetNamespace="http://www.arcor.net/Globals/VarBinding-002" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="http://www.arcor.net/Globals/DomTypes-002" schemaLocation="DomTypes-002.xsd"/>
+	<xs:element name="_Endpunkt_Dokument_Information_VarBinding-002">
+		<xs:annotation>
+			<xs:documentation>
+Änderungshistorie:
+Version	Datum			Ersteller			Beschreibung
+---------	-------------		----------------		------------------------------------------------------------------------------------------------------------------------------------
+2.0		27.04.2010	Reto Renner 		Version 002
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:attributeGroup name="includeatts">
+		<xs:annotation>
+			<xs:documentation>Ein Element, dass diese includeatts hat kann via xi:include Snippets inkludiert werden.</xs:documentation>
+		</xs:annotation>
+		<xs:attribute name="base" type="xs:anyURI"/>
+		<xs:attribute name="id" type="xs:ID" use="optional"/>
+	</xs:attributeGroup>
+	<xs:element name="VarMap">
+		<xs:annotation>
+			<xs:documentation>bindet eine Variable in einer Textkomponente (varIdRef) an ein Element aus dem XMLIN Schema(keyRef</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute name="varIdRef" use="required">
+				<xs:annotation>
+					<xs:documentation>varId sind durchnummeriert pro Textkomponente</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="keyRef" type="xs:string" use="required">
+				<xs:annotation>
+					<xs:documentation>der key im Element</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ConstMap">
+		<xs:annotation>
+			<xs:documentation>bindet eine Variable in einer Textkomponente (varIdRef) an ein Element aus dem XMLIN Schema(keyRef</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute name="varIdRef" use="required">
+				<xs:annotation>
+					<xs:documentation>varId sind durchnummeriert pro Textkomponente</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+			<xs:attribute name="constName" type="xs:string" use="required">
+				<xs:annotation>
+					<xs:documentation>der key im Element</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="VarDef">
+		<xs:annotation>
+			<xs:documentation>Hole Element/Value bei  dem Element/@key=keyRef  </xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute name="keyRef" use="required">
+				<xs:annotation>
+					<xs:documentation>Bezug zu Dokspez. xmlkey in XMLIN</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="VarDefWrg">
+		<xs:annotation>
+			<xs:documentation>Hole Element/Value/Betrag/@waehrung bei  dem Element/@key=keyRef  </xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute name="keyRef" use="required">
+				<xs:annotation>
+					<xs:documentation>Bezug zu Dokspez. xmlkey in XMLIN</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="VarDefFromPrecRelative">
+		<xs:annotation>
+			<xs:documentation>Hole das Element/Value bei dem dem Element/@key=keyRef, aber vom vorhergehendem Element. , (diese keys sind eindeutig über das gesamgt XMLIN) und keiner davon existiert, aber FragmentPosition >1 suche das letzte Element in PREVIOUS XMLIN mit diesem Element/@key=keyRef , das setze ein, Element mit Value/Zeichenkette, welches leer ist.  Sollte man in diesem Fall eine Warning ausgeben?</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute name="keyRef" use="required">
+				<xs:annotation>
+					<xs:documentation>Bezug zu Dokspez. xmlkey in XMLIN</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="TextConstDef">
+		<xs:complexType>
+			<xs:attribute name="keyRef" use="required">
+				<xs:annotation>
+					<xs:documentation>Bezug zu Schlüssel in TextContantCatalog</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+			<xs:attribute ref="lengthVersion">
+				<xs:annotation>
+					<xs:documentation>sollen wir short middle oder long nehmen? Default ist long!</xs:documentation>
+				</xs:annotation>
+			</xs:attribute>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="VarMaps">
+		<xs:complexType>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element ref="VarMap">
+					<xs:annotation>
+						<xs:documentation>bindet eine Variable in einer Textkomponente (varIdRef) an ein Inhalt/Element aus dem XMLIN Schema(durch keyRef),</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+				<xs:element ref="ConstMap"/>
+			</xs:choice>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="ConditionalObjectType">
+		<xs:annotation>
+			<xs:documentation>Vorsicht: erlaubt auch unsinnige Kindelemente</xs:documentation>
+		</xs:annotation>
+		<xs:sequence maxOccurs="unbounded">
+			<xs:any namespace="##any"/>
+		</xs:sequence>
+		<xs:attribute name="existRef" use="optional">
+			<xs:annotation>
+				<xs:documentation>Referenziert einen Element/@key aus dem XMLIN, wenn dieser vorhanden ist wird das KindObjekt weiter verarbeiten, ConditionObject taucht in keinem Fall im XMLLN auf.</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="existConstRef" use="optional">
+			<xs:annotation>
+				<xs:documentation>Referenziert einen Element aus dem XMLIN Masterdaten, wenn dieser vorhanden ist wird das KindObjekt weiter verarbeiten, ConditionalObject taucht in keinem Fall im XMLLN auf.</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:complexType name="ConditionalObjectNotType">
+		<xs:annotation>
+			<xs:documentation>Vorsicht: erlaubt auch unsinnige Kindelemente</xs:documentation>
+		</xs:annotation>
+		<xs:sequence maxOccurs="unbounded">
+			<xs:any namespace="##any"/>
+		</xs:sequence>
+		<xs:attribute name="existRef" use="optional">
+			<xs:annotation>
+				<xs:documentation>Referenziert einen Element/@key aus dem XMLIN, wenn dieser NICHT vorhanden ist wird das KindObjekt weiter verarbeitet, ConditionalObjectNO taucht NICHT im XMLLN auf.</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+		<xs:attribute name="existConstRef" use="optional">
+			<xs:annotation>
+				<xs:documentation>Referenziert einen Element aus dem XMLIN Masterdaten, wenn dieses Element NICHT vorhanden ist wird das KindObjekt weiter verarbeiten, ConditionalObject taucht in keinem Fall im XMLLN auf.</xs:documentation>
+			</xs:annotation>
+		</xs:attribute>
+	</xs:complexType>
+	<xs:element name="VarConstDef">
+		<xs:annotation>
+			<xs:documentation>das ist das eigentlich assembly-bestücken mit Inhalten</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:choice maxOccurs="unbounded">
+					<xs:group ref="Assembly"/>
+					<xs:element ref="ConditionalObject"/>
+					<xs:element ref="SelectObject"/>
+				</xs:choice>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:attribute name="lengthVersion" default="long">
+		<xs:annotation>
+			<xs:documentation>sollen wir short middle oder long nehmen? Default ist long!</xs:documentation>
+		</xs:annotation>
+		<xs:simpleType>
+			<xs:restriction base="xs:string">
+				<xs:enumeration value="short"/>
+				<xs:enumeration value="middle"/>
+				<xs:enumeration value="long"/>
+			</xs:restriction>
+		</xs:simpleType>
+	</xs:attribute>
+	<xs:element name="ConstDef">
+		<xs:annotation>
+			<xs:documentation>holt den Inhalt von fest definierten MasterDaten</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:attribute name="constRef" use="required"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="VarDefImage">
+		<xs:complexType>
+			<xs:attribute name="keyRef" use="required"/>
+			<xs:attribute name="width"/>
+			<xs:attribute name="height"/>
+			<xs:attribute name="tray"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="SelectObjectType">
+		<xs:annotation>
+			<xs:documentation>Vorsicht: erlaubt auch unsinnige Kindelemente</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="Case" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Value" type="domtypes:ValueType"/>
+						<xs:any namespace="##any" minOccurs="0" maxOccurs="unbounded"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Default">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:any namespace="##any" minOccurs="0" maxOccurs="unbounded"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="selectRef"/>
+		<xs:attribute name="selectConstRef"/>
+	</xs:complexType>
+	<xs:element name="SelectObject" type="SelectObjectType">
+		<xs:annotation>
+			<xs:documentation>Selektiert eine Objekt in Abhängigkeit eines Elemen/@key und N vordefinierter Wert, Default: offen: was machen wir, wenn es keinen sinnvollen Default gibt? </xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="ConditionalObject">
+		<xs:annotation>
+			<xs:documentation>Layoutnormalisierung stoppt auf diesem Teilbaum, wenn das Objekt unter existRef nicht existiert.  </xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:complexContent>
+				<xs:extension base="ConditionalObjectType">
+					<xs:attributeGroup ref="includeatts"/>
+				</xs:extension>
+			</xs:complexContent>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ConditionalObjectNot" type="ConditionalObjectNotType">
+		<xs:annotation>
+			<xs:documentation>Layoutnormalisierung stoppt auf diesem Teilbaum, wenn das Objekt unter existRef nicht existiert.  </xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:element name="SelectAssembly">
+		<xs:annotation>
+			<xs:documentation>brauchen wir das noch?</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Case" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Value" type="domtypes:ValueType"/>
+							<xs:group ref="Assembly"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Default">
+					<xs:complexType>
+						<xs:group ref="Assembly" minOccurs="0"/>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="selectRef" use="required"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:group name="Assembly">
+		<xs:choice>
+			<xs:element name="Separator">
+				<xs:annotation>
+					<xs:documentation>sprachunabhängiger, konstanter Inhalt </xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:whiteSpace value="preserve"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element ref="VarDef"/>
+			<xs:element ref="VarDefWrg"/>
+			<xs:element ref="TextConstDef"/>
+			<xs:element ref="ConstDef"/>
+			<xs:element ref="VarDefFromPrecRelative"/>
+		</xs:choice>
+	</xs:group>
+	<xs:element name="CellContentPO">
+		<xs:annotation>
+			<xs:documentation>PO</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="VarConstDef">
+					<xs:annotation>
+						<xs:documentation>Bestücke mit ..</xs:documentation>
+					</xs:annotation>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="TextPO">
+		<xs:annotation>
+			<xs:documentation> referenziert eine Textkomponente aus dem Textkomponenentenkatalog</xs:documentation>
+		</xs:annotation>
+		<xs:complexType>
+			<xs:sequence minOccurs="0">
+				<xs:element ref="VarMaps"/>
+			</xs:sequence>
+			<xs:attribute name="textIdRef" type="xs:string" use="required"/>
+			<xs:attributeGroup ref="includeatts"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="Terminate"/>
+	<xs:element name="GetExternalAssenmbly">
+		<xs:complexType>
+			<xs:attribute name="textIdRef" type="xs:string" use="required"/>
+			<xs:attributeGroup ref="includeatts"/>
+			<xs:attribute name="eaKeyRef"/>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ImageRef">
+		<xs:complexType>
+			<xs:attribute name="name"/>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

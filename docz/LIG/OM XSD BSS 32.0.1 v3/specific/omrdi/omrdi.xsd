@@ -1,0 +1,1504 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2010 rel. 2 (http://www.altova.com) by Michael Lorenz (Trivadis Holding AG) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:jaxb="http://java.sun.com/xml/ns/jaxb" elementFormDefault="qualified" attributeFormDefault="unqualified" jaxb:version="2.0">
+	<xs:annotation>
+		<xs:documentation>
+Struktur für SAP-Eingangsdaten
+
+Änderungshistorie:
+Version			Datum					Ersteller						Beschreibung
+----------	-----------		-------------------	-------------------------------------------------
+0.1					26.06.2010		Carsten Strauss 		Initiale Erstellung
+0.2					24.11.2010		Anton Rasch				Binding entfernt.
+0.3					07.06.2010		mlo						Einfügen neuer Felder für Ratenplan
+0.4					01.03.2012		mlo						CCB-CU-000029078: 1850_Ratenplan: Element omrdi/Doc/Number von Integer auf String geändert
+1.0					07.05.2013		mlo						PPM-69296 / IT-30423: BSS 11.0: SAP-Dokumente: SEPA-Bankinformationen im OM implementieren
+20.0.0				13.06.2016		mlo						Aufteilung in Z42/Z45
+															Implementierung Z42 Felder
+21.0.0				15.07.2016		mva						Ergänzung neue Elemente omrdi/z42/main, omrdi/z42/common/sapTitle, omrdi/z42/common/sapFkArt für 1880_RechnungZ42
+21.0.1				06.09.2016		mva						Aktualisierung Z42-Felder für 1880_RechnungZ42 und 1899_ZweitschriftZ42
+21.0.2				26.09.2016		mva						Ergänzung omrdi/z42/head/vatFree für Steuerbefreiungsmerkmale
+21.0.3				17.10.2016		mva						Ergänzung 
+		</xs:documentation>
+	</xs:annotation>
+	<xs:element name="omrdi" type="omrdi"/>
+	<xs:complexType name="omrdi">
+		<xs:choice>
+			<xs:element name="z42" type="z42"/>
+			<xs:element name="z45" type="z45"/>
+		</xs:choice>
+	</xs:complexType>
+	<xs:complexType name="sapSystem" abstract="true"/>
+	<xs:complexType name="sapDoc" abstract="true"/>
+	<xs:complexType name="sapDocInstpl" abstract="true"/>
+	<xs:complexType name="z42">
+		<xs:complexContent>
+			<xs:extension base="sapSystem">
+				<xs:sequence>
+					<xs:element name="head">
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="currency" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Dokumentenwaehrung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="paymentTarget" type="xs:date" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Zahlungsziel</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="openAmount" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Mahnsaldo, Ratenplan-Betrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="dunningProcedure" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Mahnverfahren (A1,E1,F1,F2,F3,G1,S1,EINZ,ZIEL,PA)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="dunningLevel" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Mahnstufe (01,02,03,04)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankverbindung des Kunden: Bankname</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankBic" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankverbindung des Kunden: BIC</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankIban" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankverbindung des Kunden: IBAN</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bruttobetrag" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bruttobetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="zahlbetrag" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Zahlbetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="skontobetrag" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1890_AvisZ42: Skontobetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="ueberweisungsnummer" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Nummer der Ueberweisung an Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="avisArt" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Art der Avis</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="referenceSapId" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ursprungsbelegnummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sapKondSchl" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: SAP Konditionsschluesse</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sapPrintStatus" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Flag indicating the print status. 0 = Original/Initial print, 1 = Reprint/Copy</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sapTitle" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Invoice title type</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sapFakturaArt" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Buchungsart/Rechnungstyp</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sapVtweg" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Vertriebsweg</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="kopftext" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Intro text to print</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="cod" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Cash-On-Delivery flag (Nachname)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="instAmount" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Instalment amount (Ratenzahlungsbetrag)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="instRate" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Instalment rate (Einzelrate)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="instHwi" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: HWI return flag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="instDuration" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Instalment duration in months</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="voId" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: VO-ID (Vetriebsnummern der Haendler)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vatReverse" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Reverse charge indicator. A = Invoice value > 5000 EUR, B = Debtor is marked for reverse charge</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vatFree" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: tax text for NATO/EU shippings, can be one of A, B or C.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="taxIdEu" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: VAT registration number within the European Union</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="taxIdDe" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: VAT registration number in Germany</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="logisticAdrFlag" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Indicates shipping via Arvator (including printing the invoice).</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sepaMandateNum" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Mandate number for SEPA</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sepaMandateDate" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Date for the SEPA operation</xs:documentation>
+									</xs:annotation>
+								</xs:element>						
+								<xs:element name="paymentTerm" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Zahlungsbedingungen als Fliesstext</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vorasDate" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: The date for Voras-Invoices</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="lagerwert" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Set to "YES", if a "Lagerwertausgleich" shall be printed</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="printRetoure" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Set to "YES", if a "Retourenschein" shall be printed</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weSalutation" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party salutation</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName1" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 2</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName3" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 3</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName4" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 4</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weStreet" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party street</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weZipcode" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party ZIP code</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weCity" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party city</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weCountry" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party country</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weLanguage" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party language</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agSalutation" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer salutation</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agName1" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer name 1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agName2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer name 2</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agName3" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer name 3</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agName4" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer name 4</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agStreet" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer street</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agZipcode" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer ZIP code</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agCity" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer city</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="agCountry" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Orderer country</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="headText" minOccurs="0" maxOccurs="unbounded">
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="id" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Id of the field, the text originates from</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="text" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Text content (up to 255 characters)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="common">
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="sourcesystem" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>From which SAP system the data originates</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="userid" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Accountname des Users, der die Datenuebertragung (Spoolauftrag) im SAP angestoßen hat</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="documentType" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Type of document in the SAP nomenclature (4 digit number)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sendungsId" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Sendungsnummer fuer Dokumente, die in einer Sendung zu verschicken sind</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="anlagenReihenfolge" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Reihenfolge des Dokuments innerhalb einer Sendung. Verpflichtend, wenn sendungsId gesetzt ist.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="anzahlAnlagen" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1899_ZweitschriftZ42: Anzahl der erwarteten Anlagen in einer Sendung.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="anlagenName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Anlagenname im Rahmen einer Zweitschrift</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="debtorNumber" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Debitorennummer aus dem SAP</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sapId" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Belegnummer in Z42</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="externalId" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Identifier in SAP-Z42 for this communication order</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="msisdn" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>MSISDN of the customer. Also called as SUBSCRIBER in KIAS</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="documentDate" type="xs:date">
+									<xs:annotation>
+										<xs:documentation>Used as letter date (Briefdatum) </xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverSalutation" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Salutation</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverName1" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Receiver Name1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverName2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Receiver Name2</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverName3" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Receiver Name3</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverName4" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Receiver Name4</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverStreet" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Strasse/Postfach des Empfängers. Enthält auch die Hausnummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverZipcode" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Postleitzahl des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverCity" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Ort des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverCountry" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Supported values are D (für Deutsch) E (für Englisch)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverLanguage" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Postleitzahl des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverSmsNumber" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>SMS Nummer des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="receiverEmailAddress" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Email-Adresse des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="kommArt" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>letter,mail. If used, KommunikationsArtErmittlung must be empty.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="kommArtErmittlung" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>If used, KommunikationsArt must be empty.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="kommDurchfuehren" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Indicates, if the document(s) should be sent to the receiver.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="archiv" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Indicates, if the document(s) shall be archived.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderContactName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Name of the account manager</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderContactPhone" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Phone number of the account manager or other contact phone number</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderVkorg" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>SAP sales organization mapping (VO-IDs are clustered into ten different sales organisations). Ranging from 0010 to 0090.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="anlage" minOccurs="0" maxOccurs="unbounded">
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="documentType" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Type of document in the SAP nomenclature (4 digit number)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="name" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Name of the attachement to use (without a suffix)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="doc" maxOccurs="unbounded">
+						<xs:complexType>
+							<xs:complexContent>
+								<xs:extension base="sapDoc">
+									<xs:all>
+										<xs:element name="description" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1860_MahnungZ42, 1870_RuecklastschriftZ42: Belegart</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<!--Obwohl der Name "number" ist wird hier aus kompatibilitätsgünden String verwendet! -->
+										<xs:element name="number" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1860_MahnungZ42, 1870_RuecklastschriftZ42: Belegnummer</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="date" type="xs:date" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1860_MahnungZ42, 1870_RuecklastschriftZ42: Belegdatum</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="amount" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1860_MahnungZ42, 1870_RuecklastschriftZ42: Betrag</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="tageVerzug" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1860_MahnungZ42: Tage Verzug</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="articleName" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1860_MahnungZ42: Artikelname</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="belegnummer" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1890_AvisZ42: Belegnummer des Kunden</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="referenz" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Referenzierende Dokumenten Nummer</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="currency" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1890_AvisZ42: Waehrend der Einzelposition</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="skontobetrag" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1890_AvisZ42: Skontobetrag</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="bruttobetrag" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>1890_AvisZ42: Bruttobetrag</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="positionstext" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Line Text</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="belegdatum" type="xs:date" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Dokumenten Datum</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+									</xs:all>
+								</xs:extension>
+							</xs:complexContent>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="invoicePosition" minOccurs="0" maxOccurs="unbounded">
+						<xs:annotation>
+							<xs:documentation>Rechnungspositionen für 1880_RechnungZ42</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="posnr" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Rechnungspoition, z.B. 0010</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="matnr" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Artikelnummer, z.B. 070555782487A</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="qty" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Menge, z.B. 5</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="materialText" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Beschreibung der Position, z.B. "iPhone 6s black 16GB"</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="unitPrice" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Einzelpreis, z.B. 407.99</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="unit" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Einheit (für Verrechnung)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="netPrice" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Gesamtpreis aus Menge * Einzelpreis * Einheit</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vatRate" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Steuersatz mit %-Zeichen</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="reverseInd" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Reverse Charge Indicator</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weSalutation" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party salutation</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName1" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 2</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName3" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 3</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weName4" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party name 4</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weStreet" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party street</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weZipcode" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party ZIP code</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weCity" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party city</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weCountry" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party country</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weLanguage" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party language</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="weDeliveryDat" type="xs:date" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>1880_RechnungZ42: Ship-to-party delivery date</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="invPosDetail" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:documentation>Detailinformationen zu einer Rechnungszeile</xs:documentation>
+									</xs:annotation>
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="posnr" type="xs:string">
+												<xs:annotation>
+													<xs:documentation>Position</xs:documentation>
+												</xs:annotation>
+											</xs:element>
+											<xs:element name="attribute" type="xs:string">
+												<xs:annotation>
+													<xs:documentation>Attribute to be printed. Can be one of IMEI, TARIF, CUSTOMER_REFERENCE, DELIVERY_NUM, ORDER_DATE, PACKET_NUM, MSISDN, ITEM_NOTE</xs:documentation>
+												</xs:annotation>
+											</xs:element>
+											<xs:element name="value" type="xs:string">
+												<xs:annotation>
+													<xs:documentation>The value to be printed</xs:documentation>
+												</xs:annotation>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="invTaxPos" minOccurs="0" maxOccurs="unbounded">
+						<xs:annotation>
+							<xs:documentation>Rechnungssummen für die USt-Beträge</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="vatRate" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>USt-Wert mit evtl. RC-Kennzeichen</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="netValue" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Nettobetrag aller Positionen für die relevante USt</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vatValue" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Steuerbetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="grossValue" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Bruttobetrag (Netto + Steuer)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="longtext">
+						<xs:complexType>
+							<xs:choice>
+								<xs:element name="line" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:documentation>Zeile mit Freitext (max. 132 Zeichen)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="paragraph" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:documentation>Kennzeichen zum Beginn eines neuen Absatzes innerhalb des Freitextes</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:choice>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="z45">
+		<xs:complexContent>
+			<xs:extension base="sapSystem">
+				<xs:sequence minOccurs="0">
+					<xs:element name="head">
+						<xs:annotation>
+							<xs:documentation>Kopfdaten</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="currency" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Dokumentenwährung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="paymentTarget" type="xs:date">
+									<xs:annotation>
+										<xs:documentation>Zahlungsziel</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="openAmount" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Mahnsaldo</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="grossAmount" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Bruttobetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="netAmount" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Nettobetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="taxAmount" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Steuerbetrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="taxRate" type="xs:integer">
+									<xs:annotation>
+										<xs:documentation>Steuersatz</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="previousBalance" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Saldovortrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="balance" type="xs:double">
+									<xs:annotation>
+										<xs:documentation>Saldo</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="dunningStep" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Mahnstufe</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="fromDate" type="xs:date" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Von-Datum; z. Zt. nicht verwendet</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="toDate" type="xs:date" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bis-Datum; z. Zt. nicht verwendet</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="withInstallPlan" type="xs:boolean" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Kennzeichen für Ratenplan</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="basisDate" type="xs:date" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Basisdatum</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="remittanceSlip" type="xs:boolean" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Überweisungsträger anhängen</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="remittanceSlipReference1" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Überweisungsträger Referenzzeile 1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="remittanceSlipReference2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Überweisungsträger Referenzzeile 2</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="reason" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Grund der Rücklastschrift</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vglAmount" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Vergleichsangebot Betrag</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="vglCredit" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Vergleichsangebot Gutschrift</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankNumber" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>verwendete Bank des Kunden (Bankleitzahl)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankAccount" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>verwendete Kontonummer des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="custBankAccount" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>verwendete Kontonummer des Kunden (auf 32 Zeichen gekürzt wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="objection" type="xs:boolean" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Anhang: Widerspruchsbegründung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="chargeBank" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Rücklastschriftgebühren der Bank</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="directDebit" type="xs:boolean" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Anhang: neue Einzugsermächtigung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="chargeExtended" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>weitere Rücklastschriftgebühren</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="charge" type="xs:double" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Rücklastschriftgebühren in Summe</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="rpnum" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Ratenplan-Nummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankverbindung des Kunden: Bankname</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankBic" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankverbindung des Kunden: BIC</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerBankIban" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankverbindung des Kunden: IBAN</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="umr" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>SEPA Mandats-ID</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="directDebitDueDate" type="xs:date" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>SEPA Fälligkeitsdatum</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="common">
+						<xs:annotation>
+							<xs:documentation>allgemeine Daten</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="documentType" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Typ des Dokumentes als String, z.B. 0013 für Kontoauszug</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="documentKey" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Eindeutiger Dokumentenbezeichner aus dem SAP</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="archiveDocType" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Archivierungstyp</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="documentId" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Id des Dokumentes</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="textId" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Kennung des zu verwendeten Textes (für RdiIn notwendig)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="title" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Überschrift des Dokumentes (für RdiIn notwendig)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="documentDate" type="xs:date">
+									<xs:annotation>
+										<xs:documentation>Datum auf Anschreiben</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="layoutId" type="xs:integer">
+									<xs:annotation>
+										<xs:documentation>Layout ID, wird zur Steuerung von Logos, etc. genutzt.</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="client" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Mandant</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bukrs" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Buchungskreis</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerClass" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Kundenklasse</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerNumber" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Kundennummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerFirstname" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Vorname des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerLastname" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Nachname des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Name des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="accountNumber" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Rechnungskontonummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="hotlineText" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Text vor Angabe der Hotline</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="hotline" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Nummer der Hotline</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="hotlineVanity" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Hotline als Vanity-Nummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="hotlineTime" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Erreichbarkeitszeiten der Hotline</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="hotlineCost" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Kosten der Hotline</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="faxText" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Text vor Angabe der Faxnummer der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="fax" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Faxnummer der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="faxVanity" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Faxnummer der Kundenbetreuung als Vanity-Nummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="faxCost" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Kosten der Faxnummer</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="emailText" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Text vor Angabe der Email-Adresse der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="email" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Email-Adresse der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="internetText" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Text vor Angabe der URL der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="internet" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>URL der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="department" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Name der Abteilung der Kundenbetreuung</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderName" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Name des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderAddress1" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Absenderanschrift, Strasse bzw. Postfach</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderAddress2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Absenderanschrift, PLZ und Ort</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderWindow" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Absenderangabe im Brieffenster</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderOrganizationtype" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Firmenangabe des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderOrgtype" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Firmenangabe des Absenders Postfaches (auf 32 Zeichen abgekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderPostofficebox" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Postfach des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderPobox" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Postfach des Absenders (auf 32 Zeichen abgekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderPostofficeboxText" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Text vor Angabe des Postfaches</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderPoboxText" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Text vor Angabe des Postfaches (auf 32 Zeichen abgekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderCityname" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Stadt des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderPostalcode" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Postleitzahl des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderStreetname" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Strasse des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderStreetnumber" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Hausnummer des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderStreetnr" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Hausnummer des Absenders (auf 32 Zeichen abgekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderStreetnumberSuffix" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Hausnummerergänzung des Absenders</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="senderStreetnrS" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Hausnummerergänzung des Absenders (auf 32 Zeichen abgekürzt, wegen Längenbeschränkung von SAP FLS) </xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow1" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow2" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 2</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow3" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 3</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow4" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 4</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow5" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 5</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow6" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 6</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="addressRow7" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängeradresse, Zeile 7</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="salutation" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Komplette Anredezeile, z.B. Sehr geehrte Frau Meier</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="salutationSingle" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Anrede (z.B. Frau)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankAccountHolder" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Kontoinhaber für Überweisungsträger</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankAccountHolde" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Kontoinhaber für Überweisungsträger Absenders (auf 32 Zeichen abgekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Empfängerbank für Überweisungsträger</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankNumber" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Bankleitzahl für Überweisungsträger</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankAccount" type="xs:integer" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Kontonummer für Überweisungsträger</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankIban" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>IBAN Code für Überweisungsträger</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="bankBic" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>BIC Code für Überweisungsträger</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="nopStreet" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Strasse/Postfach des Empfängers für NOP Record</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="nopPostcode" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Postleitzahl des Empfängers für NOP Record</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="nopCity" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Ort des Empfängers für NOP Record</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="nopCountry" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Land des Empfängers für NOP Record</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="city" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Stadt des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="zipcode" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Postleitzahl des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="street" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Strasse des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="country" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Land des Empfängers</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="sourcesystem" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Quellsystem (hier FLS oder BSS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="userid" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Accountname des Users, der den Spoolauftrag im SAP angestossen hat</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerExt" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Identifikation in externen Systemen, wie z.B. die Kundennummer im System der 1&amp;1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="accountExt" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Rechnungskontonummer in externen Systemen, wie z.B. der 1&amp;1-Kunden im System der 1&amp;1</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerLanguage" type="xs:string">
+									<xs:annotation>
+										<xs:documentation>Gewünschte Sprache des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerEmailAddress" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Email-Adresse des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerEmailAdd" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Email-Adresse des Empfängers (auf 32 Zeichen zusammengekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerSmsNumber" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>SMS Nummer des Kunden</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="customerSmsNr" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>SMS Nummer des Empfängers  (auf 32 Zeichen zusammengekürzt, wegen Längenbeschränkung von SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="orgName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Firmenname des Empfängers (bei Firmenkunden)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="orgLegalform" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Rechtsform des Empfänger (bei Firmenkunden)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="orgContactSalutation" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Anrede des Empfängers (bei Firmenkunden)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="orgContactSalut" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Rechtsform für Firmenname des Empfängers (bei Firmenkunden) (auf 32 Zeichen zusammengekürzt, weil CUSTOMER_ORG_CONTACT_SALUTATION zu lang ist für SAP FLS)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="orgSuffixName" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Namenszusatz der Firma des Empfängers (bei Firmenkunden)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="communicationType" type="xs:string" minOccurs="0"/>
+								<xs:element name="instplGeb" type="xs:string" minOccurs="0"/>
+								<xs:element name="instplCurrency" type="xs:string" minOccurs="0"/>
+								<xs:element name="creditorid" type="xs:string" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Gläubiger-ID für SEPA</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="doc" maxOccurs="unbounded">
+						<xs:annotation>
+							<xs:documentation>Inhalte der Belegtabellen</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:complexContent>
+								<xs:extension base="sapDoc">
+									<xs:all>
+										<xs:element name="description" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Belegart</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<!--Obwohl der Name "number" ist wird hier aus kompatibilitätsgünden String verwendet! -->
+										<xs:element name="number" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Belegnummer</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="date" type="xs:date" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Belegdatum</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="open" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>an Vodafone zu zahlender Betrag</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="amount" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Betrag</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="balanced" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>davon ausgeglichen</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="foreignAmount" type="xs:double" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Forderungen anderer Anbieter</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="info" type="xs:string" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Belegtext, Beleginformation</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="taxRate" type="xs:integer" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Steuersatz (für Gutschriftsatz)</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+										<xs:element name="clearingDoc" type="xs:integer" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Nummer des Ausgleichsbeleg</xs:documentation>
+											</xs:annotation>
+										</xs:element>
+									</xs:all>
+								</xs:extension>
+							</xs:complexContent>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="longtext">
+						<xs:annotation>
+							<xs:documentation>Freitextdaten</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:choice>
+								<xs:element name="line" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:documentation>Zeile mit Freitext (max. 132 Zeichen)</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="paragraph" type="xs:string" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:documentation>Kennzeichen zum Beginn eines neuen Absatzes innerhalb des Freitextes</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+							</xs:choice>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="docInstpl" minOccurs="0" maxOccurs="unbounded">
+						<xs:annotation>
+							<xs:documentation>Kopfdaten</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:complexContent>
+								<xs:extension base="sapDocInstpl">
+									<xs:all>
+										<xs:element name="amount" type="xs:string" minOccurs="0"/>
+										<xs:element name="date" type="xs:string" minOccurs="0"/>
+										<xs:element name="currency" type="xs:string" minOccurs="0"/>
+										<xs:element name="inclgeb" type="xs:string" minOccurs="0"/>
+									</xs:all>
+								</xs:extension>
+							</xs:complexContent>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+</xs:schema>

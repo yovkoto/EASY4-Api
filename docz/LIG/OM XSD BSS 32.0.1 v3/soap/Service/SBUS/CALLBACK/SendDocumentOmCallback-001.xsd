@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2013 rel. 2 sp2 (http://www.altova.com) by RR (Vodafone D2 GmbH) -->
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:this="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentOmCallback-001"  xmlns:cr="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" xmlns:om="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:ns1="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<import namespace="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" schemaLocation="../../../../EPSM-OutputMgmt-002.xsd"/>
+	<import namespace="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" schemaLocation="../OM/om-customer-reaction.xsd"/>
+	<annotation>
+		<documentation>
+XML schema definition for endpoint OM Callback (Output Management system)
+History of Changes:
+Vers.	Date			Author				Comment
+====	==========		==================  ===============================
+0.1 	2013-10-02		Reto Renner			Initial draft version
+1.0		2013-10-08		Michael Lorenz		Added OM types
+21.0	2016-08-24		Michael Lorenz		Generic Version for multiple systems
+32.0	2020-06-26	    Tim Lewen			Add Customer Reation
+			</documentation>
+	</annotation>
+	<element name="sendDocumentOmCallbackRequest">
+		<annotation>
+			<documentation>Encapsulates a BestaetigeVersandEvent as described in EPSM-OutputMgmt-002</documentation>
+		</annotation>
+		<complexType>
+			<choice>
+				<element name="BestaetigeVersandEvent" type="om:BestaetigeVersandEvent"/>
+				<element ref="cr:customerReactionStatusResponse"/>
+			</choice>		
+		</complexType>
+	</element>
+</schema>

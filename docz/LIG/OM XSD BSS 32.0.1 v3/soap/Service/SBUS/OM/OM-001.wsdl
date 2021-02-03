@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+History of Changes:
+Vers.    Date              Author             Comment
+====    =========  ===========  ===================================================
+0.1		2013-10-02	Reto Renner		Initial draft version
+-->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:wsoap12="http://schemas.xmlsoap.org/wsdl/soap12/" xmlns:soapjms="http://www.w3.org/2008/07/soap/bindings/JMS/" xmlns:wsdlbase="http://www.vodafone.de/ESB/Service/Base/BaseAbstract-001.wsdl" xmlns:om="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:tns="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001.wsdl" xmlns:ns="http://www.vodafone.de/ESB/Schema/Common/BaseTypes-ESB-001" targetNamespace="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001.wsdl">
+	<wsdl:import namespace="http://www.vodafone.de/ESB/Service/Base/BaseAbstract-001.wsdl" location="../../Base/BaseAbstract-001.wsdl"/>
+	<wsdl:types>
+		<schema xmlns="http://www.w3.org/2001/XMLSchema">
+			<import namespace="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" schemaLocation="OM-001.xsd"/>
+		</schema>
+	</wsdl:types>
+	<wsdl:message name="SendDocumentRequest">
+		<wsdl:part name="SendDocumentRequest" element="om:sendDocumentRequest"/>
+	</wsdl:message>
+	<wsdl:message name="SendDocumentResponse">
+		<wsdl:part name="SendDocumentResponse" element="om:sendDocumentResponse"/>
+	</wsdl:message>
+	<wsdl:portType name="OMPortType">
+		<wsdl:operation name="SendDocument">
+			<wsdl:input name="SendDocumentRequest" message="tns:SendDocumentRequest"/>
+			<wsdl:output name="SendDocumentResponse" message="tns:SendDocumentResponse"/>
+			<wsdl:fault name="functionalESBException" message="wsdlbase:functionalESBException"/>
+			<wsdl:fault name="technicalESBException" message="wsdlbase:technicalESBException"/>
+		</wsdl:operation>
+	</wsdl:portType>
+	<wsdl:binding name="OMJMSBinding" type="tns:OMPortType">
+		<wsoap12:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<!--<wsoap12:binding style="document" transport="http://www.w3.org/2008/07/soap/bindings/JMS/"/>-->
+		<wsdl:operation name="SendDocument">
+			<wsoap12:operation soapAction="/OM-001/SendDocument" soapActionRequired="true" style="document"/>
+			<soapjms:targetService>OM</soapjms:targetService>
+			<wsdl:input>
+				<wsoap12:body parts="SendDocumentRequest" use="literal"/>
+				<wsoap12:header message="wsdlbase:appMonDetailsHeader" part="AppMonDetails" use="literal"/>
+			</wsdl:input>
+			<wsdl:output>
+				<wsoap12:body parts="SendDocumentResponse" use="literal"/>
+			</wsdl:output>
+			<wsdl:fault name="functionalESBException">
+				<wsoap12:fault name="functionalESBException" use="literal"/>
+			</wsdl:fault>
+			<wsdl:fault name="technicalESBException">
+				<wsoap12:fault name="technicalESBException" use="literal"/>
+			</wsdl:fault>
+		</wsdl:operation>
+	</wsdl:binding>
+	<wsdl:service name="OMService">
+		<wsdl:port name="OMServiceJMSEndpoint" binding="tns:OMJMSBinding">
+			<wsoap12:address location="jms:queue:endpointQeue"/>
+			<!-- optional: replaces "wsoap12:address": -->
+			<!--
+            <jms:address
+                destinationStyle="queue"
+                jndiDestinationName="endpointQeue"
+                jndiConnectionFactoryName="jmsFactory">
+            </jms:address>
+            -->
+		</wsdl:port>
+	</wsdl:service>
+	<!-- xmlns:jms="http://cxf.apache.org/transports/jms" -->
+</wsdl:definitions>
