@@ -2,7 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Infrastructure;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
@@ -36,8 +36,11 @@
 
                     mt.UsingRabbitMq((context, rmq) =>
                     {
-                        
-                        rmq.Host(configuration.GetValue<string>("Services:Rabbit"), host =>
+                        var serviceEndpoints = configuration
+                            .GetSection(nameof(ServiceEndpoints))
+                            .Get<ServiceEndpoints>(config => config.BindNonPublicProperties = true);
+
+                        rmq.Host(serviceEndpoints.Rabbit, host =>
                         {
                             host.Username("guest");
                             host.Password("guest");
