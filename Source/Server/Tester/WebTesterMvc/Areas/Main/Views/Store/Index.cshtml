@@ -1,0 +1,74 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+    Layout = "_Layout";
+}
+
+<h1>Index</h1>
+
+<div class="container">
+    <div class="row">
+        <div class="container">
+            <div class="row">&nbsp;</div>
+            <div class="row">
+                <div class="col-2">Message</div>
+                <div class="col-4"><textarea id="message"></textarea></div>
+            </div>
+            <div class="row">&nbsp;</div>
+            <div class="row">
+                <div class="col-6">
+                    <input type="button" id="sendButton" value="Send Message" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12" id="messagesList">
+
+        </div>
+    </div>
+
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/store")
+        .build();
+
+    connection.start().then(function () {
+        
+    }).catch(function (err) {
+        return console.error(err.toString());
+    });
+
+    connection.on("ReceiveMessage", function (message) {
+        console.log("innn:" + message);
+        var msg = message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        var encodedMsg = "" + msg;
+        var li = document.createElement("li");
+        li.textContent = encodedMsg;
+        document.getElementById("messagesList").appendChild(li);
+        document.getElementById("sendButton").disabled = false;
+    });
+
+   connection.on("ReceivePortfolio", function (message) {
+        console.log("portfolio:", message);
+        //var msg = message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+       var encodedMsg = "";
+       debugger;
+       for (i = 0; i < message.brands.length; i++) {
+           encodedMsg += message.brands[i].id + '(' + message.brands[i].products.length + ')';
+       }
+        var li = document.createElement("li");
+        li.textContent = encodedMsg;
+        document.getElementById("messagesList").appendChild(li);
+        document.getElementById("sendButton").disabled = false;
+    });
+
+    document.getElementById("sendButton").addEventListener("click", function (event) {
+        //document.getElementById("sendButton").disabled = true;
+        var message = document.getElementById("message").value;
+        connection.invoke("SendMessage", message).catch(function (err) {
+            return console.error(err.toString());
+        });
+        event.preventDefault();
+    });
+</script>

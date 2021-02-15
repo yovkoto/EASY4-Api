@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.Log.Abstractions\Light.Easy.Web.Log.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.Log.DataAccess\Light.Easy.Web.Log.DataAccess.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

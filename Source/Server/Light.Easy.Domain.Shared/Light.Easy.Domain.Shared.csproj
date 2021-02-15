@@ -35,9 +35,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
-    <ProjectReference Include="..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj" />
   </ItemGroup>
 
