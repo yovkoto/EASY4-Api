@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Enums;
+    using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
     using System.Collections.Generic;
 

@@ -35,12 +35,12 @@ namespace Light.Easy.Products.Gateway
             services
                 .AddMessaging(
                 configuration: this.Configuration,
-                stateMachines: new[]
-                {
-                    typeof(BrandRequestListenerStateMachine),
-                    typeof(BrandStateMachine),
-                    typeof(ScheduleBrandRequestStateMachine)
-                }
+                    stateMachines: new[]
+                    {
+                        typeof(BrandRequestListenerStateMachine),
+                        typeof(BrandStateMachine),
+                        typeof(ScheduleBrandRequestStateMachine)
+                    }
                 )
                 .AddControllers();
 

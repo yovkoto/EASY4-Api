@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj" />

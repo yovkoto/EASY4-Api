@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    using Light.Easy.Domain.Common;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -109,15 +110,18 @@
                     System.Net.ServicePointManager.ServerCertificateValidationCallback =
                         ((sender, certificate, chain, sslPolicyErrors) => true);
 
+                if (net.Method == null)
+                    net.Method = System.Net.Http.HttpMethod.Post;
+
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
 
                 request.UserAgent = "nethelper";
 
                 request.AllowAutoRedirect = net.FollowRedirect;
 
-                request.Accept = Shared.Constants.HttpContentType.ApplicationJson;
+                request.Accept = Constants.HttpContentType.ApplicationJson;
 
-                request.ContentType = net.ContentType ?? Shared.Constants.HttpContentType.ApplicationFormUrlEncoded;
+                request.ContentType = net.ContentType ?? Constants.HttpContentType.ApplicationFormUrlEncoded;
 
                 AppendHeaders(request, net);
 

@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
-    using Light.Easy.Domain.Shared.Enums;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using System;
 

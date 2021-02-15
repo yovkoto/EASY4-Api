@@ -18,6 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
   </ItemGroup>
 

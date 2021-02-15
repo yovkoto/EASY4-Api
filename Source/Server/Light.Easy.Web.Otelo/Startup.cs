@@ -1,8 +1,12 @@
 namespace Light.Easy.Web.Otelo
 {
     using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Domain.Web;
+    using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Messaging;
+    using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -24,9 +28,10 @@ namespace Light.Easy.Web.Otelo
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumer)
+                typeof(PortfolioRequestConsumerInner)
             });
 
+            services.AddSingleton<IPortfolioService, PortfolioService>();
             services.AddSingleton<IStoreWebService, StoreWebService>();
         }
     }

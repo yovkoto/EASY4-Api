@@ -1,130 +1,154 @@
-﻿namespace Light.Easy.Domain.Infrastructure
-{
-    using Light.Easy.Domain.Shared;
-    using Light.Easy.Domain.Shared.Configuration;
-    using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Shared.Utils;
-    using MassTransit;
-    using Microsoft.AspNetCore.Builder;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
-    using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
+﻿//namespace Light.Easy.Domain.Infrastructure
+//{
+//    using Light.Easy.Domain.Shared;
+//    using Light.Easy.Domain.Shared.Configuration;
+//    using Light.Easy.Domain.Shared.Context;
+//    using Light.Easy.Domain.Shared.Utils;
+//    using MassTransit;
+//    using Microsoft.AspNetCore.Builder;
+//    using Microsoft.AspNetCore.Hosting;
+//    using Microsoft.Extensions.Configuration;
+//    using Microsoft.Extensions.DependencyInjection;
+//    using Microsoft.Extensions.Hosting;
+//    using Newtonsoft.Json;
+//    using System;
+//    using System.Collections.Generic;
+//    using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
+//    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
+//    using Light.Easy.Domain.Common;
 
-    public class EasyStartupBase
-    {
-        public IConfiguration Configuration { get; protected set; }
+//    public class EasyStartupBase
+//    {
+//        public IConfiguration Configuration { get; protected set; }
 
-        public EasyStartupBase(IConfiguration configuration)
-        {
-            this.Configuration = configuration;
+//        public EasyStartupBase(IConfiguration configuration)
+//        {
+//            this.Configuration = configuration;
 
-            this.InitContainer();
-        }
+//            this.InitContainer();
+//        }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
-        protected void ConfigureServicesBase(IServiceCollection services,
-            IEnumerable<Type> consumers = null)
-        {
-            this.AddMessaging(services, consumers);
+//        // This method gets called by the runtime. Use this method to add services to the container.
+//        protected void ConfigureServicesBase(IServiceCollection services,
+//            IEnumerable<Type> consumers = null,
+//            IEnumerable<Type> stateMachines = null)
+//        {
+//            this.AddMessaging(services, 
+//                consumers,
+//                stateMachines);
 
-            services.AddControllers();
-        }
+//            services
+//                .AddControllers()
+//                .AddNewtonsoftJson(options =>
+//                    options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
+//                 );
+//        }
 
-        public IServiceCollection AddMessaging(IServiceCollection services,
-             IEnumerable<Type> consumers)
-        {
-            services
-                .AddMassTransit(mt =>
-                {
-                    if (consumers != null)
-                        consumers.ForEach(c => mt.AddConsumer(c));
+//        public IServiceCollection AddMessaging(IServiceCollection services,
+//             IEnumerable<Type> consumers,
+//             IEnumerable<Type> stateMachines)
+//        {
+//            services
+//                .AddMassTransit(mt =>
+//                {
+//                    if (consumers != null)
+//                        consumers.ForEach(c => mt.AddConsumer(c));
 
-                    mt.AddBus(context => ConfigureBus(context, consumers));
-                });
+//                    if (stateMachines != null)
+//                        stateMachines.ForEach(c=>mt.AddSagaStateMachine(c));
 
-            services.AddMassTransitHostedService();
+//                    mt.AddBus(context => ConfigureBus(context, consumers));
 
-            return services;
-        }
+//                    mt.SetInMemorySagaRepositoryProvider();
+//                });
 
-        static IBusControl ConfigureBus(IBusRegistrationContext context,
-            IEnumerable<Type> consumers)
-        {
-            var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
-            {
-                rmq.Host(ContainerContext.Current.Configuration.Global.Bus.connection.url, host =>
-                {
-                    host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);
-                    host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
-                });
+//            services.AddMassTransitHostedService();
 
-                rmq.UseHealthCheck(context);
+//            return services;
+//        }
 
-                if (consumers != null)
-                    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                    {
-                        endpoint.ConfigureConsumer(context, consumer);
-                    }));
+//        static IBusControl ConfigureBus(IBusRegistrationContext context,
+//            IEnumerable<Type> consumers)
+//        {
+//            var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
+//            {
+//                rmq.Host(ContainerContext.Current.Configuration.Global.Bus.connection.url, host =>
+//                {
+//                    host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);
+//                    host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
+//                });
 
-                //rmq.ConfigureEndpoints(context);
-            });
+//                //rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+//                //rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
 
-            bus.Start();
+//                rmq.UseHealthCheck(context);
 
-            return bus;
-        }
+//                if (consumers != null)
+//                    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+//                    {
+//                        endpoint.ConfigureConsumer(context, consumer);
+//                    }));
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        void Configure(IApplicationBuilder app,
-            IWebHostEnvironment env)
-        {
-            if (env.IsDevelopment())
-            {
-                app.UseDeveloperExceptionPage();
-            }
+//                rmq.UseDelayedExchangeMessageScheduler();
 
-            app.UseHttpsRedirection();
+//                rmq.Lazy = true;
 
-            app.UseRouting();
+//                rmq.UseInMemoryOutbox();
 
-            app.UseAuthorization();
+//                rmq.ConfigureEndpoints(context);
+//            });
 
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
-        }
+//            bus.Start();
 
-        protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-            this.Configure(app, env);
-        }
+//            return bus;
+//        }
 
-        void InitContainer()
-        {
-            if (ContainerContext.Current == null)
-            {
-                var section = this.Configuration.GetSection(EasyConfiguration.Key);
+//        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+//        void Configure(IApplicationBuilder app,
+//            IWebHostEnvironment env)
+//        {
+//            if (env.IsDevelopment())
+//            {
+//                app.UseDeveloperExceptionPage();
+//            }
 
-                var config = section.Get<EasyConfiguration>();
+//            app.UseHttpsRedirection();
 
-                if (config.AppKey != Constants.Containers.Gateway)
-                {
-                    var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+//            app.UseRouting();
 
-                    if (res.StatusCode == System.Net.HttpStatusCode.OK)
-                    {
-                        config.Global = JsonConvert.DeserializeObject<GlobalContainerConfiguration>(res.Raw);
-                    }
-                }
+//            app.UseAuthorization();
 
-                ContainerContext.Current = new ContainerContext(config);
-            }
-        }
-    }
-}
+//            app.UseEndpoints(endpoints =>
+//            {
+//                endpoints.MapControllers();
+//            });
+//        }
+
+//        protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
+//        {
+//            this.Configure(app, env);
+//        }
+
+//        void InitContainer()
+//        {
+//            if (ContainerContext.Current == null)
+//            {
+//                var section = this.Configuration.GetSection(EasyConfiguration.Key);
+
+//                var config = section.Get<EasyConfiguration>();
+
+//                if (config.AppKey != Constants.Containers.Gateway)
+//                {
+//                    var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+
+//                    if (res.StatusCode == System.Net.HttpStatusCode.OK)
+//                    {
+//                        config.Global = JsonConvert.DeserializeObject<GlobalContainerConfiguration>(res.Raw);
+//                    }
+//                }
+
+//                ContainerContext.Current = new ContainerContext(config);
+//            }
+//        }
+//    }
+//}

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
@@ -22,14 +23,26 @@
 
         public EasyException Exception { get; set; }
 
-        public static async Task<EasyWrapper<S>> RunAsync<S, V>(Func<S> runnable,
-            V model)
+        public static async Task<EasyWrapper<TResult>> RunAsync<TResult>(Func<TResult> runnable)
         {
-            var rapi = new EasyWrapper<S>();
+            var rapi = new EasyWrapper<TResult>();
 
             await Task.Run(() =>
             {
-                rapi = EasyWrapper<S>.RunInner(runnable, model);
+                rapi = EasyWrapper<TResult>.RunInner<object>(runnable, null);
+            });
+
+            return rapi;
+        }
+
+        public static async Task<EasyWrapper<TResult>> RunAsync<TResult, TTModel>(Func<TResult> runnable,
+            TTModel model)
+        {
+            var rapi = new EasyWrapper<TResult>();
+
+            await Task.Run(() =>
+            {
+                rapi = EasyWrapper<TResult>.RunInner(runnable, model);
             });
 
             return rapi;

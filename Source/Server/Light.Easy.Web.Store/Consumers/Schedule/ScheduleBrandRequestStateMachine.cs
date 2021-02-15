@@ -6,8 +6,8 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using System;
 
-    public class ScheduleRequestState : // TODO check do you need to rename
-        MassTransitStateMachine<ScheduleRequest>  
+    public class ScheduleBrandRequestStateMachine : 
+        MassTransitStateMachine<ScheduleBrandRequest>  
     {
         public State Scheduling { get; }
 
@@ -17,9 +17,9 @@
 
         public Event<IRequestExpired> RequestExpired { get; }
 
-        public Schedule<ScheduleRequest, IRequestExpired> BrandRequestExpired { get; }
+        public Schedule<ScheduleBrandRequest, IRequestExpired> BrandRequestExpired { get; }
 
-        public ScheduleRequestState()
+        public ScheduleBrandRequestStateMachine()
         {
             InstanceState(x => x.CurrentState, this.Scheduling);
 

@@ -11,7 +11,6 @@
     {
         public State Scheduling { get; }
 
-
         public Event<IStartScheduleRequest> StartScheduling { get; }
         public Event<IEndScheduleRequest> EndScheduling { get; }
         public Event<IBrandRequestExpired> RequestExpired { get; }

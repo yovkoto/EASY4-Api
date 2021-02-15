@@ -6,6 +6,7 @@
         running = 1,
         failed = 2,
         done = 4,
-        timeout = 8
+        timeout = 8,
+        finalize = 16
     }
 }

@@ -10,7 +10,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

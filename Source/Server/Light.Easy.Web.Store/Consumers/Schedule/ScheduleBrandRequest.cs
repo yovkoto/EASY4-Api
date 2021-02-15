@@ -3,7 +3,7 @@
     using Automatonymous;
     using System;
 
-    public class ScheduleRequest :
+    public class ScheduleBrandRequest :
         SagaStateMachineInstance
     {
         public Guid CorrelationId { get; set; }

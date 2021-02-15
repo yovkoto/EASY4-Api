@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Configuration
 {
+    using Light.Easy.Domain.Common;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -14,6 +15,8 @@
         public static string Key => "Easy";
 
         public string AppKey { get; set; }
+
+        public string JwtSecret { get; set; }
 
         public GlobalContainerConfiguration Global { get; set; }
 

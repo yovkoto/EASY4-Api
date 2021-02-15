@@ -4,6 +4,14 @@ namespace Light.Easy.Domain.Messaging.Requests
 {
     public interface IRequestBase  
     {
-        public Guid ListenerId { get; set; }
+        string RequestId { get; }
+
+        Guid ListenerId { get; } 
+    }
+
+    public interface IResponseBase {
+        string RequestId { get; }
+
+        Guid ListenerId { get; }
     }
 }

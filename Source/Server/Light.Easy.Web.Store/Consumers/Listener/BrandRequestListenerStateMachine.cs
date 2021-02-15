@@ -19,7 +19,6 @@
 
         public State Listening { get; }
 
-
         public Event<INotifyListener> Notify { get; }
 
         public Event<IBrandRequestSended> RequestSended { get; }
@@ -33,8 +32,11 @@
             InstanceState(x => x.CurrentState, Created, Listening);
 
             Event(() => this.Notify, x => x.CorrelateById(m => m.Message.ListenerId));
+
             Event(() => this.RequestSended, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+
             Event(() => this.RequestExpired, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
+
             Event(() => this.ResponseReceived, x => x.CorrelateById(m => m.Message.BrandRequestListenerId));
 
             Initially(
@@ -115,6 +117,7 @@
                 callback => callback.Then(context =>
                 {
                     var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
+                    
                     Console.WriteLine(serObj);
                 })
                 .Finalize());

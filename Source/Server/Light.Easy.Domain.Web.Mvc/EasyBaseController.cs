@@ -13,6 +13,7 @@
         protected IMapper Mapper => this.mapper ??= this.HttpContext.RequestServices.GetService<IMapper>();
 
         public const string PathSeparator = "/";
+
         public const string Id = "{id}";
     }
 }

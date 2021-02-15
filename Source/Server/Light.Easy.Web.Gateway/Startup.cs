@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Light.Easy.Domain.Infrastructure;
+using Light.Easy.Domain.Web;
 
 namespace Light.Easy.Web.Gateway
 {

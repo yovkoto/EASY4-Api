@@ -8,6 +8,7 @@
     using Light.Easy.Store.DataAccess.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -28,16 +29,14 @@
         [HttpGet("list")]
         public async Task<ActionResult<IEnumerable<BrandDTO>>> List()
         {
-            return this.Ok(
-                               (await this.brandService.All()).To<BrandDTO>()
-                           );
+            return this.Ok((await this.brandService.All()).To<BrandDTO>());
         }
 
         [HttpGet("single/{brand}")]
         public async Task<ActionResult<BrandDTO>> GetSingle(string brand)
-            => this.Ok(
-                (await this.brandService.GetByKey(brand)
-                    ).ToDTO()
-                );
+        {
+            Console.WriteLine("epm get:" + brand);
+            return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
+        }
     }
 }

@@ -2,8 +2,8 @@
 {
     using System;
 
-    public interface INotifyListener
-    {
-        Guid ListenerId { get; }
-    }
+    //public interface INotifyListener
+    //{
+    //    Guid ListenerId { get; }
+    //}
 }

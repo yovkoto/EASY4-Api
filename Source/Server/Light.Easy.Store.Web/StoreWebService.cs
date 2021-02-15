@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Data.DTO;
+﻿using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Error;
@@ -7,7 +8,6 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using static Light.Easy.Domain.Shared.Constants;
 
 namespace Light.Easy.Store.Web
 {
@@ -24,7 +24,7 @@ namespace Light.Easy.Store.Web
                 return JsonConvert.DeserializeObject<BrandDTO>(res.Raw);
             }
 
-            throw new EasyException(ErrorCodes.Internal.UnknownError);
+            throw new EasyException(Constants.ErrorCodes.Internal.UnknownError);
         }
     }
 }

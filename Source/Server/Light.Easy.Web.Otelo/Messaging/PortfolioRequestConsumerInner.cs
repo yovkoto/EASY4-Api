@@ -1,0 +1,16 @@
+﻿using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Store.DataAccess.Abstractions;
+using Light.Easy.Store.Web;
+using MassTransit;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Light.Easy.Web.Otelo.Messaging
+{
+    public class PortfolioRequestConsumerInner : PortfolioRequestConsumer
+    {
+        public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IPortfolioService portfolioService) : base(bus, storeWebService, portfolioService) { }
+    }
+}

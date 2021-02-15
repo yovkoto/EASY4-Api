@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
+    using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
@@ -24,6 +25,8 @@
         {
             try
             {
+                httpContext.User = EasyPrincipal.FromContext(httpContext);
+
                 await this.next(httpContext);
             }
             catch (Exception e)

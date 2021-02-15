@@ -1,0 +1,23 @@
+﻿using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Messaging.Abstractions;
+
+namespace Light.Easy.Domain.Messaging.Requests
+{
+    public interface IPortfolioRequest : IRequestBase
+    {
+       
+    }
+
+    public interface IPortfolioRequestAccepted : IRequestBase
+    {
+        string Key { get; }
+    }
+
+    public interface IPortfolioRequestExpired : IStateRequestExpired { }
+
+    public interface IPortfolioResponse : IResponseBase {
+        string Key { get; }
+
+        BrandDTO Portfolio { get; set; }
+    }
+}

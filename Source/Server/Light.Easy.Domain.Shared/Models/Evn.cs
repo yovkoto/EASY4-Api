@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using Light.Easy.Domain.Shared.Enums;
+    using Light.Easy.Domain.Common.Enums;
 
     /// <summary>
     /// Einzelverbindungsnachweis

@@ -4,10 +4,8 @@
 
     public interface IStateRequestExpired
     {
-        Guid ScheduleId { get; }
+        Guid ListenerId { get; }
 
-        Guid RequestId { get; }
-
-        Guid RequestListenerId { get; }
+        Guid ExpirationTokenId { get; }
     }
 }
