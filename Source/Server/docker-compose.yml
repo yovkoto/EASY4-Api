@@ -125,12 +125,12 @@ services:
       backend:
     ports:
       - "5006:5006"
-    depends_on:
-     - rabbit
-     - easy4-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5006
+      - Serilog__MinimumLevel__Default=Warning
+      - Serilog__MinimumLevel__Microsoft=Warning
+      - Serilog__MinimumLevel__Microsoft.Hosting.Lifetime=Warning
 networks:
   backend:
     driver: bridge
