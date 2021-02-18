@@ -16,11 +16,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Light.Easy.Osf.Api</_Parameter1>
+      <_Parameter1>Light.Easy.Osf.ServiceLocator</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 

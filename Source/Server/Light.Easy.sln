@@ -139,6 +139,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Osf.ServiceLocator", "Docker\Osf\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj", "{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Osf.Domain", "Docker\Osf\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj", "{FE918FF7-14A1-407D-9F68-F2867CBF2B01}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -349,6 +351,10 @@ Global
 		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FE918FF7-14A1-407D-9F68-F2867CBF2B01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FE918FF7-14A1-407D-9F68-F2867CBF2B01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FE918FF7-14A1-407D-9F68-F2867CBF2B01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FE918FF7-14A1-407D-9F68-F2867CBF2B01}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -404,6 +410,7 @@ Global
 		{A45C37BF-A90B-45B9-9E65-066D4DA3A940} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 		{639F4210-2A20-420E-90C2-BC74F54FBEFB} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA} = {BE190A77-15E5-429E-94B2-4D1F95866401}
+		{FE918FF7-14A1-407D-9F68-F2867CBF2B01} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

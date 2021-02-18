@@ -10,7 +10,7 @@
     using System.Xml;
     using System.Xml.Serialization;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.BusinessLogic.Models;
+    using Light.Easy.Osf.Cs;
     using LigReference;
 
     internal class LigService : ILigService
@@ -54,17 +54,12 @@
             this.c.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior());
         }
 
-        public async Task Test()
-        {
-            await this.SendDocumentMobile();
-        }
-
         public void Dispose()
         {
             this.c.Close();
         }
 
-        public async Task<SendDocumentResponse1> SendDocumentMobile()
+        public async Task<bool> SendDocumentMobile()
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -293,10 +288,10 @@
                 },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<SendDocumentResponse1> SendDocumentFixed()
+        public async Task<bool> SendDocumentFixed()
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -408,7 +403,7 @@
                                     },
                                     Bandwidth = new FixedNetProductTypeBandwidth()
                                     {
-                                        ItemsElementName = new Models.ItemsChoiceType[] { Models.ItemsChoiceType.MainProductCode, Models.ItemsChoiceType.AccessTechnology, Models.ItemsChoiceType.BandwidthCode },
+                                        ItemsElementName = new Cs.ItemsChoiceType[] { Cs.ItemsChoiceType.MainProductCode, Cs.ItemsChoiceType.AccessTechnology, Cs.ItemsChoiceType.BandwidthCode },
                                         Items = new object[] { "I1204", "ADSL", "V018C" },
                                     },
                                 },
@@ -430,10 +425,10 @@
                 },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<SendDocumentResponse1> SendDocumentCable()
+        public async Task<bool> SendDocumentCable()
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -726,10 +721,10 @@
                 },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<SendDocumentResponse1> SendDocumentTv()
+        public async Task<bool> SendDocumentTv()
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -836,10 +831,10 @@
                 },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             using (var scope = new OperationContextScope(this.c.InnerChannel)) // use to add headers
             {
