@@ -1,13 +1,13 @@
 version: '3.4'
 
 services:
-  memcache:
-    image: memcached
-    container_name: "memcached"
+  redis:
+    image: redis
+    container_name: "redis"
     networks:
       backend:
     ports:
-      - "11211:11211"
+      - "6379:6379"
   rabbit:
     image: masstransit/rabbitmq:latest
     container_name: "rabbit"
@@ -114,6 +114,23 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5004
+  easy4-osf:
+    image: ${DOCKER_REGISTRY-}easy4-osf
+    build:
+      context: .
+      dockerfile: ./Docker/Osf/Light.Easy.Osf.Api/Dockerfile
+    container_name: "easy4-osf"
+    restart: "unless-stopped"
+    networks:
+      backend:
+    ports:
+      - "5006:5006"
+    depends_on:
+     - rabbit
+     - easy4-gateway
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5006
 networks:
   backend:
     driver: bridge
