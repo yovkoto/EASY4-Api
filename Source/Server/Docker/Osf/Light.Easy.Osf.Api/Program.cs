@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Light.Easy.Web.Osf
+namespace Light.Easy.Osf.Api
 {
     public class Program
     {
