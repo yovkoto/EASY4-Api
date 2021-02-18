@@ -133,9 +133,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.Api", "Docke
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Osf", "Osf", "{BE190A77-15E5-429E-94B2-4D1F95866401}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Osf.BusinessLogic", "Docker\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj", "{A45C37BF-A90B-45B9-9E65-066D4DA3A940}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogic", "Docker\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj", "{A45C37BF-A90B-45B9-9E65-066D4DA3A940}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Osf.BusinessLogic.Abstractions", "Docker\Osf\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj", "{639F4210-2A20-420E-90C2-BC74F54FBEFB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogic.Abstractions", "Docker\Osf\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj", "{639F4210-2A20-420E-90C2-BC74F54FBEFB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Osf.ServiceLocator", "Docker\Osf\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj", "{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -343,6 +345,10 @@ Global
 		{639F4210-2A20-420E-90C2-BC74F54FBEFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{639F4210-2A20-420E-90C2-BC74F54FBEFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{639F4210-2A20-420E-90C2-BC74F54FBEFB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -397,6 +403,7 @@ Global
 		{BE190A77-15E5-429E-94B2-4D1F95866401} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{A45C37BF-A90B-45B9-9E65-066D4DA3A940} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 		{639F4210-2A20-420E-90C2-BC74F54FBEFB} = {BE190A77-15E5-429E-94B2-4D1F95866401}
+		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
