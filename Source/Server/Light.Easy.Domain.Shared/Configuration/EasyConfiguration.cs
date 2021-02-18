@@ -10,6 +10,8 @@
             public List<EasyContainer> Containers { get; set; }
 
             public EasyBus Bus { get; set; }
+
+            public EasyBus Redis { get; set; }
         }
 
         public static string Key => "Easy";
