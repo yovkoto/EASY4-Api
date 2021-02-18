@@ -11,20 +11,24 @@
     using System.Xml.Serialization;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Cs;
+    using Light.Easy.Osf.Domain;
     using LigReference;
+    using Microsoft.Extensions.Configuration;
 
     internal class LigService : ILigService
     {
         private readonly OMTypeClient c;
         private readonly string callbackUrl;
 
-        public LigService(string ligUrl = "https://83.169.48.67:8000/ligproxy/vf/de/lig3/eecc/om", string callbackUrl = "https://osf.tradelight.net/vf/de/lig3/eecc/omc", bool passCert = false, string certName = "", string certPass = "")
+        public LigService(OsfSettings configuration)
         {
-            this.callbackUrl = callbackUrl;
+            string ligUrl = configuration.Lig.LigUrl;
+            this.callbackUrl = configuration.Lig.CallbackUrl;
+            bool passCert = configuration.Lig.Certificate.UseCert;
 
             // if server cert is invalid we ignore
-            ServicePointManager.ServerCertificateValidationCallback =
- (sender, crt, chain, sslPolicyErrors) => { return true; };
+ //           ServicePointManager.ServerCertificateValidationCallback =
+ //(sender, crt, chain, sslPolicyErrors) => { return true; };
 
             BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
 
@@ -44,7 +48,7 @@
             if (passCert)
             {
                 // security => // not needed proxy will do it for us
-                X509Certificate2 certificate = new X509Certificate2(certName, certPass);
+                X509Certificate2 certificate = new X509Certificate2(configuration.Lig.Certificate.CertName, configuration.Lig.Certificate.CertPass);
                 this.c.ClientCredentials.ClientCertificate.Certificate = certificate;
                 this.c.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
 

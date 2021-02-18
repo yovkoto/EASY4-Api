@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
@@ -13,7 +14,7 @@
         private readonly ILigService ligService;
         private readonly ILogger<TestController> logger;
 
-        public TestController(ILigService ligService, ILogger<TestController> logger)
+        public TestController(ILigService ligService, ILogger<TestController> logger, OsfSettings configuration)
         {
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));

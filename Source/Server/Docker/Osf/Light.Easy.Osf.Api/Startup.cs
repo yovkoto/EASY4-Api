@@ -1,13 +1,13 @@
-using Light.Easy.Osf.BusinessLogic.Abstractions;
-using Light.Easy.Osf.ServiceLocator;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-
 namespace Light.Easy.Osf.Api
 {
+    using Light.Easy.Osf.Domain;
+    using Light.Easy.Osf.ServiceLocator;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
+
     public class Startup
     {
         public Startup(IConfiguration configuration)
@@ -21,6 +21,11 @@ namespace Light.Easy.Osf.Api
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddControllers();
+
+            var settings = new OsfSettings();
+            this.Configuration.Bind(settings);
+
+            services.AddSingleton(settings);
 
             services.AddServices(); // from .ServiceLocator
         }

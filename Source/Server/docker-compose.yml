@@ -128,9 +128,10 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5006
-      - Serilog__MinimumLevel__Default=Warning
-      - Serilog__MinimumLevel__Microsoft=Warning
-      - Serilog__MinimumLevel__Microsoft.Hosting.Lifetime=Warning
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=testPass
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
+    volumes:
+      - ~/.aspnet/https:/https:ro
 networks:
   backend:
     driver: bridge
