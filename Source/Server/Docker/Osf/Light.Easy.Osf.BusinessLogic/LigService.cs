@@ -39,7 +39,8 @@
 
             CustomBinding binding = new CustomBinding(l_Binding);
             MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
-            l_EncodingElement.MessageVersion = MessageVersion.Soap12WSAddressing10;
+            l_EncodingElement.MessageVersion = MessageVersion.CreateVersion(EnvelopeVersion.Soap12, AddressingVersion.None);
+
 
             var endpoint = new EndpointAddress(ligUrl); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/om
 
@@ -840,6 +841,7 @@
 
         private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
+            await this.c.OpenAsync();
             using (var scope = new OperationContextScope(this.c.InnerChannel)) // use to add headers
             {
                 OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
