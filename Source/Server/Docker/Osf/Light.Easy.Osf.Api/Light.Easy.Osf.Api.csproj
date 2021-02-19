@@ -26,5 +26,9 @@
     <ProjectReference Include="..\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="logs\" />
+  </ItemGroup>
+
 
 </Project>
