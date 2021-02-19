@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
-    using System.Net;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -13,55 +12,19 @@
     using Light.Easy.Osf.Cs;
     using Light.Easy.Osf.Domain;
     using LigReference;
-    using Microsoft.Extensions.Configuration;
 
     internal class LigService : ILigService
     {
-        private readonly OMTypeClient c;
+        private readonly OsfSettings configuration;
         private readonly string callbackUrl;
+        private readonly IServiceProvider serviceProvider;
 
-        public LigService(OsfSettings configuration)
+        public LigService(OsfSettings configuration, IServiceProvider serviceProvider)
         {
-            string ligUrl = configuration.Lig.LigUrl;
+            this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
             this.callbackUrl = configuration.Lig.CallbackUrl;
-            bool passCert = configuration.Lig.Certificate.UseCert;
 
-            // if server cert is invalid we ignore
- //           ServicePointManager.ServerCertificateValidationCallback =
- //(sender, crt, chain, sslPolicyErrors) => { return true; };
-
-            BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
-
-            if (passCert)
-            {
-                l_Binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate; // not needed proxy will do it for us
-            }
-
-            CustomBinding binding = new CustomBinding(l_Binding);
-            MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
-            l_EncodingElement.MessageVersion = MessageVersion.CreateVersion(EnvelopeVersion.Soap12, AddressingVersion.None);
-
-
-            var endpoint = new EndpointAddress(ligUrl); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/om
-
-            this.c = new OMTypeClient(binding, endpoint);
-
-            if (passCert)
-            {
-                // security => // not needed proxy will do it for us
-                X509Certificate2 certificate = new X509Certificate2(configuration.Lig.Certificate.CertName, configuration.Lig.Certificate.CertPass);
-                this.c.ClientCredentials.ClientCertificate.Certificate = certificate;
-                this.c.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
-
-                // security end
-            }
-
-            this.c.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior());
-        }
-
-        public void Dispose()
-        {
-            this.c.Close();
+            this.serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
         }
 
         public async Task<bool> SendDocumentMobile()
@@ -841,75 +804,109 @@
 
         private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
-            await this.c.OpenAsync();
-            using (var scope = new OperationContextScope(this.c.InnerChannel)) // use to add headers
+            var client = await this.InitClientAsync();
+            using var scope = new OperationContextScope(client.InnerChannel); // use to add headers
+
+            OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
             {
-                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
-                {
-                    Headers =
+                Headers =
                         {
                             { "CallbackName", this.callbackUrl },
                             { "CallbackServiceName", this.callbackUrl },
                             { "quellenId", "EASYPORTAL" },
                             { "Auftraggeber", "99999999" },
                         },
-                };
+            };
 
-                XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
-                StringBuilder sb = new StringBuilder();
-                using (XmlWriter writer = XmlWriter.Create(sb))
-                {
-                    xmlserializer.Serialize(writer, cs);
-                    writer.Close();
-                }
+            XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
+            StringBuilder sb = new StringBuilder();
+            using XmlWriter writer = XmlWriter.Create(sb);
+            xmlserializer.Serialize(writer, cs);
+            writer.Close();
 
-                var doc = new XmlDocument();
-                doc.LoadXml(sb.ToString());
-                var el = doc.DocumentElement;
-                var versendeDokumentInput = new VersendeDokumentInput()
+            var doc = new XmlDocument();
+            doc.LoadXml(sb.ToString());
+            var el = doc.DocumentElement;
+            var versendeDokumentInput = new VersendeDokumentInput()
+            {
+                kommunikationsKonfiguration = kommunikationsKonfiguration,
+                kommunikationsAuftrag = new KommunikationsAuftrag()
                 {
-                    kommunikationsKonfiguration = kommunikationsKonfiguration,
-                    kommunikationsAuftrag = new KommunikationsAuftrag()
+                    version = kommunikationsAuftrag.version,
+                    applikationsId = kommunikationsAuftrag.applikationsId,
+                    MasterData = kommunikationsAuftrag.MasterData,
+                    Inhalt = kommunikationsAuftrag.Inhalt,
+                    orderModell = new OrderModellType()
                     {
-                        version = kommunikationsAuftrag.version,
-                        applikationsId = kommunikationsAuftrag.applikationsId,
-                        MasterData = kommunikationsAuftrag.MasterData,
-                        Inhalt = kommunikationsAuftrag.Inhalt,
-                        orderModell = new OrderModellType()
-                        {
-                            Any = new XmlElement[] { el },
-                        },
+                        Any = new XmlElement[] { el },
                     },
-                    customerReaction = new customerReaction()
-                    {
-                        callbackName = this.callbackUrl,
-                        // interval = "2h",
-                        // totalReminders = "3",
-                        // validUntil = DateTime.Now.AddDays(1)
-                    },
-                };
-
-                var documentRequest = new sendDocumentRequest()
+                },
+                customerReaction = new customerReaction()
                 {
-                    VersendeDokumentInput = versendeDokumentInput,
-                    CallbackServiceName = this.callbackUrl,
-                };
+                    callbackName = this.callbackUrl,
 
-                var sh = new SecurityHeaderType()
-                {
-                };
+                    // interval = "2h",
+                    // totalReminders = "3",
+                    // validUntil = DateTime.Now.AddDays(1)
+                },
+            };
 
-                var am = new AppMonDetailsType()
-                {
-                    bpId = "AAA",
-                    bpName = "BBB",
-                    callingApp = "EASYPORTAL",
-                    initiator = "ME",
-                    boId = "0",
-                };
+            var documentRequest = new sendDocumentRequest()
+            {
+                VersendeDokumentInput = versendeDokumentInput,
+                CallbackServiceName = this.callbackUrl,
+            };
 
-                return await this.c.SendDocumentAsync(sh, am, documentRequest);
+            var sh = new SecurityHeaderType()
+            {
+            };
+
+            var am = new AppMonDetailsType()
+            {
+                bpId = "AAA",
+                bpName = "BBB",
+                callingApp = "EASYPORTAL",
+                initiator = "ME",
+                boId = "0",
+            };
+
+            return await client.SendDocumentAsync(sh, am, documentRequest);
+        }
+
+        private async Task<OMTypeClient> InitClientAsync()
+        {
+            string ligUrl = this.configuration.Lig.LigUrl;
+
+            bool passCert = this.configuration.Lig.Certificate.UseCert;
+
+            BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
+
+            if (passCert)
+            {
+                l_Binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate; // not needed proxy will do it for us
             }
+
+            CustomBinding binding = new CustomBinding(l_Binding);
+            MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
+            l_EncodingElement.MessageVersion = MessageVersion.CreateVersion(EnvelopeVersion.Soap12, AddressingVersion.None);
+
+            var endpoint = new EndpointAddress(ligUrl); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/om
+
+            OMTypeClient client = new OMTypeClient(binding, endpoint);
+
+            if (passCert)
+            {
+                // security => // not needed proxy will do it for us
+                X509Certificate2 certificate = new X509Certificate2(this.configuration.Lig.Certificate.CertName, this.configuration.Lig.Certificate.CertPass);
+                client.ClientCredentials.ClientCertificate.Certificate = certificate;
+                client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
+            }
+
+            client.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior(this.serviceProvider));
+
+            await client.OpenAsync();
+
+            return client;
         }
 
         /*

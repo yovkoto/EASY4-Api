@@ -10,7 +10,6 @@
         public LightCustomMessage(Message message)
         {
             this.message = message;
-
         }
 
         public override MessageHeaders Headers
