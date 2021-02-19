@@ -35,8 +35,8 @@ namespace ConsoleTester
             var cache = RedisConnectorHelper.Connection.GetDatabase();
             var s = cache.StringGet(key);
 
-            if (string.IsNullOrEmpty(s)) {
-                return JsonConvert.DeserializeObject<T>(s);
+            if (s.HasValue) {
+                return JsonConvert.DeserializeObject<T>(System.Text.Encoding.ASCII.GetString((byte[]) s));
             }
 
             return default;
@@ -52,9 +52,16 @@ namespace ConsoleTester
     {
         static RedisConnectorHelper()
         {
+            ConfigurationOptions options = new ConfigurationOptions
+            {
+                AbortOnConnectFail = false,
+                SyncTimeout = 3000,
+                EndPoints = { { ContainerContext.Current.Configuration.Global.Redis.connection.url } },
+            };
+
             RedisConnectorHelper.lazyConnection = new Lazy<ConnectionMultiplexer>(() =>
             {
-                return ConnectionMultiplexer.Connect(ContainerContext.Current.Configuration.Global.Redis.connection.url);
+                return ConnectionMultiplexer.Connect(options);
             });
         }
 

@@ -20,11 +20,13 @@ namespace ConsoleTester
 
             CacheRedis r = new CacheRedis();
 
-            EasyBus b = new EasyBus();
+            EasyBus b = new EasyBus() { connection = new EasyInterface() { url = "aaaa" } };
 
             r.SetObject<EasyBus>("blabla", b);
 
             var o = r.GetObject<EasyBus>("blabla");
+
+            Console.WriteLine("Cache:" + o.connection);
         }
     }
 }
