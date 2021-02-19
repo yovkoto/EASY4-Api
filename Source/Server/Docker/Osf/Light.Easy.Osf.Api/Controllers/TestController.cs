@@ -32,5 +32,26 @@
             this.logger.LogInformation("Sending mobile");
             return await this.ligService.SendDocumentMobile();
         }
+
+        [HttpGet("[action]")]
+        public async Task<bool> SendDocumentFixed()
+        {
+            this.logger.LogInformation("SendDocumentFixed");
+            return await this.ligService.SendDocumentFixed();
+        }
+
+        [HttpGet("[action]")]
+        public async Task<bool> SendDocumentCable()
+        {
+            this.logger.LogInformation("SendDocumentCable");
+            return await this.ligService.SendDocumentCable();
+        }
+
+        [HttpGet("[action]")]
+        public async Task<bool> SendDocumentTv()
+        {
+            this.logger.LogInformation("SendDocumentTv");
+            return await this.ligService.SendDocumentTv();
+        }
     }
 }
