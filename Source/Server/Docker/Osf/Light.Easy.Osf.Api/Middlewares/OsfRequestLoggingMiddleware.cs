@@ -6,12 +6,12 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
 
-    public class RequestLoggingMiddleware
+    public class OsfRequestLoggingMiddleware
     {
         private readonly ILogger logger;
         private readonly RequestDelegate next;
 
-        public RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
+        public OsfRequestLoggingMiddleware(RequestDelegate next, ILogger<OsfRequestLoggingMiddleware> logger)
         {
             this.logger = logger;
             this.next = next;

@@ -1,5 +1,6 @@
 namespace Light.Easy.Osf.Api
 {
+    using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.Domain;
     using Light.Easy.Osf.ServiceLocator;
     using Microsoft.AspNetCore.Builder;
@@ -33,6 +34,8 @@ namespace Light.Easy.Osf.Api
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            app.UseMiddleware<OsfRequestLoggingMiddleware>();
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
