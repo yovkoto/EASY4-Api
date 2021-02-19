@@ -33,6 +33,7 @@
                 sb.AppendLine($"Path: {request.Path}");
                 sb.AppendLine($"Method: {request.Method}");
                 sb.AppendLine($"Protocol: {request.Protocol}");
+                sb.AppendLine($"Connection.RemoteIpAddress: {context.Connection.RemoteIpAddress}");
                 sb.AppendLine($"ContentType: {request.ContentType}");
                 sb.AppendLine($"Path: {request.Path}");
 
