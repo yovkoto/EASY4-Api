@@ -804,73 +804,85 @@
 
         private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
-            var client = await this.InitClientAsync();
-            using var scope = new OperationContextScope(client.InnerChannel); // use to add headers
-
-            OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+            OperationContextScope scope = null;
+            try
             {
-                Headers =
+                var client = await this.InitClientAsync();
+                scope = new OperationContextScope(client.InnerChannel); // use to add headers
+
+                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                {
+                    Headers =
                         {
                             { "CallbackName", this.callbackUrl },
                             { "CallbackServiceName", this.callbackUrl },
                             { "quellenId", "EASYPORTAL" },
                             { "Auftraggeber", "99999999" },
                         },
-            };
+                };
 
-            XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
-            StringBuilder sb = new StringBuilder();
-            using XmlWriter writer = XmlWriter.Create(sb);
-            xmlserializer.Serialize(writer, cs);
-            writer.Close();
+                XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
+                StringBuilder sb = new StringBuilder();
+                using XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, cs);
+                writer.Close();
 
-            var doc = new XmlDocument();
-            doc.LoadXml(sb.ToString());
-            var el = doc.DocumentElement;
-            var versendeDokumentInput = new VersendeDokumentInput()
-            {
-                kommunikationsKonfiguration = kommunikationsKonfiguration,
-                kommunikationsAuftrag = new KommunikationsAuftrag()
+                var doc = new XmlDocument();
+                doc.LoadXml(sb.ToString());
+                var el = doc.DocumentElement;
+                var versendeDokumentInput = new VersendeDokumentInput()
                 {
-                    version = kommunikationsAuftrag.version,
-                    applikationsId = kommunikationsAuftrag.applikationsId,
-                    MasterData = kommunikationsAuftrag.MasterData,
-                    Inhalt = kommunikationsAuftrag.Inhalt,
-                    orderModell = new OrderModellType()
+                    kommunikationsKonfiguration = kommunikationsKonfiguration,
+                    kommunikationsAuftrag = new KommunikationsAuftrag()
                     {
-                        Any = new XmlElement[] { el },
+                        version = kommunikationsAuftrag.version,
+                        applikationsId = kommunikationsAuftrag.applikationsId,
+                        MasterData = kommunikationsAuftrag.MasterData,
+                        Inhalt = kommunikationsAuftrag.Inhalt,
+                        orderModell = new OrderModellType()
+                        {
+                            Any = new XmlElement[] { el },
+                        },
                     },
-                },
-                customerReaction = new customerReaction()
+                    customerReaction = new customerReaction()
+                    {
+                        callbackName = this.callbackUrl,
+
+                        // interval = "2h",
+                        // totalReminders = "3",
+                        // validUntil = DateTime.Now.AddDays(1)
+                    },
+                };
+
+                var documentRequest = new sendDocumentRequest()
                 {
-                    callbackName = this.callbackUrl,
+                    VersendeDokumentInput = versendeDokumentInput,
+                    CallbackServiceName = this.callbackUrl,
+                };
 
-                    // interval = "2h",
-                    // totalReminders = "3",
-                    // validUntil = DateTime.Now.AddDays(1)
-                },
-            };
+                var sh = new SecurityHeaderType()
+                {
+                };
 
-            var documentRequest = new sendDocumentRequest()
+                var am = new AppMonDetailsType()
+                {
+                    bpId = "AAA",
+                    bpName = "BBB",
+                    callingApp = "EASYPORTAL",
+                    initiator = "ME",
+                    boId = "0",
+                };
+
+                return client.SendDocumentAsync(sh, am, documentRequest).GetAwaiter().GetResult();
+            }
+            catch (Exception)
             {
-                VersendeDokumentInput = versendeDokumentInput,
-                CallbackServiceName = this.callbackUrl,
-            };
-
-            var sh = new SecurityHeaderType()
+                throw;
+            }
+            finally
             {
-            };
-
-            var am = new AppMonDetailsType()
-            {
-                bpId = "AAA",
-                bpName = "BBB",
-                callingApp = "EASYPORTAL",
-                initiator = "ME",
-                boId = "0",
-            };
-
-            return await client.SendDocumentAsync(sh, am, documentRequest);
+                scope.Dispose();
+            }
         }
 
         private async Task<OMTypeClient> InitClientAsync()
