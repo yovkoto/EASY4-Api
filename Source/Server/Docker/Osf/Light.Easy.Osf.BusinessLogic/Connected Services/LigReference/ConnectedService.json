@@ -1,0 +1,24 @@
+﻿{
+  "ProviderId": "Microsoft.VisualStudio.ConnectedService.Wcf",
+  "Version": "15.0.40203.910",
+  "GettingStartedDocument": {
+    "Uri": "https://go.microsoft.com/fwlink/?linkid=858517"
+  },
+  "ExtendedData": {
+    "inputs": [
+      "../../../../../../../docz/LIG/OM XSD BSS 32.0.1 v3/soap/Service/SBUS/OM/OM-HTTP-001.wsdl"
+    ],
+    "collectionTypes": [
+      "System.Array",
+      "System.Collections.Generic.Dictionary`2"
+    ],
+    "namespaceMappings": [
+      "*, LigReference"
+    ],
+    "references": [
+      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Docker\\Osf\\Light.Easy.Osf.BusinessLogic\\bin\\Debug\\netstandard2.0\\Light.Easy.Osf.BusinessLogic.Abstractions.dll"
+    ],
+    "targetFramework": "netstandard2.0",
+    "typeReuseMode": "All"
+  }
+}
