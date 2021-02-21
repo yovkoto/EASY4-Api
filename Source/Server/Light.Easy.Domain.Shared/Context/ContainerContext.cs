@@ -4,6 +4,8 @@
 
     public class ContainerContext
     {
+        public static string ApiBrand { get { return "apiBrand"; } }
+
         public EasyConfiguration Configuration { get; private set; }
 
         public static ContainerContext Current { get; set; }

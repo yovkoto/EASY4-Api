@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Data.DTO;
+﻿using Light.Easy.Brand.Abstractions;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Store.DataAccess.Abstractions;
 using Light.Easy.Store.Web;

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.SignalR;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace WebTesterMvc.Hubs
@@ -16,7 +17,8 @@ namespace WebTesterMvc.Hubs
         {
             var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Store);
 
-            var res = NetHelper.Post(new NetRequest() { 
+            var res = NetHelper.Run(new NetRequest() { 
+                    Method = HttpMethod.Post,
                     Url = NetPath.Combine(container.Url, "portfolio"),
                     Headers = new Dictionary<string, string>() { 
                         { Constants.Security.Token, EasyPrincipal.GetToken(EasyPrincipal.Test(message)) }

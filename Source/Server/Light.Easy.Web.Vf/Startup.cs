@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.Vf
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.DataAccess.Abstractions;

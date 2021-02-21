@@ -6,6 +6,8 @@ namespace Light.Easy.Domain.Shared.Configuration
 {
     public class EasyInterface
     {
+        public string id { get; set; }
+
         public string url { get; set; }
 
         public string username { get; set; }

@@ -17,7 +17,7 @@ namespace Light.Easy.Store.Web
         {
             var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.EPM);
 
-            var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(container.Url, "brand/single/" + brand) });
+            var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(container.Url, "brand/single/" + brand) });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {

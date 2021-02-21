@@ -145,11 +145,11 @@
 
                 if (config.AppKey != Constants.Containers.Gateway)
                 {
-                    var res = NetHelper.Get(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+                    var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
 
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {
-                        config.Global = JsonConvert.DeserializeObject<GlobalContainerConfiguration>(res.Raw);
+                        config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
                     }
                 }
 

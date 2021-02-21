@@ -11,21 +11,21 @@
 
     public class PortfolioController : WebStoreController
     {
-        IPortfolioService portfolioService;
+        IBrandService brandService;
 
-        public PortfolioController(IPortfolioService portfolioService) {
-            this.portfolioService = portfolioService;
+        public PortfolioController(IBrandService brandService) {
+            this.brandService = brandService;
         }
 
-        [HttpGet]
-        [Route("{action}")]
-        public async Task<ActionResult> Portfolio()
-        {
-            return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
-            {
-                return this.RequestPortfolio();
-            },
-            null, null);
-        }
+        //[HttpGet]
+        //[Route("{action}")]
+        //public async Task<ActionResult> Portfolio()
+        //{
+        //    return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
+        //    {
+        //        return this.RequestPortfolio();
+        //    },
+        //    null, null);
+        //}
     }
 }
