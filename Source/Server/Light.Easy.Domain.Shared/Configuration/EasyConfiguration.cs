@@ -6,12 +6,14 @@
 
     public class EasyConfiguration
     {
-        public class GlobalContainerConfiguration {
+        public class ContainerConfiguration {
             public List<EasyContainer> Containers { get; set; }
 
             public EasyBus Bus { get; set; }
 
-            public EasyBus Redis { get; set; }
+            public EasyBus Cache { get; set; }
+
+            public List<EasyInterface> Interfaces { get; set; }
         }
 
         public static string Key => "Easy";
@@ -20,7 +22,9 @@
 
         public string JwtSecret { get; set; }
 
-        public GlobalContainerConfiguration Global { get; set; }
+        public ContainerConfiguration Global { get; set; }
+
+        public ContainerConfiguration Local { get; set; }
 
         public EasyContainer Gateway
         {

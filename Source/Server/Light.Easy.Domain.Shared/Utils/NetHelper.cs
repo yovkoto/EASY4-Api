@@ -6,77 +6,11 @@
     using System.IO;
     using System.Net;
     using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Text;
 
     public class NetHelper
     {
-        public static NetResult Get(NetRequest net)
-        {
-            NetResult res = new NetResult()
-            {
-                Request = net
-            };
-
-            try
-            {
-                if (net.TrustSsl)
-                    //Trust all certificates
-                    ServicePointManager.ServerCertificateValidationCallback =
-                        ((sender, certificate, chain, sslPolicyErrors) => true);
-
-                if (net.SetTlsVersion)
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls13 | SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
-
-                HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
-
-                request.AllowAutoRedirect = net.FollowRedirect;
-
-                AppendHeaders(request, net);
-
-                if (net.Credentials != null)
-                {
-                    request.Credentials = new NetworkCredential(net.Credentials.Username, net.Credentials.Password);
-                }
-
-                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
-
-                using (StreamReader sr =
-                    new StreamReader(response.GetResponseStream()))
-                {
-                    res.Raw = sr.ReadToEnd();
-
-                    sr.Close();
-
-                    res.StatusCode = response.StatusCode;
-
-                    res.Response = response;
-
-                }
-            }
-            catch (WebException wex)
-            {
-                res.Status = wex.Status;
-
-                var response = wex.Response as HttpWebResponse;
-
-                if(response != null)
-                    res.StatusCode = response.StatusCode;
-
-                if (wex.Response != null)
-                    res.Raw = new StreamReader(wex.Response.GetResponseStream()).ReadToEnd();
-                else
-                    res.Raw = wex.ToString(); //todo : add something usefull 
-            }
-            catch (Exception ex)
-            {
-                res.Status = WebExceptionStatus.UnknownError;
-
-                res.Raw = ex.ToString();
-            }
-
-            return res;
-        }
-
         static void AppendHeaders(HttpWebRequest request, NetRequest net)
         {
             if (net.Headers != null && net.Headers.Count > 0)
@@ -95,7 +29,7 @@
 
         }
 
-        public static NetResult Post(NetRequest net)
+        public static NetResult Run(NetRequest net)
         {
             NetResult res = new NetResult()
             {
@@ -133,14 +67,17 @@
                 if (net.Cookies != null)
                     request.CookieContainer = net.Cookies; //.Add(net.Cookies);
 
-                StreamWriter sw = new StreamWriter(request.GetRequestStream());
-
-                if (net.Data != null)
+                if (net.Method != HttpMethod.Get)
                 {
-                    sw.Write(net.Data);
-                }
+                    StreamWriter sw = new StreamWriter(request.GetRequestStream());
 
-                sw.Close();
+                    if (net.Data != null)
+                    {
+                        sw.Write(net.Data);
+                    }
+
+                    sw.Close();
+                }
 
                 HttpWebResponse response = (HttpWebResponse)request.GetResponse();
 
@@ -173,6 +110,13 @@
             }
 
             return res;
+        }
+
+        public static AuthenticationHeaderValue GetAuthorization(string username, string password) {
+            return new AuthenticationHeaderValue(
+                    "Basic", Convert.ToBase64String(
+                        System.Text.ASCIIEncoding.ASCII.GetBytes(
+                           $"{username}:{password}")));
         }
 
         //public static CookieContainer GetCookieContainer(HttpRequest SourceHttpRequest,
@@ -253,9 +197,9 @@
     {
         public string Url { get; set; }
 
-        public string ContentType { get; set; } = "application/json; charset=UTF-8";
+        public string ContentType => Constants.HttpContentType.ApplicationJson;
 
-        public string Data { get; set; }
+        public object Data { get; set; }
 
         public bool FollowRedirect { get; set; } = false;
 
@@ -263,7 +207,7 @@
 
         public bool SetTlsVersion { get; set; } = true;
 
-        public HttpMethod Method { get; set; }
+        public HttpMethod Method { get; set; } = HttpMethod.Get;
 
         public CookieContainer Cookies { get; set; }
 

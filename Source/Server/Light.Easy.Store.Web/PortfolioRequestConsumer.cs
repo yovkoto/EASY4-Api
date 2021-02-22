@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Store.Web
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests;
@@ -20,12 +21,12 @@
         private readonly IBus bus;
 
         private readonly IStoreWebService storeWebService;
-        private readonly IPortfolioService portfolioService;
+        private readonly IBrandContainerService brandService;
 
-        public PortfolioRequestConsumer(IBus bus, IStoreWebService storeWebService, IPortfolioService portfolioService)
+        public PortfolioRequestConsumer(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService)
         {
             this.bus = bus;
-            this.portfolioService = portfolioService;
+            this.brandService = brandService;
             this.storeWebService = storeWebService;
         }
 
@@ -39,18 +40,15 @@
 
                 Console.WriteLine("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name +")" + context.Message.ListenerId);
 
+                // respond to initiator
                 this.bus.Publish<IPortfolioRequestAccepted>(new
                 {
                     RequestId = ContainerContext.Current.Configuration.AppKey,
                     ListenerId = context.Message.ListenerId
                 }).Wait();
 
-                //if (ContainerContext.Current.Configuration.AppKey == "otelo")
-                //{
-                //    System.Threading.Thread.Sleep(1000);
-                //}
-
-                return this.portfolioService.Prepare(this.Principal);
+                //
+                return this.brandService.GetPortfolio(this.Principal);
             });
 
             wrap.Data.Id = ContainerContext.Current.Configuration.AppKey;

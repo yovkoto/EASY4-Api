@@ -15,7 +15,7 @@ namespace Light.Easy.Web.Gateway.Controllers
     {
         [HttpGet]
         [Route("{action}")]
-        public async Task<ActionResult<GlobalContainerConfiguration>> Containers()
+        public async Task<ActionResult<ContainerConfiguration>> Containers()
         {
             return this.Ok(ContainerContext.Current.Configuration.Global);
         }

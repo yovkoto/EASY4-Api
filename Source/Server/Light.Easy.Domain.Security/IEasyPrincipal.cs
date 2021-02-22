@@ -20,13 +20,23 @@ namespace Light.Easy.Domain.Security
 
         public List<string> Roles { get; private set; }
 
+        public string vodafoneId {
+            get {
+                if (!string.IsNullOrEmpty(this.identity.Name) && this.identity.Name.Length > 8) {
+                    return this.identity.Name.Substring(0,8);
+                }
+
+                return null;
+            }
+        }
+
         public new IEnumerable<Claim> Claims { get; private set; }
 
         public new bool IsInRole(string role)
         {
             return this.Roles != null && this.Roles.Contains(role);
         }
-
+        
         public static string GetToken(object input) {
             if (input == null) throw new ArgumentNullException();
 
@@ -50,7 +60,9 @@ namespace Light.Easy.Domain.Security
             return handler.WriteToken(secToken);
         }
 
-        public static EasyPrincipal ForDemo(string username) {
+        public static EasyPrincipal ForDemo(string username = null) {
+            if (username == null) username = "99999999-004";
+
             return new EasyPrincipal()
             {
                 identity = new EasyIdentity() { 

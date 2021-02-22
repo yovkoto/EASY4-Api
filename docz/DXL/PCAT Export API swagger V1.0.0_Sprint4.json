@@ -1,0 +1,1805 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "title": "Export Catalog API",
+        "description": "API for exporting Omnius catalog (products and static rules).",
+        "version": "1.0.0"
+    },
+    "basePath": "/api/export-catalog/v3/",
+    "schemes": [
+        "https"
+    ],
+    "produces": [
+        "application/json;charset=utf-8"
+    ],
+    "paths": {
+        "/catalog/mobile": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Mobile Catalog Export",
+                "description": "Provides an export of mobile catalog including product and static rules.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/catalog/cable": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Cable Catalog Export",
+                "description": "Provides an export of cable catalog including product and static rules.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/catalog/fixed": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Fixed Catalog Export",
+                "description": "Provides an export of fixed catalog including product and static rules.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/catalog": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Omnius Catalog Export",
+                "description": "Provides an export of Omnius catalog (mobile, cable, fixed stacks) including product\n              and static rules.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    },
+                    {
+                        "name": "lineOfBusiness",
+                        "in": "query",
+                        "description": "Comma seperated list of stacks for which catalog data is requested.\n                 If empty data will be send for Mobile, Cable and Fixed stacks.\n                 Sending * as the value will also send data for all 3 stacks.",
+                        "required": false,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "mobile",
+                                "cable",
+                                "fixed",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/version/mobile": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Mobile Catalog Version",
+                "description": "Provides the current Mobile catalog version.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/version/cable": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Cable Catalog Version",
+                "description": "Provides the current Cable catalog version.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/version/fixed": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Fixed Catalog Version",
+                "description": "Provides the current fixed catalog version.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        },
+        "/version": {
+            "get": {
+                "tags": [
+                    "catalogExport"
+                ],
+                "summary": "Omnius Catalog Version",
+                "description": "Provides the current Omnius catalog version.",
+                "produces": [
+                    "application/json"
+                ],
+                "parameters": [
+                    {
+                        "name": "Authorization",
+                        "in": "header",
+                        "description": "JWT Token",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "originator",
+                        "in": "query",
+                        "description": "Sales Channel (calling application).",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "correlationId",
+                        "in": "query",
+                        "description": "CorrelationId to be used for logging purpose.",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "name": "osfChannel",
+                        "in": "query",
+                        "description": "The channel within OSF for which cataolog needs to be exported.\n                 Passed as comma-separated parameter.",
+                        "required": true,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "retail",
+                                "telesales",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    },
+                    {
+                        "name": "lineOfBusiness",
+                        "in": "query",
+                        "description": "Comma seperated list of stacks for which catalog data is requested.\n                 If empty data will be send for Mobile, Cable and Fixed stacks.\n                 Sending * as the value will also send data for all 3 stacks.",
+                        "required": false,
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "mobile",
+                                "cable",
+                                "fixed",
+                                "*"
+                            ]
+                        },
+                        "collectionFormat": "csv"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "$ref": "#/definitions/ExportCatalogResponse"
+                        }
+                    },
+                    "202": {
+                        "description": "Request accepted, but no content in response",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden Access",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "404": {
+                        "description": "Service Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/Error"
+                        }
+                    }
+                },
+                "deprecated": false
+            }
+        }
+    },
+    "definitions": {
+        "Category": {
+            "title": "Catalog Category",
+            "description": "Catalog Category",
+            "required": [
+                "name",
+                "is_family",
+                "is_anchor",
+                "mutually_exclusive",
+                "category_tree",
+                "stack",
+                "product_list"
+            ],
+            "properties": {
+                "name": {
+                    "description": "Name of the category.",
+                    "type": "string"
+                },
+                "is_family": {
+                    "description": "Indicates whether a product is part of familycategory. If value true is provided,\n            the product will be listed as being part of the category where the product is assigned to in the\n            configurator. If value false is provided, the product will not be listed in the configurator and be\n            listed as uncategorized product.",
+                    "type": "boolean"
+                },
+                "is_anchor": {
+                    "description": "When anchor is set to true, all products in the sub-categories are automatically inherited in\n            the main-category",
+                    "type": "boolean"
+                },
+                "mutually_exclusive": {
+                    "description": "When a category is mutually exlusive, the user is only able to select one product at the same\n            time from this category.",
+                    "type": "boolean"
+                },
+                "parent_category_name": {
+                    "description": "indicating the parent category.",
+                    "type": "string"
+                },
+                "category_tree": {
+                    "description": "Indicating category and subcategory.",
+                    "type": "string"
+                },
+                "description": {
+                    "description": "Optional description of the category.",
+                    "type": "string"
+                },
+                "family_category_sorting": {
+                    "description": "Defines the order to display the different family categories in the GUI. The family category\n            with the lowest number will be shown first.",
+                    "type": "integer"
+                },
+                "hide_not_selected_products": {
+                    "description": "Defines that if all other products defined in the categories should be active when one is\n             selected in the configurator. It will grey out the other products however still be shown.",
+                    "type": "boolean"
+                },
+                "stack": {
+                    "description": "Line Of Business Eg. Mobile, Cable, Fixed.",
+                    "type": "string"
+                },
+                "product_list": {
+                    "description": "Products part of this category",
+                    "type": "array",
+                    "items": {
+                        "description": "SKU of the commercial product.",
+                        "type": "string"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "CategoryExport": {
+            "title": "CategoryExport",
+            "description": "Omnius Catalog Categories.",
+            "properties": {
+                "Category": {
+                    "description": "Omnius Catalog Categories for Mobile, Cable and Fixed.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Category"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "Compatibility": {
+            "title": "Compatibility",
+            "description": "Compatibility within Omnius catalog.",
+            "required": [
+                "stack",
+                "rule_title",
+                "source",
+                "source_collection",
+                "target",
+                "operation",
+                "priority",
+                "channel",
+                "rule_origin",
+                "process_context",
+                "operation_type",
+                "effective_date",
+                "package_type_id"
+            ],
+            "properties": {
+                "stack": {
+                    "description": "Line Of Business Eg. Mobile, Cable, Fixed.",
+                    "type": "string"
+                },
+                "rule_title": {
+                    "description": "The title of the rule, to identify the rule in the catalogue.",
+                    "type": "string"
+                },
+                "source": {
+                    "description": "Can be either one product or a category of products",
+                    "type": "string"
+                },
+                "source_collection": {
+                    "description": "Differentiation of the source_type \u2018product selection\u2019\n       to indicate if the source is based on the installed baseof an existing customer\n            or on the current quote in the configurator, or quote selection delta\n           (needed for cable ruing - which includes only the products that are specificially changed by the user)",
+                    "type": "string"
+                },
+                "target": {
+                    "description": "Can be either one product or a category of products",
+                    "type": "string",
+                    "enum": [
+                        "Installed base",
+                        "Current quote",
+                        "Quote selection delta"
+                    ]
+                },
+                "operation": {
+                    "description": "describe the relation between source and target.\n       Allowed (combination of the products is possible) Not Allowed (combination of the products is not possible)\n       Defaulted (combination of the products is preselected but can be manually de-selected) Obligated\n       (combination of the products is mandatory) Defaulted-Obligated (combination of the products is mandatory\n       and preselected and cannot be manually be de-selected) MIN(determines how many products of this category\n       should be in the package as a minimum) MAX(determines how many products of this category can be\n       in the package as a maximum) Eql(determines how many of these products from this category should\n       be in the package )\n       Removal Not Allowed (manual deselection of products is not possible)",
+                    "type": "string",
+                    "enum": [
+                        "Allowed",
+                        "Not Allowed",
+                        "Defaulted",
+                        "Obligated",
+                        "Defaulted-Obligated",
+                        "MIN",
+                        "MAX",
+                        "Eql",
+                        "Removal Not Allowed"
+                    ]
+                },
+                "priority": {
+                    "description": "Determines the order in which the rule is evaluated, higher priority\n       (high number) means higher priority. Rule with high priority may overule a rule with lower priority.",
+                    "type": "integer"
+                },
+                "channel": {
+                    "description": "The sales channel where this compatibility rule is active.",
+                    "type": "string",
+                    "enum": [
+                        "Telesales",
+                        "Retail"
+                    ]
+                },
+                "rule_origin": {
+                    "description": "This value will be set automatically whether the rule is entered\n       manually or automatically imported.",
+                    "type": "string",
+                    "enum": [
+                        "manual",
+                        "import"
+                    ]
+                },
+                "process_context": {
+                    "description": "This value will determine in which part of the lifecycle (what scenario)\n       the compatibility rule is active e.g. acquisition, retension, infile",
+                    "type": "string"
+                },
+                "operation_type": {
+                    "description": "This value will determine the type of the source and target objects.",
+                    "type": "string",
+                    "enum": [
+                        "PRODUCT-CATEGORY",
+                        "CATEGORY-PRODUCT",
+                        "PRODUCT-PRODUCT",
+                        "CATEGORY-CATEGORY"
+                    ]
+                },
+                "package_type_id": {
+                    "description": "Indicates for which package type this rule will trigger",
+                    "type": "string"
+                },
+                "rule_description": {
+                    "description": "This value can be used to describe the rule",
+                    "type": "string"
+                },
+                "source_is_contract": {
+                    "description": "only used in cable stack because of performance reasons.\n           Its used for static not allowed rules Logic is If source_is_contract = true the rules\n           will be processed only if the source product is part of the install base.\n           If source_is_contract = false the rules will be processed regardless the source\n           product is part of the install base or not.",
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "CompatibilityExport": {
+            "title": "CompatibilityExport",
+            "description": "Omnius Catalog Compatibility",
+            "properties": {
+                "compatibilities": {
+                    "description": "Omnius Catalog Compatibility for Mobile, Cable and Fixed",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Compatibility"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "Error": {
+            "description": "Used when an API throws an Error, typically with a HTTP error response-code (3xx, 4xx, 5xx).",
+            "required": [
+                "code",
+                "reason"
+            ],
+            "properties": {
+                "code": {
+                    "description": "Response code in case of an error response.",
+                    "type": "string"
+                },
+                "reason": {
+                    "description": "Explanation of the reason for the error which can be shown to a client user.",
+                    "type": "string"
+                },
+                "message": {
+                    "description": "More details and corrective actions related to the error which can be shown to a\n           client user.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "ExportCatalogResponse": {
+            "title": "ExportCatalogResponse",
+            "description": "PCAT Product(s).",
+            "properties": {
+                "versions": {
+                    "description": "Catalog version response.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/VersionExport"
+                    }
+                },
+                "categories": {
+                    "description": "Catalog categories response.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/CategoryExport"
+                    }
+                },
+                "products": {
+                    "description": "Catalog products response.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/ProductExport"
+                    }
+                },
+                "compatibilities": {
+                    "description": "Catalog compatibilities response",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/CompatibilityExport"
+                    }
+                },
+                "promotions": {
+                    "description": "Catalog promotions response",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/PromotionExport"
+                    }
+                },
+                "mixmatches": {
+                    "description": "Catalog mixmatches response",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/MixmatchExport"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "Mixmatch": {
+            "title": "Mixmatch",
+            "description": "Mixmatch within Omnius catalog.",
+            "required": [
+                "subscriber_segment",
+                "red_sales_id",
+                "price",
+                "maf",
+                "stack",
+                "channel"
+            ],
+            "properties": {
+                "source_sku": {
+                    "description": "the unique identifier of product A.\n      The source can only be a tariff/ subscription.\n           One of the source (source_sku/ source_category) has to be mandatory",
+                    "type": "string"
+                },
+                "target_sku": {
+                    "description": "the unique identifier of product B.\n       the target can only be a device/ option.\n           One of the target (target_sku/ target_category) has to be mandatory",
+                    "type": "string"
+                },
+                "source_category": {
+                    "description": "source category of the mixmatch rule",
+                    "type": "string"
+                },
+                "price": {
+                    "description": "One time charge when combining these products\n      (in Euro's with 4 decimals)",
+                    "type": "number"
+                },
+                "maf": {
+                    "description": "Monthly annual fee when combining these products\n      (in Euro's with 4 decimals)",
+                    "type": "number"
+                },
+                "channel": {
+                    "description": "The sales channel where this mixmatch rule is active.",
+                    "type": "string",
+                    "enum": [
+                        "Telesales",
+                        "Retail"
+                    ]
+                },
+                "subscriber_segment": {
+                    "description": "An extra condition to determine a specific price\n      for a certain group customers",
+                    "type": "string"
+                },
+                "red_sales_id": {
+                    "description": "Additional (extra) condition to make sure that only\n      agents with a certain red_sales_id get a certain mixmatch price.",
+                    "type": "string"
+                },
+                "priority": {
+                    "description": "if there are two rules with the same target,\n      the one with higher priority will be executed.",
+                    "type": "integer"
+                },
+                "discount_code_sap": {
+                    "description": "Code of the mixmatch discount that is sent/needed\n      for the backend/legacy system sap.",
+                    "type": "string"
+                },
+                "pricelist": {
+                    "description": "ndicates the pricelist where the mixmatch rule is applicable",
+                    "type": "integer"
+                },
+                "customer_group": {
+                    "description": "indicates the customer_group of where this discount is aplicable.\n      E.g. 'Gold' or 'Platinum'",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "MixmatchExport": {
+            "title": "MixmatchExport",
+            "description": "Omnius Catalog Mixmatch",
+            "properties": {
+                "mixmatches": {
+                    "description": "Omnius Catalog mixmatch for Mobile, Cable and Fixed",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Mixmatch"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "Product": {
+            "title": "Product",
+            "description": "Product(s) within Omnius catalog.",
+            "required": [
+                "attribue_set",
+                "sku",
+                "name",
+                "package_type_id",
+                "package_subtype_id",
+                "vat",
+                "status",
+                "product_visibility",
+                "stack"
+            ],
+            "properties": {
+                "attribue_set": {
+                    "description": "Fixed set of attributes capturing all required data of a product",
+                    "type": "string"
+                },
+                "sku": {
+                    "description": "Unique identifier of the product.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Commercial name of the product.",
+                    "type": "string"
+                },
+                "package_type_id": {
+                    "description": "Grouping of products assigned to one specific stack.",
+                    "type": "string"
+                },
+                "package_subtype_id": {
+                    "description": "Grouping of products within the package e.g. Tariff, Hardware, Options...",
+                    "type": "string"
+                },
+                "vat": {
+                    "description": "Amount percentage of tax added to the product.(Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "status": {
+                    "description": "Products with status Enabled will be shown in the configurator,\n           product with statis Disabled will not be shown in the frontend.",
+                    "type": "string"
+                },
+                "product_visibility": {
+                    "description": "Visibility of products from certain part of the frontend.\n            Depending on the values which are provided, the product will either be shown or not shown.\n            Value * means product will be shown in every part of Omnius.",
+                    "type": "string"
+                },
+                "stack": {
+                    "description": "Line Of Business Eg. Mobile, Cable, Fixed.",
+                    "type": "string"
+                },
+                "service_description": {
+                    "description": "Text to be displayed in the i-icon.",
+                    "type": "string"
+                },
+                "effective_date": {
+                    "description": "Start date of when a product is effective in the configurator and able to be sold.",
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "YYYY-MM-DD HH:MM:SS"
+                },
+                "expiration_date": {
+                    "description": "This is the end date of the product. When the expiration_date is in the past, the product\n            will not be displayed shown anymore.",
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "YYYY-MM-DD HH:MM:SS"
+                },
+                "maf": {
+                    "description": "Monthly access fee of a product. (Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "price": {
+                    "description": "Price of a product. (Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "initial_period": {
+                    "description": "Initial period of a contract minimum contract duration in months.",
+                    "type": "integer"
+                },
+                "sorting": {
+                    "description": "Sequential order of product in the configurator.",
+                    "type": "integer"
+                },
+                "initial_selectable": {
+                    "description": "Product with initial_selectable = 0 will not be visible in the configurator; = 1 visible\n           in the configurator.",
+                    "type": "integer",
+                    "maximum": 1,
+                    "minimum": 0
+                },
+                "redplus_role": {
+                    "description": "Indicate whether a mobile tariff is eligible to become an RedPlus owner or member tariff.",
+                    "type": "string",
+                    "enum": [
+                        "owner",
+                        "member",
+                        "none"
+                    ]
+                },
+                "ident_needed": {
+                    "description": "Indicate if identification of customer is needed to process the prepaid order.",
+                    "type": "boolean"
+                },
+                "display_name_inventory": {
+                    "description": "Displayed name of the product in the 360 view.",
+                    "type": "string"
+                },
+                "display_name_configurator": {
+                    "description": "Displayed name of the product in the configurator.",
+                    "type": "string"
+                },
+                "display_name_cart": {
+                    "description": "Displayed name of the product in the shopping cart.",
+                    "type": "string"
+                },
+                "display_name_communication": {
+                    "description": "Displayed name of the product in the extended Shopping Cart, offer summary\n           and call summary documents.",
+                    "type": "string"
+                },
+                "hierarchy_value": {
+                    "description": "The value of the product relative with the others in the same product family\n           (only used in Fixed, Mobile).",
+                    "type": "integer"
+                },
+                "contract_value": {
+                    "description": "The total value of the products from certain package (IinstallBased, CQ)\n           (only used in Fixed, Mobile).",
+                    "type": "integer"
+                },
+                "product_family_id": {
+                    "description": "Family where products are part of.",
+                    "type": "string"
+                },
+                "product_version_id": {
+                    "description": "Representing the commercial versions of product fmaily (only used in Fixed, Mobile).",
+                    "type": "integer"
+                },
+                "lifecycle_status": {
+                    "description": "Lifecycle of a product.",
+                    "type": "string",
+                    "enum": [
+                        "legacy",
+                        "future",
+                        "live"
+                    ]
+                },
+                "dtc_restrict_ind": {
+                    "description": "Indicates if a product is restricted to do debit to credit change.",
+                    "type": "boolean"
+                },
+                "ask_confirmation_first": {
+                    "description": "Present in code but no functionality behind / not used in product level.",
+                    "type": "boolean"
+                },
+                "preselect": {
+                    "description": "Selection of product from IinstalledBase or not.",
+                    "type": "boolean"
+                },
+                "use_service_value": {
+                    "description": "Attribute set to true means that the value should be picked up from service call.",
+                    "type": "boolean"
+                },
+                "service_name": {
+                    "description": "Name of the service.",
+                    "type": "string"
+                },
+                "service_xpath": {
+                    "description": "Path of the service call.",
+                    "type": "string"
+                },
+                "sim_only": {
+                    "description": "Defines whether tariff sku is sim only or not.",
+                    "type": "boolean"
+                },
+                "product_launch_date": {
+                    "description": "The date printed in the contract sent to customer via OM.",
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "YYYY-MM-DD HH:MM:SS"
+                },
+                "additional_period": {
+                    "description": "Additional contract period.",
+                    "type": "integer"
+                },
+                "init_cnl_notice_unit": {
+                    "description": "Initial cancellation notice period unit.",
+                    "type": "integer"
+                },
+                "init_cnl_notice_prd": {
+                    "description": "Initial cancellation notice period (for tariff and option).",
+                    "type": "string",
+                    "enum": [
+                        "D",
+                        "M",
+                        "W"
+                    ]
+                },
+                "extra_handle_indicator": {
+                    "description": "Custom attribute, used for submit order details.",
+                    "type": "string"
+                },
+                "maf_discount": {
+                    "description": "To define maf discount. (Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "maf_discount_percent": {
+                    "description": "To define the maf discount percentage.",
+                    "type": "string"
+                },
+                "discount_period_amount": {
+                    "description": "To define the discount period amount. (Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "discount_period": {
+                    "description": "To define the discount period.",
+                    "type": "string"
+                },
+                "price_discount": {
+                    "description": "To define the price discount. (Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "price_discount_percent": {
+                    "description": "To define the price discount percent.",
+                    "type": "string"
+                },
+                "option_type": {
+                    "description": "unique identifier of the field in checkout in which a certain checkout product\n            should be shown.",
+                    "type": "string",
+                    "enum": [
+                        "number_porting_one",
+                        "number_porting_more",
+                        "number_porting_all",
+                        "phone_book_entry1",
+                        "phone_book_entry2",
+                        "phone_book_entry3",
+                        "technician_needed_yes",
+                        "technician_needed_no",
+                        "billing_paper",
+                        "billing_online"
+                    ]
+                },
+                "option_ranking": {
+                    "description": "Parameter to apply the order of products that will be shown and added after\n            selecting checkout field.",
+                    "type": "integer",
+                    "maximum": 3,
+                    "minimum": 0
+                },
+                "channel": {
+                    "description": "Omnius sales channel.",
+                    "type": "string",
+                    "enum": [
+                        "telesales",
+                        "retail"
+                    ]
+                },
+                "article_no": {
+                    "description": "Refers to an (legacy) article number which is related to a product\n            (e.g. pre-order hardware, hardware or accessories).",
+                    "type": "integer"
+                },
+                "available_stock_ind": {
+                    "description": "Refers to an indicator that shows whether the product is in stock or not.",
+                    "type": "boolean"
+                },
+                "hwi_indicator": {
+                    "description": "HW installment indicator sent towards the backend.",
+                    "type": "string",
+                    "enum": [
+                        "M",
+                        "N",
+                        "O"
+                    ]
+                },
+                "checkout_product": {
+                    "description": "Indicate whether product is checkout product.",
+                    "type": "boolean"
+                },
+                "pre_ordering": {
+                    "description": "The attribute is used to define in case the product is available for pre_ordering or not.",
+                    "type": "boolean"
+                },
+                "estimated_delivery_date": {
+                    "description": "this attribute defined in relation with pre_ordering to indicate the expected delivery date\n            of the preordering hardware.",
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "YYYY-MM-DD HH:MM:SS"
+                },
+                "product_type": {
+                    "description": "This refers to the filtering that is used for the package creation file and filters the\n            product types that are related to the DSL or LTE. This attribute is currently used only for Fixednet stack.",
+                    "type": "string"
+                },
+                "additional_text": {
+                    "description": "Text that is displayed in configurator when hovering over the i- icon on product level\n            if service_description is not provided.",
+                    "type": "string"
+                },
+                "confirmation_text": {
+                    "description": "Configurable text that will be displayed in the confirmation message.",
+                    "type": "string"
+                },
+                "prepaid": {
+                    "description": "Indicates whether a product is categorized as being a prepaid product or not.",
+                    "type": "boolean"
+                },
+                "minimum_contract_duration": {
+                    "description": "Displayed in configurator and in the order overview as the duration of the contract.",
+                    "type": "integer"
+                },
+                "minimum_contract_duration_unit": {
+                    "description": "Unit of the contract duration.",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "Describes the specific Cable product type (p.e. bundle, container, device, fee \u2026).",
+                    "type": "string"
+                },
+                "service_category": {
+                    "description": "Service category e.g. KAD, KAA, KAI, KUD.",
+                    "type": "string"
+                },
+                "tags": {
+                    "description": "Detailed info of Cable product.",
+                    "type": "string"
+                },
+                "display_price_repeated": {
+                    "description": "Cable product price displayed in the Configurator(Precision is upto 4 decimal points).",
+                    "type": "number",
+                    "format": "float"
+                },
+                "display_price_sliding": {
+                    "description": "Price scale used for display in configurator.",
+                    "type": "string"
+                },
+                "price_billing_frequency": {
+                    "description": "Billing price frequency.",
+                    "type": "string",
+                    "enum": [
+                        "ONCE",
+                        "MONTHLY",
+                        "ANNUAL"
+                    ]
+                },
+                "price_sliding": {
+                    "description": "Price scale used for display in configurator.",
+                    "type": "string"
+                },
+                "price_repeated": {
+                    "description": "Defines prices for billing frequency and priceSliding e.g. price_billingfrequency=1,\n     *      price_sliding=2:12:, price_repeated=0:24:39 --> first 2 month no costs then 12 months 24 EUR and then 39 EUR\n            per months.",
+                    "type": "string"
+                },
+                "relation_alternatives": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_excludes": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_upgrades": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_options": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_preselected_options": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_mandatory_options": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_components": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_devices": {
+                    "description": "",
+                    "type": "string"
+                },
+                "relation_fees": {
+                    "description": "",
+                    "type": "string"
+                },
+                "marketable": {
+                    "description": "Marketable == true shown on the GUI; marketable == false not shown on the GUI.",
+                    "type": "boolean"
+                },
+                "droppable": {
+                    "description": "",
+                    "type": "boolean"
+                },
+                "selectable": {
+                    "description": "",
+                    "type": "boolean"
+                }
+            },
+            "type": "object"
+        },
+        "ProductExport": {
+            "title": "ProductExport",
+            "description": "PCAT product data.",
+            "properties": {
+                "products": {
+                    "description": "Omnius Catalog Extract for Mobile, Cable and Fixed.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Product"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "Promotion": {
+            "title": "Promotion",
+            "description": "Promotion within Omnius catalog.",
+            "required": [
+                "stack",
+                "rule_title",
+                "rule_description",
+                "priority",
+                "is_promo",
+                "is_active",
+                "action",
+                "action_scope",
+                "action_scope_category",
+                "based_on_product",
+                "based_on_category",
+                "based_on_process_context",
+                "channel"
+            ],
+            "properties": {
+                "stack": {
+                    "description": "Line Of Business Eg. Mobile, Cable, Fixed.",
+                    "type": "string"
+                },
+                "rule_title": {
+                    "description": "name of the rule.",
+                    "type": "string"
+                },
+                "rule_description": {
+                    "description": "description of the rule",
+                    "type": "string"
+                },
+                "is_promo": {
+                    "description": "All the Sales Rules that need to be automatically executed (applied)\n     need to have is_promo = No",
+                    "type": "boolean"
+                },
+                "is_active": {
+                    "description": "indicates if the rule is active or not",
+                    "type": "boolean"
+                },
+                "action": {
+                    "description": "Indicates the product (s) that will be added to\n     the shopping cart or removed from the shopping cart",
+                    "type": "string"
+                },
+                "action_scope": {
+                    "description": "Indicates to which product the promo product will be deducted from",
+                    "type": "string"
+                },
+                "action_scope_category": {
+                    "description": "Indicate the category where the promo should be applied to.",
+                    "type": "string"
+                },
+                "channel": {
+                    "description": "The sales channel where this compatibility rule is active.",
+                    "type": "string",
+                    "enum": [
+                        "Telesales",
+                        "Retail"
+                    ]
+                },
+                "based_on_product": {
+                    "description": "Describes a product that need to be\n     * in the shopping cart in order to execute the rule",
+                    "type": "string"
+                },
+                "based_on_category": {
+                    "description": "Describe a category (in which products in the shopping\n     *      cart are grouped)\n     * that need to be available to execute rule",
+                    "type": "string"
+                },
+                "based_on_process_context": {
+                    "description": "This value will determine in which part of the\n     * lifecycle (what scenario) the sales rule is active.",
+                    "type": "string"
+                },
+                "rule_type": {
+                    "description": "Defines the type of the sales rule, either a 'normal' sales_rule or notification rule type",
+                    "type": "string"
+                },
+                "show_hint_once": {
+                    "description": "Indicates if a hint should only be displayed once",
+                    "type": "boolean"
+                },
+                "message_title": {
+                    "description": "Titel that will be displayed in the message after the sales rule has been triggered",
+                    "type": "string"
+                },
+                "messgae_text": {
+                    "description": "Text that will be displayed in the message after the sales rule has been triggered",
+                    "type": "string"
+                },
+                "based_on_red_sales_id": {
+                    "description": "Describes the red_sales_id where that needs to be part of the order to trigger the rule",
+                    "type": "string"
+                },
+                "package_type_id": {
+                    "description": "Indicates for which package type (s) the sales rule has to be executed.",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "PromotionExport": {
+            "title": "PromotionExport",
+            "description": "Omnius Catalog Promotion",
+            "properties": {
+                "promotions": {
+                    "description": "Omnius Catalog Promotion for Mobile, Cable and Fixed",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Promotion"
+                    }
+                }
+            },
+            "type": "object"
+        },
+        "Version": {
+            "title": "Catalog Version",
+            "description": "Catalog Version(s).",
+            "properties": {
+                "date": {
+                    "description": "Date when the catalog version was created. Format YYYY-MM-DD HH:MM:SS",
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "YYYY-MM-DD HH:MM:SS"
+                },
+                "log": {
+                    "description": "Log data.",
+                    "type": "string"
+                },
+                "author": {
+                    "description": "Author of the catalog.",
+                    "type": "string"
+                },
+                "file_name": {
+                    "description": "File of the catalog version import file.",
+                    "type": "string"
+                },
+                "stack": {
+                    "description": "Line of Business of the catalog",
+                    "type": "string",
+                    "enum": [
+                        "Mobile",
+                        "Cable",
+                        "Fixed"
+                    ]
+                },
+                "interface_version": {
+                    "description": "Interface Version",
+                    "type": "string"
+                },
+                "reference_data_build": {
+                    "description": "Reference data build details",
+                    "type": "string"
+                }
+            },
+            "type": "object"
+        },
+        "VersionExport": {
+            "title": "VersionExport",
+            "description": "Omnius Catalog Version(s).",
+            "properties": {
+                "versions": {
+                    "description": "Omnius Catalog Version(s) for Mobile, Cable and Fixed.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/Version"
+                    }
+                }
+            },
+            "type": "object"
+        }
+    }
+}

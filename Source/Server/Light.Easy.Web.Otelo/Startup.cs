@@ -1,5 +1,9 @@
 namespace Light.Easy.Web.Otelo
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.DataAccess.Abstractions;
@@ -32,7 +36,11 @@ namespace Light.Easy.Web.Otelo
             });
 
             services.AddSingleton<IPortfolioService, PortfolioService>();
+
+            services.AddSingleton<IBrandContainerService, OteloBrandService>();
+            services.AddSingleton<IBrandApiService, BrandApiService>();
             services.AddSingleton<IStoreWebService, StoreWebService>();
+            services.AddSingleton<ICache, Cache>();
         }
     }
 }

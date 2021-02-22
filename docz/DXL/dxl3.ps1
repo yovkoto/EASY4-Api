@@ -22,6 +22,8 @@ echo "finish: Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $he
 $psobj = ConvertFrom-Json $res.Content
 
 $ac = $psobj.access_token
+#https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/catalog/mobile
+#https://devproxy-int-osf.tradelight.net/api/export-catalog/v3/catalog/mobile?originator=EasyPortal&correlationId=123&osfChannel=retail
 
 $uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KD_931965829&originator=easyportal&correlationId=123456")
 

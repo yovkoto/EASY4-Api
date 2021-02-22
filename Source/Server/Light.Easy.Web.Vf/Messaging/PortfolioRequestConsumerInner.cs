@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Data.DTO;
+﻿using Light.Easy.Brand.Abstractions;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Store.DataAccess.Abstractions;
 using Light.Easy.Store.Web;
 using MassTransit;
@@ -13,6 +14,6 @@ namespace Light.Easy.Web.Vf.Messaging
     {
         //IStoreWebService storeWebService;
 
-        public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IPortfolioService portfolioService) : base(bus, storeWebService, portfolioService) { }
+        public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService) : base(bus, storeWebService, brandService) { }
     }
 }

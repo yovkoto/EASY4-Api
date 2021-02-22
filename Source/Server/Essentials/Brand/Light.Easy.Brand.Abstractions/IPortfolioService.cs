@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Security.Principal;
 using System.Text;
 
-namespace Light.Easy.Store.DataAccess.Abstractions
+namespace Light.Easy.Brand.Abstractions
 {
     public interface IPortfolioService
     {

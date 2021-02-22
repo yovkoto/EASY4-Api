@@ -46,5 +46,17 @@
 
             public static string ApplicationPdf = "application/pdf";
         }
+
+        public static class HttpHeaders {
+            public static string Authorization = "Authorization";
+        }
+
+        public static class Otelo
+        {
+            public static class Markets {
+                public static string Credit = "PUC";
+                public static string Debit = "PUA";
+            }
+        }
     }
 }
