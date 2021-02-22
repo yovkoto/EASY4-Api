@@ -27,9 +27,9 @@
         }
 
         [HttpGet("[action]")]
-        public async Task<bool> SendMobile()
+        public async Task<bool> SendDocumentMobile()
         {
-            this.logger.LogInformation("Sending mobile");
+            this.logger.LogInformation("SendDocumentMobile");
             return await this.ligService.SendDocumentMobile();
         }
 
