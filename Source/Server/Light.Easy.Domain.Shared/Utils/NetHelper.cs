@@ -98,9 +98,14 @@
 
                 var response = wex.Response as HttpWebResponse;
 
-                res.StatusCode = response.StatusCode;
+                if (response != null)
+                {
+                    res.StatusCode = response.StatusCode;
 
-                res.Raw = new StreamReader(wex.Response.GetResponseStream()).ReadToEnd();
+                    res.Raw = new StreamReader(response.GetResponseStream()).ReadToEnd();
+                }
+                else
+                    res.Raw = wex.Message;
             }
             catch (Exception ex)
             {

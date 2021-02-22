@@ -21,6 +21,6 @@ namespace Light.Easy.Brand.Domain
 
         public IPrincipal principal { get; set; }
 
-        public List<int> successCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK };
+        public IEnumerable<int> successCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK };
     }
 }
