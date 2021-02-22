@@ -4,7 +4,7 @@
     using Microsoft.Extensions.Logging;
 
     [ApiController]
-    [Route("/vf/de/lig3/eecc/omc")]
+    [Route("/vf/de/lig3/eecc/omc/CALLBACK-001/SendDocumentCallbackLIG-EP")]
     public class DocumentCallbackController : ControllerBase
     {
         private readonly ILogger<DocumentCallbackController> logger;

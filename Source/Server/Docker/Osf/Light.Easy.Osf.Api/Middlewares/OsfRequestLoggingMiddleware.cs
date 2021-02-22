@@ -29,6 +29,7 @@
                 {
                     sb.AppendLine($"{header.Key}: {header.Value}");
                 }
+
                 sb.AppendLine($"Scheme: {request.Scheme}");
                 sb.AppendLine($"Path: {request.Path}");
                 sb.AppendLine($"Method: {request.Method}");
