@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Osf.Domain.SessionModels;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Caching.Distributed;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Net.Http;
     using System.Threading.Tasks;
-
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Utils;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Caching.Distributed;
-    using Newtonsoft.Json;
 
     [ApiController]
     [Route("api/[controller]")]
@@ -65,22 +65,5 @@
 
             return responseObj.Token;
         }
-    }
-
-    public class ResponseObj
-    {
-        [JsonProperty("expires_in")]
-        public int Expires { get; set; }
-
-        [JsonProperty("access_token")]
-        public string Token { get; set; }
-
-        [JsonProperty("token_type")]
-        public string TokenType { get; set; }
-    }
-
-    public class RequestObj
-    {
-        public string Id { get; set; }
     }
 }

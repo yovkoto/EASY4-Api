@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj" />
   </ItemGroup>
