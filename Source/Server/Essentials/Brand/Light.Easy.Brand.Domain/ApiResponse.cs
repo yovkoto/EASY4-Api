@@ -5,8 +5,8 @@ using System.Text;
 
 namespace Light.Easy.Brand.Domain
 {
-    public class ApiResponse : IApiResponse
+    public class ApiResponse<T> //: IApiResponse<T>
     {
-        public object data { get; set; }
+        public T data { get; set; }
     }
 }

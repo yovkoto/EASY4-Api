@@ -7,7 +7,9 @@ using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Store.DataAccess.Abstractions;
 using Light.Easy.Store.Web;
+using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Request;
+using Light.Easy.Web.Otelo.Domain.Response;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -28,11 +30,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public BrandDTO GetPortfolio(EasyPrincipal principal) {
             var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-            var prodRemotePUC = this.brandApiService.Run(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+            var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
-            var prodRemotePUA = this.brandApiService.Run(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+            var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
-            var promotions = this.brandApiService.Run(new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.vodafoneId) { });
+            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>> (new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.vodafoneId) { });
 
             return prodEpm;
         }
