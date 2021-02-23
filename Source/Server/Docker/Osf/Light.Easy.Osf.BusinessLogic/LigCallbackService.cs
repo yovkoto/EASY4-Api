@@ -45,7 +45,7 @@
 
                 var item = new BestaetigeVersandEvent()
                 {
-                    bestaetigeVersandOutput = new BestaetigeVersandOutput() { auftragId = auftragId, result = true, auftragStatus = "initial", externeId = "666AC7B8581643618787BF32081CD93387F1158F-contractSummary" },
+                    bestaetigeVersandOutput = new BestaetigeVersandOutput() { auftragId = auftragId, result = true, auftragStatus = "initial", externeId = "ae9ecf43-5aaf-4b3c-925c-1e26a5785803" },
                 };
 
                 var custReaction = new customerReactionStatusResponse()
@@ -54,10 +54,10 @@
                     changed = DateTime.Now.AddMinutes(-5),
                     reactionStatus = ReactionStatusType.initiated,
                 };
-
+                var outEv = new BestaetigeVersandOutput() { };
                 var request = new sendDocumentOmCallbackRequest()
                 {
-                    Item = item,
+                    Item = custReaction,
                 };
 
                 await client.SendDocumentCallbackAsync(sh, request);

@@ -809,6 +809,7 @@
             try
             {
                 var client = await this.InitClientAsync();
+
                 scope = new OperationContextScope(client.InnerChannel); // use to add headers
 
                 OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()

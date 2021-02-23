@@ -22,7 +22,9 @@
         [HttpGet("{id}")]
         public async Task<bool> Get(string id)
         {
-            return await this.ligCallbackService.GetDocumentCallback(id);
+            // dont do this cause they write "Why are you requesting our callback"
+            //return await this.ligCallbackService.GetDocumentCallback(id);
+            return true;
         }
 
         [HttpPost]
