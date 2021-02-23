@@ -21,6 +21,11 @@ namespace Light.Easy.Osf.Api
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = "localhost";
+            });
+
             services.AddControllers();
 
             var settings = new OsfSettings();
@@ -34,7 +39,7 @@ namespace Light.Easy.Osf.Api
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            app.UseMiddleware<OsfRequestLoggingMiddleware>();
+            //app.UseMiddleware<OsfRequestLoggingMiddleware>();
 
             if (env.IsDevelopment())
             {
