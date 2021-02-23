@@ -25,12 +25,10 @@ namespace Light.Easy.Osf.Api
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
-                .UseSerilog((ctx, config) => { config.ReadFrom.Configuration(ctx.Configuration); })
-
-                // .UseSerilog((builder, config) =>
-                // {
-                //    config.Enrich.FromLogContext().WriteTo.Console().WriteTo.File("./logs/log.txt", rollingInterval: RollingInterval.Day);
-                // })
+                .UseSerilog((ctx, config) => {
+                    config.WriteTo.Console(outputTemplate:
+                            "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}");
+                })
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();

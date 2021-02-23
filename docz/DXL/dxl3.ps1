@@ -16,8 +16,11 @@ echo $body
 
 $res=(Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers)
 
+echo ""
 echo $res.Content
+echo ""
 echo "finish: Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers"
+echo ""
 
 $psobj = ConvertFrom-Json $res.Content
 
@@ -38,7 +41,11 @@ echo $body
 
 $res=(Invoke-WebRequest  -Method GET -Uri $uri -Headers $headers)
 
+echo ""
+
 echo $res.Content
+echo ""
+
 echo "finish: Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers"
 
 #https://editor.swagger.io/

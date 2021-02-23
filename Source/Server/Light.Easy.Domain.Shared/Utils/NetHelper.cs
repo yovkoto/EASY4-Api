@@ -112,7 +112,8 @@
             return res;
         }
 
-        public static AuthenticationHeaderValue GetAuthorization(string username, string password) {
+        public static AuthenticationHeaderValue GetAuthorization(string username, string password)
+        {
             return new AuthenticationHeaderValue(
                     "Basic", Convert.ToBase64String(
                         System.Text.ASCIIEncoding.ASCII.GetBytes(
@@ -174,7 +175,8 @@
 
     public class NetPath
     {
-        public static string Combine(params string[] values) {
+        public static string Combine(params string[] values)
+        {
             StringBuilder sb = new StringBuilder();
 
             for (int i = 0; i < values.Length; i++)
@@ -197,7 +199,7 @@
     {
         public string Url { get; set; }
 
-        public string ContentType => Constants.HttpContentType.ApplicationJson;
+        public string ContentType { get; set; } = Constants.HttpContentType.ApplicationJson;
 
         public object Data { get; set; }
 
