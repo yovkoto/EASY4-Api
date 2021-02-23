@@ -1,0 +1,122 @@
+{
+    "customers": [
+        {
+            "id": "KS_687917961",
+            "account": [
+                {
+                    "id": "687917961",
+                    "name": "Mobile",
+                    "accountType": "Private"
+                }
+            ],
+            "contactMedium": [
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Würzburg",
+                            "postCode": "97082",
+                            "street1": "Frankfurter Str.",
+                            "street2": "9",
+                            "id": "687917961"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Email",
+                    "characteristic": [
+                        {
+                            "emailAddress": "all@stacks.de",
+                            "id": "687917961"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "PhoneNumber",
+                    "characteristic": [
+                        {
+                            "contactType": "Mobile",
+                            "phoneNumber": "687917961",
+                            "id": "687917961"
+                        }
+                    ]
+                }
+            ],
+            "engagedParty": [
+                {
+                    "individual": {
+                        "id": "687917961",
+                        "birthDate": "1992-11-19",
+                        "familyName": "Wuropulos",
+                        "givenName": "Cora"
+                    }
+                }
+            ],
+            "paymentMethod": [
+                {
+                    "id": "687917961",
+                    "name": "GENODEM1GLS"
+                }
+            ]
+        },
+        {
+            "id": "KS_787917961",
+            "account": [
+                {
+                    "id": "787917961",
+                    "name": "Mobile",
+                    "accountType": "Private"
+                }
+            ],
+            "contactMedium": [
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Würzburg",
+                            "postCode": "97082",
+                            "street1": "Frankfurter Str.",
+                            "street2": "9",
+                            "id": "787917961"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Email",
+                    "characteristic": [
+                        {
+                            "emailAddress": "all@stacks.de",
+                            "id": "787917961"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "PhoneNumber",
+                    "characteristic": [
+                        {
+                            "contactType": "Mobile",
+                            "phoneNumber": "687917971",
+                            "id": "787917961"
+                        }
+                    ]
+                }
+            ],
+            "engagedParty": [
+                {
+                    "individual": {
+                        "id": "787917961",
+                        "birthDate": "1992-11-19",
+                        "familyName": "Wuropulos",
+                        "givenName": "Cora"
+                    }
+                }
+            ],
+            "paymentMethod": [
+                {
+                    "id": "787917961",
+                    "name": "GENODEM1GLS"
+                }
+            ]
+        }
+    ]
+}

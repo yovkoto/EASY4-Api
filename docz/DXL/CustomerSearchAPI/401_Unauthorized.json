@@ -1,0 +1,13 @@
+Scenario 01:
+{
+    "code": "401",
+    "reason": "Unauthorized Access.",
+    "message": "Access is denied due to invalid or expired token or invalid sub (agentName) or invalid aud."
+}
+
+Scenario 02:
+{
+    "code": "401",
+    "reason": "Unauthorized Access.",
+    "message": "Public key for 'retaillll' channel not found at configured location."
+}

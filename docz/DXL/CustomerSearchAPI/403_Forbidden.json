@@ -1,0 +1,5 @@
+{
+    "code": "403",
+    "reason": "Forbidden Access.",
+    "message": "This service is not in scope of the calling sub (agent) or wrong scope sent in the request."
+}

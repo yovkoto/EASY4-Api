@@ -1,0 +1,5 @@
+{
+    "code": "400",
+    "reason": "Bad request.",
+    "message": "None of the mandatory search criteria provided in request."
+}

@@ -1,0 +1,149 @@
+{
+    "customers": [
+        {
+            "id": "LK_10",
+            "account": [
+                {
+                    "id": "932932107",
+                    "name": "Cable",
+                    "accountType": "Private"
+                },
+                {
+                    "id": "600000386",
+                    "name": "Mobile",
+                    "accountType": "Private"
+                },
+                {
+                    "id": "002883602450",
+                    "name": "DSL",
+                    "accountType": "Private"
+                }
+            ],
+            "contactMedium": [
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Würzburg",
+                            "postCode": "97082",
+                            "street1": "Frankfurter Str.",
+                            "street2": "9a",
+                            "id": "932932107"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Email",
+                    "characteristic": [
+                        {
+                            "emailAddress": "cora_wuro@yahoo.de",
+                            "id": "932932107"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Würzburg",
+                            "postCode": "97082",
+                            "street1": "Frankfurter Str.",
+                            "street2": "9a",
+                            "id": "600000386"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Email",
+                    "characteristic": [
+                        {
+                            "emailAddress": "all@stacks.de",
+                            "id": "600000386"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "PhoneNumber",
+                    "characteristic": [
+                        {
+                            "contactType": "Mobile",
+                            "phoneNumber": "01629905071",
+                            "id": "600000386"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Würzburg",
+                            "postCode": "97082",
+                            "street1": "Frankfurter Str.",
+                            "street2": "9a",
+                            "id": "002883602450"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Email",
+                    "characteristic": [
+                        {
+                            "emailAddress": "Cora@hpe.com",
+                            "id": "002883602450"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "PhoneNumber",
+                    "characteristic": [
+                        {
+                            "contactType": "Fixed",
+                            "phoneNumber": "0612387777",
+                            "id": "002883602450"
+                        }
+                    ]
+                }
+            ],
+            "engagedParty": [
+                {
+                    "individual": {
+                        "id": "932932107",
+                        "birthDate": "1992-11-19",
+                        "familyName": "Wuropulos",
+                        "givenName": "Cora"
+                    }
+                },
+                {
+                    "individual": {
+                        "id": "600000386",
+                        "birthDate": "1992-11-19",
+                        "familyName": "Wuropulos",
+                        "givenName": "Cora"
+                    }
+                },
+                {
+                    "individual": {
+                        "id": "002883602450",
+                        "birthDate": "1992-11-19",
+                        "familyName": "Wuropulos",
+                        "givenName": "Cora"
+                    }
+                }
+            ],
+            "paymentMethod": [
+                {
+                    "id": "932932107",
+                    "name": "GENODEM1GLS"
+                },
+                {
+                    "id": "600000386",
+                    "name": "GENODEM1GLS"
+                },
+                {
+                    "id": "002883602450",
+                    "name": "GENODEM1GLS"
+                }
+            ]
+        }
+    ]
+}

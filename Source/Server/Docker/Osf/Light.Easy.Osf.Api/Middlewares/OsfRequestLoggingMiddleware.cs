@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.Api.Middlewares
 {
     using System;
+    using System.IO;
     using System.Text;
     using System.Threading.Tasks;
     using Microsoft.AspNetCore.Http;
@@ -38,11 +39,20 @@
                 sb.AppendLine($"ContentType: {request.ContentType}");
                 sb.AppendLine($"Path: {request.Path}");
 
-                var buffer = new byte[Convert.ToInt32(request.ContentLength)];
-                await request.Body.ReadAsync(buffer, 0, buffer.Length);
-                string bodyAsText = Encoding.UTF8.GetString(buffer);
+                request.EnableBuffering();
 
-                sb.AppendLine($"Body: {bodyAsText}");
+                // Leave the body open so the next middleware can read it.
+                using (var reader = new StreamReader(
+                    context.Request.Body,
+                    encoding: Encoding.UTF8,
+                    detectEncodingFromByteOrderMarks: false,
+                    leaveOpen: true))
+                {
+                    var body = await reader.ReadToEndAsync();
+                    request.Body.Position = 0;
+
+                    sb.AppendLine($"Body: {body}");
+                }
 
                 this.logger.LogInformation(sb.ToString());
 

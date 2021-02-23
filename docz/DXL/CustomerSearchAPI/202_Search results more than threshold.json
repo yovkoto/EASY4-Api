@@ -1,0 +1,5 @@
+{
+    "code": "202",
+    "reason": "Search results more than threshold of 10.",
+    "message": "There are 10+ search results. Please try again with new search criteria."
+}
