@@ -17,5 +17,7 @@ namespace Light.Easy.Brand.Abstractions
         object model { get; set; }
 
         IPrincipal principal { get; set; }
+
+        IEnumerable<int> successCodes { get; }
     }
 }

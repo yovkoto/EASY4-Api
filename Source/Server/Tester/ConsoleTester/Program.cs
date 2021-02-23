@@ -8,6 +8,8 @@ namespace ConsoleTester
     {
         static void Main(string[] args)
         {
+            Console.WriteLine("Press enter to step in");
+            Console.ReadLine();
             (new OteloTester()).Run();
         }
     }

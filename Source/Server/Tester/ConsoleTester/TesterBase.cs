@@ -14,6 +14,7 @@ namespace ConsoleTester
             ContainerContext.Current = new ContainerContext(new Light.Easy.Domain.Shared.Configuration.EasyConfiguration()
             {
                 AppKey = key,
+                
                 Global = new Light.Easy.Domain.Shared.Configuration.EasyConfiguration.ContainerConfiguration()
                 {
                     Cache = new Light.Easy.Domain.Shared.Configuration.EasyBus()
@@ -25,6 +26,16 @@ namespace ConsoleTester
                     },
                     Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer> {
                         new Light.Easy.Domain.Shared.Configuration.EasyContainer() {  }
+                    }
+                },
+                Local = new ContainerConfiguration() { 
+                    Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyInterface>() { 
+                        new Light.Easy.Domain.Shared.Configuration.EasyInterface() { 
+                            id = ContainerContext.ApiBrand,
+                            url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
+                            username = "otelo-easy",
+                            password = "7AuYJnFqsM3JHRjW"
+                        }
                     }
                 }
             });

@@ -7,6 +7,6 @@ namespace Light.Easy.Brand.Abstractions
 {
     public interface IBrandApiService
     {
-        IApiResponse Run(IApiRequest request);
+        IApiResponse<D> Run<T,D>(IApiRequest request) where T : IApiResponse<D>, new();
     }
 }
