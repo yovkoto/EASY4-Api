@@ -22,31 +22,42 @@
             this.serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
         }
 
-        public async Task<bool> GetDocumentCallback()
+        public async Task<bool> GetDocumentCallback(string auftragId)
         {
             OperationContextScope scope = null;
             try
             {
                 var client = await this.InitClientAsync();
+
                 scope = new OperationContextScope(client.InnerChannel); // use to add headers
 
-                //OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
-                //{
-                //    Headers =
-                //        {
-                //            { "CallbackName", this.callbackUrl },
-                //            { "CallbackServiceName", this.callbackUrl },
-                //            { "quellenId", "EASYPORTAL" },
-                //            { "Auftraggeber", "99999999" },
-                //        },
-                //};
-
+                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                {
+                    Headers =
+                         {
+                             { "quellenId", "EASYPORTAL" },
+                             { "Auftraggeber", "99999999" },
+                         },
+                };
                 var sh = new SecurityHeaderType()
                 {
                 };
 
+                var item = new BestaetigeVersandEvent()
+                {
+                    bestaetigeVersandOutput = new BestaetigeVersandOutput() { auftragId = auftragId, result = true, auftragStatus = "initial", externeId = "666AC7B8581643618787BF32081CD93387F1158F-contractSummary" },
+                };
+
+                var custReaction = new customerReactionStatusResponse()
+                {
+                    requestId = auftragId,
+                    changed = DateTime.Now.AddMinutes(-5),
+                    reactionStatus = ReactionStatusType.initiated,
+                };
+
                 var request = new sendDocumentOmCallbackRequest()
                 {
+                    Item = item,
                 };
 
                 await client.SendDocumentCallbackAsync(sh, request);
@@ -59,7 +70,7 @@
             }
             finally
             {
-                scope.Dispose();
+               scope.Dispose();
             }
         }
 
