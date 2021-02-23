@@ -1,0 +1,523 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Customer Search API",
+    "description": "API for search customer.\n        This API has entity definitions borrowed from the following TM Forum open APIs:\n        TMF 629 – Customer Management\n        TMF 632 – Party API",
+    "version": "1.0.0"
+  },
+  "basePath": "/api/customer/v3/",
+  "schemes": [
+    "https"
+  ],
+  "produces": [
+    "application/json;charset=utf-8"
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "tags": [
+          "Indexsearch"
+        ],
+        "summary": "Search customer(s)",
+        "description": "Search for existing customer(s)",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "JWT",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "originator",
+            "in": "query",
+            "description": "originator (calling application)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "correlationId",
+            "in": "query",
+            "description": "CorrelationId to be use for logging purpose",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "description": "Customer id BAN for Mobile, Customer/Contract number for Fixed and Cable",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "phoneNumber",
+            "in": "query",
+            "description": "Phonenumber of the customer.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "givenName",
+            "in": "query",
+            "description": "Firstname of the customer.",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "familyName",
+            "in": "query",
+            "description": "Lastname of the customer, Business name (for SOHO-customers).",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "birthDate",
+            "in": "query",
+            "description": "Birthdate of the customer. Format YYYY-MM-DD.",
+            "required": false,
+            "type": "string",
+            "format": "YYYY-MM-DD"
+          },
+          {
+            "name": "postalCode",
+            "in": "query",
+            "description": "Post Code of the customer",
+            "required": false,
+            "type": "integer",
+            "maximum": 5,
+            "minimum": 5
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "description": "City of the customer",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "street",
+            "in": "query",
+            "description": "Street Name of the customer",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "street1",
+            "in": "query",
+            "description": "Housenumber of the customer",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "street2",
+            "in": "query",
+            "description": "Housenumber addition of the customer.",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "$ref": "#/definitions/SearchCustomerResponse"
+            }
+          },
+          "202": {
+            "description": "Request accepted, but no content in response",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized Access",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden Access",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "404": {
+            "description": "Service Not Found",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/Error"
+            }
+          }
+        },
+        "deprecated": false
+      }
+    }
+  },
+  "definitions": {
+    "Account": {
+      "description": "Account reference. A account may be a party account or a financial account.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "Unique identifier of the account in Legacy system.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name of the account.",
+          "type": "string"
+        },
+        "accountType": {
+          "description": "A categorization of an account, such as individual, joint, and so forth, whose\n       instances share some of the same characteristics. Note: for flexibility we use a String here but an\n       implementation may use an enumeration with a limited list of valid values.",
+          "type": "string",
+          "enum": [
+            "Private",
+            "Soho"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Characteristic": {
+      "description": "Describes a given characteristic of an object or entity through a name/value pair.",
+      "required": [
+        "name",
+        "value"
+      ],
+      "properties": {
+        "name": {
+          "description": "Name of the characteristic.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value of the characteristic.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ContactMedium": {
+      "description": "Indicates the contact medium that could be used to contact the party.",
+      "required": [
+        "mediumType",
+        "characteristic"
+      ],
+      "properties": {
+        "mediumType": {
+          "description": "Indicates the contact medium that could be used to contact the party.",
+          "type": "string",
+          "enum": [
+            "Address",
+            "Email",
+            "PhoneNumber"
+          ]
+        },
+        "characteristic": {
+          "description": "Any additional characteristic(s) of this contact medium.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MediumCharacteristic"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer details.",
+      "required": [
+        "id",
+        "engagedParty"
+      ],
+      "properties": {
+        "id": {
+          "description": "Unique (OSF) identifier for Customer.",
+          "type": "string"
+        },
+        "account": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Account"
+          }
+        },
+        "contactMedium": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ContactMedium"
+          }
+        },
+        "engagedParty": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/EngagedParty"
+          }
+        },
+        "paymentMethod": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PaymentMethodRef"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "EngagedParty": {
+      "description": "The party - an organization or an individual - that is engaged as a customer. Either individual or\n     organization must be chosen (not both).",
+      "properties": {
+        "individual": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Individual"
+          }
+        },
+        "organization": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Organization"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "Error": {
+      "description": "Used when an API throws an Error, typically with a HTTP error response-code (3xx, 4xx, 5xx).",
+      "required": [
+        "code",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "description": "Response code in case of an error response.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Explanation of the reason for the error which can be shown to a client user.",
+          "type": "string"
+        },
+        "message": {
+          "description": "More details and corrective actions related to the error which can be shown to a\n           client user.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "IndexSearchParameter": {
+      "description": "Properties specific to Index SearchParameter object.\n     Internal Use only. Not required for calling parties.",
+      "properties": {
+        "phoneNumber": {
+          "description": "Phonenumber of the customer.",
+          "type": "string"
+        },
+        "givenName": {
+          "description": "Firstname of the customer.",
+          "type": "string"
+        },
+        "familyName": {
+          "description": "Lastname of the customer, Business name (for SOHO-customers).",
+          "type": "string"
+        },
+        "birthDate": {
+          "description": "Birthdate of the customer. Format YYYY-MM-DD.",
+          "type": "string",
+          "format": "YYYY-MM-DD"
+        },
+        "street": {
+          "description": "Street Name of the customer.",
+          "type": "string"
+        },
+        "postalCode": {
+          "description": "Post Code of the customer.",
+          "type": "string"
+        },
+        "city": {
+          "description": "City of the customer.",
+          "type": "string"
+        },
+        "street1": {
+          "description": "Housenumber of the customer.",
+          "type": "string"
+        },
+        "street2": {
+          "description": "Housenumber addition of the customer.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Customer id BAN for Mobile, Customer/Contract number for Fixed and Cable.",
+          "type": "string"
+        },
+        "originator": {
+          "description": "originator (calling application).",
+          "type": "string"
+        },
+        "correlationId": {
+          "description": "CorrelationId to be use for logging purpose.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Individual": {
+      "description": "Individual represents a single human being (a man, woman or child). The individual can be a\n     customer, an employee or any other person that the organization needs to store information about.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "Links an individual to an account (account.id).",
+          "type": "string"
+        },
+        "birthDate": {
+          "description": "Birth date of customer. Format YYYY-MM-DD.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "familyName": {
+          "description": "Last name of the individual.",
+          "type": "string"
+        },
+        "givenName": {
+          "description": "First name of the individual.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MediumCharacteristic": {
+      "description": "Describes the contact medium characteristics that could be used to contact a party\n     (an individual or an organization).",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "city": {
+          "description": "The city.",
+          "type": "string"
+        },
+        "postCode": {
+          "description": "PostCode.",
+          "type": "string"
+        },
+        "street1": {
+          "description": "Describes the street.",
+          "type": "string"
+        },
+        "street2": {
+          "description": "Complementary street description (House Number + Addition).",
+          "type": "string"
+        },
+        "contactType": {
+          "description": "The type of contact, for example: phone number such as mobile, fixed home,\n           fixed office. postal address such as shipping instalation…",
+          "type": "string",
+          "enum": [
+            "Mobile",
+            "Fixed"
+          ]
+        },
+        "emailAddress": {
+          "description": "Full email address in standard format.",
+          "type": "string"
+        },
+        "phoneNumber": {
+          "description": "The primary phone number of the contact.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Links characteristic to an account (account.id).",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Organization": {
+      "description": "Organization represents a group of people identified by shared interests or purpose. Examples\n     include business, department and enterprise. Because of the complex nature of many businesses, both organizations\n     and organization units are represented by the same data.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "Links an organization to an account (account.id).",
+          "type": "string"
+        },
+        "name": {
+          "description": "Organization name (department name for example).",
+          "type": "string"
+        },
+        "partyCharacteristic": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Characteristic"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "PaymentMethodRef": {
+      "description": "PaymentMethod reference. A payment method defines a specific mean of payment (e.g direct debit).",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "Links payment method to an account (account.id).",
+          "type": "string"
+        },
+        "name": {
+          "description": "Customer Bank Identifier Code (BIC).",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchCustomerResponse": {
+      "title": "SearchCustomerResponse",
+      "description": "Customer details.",
+      "properties": {
+        "customers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Customer"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "SearchParameter": {
+      "description": "Base SearchParameter object. Internal Use only. Not required for calling parties.",
+      "properties": {
+        "id": {
+          "description": "Customer id BAN for Mobile, Customer/Contract number for Fixed and Cable.",
+          "type": "string"
+        },
+        "originator": {
+          "description": "originator (calling application).",
+          "type": "string"
+        },
+        "correlationId": {
+          "description": "CorrelationId to be use for logging purpose.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  }
+}

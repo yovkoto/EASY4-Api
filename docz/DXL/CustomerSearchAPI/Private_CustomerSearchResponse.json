@@ -1,0 +1,63 @@
+{
+    "customers": [
+        {
+            "id": "KS_109536207",
+            "account": [
+                {
+                    "id": "109536207",
+                    "name": "Mobile",
+                    "accountType": "Private"
+                }
+            ],
+            "contactMedium": [
+                {
+                    "mediumType": "Address",
+                    "characteristic": [
+                        {
+                            "city": "Abensberg",
+                            "postCode": "93326",
+                            "street1": "An den Sandwellen",
+                            "street2": "19",
+                            "id": "109536207"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "Email",
+                    "characteristic": [
+                        {
+                            "emailAddress": "meineaddresse@zuhause.de",
+                            "id": "109536207"
+                        }
+                    ]
+                },
+                {
+                    "mediumType": "PhoneNumber",
+                    "characteristic": [
+                        {
+                            "contactType": "Mobile",
+                            "phoneNumber": "016230901820",
+                            "id": "109536207"
+                        }
+                    ]
+                }
+            ],
+            "engagedParty": [
+                {
+                    "individual": {
+                        "id": "109536207",
+                        "birthDate": "1992-12-07",
+                        "familyName": "Ettengruber",
+                        "givenName": "Florian"
+                    }
+                }
+            ],
+            "paymentMethod": [
+                {
+                    "id": "109536207",
+                    "name": "NOLADE21DUD"
+                }
+            ]
+        }
+    ]
+}

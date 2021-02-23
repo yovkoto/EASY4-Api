@@ -1,0 +1,55 @@
+{
+   "customers":[
+      {
+         "id":"KD_10032011",
+         "account":[
+            {
+               "id":"10032011",
+               "name":"Cable",
+               "accountType":"Soho"
+            }
+         ],
+         "contactMedium":[
+            {
+               "mediumType":"Address",
+               "characteristic":[
+                  {
+                     "city":"Berlin",
+                     "postCode":"27570",
+                     "street1":"Kaistr.",
+                     "street2":"121",
+                     "id":"10032011"
+                  }
+               ]
+            },
+            {
+               "mediumType":"Email",
+               "characteristic":[
+                  {
+                     "emailAddress":"christian@lienbacher.de",
+                     "id":"10032011"
+                  }
+               ]
+            }
+         ],
+         "engagedParty":[
+            {
+               "organization":{
+                  "id":"10032011",
+                  "name":"Vogel Group",
+                  "partyCharacteristic":{
+                     "name":"full name",
+                     "value":"Christian Lienbacher"
+                  }
+               }
+            }
+         ],
+         "paymentMethod":[
+            {
+               "id":"10032011",
+               "name":"HYVEDEMM015"
+            }
+         ]
+      }
+   ]
+}

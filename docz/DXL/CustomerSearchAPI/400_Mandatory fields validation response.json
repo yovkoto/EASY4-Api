@@ -1,0 +1,5 @@
+{
+    "code": "400",
+    "reason": "Bad request.",
+    "message": "familyName, birthDate, postalCode field(s) are mandatory or format is not correct."
+}
