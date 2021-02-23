@@ -12,17 +12,18 @@
     using Light.Easy.Osf.Cs;
     using Light.Easy.Osf.Domain;
     using LigReference;
+    using Microsoft.Extensions.Options;
 
     internal class LigService : ILigService
     {
-        private readonly OsfSettings configuration;
+        private readonly OsfSettings settings;
         private readonly string callbackUrl;
         private readonly IServiceProvider serviceProvider;
 
-        public LigService(OsfSettings configuration, IServiceProvider serviceProvider)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider)
         {
-            this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            this.callbackUrl = configuration.Lig.CallbackUrl;
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.callbackUrl = this.settings.Lig.CallbackUrl;
 
             this.serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
         }
@@ -887,9 +888,9 @@
 
         private async Task<OMTypeClient> InitClientAsync()
         {
-            string ligUrl = this.configuration.Lig.LigUrl;
+            string ligUrl = this.settings.Lig.LigUrl;
 
-            bool passCert = this.configuration.Lig.Certificate.UseCert;
+            bool passCert = this.settings.Lig.Certificate.UseCert;
 
             BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
 
@@ -909,7 +910,7 @@
             if (passCert)
             {
                 // security => // not needed proxy will do it for us
-                X509Certificate2 certificate = new X509Certificate2(this.configuration.Lig.Certificate.CertName, this.configuration.Lig.Certificate.CertPass);
+                X509Certificate2 certificate = new X509Certificate2(this.settings.Lig.Certificate.CertName, this.settings.Lig.Certificate.CertPass);
                 client.ClientCredentials.ClientCertificate.Certificate = certificate;
                 client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
             }

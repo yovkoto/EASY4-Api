@@ -26,14 +26,13 @@ namespace Light.Easy.Osf.Api
                 options.Configuration = "localhost";
             });
 
-            services.AddControllers();
+            services.AddSingleton(this.Configuration);
 
-            var settings = new OsfSettings();
-            this.Configuration.Bind(settings);
-
-            services.AddSingleton(settings);
+            services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
 
             services.AddServices(); // from .ServiceLocator
+
+            services.AddControllers();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
