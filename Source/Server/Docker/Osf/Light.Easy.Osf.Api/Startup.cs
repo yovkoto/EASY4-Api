@@ -32,7 +32,7 @@ namespace Light.Easy.Osf.Api
 
             services.AddServices(); // from .ServiceLocator
 
-            services.AddControllers();
+            services.AddControllers().AddXmlDataContractSerializerFormatters();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

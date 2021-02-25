@@ -1,36 +1,36 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
+    using System;
+    using System.Threading.Tasks;
+    using System.Xml;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase
     {
         private readonly ILogger<DocumentCallbackController> logger;
-        private readonly ILigCallbackService ligCallbackService;
+        private readonly ILigService ligService;
 
-        public DocumentCallbackController(ILogger<DocumentCallbackController> logger, ILigCallbackService ligCallbackService)
+        public DocumentCallbackController(ILogger<DocumentCallbackController> logger, ILigService ligService)
         {
             this.logger = logger;
-            this.ligCallbackService = ligCallbackService ?? throw new ArgumentNullException(nameof(ligCallbackService));
+            this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
         }
 
-        [HttpGet("{id}")]
-        public async Task<bool> Get(string id)
+        [HttpGet]
+        public string Get()
         {
-            // dont do this cause they write "Why are you requesting our callback"
-            //return await this.ligCallbackService.GetDocumentCallback(id);
-            return true;
+            return "ok";
         }
 
         [HttpPost]
-        public string Post()
+        public async Task<bool> Post([FromBody] XmlElement xmlElement)
         {
-            return "works";
+            this.logger.LogInformation("Recieved callback");
+            return await this.ligService.SaveDocument(xmlElement);
         }
     }
 }

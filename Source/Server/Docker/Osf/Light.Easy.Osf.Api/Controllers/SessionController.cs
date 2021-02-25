@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.Domain.SessionModels;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Caching.Distributed;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Route("api/[controller]")]
@@ -60,7 +60,8 @@
             await this.cache.SetStringAsync(input.Id, responseObj.Token, new DistributedCacheEntryOptions
             {
                 AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(3),
-                //AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(t.Expires),
+
+                // AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(t.Expires),
             });
 
             return responseObj.Token;
