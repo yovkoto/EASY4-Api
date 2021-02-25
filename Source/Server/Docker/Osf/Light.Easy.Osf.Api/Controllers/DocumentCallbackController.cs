@@ -7,7 +7,7 @@
     using System.Threading.Tasks;
 
     [ApiController]
-    [Route("/vf/de/lig3/eecc/omc/CALLBACK-001/SendDocumentCallbackLIG-EP")]
+    [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase
     {
         private readonly ILogger<DocumentCallbackController> logger;
