@@ -57,7 +57,7 @@
 
             var responseObj = JsonConvert.DeserializeObject<ResponseObj>(res.Raw);
 
-            await this.cache.SetStringAsync(input.Id, responseObj.Token, new DistributedCacheEntryOptions()
+            await this.cache.SetStringAsync(input.Id, responseObj.Token, new DistributedCacheEntryOptions
             {
                 AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(3),
                 //AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(t.Expires),

@@ -145,15 +145,19 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ContractManager", "Contract
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Brand", "Brand", "{00844186-C233-484B-960F-6E0086878248}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Brand.Abstractions", "Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj", "{5C32C59D-9E76-4896-8A4D-6647FA1E9323}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Brand.Abstractions", "Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj", "{5C32C59D-9E76-4896-8A4D-6647FA1E9323}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Brand.BusinessLogic", "Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj", "{5E465119-7C42-4CAF-825B-1B54BF7311BE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Brand.BusinessLogic", "Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj", "{5E465119-7C42-4CAF-825B-1B54BF7311BE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Brand.Domain", "Essentials\Brand\Light.Easy.Brand.Domain\Light.Easy.Brand.Domain.csproj", "{4B779553-63F4-4A9C-A1BC-49EEBB1A09C0}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Brand.Domain", "Essentials\Brand\Light.Easy.Brand.Domain\Light.Easy.Brand.Domain.csproj", "{4B779553-63F4-4A9C-A1BC-49EEBB1A09C0}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cache", "Cache", "{BB2BD171-F7D7-4D81-9425-3753EDDE5857}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Cache.Redis", "Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj", "{90B36488-0379-44C3-8C28-991370457B8A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Redis", "Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj", "{90B36488-0379-44C3-8C28-991370457B8A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{DA798577-D6C8-4C7C-BB3B-103A0FDD6FDC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Core.Api", "..\Light.Easy.Core.Api\Light.Easy.Core.Api.csproj", "{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -389,6 +393,10 @@ Global
 		{90B36488-0379-44C3-8C28-991370457B8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{90B36488-0379-44C3-8C28-991370457B8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{90B36488-0379-44C3-8C28-991370457B8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -452,6 +460,7 @@ Global
 		{4B779553-63F4-4A9C-A1BC-49EEBB1A09C0} = {00844186-C233-484B-960F-6E0086878248}
 		{BB2BD171-F7D7-4D81-9425-3753EDDE5857} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
 		{90B36488-0379-44C3-8C28-991370457B8A} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
+		{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6} = {DA798577-D6C8-4C7C-BB3B-103A0FDD6FDC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
