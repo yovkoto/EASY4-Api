@@ -59,6 +59,7 @@
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",
+                            EmailAddress = "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.eng,
                             Ort = "UNBEKANNT",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
@@ -849,10 +850,9 @@
                     customerReaction = new customerReaction()
                     {
                         callbackName = this.callbackUrl,
-
-                        // interval = "2h",
-                        // totalReminders = "3",
-                        // validUntil = DateTime.Now.AddDays(1)
+                        interval = "2h",
+                        totalReminders = "3",
+                        validUntil = DateTime.Now.AddDays(1),
                     },
                 };
 
