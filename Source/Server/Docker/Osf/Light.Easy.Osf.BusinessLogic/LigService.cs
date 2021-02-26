@@ -299,7 +299,7 @@
             {
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.esb,
+                Item = KommunikationsArt.esb, 
                 mandant = Mandant.A,
                 useCase = "FixedNetCS",
                 archiv = true,
