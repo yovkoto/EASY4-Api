@@ -56,6 +56,8 @@
             writer.WriteAttributeString("xmlns", "om1", null, "http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction");
             writer.WriteAttributeString("xmlns", "xsi", null, "http://www.w3.org/2001/XMLSchema-instance");
             writer.WriteAttributeString("xmlns", "xsd", null, "http://www.w3.org/2001/XMLSchema");
+            writer.WriteAttributeString("xmlns", "calb", null, "http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001");
+            writer.WriteAttributeString("xmlns", "epsm2", null, "http://www.arcor.net/EPSM-BaseTypes-001");
         }
     }
 }

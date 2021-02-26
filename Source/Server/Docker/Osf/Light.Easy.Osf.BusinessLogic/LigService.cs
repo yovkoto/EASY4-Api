@@ -1,6 +1,14 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Cs;
+    using Light.Easy.Osf.Domain.Settings;
+    using LigReference;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using System;
+    using System.Collections.Generic;
+    using System.IO;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -8,23 +16,48 @@
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
-    using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Cs;
-    using Light.Easy.Osf.Domain;
-    using LigReference;
+    using System.Xml.XPath;
 
     internal class LigService : ILigService
     {
-        private readonly OsfSettings configuration;
+        private readonly OsfSettings settings;
         private readonly string callbackUrl;
         private readonly IServiceProvider serviceProvider;
+        private readonly ILogger<LigService> logger;
 
-        public LigService(OsfSettings configuration, IServiceProvider serviceProvider)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger)
         {
-            this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-            this.callbackUrl = configuration.Lig.CallbackUrl;
+            this.settings = settings.CurrentValue;
+            this.callbackUrl = this.settings.Lig.CallbackUrl;
 
-            this.serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
+            this.serviceProvider = serviceProvider;
+            this.logger = logger;
+        }
+
+        public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
+        {
+            var sh = new SecurityHeaderType()
+            {
+            };
+
+            var am = new AppMonDetailsType()
+            {
+                bpId = "AAA",
+                bpName = "BBB",
+                callingApp = "EASYPORTAL",
+                initiator = "ME",
+                boId = "0",
+            };
+
+            var client = await this.InitClientAsync();
+            var res = await client.UpdateCustomerReactionStatusServiceAsync(sh, am, new updateCustomerReactionStatusService()
+            {
+                reactionStatus = updateCustomerReactionStatusServiceReactionStatus.confirmed,
+                timestamp = DateTime.Now,
+                requestId = requestId,
+            });
+
+            return res.customerReactionStatusResponse.errorCode == null;
         }
 
         public async Task<bool> SendDocumentMobile()
@@ -58,6 +91,7 @@
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",
+                            EmailAddress = "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.eng,
                             Ort = "UNBEKANNT",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
@@ -802,12 +836,37 @@
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
+        public async Task<bool> SaveDocument(XmlElement xmlElement)
+        {
+            XmlDocument doc = new XmlDocument();
+            doc.LoadXml(xmlElement.OuterXml);
+
+            var nav = xmlElement.CreateNavigator();
+            var nsmgr = this.GetAllNamespaces(doc);
+
+            string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
+            string auftragId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
+
+            string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
+            string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
+            string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
+
+            string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
+
+            this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
+
+            await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
+
+            return true;
+        }
+
         private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             OperationContextScope scope = null;
             try
             {
                 var client = await this.InitClientAsync();
+
                 scope = new OperationContextScope(client.InnerChannel); // use to add headers
 
                 OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
@@ -847,10 +906,9 @@
                     customerReaction = new customerReaction()
                     {
                         callbackName = this.callbackUrl,
-
-                        // interval = "2h",
-                        // totalReminders = "3",
-                        // validUntil = DateTime.Now.AddDays(1)
+                        interval = "2h",
+                        totalReminders = "3",
+                        validUntil = DateTime.Now.AddDays(1),
                     },
                 };
 
@@ -887,9 +945,9 @@
 
         private async Task<OMTypeClient> InitClientAsync()
         {
-            string ligUrl = this.configuration.Lig.LigUrl;
+            string ligUrl = this.settings.Lig.LigUrl;
 
-            bool passCert = this.configuration.Lig.Certificate.UseCert;
+            bool passCert = this.settings.Lig.Certificate.UseCert;
 
             BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
 
@@ -909,7 +967,7 @@
             if (passCert)
             {
                 // security => // not needed proxy will do it for us
-                X509Certificate2 certificate = new X509Certificate2(this.configuration.Lig.Certificate.CertName, this.configuration.Lig.Certificate.CertPass);
+                X509Certificate2 certificate = new X509Certificate2(this.settings.Lig.Certificate.CertName, this.settings.Lig.Certificate.CertPass);
                 client.ClientCredentials.ClientCertificate.Certificate = certificate;
                 client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
             }
@@ -919,6 +977,30 @@
             await client.OpenAsync();
 
             return client;
+        }
+
+        private XmlNamespaceManager GetAllNamespaces(XmlDocument xDoc)
+        {
+            XmlNamespaceManager result = new XmlNamespaceManager(xDoc.NameTable);
+
+            IDictionary<string, string> localNamespaces = null;
+            XPathNavigator xNav = xDoc.CreateNavigator();
+            while (xNav.MoveToFollowing(XPathNodeType.Element))
+            {
+                localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
+                foreach (var localNamespace in localNamespaces)
+                {
+                    string prefix = localNamespace.Key;
+                    if (string.IsNullOrEmpty(prefix))
+                    {
+                        prefix = "DEFAULT";
+                    }
+
+                    result.AddNamespace(prefix, localNamespace.Value);
+                }
+            }
+
+            return result;
         }
 
         /*

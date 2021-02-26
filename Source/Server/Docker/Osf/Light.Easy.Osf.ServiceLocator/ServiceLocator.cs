@@ -9,7 +9,9 @@
         public static IServiceCollection AddServices(this IServiceCollection services)
         {
             return services
-                .AddScoped<ILigService, LigService>();
+                .AddScoped<ILigService, LigService>()
+                .AddScoped<ISessionService, SessionService>()
+                .AddScoped<ILigCallbackService, LigCallbackService>();
         }
 
         public static IServiceCollection AddRepositories(this IServiceCollection services)
