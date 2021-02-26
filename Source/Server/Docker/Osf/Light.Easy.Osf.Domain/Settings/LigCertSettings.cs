@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Osf.Domain
+﻿namespace Light.Easy.Osf.Domain.Settings
 {
     public class LigCertSettings
     {

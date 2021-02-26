@@ -1,5 +1,11 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Cs;
+    using Light.Easy.Osf.Domain.Settings;
+    using LigReference;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -11,12 +17,6 @@
     using System.Xml;
     using System.Xml.Serialization;
     using System.Xml.XPath;
-    using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Cs;
-    using Light.Easy.Osf.Domain;
-    using LigReference;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
 
     internal class LigService : ILigService
     {

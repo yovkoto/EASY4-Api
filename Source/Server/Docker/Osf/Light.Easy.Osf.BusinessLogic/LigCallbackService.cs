@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using LigCallbackReference;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Options;
     using System;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
     using System.Threading.Tasks;
-    using LigCallbackReference;
-    using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Domain;
-    using Microsoft.Extensions.Options;
 
     internal class LigCallbackService : ILigCallbackService
     {
@@ -70,7 +70,7 @@
             }
             finally
             {
-               scope.Dispose();
+                scope.Dispose();
             }
         }
 
