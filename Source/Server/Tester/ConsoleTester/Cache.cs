@@ -8,6 +8,7 @@ using System.Text;
 
 namespace ConsoleTester
 {
+    /*
     public enum ECacheType
     {
         Redis = 0
@@ -106,4 +107,5 @@ namespace ConsoleTester
             Console.WriteLine("Cache:" + o.connection);
         }
     }
+    */
 }

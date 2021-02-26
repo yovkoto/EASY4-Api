@@ -21,6 +21,10 @@ namespace Light.Easy.Cache.Redis
             return default;
         }
 
+        public override T GetObject<T>(ICacheable item) {
+            return this.GetObject<T>(item.key);
+        }
+
         public override void SetObject<T>(string key, T item)
         {
             var cache = RedisConnectorHelper.Connection.GetDatabase();
@@ -31,6 +35,8 @@ namespace Light.Easy.Cache.Redis
     public abstract class CacheBase : ICache
     {
         public abstract T GetObject<T>(string key);
+
+        public abstract T GetObject<T>(ICacheable item);
 
         public abstract void SetObject<T>(string key, T item);
     }

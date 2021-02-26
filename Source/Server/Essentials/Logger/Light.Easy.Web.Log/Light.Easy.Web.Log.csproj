@@ -8,5 +8,13 @@
     <Folder Include="Controllers\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="MassTransit" Version="7.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj" />
+  </ItemGroup>
+
 
 </Project>

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using Light.Easy.Domain.Common;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -73,7 +74,10 @@
 
                     if (net.Data != null)
                     {
-                        sw.Write(net.Data);
+                        if(net.Data is object)
+                            sw.Write(JsonConvert.SerializeObject(net.Data));
+                        else 
+                            sw.Write(net.Data);
                     }
 
                     sw.Close();

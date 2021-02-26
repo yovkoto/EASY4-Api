@@ -68,6 +68,10 @@ namespace Light.Easy.Domain.Security
                 identity = new EasyIdentity() { 
                     Name = username,
                 },
+                Claims = new List<Claim>() { 
+                    new Claim(EasyClaimTypes.RetailerClaims.RetailerName, "lightds"),
+                    new Claim(EasyClaimTypes.RetailerClaims.RetailerVoId, "99999999")
+                },
                 Roles = "user".Split(';').ToList()
             };
         }
@@ -142,6 +146,31 @@ namespace Light.Easy.Domain.Security
                 res.Add(new Claim(ClaimTypes.Role, r));
 
             return res;
+        }
+
+        string GetClaimValue(string key) {
+            if (this.Claims != null)
+            {
+                var c = this.Claims.Where(c => c.Type == key).FirstOrDefault();
+
+                return c != null ? c.Value : null;
+            }
+
+            return null;
+        }
+
+        public string RetailerName {
+            get {
+                return this.GetClaimValue(EasyClaimTypes.RetailerClaims.RetailerName);
+            }
+        }
+
+        public string VoId
+        {
+            get
+            {
+                return this.GetClaimValue(EasyClaimTypes.RetailerClaims.RetailerVoId);
+            }
         }
     }
 

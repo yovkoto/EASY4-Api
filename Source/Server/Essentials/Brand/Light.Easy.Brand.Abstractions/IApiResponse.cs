@@ -7,7 +7,7 @@ namespace Light.Easy.Brand.Abstractions
 {
     public interface IApiResponse<T> 
     {
-        //T data { get; set; }
+        T data { get; set; }
 
         EasyException error { get; set; }
 

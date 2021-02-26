@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Light.Easy.Domain.Common.Enums;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Security.Principal;
@@ -19,5 +20,7 @@ namespace Light.Easy.Brand.Abstractions
         IPrincipal principal { get; set; }
 
         IEnumerable<int> successCodes { get; }
+
+        EApiRequestBatchType batchType { get; set; }
     }
 }

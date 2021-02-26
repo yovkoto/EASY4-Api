@@ -1,5 +1,6 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.BusinessLogic;
+using Light.Easy.Brand.Domain;
 using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Data.DTO;
@@ -20,11 +21,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     {
         IBrandApiService brandApiService;
         IStoreWebService storeWebService;
+        ICache cache;
+
+        AuthTokenRepository tokenRepository;
 
         public OteloBrandService(IBrandApiService brandApiService,
-            IStoreWebService storeWebService) {
+            IStoreWebService storeWebService,
+            ICache cache) {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
+            this.cache = cache;
+
+            this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
         }
 
         public BrandDTO GetPortfolio(EasyPrincipal principal) {
@@ -37,6 +45,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>> (new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.vodafoneId) { });
 
             return prodEpm;
+        }
+
+        public Customer GetCustomer(EasyPrincipal principal, CustomerLogin login) {
+            Customer c = new Customer();
+            tokenRepository.Get(principal, login);
+
+            return c;
         }
     }
 }

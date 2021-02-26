@@ -10,6 +10,6 @@ namespace Light.Easy.Web.Otelo.Domain.Response
     public class PortfolioResponse : OteloBaseResponse, IApiResponse<IEnumerable<Tariff>>
     {
         [JsonProperty("bookable_tariffs")]
-        public IEnumerable<Tariff> bookableTariffs { get; set; }
+        public IEnumerable<Tariff> data { get; set; }
     }
 }

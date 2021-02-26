@@ -34,7 +34,9 @@ namespace ConsoleTester
                             id = ContainerContext.ApiBrand,
                             url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
                             username = "otelo-easy",
-                            password = "7AuYJnFqsM3JHRjW"
+                            password = "7AuYJnFqsM3JHRjW",
+                            clientId = "otelo",
+                            clientSecret = "87BZfmQ4YBvNKBvN"
                         }
                     }
                 }

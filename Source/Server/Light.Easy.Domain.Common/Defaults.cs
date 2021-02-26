@@ -6,6 +6,6 @@ namespace Light.Easy.Domain.Common
 {
     public static class Defaults
     {
-        
+        public static string DefaultDateFormatIso = "yyyy-MM-dd";
     }
 }

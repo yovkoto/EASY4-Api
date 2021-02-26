@@ -26,6 +26,7 @@ namespace Light.Easy.Brand.BusinessLogic
             NetRequest nr = new NetRequest() { 
                 Url = NetPath.Combine(brandApi.url, request.url),
                 Data = request.model,
+                Method = request.method,
                 Credentials = string.IsNullOrEmpty(brandApi.username) ? null : new NetCredentials() { 
                     Username = brandApi.username,
                     Password = brandApi.password
@@ -42,7 +43,7 @@ namespace Light.Easy.Brand.BusinessLogic
 
             if (request.successCodes.ToList().Contains((int)result.StatusCode))
             {
-                response = JsonConvert.DeserializeObject<T>(result.Raw);
+                response.data = JsonConvert.DeserializeObject<D>(result.Raw);
             }
             else { 
                 //todo handle errors here

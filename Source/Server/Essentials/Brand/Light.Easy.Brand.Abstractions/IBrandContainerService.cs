@@ -9,5 +9,7 @@ namespace Light.Easy.Brand.Abstractions
     public interface IBrandContainerService
     {
         BrandDTO GetPortfolio(EasyPrincipal principal);
+
+
     }
 }

@@ -8,7 +8,7 @@ using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    public class PromotionsRequest : OteloBaseRequest, ICachable
+    public class PromotionsRequest : OteloBaseRequest, ICacheable
     {
         string retailerId;
 
