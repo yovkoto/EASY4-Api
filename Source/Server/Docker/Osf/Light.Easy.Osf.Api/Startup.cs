@@ -23,7 +23,7 @@ namespace Light.Easy.Osf.Api
         {
             services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
 
-            services.AddStackExchangeRedisCache(options =>
+            services.AddStackExchangeRedisCache(options => 
             {
                 options.Configuration = "localhost";
             });
