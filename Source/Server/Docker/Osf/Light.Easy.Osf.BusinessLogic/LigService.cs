@@ -299,7 +299,7 @@
             {
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.mail,
+                Item = KommunikationsArt.esb,
                 mandant = Mandant.A,
                 useCase = "FixedNetCS",
                 archiv = true,
@@ -732,7 +732,7 @@
             {
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.esbMail,
+                Item = KommunikationsArt.esb,
                 mandant = Mandant.KD,
                 useCase = "CableCS",
                 archiv = false,
@@ -906,9 +906,6 @@
                     customerReaction = new customerReaction()
                     {
                         callbackName = this.callbackUrl,
-                        interval = "2h",
-                        totalReminders = "3",
-                        validUntil = DateTime.Now.AddDays(1),
                     },
                 };
 
