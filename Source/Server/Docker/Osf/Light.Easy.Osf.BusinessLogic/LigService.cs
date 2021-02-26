@@ -15,6 +15,7 @@
     using Light.Easy.Osf.Cs;
     using Light.Easy.Osf.Domain;
     using LigReference;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
     internal class LigService : ILigService
@@ -22,13 +23,15 @@
         private readonly OsfSettings settings;
         private readonly string callbackUrl;
         private readonly IServiceProvider serviceProvider;
+        private readonly ILogger<LigService> logger;
 
-        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger)
         {
-            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.settings = settings.CurrentValue;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
 
-            this.serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
+            this.serviceProvider = serviceProvider;
+            this.logger = logger;
         }
 
         public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
@@ -846,9 +849,11 @@
 
             string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
             string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
-            string pdfName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
+            string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
 
-            string docSavePath = Path.Combine(this.settings.Lig.StoragePath, pdfName);
+            string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
+
+            this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
 
             await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
 
