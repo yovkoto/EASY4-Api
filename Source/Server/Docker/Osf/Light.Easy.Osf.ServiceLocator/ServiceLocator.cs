@@ -10,6 +10,7 @@
         {
             return services
                 .AddScoped<ILigService, LigService>()
+                .AddScoped<ISessionService, SessionService>()
                 .AddScoped<ILigCallbackService, LigCallbackService>();
         }
 
