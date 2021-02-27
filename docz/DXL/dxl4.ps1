@@ -1,3 +1,4 @@
+echo "------------------------------------------------------ TOKEN ------------------------------------------------------"
 $uri =  [string]::Format("https://dxl-test.auth.eu-central-1.amazoncognito.com/oauth2/token")
 $headers = @{}
 $headers["Content-Type"] = "application/x-www-form-urlencoded"
@@ -9,71 +10,40 @@ $form = @{
     client_id  = '2u9l40tk1qgs2i0d1e1bba7ctu'
 }
 
-
-echo $uri
-echo $headers
-echo $body
-
 $res=(Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers)
 
-echo $res.Content
-echo "finish: Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers"
+echo $res
 
 $psobj = ConvertFrom-Json $res.Content
-
-
-
-echo "------------------------------------------------------installed base------------------------------------------------------"
-echo "---"
-echo "---"
-
 $ac = $psobj.access_token
 
-#NOT-WORKING
+echo "------------------------------------------------------ search / installedbase ------------------------------------------------------"
+#WORKS BUT no customer found 202
 #https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&city=Weiden&postalCode=92637&street1=Brenner-Schäffer-Str.&street2=60
+#KS_787917961
+#KS_687917961
+#KS_109536207
 
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KD_931965829&originator=easyportal&correlationId=123456")
-
+$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KS_687917961&originator=easyportal&correlationId=123456")#KD_931965829 KD_10036222 KS_110018126 KS_687917961
 $headers = @{}
-$headers["Content-Type"]  = "application/x-www-form-urlencoded"
-$headers["authorization"] = "Bearer " + $ac
+$headers["Accept"]  = "application/json"
+$headers["Authorization"] = "Bearer " + $ac
 $headers["x-api-key"]	  =  "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
 
-echo $uri
-echo $headers
-echo $body
+$res=(Invoke-WebRequest -TimeoutSec 60 -Method GET -Uri $uri -Headers $headers)
+echo "Response:"
+echo $res
 
-$res=(Invoke-WebRequest  -Method GET -Uri $uri -Headers $headers)
-
-echo $res.Content
-echo "finish: Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers"
-
-
-
-echo "------------------------------------------------------customer search------------------------------------------------------"
-echo "---"
-echo "---"
-
-
-
-
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&id=932095909")
+echo "------------------------------------------------------ osfcustomersearch/v3/search ------------------------------------------------------"
+$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&id=FN_002883622298") #932095909
 
 $headers = @{}
-$headers["Content-Type"]  = "application/x-www-form-urlencoded"
-$headers["authorization"] = "Bearer " + $ac
+$headers["Accept"]  = "application/json"
+$headers["Authorization"] = "Bearer " + $ac
 $headers["x-api-key"]	  =  "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
 
-echo $uri
-echo $headers
-echo $body
-
 $res=(Invoke-WebRequest  -Method GET -Uri $uri -Headers $headers)
-
-echo $res.Content
-echo "finish: Invoke-WebRequest  -Method POST -Uri $uri -Body $body -Headers $headers"
-
-
-
+echo "Response:"
+echo $res
 
 #https://editor.swagger.io/
