@@ -11,8 +11,10 @@ using Light.Easy.Store.Web;
 using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Request;
 using Light.Easy.Web.Otelo.Domain.Response;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
@@ -49,9 +51,41 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public Customer GetCustomer(EasyPrincipal principal, CustomerLogin login) {
             Customer c = new Customer();
-            tokenRepository.Get(principal, login);
+            var token = tokenRepository.Get(principal, login);
+
+            this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new CustomerRequest(login), token));
 
             return c;
+        }
+
+        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization) {
+            if (request.authRequired) {
+                this.AppendSecurity(request, authorization);
+            }
+
+            return request;
+        }
+
+        void AppendSecurity(IApiRequest request, AuthToken authorization)
+        {
+            if (request.headers == null) request.headers = new System.Collections.Generic.Dictionary<string, string>();
+
+            request.headers.Add(Constants.Security.XChecksum, this.ComputeXToken(request, ""));
+            request.headers.Add(Constants.Security.XToken, authorization.token.accessToken);
+            request.headers.Add(Constants.Security.Authorization, "Bearer " + authorization.token.accessToken);
+        }
+
+        string ComputeXToken(IApiRequest request, string xtoken)
+        {
+            SHA1 hash = SHA1CryptoServiceProvider.Create();
+            string data = request.model == null ? "" : JsonConvert.SerializeObject(request.model);
+
+            string dataString = string.Format("{0}#{1}#{2}", request.url, xtoken, data);
+            byte[] plainTextBytes = Encoding.ASCII.GetBytes(dataString);
+            byte[] hashBytes = hash.ComputeHash(plainTextBytes);
+            string localChecksum = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+
+            return localChecksum;
         }
     }
 }

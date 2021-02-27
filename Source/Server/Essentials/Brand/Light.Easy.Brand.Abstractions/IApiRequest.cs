@@ -13,9 +13,11 @@ namespace Light.Easy.Brand.Abstractions
 
         HttpMethod method { get; set; }
 
-        Dictionary<string, string> values { get; set; }
+        Dictionary<string, string> headers { get; set; }
 
         object model { get; set; }
+
+        bool authRequired { get; set; }
 
         IPrincipal principal { get; set; }
 

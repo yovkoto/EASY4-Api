@@ -14,11 +14,13 @@ namespace Light.Easy.Brand.Domain
     {
         public string url { get; set; }
 
-        public virtual HttpMethod method { get; set; }
+        public HttpMethod method { get; set; } = HttpMethod.Get;
 
-        public Dictionary<string, string> values { get; set; }
+        public Dictionary<string, string> headers { get; set; }
 
         public object model { get; set; }
+
+        public bool authRequired { get; set; } = false;
 
         public IPrincipal principal { get; set; }
 

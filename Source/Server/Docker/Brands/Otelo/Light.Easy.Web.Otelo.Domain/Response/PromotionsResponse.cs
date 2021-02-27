@@ -11,5 +11,7 @@ namespace Light.Easy.Web.Otelo.Domain.Response
     {
         [JsonProperty("bookable_promotions")]
         public IEnumerable<Promotion> data {get;set;}
+
+        //public void SetData(IEnumerable<Promotion> data) { this.bookablePromotions = data; }
     }
 }

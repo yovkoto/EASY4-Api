@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Light.Easy.Web.Otelo.Domain.Model.Booking
+{
+    public enum EAutotopupType
+    {
+        TWICE_PER_MONTH, ONCE_PER_MONTH, EVERY_TWO_MONTHS, DAY_OF_MONTH, ACCOUNT_BALANCE
+    }
+
+    public class AutoTopup
+    {
+        public int amount { get; set; }
+
+        public EAutotopupType type { get; set; }
+
+        public int trigger { get; set; }
+    }
+}

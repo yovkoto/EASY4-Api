@@ -14,6 +14,12 @@
 
         public static class Security
         {
+            public const string XToken = "X-Token";
+
+            public const string Authorization = "Authorization";
+
+            public static string XChecksum = "X-Checksum";
+
             public static string Token = "jwt";
 
             public static string JwtKey = "75a42393a415008698a2e892976814b23687529ae4b1c2aa7bb2dd06ac9625abcaf8829af8061076498b70bf77be99f0f09a5dbed85c74474b488f0fc15a98b6f63944804eecd08ca301de39cb7922f81cd4ecc93909ba5e3dd716e0c43362aa71461e1953444bf4ecdc6ca54bc9bd4431399ab59d8c54c16d27d5b5f43ae849";
@@ -23,8 +29,9 @@
         {
             public static class Internal
             {
-                public static string UnknownError = "0x00001";
-                public static string UnknownResponseError = "0x00002";
+                public static string UnknownError = "0x0000001";
+                public static string UnknownApiError = "0x0000002";
+                public static string UnknownResponseError = "0x0000003";
             }
 
             public static class Brand

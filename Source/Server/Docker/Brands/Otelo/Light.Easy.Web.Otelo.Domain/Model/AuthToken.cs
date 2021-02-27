@@ -32,7 +32,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             this.cache = cache;
         }
 
-        public AuthToken Get(IPrincipal principal, CustomerLogin customer) {
+        public AuthToken Get(IPrincipal principal, 
+            CustomerLogin customer) {
             this.principal = (EasyPrincipal)principal;
             this.customer = customer;
 
