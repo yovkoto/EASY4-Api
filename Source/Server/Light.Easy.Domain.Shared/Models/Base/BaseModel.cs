@@ -5,8 +5,8 @@
     public class BaseModel<T>
     {
         [JsonProperty("id")]
-        public T Id { get; set; }
+        public T id { get; set; }
 
-        public string Name { get; set; }
+        public string name { get; set; }
     }
 }

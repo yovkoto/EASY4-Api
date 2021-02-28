@@ -5,6 +5,6 @@
 
     public class Tree : BaseModel<string>
     {
-        public List<Tree> Children { get; set; }
+        public List<Tree> children { get; set; }
     }
 }

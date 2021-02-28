@@ -4,10 +4,10 @@
 
     public class Payment
     {
-        public EPaymentType PaymentType { get; set; }
+        public EPaymentType type { get; set; }
 
-        public string Iban { get; set; }
+        public string iban { get; set; }
 
-        public string Owner { get; set; }
+        public string owner { get; set; }
     }
 }

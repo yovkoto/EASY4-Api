@@ -23,5 +23,4 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         [JsonProperty("hardware_info")]
         public Hardware hardwareInfo { get; set; }
     }
-
 }

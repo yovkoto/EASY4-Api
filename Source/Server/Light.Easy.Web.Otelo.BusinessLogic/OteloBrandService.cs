@@ -6,6 +6,8 @@ using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Context;
+using Light.Easy.Domain.Web.Context;
+using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Store.DataAccess.Abstractions;
 using Light.Easy.Store.Web;
 using Light.Easy.Web.Otelo.Domain.Model;
@@ -44,7 +46,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
-            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>> (new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.vodafoneId) { });
+            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>> (new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.VoId) { });
 
             return prodEpm;
         }
@@ -58,7 +60,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return c;
         }
 
-        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization) {
+        public void Order(OperationContext operation) {
+            this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new OrderRequest(operation)));
+        }
+
+        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null) {
             if (request.authRequired) {
                 this.AppendSecurity(request, authorization);
             }

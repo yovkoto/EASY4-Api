@@ -1,9 +1,13 @@
-﻿namespace Light.Easy.Domain.Shared.Models
+﻿using System;
+
+namespace Light.Easy.Domain.Shared.Models
 {
     public class Person
     {
-        public string FirstName { get; set; }
+        public string firstname { get; set; }
 
-        public string SurName { get; set; }
+        public string surname { get; set; }
+
+        public DateTime birthday { get; set; }
     }
 }

@@ -17,6 +17,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Booking
         [JsonProperty("deferred_identification")]
         public Customer.Identification deferredIdentification { get; set; }
 
+        [JsonProperty("retailer_identification")]
+        public Customer.Identification retailerIdentification { get; set; }
+
         public Payment.Payment payment { get; set; }
 
         public Consent.Consent consent { get; set; }

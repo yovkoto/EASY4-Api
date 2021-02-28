@@ -2,9 +2,9 @@
 {
     public class Address
     {
-        public string Street { get; set; }
-        public string Nr { get; set; }
-        public string Zip { get; set; }
-        public string City { get; set; }
+        public string street { get; set; }
+        public string nr { get; set; }
+        public string zip { get; set; }
+        public string city { get; set; }
     }
 }

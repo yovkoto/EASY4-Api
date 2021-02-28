@@ -14,10 +14,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
         public string academicTitle { get; set; }
 
         [JsonProperty("first_name")]
-        public string firstName { get; set; }
+        public string firstname { get; set; }
 
         [JsonProperty("last_name")]
-        public string lastName { get; set; }
+        public string surname { get; set; }
 
         [JsonProperty("birth_date")]
         public string birthDate { get; set; }

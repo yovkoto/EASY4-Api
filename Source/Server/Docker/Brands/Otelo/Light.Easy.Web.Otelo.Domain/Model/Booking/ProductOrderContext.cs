@@ -14,7 +14,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 
         [JsonRequired]
         [JsonProperty("browser_agent")]
-        public string browserAgent { get; set; }
+        public string userAgent { get; set; }
 
         [JsonRequired]
         [JsonProperty("retailerId")]

@@ -17,5 +17,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Payment
     public class Payment
     {
         public EPaymentType type { get; set; }
+
+        public string iban { get; set; }
+        public string owner { get; set; }
     }
 }
