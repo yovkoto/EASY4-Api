@@ -157,7 +157,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Redis", "E
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{DA798577-D6C8-4C7C-BB3B-103A0FDD6FDC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Core.Api", "..\Light.Easy.Core.Api\Light.Easy.Core.Api.csproj", "{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Api", "..\Light.Easy.Core.Api\Light.Easy.Core.Api.csproj", "{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{95650D8B-6853-4EDF-8E4A-ED953C100B71}"
+	ProjectSection(SolutionItems) = preProject
+		create.sql = create.sql
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

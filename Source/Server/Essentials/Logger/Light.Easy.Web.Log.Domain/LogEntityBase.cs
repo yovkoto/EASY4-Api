@@ -7,6 +7,12 @@ namespace Light.Easy.Web.Log.Domain
 {
     public class LogEntityBase : BaseEntity<int>
     {
-        public DateTime Changed => DateTime.Now;
+        public const string DefaultSchema = "log";
+
+        public DateTime changed => DateTime.Now;
+
+        public DateTime started { get; set; }
+
+        public DateTime? ended { get; set; }
     }
 }

@@ -20,16 +20,6 @@ namespace Light.Easy.Domain.Security
 
         public List<string> Roles { get; private set; }
 
-        public string vodafoneId {
-            get {
-                if (!string.IsNullOrEmpty(this.identity.Name) && this.identity.Name.Length > 8) {
-                    return this.identity.Name.Substring(0,8);
-                }
-
-                return null;
-            }
-        }
-
         public new IEnumerable<Claim> Claims { get; private set; }
 
         public new bool IsInRole(string role)

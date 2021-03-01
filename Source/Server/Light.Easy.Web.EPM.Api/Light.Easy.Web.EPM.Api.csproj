@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Essentials\Logger\Light.Easy.Web.Log.DataAccess\Light.Easy.Web.Log.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />

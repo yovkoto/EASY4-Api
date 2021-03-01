@@ -1,4 +1,5 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -19,7 +20,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 
         public string authority { get; set; }
 
-        public string medium { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EIdCardMedium medium { get; set; }
 
         public string nationality { get; set; }
 

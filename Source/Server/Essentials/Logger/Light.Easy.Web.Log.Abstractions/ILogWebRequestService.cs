@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Light.Easy.Web.Log.Abstractions
 {
-    public interface ILogWebRequestService : IReadRepository<LogWebRequest, int>
+    public interface ILogWebRequestService : IReadWriteRepository<LogWebRequest, int>
     {
     }
 }

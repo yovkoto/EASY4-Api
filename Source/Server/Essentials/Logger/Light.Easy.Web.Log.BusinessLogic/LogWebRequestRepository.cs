@@ -7,7 +7,7 @@ using System;
 
 namespace Light.Easy.Web.Log.BusinessLogic
 {
-    public class LogWebRequestRepository : EntityFrameworkReadRepository<LogWebRequest, int, LogDbContext>, ILogWebRequestService
+    public class LogWebRequestRepository : EntityFrameworkReadWriteRepository<LogWebRequest, int, LogDbContext>, ILogWebRequestService
     {
         private readonly LogDbContext dbContext;
 

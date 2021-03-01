@@ -1,5 +1,6 @@
 ﻿using Light.Easy.Web.Otelo.Domain.Model.Customer;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,6 +9,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
 {
     public class Person
     {
+        [JsonConverter(typeof(StringEnumConverter))]
         public EGender gender { get; set; }
 
         [JsonProperty("academic_title")]

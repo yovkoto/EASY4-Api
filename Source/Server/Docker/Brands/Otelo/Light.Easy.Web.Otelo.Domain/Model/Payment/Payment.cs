@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -16,6 +18,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Payment
 
     public class Payment
     {
+        [JsonConverter(typeof(StringEnumConverter))]
         public EPaymentType type { get; set; }
 
         public string iban { get; set; }

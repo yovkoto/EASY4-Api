@@ -4,6 +4,10 @@ using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Utils;
+using Light.Easy.Web.Log.Abstractions;
+using Light.Easy.Web.Log.Domain;
+using MassTransit;
+using Microsoft.Extensions.DependencyInjection;
 using Newtonsoft.Json;
 using System;
 using System.Linq;
@@ -15,12 +19,48 @@ namespace Light.Easy.Brand.BusinessLogic
 {
     public class BrandApiService : IBrandApiService
     {
+        IBus bus;
+
+        public BrandApiService(IBus bus) {
+            if (bus == null)
+            {
+                bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
+                {
+                    rmq.Host("localhost", host =>
+                    {
+                        host.Username("guest");
+                        host.Password("guest");
+                    });
+                });
+
+                //var serviceCollection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+                //bus = (IBus) serviceCollection.Where(x => x.ServiceType == typeof(IBus)).FirstOrDefault();
+            }
+
+            this.bus = bus;
+        }
+
         public IApiResponse<D> Run<T,D>(IApiRequest request) 
             where T : IApiResponse<D>, new()
         {
+            LogWebRequest log = new LogWebRequest();
+
             var nr = NetHelper.Run(this.PrepareRequest(request));
 
-            return this.Process<T, D>(nr, request);
+            var response = this.Process<T, D>(nr, request);
+
+            //todo: wrap smarter
+            log.username = request.operation.principal.Identity.Name;
+            log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
+            log.response = response.ok ?
+                response.data == null ? null : JsonConvert.SerializeObject(response.data) 
+                : JsonConvert.SerializeObject(response.error);
+            log.ended = DateTime.Now;
+            log.httpCode = (int) nr.StatusCode;
+
+            this.bus.Publish<LogWebRequest>(log);
+
+            return response;
         }
 
         NetRequest PrepareRequest(IApiRequest request) {

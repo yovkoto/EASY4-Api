@@ -6,6 +6,7 @@ namespace Light.Easy.Web.EPM.Api
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess;
     using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -22,11 +23,6 @@ namespace Light.Easy.Web.EPM.Api
         {
             this.Configuration = configuration;
             this.env = env;
-
-            //var configBuilder = new ConfigurationBuilder()
-            //    .SetBasePath(env.ContentRootPath)
-            //    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-            //    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
         }
 
         public IConfiguration Configuration { get; }

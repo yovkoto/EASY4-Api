@@ -1,17 +1,26 @@
-﻿using System;
+﻿using Light.Easy.Domain.Data.Base;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace Light.Easy.Web.Log.Domain
 {
+    [Table("WebRequest", Schema = LogEntityBase.DefaultSchema)]
     public class LogWebRequest : LogEntityBase
     {
-        public string Username { get; set; }
+        public LogWebRequest() {
+            this.started = DateTime.Now;
+        }
 
-        public string RequestBody { get; set; }
+        public Guid operationId { get; set; }
 
-        public string RequestAnswer { get; set; }
+        public string username { get; set; }
 
-        public int HttpStatusCode { get; set; }
+        public string request { get; set; }
+
+        public string response { get; set; }
+
+        public int httpCode { get; set; }
     }
 }

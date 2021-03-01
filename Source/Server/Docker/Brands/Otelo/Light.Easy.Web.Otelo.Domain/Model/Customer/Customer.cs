@@ -8,9 +8,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
     public class Customer : Base.Person
     {
-        [JsonProperty("academic_title")]
-        public string academicTitle { get; set; }
-
         [JsonProperty("contact_number")]
         public string contactNumber { get; set; }
 

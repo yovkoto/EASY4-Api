@@ -4,4 +4,8 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Essentials\Logger\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

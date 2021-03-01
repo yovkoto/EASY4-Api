@@ -11,13 +11,9 @@ namespace Light.Easy.Web.Otelo.Domain.Request
 {
     public class OrderRequest : OteloBaseRequest
     {
-        OperationContext operation;
-
-        public OrderRequest(OperationContext operation)
+        public OrderRequest(OperationContext operation) : base(operation)
         {
-            this.operation = operation;
-
-            this.url = $"/product-order";
+            this.url = $"/product-order?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
             this.method = System.Net.Http.HttpMethod.Post;
 
             this.model = this.PrepareModel();
@@ -52,12 +48,14 @@ namespace Light.Easy.Web.Otelo.Domain.Request
                 },
                 payment = new Model.Payment.Payment() { 
                     type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Model.Payment.EPaymentType.BankAccount : Model.Payment.EPaymentType.PrePayment,
-                    iban = data.customer.payment.iban
+                    iban = data.customer.payment.iban,
+                    owner = data.customer.payment.owner
                 },
                 identification = new Model.Customer.Identification() { 
                     authority = data.customer.ident.authority,
                     medium = Model.Customer.EIdCardMedium.IDC,
-                    number = data.customer.ident.number
+                    number = data.customer.ident.number,
+                    nationality = data.customer.ident.nationality
                 },
                 consent = new Model.Consent.Consent() { 
                     adConsent = data.customer.consent.advertising,
@@ -67,7 +65,13 @@ namespace Light.Easy.Web.Otelo.Domain.Request
                 orderContext = new ProductOrderContext() { 
                     customerIp = this.operation.data.clientIp,
                     userAgent = this.operation.data.userAgent,
-                    retailerId = this.operation.principal.VoId
+                    retailerId = this.operation.principal.VoId,
+                    //todo: take the market from tariffid
+                    market = Easy.Domain.Common.Enums.EMarket.PUC
+                },
+                bill = new Model.Billing.Bill() { 
+                    type = Model.Billing.EBillType.COMPLETE,
+                    subscriptionType = Model.Billing.EBillSubscriptionType.MONTHLY
                 }
             };
 

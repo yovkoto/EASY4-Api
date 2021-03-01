@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
@@ -29,7 +30,7 @@
             }
             set
             {
-                this.ActivationFee = value.Price;
+                this.ActivationFee = value.price;
             }
         }
     }

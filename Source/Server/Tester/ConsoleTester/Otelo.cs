@@ -18,7 +18,7 @@ namespace ConsoleTester
         public OteloTester() : base("otelo") { }
 
         public override void Run() {
-            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(), new StoreWebService(), new Cache());
+            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), new Cache());
 
             var user = EasyPrincipal.ForDemo();
 
@@ -34,7 +34,7 @@ namespace ConsoleTester
 
             var order = new OrderDTO() { 
                 selection = new Light.Easy.Domain.Shared.Models.Tree() { 
-                    id = "1",
+                    id = "102838211", //"55",
                     children = new List<Light.Easy.Domain.Shared.Models.Tree>()
                     {
                         new Light.Easy.Domain.Shared.Models.Tree() { 
@@ -55,6 +55,7 @@ namespace ConsoleTester
                         city ="Köln"
                     },
                     birthday = new DateTime(1976,12,21),
+                    password = "Wxo+12345",
                     email = "dummy@avarto.de",
                     firstname = "Jon",
                     surname = "Bovi",
@@ -62,6 +63,17 @@ namespace ConsoleTester
                         advertising = true,
                         contractTerms = true,
                         shareData = true
+                    },
+                    payment = new Light.Easy.Domain.Shared.Models.Payment() { 
+                        type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                        iban = "DE02700100800030876808",
+                        owner = "Jon Bovi"
+                    },
+                    ident = new Light.Easy.Domain.Shared.Models.Identification() { 
+                        authority = "Bonn",
+                        number = "1234567891",
+                        medium = "IDC",
+                        nationality = "DEU"
                     }
                 }
             };

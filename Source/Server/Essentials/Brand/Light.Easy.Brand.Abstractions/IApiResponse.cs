@@ -11,6 +11,6 @@ namespace Light.Easy.Brand.Abstractions
 
         EasyException error { get; set; }
 
-        //void SetData(T data);
+        bool ok { get; set; }
     }
 }

@@ -8,5 +8,7 @@ namespace Light.Easy.Web.Otelo.Domain.Response
     public class OteloBaseResponse
     {
         public EasyException error { get; set; }
+
+        public bool ok { get; set; }
     }
 }

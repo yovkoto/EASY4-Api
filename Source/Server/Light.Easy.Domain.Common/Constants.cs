@@ -55,6 +55,7 @@
             public static string Booking => "booking";
             public static string EPM => "epm";
             public static string Gateway => "gateway";
+            public static string Log => "log";
 
             public static string TesterMvc => "testerMvc";
         }

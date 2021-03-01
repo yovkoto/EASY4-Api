@@ -80,7 +80,6 @@
                     opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
                     opt.JsonSerializerOptions.IgnoreNullValues = true;
                 });
-                //.AddApplicationPart(Assembly.GetAssembly(typeof(EasyBaseController)));
 
             return services;
         }

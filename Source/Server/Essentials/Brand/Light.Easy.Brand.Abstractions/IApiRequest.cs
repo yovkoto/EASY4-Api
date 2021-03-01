@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Web.Context;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -24,5 +25,7 @@ namespace Light.Easy.Brand.Abstractions
         IEnumerable<int> successCodes { get; }
 
         EApiRequestBatchType batchType { get; set; }
+
+        OperationContext operation { get; set; }
     }
 }

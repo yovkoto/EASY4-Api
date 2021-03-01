@@ -10,11 +10,4 @@ namespace Light.Easy.Domain.Messaging.Abstractions
     public interface ILogRequest
     {
     }
-
-    /// <summary>
-    /// interface for bus operation logging a web-request e.g. sys_log_middleware
-    /// </summary>
-    public interface ILogWebRequest : ILogRequest { 
-    
-    }
 }
