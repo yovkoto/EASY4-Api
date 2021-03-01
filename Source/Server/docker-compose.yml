@@ -1,4 +1,4 @@
-version: '3.4'
+version: '3.9'
 
 services:
   redis:
@@ -16,37 +16,24 @@ services:
     ports:
       - "15672:15672"
       - "5672:5672"
-#  easy4-gateway:
-#    image: ${DOCKER_REGISTRY-}easy4-gateway
-#    container_name: easy4-gateway
-#    build:
-#        context: .
-#        dockerfile: ./Light.Easy.Web.Gateway/Dockerfile
-#    networks:
-#      backend:
-#    ports:
-#      - "5005:5005"
-#    depends_on:
-#     - rabbit
-#    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
-#      - ASPNETCORE_URLS=https://+:5005
-#  easy4-gate-products:
-#    image: ${DOCKER_REGISTRY-}easy4-gate-products
-#    container_name: easy4-gate-products
-#    build:
-#        context: .
-#        dockerfile: ./Gateways/Light.Easy.Products.Gateway/Dockerfile
-#    networks:
-#      backend:
-#    ports:
-#      - "5000:5000"
-#    depends_on:
-#     - rabbit
-#    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
-#      - ASPNETCORE_URLS=https://+:5000
-#      - ServiceEndpoints:Brand=https://localhost:5000
+  easy4-gateway:
+    image: ${DOCKER_REGISTRY-}easy4-gateway
+    container_name: easy4-gateway
+    build:
+        context: ./Web/Gateways/Light.Easy.Web.Gateway
+        dockerfile: ./Dockerfile
+    networks:
+      backend:
+    ports:
+      - "5005:5005"
+    depends_on:
+     - rabbit
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:5005
+      - Easy__Global__Bus__connection__url=rabbit
+    volumes:
+      - ./Web/Gateways/Light.Easy.Web.Gateway/bin/Debug/netcoreapp3.1:/build2:ro
 #  easy4-epm:
 #    image: ${DOCKER_REGISTRY-}easy4-epm
 #    container_name: easy4-epm
@@ -92,13 +79,13 @@ services:
     ports:
       - "5003:5003"
     depends_on:
-     - rabbit
-     #- easy4-gateway
+     - easy4-gateway
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=https://+:5003
+      - Easy__Global__Bus__connection__url=rabbit
     volumes:
-       -  ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build:ro
+      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2:ro
 
 #  easy4-vf:
 #    image: ${DOCKER_REGISTRY-}easy4-vf
