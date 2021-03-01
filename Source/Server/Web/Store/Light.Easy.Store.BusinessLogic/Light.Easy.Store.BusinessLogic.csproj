@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
+  </ItemGroup>
+  
+</Project>
