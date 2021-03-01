@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.Domain;
 using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Common.Models;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Utils;
@@ -50,6 +51,7 @@ namespace Light.Easy.Brand.BusinessLogic
             var response = this.Process<T, D>(nr, request);
 
             //todo: wrap smarter
+            log.url = request.url;
             log.username = request.operation.principal.Identity.Name;
             log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
             log.response = response.ok ?
@@ -57,6 +59,10 @@ namespace Light.Easy.Brand.BusinessLogic
                 : JsonConvert.SerializeObject(response.error);
             log.ended = DateTime.Now;
             log.httpCode = (int) nr.StatusCode;
+
+            if (response.error != null && response.error.detail != null)
+                log.detailCode = response.error.detail.code;
+            //
 
             this.bus.Publish<LogWebRequest>(log);
 
@@ -95,7 +101,8 @@ namespace Light.Easy.Brand.BusinessLogic
                 }
             }
             else {
-                response.error = new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.UnknownApiError);
+                response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                    //new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.UnknownApiError);
             }
 
             return response;

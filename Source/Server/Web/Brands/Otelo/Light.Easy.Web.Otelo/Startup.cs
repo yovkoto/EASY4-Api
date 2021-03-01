@@ -1,16 +1,13 @@
-namespace Light.Easy.Web.Otelo
+﻿namespace Light.Easy.Web.Otelo
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
-    using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Messaging;
-    using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

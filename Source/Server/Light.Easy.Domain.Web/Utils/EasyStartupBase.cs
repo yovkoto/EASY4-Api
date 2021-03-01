@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web
 {
-    using Light.Easy.Domain.Shared;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
@@ -12,9 +11,7 @@
     using Microsoft.Extensions.Hosting;
     using Newtonsoft.Json;
     using System;
-    using System.Linq;
     using System.Collections.Generic;
-    using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Messaging.Filters;

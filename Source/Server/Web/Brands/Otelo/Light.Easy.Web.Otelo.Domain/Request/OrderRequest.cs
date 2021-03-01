@@ -13,7 +13,7 @@ namespace Light.Easy.Web.Otelo.Domain.Request
     {
         public OrderRequest(OperationContext operation) : base(operation)
         {
-            this.url = $"/product-order?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
             this.method = System.Net.Http.HttpMethod.Post;
 
             this.model = this.PrepareModel();

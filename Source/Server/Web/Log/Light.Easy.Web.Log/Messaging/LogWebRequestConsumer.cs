@@ -22,6 +22,8 @@ namespace Light.Easy.Web.Log.Messaging
 
         public Task Consume(ConsumeContext<LogWebRequest> context)
         {
+            Console.WriteLine($"Logger:WebRequest for {context.Message.username}");
+
             this.repository.Add(context.Message);
 
             return null;
