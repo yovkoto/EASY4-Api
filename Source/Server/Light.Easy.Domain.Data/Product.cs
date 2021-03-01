@@ -20,17 +20,17 @@
         [JsonIgnore]
         public int? ActivationFee { get; set; }
 
-        [NotMapped]
-        public Fee ActivationPrice
-        {
-            get
-            {
-                return new Fee(this.ActivationFee ?? 0);
-            }
-            set
-            {
-                this.ActivationFee = value.Price;
-            }
-        }
+        //[NotMapped]
+        //public Fee ActivationPrice // TODO FIX is missing
+        //{
+        //    get
+        //    {
+        //        return new Fee(this.ActivationFee ?? 0);
+        //    }
+        //    set
+        //    {
+        //        this.ActivationFee = value.Price;
+        //    }
+        //}
     }
 }

@@ -17,6 +17,8 @@ namespace Light.Easy.Domain.Web.Context
 
         public object model { get; set; }
 
+        public OperationData data { get; set; }
+
         public EasyPrincipal principal { get; set; }
 
         public OperationResponse responseConfiguration { get; set; }

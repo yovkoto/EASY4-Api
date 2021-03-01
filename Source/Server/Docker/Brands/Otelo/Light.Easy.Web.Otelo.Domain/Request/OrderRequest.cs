@@ -56,7 +56,7 @@ namespace Light.Easy.Web.Otelo.Domain.Request
                 },
                 identification = new Model.Customer.Identification() { 
                     authority = data.customer.ident.authority,
-                    medium = Model.Customer.EIdCardMedium.IDC,
+                    medium = Model.Customer.EIdCardMedium.IDC.ToString(),
                     number = data.customer.ident.number
                 },
                 consent = new Model.Consent.Consent() { 
