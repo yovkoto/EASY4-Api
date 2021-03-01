@@ -149,8 +149,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cache", "Cache", "{BB2BD171
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Redis", "Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj", "{90B36488-0379-44C3-8C28-991370457B8A}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{DA798577-D6C8-4C7C-BB3B-103A0FDD6FDC}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{9E5F104F-4245-4D4B-81D9-2D182F09318C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF84AA-868F-4A88-9162-E06FE89E8909}"
@@ -162,11 +160,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Data\Lig
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Storage", "Storage", "{A5BC4316-0194-428C-BFDF-11D407A8E7D3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Storage.Azure", "Essentials\Storage\Light.Easy.Storage.Azure\Light.Easy.Storage.Azure.csproj", "{92B1246B-6F21-48B6-8E66-53EE3FC5E537}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Storage.Azure", "Essentials\Storage\Light.Easy.Storage.Azure\Light.Easy.Storage.Azure.csproj", "{92B1246B-6F21-48B6-8E66-53EE3FC5E537}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Storage", "Storage", "{755B1354-1860-4FE3-8DEA-45808F15858A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Storage", "Docker\Storage\Light.Easy.Web.Storage\Light.Easy.Web.Storage.csproj", "{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Storage", "Web\Storage\Light.Easy.Web.Storage\Light.Easy.Web.Storage.csproj", "{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
