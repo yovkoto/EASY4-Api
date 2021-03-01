@@ -13,7 +13,7 @@ namespace Light.Easy.Web.Otelo.Domain.Request
     {
         public OrderRequest(OperationContext operation) : base(operation)
         {
-            this.url = $"/product-order?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
             this.method = System.Net.Http.HttpMethod.Post;
 
             this.model = this.PrepareModel();
@@ -53,7 +53,7 @@ namespace Light.Easy.Web.Otelo.Domain.Request
                 },
                 identification = new Model.Customer.Identification() { 
                     authority = data.customer.ident.authority,
-                    medium = Model.Customer.EIdCardMedium.IDC.ToString(),
+                    medium = Model.Customer.EIdCardMedium.IDC,
                     number = data.customer.ident.number,
                     nationality = data.customer.ident.nationality
                 },

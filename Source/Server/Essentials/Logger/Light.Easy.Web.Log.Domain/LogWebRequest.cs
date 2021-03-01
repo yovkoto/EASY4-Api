@@ -22,5 +22,9 @@ namespace Light.Easy.Web.Log.Domain
         public string response { get; set; }
 
         public int httpCode { get; set; }
+
+        public int detailCode { get; set; }
+
+        public string url { get; set; }
     }
 }

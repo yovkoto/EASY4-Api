@@ -7,6 +7,7 @@ create database easy4_raw;
 use easy4_raw;
 
 --CREATE SCHEMA type;
+--CREATE SCHEMA log;
 
 drop table dbo.StoreOptionMap;
 drop table dbo.StoreOptionExclude;
@@ -167,4 +168,33 @@ inner join storeProduct p on p.id = ph.productId
 inner join StoreBrand b on b.id = p.brandId
 inner join storeHardware h on h.id = ph.hardwareId
 inner join type.businesscase bc on bc.id = m.businesscaseId
-inner join type.activationtype ac on ac.id = m.activationtypeId
+inner join type.activationtype ac on ac.id = m.activationtypeId;
+
+create table [log].[WebRequest]
+(
+	id int identity(1,1) primary key,
+	changed datetime,
+
+	operationId uniqueidentifier,
+	username varchar(31),
+
+    url varchar(255),
+
+	started datetime,
+	ended datetime,
+
+	httpCode int,
+    detailCode int,
+    
+	request varchar(max),
+	response varchar(max)
+);
+
+alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
+alter table [easy4_Raw].[log].[WebRequest] add url varchar(255);
+
+select * from [easy4_Raw].[log].[WebRequest];
+
+select top 100 * from otelo_portaldataneu..sys_log_middleware_daily where code <> 200 and isnull(brand, 'otelo') = 'otelo' order by l_changed desc;
+
+{"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html","title":"Internal Server Error","status":500,"detail":"Unknown ServiceAddresses Error","request_id":"70e7d067-2e90-40d8-b261-89601f2161c5"}

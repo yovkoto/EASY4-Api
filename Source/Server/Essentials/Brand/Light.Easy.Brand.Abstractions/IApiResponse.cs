@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Shared.Error;
+﻿using Light.Easy.Domain.Common.Models;
+using Light.Easy.Domain.Shared.Error;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,7 +10,7 @@ namespace Light.Easy.Brand.Abstractions
     {
         T data { get; set; }
 
-        EasyException error { get; set; }
+        ApiError error { get; set; }
 
         bool ok { get; set; }
     }

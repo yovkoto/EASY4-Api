@@ -27,10 +27,12 @@
         }
 
         [HttpPost]
-        public async Task<bool> Post([FromBody] XmlElement xmlElement)
+        public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {
             this.logger.LogInformation("Recieved callback");
-            return await this.ligService.SaveDocument(xmlElement);
+            await this.ligService.SaveDocument(xmlElement);
+
+            return this.Ok();
         }
     }
 }

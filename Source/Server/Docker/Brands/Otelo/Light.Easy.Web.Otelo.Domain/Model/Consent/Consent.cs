@@ -17,6 +17,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Consent
         public bool contractTermsAccepted { get; set; }
 
         [JsonProperty("contract_terms_version")]
-        public bool contractTermsVersion { get; set; }
+        public string contractTermsVersion { get; set; }
     }
 }
