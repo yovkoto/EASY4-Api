@@ -1,4 +1,4 @@
-namespace Light.Easy.Osf.Api
+﻿namespace Light.Easy.Osf.Api
 {
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.Domain.Settings;
@@ -23,10 +23,10 @@ namespace Light.Easy.Osf.Api
         {
             services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
 
-            //services.AddStackExchangeRedisCache(options => 
-            //{
-            //    options.Configuration = "localhost";
-            //});
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = "localhost";
+            });
 
             services.AddSingleton(this.Configuration);
 
