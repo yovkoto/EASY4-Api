@@ -1,10 +1,47 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace ConsoleTester.temp
-{
-    class test
-    {
-    }
+﻿{
+  "product": {
+    "tariff_identifier": 55,
+    "hardware_info": { "hardware_class_name": "HW-I-V-SUB0-1" }
+  },
+  "customer": {
+    "address": {
+      "street": "Vogelsanger Str.",
+      "house_number": "126",
+      "zip": "50823",
+      "city": "Köln"
+    },
+    "email": "dummy@avarto.de",
+    "password": "Wxo+12345",
+    "gender": "MALE",
+    "first_name": "Jon",
+    "last_name": "Bovi",
+    "birth_date": "1976-12-21"
+  },
+  "identification": {
+    "number": "1234567891",
+    "authority": "Bonn",
+    "medium": "IDC",
+    "nationality": "DEU"
+  },
+  "payment": {
+    "type": "BankAccount",
+    "iban": "DE02700100800030876808",
+    "owner": "Jon Bovi"
+  },
+  "consent": {
+    "ad_consent": true,
+    "pass_data": true,
+    "contract_terms_accepted": true,
+    "contract_terms_version": false
+  },
+  "itemised_bill": {
+    "type": "COMPLETE",
+    "subscription_type": "MONTHLY"
+  },
+  "order_context": {
+    "customer_ip": "83.169.48.67",
+    "browser_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36",
+    "retailer_id": "99999999",
+    "market": "PUC"
+  }
 }
