@@ -21,7 +21,7 @@
             => await this.sessionService.FindSession(input);
 
         [HttpPost(nameof(SetSession))]
-        public async Task<string> SetSession([FromBody] RequestObj input)
+        public async Task<object> SetSession([FromBody] RequestObj input)
             => await this.sessionService.SetSession(input);
     }
 }

@@ -1,31 +1,31 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.SessionModels;
     using Light.Easy.Osf.Domain.Settings;
-    using Microsoft.Extensions.Caching.Distributed;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System;
-    using System.Net.Http;
-    using System.Threading.Tasks;
 
     public class SessionService : ISessionService
     {
         private readonly OsfSettings settings;
-        private readonly IDistributedCache cache;
+        private readonly ICache cache;
 
-        public SessionService(IOptions<OsfSettings> settings, IDistributedCache cache)
+        public SessionService(IOptions<OsfSettings> settings, ICache cache)
         {
             this.settings = settings.Value ?? throw new ArgumentNullException(nameof(settings));
             this.cache = cache;
         }
 
-        public async Task<object> FindSession(RequestObj input)
+        public async Task<ResponseObj> FindSession(RequestObj input)
         {
-            var value = await this.cache.GetStringAsync(input.Id);
+            var value = await this.cache.GetObject<ResponseObj>(input.Id);
 
             if (value == null)
             {
@@ -35,7 +35,7 @@
             return value;
         }
 
-        public async Task<string> SetSession(RequestObj input)
+        public async Task<ResponseObj> SetSession(RequestObj input)
         {
             var res = NetHelper.Run(new NetRequest()
             {
@@ -46,21 +46,25 @@
                 Data = this.settings.Settings.Data,
             });
 
+            ResponseObj response = new ResponseObj
+            {
+                Expires = 1,
+                Token = "token",
+                TokenType = "type"
+            };
+            await this.cache.SetObject(input.Id, response,response.Expires);
+
             if (res.Response == default)
             {
-                return "Nope.";
+                return default;
             }
+
 
             var responseObj = JsonConvert.DeserializeObject<ResponseObj>(res.Raw);
 
-            await this.cache.SetStringAsync(input.Id, responseObj.Token, new DistributedCacheEntryOptions
-            {
-                AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(3),
+            await this.cache.SetObject(input.Id, responseObj);
 
-                // AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(t.Expires),
-            });
-
-            return responseObj.Token;
+            return responseObj;
         }
     }
 }

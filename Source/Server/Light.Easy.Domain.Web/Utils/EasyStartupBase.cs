@@ -1,9 +1,14 @@
 ﻿namespace Light.Easy.Domain.Web
 {
-    using Light.Easy.Domain.Shared;
+    using System;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Domain.Messaging.Filters;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Middleware;
     using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -11,15 +16,8 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Newtonsoft.Json;
-    using System;
-    using System.Linq;
-    using System.Collections.Generic;
-    using Microsoft.AspNetCore.Mvc.NewtonsoftJson;
+    using StackExchange.Redis;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Messaging.Filters;
-    using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Web.Middleware;
 
     public class EasyStartupBase
     {
@@ -29,6 +27,7 @@
         {
             this.Configuration = configuration;
 
+
             this.InitContainer();
         }
 
@@ -37,6 +36,18 @@
             IEnumerable<Type> consumers = null,
             IEnumerable<Type> stateMachines = null)
         {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.ConfigurationOptions =
+                       new ConfigurationOptions
+                       {
+                           AbortOnConnectFail = false,
+                           SyncTimeout = 3000,
+                           EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
+                       };
+            });
+
+
             this.AddMessaging(services,
                 consumers,
                 stateMachines);

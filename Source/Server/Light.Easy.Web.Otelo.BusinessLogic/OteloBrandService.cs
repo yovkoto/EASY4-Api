@@ -1,27 +1,24 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Brand.BusinessLogic;
-using Light.Easy.Brand.Domain;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Web.Context;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Web;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Light.Easy.Web.Otelo.Domain.Request;
-using Light.Easy.Web.Otelo.Domain.Response;
-using MassTransit;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Security.Cryptography;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Security.Cryptography;
+    using System.Text;
+    using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Web.Context;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+    using Newtonsoft.Json;
+
     public class OteloBrandService : IBrandContainerService
     {
         IBrandApiService brandApiService;
@@ -33,7 +30,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public OteloBrandService(
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
-            ICache cache) {
+            ICache cache)
+        {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.cache = cache;
@@ -41,33 +39,38 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
         }
 
-        public BrandDTO GetPortfolio(EasyPrincipal principal) {
+        public BrandDTO GetPortfolio(EasyPrincipal principal)
+        {
             var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
             var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
             var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
-            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>> (new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.VoId) { });
+            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>>(new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.VoId) { });
 
             return prodEpm;
         }
 
-        public Customer GetCustomer(OperationContext operation) {
+        public async Task<Customer> GetCustomer(OperationContext operation)
+        {
             Customer c = new Customer();
-            var token = tokenRepository.Get(operation.principal, operation.model as CustomerLogin);
+            var token = await this.tokenRepository.Get(operation.principal, operation.model as CustomerLogin);
 
             this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
 
             return c;
         }
 
-        public void Order(OperationContext operation) {
+        public void Order(OperationContext operation)
+        {
             this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new OrderRequest(operation)));
         }
 
-        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null) {
-            if (request.authRequired) {
+        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
+        {
+            if (request.authRequired)
+            {
                 this.AppendSecurity(request, authorization);
             }
 

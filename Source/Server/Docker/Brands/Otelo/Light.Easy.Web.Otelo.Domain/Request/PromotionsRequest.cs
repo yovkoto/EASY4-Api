@@ -1,13 +1,9 @@
-﻿using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Shared.Error;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Text;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class PromotionsRequest : OteloBaseRequest, ICacheable
     {
         string retailerId;
@@ -19,8 +15,10 @@ namespace Light.Easy.Web.Otelo.Domain.Request
             this.url = $"/bookable-products/available-promotions?market={market}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
 
-        public string key {
-            get {
+        public string Key
+        {
+            get
+            {
                 if (string.IsNullOrEmpty(this.retailerId))
                     throw new EasyException(ErrorCodes.Brand.RetailerIdMissing);
 

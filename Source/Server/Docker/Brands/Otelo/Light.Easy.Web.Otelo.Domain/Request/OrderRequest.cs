@@ -1,14 +1,10 @@
-﻿using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Web.Context;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Web.Otelo.Domain.Model.Booking;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Web.Context;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+
     public class OrderRequest : OteloBaseRequest
     {
         public OrderRequest(OperationContext operation) : base(operation)
@@ -19,7 +15,8 @@ namespace Light.Easy.Web.Otelo.Domain.Request
             this.model = this.PrepareModel();
         }
 
-        Order PrepareModel() {
+        Order PrepareModel()
+        {
             OrderDTO data = this.operation.model as OrderDTO;
 
             var order = new Order()
@@ -39,37 +36,43 @@ namespace Light.Easy.Web.Otelo.Domain.Request
                     birthDate = data.customer.birthday.ToString(Defaults.DefaultDateFormatIso),
                     email = data.customer.email,
                     password = data.customer.password,
-                    address = new Model.Address() { 
+                    address = new Model.Address()
+                    {
                         houseNumber = data.customer.address.nr,
                         street = data.customer.address.street,
                         zip = data.customer.address.zip,
                         city = data.customer.address.city
                     }
                 },
-                payment = new Model.Payment.Payment() { 
+                payment = new Model.Payment.Payment()
+                {
                     type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Model.Payment.EPaymentType.BankAccount : Model.Payment.EPaymentType.PrePayment,
                     iban = data.customer.payment.iban,
                     owner = data.customer.payment.owner
                 },
-                identification = new Model.Customer.Identification() { 
+                identification = new Model.Customer.Identification()
+                {
                     authority = data.customer.ident.authority,
-                    medium = Model.Customer.EIdCardMedium.IDC.ToString(),
+                    medium = Model.Customer.EIdCardMedium.IDC,
                     number = data.customer.ident.number,
                     nationality = data.customer.ident.nationality
                 },
-                consent = new Model.Consent.Consent() { 
+                consent = new Model.Consent.Consent()
+                {
                     adConsent = data.customer.consent.advertising,
                     contractTermsAccepted = data.customer.consent.contractTerms,
                     passData = data.customer.consent.shareData
                 },
-                orderContext = new ProductOrderContext() { 
+                orderContext = new ProductOrderContext()
+                {
                     customerIp = this.operation.data.clientIp,
                     userAgent = this.operation.data.userAgent,
                     retailerId = this.operation.principal.VoId,
                     //todo: take the market from tariffid
                     market = Easy.Domain.Common.Enums.EMarket.PUC
                 },
-                bill = new Model.Billing.Bill() { 
+                bill = new Model.Billing.Bill()
+                {
                     type = Model.Billing.EBillType.COMPLETE,
                     subscriptionType = Model.Billing.EBillSubscriptionType.MONTHLY
                 }

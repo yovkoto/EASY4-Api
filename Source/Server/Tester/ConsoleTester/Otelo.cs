@@ -18,7 +18,7 @@ namespace ConsoleTester
         public OteloTester() : base("otelo") { }
 
         public override void Run() {
-            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), new Cache());
+            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), default);
 
             var user = EasyPrincipal.ForDemo();
 
