@@ -21,7 +21,7 @@
                 AbortOnConnectFail = true,
                 SyncTimeout = 3000,
                 EndPoints = {
-                    { "127.0.0.1:6379" }
+                    { "127.0.0.1:6379" } // or 127.0.0.1 if we run Tester in same docker container like redis we can set "redis" as hostname i think ?
                 },
             };
 
