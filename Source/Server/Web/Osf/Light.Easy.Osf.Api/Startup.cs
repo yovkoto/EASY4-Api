@@ -29,9 +29,9 @@
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            this.ConfigureBase(app, env);
-
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
+
+            this.ConfigureBase(app, env);
         }
     }
 }
