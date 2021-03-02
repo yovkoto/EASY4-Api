@@ -166,9 +166,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Storage", "Storage", "{755B
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Storage", "Web\Storage\Light.Easy.Web.Storage\Light.Easy.Web.Storage.csproj", "{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Cable.BusinessLogic", "Docker\Brands\Cable\Light.Easy.Web.Cable.BusinessLogic\Light.Easy.Web.Cable.BusinessLogic.csproj", "{ADA4081D-B35E-4851-8F2B-51BAED71CC47}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable.BusinessLogic", "Web\Brands\Cable\Light.Easy.Web.Cable.BusinessLogic\Light.Easy.Web.Cable.BusinessLogic.csproj", "{08A51065-D744-40DF-AF05-D36D9E3783DB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.Cable.Domain", "Docker\Brands\Cable\Light.Easy.Web.Cable.Domain\Light.Easy.Web.Cable.Domain.csproj", "{7E18CB66-4977-4378-88E9-42BF4AFF3A6D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable.Domain", "Web\Brands\Cable\Light.Easy.Web.Cable.Domain\Light.Easy.Web.Cable.Domain.csproj", "{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -412,14 +412,14 @@ Global
 		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{ADA4081D-B35E-4851-8F2B-51BAED71CC47}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{ADA4081D-B35E-4851-8F2B-51BAED71CC47}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{ADA4081D-B35E-4851-8F2B-51BAED71CC47}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{ADA4081D-B35E-4851-8F2B-51BAED71CC47}.Release|Any CPU.Build.0 = Release|Any CPU
-		{7E18CB66-4977-4378-88E9-42BF4AFF3A6D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{7E18CB66-4977-4378-88E9-42BF4AFF3A6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{7E18CB66-4977-4378-88E9-42BF4AFF3A6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{7E18CB66-4977-4378-88E9-42BF4AFF3A6D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08A51065-D744-40DF-AF05-D36D9E3783DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08A51065-D744-40DF-AF05-D36D9E3783DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08A51065-D744-40DF-AF05-D36D9E3783DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08A51065-D744-40DF-AF05-D36D9E3783DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -487,8 +487,8 @@ Global
 		{92B1246B-6F21-48B6-8E66-53EE3FC5E537} = {A5BC4316-0194-428C-BFDF-11D407A8E7D3}
 		{755B1354-1860-4FE3-8DEA-45808F15858A} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7} = {755B1354-1860-4FE3-8DEA-45808F15858A}
-		{ADA4081D-B35E-4851-8F2B-51BAED71CC47} = {3A085F05-D482-49A6-8E85-B784E0B8F8C5}
-		{7E18CB66-4977-4378-88E9-42BF4AFF3A6D} = {3A085F05-D482-49A6-8E85-B784E0B8F8C5}
+		{08A51065-D744-40DF-AF05-D36D9E3783DB} = {3A085F05-D482-49A6-8E85-B784E0B8F8C5}
+		{E63A71B4-E3B8-43DC-B677-1EA15C72AB65} = {3A085F05-D482-49A6-8E85-B784E0B8F8C5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
