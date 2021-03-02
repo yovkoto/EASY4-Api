@@ -8,7 +8,6 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using StackExchange.Redis;
 
     public class Startup : EasyStartupBase
     {
@@ -21,9 +20,6 @@
         {
             services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services);
-
-
-            //services.AddSingleton(this.Configuration);
 
             services.AddServices(); // from .ServiceLocator
 

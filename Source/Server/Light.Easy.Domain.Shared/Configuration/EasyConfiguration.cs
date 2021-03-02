@@ -22,6 +22,10 @@
 
         public string JwtSecret { get; set; }
 
+        public bool UseBus { get; set; }
+
+        public bool UseGateway { get; set; }
+
         public ContainerConfiguration Global { get; set; }
 
         public ContainerConfiguration Local { get; set; }

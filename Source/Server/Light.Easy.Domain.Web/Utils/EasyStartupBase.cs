@@ -1,4 +1,4 @@
-namespace Light.Easy.Domain.Web
+﻿namespace Light.Easy.Domain.Web
 {
     using System;
     using System.Collections.Generic;
@@ -42,9 +42,12 @@ namespace Light.Easy.Domain.Web
                            EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
                        };
             });
-            this.AddMessaging(services,
-                consumers,
-                stateMachines);
+
+            if(ContainerContext.Current.Configuration.UseBus)
+                this.AddMessaging(services,
+                    consumers,
+                    stateMachines);
+
             services
                 .AddControllers()
                 .AddNewtonsoftJson(options =>
@@ -62,12 +65,15 @@ namespace Light.Easy.Domain.Web
                         consumers.ForEach(c => mt.AddConsumer(c));
                     if (stateMachines != null)
                         stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
+
                     mt.AddBus(context => ConfigureBus(context, consumers));
+
                     mt.SetInMemorySagaRepositoryProvider();
                 });
             services.AddMassTransitHostedService();
             return services;
         }
+
         static IBusControl ConfigureBus(IBusRegistrationContext context,
             IEnumerable<Type> consumers)
         {
@@ -94,7 +100,7 @@ namespace Light.Easy.Domain.Web
             bus.Start();
             return bus;
         }
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+
         void Configure(IApplicationBuilder app,
             IWebHostEnvironment env)
         {
@@ -111,6 +117,7 @@ namespace Light.Easy.Domain.Web
                 endpoints.MapControllers();
             });
         }
+
         protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.Configure(app, env);
@@ -121,7 +128,8 @@ namespace Light.Easy.Domain.Web
             {
                 var section = this.Configuration.GetSection(EasyConfiguration.Key);
                 var config = section.Get<EasyConfiguration>();
-                if (config.AppKey != Constants.Containers.Gateway)
+
+                if (config.AppKey != Constants.Containers.Gateway && ContainerContext.Current.Configuration.UseGateway)
                 {
                     var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
@@ -129,6 +137,7 @@ namespace Light.Easy.Domain.Web
                         config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
                     }
                 }
+
                 ContainerContext.Current = new ContainerContext(config);
             }
         }
