@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Context;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
 

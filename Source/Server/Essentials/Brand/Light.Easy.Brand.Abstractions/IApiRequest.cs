@@ -1,13 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Web.Context;
-using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Security.Principal;
-using System.Text;
-
-namespace Light.Easy.Brand.Abstractions
+﻿namespace Light.Easy.Brand.Abstractions
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Security;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Security.Principal;
+
     public interface IApiRequest
     {
         string url { get; set; }

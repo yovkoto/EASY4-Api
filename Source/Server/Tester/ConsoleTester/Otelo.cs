@@ -1,18 +1,15 @@
-﻿using Light.Easy.Brand.BusinessLogic;
-using Light.Easy.Cache.Redis;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Web.Context;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Store.Web;
-using Light.Easy.Web.Otelo.BusinessLogic;
-using Light.Easy.Web.Otelo.Domain;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading;
-
-namespace ConsoleTester
+﻿namespace ConsoleTester
 {
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic;
+    using Light.Easy.Web.Otelo.Domain;
+    using System;
+    using System.Collections.Generic;
+
+
     public class OteloTester : TesterBase
     {
         public OteloTester() : base("otelo") { }

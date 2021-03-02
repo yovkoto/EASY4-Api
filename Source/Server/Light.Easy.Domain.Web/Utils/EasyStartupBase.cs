@@ -129,7 +129,7 @@
                 var section = this.Configuration.GetSection(EasyConfiguration.Key);
                 var config = section.Get<EasyConfiguration>();
 
-                if (config.AppKey != Constants.Containers.Gateway && ContainerContext.Current.Configuration.UseGateway)
+                if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
                     var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)

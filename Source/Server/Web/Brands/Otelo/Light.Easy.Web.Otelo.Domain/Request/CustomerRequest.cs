@@ -1,11 +1,8 @@
-﻿using Light.Easy.Brand.Domain;
-using Light.Easy.Domain.Web.Context;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Security;
+
     public class CustomerRequest : OteloBaseRequest
     {
         public CustomerRequest(OperationContext context) : base(context)

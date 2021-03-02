@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Cable.Domain.Request
 {
     using Light.Easy.Brand.Domain;
-    using Light.Easy.Domain.Web.Context;
+    using Light.Easy.Domain.Security;
 
     public class CableBaseRequest : ApiRequest
     {

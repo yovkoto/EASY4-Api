@@ -50,7 +50,7 @@ create table StoreBrand
 set identity_insert StoreBrand on; 
 insert into StoreBrand(id, [key], name) values(1, 'vf', 'Vodafone');
 insert into StoreBrand(id, [key], name) values(2, 'otelo', 'otelo');
-insert into StoreBrand(id, [key], name) values(3, 'kabel', 'Kabel Deutschland');
+insert into StoreBrand(id, [key], name) values(3, 'cable', 'Kabel Deutschland');
 insert into StoreBrand(id, [key], name) values(4, 'dsl', 'DSL');
 insert into StoreBrand(id, [key], name) values(5, 'unity', 'Unity media');
 set identity_insert StoreBrand off; 

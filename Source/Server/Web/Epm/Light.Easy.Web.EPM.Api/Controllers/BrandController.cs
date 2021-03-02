@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Store.DataAccess.Abstractions;
@@ -36,7 +37,12 @@
         public async Task<ActionResult<BrandDTO>> GetSingle(string brand)
         {
             Console.WriteLine("epm get:" + brand);
-            return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
+            return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
+            {
+                return this.brandService.GetByKey(brand).Result.ToDTO();
+            },
+            null, null);
+            //return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());
         }
     }
 }

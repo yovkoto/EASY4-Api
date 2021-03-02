@@ -20,7 +20,10 @@ namespace ConsoleTester
 
             Console.WriteLine("Press enter to step in");
             Console.ReadLine();
-            (new OteloTester()).Run();
+            
+            (new CableTester()).Run();
+
+            //(new OteloTester()).Run();
 
             goto RunAgain;
         }

@@ -12,7 +12,6 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Web.Context;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Request;
@@ -21,11 +20,10 @@
 
     public class OteloBrandService : IBrandContainerService
     {
-        IBrandApiService brandApiService;
-        IStoreWebService storeWebService;
-        ICache cache;
-
-        AuthTokenRepository tokenRepository;
+        readonly IBrandApiService brandApiService;
+        readonly IStoreWebService storeWebService;
+        readonly ICache cache;
+        readonly AuthTokenRepository tokenRepository;
 
         public OteloBrandService(
             IBrandApiService brandApiService,
@@ -39,7 +37,7 @@
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
         }
 
-        public BrandDTO GetPortfolio(EasyPrincipal principal)
+        public BrandDTO GetPortfolio(OperationContext context)
         {
             var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
@@ -47,7 +45,7 @@
 
             var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
-            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>>(new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.VoId) { });
+            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>>(new PromotionsRequest(Constants.Otelo.Markets.Credit, context.principal.VoId) { });
 
             return prodEpm;
         }

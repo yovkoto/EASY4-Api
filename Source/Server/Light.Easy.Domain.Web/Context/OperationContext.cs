@@ -1,43 +1,41 @@
-﻿using Light.Easy.Domain.Security;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Web.Context
+﻿namespace Light.Easy.Domain.Web.Context
 {
-    public enum EOperationResponse
-    { 
-        Bus = 0,
-        Callback = 1
-    }
+    //using Light.Easy.Domain.Security;
+    //using System;
 
-    public class OperationContext
-    {
-        public Guid id { get; set; }
+    //public enum EOperationResponse
+    //{ 
+    //    Bus = 0,
+    //    Callback = 1
+    //}
 
-        public object model { get; set; }
+    //public class OperationContext
+    //{
+    //    public Guid id { get; set; }
 
-        public OperationData data { get; set; }
+    //    public object model { get; set; }
 
-        public EasyPrincipal principal { get; set; }
+    //    public OperationData data { get; set; }
 
-        public OperationResponse responseConfiguration { get; set; }
-    }
+    //    public EasyPrincipal principal { get; set; }
 
-    public class OperationData
-    { 
-        public string clientIp { get; set; }
+    //    public OperationResponse responseConfiguration { get; set; }
+    //}
 
-        public string userAgent { get; set; }
-    }
+    //public class OperationData
+    //{ 
+    //    public string clientIp { get; set; }
 
-    public class OperationResponse
-    { 
-        /// <summary>
-        /// How should be the response delivered
-        /// </summary>
-        public EOperationResponse type { get; set; }
+    //    public string userAgent { get; set; }
+    //}
 
-        public string url { get; set; }
-    }
+    //public class OperationResponse
+    //{ 
+    //    /// <summary>
+    //    /// How should be the response delivered
+    //    /// </summary>
+    //    public EOperationResponse type { get; set; }
+
+    //    public string url { get; set; }
+    //}
 }

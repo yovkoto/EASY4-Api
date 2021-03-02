@@ -1,16 +1,13 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Domain.Web.Context;
-using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Http;
-using System.Security.Principal;
-
-namespace Light.Easy.Brand.Domain
+﻿namespace Light.Easy.Brand.Domain
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Security;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Net.Http;
+    using System.Security.Principal;
+
     public class ApiRequest : IApiRequest
     {
         public ApiRequest() { }

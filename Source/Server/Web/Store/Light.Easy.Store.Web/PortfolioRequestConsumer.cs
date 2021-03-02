@@ -2,17 +2,10 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Store.DataAccess.Abstractions;
-    using Light.Easy.Store.Web;
     using MassTransit;
-    using MassTransit.ConsumeConfigurators;
-    using MassTransit.Definition;
-    using MassTransit.RabbitMqTransport;
-    using RabbitMQ.Client;
     using System;
     using System.Threading.Tasks;
 
@@ -48,7 +41,7 @@
                 }).Wait();
 
                 //
-                return this.brandService.GetPortfolio(this.Principal);
+                return this.brandService.GetPortfolio(context.Message.operation);
             });
 
             wrap.Data.Id = ContainerContext.Current.Configuration.AppKey;

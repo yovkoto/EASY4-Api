@@ -31,12 +31,18 @@ namespace ConsoleTester
                 Local = new ContainerConfiguration() { 
                     Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyInterface>() { 
                         new Light.Easy.Domain.Shared.Configuration.EasyInterface() { 
-                            id = ContainerContext.ApiBrand,
+                            id = ContainerContext.ApiBrand + "otl",
                             url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
                             username = "otelo-easy",
                             password = "7AuYJnFqsM3JHRjW",
                             clientId = "otelo",
                             clientSecret = "87BZfmQ4YBvNKBvN"
+                        },
+                        new Light.Easy.Domain.Shared.Configuration.EasyInterface() {
+                            id = ContainerContext.ApiBrand,
+                            url = "https://devproxy-int-kabel.tradelight.net",
+                            username = "PM019501",
+                            password = "e7e2b4ce429709e58036f3702ac63264906b69ec"
                         }
                     }
                 }

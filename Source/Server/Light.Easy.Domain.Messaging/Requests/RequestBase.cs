@@ -1,12 +1,15 @@
-﻿using System;
-
-namespace Light.Easy.Domain.Messaging.Requests
+﻿namespace Light.Easy.Domain.Messaging.Requests
 {
-    public interface IRequestBase  
+    using System;
+    using Light.Easy.Domain.Security;
+
+    public interface IRequestBase
     {
         string RequestId { get; }
 
-        Guid ListenerId { get; } 
+        Guid ListenerId { get; }
+
+        OperationContext operation { get; set; }
     }
 
     public interface IResponseBase {

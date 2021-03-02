@@ -21,7 +21,7 @@
             services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services);
 
-            services.AddServices(); // from .ServiceLocator
+            services.AddServices();
 
             services.AddControllers()
                 .AddXmlDataContractSerializerFormatters();
