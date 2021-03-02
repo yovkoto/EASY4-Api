@@ -128,6 +128,7 @@
             {
                 var section = this.Configuration.GetSection(EasyConfiguration.Key);
                 var config = section.Get<EasyConfiguration>();
+                ContainerContext.Current = new ContainerContext(config);
 
                 if (config.AppKey != Constants.Containers.Gateway && ContainerContext.Current.Configuration.UseGateway)
                 {
@@ -138,7 +139,7 @@
                     }
                 }
 
-                ContainerContext.Current = new ContainerContext(config);
+
             }
         }
     }
