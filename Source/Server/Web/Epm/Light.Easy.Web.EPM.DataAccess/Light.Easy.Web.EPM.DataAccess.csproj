@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,12 +1,8 @@
-﻿using Light.Easy.Domain.Common.Models;
-using Light.Easy.Domain.Shared.Error;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Brand.Abstractions
+﻿namespace Light.Easy.Brand.Abstractions
 {
-    public interface IApiResponse<T> 
+    using Light.Easy.Domain.Common.Models;
+
+    public interface IApiResponse<T>
     {
         T data { get; set; }
 

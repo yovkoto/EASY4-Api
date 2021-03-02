@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Core" Version="2.2.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj" />
+    
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>

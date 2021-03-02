@@ -1,0 +1,102 @@
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Security.Cryptography;
+    using System.Text;
+    using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Web.Context;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+    using Newtonsoft.Json;
+
+    public class OteloBrandService : IBrandContainerService
+    {
+        IBrandApiService brandApiService;
+        IStoreWebService storeWebService;
+        ICache cache;
+
+        AuthTokenRepository tokenRepository;
+
+        public OteloBrandService(
+            IBrandApiService brandApiService,
+            IStoreWebService storeWebService,
+            ICache cache)
+        {
+            this.brandApiService = brandApiService;
+            this.storeWebService = storeWebService;
+            this.cache = cache;
+
+            this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
+        }
+
+        public BrandDTO GetPortfolio(EasyPrincipal principal)
+        {
+            var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+
+            var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+
+            var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+
+            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>>(new PromotionsRequest(Constants.Otelo.Markets.Credit, principal.VoId) { });
+
+            return prodEpm;
+        }
+
+        public async Task<Customer> GetCustomer(OperationContext operation)
+        {
+            Customer c = new Customer();
+            var token = await this.tokenRepository.Get(operation.principal, operation.model as CustomerLogin);
+
+            this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
+
+            return c;
+        }
+
+        public void Order(OperationContext operation)
+        {
+            this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new OrderRequest(operation)));
+        }
+
+        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
+        {
+            if (request.authRequired)
+            {
+                this.AppendSecurity(request, authorization);
+            }
+
+            return request;
+        }
+
+        void AppendSecurity(IApiRequest request, AuthToken authorization)
+        {
+            if (request.headers == null) request.headers = new System.Collections.Generic.Dictionary<string, string>();
+
+            request.headers.Add(Constants.Security.XChecksum, this.ComputeXToken(request, ""));
+            request.headers.Add(Constants.Security.XToken, authorization.token.accessToken);
+            request.headers.Add(Constants.Security.Authorization, "Bearer " + authorization.token.accessToken);
+        }
+
+        string ComputeXToken(IApiRequest request, string xtoken)
+        {
+            SHA1 hash = SHA1CryptoServiceProvider.Create();
+            string data = request.model == null ? "" : JsonConvert.SerializeObject(request.model);
+
+            string dataString = string.Format("{0}#{1}#{2}", request.url, xtoken, data);
+            byte[] plainTextBytes = Encoding.ASCII.GetBytes(dataString);
+            byte[] hashBytes = hash.ComputeHash(plainTextBytes);
+            string localChecksum = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+
+            return localChecksum;
+        }
+    }
+}

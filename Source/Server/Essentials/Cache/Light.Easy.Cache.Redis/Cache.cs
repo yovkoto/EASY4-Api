@@ -1,44 +1,64 @@
-﻿using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Shared.Context;
-using Newtonsoft.Json;
-using StackExchange.Redis;
-using System;
-
-namespace Light.Easy.Cache.Redis
+﻿namespace Light.Easy.Cache.Redis
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Context;
+    using Microsoft.Extensions.Caching.Distributed;
+    using Newtonsoft.Json;
+    using StackExchange.Redis;
+    using System;
+    using System.Threading.Tasks;
+
     public class Cache : CacheBase
     {
-        public override T GetObject<T>(string key)
-        {
-            var cache = RedisConnectorHelper.Connection.GetDatabase();
-            var s = cache.StringGet(key);
+        private readonly IDistributedCache cache;
 
-            if (s.HasValue)
+        public Cache(IDistributedCache cache)
+        {
+            this.cache = cache;
+        }
+
+        public override async Task<T> GetObject<T>(string key)
+        {
+            var s = await this.cache.GetStringAsync(key);
+
+            if (s != default)
             {
-                return JsonConvert.DeserializeObject<T>(System.Text.Encoding.ASCII.GetString((byte[])s));
+                return JsonConvert.DeserializeObject<T>(s);
             }
 
             return default;
         }
 
-        public override T GetObject<T>(ICacheable item) {
-            return this.GetObject<T>(item.key);
+        public override async Task<T> GetObject<T>(ICacheable item)
+        {
+            return await this.GetObject<T>(item.Key);
         }
 
-        public override void SetObject<T>(string key, T item)
+        public override async Task SetObject(string key, object item, int minutesExpiration = 0)
         {
-            var cache = RedisConnectorHelper.Connection.GetDatabase();
-            cache.StringSet(key, JsonConvert.SerializeObject(item));
+            if (minutesExpiration != 0)
+            {
+                await this.cache.SetStringAsync(key, JsonConvert.SerializeObject(item), new DistributedCacheEntryOptions
+                {
+                    AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(minutesExpiration),
+
+                    // AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(t.Expires),
+                }); ;
+            }
+            else
+            {
+                await this.cache.SetStringAsync(key, JsonConvert.SerializeObject(item));
+            }
         }
     }
 
     public abstract class CacheBase : ICache
     {
-        public abstract T GetObject<T>(string key);
+        public abstract Task<T> GetObject<T>(string key);
 
-        public abstract T GetObject<T>(ICacheable item);
+        public abstract Task<T> GetObject<T>(ICacheable item);
 
-        public abstract void SetObject<T>(string key, T item);
+        public abstract Task SetObject(string key, object item, int minutesExpiration);
     }
 
     public class RedisConnectorHelper
@@ -52,10 +72,13 @@ namespace Light.Easy.Cache.Redis
                 EndPoints = {{ ContainerContext.Current.Configuration.Global.Cache.connection.url }},
             };
 
-            RedisConnectorHelper.lazyConnection = new Lazy<ConnectionMultiplexer>(() =>
+            if (lazyConnection == null)
             {
-                return ConnectionMultiplexer.Connect(options);
-            });
+                RedisConnectorHelper.lazyConnection = new Lazy<ConnectionMultiplexer>(() =>
+                {
+                    return ConnectionMultiplexer.Connect(options);
+                });
+            }
         }
 
         private static Lazy<ConnectionMultiplexer> lazyConnection;
