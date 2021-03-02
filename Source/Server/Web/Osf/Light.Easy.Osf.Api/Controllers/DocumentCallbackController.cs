@@ -32,13 +32,7 @@
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {
-            StringBuilder sb = null;
-            try
-            {
-                this.logger.LogInformation("Recieved callback");
-                await this.ligService.SaveDocument(xmlElement);
-
-                sb = new StringBuilder(@"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
+            StringBuilder sb = new StringBuilder(@"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
     <soap:Header/>
     <soap:Body>
         <apap:UpdateCallbackStatusResponse>
@@ -47,6 +41,10 @@
     </soap:Body>
 </soap:Envelope>
 ");
+            try
+            {
+                this.logger.LogInformation("Recieved callback");
+                await this.ligService.SaveDocument(xmlElement);
             }
             catch
             {
