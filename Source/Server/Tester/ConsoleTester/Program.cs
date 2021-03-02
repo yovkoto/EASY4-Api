@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Shared.Configuration;
-using Light.Easy.Domain.Shared.Context;
-using Newtonsoft.Json;
-using System;
-
-namespace ConsoleTester
+﻿namespace ConsoleTester
 {
+    using Light.Easy.Domain.Shared.Context;
+    using Newtonsoft.Json;
+    using StackExchange.Redis;
+    using System;
+
     class Program
     {
         static void Main(string[] args)
@@ -16,7 +16,18 @@ namespace ConsoleTester
                 NullValueHandling = NullValueHandling.Ignore
             };
 
-            RunAgain:
+            ConfigurationOptions options = new ConfigurationOptions
+            {
+                AbortOnConnectFail = true,
+                SyncTimeout = 3000,
+                EndPoints = {
+                    { "127.0.0.1:6379" }
+                },
+            };
+
+            var con = ConnectionMultiplexer.Connect(options);
+
+RunAgain:
 
             Console.WriteLine("Press enter to step in");
             Console.ReadLine();
