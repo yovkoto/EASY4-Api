@@ -138,8 +138,6 @@
                         config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
                     }
                 }
-
-
             }
         }
     }
