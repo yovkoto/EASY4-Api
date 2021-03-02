@@ -27,20 +27,20 @@
         }
 
         [HttpPost]
-        public async Task<bool> Post([FromBody] XmlElement xmlElement)
+        public async Task<string> Post([FromBody] XmlElement xmlElement)
         {
             this.logger.LogInformation("Recieved callback");
             bool ok = await this.ligService.SaveDocument(xmlElement);
-            return ok;
-//            return @"<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" xmlns:apap="http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001">
-//    <soap:Header/>
-//    <soap:Body>
-//        <apap:UpdateCallbackStatusResponse>
-//            <apap:resultCode>OK</apap:resultCode>
-//        </apap:UpdateCallbackStatusResponse>
-//    </soap:Body>
-//</soap:Envelope>
-//";
+            //return ok;
+            return @"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
+    <soap:Header/>
+    <soap:Body>
+        <apap:UpdateCallbackStatusResponse>
+            <apap:resultCode>OK</apap:resultCode>
+        </apap:UpdateCallbackStatusResponse>
+    </soap:Body>
+</soap:Envelope>
+";
         }
     }
 }
