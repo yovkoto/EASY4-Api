@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Domain\Light.Easy.Brand.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.Cable.Domain\Light.Easy.Web.Cable.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
