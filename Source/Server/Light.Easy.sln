@@ -7,25 +7,25 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Data", "Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj", "{16241727-8C9E-4DB0-BF6F-96B69EBF3D92}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.BusinessLogic", "Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj", "{E07C228E-E15D-4577-A7CE-06CD182195A5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.BusinessLogic", "Web\Epm\Light.Easy.Web.EPM.BusinessLogic\Light.Easy.Web.EPM.BusinessLogic.csproj", "{E07C228E-E15D-4577-A7CE-06CD182195A5}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Abstractions", "Light.Easy.Web.EPM.Abstractions\Light.Easy.Web.EPM.Abstractions.csproj", "{4D7B4E29-05FE-44AF-B217-103846B9F97A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Abstractions", "Web\Epm\Light.Easy.Web.EPM.Abstractions\Light.Easy.Web.EPM.Abstractions.csproj", "{4D7B4E29-05FE-44AF-B217-103846B9F97A}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EPM", "EPM", "{BBC1A91C-594C-41E1-86DB-9EE617D6CA8B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Epm", "Epm", "{BBC1A91C-594C-41E1-86DB-9EE617D6CA8B}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Domain", "Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj", "{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Domain", "Web\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj", "{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess", "Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj", "{4B971095-1E7F-4F88-89CA-9918AADA2693}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess", "Web\Store\Light.Easy.Store.DataAccess\Light.Easy.Store.DataAccess.csproj", "{4B971095-1E7F-4F88-89CA-9918AADA2693}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Docker", "Docker", "{348F8AD9-435C-45EB-9635-B992DACF32D6}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Web", "Web", "{348F8AD9-435C-45EB-9635-B992DACF32D6}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Essentials", "Essentials", "{B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Store", "Store", "{6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess.Abstractions", "Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj", "{53F61CC5-E458-41DD-B14C-7677918F61B6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.DataAccess.Abstractions", "Web\Store\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj", "{53F61CC5-E458-41DD-B14C-7677918F61B6}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.BusinessLogic", "Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj", "{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.BusinessLogic", "Web\Store\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj", "{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Data.DTO", "Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj", "{81DBF69C-DCC5-483F-83A1-63E3B4210240}"
 EndProject
@@ -39,47 +39,45 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.DataAcces
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Abstractions", "Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj", "{C6177B25-F67C-49E7-B5D7-683AC2F972C2}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Products.Gateway", "Gateways\Light.Easy.Products.Gateway\Light.Easy.Products.Gateway.csproj", "{5A7F658D-C484-41BA-AFE6-1A684824A3D7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Products.Gateway", "Web\Gateways\Light.Easy.Products.Gateway\Light.Easy.Products.Gateway.csproj", "{5A7F658D-C484-41BA-AFE6-1A684824A3D7}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gataways", "Gataways", "{0C5D3293-6859-4337-A1CA-AD07F97248F1}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gateways", "Gateways", "{0C5D3293-6859-4337-A1CA-AD07F97248F1}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.DataAccess", "Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj", "{55273855-CFB3-4A90-8F67-5AABDEEF2DBB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.DataAccess", "Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj", "{55273855-CFB3-4A90-8F67-5AABDEEF2DBB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Api", "Light.Easy.Web.EPM.Api\Light.Easy.Web.EPM.Api.csproj", "{B79D2B9D-936D-489C-BFC8-0537572678F3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.EPM.Api", "Web\Epm\Light.Easy.Web.EPM.Api\Light.Easy.Web.EPM.Api.csproj", "{B79D2B9D-936D-489C-BFC8-0537572678F3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.Domain", "Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj", "{781F87D3-1E32-4C59-BC86-9E72F9AAF08A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.Domain", "Web\Store\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj", "{781F87D3-1E32-4C59-BC86-9E72F9AAF08A}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DSL", "DSL", "{F2F3A8F6-6DD1-4AAA-9922-273C3EC190EF}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "EPOS", "EPOS", "{D6CC9367-0D0E-4B4A-B2B9-38D88E95098B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Dsl", "Dsl", "{F2F3A8F6-6DD1-4AAA-9922-273C3EC190EF}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Otelo", "Otelo", "{CF4F3037-D411-4234-AD43-0113C1F88E9C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Vf", "Vf", "{67C0F31D-6749-468C-9C03-B961E1D3E405}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Store", "Light.Easy.Web.Store\Light.Easy.Web.Store.csproj", "{83257614-E608-48D8-B61C-E89BDB89CC6D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Store", "Web\Store\Light.Easy.Web.Store\Light.Easy.Web.Store.csproj", "{83257614-E608-48D8-B61C-E89BDB89CC6D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo", "Light.Easy.Web.Otelo\Light.Easy.Web.Otelo.csproj", "{3206FF82-323A-4669-9AFE-EC9E5B0ECC8F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo", "Web\Brands\Otelo\Light.Easy.Web.Otelo\Light.Easy.Web.Otelo.csproj", "{3206FF82-323A-4669-9AFE-EC9E5B0ECC8F}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf", "Light.Easy.Web.Vf\Light.Easy.Web.Vf.csproj", "{67E4F6CD-8299-4101-8378-94C9370A975F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf", "Web\Brands\Vf\Light.Easy.Web.Vf\Light.Easy.Web.Vf.csproj", "{67E4F6CD-8299-4101-8378-94C9370A975F}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Booking", "Booking", "{FD085C48-C89C-4389-8B4A-6B52EF290D69}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.BusinessLogic", "Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj", "{02556BD3-2B29-4C72-A9E5-99D3540BFAFC}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.BusinessLogic", "Essentials\Booking\Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj", "{02556BD3-2B29-4C72-A9E5-99D3540BFAFC}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.DataAccess", "Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj", "{D730879A-3C86-4EA8-B80C-8408CE8DFFF9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.DataAccess", "Essentials\Booking\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj", "{D730879A-3C86-4EA8-B80C-8408CE8DFFF9}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.DataAccess.Abstractions", "Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj", "{CC4C8F16-1091-4266-AB30-B867FA8B4396}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.DataAccess.Abstractions", "Essentials\Booking\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj", "{CC4C8F16-1091-4266-AB30-B867FA8B4396}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.Domain", "Light.Easy.Booking.Domain\Light.Easy.Booking.Domain.csproj", "{7C5A7651-3BA6-43C4-9B0E-E4FC3860E850}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Booking.Domain", "Essentials\Booking\Light.Easy.Booking.Domain\Light.Easy.Booking.Domain.csproj", "{7C5A7651-3BA6-43C4-9B0E-E4FC3860E850}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Messaging", "Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj", "{2E714240-3EFB-4DAD-A7AD-36DDD1B8B81C}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Messaging.Abstractions", "Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj", "{8BF4688C-D69F-441E-BFAF-1AFBCED287C5}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.Web", "Light.Easy.Store.Web\Light.Easy.Store.Web.csproj", "{8EBEC53D-9276-496B-AD57-C2DEA968EAE3}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Store.Web", "Web\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj", "{8EBEC53D-9276-496B-AD57-C2DEA968EAE3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Gateway", "Light.Easy.Web.Gateway\Light.Easy.Web.Gateway.csproj", "{433C64EE-31CF-4B60-8F00-470020AC9C43}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Gateway", "Web\Gateways\Light.Easy.Web.Gateway\Light.Easy.Web.Gateway.csproj", "{433C64EE-31CF-4B60-8F00-470020AC9C43}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Brands", "Brands", "{397270C4-2E5E-4276-80F2-EC799435F570}"
 EndProject
@@ -87,25 +85,25 @@ Project("{E53339B2-1760-4266-BCC7-CA923CBCF16C}") = "docker-compose", "docker-co
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Web", "Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj", "{3379C19F-606F-4FB2-8A99-DA0E06084A3C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf.BusinessLogic", "Light.Easy.Web.Vf.BusinessLogic\Light.Easy.Web.Vf.BusinessLogic.csproj", "{C1BEA5DD-FE65-499F-A793-137F3B11417A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Vf.BusinessLogic", "Web\Brands\Vf\Light.Easy.Web.Vf.BusinessLogic\Light.Easy.Web.Vf.BusinessLogic.csproj", "{C1BEA5DD-FE65-499F-A793-137F3B11417A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo.BusinessLogic", "Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj", "{2014F346-0BE2-4FBC-9400-0CF84EBF6695}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo.BusinessLogic", "Web\Brands\Otelo\Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj", "{2014F346-0BE2-4FBC-9400-0CF84EBF6695}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Common", "Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj", "{527C39D1-C081-49E8-AF01-9D7F58E4F63F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Security", "Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj", "{1DD75846-41CE-42FD-A69F-2E31ED562177}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Logger", "Logger", "{00BFC433-471D-45FF-B09C-F94E18C1071A}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Log", "Log", "{00BFC433-471D-45FF-B09C-F94E18C1071A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.Abstractions", "Essentials\Logger\Light.Easy.Web.Log.Abstractions\Light.Easy.Web.Log.Abstractions.csproj", "{07B5BE6E-7B76-42EB-B37E-7D29B3972784}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.Abstractions", "Web\Log\Light.Easy.Web.Log.Abstractions\Light.Easy.Web.Log.Abstractions.csproj", "{07B5BE6E-7B76-42EB-B37E-7D29B3972784}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.DataAccess", "Essentials\Logger\Light.Easy.Web.Log.DataAccess\Light.Easy.Web.Log.DataAccess.csproj", "{17003CCA-A90D-4BF2-A342-4272C820E8D0}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.DataAccess", "Web\Log\Light.Easy.Web.Log.DataAccess\Light.Easy.Web.Log.DataAccess.csproj", "{17003CCA-A90D-4BF2-A342-4272C820E8D0}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.Domain", "Essentials\Logger\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj", "{FEB43ED9-05E6-4AB8-9ECC-A2D26A181D81}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.Domain", "Web\Log\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj", "{FEB43ED9-05E6-4AB8-9ECC-A2D26A181D81}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log", "Essentials\Logger\Light.Easy.Web.Log\Light.Easy.Web.Log.csproj", "{1D3ECFDF-4FA0-47F3-BF8C-A2C262F6369C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log", "Web\Log\Light.Easy.Web.Log\Light.Easy.Web.Log.csproj", "{1D3ECFDF-4FA0-47F3-BF8C-A2C262F6369C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.BusinessLogic", "Essentials\Logger\Light.Easy.Web.Log.BusinessLogic\Light.Easy.Web.Log.BusinessLogic.csproj", "{124DE586-660D-4833-9A56-813EC1F59A8C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Log.BusinessLogic", "Web\Log\Light.Easy.Web.Log.BusinessLogic\Light.Easy.Web.Log.BusinessLogic.csproj", "{124DE586-660D-4833-9A56-813EC1F59A8C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tester", "Tester", "{A3E2DF60-8564-4077-BD6E-7AA11EE7CB7E}"
 EndProject
@@ -113,33 +111,31 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebTesterMvc", "Tester\WebT
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebTester", "Tester\WebTester\WebTester.csproj", "{D8351684-4700-4003-889B-C8EDAD1487B7}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Dsl", "Docker\Brands\DSL\Light.Easy.Web.Dsl\Light.Easy.Web.Dsl.csproj", "{3746BB8C-8623-495C-9683-71A5EC9F08E6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Dsl", "Web\Brands\DSL\Light.Easy.Web.Dsl\Light.Easy.Web.Dsl.csproj", "{3746BB8C-8623-495C-9683-71A5EC9F08E6}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable", "Docker\Brands\Cable\Light.Easy.Web.Cable\Light.Easy.Web.Cable.csproj", "{09292F3E-C65F-4DFE-BF3F-F0B2CA32835D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable", "Web\Brands\Cable\Light.Easy.Web.Cable\Light.Easy.Web.Cable.csproj", "{09292F3E-C65F-4DFE-BF3F-F0B2CA32835D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cable", "Cable", "{3A085F05-D482-49A6-8E85-B784E0B8F8C5}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Unity", "Unity", "{51297310-2FB7-468A-9ABA-C2E90B38FC58}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Unity", "Docker\Brands\Unity\Light.Easy.Web.Unity\Light.Easy.Web.Unity.csproj", "{8787CE29-12C0-4EFE-80A0-8B0B15C2091E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Unity", "Web\Brands\Unity\Light.Easy.Web.Unity\Light.Easy.Web.Unity.csproj", "{8787CE29-12C0-4EFE-80A0-8B0B15C2091E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConsoleTester", "Tester\ConsoleTester\ConsoleTester.csproj", "{81FEF140-E6F7-4C9B-B3A1-B40CF54B5972}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.Api", "Docker\Osf\Light.Easy.Osf.Api\Light.Easy.Osf.Api.csproj", "{9C4F24E3-9CD7-4062-B90E-250562989857}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.Api", "Web\Osf\Light.Easy.Osf.Api\Light.Easy.Osf.Api.csproj", "{9C4F24E3-9CD7-4062-B90E-250562989857}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Osf", "Osf", "{BE190A77-15E5-429E-94B2-4D1F95866401}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogic", "Docker\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj", "{A45C37BF-A90B-45B9-9E65-066D4DA3A940}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogic", "Web\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj", "{A45C37BF-A90B-45B9-9E65-066D4DA3A940}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogic.Abstractions", "Docker\Osf\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj", "{639F4210-2A20-420E-90C2-BC74F54FBEFB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.BusinessLogic.Abstractions", "Web\Osf\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj", "{639F4210-2A20-420E-90C2-BC74F54FBEFB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.ServiceLocator", "Docker\Osf\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj", "{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.ServiceLocator", "Web\Osf\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj", "{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.Domain", "Docker\Osf\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj", "{FE918FF7-14A1-407D-9F68-F2867CBF2B01}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.Domain", "Web\Osf\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj", "{FE918FF7-14A1-407D-9F68-F2867CBF2B01}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo.Domain", "Docker\Brands\Otelo\Light.Easy.Web.Otelo.Domain\Light.Easy.Web.Otelo.Domain.csproj", "{36CFE582-FEA7-4334-AABD-31443A2D576C}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ContractManager", "ContractManager", "{3E29EFE1-CB02-49BB-8958-AA51999623F5}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Otelo.Domain", "Web\Brands\Otelo\Light.Easy.Web.Otelo.Domain\Light.Easy.Web.Otelo.Domain.csproj", "{36CFE582-FEA7-4334-AABD-31443A2D576C}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Brand", "Brand", "{00844186-C233-484B-960F-6E0086878248}"
 EndProject
@@ -153,14 +149,22 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cache", "Cache", "{BB2BD171
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cache.Redis", "Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj", "{90B36488-0379-44C3-8C28-991370457B8A}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Core", "Core", "{DA798577-D6C8-4C7C-BB3B-103A0FDD6FDC}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{9E5F104F-4245-4D4B-81D9-2D182F09318C}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Api", "..\Light.Easy.Core.Api\Light.Easy.Core.Api.csproj", "{8B3F7B2C-FFD1-4151-8435-80BBBFCEF4D6}"
-EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{95650D8B-6853-4EDF-8E4A-ED953C100B71}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF84AA-868F-4A88-9162-E06FE89E8909}"
 	ProjectSection(SolutionItems) = preProject
-		create.sql = create.sql
+		Data\Scripts\create.sql = Data\Scripts\create.sql
 	EndProjectSection
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Data\Light.Easy.Data\Light.Easy.Data.csproj", "{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Storage", "Storage", "{A5BC4316-0194-428C-BFDF-11D407A8E7D3}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Storage.Azure", "Essentials\Storage\Light.Easy.Storage.Azure\Light.Easy.Storage.Azure.csproj", "{92B1246B-6F21-48B6-8E66-53EE3FC5E537}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Storage", "Storage", "{755B1354-1860-4FE3-8DEA-45808F15858A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Storage", "Web\Storage\Light.Easy.Web.Storage\Light.Easy.Web.Storage.csproj", "{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -392,6 +396,18 @@ Global
 		{90B36488-0379-44C3-8C28-991370457B8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{90B36488-0379-44C3-8C28-991370457B8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{90B36488-0379-44C3-8C28-991370457B8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}.Release|Any CPU.Build.0 = Release|Any CPU
+		{92B1246B-6F21-48B6-8E66-53EE3FC5E537}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{92B1246B-6F21-48B6-8E66-53EE3FC5E537}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{92B1246B-6F21-48B6-8E66-53EE3FC5E537}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{92B1246B-6F21-48B6-8E66-53EE3FC5E537}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -402,7 +418,7 @@ Global
 		{BBC1A91C-594C-41E1-86DB-9EE617D6CA8B} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{A6EB6A83-D728-40B4-B6E0-55F8E745FD5E} = {BBC1A91C-594C-41E1-86DB-9EE617D6CA8B}
 		{4B971095-1E7F-4F88-89CA-9918AADA2693} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
-		{6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{53F61CC5-E458-41DD-B14C-7677918F61B6} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 		{FE4CEB4D-DEBB-47A1-B5D1-57C2D431DBB7} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 		{5A7F658D-C484-41BA-AFE6-1A684824A3D7} = {0C5D3293-6859-4337-A1CA-AD07F97248F1}
@@ -411,10 +427,9 @@ Global
 		{B79D2B9D-936D-489C-BFC8-0537572678F3} = {BBC1A91C-594C-41E1-86DB-9EE617D6CA8B}
 		{781F87D3-1E32-4C59-BC86-9E72F9AAF08A} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 		{F2F3A8F6-6DD1-4AAA-9922-273C3EC190EF} = {397270C4-2E5E-4276-80F2-EC799435F570}
-		{D6CC9367-0D0E-4B4A-B2B9-38D88E95098B} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
-		{CF4F3037-D411-4234-AD43-0113C1F88E9C} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{CF4F3037-D411-4234-AD43-0113C1F88E9C} = {397270C4-2E5E-4276-80F2-EC799435F570}
 		{67C0F31D-6749-468C-9C03-B961E1D3E405} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
-		{83257614-E608-48D8-B61C-E89BDB89CC6D} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{83257614-E608-48D8-B61C-E89BDB89CC6D} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
 		{3206FF82-323A-4669-9AFE-EC9E5B0ECC8F} = {CF4F3037-D411-4234-AD43-0113C1F88E9C}
 		{67E4F6CD-8299-4101-8378-94C9370A975F} = {67C0F31D-6749-468C-9C03-B961E1D3E405}
 		{FD085C48-C89C-4389-8B4A-6B52EF290D69} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
@@ -423,11 +438,11 @@ Global
 		{CC4C8F16-1091-4266-AB30-B867FA8B4396} = {FD085C48-C89C-4389-8B4A-6B52EF290D69}
 		{7C5A7651-3BA6-43C4-9B0E-E4FC3860E850} = {FD085C48-C89C-4389-8B4A-6B52EF290D69}
 		{8EBEC53D-9276-496B-AD57-C2DEA968EAE3} = {6B0E6A86-EE1D-4D41-AD26-CB963E4DBCFA}
-		{433C64EE-31CF-4B60-8F00-470020AC9C43} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{433C64EE-31CF-4B60-8F00-470020AC9C43} = {0C5D3293-6859-4337-A1CA-AD07F97248F1}
 		{397270C4-2E5E-4276-80F2-EC799435F570} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{C1BEA5DD-FE65-499F-A793-137F3B11417A} = {67C0F31D-6749-468C-9C03-B961E1D3E405}
 		{2014F346-0BE2-4FBC-9400-0CF84EBF6695} = {CF4F3037-D411-4234-AD43-0113C1F88E9C}
-		{00BFC433-471D-45FF-B09C-F94E18C1071A} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{00BFC433-471D-45FF-B09C-F94E18C1071A} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{07B5BE6E-7B76-42EB-B37E-7D29B3972784} = {00BFC433-471D-45FF-B09C-F94E18C1071A}
 		{17003CCA-A90D-4BF2-A342-4272C820E8D0} = {00BFC433-471D-45FF-B09C-F94E18C1071A}
 		{FEB43ED9-05E6-4AB8-9ECC-A2D26A181D81} = {00BFC433-471D-45FF-B09C-F94E18C1071A}
@@ -448,13 +463,18 @@ Global
 		{8CBFF27C-AEBB-4FFB-AAD9-C9C99742F5DA} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 		{FE918FF7-14A1-407D-9F68-F2867CBF2B01} = {BE190A77-15E5-429E-94B2-4D1F95866401}
 		{36CFE582-FEA7-4334-AABD-31443A2D576C} = {CF4F3037-D411-4234-AD43-0113C1F88E9C}
-		{3E29EFE1-CB02-49BB-8958-AA51999623F5} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{00844186-C233-484B-960F-6E0086878248} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
 		{5C32C59D-9E76-4896-8A4D-6647FA1E9323} = {00844186-C233-484B-960F-6E0086878248}
 		{5E465119-7C42-4CAF-825B-1B54BF7311BE} = {00844186-C233-484B-960F-6E0086878248}
 		{4B779553-63F4-4A9C-A1BC-49EEBB1A09C0} = {00844186-C233-484B-960F-6E0086878248}
 		{BB2BD171-F7D7-4D81-9425-3753EDDE5857} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
 		{90B36488-0379-44C3-8C28-991370457B8A} = {BB2BD171-F7D7-4D81-9425-3753EDDE5857}
+		{2CCF84AA-868F-4A88-9162-E06FE89E8909} = {9E5F104F-4245-4D4B-81D9-2D182F09318C}
+		{DE232F5E-CBD4-4CC0-8CC6-34280DD54483} = {9E5F104F-4245-4D4B-81D9-2D182F09318C}
+		{A5BC4316-0194-428C-BFDF-11D407A8E7D3} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{92B1246B-6F21-48B6-8E66-53EE3FC5E537} = {A5BC4316-0194-428C-BFDF-11D407A8E7D3}
+		{755B1354-1860-4FE3-8DEA-45808F15858A} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{9F6BBE94-F0D7-49BD-8BD4-DF89889B80F7} = {755B1354-1860-4FE3-8DEA-45808F15858A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
