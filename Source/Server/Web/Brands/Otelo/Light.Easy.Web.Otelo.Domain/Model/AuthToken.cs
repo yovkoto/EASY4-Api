@@ -1,54 +1,57 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Brand.Domain;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Configuration;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Web.Otelo.Domain.Request;
-using Light.Easy.Web.Otelo.Domain.Response;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Security.Principal;
-using System.Text;
-using System.Web;
-using System.Linq;
-using Light.Easy.Domain.Common;
-using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
-
-namespace Light.Easy.Web.Otelo.Domain.Model
+﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using System;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
+    using System.Web;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Configuration;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+    using Newtonsoft.Json;
+    using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
+
+
     public class AuthTokenRepository : ICacheable
-    { 
+    {
         EasyPrincipal principal;
         CustomerLogin customer;
         ICache cache;
         IBrandApiService brandApiService;
 
         public AuthTokenRepository(IBrandApiService brandApiService,
-            ICache cache) {
+            ICache cache)
+        {
             this.brandApiService = brandApiService;
             this.cache = cache;
         }
 
-        public AuthToken Get(IPrincipal principal, 
-            CustomerLogin customer) {
+        public async Task<AuthToken> Get(IPrincipal principal,
+            CustomerLogin customer)
+        {
             this.principal = (EasyPrincipal)principal;
             this.customer = customer;
 
-            var token = this.cache.GetObject<AuthToken>(this);
+            var token = await this.cache.GetObject<AuthToken>(this);
 
-            if (token == null) {
+            if (token == null)
+            {
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(customer));
                 token = new AuthToken() { token = res.data };
-                this.cache.SetObject<AuthToken>(this.key, token);
+                await this.cache.SetObject(this.Key, token);
             }
 
             return token;
         }
 
-        AuthTokenRequest GetRequest(CustomerLogin customer) {
+        AuthTokenRequest GetRequest(CustomerLogin customer)
+        {
             AuthTokenRequest r = new AuthTokenRequest();
 
             EasyInterface config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.id == ContainerContext.ApiBrand).First();
@@ -72,18 +75,19 @@ namespace Light.Easy.Web.Otelo.Domain.Model
                 //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
                 //    "&void=" + this.principal.VoId
             : null;
-                //"client_id=" + config.clientId +
-                //    "&client_secret=" + config.clientSecret +
-                //    "&grant_type=password" +
-                //    "&username=" + customer.username +
-                //    "&birthdate=" + customer.birthday.ToString(Defaults.DefaultDateFormatIso) +
-                //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
-                //    "&void=" + this.principal.VoId;
+            //"client_id=" + config.clientId +
+            //    "&client_secret=" + config.clientSecret +
+            //    "&grant_type=password" +
+            //    "&username=" + customer.username +
+            //    "&birthdate=" + customer.birthday.ToString(Defaults.DefaultDateFormatIso) +
+            //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
+            //    "&void=" + this.principal.VoId;
 
             return r;
         }
 
-        public string key { 
+        public string Key
+        {
             get
             {
                 return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}/{this.customer.username}";
@@ -137,8 +141,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         public string refreshToken { get; set; }
     }
 
-    public class AuthTokenRequest : OteloBaseRequest {
-        public class AuthTokenRequestData { 
+    public class AuthTokenRequest : OteloBaseRequest
+    {
+        public class AuthTokenRequestData
+        {
             public string client_id { get; set; }
             public string client_secret { get; set; }
             public string grant_type { get; set; }
@@ -151,13 +157,15 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 
         //public new HttpMethod method { get; set; } = HttpMethod.Post;
 
-        public AuthTokenRequest() { 
+        public AuthTokenRequest()
+        {
             this.url = this.url = $"/oauth";
             this.method = HttpMethod.Post;
         }
     }
 
-    public class AuthTokenResponse : OteloBaseResponse, IApiResponse<TokenData> { 
+    public class AuthTokenResponse : OteloBaseResponse, IApiResponse<TokenData>
+    {
         public TokenData data { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-namespace Light.Easy.Osf.Api
+﻿namespace Light.Easy.Osf.Api
 {
     using System;
     using System.IO;
@@ -43,10 +43,10 @@ namespace Light.Easy.Osf.Api
                     }
 
                     config.AddEnvironmentVariables();
-                })
-                .UseSerilog((ctx, config) =>
-                {
-                    config.ReadFrom.Configuration(ctx.Configuration);
                 });
+                //.UseSerilog((ctx, config) =>
+                //{
+                //    config.ReadFrom.Configuration(ctx.Configuration);
+                //});
     }
 }

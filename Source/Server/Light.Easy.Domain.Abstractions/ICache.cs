@@ -1,20 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Abstractions
+﻿namespace Light.Easy.Domain.Abstractions
 {
+    using System.Threading.Tasks;
+
     public interface ICache
     {
-        T GetObject<T>(string key);
+        Task<T> GetObject<T>(string key);
 
-        T GetObject<T>(ICacheable item);
+        Task<T> GetObject<T>(ICacheable item);
 
-        void SetObject<T>(string key, T item);
+        Task SetObject(string key, object item, int minutesExpiration = 0);
     }
 
     public interface ICacheable
-    { 
-        string key { get; }
+    {
+        string Key { get; }
     }
 }
