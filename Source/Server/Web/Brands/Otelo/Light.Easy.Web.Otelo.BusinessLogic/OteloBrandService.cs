@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
@@ -63,6 +64,11 @@
         public void Order(OperationContext operation)
         {
             this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new OrderRequest(operation)));
+        }
+
+        public void ActivationCheck(OperationContext operation)
+        {
+            this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
         }
 
         IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)

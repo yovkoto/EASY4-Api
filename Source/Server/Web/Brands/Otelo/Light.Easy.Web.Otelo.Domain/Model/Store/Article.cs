@@ -9,6 +9,15 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
     {
         [JsonProperty("article_number")]
         public string articleNumber { get; set; }
+
+        [JsonProperty("hardware_class")]
+        public string hardwareClass { get; set; }
+
+        [JsonProperty("monthly_subsidy_fee")]
+        public int monthlyFee { get; set; }
+
+        [JsonProperty("single_payment_fee")]
+        public int singleFee { get; set; }
     }
 
 }

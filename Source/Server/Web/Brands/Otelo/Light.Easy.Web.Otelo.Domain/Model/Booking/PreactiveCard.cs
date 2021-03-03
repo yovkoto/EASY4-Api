@@ -1,0 +1,23 @@
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
+{
+    using System;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+
+    public class PreactiveCard
+    {
+        [JsonProperty("contract_id")]
+        public Int64 contractId { get; set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EMarket market { get; set; }
+
+        [JsonProperty("preactivated_tariff")]
+        public Tariff preactivatedTariff { get; set; }
+
+        [JsonProperty("activatable_tariffs")]
+        public List<Tariff> activatableTariffs { get; set; }
+    }
+}

@@ -11,6 +11,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         [JsonProperty("tariff_identifier")]
         public int tariffIdentifier { get; set; }
 
+        public string name { get; set; }
+
         [JsonProperty("promo_code")]
         public string promoCode { get; set; }
 

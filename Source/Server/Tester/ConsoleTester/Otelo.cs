@@ -6,6 +6,7 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using System;
     using System.Collections.Generic;
 
@@ -75,11 +76,17 @@
                 }
             };
 
+            var actCheck = new ActivationCheck()
+            {
+                msisdn = "491620042008",
+                code = "1111"
+            };
+
             OperationContext context = new OperationContext()
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = order,
+                model = actCheck, //order,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -90,7 +97,8 @@
                 }
             };
 
-            brandOtelo.Order(context);
+            brandOtelo.ActivationCheck(context);
+            //brandOtelo.Order(context);
         }
     }
 }
