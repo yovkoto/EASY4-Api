@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.Api
 {
-    using Light.Easy.Osf.ServiceLocator;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Osf.ServiceLocator;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -21,7 +21,6 @@
             services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services);
 
-            //services.AddSingleton(this.Configuration);
             services.AddServices(); // from .ServiceLocator
 
             services.AddControllers()
@@ -30,9 +29,9 @@
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            this.ConfigureBase(app, env);
-
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
+
+            this.ConfigureBase(app, env);
         }
     }
 }

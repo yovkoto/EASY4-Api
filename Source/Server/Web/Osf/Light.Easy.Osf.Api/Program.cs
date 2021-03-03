@@ -43,10 +43,10 @@
                     }
 
                     config.AddEnvironmentVariables();
+                })
+                .UseSerilog((ctx, config) =>
+                {
+                    config.ReadFrom.Configuration(ctx.Configuration);
                 });
-                //.UseSerilog((ctx, config) =>
-                //{
-                //    config.ReadFrom.Configuration(ctx.Configuration);
-                //});
     }
 }

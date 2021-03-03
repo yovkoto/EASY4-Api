@@ -117,7 +117,7 @@
                                     {
                                         TechType = "RED6LH40",
                                         Name = "Red L",
-                                        Feature = new string[] { "4G/LTE Max und 5G,Telefon- und SMS-Flat,EU Roaming inkl." },
+                                        Feature = new string[] { "4G/LTE Max und 55G,Telefon- und SMS-Flat,EU Roaming inkl." },
                                         MinimumRuntime = new RuntimeType()
                                         {
                                             Amount = "24", PeriodType = RuntimeTypePeriodType.Month,
@@ -134,7 +134,7 @@
                                         {
                                             SlidingPrice = new SlidingPriceType[]
                                             {
-                                                new SlidingPriceType() { StartingMonth = "1", MonthlyPriceIncTax = 99.99m },
+                                                new SlidingPriceType() { StartingMonth = "1", MonthlyPriceIncTax = 1199.30m },
                                             },
                                             OneTimeTotalIncTax = 0.00m,
                                         },
