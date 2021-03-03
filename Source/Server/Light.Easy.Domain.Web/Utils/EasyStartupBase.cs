@@ -58,6 +58,8 @@
              IEnumerable<Type> consumers,
              IEnumerable<Type> stateMachines)
         {
+            Console.WriteLine($"Confiugure bus for: {ContainerContext.Current.Configuration.AppKey}");
+
             services
                 .AddMassTransit(mt =>
                 {
@@ -84,6 +86,8 @@
                     host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);
                     host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
                 });
+
+
                 rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
                 rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                 rmq.UseHealthCheck(context);
@@ -97,6 +101,9 @@
                 rmq.UseInMemoryOutbox();
                 rmq.ConfigureEndpoints(context);
             });
+
+            Console.WriteLine("bus started for:" + ContainerContext.Current.Configuration.AppKey);
+
             bus.Start();
             return bus;
         }

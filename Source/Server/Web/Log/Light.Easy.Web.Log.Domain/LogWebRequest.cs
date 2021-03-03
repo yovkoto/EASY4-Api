@@ -15,6 +15,8 @@ namespace Light.Easy.Web.Log.Domain
 
         public Guid operationId { get; set; }
 
+        public string container { get; set; }
+
         public string username { get; set; }
 
         public string request { get; set; }

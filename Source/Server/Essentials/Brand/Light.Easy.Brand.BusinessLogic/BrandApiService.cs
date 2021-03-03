@@ -52,13 +52,14 @@ namespace Light.Easy.Brand.BusinessLogic
 
             //todo: wrap smarter
             log.url = request.url;
+            log.container = ContainerContext.Current.Configuration.AppKey;
             log.username = request.operation.principal.Identity.Name;
             log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
             log.response = response.ok ?
                 response.data == null ? null : JsonConvert.SerializeObject(response.data)
                 : JsonConvert.SerializeObject(response.error);
             log.ended = DateTime.Now;
-            log.httpCode = (int) nr.StatusCode;
+            log.httpCode = (int)nr.StatusCode;
 
             if (response.error != null && response.error.detail != null)
                 log.detailCode = response.error.detail.code;
@@ -94,8 +95,8 @@ namespace Light.Easy.Brand.BusinessLogic
 
             if (request.successCodes.ToList().Contains((int)result.StatusCode))
             {
-                response.ok = true;
                 response = JsonConvert.DeserializeObject<T>(result.Raw);
+                response.ok = true;
                 //todo : solve smarter
                 if (response.data == null) { 
                     response.data = JsonConvert.DeserializeObject<D>(result.Raw);

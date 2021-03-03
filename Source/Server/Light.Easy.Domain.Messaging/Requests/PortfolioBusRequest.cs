@@ -35,7 +35,7 @@ namespace Light.Easy.Domain.Messaging.Requests
         {
             this.CorrelationId = Guid.NewGuid();
 
-            foreach (var s in "vf;otelo;kabel;dsl;unity".Split(';'))
+            foreach (var s in "vf;otelo;cable;dsl;unity".Split(';'))
             {
                 this.Brands.Add(s, new BrandDTO());
             }

@@ -44,7 +44,7 @@
         {
             public const string Vodafone = "vf";
             public const string Otelo = "otelo";
-            public static string Cable = "kabel";
+            public static string Cable = "cable";
             public static string Dsl = "dsl";
             public static string Unity = "unity";
         }
