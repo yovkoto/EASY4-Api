@@ -2,7 +2,7 @@
 {
     using Newtonsoft.Json;
 
-    public class ResponseObj
+    public class ResponseCacheModel
     {
         [JsonProperty("expires_in")]
         public int Expires { get; set; }

@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.SessionModels
 {
-    public class RequestObj
+    public class RequestCacheModel
     {
         public string Id { get; set; }
     }

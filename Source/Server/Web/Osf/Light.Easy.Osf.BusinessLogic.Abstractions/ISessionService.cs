@@ -5,8 +5,8 @@
 
     public interface ISessionService
     {
-        Task<ResponseObj> FindSession(RequestObj input);
+        Task<ResponseCacheModel> FindSession(string id);
 
-        Task<ResponseObj> SetSession(RequestObj input);
+        Task<ResponseCacheModel> SetSession(string id);
     }
 }
