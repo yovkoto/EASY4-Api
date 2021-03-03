@@ -179,9 +179,11 @@ create table [log].[WebRequest]
 	username varchar(31),
 
     url varchar(255),
-
+    container varchar(15),
 	started datetime,
 	ended datetime,
+
+    method varchar(15),
 
 	httpCode int,
     detailCode int,
@@ -191,9 +193,12 @@ create table [log].[WebRequest]
 );
 
 alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
-alter table [easy4_Raw].[log].[WebRequest] add url varchar(255);
+alter table [easy4_Raw].[log].[WebRequest] add method varchar(15);
+alter table [easy4_Raw].[log].[WebRequest] add container varchar(15);
 
-select * from [easy4_Raw].[log].[WebRequest];
+select * from [easy4_Raw].[log].[WebRequest] order by changed desc;
+
+
 
 select top 100 * from otelo_portaldataneu..sys_log_middleware_daily where code <> 200 and isnull(brand, 'otelo') = 'otelo' order by l_changed desc;
 

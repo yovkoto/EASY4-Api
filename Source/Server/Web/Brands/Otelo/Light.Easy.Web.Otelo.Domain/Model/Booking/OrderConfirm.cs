@@ -1,10 +1,7 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Booking
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
+    using Newtonsoft.Json;
+
     /// <summary>
     /// Model to be used to confirm an otelo order
     /// </summary>
@@ -17,6 +14,15 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 
         [JsonProperty("delivery_type")]
         public Delivery.Delivery delivery { get; set; }
+
+        [JsonIgnore]
+        public string msisdn { get; set; }
+
+        [JsonIgnore]
+        public string processId { get; set; }
+
+        [JsonIgnore]
+        public EOrderType orderType { get; set; }
     }
 
     public class OrderConfirmed

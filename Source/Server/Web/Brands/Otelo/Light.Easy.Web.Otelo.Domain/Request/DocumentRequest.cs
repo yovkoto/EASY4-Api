@@ -8,12 +8,13 @@
     {
         public DocumentRequest(OperationContext context) : base(context)
         {
-            var data = this.operation.model as Document;
+            var data = this.operation.model as OrderConfirm;
 
             if(data.orderType == EOrderType.preactive)
                 this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 
-            this.method = System.Net.Http.HttpMethod.Get;
+            this.model = data;
+            this.method = System.Net.Http.HttpMethod.Post;
         }
     }
 }

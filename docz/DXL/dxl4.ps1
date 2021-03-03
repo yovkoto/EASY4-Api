@@ -25,22 +25,28 @@ echo "------------------------------------------------------ search / installedb
 #KS_787917961
 #KS_687917961
 #KS_109536207
+#KD_931965829 KD_10036222 KS_110018126 KS_687917961
 
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KS_687917961&originator=easyportal&correlationId=123456")#KD_931965829 KD_10036222 KS_110018126 KS_687917961
+$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KD_931965829&originator=easyportal&correlationId=123456")
 $headers = @{}
 $headers["Accept"]  = "application/json"
+$headers["Content-Type"]  = "application/x-www-form-urlencoded"
 $headers["Authorization"] = "Bearer " + $ac
 $headers["x-api-key"]	  =  "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
+
+echo "Url:" $uri
 
 $res=(Invoke-WebRequest -TimeoutSec 60 -Method GET -Uri $uri -Headers $headers)
 echo "Response:"
 echo $res
 
 echo "------------------------------------------------------ osfcustomersearch/v3/search ------------------------------------------------------"
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&id=FN_002883622298") #932095909
+#932095909
+$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&id=FN_002883622298") 
 
 $headers = @{}
 $headers["Accept"]  = "application/json"
+$headers["Content-Type"]  = "application/x-www-form-urlencoded"
 $headers["Authorization"] = "Bearer " + $ac
 $headers["x-api-key"]	  =  "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
 

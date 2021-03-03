@@ -9,7 +9,7 @@ namespace Light.Easy.Web.Log.Domain
     {
         public const string DefaultSchema = "log";
 
-        public DateTime changed => DateTime.Now;
+        public DateTime changed { get; set; }
 
         public DateTime started { get; set; }
 

@@ -11,6 +11,7 @@ namespace Light.Easy.Web.Log.Domain
     {
         public LogWebRequest() {
             this.started = DateTime.Now;
+            this.changed = DateTime.Now;
         }
 
         public Guid operationId { get; set; }
@@ -24,6 +25,8 @@ namespace Light.Easy.Web.Log.Domain
         public string response { get; set; }
 
         public int httpCode { get; set; }
+
+        public string method { get; set; }
 
         public int detailCode { get; set; }
 

@@ -76,6 +76,11 @@
             return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(new ActivationInitiateRequest(operation)));
         }
 
+        public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)
+        {
+            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation)));
+        }
+
         public IApiResponse<OrderDocument> Document(OperationContext operation)
         {
             return this.brandApiService.Run<DocumentResponse, OrderDocument>(this.PrepareRequest(new DocumentRequest(operation)));

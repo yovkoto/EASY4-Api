@@ -105,10 +105,29 @@
             context.model = new Document()
             {
                 orderType = EOrderType.preactive,
-                processId = resAct.data.processId
+                processId = resAct.data.processId,
+                msisdn = order.msisdn
             };
 
             var resDoc = brandOtelo.Document(context);
+            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.data.processId + ".pdf", Convert.FromBase64String(resDoc.data.document));
+
+            context.model = new OrderConfirm()
+            {
+                orderType = EOrderType.preactive,
+                processId = resAct.data.processId,
+                msisdn = order.msisdn,
+
+                contractSummaryConfirmed = true,
+                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.Consent() { 
+                    adConsent = true,
+                    passData = true,
+                    contractTermsAccepted = true
+                }
+            };
+
+            var resConf = brandOtelo.ActivationConfirm(context);
+
             //brandOtelo.ActivationCheck(context);
             //brandOtelo.Order(context);
         }
