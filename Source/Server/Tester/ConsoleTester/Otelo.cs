@@ -31,6 +31,9 @@
             */
 
             var order = new OrderDTO() { 
+                msisdn = "491620042008",
+                activationCode = "1111",
+
                 selection = new Light.Easy.Domain.Shared.Models.Tree() { 
                     id = "55", // "102838211", //"55",
                     children = new List<Light.Easy.Domain.Shared.Models.Tree>()
@@ -86,7 +89,7 @@
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = actCheck, //order,
+                model = order, //actCheck, //order,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -97,7 +100,16 @@
                 }
             };
 
-            brandOtelo.ActivationCheck(context);
+            var resAct = brandOtelo.ActivationIntiate(context);
+
+            context.model = new Document()
+            {
+                orderType = EOrderType.preactive,
+                processId = resAct.data.processId
+            };
+
+            var resDoc = brandOtelo.Document(context);
+            //brandOtelo.ActivationCheck(context);
             //brandOtelo.Order(context);
         }
     }

@@ -5,6 +5,8 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
 
+
+
     public class OrderRequest : OteloBaseRequest
     {
         public OrderRequest(OperationContext operation) : base(operation)

@@ -12,7 +12,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Booking
     /// <summary>
     /// response data for <see cref="OrderInitiate"></see>
     /// </summary>
-    public class OrderInitiateProcess { 
+    public class OrderInitiated { 
         [JsonProperty("process_id")]
         public string processId { get; set; }
 

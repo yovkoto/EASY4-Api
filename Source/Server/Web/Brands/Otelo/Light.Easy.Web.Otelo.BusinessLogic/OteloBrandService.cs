@@ -71,6 +71,16 @@
             this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
         }
 
+        public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
+        {
+            return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(new ActivationInitiateRequest(operation)));
+        }
+
+        public IApiResponse<OrderDocument> Document(OperationContext operation)
+        {
+            return this.brandApiService.Run<DocumentResponse, OrderDocument>(this.PrepareRequest(new DocumentRequest(operation)));
+        }
+
         IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
         {
             if (request.authRequired)

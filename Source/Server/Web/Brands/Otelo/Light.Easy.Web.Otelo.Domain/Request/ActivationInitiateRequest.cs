@@ -1,0 +1,22 @@
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
+{
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+
+    public class ActivationInitiateRequest : OrderRequest
+    {
+        public ActivationInitiateRequest(OperationContext context) : base(context)
+        {
+            var data = this.operation.model as OrderDTO;
+
+            ((Order)this.model).preactiveAuthentication = new ActivationCheckRemote()
+            {
+                code = data.activationCode
+            };
+
+            this.url = $"/preactive-card/{data.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
+            this.method = System.Net.Http.HttpMethod.Post;
+        }
+    }
+}

@@ -10,14 +10,4 @@ namespace Light.Easy.Web.Otelo.Domain.Response
     {
         public OrderConfirmed data { get; set; }
     }
-
-    public class OrderInitiateResponse : OteloBaseResponse, IApiResponse<OrderInitiateProcess>
-    {
-        public OrderInitiateProcess data { get; set; }
-    }
-
-    public class OrderDocumentsResponse : OteloBaseResponse, IApiResponse<OrderInitiateProcess>
-    {
-        public OrderInitiateProcess data { get; set; }
-    }
 }
