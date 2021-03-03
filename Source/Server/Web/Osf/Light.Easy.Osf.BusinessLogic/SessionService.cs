@@ -12,7 +12,7 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
 
-    public class SessionService : ISessionService
+    internal class SessionService : ISessionService
     {
         private readonly OsfSettings settings;
         private readonly ICache cache;
@@ -23,46 +23,37 @@
             this.cache = cache;
         }
 
-        public async Task<ResponseObj> FindSession(RequestObj input)
+        public async Task<ResponseCacheModel> FindSession(string id)
         {
-            var value = await this.cache.GetObject<ResponseObj>(input.Id);
+            var value = await this.cache.GetObject<ResponseCacheModel>(id);
 
             if (value == null)
             {
-                value = await this.SetSession(input);
+                value = await this.SetSession(id);
             }
 
             return value;
         }
 
-        public async Task<ResponseObj> SetSession(RequestObj input)
+        public async Task<ResponseCacheModel> SetSession(string id)
         {
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Post,
-                Url = this.settings.Settings.Url,
-                Headers = this.settings.Settings.Headers,
+                Url = this.settings.Session.Url,
+                Headers = this.settings.Session.Headers,
                 ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
-                Data = this.settings.Settings.Data,
+                Data = this.settings.Session.Data,
             });
-
-            ResponseObj response = new ResponseObj
-            {
-                Expires = 1,
-                Token = "token",
-                TokenType = "type"
-            };
-            await this.cache.SetObject(input.Id, response,response.Expires);
 
             if (res.Response == default)
             {
                 return default;
             }
 
+            var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
-            var responseObj = JsonConvert.DeserializeObject<ResponseObj>(res.Raw);
-
-            await this.cache.SetObject(input.Id, responseObj);
+            await this.cache.SetObject(id, responseObj);
 
             return responseObj;
         }

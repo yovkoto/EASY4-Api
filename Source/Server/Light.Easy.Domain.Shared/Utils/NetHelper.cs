@@ -74,10 +74,11 @@
 
                     if (net.Data != null)
                     {
-                        if(net.Data is object)
-                            sw.Write(JsonConvert.SerializeObject(net.Data));
-                        else 
+
+                        if (net.Data is string)
                             sw.Write(net.Data);
+                        else 
+                            sw.Write(JsonConvert.SerializeObject(net.Data));
                     }
 
                     sw.Close();

@@ -1,10 +1,8 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Brand.Domain
+﻿namespace Light.Easy.Brand.Domain
 {
+    using System;
+    using Light.Easy.Domain.Common.Enums;
+
     public class CustomerLogin
     {
         /// <summary>

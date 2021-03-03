@@ -17,11 +17,11 @@
         }
 
         [HttpPost(nameof(FindSession))]
-        public async Task<object> FindSession([FromBody] RequestObj input)
-            => await this.sessionService.FindSession(input);
+        public async Task<object> FindSession([FromBody] RequestCacheModel input)
+            => await this.sessionService.FindSession(input.Id);
 
         [HttpPost(nameof(SetSession))]
-        public async Task<object> SetSession([FromBody] RequestObj input)
-            => await this.sessionService.SetSession(input);
+        public async Task<object> SetSession([FromBody] RequestCacheModel input)
+            => await this.sessionService.SetSession(input.Id);
     }
 }
