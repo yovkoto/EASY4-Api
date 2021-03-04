@@ -13,6 +13,7 @@
                     .AddScoped<ISessionService, SessionService>()
                     .AddScoped<ILigCallbackService, LigCallbackService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
+                    .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddSingleton<ICache, Cache.Redis.Cache>();
 
             return services;

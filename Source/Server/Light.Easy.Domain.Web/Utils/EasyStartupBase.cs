@@ -27,6 +27,7 @@
             this.Configuration = configuration;
             this.InitContainer();
         }
+
         // This method gets called by the runtime. Use this method to add services to the container.
         protected void ConfigureServicesBase(IServiceCollection services,
             IEnumerable<Type> consumers = null,
@@ -54,6 +55,7 @@
                     options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
                  );
         }
+
         public IServiceCollection AddMessaging(IServiceCollection services,
              IEnumerable<Type> consumers,
              IEnumerable<Type> stateMachines)
@@ -129,6 +131,7 @@
         {
             this.Configure(app, env);
         }
+
         void InitContainer()
         {
             if (ContainerContext.Current == null)
