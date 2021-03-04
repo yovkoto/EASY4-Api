@@ -1,12 +1,10 @@
-﻿using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Security;
-using MassTransit;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.Requests
+﻿namespace Light.Easy.Domain.Messaging.Requests
 {
+    using System;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using MassTransit;
+
     public class RequestConsumer
     {
         public Guid ListenerId { get; set; }

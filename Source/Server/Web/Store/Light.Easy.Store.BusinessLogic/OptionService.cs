@@ -7,7 +7,6 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-
     public class OptionService : IOptionService
     {
         private readonly IOptionRepository mainRepository;

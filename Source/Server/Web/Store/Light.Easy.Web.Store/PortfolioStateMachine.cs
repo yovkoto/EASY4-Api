@@ -1,24 +1,13 @@
-﻿using Automatonymous;
-using Automatonymous.Contexts;
-using GreenPipes;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Messaging;
-using Light.Easy.Domain.Messaging.Abstractions;
-using Light.Easy.Domain.Messaging.Delivery;
-using Light.Easy.Domain.Messaging.Requests;
-using Light.Easy.Domain.Messaging.State;
-using Light.Easy.Domain.Security;
-using Light.Easy.Web.Store.Consumers.Schedule;
-using MassTransit;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Web.Store
+﻿namespace Light.Easy.Web.Store
 {
+    using System;
+    using Automatonymous;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Messaging.Delivery;
+    using Light.Easy.Domain.Messaging.Requests;
+    using MassTransit;
+
     public class PortfolioStateMachine : MassTransitStateMachine<PortfolioBusRequest>
     {
         public State Idle { get; }
@@ -39,8 +28,9 @@ namespace Light.Easy.Web.Store
 
         public Schedule<PortfolioBusRequest, IPortfolioRequestExpired> ProcessExpired { get; }
 
-        public class StateRequestExpired {
-            public Guid ExpirationTokenId {get;set;}
+        public class StateRequestExpired
+        {
+            public Guid ExpirationTokenId { get; set; }
         }
 
         public PortfolioStateMachine()
@@ -81,14 +71,16 @@ namespace Light.Easy.Web.Store
 
             During(this.Idle,
                 When(this.RequestSended)
-                .Then(x=> {
+                .Then(x =>
+                {
                     Console.WriteLine("Listening:" + x.Data.ListenerId);
                 })
                 .TransitionTo(this.Listening));
 
             During(this.Listening,
                 When(this.RequestAccepted)
-                    .Then(x=> {
+                    .Then(x =>
+                    {
                         Console.WriteLine("Accepted:" + x.Data.ListenerId);
                         x.Instance.ApplyState(new BrandDTO() { Id = x.Data.RequestId, state = Domain.Common.Enums.ERequestState.running });
                     }),
@@ -98,11 +90,12 @@ namespace Light.Easy.Web.Store
                 //        x.Instance.Finish();
                 //    }).Finalize(),
                 When(this.ResponseReceived)
-                    .Then(x => {
+                    .Then(x =>
+                    {
                         Console.WriteLine("  => " + x.Data.RequestId + "/" + x.Data.ListenerId);
                         x.Instance.ApplyState(x.Data.Portfolio);
                     })
-                    .If(x=>x.Instance.Complete, y => y.Finalize())
+                    .If(x => x.Instance.Complete, y => y.Finalize())
                 );
 
             DuringAny(

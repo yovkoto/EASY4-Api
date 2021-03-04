@@ -1,14 +1,13 @@
-﻿using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Shared;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Domain.Web.Mvc;
-using Newtonsoft.Json;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Store.Web
+﻿namespace Light.Easy.Store.Web
 {
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class WebStoreController : EasyBaseController
     {
         public BrandDTO RequestPortfolio()

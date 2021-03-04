@@ -1,16 +1,14 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Store.DataAccess.Abstractions;
-using Light.Easy.Store.Web;
-using System;
-using System.Security.Principal;
-
-namespace Light.Easy.Web.Vf.BusinessLogic
+﻿namespace Light.Easy.Web.Vf.BusinessLogic
 {
+    using Light.Easy.Store.Web;
+    using System.Security.Principal;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Context;
+
     public class PortfolioService : IPortfolioService
     {
-        IStoreWebService storeWebService;
+        private readonly IStoreWebService storeWebService;
 
         public PortfolioService(IStoreWebService storeWebService)
         {

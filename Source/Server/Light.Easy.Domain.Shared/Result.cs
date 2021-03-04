@@ -70,7 +70,7 @@
         public static Result<TData> SuccessWith(TData data)
             => new Result<TData>(true, data, new List<string>());
 
-        public new static Result<TData> Failure(IEnumerable<string> errors)
+        public static new Result<TData> Failure(IEnumerable<string> errors)
             => new Result<TData>(false, default!, errors.ToList());
 
         public static implicit operator Result<TData>(string error)

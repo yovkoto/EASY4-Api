@@ -1,28 +1,21 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Brand.Domain;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Common.Models;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Web.Log.Abstractions;
-using Light.Easy.Web.Log.Domain;
-using MassTransit;
-using Microsoft.Extensions.DependencyInjection;
-using Newtonsoft.Json;
-using System;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Brand.BusinessLogic
+﻿namespace Light.Easy.Brand.BusinessLogic
 {
+    using System;
+    using System.Linq;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Web.Log.Domain;
+    using MassTransit;
+    using Newtonsoft.Json;
+
     public class BrandApiService : IBrandApiService
     {
-        IBus bus;
+        private readonly IBus bus;
 
-        public BrandApiService(IBus bus) {
+        public BrandApiService(IBus bus)
+        {
             if (bus == null)
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -41,10 +34,10 @@ namespace Light.Easy.Brand.BusinessLogic
             this.bus = bus;
         }
 
-        public IApiResponse<D> Run<T,D>(IApiRequest request) 
+        public IApiResponse<D> Run<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
         {
-            LogWebRequest log = new LogWebRequest();
+            var log = new LogWebRequest();
 
             var nr = NetHelper.Run(this.PrepareRequest(request));
 
@@ -64,7 +57,9 @@ namespace Light.Easy.Brand.BusinessLogic
             log.method = request.method.ToString();
 
             if (response.error != null && response.error.detail != null)
+            {
                 log.detailCode = response.error.detail.code;
+            }
             //
 
             this.bus.Publish<LogWebRequest>(log);
@@ -72,16 +67,19 @@ namespace Light.Easy.Brand.BusinessLogic
             return response;
         }
 
-        NetRequest PrepareRequest(IApiRequest request) {
+        private NetRequest PrepareRequest(IApiRequest request)
+        {
             var brandApi = ContainerContext.Current.Configuration
                 .Local.Interfaces.Where(x => x.id == ContainerContext.ApiBrand).First();
 
-            NetRequest nr = new NetRequest() { 
+            var nr = new NetRequest()
+            {
                 Url = NetPath.Combine(brandApi.url, request.url),
                 Data = request.model,
                 Method = request.method,
                 Headers = request.headers,
-                Credentials = string.IsNullOrEmpty(brandApi.username) ? null : new NetCredentials() { 
+                Credentials = string.IsNullOrEmpty(brandApi.username) ? null : new NetCredentials()
+                {
                     Username = brandApi.username,
                     Password = brandApi.password
                 }
@@ -90,23 +88,25 @@ namespace Light.Easy.Brand.BusinessLogic
             return nr;
         }
 
-        IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request) 
+        private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
         {
-            T response = new T();
+            var response = new T();
 
             if (request.successCodes.ToList().Contains((int)result.StatusCode))
             {
                 response = JsonConvert.DeserializeObject<T>(result.Raw);
                 response.ok = true;
                 //todo : solve smarter
-                if (response.data == null) { 
+                if (response.data == null)
+                {
                     response.data = JsonConvert.DeserializeObject<D>(result.Raw);
                 }
             }
-            else {
+            else
+            {
                 response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
-                    //new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.UnknownApiError);
+                //new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.UnknownApiError);
             }
 
             return response;

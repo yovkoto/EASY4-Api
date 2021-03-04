@@ -1,11 +1,8 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Error;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Interfaces
+﻿namespace Light.Easy.Domain.Common.Interfaces
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Error;
+
     public interface IContainsError
     {
         void AppendError(EasyException error);

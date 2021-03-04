@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
@@ -27,16 +28,12 @@
             var token = await this.service.FindSession(model.Id);
             this.settings.CustomerSearch.Headers[Constants.HttpHeaders.Authorization] += token.Token;
 
-            var urlParameters = new (string Key, string Value)[]
-            {
-                ( nameof(model.Originator), model.Originator ),
-                ( nameof(model.CorrelationId), model.CorrelationId ),
-                ( nameof(model.Id), model.Id )
-            };
+            var json = JsonConvert.SerializeObject(model);
+            var urlParameters = JsonConvert.DeserializeObject<IReadOnlyDictionary<string, string>>(json);
 
             var url = ParseUrl(urlParameters);
 
-            var res = NetHelper.Run(new NetRequest()
+            var res = NetHelper.Run(new NetRequest
             {
                 Url = url,
                 Headers = this.settings.CustomerSearch.Headers,
@@ -48,7 +45,7 @@
                 _ => JsonConvert.DeserializeObject<CustomerResponseModel>(res.Raw)
             };
 
-            string ParseUrl((string Key, string Value)[] urlParameters)
+            string ParseUrl(IReadOnlyDictionary<string, string> urlParameters)
             {
                 return @$"{this.settings.CustomerSearch.Url}?{string
                         .Join('&', urlParameters
@@ -57,6 +54,11 @@
 
                 string SplitCamelCase(string input) => char.ToLower(input[0]) + input[1..];
             }
+        }
+
+        public Task<object> GetLegacyMobile(CustomerRequestModel param)
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -1,8 +1,8 @@
-﻿using System;
-using Light.Easy.Domain.Abstractions;
-
-namespace Light.Easy.Storage.Azure
+﻿namespace Light.Easy.Storage.Azure
 {
+    using System;
+    using Light.Easy.Domain.Abstractions;
+
     public class Storage : IStorage
     {
         public string Read(string path)

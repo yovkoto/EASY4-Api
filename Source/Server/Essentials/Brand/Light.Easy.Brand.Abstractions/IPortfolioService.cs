@@ -1,11 +1,8 @@
-﻿using Light.Easy.Domain.Data.DTO;
-using System;
-using System.Collections.Generic;
-using System.Security.Principal;
-using System.Text;
-
-namespace Light.Easy.Brand.Abstractions
+﻿namespace Light.Easy.Brand.Abstractions
 {
+    using System.Security.Principal;
+    using Light.Easy.Domain.Data.DTO;
+
     public interface IPortfolioService
     {
         BrandDTO Prepare(IPrincipal principal);

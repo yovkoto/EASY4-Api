@@ -1,7 +1,7 @@
-﻿using System;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using System;
+
     public class Person
     {
         public string firstname { get; set; }

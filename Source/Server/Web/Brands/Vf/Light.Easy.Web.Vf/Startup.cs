@@ -1,19 +1,16 @@
-namespace Light.Easy.Web.Vf
+﻿namespace Light.Easy.Web.Vf
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
-    using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Vf.BusinessLogic;
     using Light.Easy.Web.Vf.Messaging;
-    using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System;
-    using System.Collections.Generic;
 
     public class Startup : EasyStartupBase
     {

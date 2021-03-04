@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Controllers;
-using Microsoft.AspNetCore.Mvc;
-using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
-
-namespace Light.Easy.Web.Gateway.Controllers
+﻿namespace Light.Easy.Web.Gateway.Controllers
 {
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Controllers;
+    using Microsoft.AspNetCore.Mvc;
+    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
+
     [Route("{controller}")]
     [ApiController]
     public class ConfigurationController : ApiController

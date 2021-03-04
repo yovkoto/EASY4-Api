@@ -7,7 +7,6 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-
     public class HardwareService : IHardwareService
     {
         private readonly IHardwareRepository mainRepository;

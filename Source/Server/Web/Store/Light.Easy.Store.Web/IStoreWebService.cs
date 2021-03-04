@@ -1,13 +1,7 @@
-﻿using Light.Easy.Domain.Data.DTO;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Store.Web
+﻿namespace Light.Easy.Store.Web
 {
-    /// <summary>
-    /// Interface for all store-web requests
-    /// </summary>
+    using Light.Easy.Domain.Data.DTO;
+
     public interface IStoreWebService
     {
         BrandDTO GetBrandPortfolio(string brand);

@@ -1,18 +1,14 @@
-namespace Light.Easy.Web.Store
+﻿namespace Light.Easy.Web.Store
 {
-    using Light.Easy.Domain.Infrastructure;
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Messaging.State;
     using Light.Easy.Domain.Web;
-    using Light.Easy.Web.Store.Consumers.Listener;
-    using Light.Easy.Web.Store.Consumers.Schedule;
     using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System;
-    using System.Collections.Generic;
 
     public class Startup : EasyStartupBase
     {
@@ -28,7 +24,7 @@ namespace Light.Easy.Web.Store
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, null, new List<Type>() { 
+            this.ConfigureServicesBase(services, null, new List<Type>() {
                 typeof(PortfolioStateMachine)
             });
 

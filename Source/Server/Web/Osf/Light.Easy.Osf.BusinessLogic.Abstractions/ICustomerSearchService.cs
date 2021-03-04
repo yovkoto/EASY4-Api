@@ -6,5 +6,7 @@
     public interface ICustomerSearchService
     {
         Task<object> GetCustomer(CustomerRequestModel param);
+
+        Task<object> GetLegacyMobile(CustomerRequestModel param);
     }
 }

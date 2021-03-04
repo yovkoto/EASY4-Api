@@ -4,8 +4,10 @@
     {
         public LigSettings Lig { get; set; }
 
-        public SessionSettings Session { get; set; }
+        public APIsSettings Session { get; set; }
 
-        public CustomerSearchSettings CustomerSearch { get; set; }
+        public APIsSettings CustomerSearch { get; set; }
+
+        public APIsSettings InstalledBase { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-namespace Light.Easy.Web.Store
+﻿namespace Light.Easy.Web.Store
 {
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Hosting;
