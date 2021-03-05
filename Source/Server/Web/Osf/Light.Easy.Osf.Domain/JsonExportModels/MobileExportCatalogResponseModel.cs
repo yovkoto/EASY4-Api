@@ -319,14 +319,12 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "Mobile":
-                    return Stack.Mobile;
-                case "Prepaid":
-                    return Stack.Prepaid;
-            }
-            throw new Exception("Cannot unmarshal type Stack");
+                "Mobile" => Stack.Mobile,
+                "Prepaid" => Stack.Prepaid,
+                _ => throw new Exception("Cannot unmarshal type Stack"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -360,22 +358,16 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "Mobile_Additional_Service":
-                    return AttributeSet.MobileAdditionalService;
-                case "Mobile_Data_Tariff":
-                    return AttributeSet.MobileDataTariff;
-                case "Mobile_Device":
-                    return AttributeSet.MobileDevice;
-                case "Mobile_Footnote":
-                    return AttributeSet.MobileFootnote;
-                case "Mobile_Prepaid_Tariff":
-                    return AttributeSet.MobilePrepaidTariff;
-                case "Mobile_Voice_Data_Tariff":
-                    return AttributeSet.MobileVoiceDataTariff;
-            }
-            throw new Exception("Cannot unmarshal type AttributeSet");
+                "Mobile_Additional_Service" => AttributeSet.MobileAdditionalService,
+                "Mobile_Data_Tariff" => AttributeSet.MobileDataTariff,
+                "Mobile_Device" => AttributeSet.MobileDevice,
+                "Mobile_Footnote" => AttributeSet.MobileFootnote,
+                "Mobile_Prepaid_Tariff" => AttributeSet.MobilePrepaidTariff,
+                "Mobile_Voice_Data_Tariff" => AttributeSet.MobileVoiceDataTariff,
+                _ => throw new Exception("Cannot unmarshal type AttributeSet"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -455,16 +447,13 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "EVN":
-                    return ExtraHandleIndicator.Evn;
-                case "HIS":
-                    return ExtraHandleIndicator.His;
-                case "pbl":
-                    return ExtraHandleIndicator.Pbl;
-            }
-            throw new Exception("Cannot unmarshal type ExtraHandleIndicator");
+                "EVN" => ExtraHandleIndicator.Evn,
+                "HIS" => ExtraHandleIndicator.His,
+                "pbl" => ExtraHandleIndicator.Pbl,
+                _ => throw new Exception("Cannot unmarshal type ExtraHandleIndicator"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -501,16 +490,13 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "D":
-                    return InitCnlNoticePrd.D;
-                case "M":
-                    return InitCnlNoticePrd.M;
-                case "W":
-                    return InitCnlNoticePrd.W;
-            }
-            throw new Exception("Cannot unmarshal type InitCnlNoticePrd");
+                "D" => InitCnlNoticePrd.D,
+                "M" => InitCnlNoticePrd.M,
+                "W" => InitCnlNoticePrd.W,
+                _ => throw new Exception("Cannot unmarshal type InitCnlNoticePrd"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -547,16 +533,13 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "future":
-                    return LifecycleStatus.Future;
-                case "legacy":
-                    return LifecycleStatus.Legacy;
-                case "live":
-                    return LifecycleStatus.Live;
-            }
-            throw new Exception("Cannot unmarshal type LifecycleStatus");
+                "future" => LifecycleStatus.Future,
+                "legacy" => LifecycleStatus.Legacy,
+                "live" => LifecycleStatus.Live,
+                _ => throw new Exception("Cannot unmarshal type LifecycleStatus"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -624,24 +607,17 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "Device":
-                    return PackageSubtypeId.Device;
-                case "Discount":
-                    return PackageSubtypeId.Discount;
-                case "Fee":
-                    return PackageSubtypeId.Fee;
-                case "Footnote":
-                    return PackageSubtypeId.Footnote;
-                case "Option":
-                    return PackageSubtypeId.Option;
-                case "Tariff":
-                    return PackageSubtypeId.Tariff;
-                case "configurablecheckoutoptions":
-                    return PackageSubtypeId.Configurablecheckoutoptions;
-            }
-            throw new Exception("Cannot unmarshal type PackageSubtypeId");
+                "Device" => PackageSubtypeId.Device,
+                "Discount" => PackageSubtypeId.Discount,
+                "Fee" => PackageSubtypeId.Fee,
+                "Footnote" => PackageSubtypeId.Footnote,
+                "Option" => PackageSubtypeId.Option,
+                "Tariff" => PackageSubtypeId.Tariff,
+                "configurablecheckoutoptions" => PackageSubtypeId.Configurablecheckoutoptions,
+                _ => throw new Exception("Cannot unmarshal type PackageSubtypeId"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -742,22 +718,16 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "DATA":
-                    return ProductFamilyId.Data;
-                case "FOOTNOTE":
-                    return ProductFamilyId.Footnote;
-                case "GIGACUBE":
-                    return ProductFamilyId.Gigacube;
-                case "HARDWARE":
-                    return ProductFamilyId.Hardware;
-                case "VOICE-DATA":
-                    return ProductFamilyId.VoiceData;
-                case "ZUHAUSE":
-                    return ProductFamilyId.Zuhause;
-            }
-            throw new Exception("Cannot unmarshal type ProductFamilyId");
+                "DATA" => ProductFamilyId.Data,
+                "FOOTNOTE" => ProductFamilyId.Footnote,
+                "GIGACUBE" => ProductFamilyId.Gigacube,
+                "HARDWARE" => ProductFamilyId.Hardware,
+                "VOICE-DATA" => ProductFamilyId.VoiceData,
+                "ZUHAUSE" => ProductFamilyId.Zuhause,
+                _ => throw new Exception("Cannot unmarshal type ProductFamilyId"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -803,16 +773,13 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "member":
-                    return RedplusRole.Member;
-                case "none":
-                    return RedplusRole.None;
-                case "owner":
-                    return RedplusRole.Owner;
-            }
-            throw new Exception("Cannot unmarshal type RedplusRole");
+                "member" => RedplusRole.Member,
+                "none" => RedplusRole.None,
+                "owner" => RedplusRole.Owner,
+                _ => throw new Exception("Cannot unmarshal type RedplusRole"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -849,14 +816,12 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "Disabled":
-                    return Status.Disabled;
-                case "Enabled":
-                    return Status.Enabled;
-            }
-            throw new Exception("Cannot unmarshal type Status");
+                "Disabled" => Status.Disabled,
+                "Enabled" => Status.Enabled,
+                _ => throw new Exception("Cannot unmarshal type Status"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)

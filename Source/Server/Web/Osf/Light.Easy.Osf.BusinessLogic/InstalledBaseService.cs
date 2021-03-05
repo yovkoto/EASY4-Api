@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
@@ -16,11 +14,16 @@
     {
         private readonly OsfSettings settings;
         private readonly ISessionService service;
+        private readonly IHttpHelperService httpHelperService;
 
-        public InstalledBaseService(IOptions<OsfSettings> settings, ISessionService service)
+        public InstalledBaseService(
+            IOptions<OsfSettings> settings,
+            ISessionService service,
+            IHttpHelperService httpHelperService)
         {
             this.settings = settings.Value ?? throw new ArgumentNullException(nameof(settings));
             this.service = service;
+            this.httpHelperService = httpHelperService;
         }
 
         public async Task<object> GetCustomer(InstalledBaseRequestModel model)
@@ -28,10 +31,7 @@
             var token = await this.service.FindSession(model.Id);
             this.settings.InstalledBase.Headers[Constants.HttpHeaders.Authorization] += token.Token;
 
-            var json = JsonConvert.SerializeObject(model);
-            var urlParameters = JsonConvert.DeserializeObject<IReadOnlyDictionary<string, string>>(json);
-
-            var url = ParseUrl(urlParameters);
+            var url = $"{this.settings.InstalledBase.Url}{await this.httpHelperService.GenerateQueryParameters(model)}";
 
             var res = NetHelper.Run(new NetRequest
             {
@@ -44,16 +44,6 @@
                 null => JsonConvert.DeserializeObject(res.Raw),
                 _ => JsonConvert.DeserializeObject<InstalledBaseResponseModel>(res.Raw)
             };
-
-            string ParseUrl(IReadOnlyDictionary<string, string> urlParameters)
-            {
-                return @$"{this.settings.InstalledBase.Url}?{string
-                        .Join('&', urlParameters
-                        .Where(x => x.Key != default && x.Value != default)
-                        .Select(x => $"{SplitCamelCase(x.Key)}={x.Value}"))}";
-
-                string SplitCamelCase(string input) => char.ToLower(input[0]) + input[1..];
-            }
         }
     }
 }

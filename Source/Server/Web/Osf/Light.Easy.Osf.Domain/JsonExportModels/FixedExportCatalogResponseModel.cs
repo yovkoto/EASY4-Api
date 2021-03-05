@@ -287,22 +287,16 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "CheckoutOption":
-                    return AttributeSet.CheckoutOption;
-                case "FN_Accessory":
-                    return AttributeSet.FnAccessory;
-                case "FN_Hardware":
-                    return AttributeSet.FnHardware;
-                case "FN_Options":
-                    return AttributeSet.FnOptions;
-                case "FN_Promotion":
-                    return AttributeSet.FnPromotion;
-                case "FN_SalesPackage":
-                    return AttributeSet.FnSalesPackage;
-            }
-            throw new Exception("Cannot unmarshal type AttributeSet");
+                "CheckoutOption" => AttributeSet.CheckoutOption,
+                "FN_Accessory" => AttributeSet.FnAccessory,
+                "FN_Hardware" => AttributeSet.FnHardware,
+                "FN_Options" => AttributeSet.FnOptions,
+                "FN_Promotion" => AttributeSet.FnPromotion,
+                "FN_SalesPackage" => AttributeSet.FnSalesPackage,
+                _ => throw new Exception("Cannot unmarshal type AttributeSet"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -416,16 +410,13 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+            return value switch
             {
-                case "future":
-                    return LifecycleStatus.Future;
-                case "legacy":
-                    return LifecycleStatus.Legacy;
-                case "live":
-                    return LifecycleStatus.Live;
-            }
-            throw new Exception("Cannot unmarshal type LifecycleStatus");
+                "future" => LifecycleStatus.Future,
+                "legacy" => LifecycleStatus.Legacy,
+                "live" => LifecycleStatus.Live,
+                _ => throw new Exception("Cannot unmarshal type LifecycleStatus"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -462,24 +453,18 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+
+            return value switch
             {
-                case "Additional_services":
-                    return PackageSubtypeId.AdditionalServices;
-                case "Goody":
-                    return PackageSubtypeId.Goody;
-                case "Hardware":
-                    return PackageSubtypeId.Hardware;
-                case "Option":
-                    return PackageSubtypeId.Option;
-                case "Tariff":
-                    return PackageSubtypeId.Tariff;
-                case "access_technology":
-                    return PackageSubtypeId.AccessTechnology;
-                case "configurablecheckoutoptions":
-                    return PackageSubtypeId.Configurablecheckoutoptions;
-            }
-            throw new Exception("Cannot unmarshal type PackageSubtypeId");
+                "Additional_services" => PackageSubtypeId.AdditionalServices,
+                "Goody" => PackageSubtypeId.Goody,
+                "Hardware" => PackageSubtypeId.Hardware,
+                "Option" => PackageSubtypeId.Option,
+                "Tariff" => PackageSubtypeId.Tariff,
+                "access_technology" => PackageSubtypeId.AccessTechnology,
+                "configurablecheckoutoptions" => PackageSubtypeId.Configurablecheckoutoptions,
+                _ => throw new Exception("Cannot unmarshal type PackageSubtypeId"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -528,16 +513,14 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+
+            return value switch
             {
-                case "DSL":
-                    return PackageTypeId.Dsl;
-                case "LTE":
-                    return PackageTypeId.Lte;
-                case "fibre":
-                    return PackageTypeId.Fibre;
-            }
-            throw new Exception("Cannot unmarshal type PackageTypeId");
+                "DSL" => PackageTypeId.Dsl,
+                "LTE" => PackageTypeId.Lte,
+                "fibre" => PackageTypeId.Fibre,
+                _ => throw new Exception("Cannot unmarshal type PackageTypeId"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -574,70 +557,41 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            switch (value)
+
+            return value switch
             {
-                case "FNFamily1":
-                    return ProductFamilyId.FnFamily1;
-                case "FNFamily10":
-                    return ProductFamilyId.FnFamily10;
-                case "FNFamily12":
-                    return ProductFamilyId.FnFamily12;
-                case "FNFamily13":
-                    return ProductFamilyId.FnFamily13;
-                case "FNFamily14":
-                    return ProductFamilyId.FnFamily14;
-                case "FNFamily15":
-                    return ProductFamilyId.FnFamily15;
-                case "FNFamily16":
-                    return ProductFamilyId.FnFamily16;
-                case "FNFamily18":
-                    return ProductFamilyId.FnFamily18;
-                case "FNFamily19":
-                    return ProductFamilyId.FnFamily19;
-                case "FNFamily2":
-                    return ProductFamilyId.FnFamily2;
-                case "FNFamily20":
-                    return ProductFamilyId.FnFamily20;
-                case "FNFamily21":
-                    return ProductFamilyId.FnFamily21;
-                case "FNFamily22":
-                    return ProductFamilyId.FnFamily22;
-                case "FNFamily23":
-                    return ProductFamilyId.FnFamily23;
-                case "FNFamily24":
-                    return ProductFamilyId.FnFamily24;
-                case "FNFamily27":
-                    return ProductFamilyId.FnFamily27;
-                case "FNFamily28":
-                    return ProductFamilyId.FnFamily28;
-                case "FNFamily3":
-                    return ProductFamilyId.FnFamily3;
-                case "FNFamily30":
-                    return ProductFamilyId.FnFamily30;
-                case "FNFamily36":
-                    return ProductFamilyId.FnFamily36;
-                case "FNFamily37":
-                    return ProductFamilyId.FnFamily37;
-                case "FNFamily38":
-                    return ProductFamilyId.FnFamily38;
-                case "FNFamily39":
-                    return ProductFamilyId.FnFamily39;
-                case "FNFamily4":
-                    return ProductFamilyId.FnFamily4;
-                case "FNFamily40":
-                    return ProductFamilyId.FnFamily40;
-                case "FNFamily5":
-                    return ProductFamilyId.FnFamily5;
-                case "FNFamily6":
-                    return ProductFamilyId.FnFamily6;
-                case "FNFamily7":
-                    return ProductFamilyId.FnFamily7;
-                case "FNFamily8":
-                    return ProductFamilyId.FnFamily8;
-                case "FNFamily9":
-                    return ProductFamilyId.FnFamily9;
-            }
-            throw new Exception("Cannot unmarshal type ProductFamilyId");
+                "FNFamily1" => ProductFamilyId.FnFamily1,
+                "FNFamily10" => ProductFamilyId.FnFamily10,
+                "FNFamily12" => ProductFamilyId.FnFamily12,
+                "FNFamily13" => ProductFamilyId.FnFamily13,
+                "FNFamily14" => ProductFamilyId.FnFamily14,
+                "FNFamily15" => ProductFamilyId.FnFamily15,
+                "FNFamily16" => ProductFamilyId.FnFamily16,
+                "FNFamily18" => ProductFamilyId.FnFamily18,
+                "FNFamily19" => ProductFamilyId.FnFamily19,
+                "FNFamily2" => ProductFamilyId.FnFamily2,
+                "FNFamily20" => ProductFamilyId.FnFamily20,
+                "FNFamily21" => ProductFamilyId.FnFamily21,
+                "FNFamily22" => ProductFamilyId.FnFamily22,
+                "FNFamily23" => ProductFamilyId.FnFamily23,
+                "FNFamily24" => ProductFamilyId.FnFamily24,
+                "FNFamily27" => ProductFamilyId.FnFamily27,
+                "FNFamily28" => ProductFamilyId.FnFamily28,
+                "FNFamily3" => ProductFamilyId.FnFamily3,
+                "FNFamily30" => ProductFamilyId.FnFamily30,
+                "FNFamily36" => ProductFamilyId.FnFamily36,
+                "FNFamily37" => ProductFamilyId.FnFamily37,
+                "FNFamily38" => ProductFamilyId.FnFamily38,
+                "FNFamily39" => ProductFamilyId.FnFamily39,
+                "FNFamily4" => ProductFamilyId.FnFamily4,
+                "FNFamily40" => ProductFamilyId.FnFamily40,
+                "FNFamily5" => ProductFamilyId.FnFamily5,
+                "FNFamily6" => ProductFamilyId.FnFamily6,
+                "FNFamily7" => ProductFamilyId.FnFamily7,
+                "FNFamily8" => ProductFamilyId.FnFamily8,
+                "FNFamily9" => ProductFamilyId.FnFamily9,
+                _ => throw new Exception("Cannot unmarshal type ProductFamilyId"),
+            };
         }
 
         public override void WriteJson(JsonWriter writer, object untypedValue, JsonSerializer serializer)
@@ -846,8 +800,8 @@
         {
             if (reader.TokenType == JsonToken.Null) return null;
             var value = serializer.Deserialize<string>(reader);
-            long l;
-            if (Int64.TryParse(value, out l))
+
+            if (long.TryParse(value, out var l))
             {
                 return l;
             }
