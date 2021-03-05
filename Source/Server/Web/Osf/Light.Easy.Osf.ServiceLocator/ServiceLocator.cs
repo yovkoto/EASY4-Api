@@ -14,6 +14,7 @@
                     .AddScoped<ILigCallbackService, LigCallbackService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
+                    .AddScoped<IJsonDataService, JsonDataService>()
                     .AddSingleton<ICache, Cache.Redis.Cache>();
 
             return services;
