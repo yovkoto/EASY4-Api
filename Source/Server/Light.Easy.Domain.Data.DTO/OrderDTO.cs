@@ -34,6 +34,6 @@
 
         public EActionAddressType instType { get; set; }
 
-        public CustomerDTO  customer { get; set; }
+        public CustomerDTO customer { get; set; }
     }
 }

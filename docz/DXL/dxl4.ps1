@@ -37,13 +37,21 @@ echo "Response:"
 echo $res
 
 echo "------------------------------------------------------ osfcustomersearch/v3/search ------------------------------------------------------"
+<<<<<<< HEAD
+#932095909
+
+$res = ''
+$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&id=KD_931965829") 
+=======
 $uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search?originator=easyportal&correlationId=1233321123321&id=FN_002883622298") #932095909
+>>>>>>> 29d84e7439a2ff7819450c09a172a6890b533900
 
 $headers = @{}
 $headers["Accept"]  = "application/json"
 $headers["Authorization"] = "Bearer " + $ac
 $headers["x-api-key"]	  =  "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
 
+echo "Url:" $uri
 $res=(Invoke-WebRequest  -Method GET -Uri $uri -Headers $headers)
 echo "Response:"
 echo $res
