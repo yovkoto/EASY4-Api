@@ -299,7 +299,7 @@
             {
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.esb, 
+                Item = KommunikationsArt.esb,
                 mandant = Mandant.A,
                 useCase = "FixedNetCS",
                 archiv = true,
@@ -991,12 +991,10 @@
         private XmlNamespaceManager GetAllNamespaces(XmlDocument xDoc)
         {
             XmlNamespaceManager result = new XmlNamespaceManager(xDoc.NameTable);
-
-            IDictionary<string, string> localNamespaces = null;
             XPathNavigator xNav = xDoc.CreateNavigator();
             while (xNav.MoveToFollowing(XPathNodeType.Element))
             {
-                localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
+                IDictionary<string, string> localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
                 foreach (var localNamespace in localNamespaces)
                 {
                     string prefix = localNamespace.Key;

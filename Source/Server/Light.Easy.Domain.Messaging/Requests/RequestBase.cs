@@ -12,7 +12,8 @@
         OperationContext operation { get; set; }
     }
 
-    public interface IResponseBase {
+    public interface IResponseBase
+    {
         string RequestId { get; }
 
         Guid ListenerId { get; }

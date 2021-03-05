@@ -44,10 +44,12 @@
                        };
             });
 
-            if(ContainerContext.Current.Configuration.UseBus)
+            if (ContainerContext.Current.Configuration.UseBus)
+            {
                 this.AddMessaging(services,
                     consumers,
                     stateMachines);
+            }
 
             services
                 .AddControllers()
@@ -66,9 +68,14 @@
                 .AddMassTransit(mt =>
                 {
                     if (consumers != null)
+                    {
                         consumers.ForEach(c => mt.AddConsumer(c));
+                    }
+
                     if (stateMachines != null)
+                    {
                         stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
+                    }
 
                     mt.AddBus(context => ConfigureBus(context, consumers));
 
@@ -94,10 +101,13 @@
                 rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                 rmq.UseHealthCheck(context);
                 if (consumers != null)
+                {
                     consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                     {
                         endpoint.ConfigureConsumer(context, consumer);
                     }));
+                }
+
                 rmq.UseDelayedExchangeMessageScheduler();
                 rmq.Lazy = true;
                 rmq.UseInMemoryOutbox();

@@ -9,7 +9,6 @@
     [Route("api/[controller]")]
     public class InstalledBaseController : ControllerBase
     {
-        private const string PathSeparator = "/";
         private const string Search = "Search";
 
         private readonly IInstalledBaseService service;

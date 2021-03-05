@@ -1,19 +1,19 @@
-﻿using Automatonymous;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Messaging.Abstractions;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Linq;
-using MassTransit;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Messaging.Delivery;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Error;
-
-namespace Light.Easy.Domain.Messaging.Requests
+﻿namespace Light.Easy.Domain.Messaging.Requests
 {
+    using Automatonymous;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Linq;
+    using MassTransit;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Messaging.Delivery;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
+
     public class BusRequest : SagaStateMachineInstance
     {
         public int CurrentState { get; set; }
@@ -27,8 +27,6 @@ namespace Light.Easy.Domain.Messaging.Requests
 
     public class PortfolioBusRequest : BusRequest, SagaStateMachineInstance, IBusOperation
     {
-        private readonly IBus bus;
-
         public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
 
         public PortfolioBusRequest() : base()
@@ -48,16 +46,20 @@ namespace Light.Easy.Domain.Messaging.Requests
             Console.WriteLine("Applying state for " + b.Id + " with " + b.Products.Count + " products");
 
             if (!this.Brands.ContainsKey(b.Id))
+            {
                 this.Brands.Add(b.Id, b);
-            else 
+            }
+            else
+            {
                 this.Brands[b.Id] = b;
+            }
         }
 
         public void Finish()
         {
             this.Brands.Select(x => x.Value)
                 .ToList()
-                .ForEach(x => x.state = ( x.state == Common.Enums.ERequestState.done | x.state == Common.Enums.ERequestState.failed ? x.state : Common.Enums.ERequestState.timeout ));
+                .ForEach(x => x.state = (x.state == Common.Enums.ERequestState.done | x.state == Common.Enums.ERequestState.failed ? x.state : Common.Enums.ERequestState.timeout));
         }
 
         /// <summary>
@@ -71,10 +73,11 @@ namespace Light.Easy.Domain.Messaging.Requests
             }
         }
 
-        public PortfolioBusResponse GetResult() {
+        public PortfolioBusResponse GetResult()
+        {
             return new PortfolioBusResponse()
             {
-                brands = this.Brands.Select(x=>x.Value).ToList()
+                Brands = this.Brands.Select(x => x.Value).ToList()
             };
         }
 
@@ -82,7 +85,7 @@ namespace Light.Easy.Domain.Messaging.Requests
             EasyMicroserviceOperation operation)
         {
             var p = new PortfolioBusRequest();
-            
+
             await bus.Publish<INotifyListener>(new
             {
                 ListenerId = p.CorrelationId
@@ -91,21 +94,23 @@ namespace Light.Easy.Domain.Messaging.Requests
             await bus.Publish<IPortfolioRequest>(new
             {
                 ListenerId = p.CorrelationId
-            }, x => {
+            }, x =>
+            {
                 x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(operation.principal));
             });
 
-            return new BusToken() { id = p.CorrelationId };
+            return new BusToken() { Id = p.CorrelationId };
         }
     }
 
-    public class PortfolioBusResponse { 
-        public EasyException error { get; set; }
-        public IEnumerable<BrandDTO> brands { get; set; }
+    public class PortfolioBusResponse
+    {
+        public EasyException Error { get; set; }
+        public IEnumerable<BrandDTO> Brands { get; set; }
     }
 
     public class BusToken
     {
-        public Guid id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; } = Guid.NewGuid();
     }
 }

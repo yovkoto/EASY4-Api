@@ -6,18 +6,15 @@
     using System.Xml;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
 
     [ApiController]
     [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase
     {
-        private readonly ILogger<DocumentCallbackController> logger;
         private readonly ILigService ligService;
 
-        public DocumentCallbackController(ILogger<DocumentCallbackController> logger, ILigService ligService)
+        public DocumentCallbackController(ILigService ligService)
         {
-            this.logger = logger;
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
         }
 
