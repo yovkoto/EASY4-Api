@@ -12,7 +12,7 @@
     using System.Xml.Serialization;
     using System.Xml.XPath;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Cs;
+    using Light.Easy.Osf.Domain.DocumentModels;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
     using Microsoft.Extensions.Logging;
@@ -60,7 +60,7 @@
             return res.customerReactionStatusResponse.errorCode == null;
         }
 
-        public async Task<bool> SendDocumentMobile()
+        public async Task<bool> SendDocumentMobile(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -102,7 +102,8 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            var cs = new cs()
+            /*
+             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
                 MobilePostPaid = new csMobilePostPaid()
@@ -289,11 +290,12 @@
                     },
                 },
             };
+             */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SendDocumentFixed()
+        public async Task<bool> SendDocumentFixed(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -339,7 +341,8 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            var cs = new cs()
+            /*
+             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
                 FixedNet = new csFixedNet()
@@ -405,7 +408,7 @@
                                     },
                                     Bandwidth = new FixedNetProductTypeBandwidth()
                                     {
-                                        ItemsElementName = new Cs.ItemsChoiceType[] { Cs.ItemsChoiceType.MainProductCode, Cs.ItemsChoiceType.AccessTechnology, Cs.ItemsChoiceType.BandwidthCode },
+                                        ItemsElementName = new Domain.DocumentModels.ItemsChoiceType[] { Domain.DocumentModels.ItemsChoiceType.MainProductCode, Domain.DocumentModels.ItemsChoiceType.AccessTechnology, Domain.DocumentModels.ItemsChoiceType.BandwidthCode },
                                         Items = new object[] { "I1204", "ADSL", "V018C" },
                                     },
                                 },
@@ -426,11 +429,12 @@
                     },
                 },
             };
+             */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SendDocumentCable()
+        public async Task<bool> SendDocumentCable(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -473,6 +477,7 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
+            /*
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
@@ -722,11 +727,12 @@
                     },
                 },
             };
+            */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SendDocumentTv()
+        public async Task<bool> SendDocumentTv(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -770,6 +776,7 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
+            /*
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
@@ -832,6 +839,7 @@
                     },
                 },
             };
+            */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
@@ -1009,53 +1017,5 @@
 
             return result;
         }
-
-        /*
-        private void ReadDocumentCallback()
-        {
-            WSHttpBinding l_Binding = new WSHttpBinding(SecurityMode.Transport);
-
-            // l_Binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate; // not needed proxy will do it for us
-            CustomBinding binding = new CustomBinding(l_Binding);
-            MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
-            l_EncodingElement.MessageVersion = MessageVersion.Soap12;
-
-            var endpoint = new EndpointAddress("https://83.169.48.67:8000/ligproxy/vf/de/lig3/eecc/omc"); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/omc
-            LigCallbackReference.OMCallbackTypeClient c = new LigCallbackReference.OMCallbackTypeClient(binding, endpoint);
-            InstanceContext context = new InstanceContext(c);
-            context.Open();
-            //// security // not needed proxy will do it for us
-            //X509Certificate2 certificate = new X509Certificate2("STAR.tradelight.net.p12", "zoo4bo9U");
-            //c.ClientCredentials.ClientCertificate.Certificate = certificate;
-            //c.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
-            //// security end
-
-            c.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior());
-            c.Open();
-
-            var scope = new OperationContextScope(c.InnerChannel); // use to add headers
-            try
-            {
-                var sc = new LigCallbackReference.SecurityHeaderType() { };
-                var req = new LigCallbackReference.sendDocumentOmCallbackRequest()
-                {
-
-                };
-
-
-
-                c.SendDocumentCallback(sc, req);
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
-            finally
-            {
-                scope.Dispose();
-            }
-        }
-        */
     }
 }

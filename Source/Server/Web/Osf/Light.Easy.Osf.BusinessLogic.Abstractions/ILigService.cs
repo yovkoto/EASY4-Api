@@ -1,17 +1,18 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
+    using Light.Easy.Osf.Domain.DocumentModels;
     using System.Threading.Tasks;
     using System.Xml;
 
     public interface ILigService
     {
-        Task<bool> SendDocumentMobile();
+        Task<bool> SendDocumentMobile(cs cs);
 
-        Task<bool> SendDocumentFixed();
+        Task<bool> SendDocumentFixed(cs cs);
 
-        Task<bool> SendDocumentCable();
+        Task<bool> SendDocumentCable(cs cs);
 
-        Task<bool> SendDocumentTv();
+        Task<bool> SendDocumentTv(cs cs);
 
         Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId);
 
