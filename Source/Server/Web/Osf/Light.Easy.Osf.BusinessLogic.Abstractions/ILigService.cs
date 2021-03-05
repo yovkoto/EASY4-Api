@@ -15,6 +15,6 @@
 
         Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId);
 
-        Task<bool> SaveDocument(XmlElement element);
+        Task<string> SaveDocument(XmlElement element);
     }
 }

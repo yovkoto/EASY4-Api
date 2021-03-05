@@ -11,7 +11,6 @@
         {
             services.AddScoped<ILigService, LigService>()
                     .AddScoped<ISessionService, SessionService>()
-                    .AddScoped<ILigCallbackService, LigCallbackService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IJsonDataService, JsonDataService>()

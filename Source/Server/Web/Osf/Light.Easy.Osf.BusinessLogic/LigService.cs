@@ -836,28 +836,44 @@
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SaveDocument(XmlElement xmlElement)
+        public async Task<string> SaveDocument(XmlElement xmlElement)
         {
-            XmlDocument doc = new XmlDocument();
-            doc.LoadXml(xmlElement.OuterXml);
+            var sb = new StringBuilder(@"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
+    <soap:Header/>
+    <soap:Body>
+        <apap:UpdateCallbackStatusResponse>
+            <apap:resultCode>OK</apap:resultCode>
+        </apap:UpdateCallbackStatusResponse>
+    </soap:Body>
+</soap:Envelope>
+");
+            try
+            {
+                this.logger.LogInformation("Recieved callback");
+                XmlDocument doc = new XmlDocument();
+                doc.LoadXml(xmlElement.OuterXml);
 
-            var nav = xmlElement.CreateNavigator();
-            var nsmgr = this.GetAllNamespaces(doc);
+                var nav = xmlElement.CreateNavigator();
+                var nsmgr = this.GetAllNamespaces(doc);
 
-            string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
-            string auftragId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
+                string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
+                string auftragId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
 
-            string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
-            string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
-            string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
+                string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
+                string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
+                string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
 
-            string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
+                string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
 
-            this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
+                this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
 
-            await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
+                await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
+            }
+            catch
+            {
+            }
 
-            return true;
+            return sb.ToString();
         }
 
         private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
