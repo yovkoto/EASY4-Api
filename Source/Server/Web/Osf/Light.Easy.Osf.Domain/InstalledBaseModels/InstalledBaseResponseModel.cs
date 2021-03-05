@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
     using System.Collections.Generic;
+    using Light.Easy.Osf.Domain.Common;
 
     public class InstalledBaseResponseModel
     {
@@ -85,21 +86,5 @@
         public string AccountType { get; set; }
 
         public string State { get; set; }
-    }
-
-    public class EngagedParty
-    {
-        public Individual Individual { get; set; }
-    }
-
-    public class Individual
-    {
-        public string Id { get; set; }
-
-        public string BirthDate { get; set; }
-
-        public string FamilyName { get; set; }
-
-        public string GivenName { get; set; }
     }
 }
