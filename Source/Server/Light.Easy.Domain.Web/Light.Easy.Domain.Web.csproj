@@ -27,6 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
   </ItemGroup>

@@ -3,7 +3,9 @@
     using System;
     using System.Linq;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
@@ -26,9 +28,6 @@
                         host.Password("guest");
                     });
                 });
-
-                //var serviceCollection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
-                //bus = (IBus) serviceCollection.Where(x => x.ServiceType == typeof(IBus)).FirstOrDefault();
             }
 
             this.bus = bus;
@@ -44,10 +43,12 @@
             var response = this.Process<T, D>(nr, request);
 
             //todo: wrap smarter
-            log.url = request.url;
+            log.url = nr.Request.Url ;
             log.operationId = request.operation.id;
             log.container = ContainerContext.Current.Configuration.AppKey;
             log.username = request.operation.principal.Identity.Name;
+            log.responseHeaders = response.GetHeaders();
+            log.requestHeaders = request.GetHeaders();
             log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
             log.response = response.ok ?
                 response.data == null ? null : JsonConvert.SerializeObject(response.data)
@@ -62,7 +63,9 @@
             }
             //
 
-            this.bus.Publish<LogWebRequest>(log);
+            this.bus.Publish<LogWebRequest>(log, x => {
+                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.operation.principal));
+            });
 
             return response;
         }
@@ -105,9 +108,17 @@
             }
             else
             {
-                response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
-                //new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.UnknownApiError);
+                //todo: handle smarter ... details is object or string
+                try
+                {
+                    response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                }
+                catch { 
+                    // no need to further processing is being stored 
+                }
             }
+
+            response.headers = result.Headers;
 
             return response;
         }

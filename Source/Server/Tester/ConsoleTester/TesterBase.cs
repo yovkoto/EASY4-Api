@@ -1,20 +1,23 @@
-﻿using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Utils;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
-
-namespace ConsoleTester
+﻿namespace ConsoleTester
 {
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Utils;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
+    using Light.Easy.Cache.Redis;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
+    using StackExchange.Redis;
+    using System.Threading.Tasks;
+    using System;
+
     public abstract class TesterBase
     {
         public TesterBase(string key) {
             ContainerContext.Current = new ContainerContext(new Light.Easy.Domain.Shared.Configuration.EasyConfiguration()
             {
                 AppKey = key,
-                
+
                 Global = new Light.Easy.Domain.Shared.Configuration.EasyConfiguration.ContainerConfiguration()
                 {
                     Cache = new Light.Easy.Domain.Shared.Configuration.EasyBus()
@@ -54,8 +57,35 @@ namespace ConsoleTester
             {
                 ContainerContext.Current.Configuration.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
             }
+
+
+            //var cache = new Cache(new RedisCache(new RedisCacheOptions()
+            //{
+            //    ConfigurationOptions = new ConfigurationOptions()
+            //    {
+            //        AbortOnConnectFail = false,
+            //        SyncTimeout = 3000,
+            //        EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } }
+            //    }
+            //}));
+
+            //Task.Run(async () =>
+            //{
+            //    string key = "otelo:auth#99999999-004:491723120289";
+
+            //    try
+            //    {
+            //        await cache.SetObject(key, "bbb", 10);
+            //    }
+            //    catch (Exception ex) { 
+                    
+            //    }
+            //    var aa = await cache.GetObject<string>(key);
+            //    Console.WriteLine("a:" + aa);
+            //}).Wait();
+
         }
 
-        public abstract void Run();
+        public abstract Task Run();
     }
 }

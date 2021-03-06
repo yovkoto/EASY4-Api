@@ -1,0 +1,15 @@
+﻿namespace Light.Easy.Web.Cable.Domain.Model
+{
+    public class PhoneNumbers
+    {
+        public PhoneNumber privatePhoneNumber { get; set; }
+        public PhoneNumber mobilePhoneNumber { get; set; }
+        public string callBackTime { get; set; }
+    }
+
+    public class PhoneNumber
+    {
+        public string areaCode { get; set; }
+        public string extension { get; set; }
+    }
+}

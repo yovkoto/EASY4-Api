@@ -104,7 +104,7 @@ namespace Light.Easy.Domain.Security
                     p.Roles.Add(c.Value);
                 }
 
-                if (c.Type == ClaimTypes.Name)
+                if (c.Type == ClaimTypes.Name || c.Type == "unique_name")
                 {
                     p.identity.Name = c.Value;
                     p.identity.IsAuthenticated = true;

@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
+    using System;
     using System.Collections.Generic;
     using System.Net.Http;
     using System.Security.Principal;
@@ -25,5 +26,9 @@
         EApiRequestBatchType batchType { get; set; }
 
         OperationContext operation { get; set; }
+
+        Guid requestId { get; set; }
+
+        string GetHeaders();
     }
 }

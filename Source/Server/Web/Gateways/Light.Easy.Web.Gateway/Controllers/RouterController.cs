@@ -10,7 +10,9 @@
     {
         public IActionResult Post(OperationContext operation)
         {
-            return Ok();
+            var pr = EasyPrincipal.FromContext(Request.HttpContext);
+
+            return Ok("user is " + pr.Identity.Name);
         }
     }
 }

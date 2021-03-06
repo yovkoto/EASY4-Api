@@ -2,6 +2,8 @@
 {
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Messaging.Filters;
@@ -12,6 +14,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -33,16 +36,20 @@
             IEnumerable<Type> consumers = null,
             IEnumerable<Type> stateMachines = null)
         {
-            services.AddStackExchangeRedisCache(options =>
-            {
-                options.ConfigurationOptions =
-                       new ConfigurationOptions
-                       {
-                           AbortOnConnectFail = false,
-                           SyncTimeout = 3000,
-                           EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
-                       };
-            });
+            //services.AddStackExchangeRedisCache(options =>
+            //{
+            //    Console.WriteLine($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
+
+            //    options.ConfigurationOptions =
+            //           new ConfigurationOptions
+            //           {
+            //               AbortOnConnectFail = false,
+            //               SyncTimeout = 3000,
+            //               EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
+            //           };
+            //});
+
+            this.AddCache(services);
 
             if(ContainerContext.Current.Configuration.UseBus)
                 this.AddMessaging(services,
@@ -56,15 +63,15 @@
                  );
         }
 
-        public IServiceCollection AddMessaging(IServiceCollection services,
+        public void AddMessaging(IServiceCollection services,
              IEnumerable<Type> consumers,
              IEnumerable<Type> stateMachines)
         {
-            Console.WriteLine($"Confiugure bus for: {ContainerContext.Current.Configuration.AppKey}");
-
             services
                 .AddMassTransit(mt =>
                 {
+                    Console.WriteLine($"Confiugure bus for: {ContainerContext.Current.Configuration.AppKey}");
+
                     if (consumers != null)
                         consumers.ForEach(c => mt.AddConsumer(c));
                     if (stateMachines != null)
@@ -75,7 +82,25 @@
                     mt.SetInMemorySagaRepositoryProvider();
                 });
             services.AddMassTransitHostedService();
-            return services;
+        }
+
+        public void AddCache(IServiceCollection services)
+        {
+            Console.WriteLine($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
+
+            var op = new ConfigurationOptions
+            {
+                AbortOnConnectFail = true,
+                SyncTimeout = 3000,
+                EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
+            };
+
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.ConfigurationOptions = op;
+            });
+
+            services.AddSingleton<ICache, Cache>();
         }
 
         static IBusControl ConfigureBus(IBusRegistrationContext context,
@@ -140,9 +165,12 @@
                 var config = section.Get<EasyConfiguration>();
                 ContainerContext.Current = new ContainerContext(config);
 
+                Console.WriteLine("Init container:" + config.AppKey);
+
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
                     var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+                    
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);

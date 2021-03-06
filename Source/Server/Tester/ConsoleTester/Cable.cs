@@ -1,5 +1,6 @@
 ﻿namespace ConsoleTester
 {
+    using System.Threading.Tasks;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Store.Web;
@@ -9,7 +10,7 @@
     {
         public CableTester() : base("cable") { }
 
-        public override void Run()
+        public override async Task Run()
         {
             CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), default);
 

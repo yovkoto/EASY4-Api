@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Context;
     using Microsoft.Extensions.Caching.Distributed;
     using Newtonsoft.Json;
 
@@ -12,11 +13,15 @@
 
         public Cache(IDistributedCache cache)
         {
+            Console.WriteLine("Cache init for" + ContainerContext.Current.Configuration.AppKey);
+
             this.cache = cache;
         }
 
         public override async Task<T> GetObject<T>(string key)
         {
+            Console.WriteLine("Get cache:" + key);
+
             var value = await this.cache.GetStringAsync(key);
 
             if (value != default)
@@ -34,6 +39,8 @@
 
         public override async Task SetObject(string key, object item, int minutesExpiration = 0)
         {
+            Console.WriteLine("Set cache:" + key);
+
             if (minutesExpiration > 0)
             {
                 await this.cache.SetStringAsync(key, JsonConvert.SerializeObject(item), new DistributedCacheEntryOptions

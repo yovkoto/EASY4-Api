@@ -1,6 +1,8 @@
 ﻿namespace ConsoleTester
 {
+    using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Shared.Context;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Newtonsoft.Json;
     using StackExchange.Redis;
     using System;
@@ -26,6 +28,7 @@
             };
 
             var con = ConnectionMultiplexer.Connect(options);
+
 
 RunAgain:
 

@@ -37,6 +37,8 @@
                 Request = net
             };
 
+            HttpWebResponse response = null;
+
             try
             {
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
@@ -84,7 +86,7 @@
                     sw.Close();
                 }
 
-                HttpWebResponse response = (HttpWebResponse)request.GetResponse();
+                response = (HttpWebResponse)request.GetResponse();
 
                 using (StreamReader sr =
                     new StreamReader(response.GetResponseStream()))
@@ -101,7 +103,7 @@
             {
                 res.Status = wex.Status;
 
-                var response = wex.Response as HttpWebResponse;
+                response = wex.Response as HttpWebResponse;
 
                 if (response != null)
                 {
@@ -118,6 +120,10 @@
 
                 res.Raw = ex.ToString();
             }
+
+            if(response != null)
+                foreach (var k in response.Headers.AllKeys)
+                    res.Headers.Add(k, response.Headers[k]);
 
             return res;
         }
@@ -246,5 +252,7 @@
         public HttpStatusCode StatusCode { get; set; }
 
         public WebExceptionStatus Status { get; set; }
+
+        public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
     }
 }

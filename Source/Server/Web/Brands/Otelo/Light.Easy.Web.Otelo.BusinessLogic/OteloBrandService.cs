@@ -54,11 +54,12 @@
         public async Task<Customer> GetCustomer(OperationContext operation)
         {
             Customer c = new Customer();
-            var token = await this.tokenRepository.Get(operation.principal, operation.model as CustomerLogin);
 
-            this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
+            var token = await this.tokenRepository.Get(operation);
 
-            return c;
+            var r = this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
+
+            return r.data;
         }
 
         public void Order(OperationContext operation)

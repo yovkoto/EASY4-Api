@@ -22,8 +22,8 @@
     {
         EasyPrincipal principal;
         CustomerLogin customer;
-        ICache cache;
-        IBrandApiService brandApiService;
+        readonly ICache cache;
+        readonly IBrandApiService brandApiService;
 
         public AuthTokenRepository(IBrandApiService brandApiService,
             ICache cache)
@@ -32,27 +32,47 @@
             this.cache = cache;
         }
 
-        public async Task<AuthToken> Get(IPrincipal principal,
-            CustomerLogin customer)
+        public async Task<AuthToken> Get(OperationContext context)
         {
-            this.principal = (EasyPrincipal)principal;
-            this.customer = customer;
+            this.principal = (EasyPrincipal)context.principal;
+
+            this.customer = context.model as CustomerLogin;
 
             var token = await this.cache.GetObject<AuthToken>(this);
 
             if (token == null)
             {
-                var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(customer));
+                var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
+
                 token = new AuthToken() { token = res.data };
+
                 await this.cache.SetObject(this.Key, token);
             }
 
             return token;
         }
 
-        AuthTokenRequest GetRequest(CustomerLogin customer)
+        //public async Task<AuthToken> Get(IPrincipal principal,
+        //    CustomerLogin customer)
+        //{
+        //    this.principal = (EasyPrincipal)principal;
+        //    this.customer = customer;
+
+        //    var token = await this.cache.GetObject<AuthToken>(this);
+
+        //    if (token == null)
+        //    {
+        //        var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(customer));
+        //        token = new AuthToken() { token = res.data };
+        //        await this.cache.SetObject(this.Key, token);
+        //    }
+
+        //    return token;
+        //}
+
+        AuthTokenRequest GetRequest(OperationContext context)
         {
-            AuthTokenRequest r = new AuthTokenRequest();
+            AuthTokenRequest r = new AuthTokenRequest() { operation = context };
 
             EasyInterface config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.id == ContainerContext.ApiBrand).First();
 
@@ -62,7 +82,7 @@
                     client_id = config.clientId,
                     client_secret = config.clientSecret,
                     grant_type = "password",
-                    username = customer.username,
+                    username = this.customer.username,
                     password = HttpUtility.UrlEncode(customer.password),
                     retailer_name = HttpUtility.UrlEncode(this.principal.RetailerName),
                     voId = this.principal.VoId
@@ -90,7 +110,7 @@
         {
             get
             {
-                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}/{this.customer.username}";
+                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{this.customer.username}";
             }
         }
     }

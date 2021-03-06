@@ -4,8 +4,18 @@
 
     public enum EOperationResponse
     {
+        /// <summary>
+        /// result is being pushed to bus
+        /// </summary>
         Bus = 0,
-        Callback = 1
+        /// <summary>
+        /// A callback url has to be deliverd so the service cann push the response to it
+        /// </summary>
+        Callback = 1,
+        /// <summary>
+        /// Direct delivery 
+        /// </summary>
+        Deliver = 2
     }
 
     public class OperationContext

@@ -5,5 +5,7 @@
         public static string DefaultDateFormatIso = "yyyy-MM-dd";
 
         public static string NA = "na";
+
+        public static string DefaultListSeparator = ";";
     }
 }

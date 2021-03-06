@@ -1,11 +1,8 @@
-﻿using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Web.Log.Domain
+﻿namespace Light.Easy.Web.Log.Domain
 {
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("WebRequest", Schema = LogEntityBase.DefaultSchema)]
     public class LogWebRequest : LogEntityBase
     {
@@ -23,6 +20,10 @@ namespace Light.Easy.Web.Log.Domain
         public string request { get; set; }
 
         public string response { get; set; }
+
+        public string requestHeaders { get; set; }
+
+        public string responseHeaders { get; set; }
 
         public int httpCode { get; set; }
 

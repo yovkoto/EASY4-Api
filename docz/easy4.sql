@@ -185,6 +185,9 @@ create table [log].[WebRequest]
 
     method varchar(15),
 
+    requestHeaders varchar(1024),
+    responseHeaders varchar(1024),
+
 	httpCode int,
     detailCode int,
     
@@ -196,10 +199,11 @@ alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
 alter table [easy4_Raw].[log].[WebRequest] add method varchar(15);
 alter table [easy4_Raw].[log].[WebRequest] add container varchar(15);
 
-select * from [easy4_Raw].[log].[WebRequest] order by changed desc;
+alter table [easy4_Raw].[log].[WebRequest] add requestHeaders varchar(1024);
+alter table [easy4_Raw].[log].[WebRequest] add responseHeaders varchar(1024);
 
-
+select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
 select top 100 * from otelo_portaldataneu..sys_log_middleware_daily where code <> 200 and isnull(brand, 'otelo') = 'otelo' order by l_changed desc;
 
-{"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html","title":"Internal Server Error","status":500,"detail":"Unknown ServiceAddresses Error","request_id":"70e7d067-2e90-40d8-b261-89601f2161c5"}
+{"status":400,"title":"Error while evaluating expression: ${BpNewCustomerRegistrationService.applyPromotions(execution)}. Cause: de.vodafone.magma.bp.common.interceptor.BpExceptionInterceptorException: de.vodafone.magma.domainmodel.common.error.MagmaProcessException: Promotion not configured: ID853-15_2GB_Go_FH_BNT","type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","detail":"ProcessEngineException","context":{"magma_transaction_id":"MA_iYQmopS0","transaction_id":"null"}}

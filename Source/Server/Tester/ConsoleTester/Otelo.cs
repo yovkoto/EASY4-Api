@@ -1,34 +1,67 @@
 ﻿namespace ConsoleTester
 {
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
+    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
-
+    using System.Threading.Tasks;
 
     public class OteloTester : TesterBase
     {
         public OteloTester() : base("otelo") { }
+        
+        public override async Task Run() {
+            var cache = new Cache(new RedisCache(new RedisCacheOptions()
+                    {
+                        ConfigurationOptions= new ConfigurationOptions()
+                        {
+                            AbortOnConnectFail = false,
+                            SyncTimeout = 3000,
+                            EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } }
+                        }
+                    }
+            ));
 
-        public override void Run() {
-            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), default);
+            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache);
 
             var user = EasyPrincipal.ForDemo();
 
             /*
             var portfolio = brandOtelo.GetPortfolio(principal);
-            
-            var customer = brandOtelo.GetCustomer(principal, new Light.Easy.Brand.Domain.CustomerLogin() { 
+            */
+            var login = new Light.Easy.Brand.Domain.CustomerLogin()
+            {
                 username = "491723120289",
                 password = "wxo12345",
                 type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
-            });
-            */
+            };
+
+            OperationContext context = new OperationContext()
+            {
+                id = Guid.NewGuid(),
+                principal = user,
+                model = login, 
+                data = new OperationData()
+                {
+                    clientIp = "83.169.48.67",
+                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                responseConfiguration = new OperationResponse()
+                {
+                    type = EOperationResponse.Bus
+                }
+            };
+
+            var customer = await brandOtelo.GetCustomer(context);
 
             var order = new OrderDTO() { 
                 msisdn = "491620042008",
@@ -42,7 +75,12 @@
                             id = HardwareClasses.items[0].id,
                             children = new List<Light.Easy.Domain.Shared.Models.Tree>(){ 
                                 new Light.Easy.Domain.Shared.Models.Tree() { 
-                                    id = "HW-I-V-SUB0-1"
+                                    id = "HW-I-V-SUB0-1",
+                                    children = new List<Light.Easy.Domain.Shared.Models.Tree>() { 
+                                        new Light.Easy.Domain.Shared.Models.Tree() { 
+                                            id = "998531"
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -85,7 +123,7 @@
                 code = "1111"
             };
 
-            OperationContext context = new OperationContext()
+            context = new OperationContext()
             {
                 id = Guid.NewGuid(),
                 principal = user,

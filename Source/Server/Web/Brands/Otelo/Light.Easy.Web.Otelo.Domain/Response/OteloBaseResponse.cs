@@ -1,12 +1,9 @@
-﻿using Light.Easy.Domain.Common.Models;
-using Light.Easy.Domain.Shared.Error;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Response
+﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    public class OteloBaseResponse
+    using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Common.Models;
+
+    public class OteloBaseResponse : ApiResponse<object>
     {
         public ApiError error { get; set; }
 
