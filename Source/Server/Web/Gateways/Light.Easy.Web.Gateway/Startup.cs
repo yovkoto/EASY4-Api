@@ -8,7 +8,7 @@
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration) : base(configuration) { }
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env) { }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {

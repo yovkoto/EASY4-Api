@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using GreenPipes;
-using MassTransit;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Common;
-
-namespace Light.Easy.Domain.Messaging.Filters
+﻿namespace Light.Easy.Domain.Messaging.Filters
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using GreenPipes;
+    using MassTransit;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+
     public class ConsumerAuthHeaderFilter<T> : IFilter<ConsumeContext<T>> where T : class
     {
         public ConsumerAuthHeaderFilter()
@@ -25,7 +25,7 @@ namespace Light.Easy.Domain.Messaging.Filters
 
             if (t != default)
             {
-                
+
             }
 
             await next.Send(context);

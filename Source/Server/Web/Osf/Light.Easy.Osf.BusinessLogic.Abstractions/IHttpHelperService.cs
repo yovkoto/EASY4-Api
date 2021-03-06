@@ -2,8 +2,8 @@
 {
     using System.Threading.Tasks;
 
-    public interface ILigCallbackService
+    public interface IHttpHelperService
     {
-        Task<bool> GetDocumentCallback(string auftragId);
+        Task<string> GenerateQueryParameters(object model);
     }
 }

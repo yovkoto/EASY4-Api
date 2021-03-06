@@ -1,11 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Error;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.State
+﻿namespace Light.Easy.Domain.Messaging.State
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Error;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public class MessageBase
     {
         public string id { get; set; }

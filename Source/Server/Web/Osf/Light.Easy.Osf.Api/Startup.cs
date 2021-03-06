@@ -11,14 +11,14 @@
 
     public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration) : base(configuration)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
         }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<OsfSettings>(this.Configuration.GetSection(nameof(OsfSettings)));
+            services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services);
 
             services.AddServices();

@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging
+﻿namespace Light.Easy.Domain.Messaging
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public static class Defaults
     {
         /// <summary>

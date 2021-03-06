@@ -20,14 +20,19 @@
     using Microsoft.Extensions.Hosting;
     using Newtonsoft.Json;
     using StackExchange.Redis;
+    using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
 
     public class EasyStartupBase
     {
-        public IConfiguration Configuration { get; protected set; }
-        public EasyStartupBase(IConfiguration configuration)
+        protected readonly IConfiguration configuration;
+
+        private readonly IWebHostEnvironment env;
+
+        public EasyStartupBase(IConfiguration configuration, IWebHostEnvironment env)
         {
-            this.Configuration = configuration;
+            this.configuration = configuration;
+            this.env = env;
             this.InitContainer();
         }
 
@@ -51,16 +56,23 @@
 
             this.AddCache(services);
 
-            if(ContainerContext.Current.Configuration.UseBus)
+            if (ContainerContext.Current.Configuration.UseBus)
+            {
                 this.AddMessaging(services,
                     consumers,
                     stateMachines);
+            }
 
             services
                 .AddControllers()
                 .AddNewtonsoftJson(options =>
                     options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
                  );
+
+            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            {
+                services.AddSwaggerSetup(this.configuration);
+            }
         }
 
         public void AddMessaging(IServiceCollection services,
@@ -73,14 +85,20 @@
                     Console.WriteLine($"Confiugure bus for: {ContainerContext.Current.Configuration.AppKey}");
 
                     if (consumers != null)
+                    {
                         consumers.ForEach(c => mt.AddConsumer(c));
+                    }
+
                     if (stateMachines != null)
+                    {
                         stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
+                    }
 
                     mt.AddBus(context => ConfigureBus(context, consumers));
 
                     mt.SetInMemorySagaRepositoryProvider();
                 });
+
             services.AddMassTransitHostedService();
         }
 
@@ -119,10 +137,13 @@
                 rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                 rmq.UseHealthCheck(context);
                 if (consumers != null)
+                {
                     consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                     {
                         endpoint.ConfigureConsumer(context, consumer);
                     }));
+                }
+
                 rmq.UseDelayedExchangeMessageScheduler();
                 rmq.Lazy = true;
                 rmq.UseInMemoryOutbox();
@@ -142,10 +163,17 @@
             {
                 app.UseDeveloperExceptionPage();
             }
+
             app.UseExceptionMiddleware();
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthorization();
+
+            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            {
+                app.SetupSwaggerUi(configuration);
+            }
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
@@ -161,7 +189,7 @@
         {
             if (ContainerContext.Current == null)
             {
-                var section = this.Configuration.GetSection(EasyConfiguration.Key);
+                var section = this.configuration.GetSection(EasyConfiguration.Key);
                 var config = section.Get<EasyConfiguration>();
                 ContainerContext.Current = new ContainerContext(config);
 

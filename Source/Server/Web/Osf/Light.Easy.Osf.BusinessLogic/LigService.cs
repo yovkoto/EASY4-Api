@@ -12,7 +12,7 @@
     using System.Xml.Serialization;
     using System.Xml.XPath;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Cs;
+    using Light.Easy.Osf.Domain.DocumentModels;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
     using Microsoft.Extensions.Logging;
@@ -60,7 +60,7 @@
             return res.customerReactionStatusResponse.errorCode == null;
         }
 
-        public async Task<bool> SendDocumentMobile()
+        public async Task<bool> SendDocumentMobile(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -102,7 +102,8 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            var cs = new cs()
+            /*
+             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
                 MobilePostPaid = new csMobilePostPaid()
@@ -289,17 +290,18 @@
                     },
                 },
             };
+             */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SendDocumentFixed()
+        public async Task<bool> SendDocumentFixed(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.esb, 
+                Item = KommunikationsArt.esb,
                 mandant = Mandant.A,
                 useCase = "FixedNetCS",
                 archiv = true,
@@ -339,7 +341,8 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            var cs = new cs()
+            /*
+             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
                 FixedNet = new csFixedNet()
@@ -405,7 +408,7 @@
                                     },
                                     Bandwidth = new FixedNetProductTypeBandwidth()
                                     {
-                                        ItemsElementName = new Cs.ItemsChoiceType[] { Cs.ItemsChoiceType.MainProductCode, Cs.ItemsChoiceType.AccessTechnology, Cs.ItemsChoiceType.BandwidthCode },
+                                        ItemsElementName = new Domain.DocumentModels.ItemsChoiceType[] { Domain.DocumentModels.ItemsChoiceType.MainProductCode, Domain.DocumentModels.ItemsChoiceType.AccessTechnology, Domain.DocumentModels.ItemsChoiceType.BandwidthCode },
                                         Items = new object[] { "I1204", "ADSL", "V018C" },
                                     },
                                 },
@@ -426,11 +429,12 @@
                     },
                 },
             };
+             */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SendDocumentCable()
+        public async Task<bool> SendDocumentCable(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -473,6 +477,7 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
+            /*
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
@@ -722,11 +727,12 @@
                     },
                 },
             };
+            */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SendDocumentTv()
+        public async Task<bool> SendDocumentTv(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -770,6 +776,7 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
+            /*
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
@@ -832,32 +839,49 @@
                     },
                 },
             };
+            */
 
             return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
         }
 
-        public async Task<bool> SaveDocument(XmlElement xmlElement)
+        public async Task<string> SaveDocument(XmlElement xmlElement)
         {
-            XmlDocument doc = new XmlDocument();
-            doc.LoadXml(xmlElement.OuterXml);
+            var sb = new StringBuilder(@"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
+    <soap:Header/>
+    <soap:Body>
+        <apap:UpdateCallbackStatusResponse>
+            <apap:resultCode>OK</apap:resultCode>
+        </apap:UpdateCallbackStatusResponse>
+    </soap:Body>
+</soap:Envelope>
+");
+            try
+            {
+                this.logger.LogInformation("Recieved callback");
+                XmlDocument doc = new XmlDocument();
+                doc.LoadXml(xmlElement.OuterXml);
 
-            var nav = xmlElement.CreateNavigator();
-            var nsmgr = this.GetAllNamespaces(doc);
+                var nav = xmlElement.CreateNavigator();
+                var nsmgr = this.GetAllNamespaces(doc);
 
-            string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
-            string auftragId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
+                string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
+                string auftragId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
 
-            string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
-            string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
-            string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
+                string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
+                string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
+                string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
 
-            string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
+                string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
 
-            this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
+                this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
 
-            await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
+                await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
+            }
+            catch
+            {
+            }
 
-            return true;
+            return sb.ToString();
         }
 
         private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
@@ -975,12 +999,10 @@
         private XmlNamespaceManager GetAllNamespaces(XmlDocument xDoc)
         {
             XmlNamespaceManager result = new XmlNamespaceManager(xDoc.NameTable);
-
-            IDictionary<string, string> localNamespaces = null;
             XPathNavigator xNav = xDoc.CreateNavigator();
             while (xNav.MoveToFollowing(XPathNodeType.Element))
             {
-                localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
+                IDictionary<string, string> localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
                 foreach (var localNamespace in localNamespaces)
                 {
                     string prefix = localNamespace.Key;
@@ -995,53 +1017,5 @@
 
             return result;
         }
-
-        /*
-        private void ReadDocumentCallback()
-        {
-            WSHttpBinding l_Binding = new WSHttpBinding(SecurityMode.Transport);
-
-            // l_Binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate; // not needed proxy will do it for us
-            CustomBinding binding = new CustomBinding(l_Binding);
-            MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
-            l_EncodingElement.MessageVersion = MessageVersion.Soap12;
-
-            var endpoint = new EndpointAddress("https://83.169.48.67:8000/ligproxy/vf/de/lig3/eecc/omc"); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/omc
-            LigCallbackReference.OMCallbackTypeClient c = new LigCallbackReference.OMCallbackTypeClient(binding, endpoint);
-            InstanceContext context = new InstanceContext(c);
-            context.Open();
-            //// security // not needed proxy will do it for us
-            //X509Certificate2 certificate = new X509Certificate2("STAR.tradelight.net.p12", "zoo4bo9U");
-            //c.ClientCredentials.ClientCertificate.Certificate = certificate;
-            //c.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
-            //// security end
-
-            c.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior());
-            c.Open();
-
-            var scope = new OperationContextScope(c.InnerChannel); // use to add headers
-            try
-            {
-                var sc = new LigCallbackReference.SecurityHeaderType() { };
-                var req = new LigCallbackReference.sendDocumentOmCallbackRequest()
-                {
-
-                };
-
-
-
-                c.SendDocumentCallback(sc, req);
-            }
-            catch (Exception)
-            {
-
-                throw;
-            }
-            finally
-            {
-                scope.Dispose();
-            }
-        }
-        */
     }
 }

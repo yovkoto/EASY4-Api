@@ -26,7 +26,7 @@
         [HttpGet(nameof(Search) + PathSeparator + Legacy + PathSeparator + nameof(Mobile))]
         public async Task<object> Mobile([FromQuery] CustomerRequestModel model)
         {
-            return default;
+            return await Task.FromResult(model);
         }
     }
 }

@@ -1,11 +1,11 @@
-﻿using Light.Easy.Domain.Security;
-using System;
-using System.Collections.Generic;
-using System.Security.Principal;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging
+﻿namespace Light.Easy.Domain.Messaging
 {
+    using Light.Easy.Domain.Security;
+    using System;
+    using System.Collections.Generic;
+    using System.Security.Principal;
+    using System.Text;
+
     public class EasyMicroserviceOperation
     {
         public Guid id => Guid.NewGuid();
@@ -14,7 +14,8 @@ namespace Light.Easy.Domain.Messaging
 
         public IPrincipal principal { get; set; }
 
-        public EasyMicroserviceOperation(IPrincipal principal) {
+        public EasyMicroserviceOperation(IPrincipal principal)
+        {
             this.principal = principal;
         }
     }
