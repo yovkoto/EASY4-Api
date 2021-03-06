@@ -29,7 +29,7 @@
             return services;
         }
 
-        internal static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config)
+        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config)
         {
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)

@@ -17,14 +17,19 @@
     using Microsoft.Extensions.Hosting;
     using Newtonsoft.Json;
     using StackExchange.Redis;
+    using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
 
     public class EasyStartupBase
     {
-        public IConfiguration Configuration { get; protected set; }
-        public EasyStartupBase(IConfiguration configuration)
+        protected readonly IConfiguration configuration;
+
+        private readonly IWebHostEnvironment env;
+
+        public EasyStartupBase(IConfiguration configuration, IWebHostEnvironment env)
         {
-            this.Configuration = configuration;
+            this.configuration = configuration;
+            this.env = env;
             this.InitContainer();
         }
 
@@ -56,6 +61,11 @@
                 .AddNewtonsoftJson(options =>
                     options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
                  );
+
+            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            {
+                services.AddSwaggerSetup(this.configuration);
+            }
         }
 
         public IServiceCollection AddMessaging(IServiceCollection services,
@@ -81,6 +91,7 @@
 
                     mt.SetInMemorySagaRepositoryProvider();
                 });
+
             services.AddMassTransitHostedService();
             return services;
         }
@@ -127,10 +138,17 @@
             {
                 app.UseDeveloperExceptionPage();
             }
+
             app.UseExceptionMiddleware();
             app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthorization();
+
+            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            {
+                app.SetupSwaggerUi(configuration);
+            }
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
@@ -146,7 +164,7 @@
         {
             if (ContainerContext.Current == null)
             {
-                var section = this.Configuration.GetSection(EasyConfiguration.Key);
+                var section = this.configuration.GetSection(EasyConfiguration.Key);
                 var config = section.Get<EasyConfiguration>();
                 ContainerContext.Current = new ContainerContext(config);
 
