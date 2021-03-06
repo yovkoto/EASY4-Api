@@ -8,7 +8,9 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Cable.Domain.Model;
     using Light.Easy.Web.Cable.Domain.Request;
+    using Light.Easy.Web.Cable.Domain.Response;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using System.Threading.Tasks;
 
     public class CableBrandService : IBrandContainerService
     {
@@ -26,13 +28,35 @@
             this.cache = cache;
         }
 
-        public BrandDTO GetPortfolio(OperationContext context)
+        public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            BrandDTO brand = new BrandDTO() { id = ContainerContext.Current.Configuration.AppKey };
 
-            var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { operation = context }));
+            brand = await this.cache.GetObject<BrandDTO>(brand);
 
-            return prodEpm;
+            if (brand == null)
+            {
+                brand = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+
+                var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { operation = context }));
+
+                await this.cache.SetObject(brand.key, brand);
+            }
+
+            return brand;
+        }
+
+        public ServiceAddresses GetAddress(OperationContext context)
+        {
+            var adr = this.brandApiService.Run<AddressResponse, ServiceAddresses>(this.PrepareRequest(new AddressRequest(context)));
+
+            return adr.data;
+        }
+
+        public DocumentDTO ContractSummary(OperationContext context) {
+            var prod = this.brandApiService.Run<ContractSummaryResponse, ContractSummary>(this.PrepareRequest(new ContractSummaryRequest() { operation = context }));
+
+            return new DocumentDTO();
         }
 
         /// <summary>

@@ -23,7 +23,7 @@
 
         protected override int GetKey(Hardware entity)
         {
-            return entity.Id;
+            return entity.id;
         }
 
         protected override StoreDbContext GetDbContext()

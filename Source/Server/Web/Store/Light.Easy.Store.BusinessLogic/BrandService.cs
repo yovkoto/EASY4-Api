@@ -31,12 +31,12 @@
             => await this.mainRepository.Query().ToListAsync();
 
         public async Task<Brand> GetById(int key)
-            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
+            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.id == key);
 
         public async Task<Brand> GetByKey(string key)
         {
             return await this.mainRepository.Query()
-                .Where(x => x.Key == key)
+                .Where(x => x.key == key)
                 .Include(x => x.Products)
                     .ThenInclude(z => z.ProductHardware)
                     .ThenInclude(y => y.OptionMaps)

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Light.Easy.Domain.Abstractions;
+using Light.Easy.Domain.Shared.Context;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -24,9 +26,16 @@ namespace Light.Easy.Web.Cable.Domain.Model
         public static readonly string PropertyCostSheetTm = "SHEET_TM";
     }
 
-    public class PortfolioRoot
+    public class PortfolioRoot : ICacheable
     {
         public Portfolio portfolio { get; set; }
+
+        public string key
+        {
+            get {
+                return $"{ContainerContext.Current.Configuration.AppKey}:portfolio";
+            }
+        }
     }
 
     public class Portfolio
@@ -34,5 +43,10 @@ namespace Light.Easy.Web.Cable.Domain.Model
         public List<PortfolioProduct> cable { get; set; }
 
         public List<PortfolioProduct> dsl { get; set; }
+    }
+
+    public class Selection
+    { 
+        public List<Element> portfolio { get; set; }
     }
 }

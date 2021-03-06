@@ -8,5 +8,9 @@
         public string addressId { get; set; }
 
         public Person person { get; set; }
+
+        public Billing billing { get; set; }
+
+        public Delivery delivery { get; set; }
     }
 }

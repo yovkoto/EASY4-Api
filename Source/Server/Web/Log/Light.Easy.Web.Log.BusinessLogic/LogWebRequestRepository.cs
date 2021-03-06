@@ -24,7 +24,7 @@ namespace Light.Easy.Web.Log.BusinessLogic
 
         protected override int GetKey(LogWebRequest entity)
         {
-            return entity.Id;
+            return entity.id;
         }
 
         protected override LogDbContext GetDbContext()

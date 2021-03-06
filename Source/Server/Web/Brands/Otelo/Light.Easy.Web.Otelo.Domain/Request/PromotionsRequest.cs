@@ -15,7 +15,7 @@
             this.url = $"/bookable-products/available-promotions?market={market}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
 
-        public string Key
+        public string key
         {
             get
             {

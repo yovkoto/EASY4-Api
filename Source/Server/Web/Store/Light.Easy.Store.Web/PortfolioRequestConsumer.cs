@@ -40,11 +40,17 @@
                     ListenerId = context.Message.ListenerId
                 }).Wait();
 
-                //
-                return this.brandService.GetPortfolio(context.Message.operation);
+                BrandDTO res = null;
+                Task.Run(async () =>
+                {
+                    return await this.brandService.GetPortfolioAsync(context.Message.operation);
+                }).Wait();
+
+                return res;
+                
             });
 
-            wrap.Data.Id = ContainerContext.Current.Configuration.AppKey;
+            wrap.Data.id = ContainerContext.Current.Configuration.AppKey;
 
             await this.Respond(wrap.Data);
         }

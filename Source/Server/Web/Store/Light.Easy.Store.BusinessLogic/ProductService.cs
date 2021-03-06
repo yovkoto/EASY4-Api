@@ -27,12 +27,12 @@
 
         public async Task<Product> GetById(int key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.id == key);
         }
 
         public async Task<Product> GetByKey(string key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.key == key);
         }
     }
 }

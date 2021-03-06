@@ -34,7 +34,7 @@
 
         public override async Task<T> GetObject<T>(ICacheable item)
         {
-            return await this.GetObject<T>(item.Key);
+            return await this.GetObject<T>(item.key);
         }
 
         public override async Task SetObject(string key, object item, int minutesExpiration = 0)

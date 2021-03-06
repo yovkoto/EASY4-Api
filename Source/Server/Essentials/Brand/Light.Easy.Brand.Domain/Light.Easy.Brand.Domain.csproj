@@ -10,4 +10,8 @@
     <ProjectReference Include="..\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Model\" />
+  </ItemGroup>
+
 </Project>

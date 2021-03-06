@@ -27,5 +27,7 @@ namespace Light.Easy.Web.Cable.Domain.Model
     public class PrivateOrder
     {
         public Customer customer { get; set; }
+
+        public Selection selection { get; set; }
     }
 }

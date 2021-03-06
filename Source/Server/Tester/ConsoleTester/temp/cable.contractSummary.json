@@ -1,0 +1,1225 @@
+{
+  "order": {
+    "cable": {
+      "vendorIdentification": { "vendorVpkn": "PM019501" },
+      "private": {
+        "customer": {
+          "addressId": "4622098",
+          "person": {
+            "name": {
+              "salutation": "Herr",
+              "firstName": "Jon",
+              "lastName": "Bon Jovi"
+            },
+            "email": "dummy@avarto.de",
+            "birthday": "1977-02-19",
+            "phoneNumbers": {
+              "privatePhoneNumber": null,
+              "mobilePhoneNumber": {
+                "areaCode": "0173",
+                "extension": "8520029"
+              },
+              "callBackTime": "13:15"
+            }
+          },
+          "billing": {
+            "billingAddress": {
+              "name": {
+                "salutation": "Herr",
+                "firstName": "Jon",
+                "lastName": "Bon Jovi"
+              },
+              "address": {
+                "zipcode": "38448",
+                "city": "Wolfsburg",
+                "district": "Tiergartenbreite",
+                "street": "Bartenslebenring",
+                "houseNumber": "11"
+              }
+            },
+            "accountHolder": {
+              "name": {
+                "salutation": "Herr",
+                "firstName": "Jon",
+                "lastName": "Bon Jovi"
+              },
+              "address": {
+                "zipcode": "38448",
+                "city": "Wolfsburg",
+                "district": "Tiergartenbreite",
+                "street": "Bartenslebenring",
+                "houseNumber": "11"
+              },
+              "email": "dummy@avarto.de"
+            },
+            "payment": {
+              "iban": "DE02700100800030876808",
+              "mandateType": "PAPER"
+            }
+          },
+          "delivery": {
+            "deliveryDate": "2021-02-20",
+            "deliveryAddress": {
+              "name": {
+                "salutation": "Herr",
+                "firstName": "Jon",
+                "lastName": "Bon Jovi"
+              },
+              "postalAddress": {
+                "zipcode": "38448",
+                "city": "Wolfsburg",
+                "district": "Tiergartenbreite",
+                "street": "Bartenslebenring",
+                "houseNumber": "11"
+              }
+            }
+          }
+        },
+        "selection": {
+          "portfolio": [
+            {
+              "type": null,
+              "metaname": "kip-250",
+              "selected": "user",
+              "available": true,
+              "excludes": null,
+              "isAllowedByPreconditions": false,
+              "prices": [
+                {
+                  "amount": 19.99,
+                  "billingFrequency": "MONTHLY",
+                  "periodStart": 1,
+                  "periodEnd": 6
+                },
+                {
+                  "amount": 39.99,
+                  "billingFrequency": "MONTHLY",
+                  "periodStart": 7
+                }
+              ],
+              "elements": [
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-versandkosten-3p",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 9.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Versand- und Transportkostenpauschale",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Versand- und Transportkostenpauschale"
+                },
+                {
+                  "type": "Devices",
+                  "metaname": "wlan-vodafone-station-gratis",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "kud-hotspot-flat-option", "homebox4-4-99" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 0.0,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [
+                    {
+                      "type": "Optionen",
+                      "metaname": "kud-hotspot-flat-option-wlan",
+                      "selected": "no",
+                      "available": false,
+                      "excludes": [ "kud-hotspot-flat-option", "kud-giga-hotspotflat-nk" ],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": false,
+                      "prices": [
+                        {
+                          "amount": 4.99,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "SEGMENT": {
+                          "name": "SEGMENT",
+                          "displayName": "Produktsegment",
+                          "value": "Privat",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "WLAN-Hotspot-Flat WLAN-Kunden",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "MINIMUM_CONTRACT_DURATION": {
+                          "name": "MINIMUM_CONTRACT_DURATION",
+                          "displayName": "Mindestvertragslaufzeit",
+                          "value": "1",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "WLAN-Hotspot-Flat WLAN-Kunden"
+                    },
+                    {
+                      "type": "Optionen",
+                      "metaname": "homespot",
+                      "selected": "no",
+                      "available": false,
+                      "excludes": [],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": true,
+                      "prices": [
+                        {
+                          "amount": 0.0,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "SEGMENT": {
+                          "name": "SEGMENT",
+                          "displayName": "Produktsegment",
+                          "value": "Privat",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "Homespot",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "Homespot"
+                    }
+                  ],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Vodafone Station",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Devices",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "MINIMUM_CONTRACT_DURATION": {
+                      "name": "MINIMUM_CONTRACT_DURATION",
+                      "displayName": "Mindestvertragslaufzeit",
+                      "value": "24",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Vodafone Station"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "mobile-international-allnet-flat",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "euro-flat-plus", "mobile-international-flat", "mobile-euro-flat-plus" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 19.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Mobile & International-Allnet-Flat",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "CALLING_COSTS_GERMAN_MOBILE": {
+                      "name": "CALLING_COSTS_GERMAN_MOBILE",
+                      "displayName": "Gespräche ins deutsche Mobilfunknetz",
+                      "value": "0",
+                      "displayValue": "0 ct/Min",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Mobile & International-Allnet-Flat"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "sipa-2erlizenz",
+                  "selected": "user",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 0.0,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1,
+                      "periodEnd": 2
+                    },
+                    {
+                      "amount": 3.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 3
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Vodafone Sicherheitspaket",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Vodafone Sicherheitspaket"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-versandkosten",
+                  "selected": "user",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 9.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Versand- und Transportkostenpauschale",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Versand- und Transportkostenpauschale"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-be",
+                  "selected": "user",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 69.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Bereitstellungsentgelt Festnetz",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Bereitstellungsentgelt Festnetz"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-gutschrift-versandkosten-3p",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "tv-gutschrift-versandkosten", "kip-gutschrift-versandkosten" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": -9.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Gutschrift für Versand- und Transportkostenpauschale",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Gutschrift für Versand- und Transportkostenpauschale"
+                },
+                {
+                  "type": "Devices",
+                  "metaname": "homebox4-4-99",
+                  "selected": "user",
+                  "available": false,
+                  "excludes": [ "kud-hotspot-flat-option", "wlan-vodafone-station-gratis" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 4.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [
+                    {
+                      "type": "Optionen",
+                      "metaname": "kud-hotspot-flat-option-wlan",
+                      "selected": "no",
+                      "available": false,
+                      "excludes": [ "kud-hotspot-flat-option", "kud-giga-hotspotflat-nk" ],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": false,
+                      "prices": [
+                        {
+                          "amount": 4.99,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "SEGMENT": {
+                          "name": "SEGMENT",
+                          "displayName": "Produktsegment",
+                          "value": "Privat",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "WLAN-Hotspot-Flat WLAN-Kunden",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "MINIMUM_CONTRACT_DURATION": {
+                          "name": "MINIMUM_CONTRACT_DURATION",
+                          "displayName": "Mindestvertragslaufzeit",
+                          "value": "1",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "WLAN-Hotspot-Flat WLAN-Kunden"
+                    },
+                    {
+                      "type": "Optionen",
+                      "metaname": "homespot",
+                      "selected": "user",
+                      "available": false,
+                      "excludes": [],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": true,
+                      "prices": [
+                        {
+                          "amount": 0.0,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "SEGMENT": {
+                          "name": "SEGMENT",
+                          "displayName": "Produktsegment",
+                          "value": "Privat",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "Homespot",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "Homespot"
+                    }
+                  ],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "HomeBox FRITZ!Box 6591",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Devices",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "HomeBox FRITZ!Box 6591"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "euro-flat-plus",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "mobile-international-flat", "mobile-international-allnet-flat", "mobile-euro-flat-plus" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 4.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Euro-Flat plus",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Euro-Flat plus"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-onlinebonus70",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": -70.0,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Online-Bonus",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Online-Bonus"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kombi-rabatt5",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "sky-buli", "sky-cinema", "sky-sport" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": -5.0,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "BUNDLE_ELEMENT": {
+                      "name": "BUNDLE_ELEMENT",
+                      "displayName": "BUNDLE_ELEMENT",
+                      "value": "",
+                      "displayValue": "Kombi-Rabatt",
+                      "type": "TEXT"
+                    },
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Kombi-Rabatt 5 EUR",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Kombi-Rabatt 5 EUR"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "ke-service89",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 89.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Experten-Service Einrichtung",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Experten-Service Einrichtung"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "mobile-euro-flat-plus",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "euro-flat-plus", "mobile-international-flat", "mobile-international-allnet-flat" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 9.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Mobile & Euro-Flat plus",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "CALLING_COSTS_GERMAN_MOBILE": {
+                      "name": "CALLING_COSTS_GERMAN_MOBILE",
+                      "displayName": "Gespräche ins deutsche Mobilfunknetz",
+                      "value": "0",
+                      "displayValue": "0 ct/Min",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Mobile & Euro-Flat plus"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-be-3p",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 69.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Bereitstellungsentgelt Festnetz",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Bereitstellungsentgelt Festnetz"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-gutschrift-versandkosten",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "kip-gutschrift-versandkosten-3p", "tv-gutschrift-versandkosten" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": -9.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Gutschrift für Versand- und Transportkostenpauschale",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Gutschrift für Versand- und Transportkostenpauschale"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-be-gutschrift",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": -69.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Gutschrift für Bereitstellungsentgelt Festnetz",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Gutschrift für Bereitstellungsentgelt Festnetz"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-upload",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 2.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "kip-Upload Option 50",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "kip-Upload Option 50"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "kip-aio-marker",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 0.0,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [
+                    {
+                      "type": "Optionen",
+                      "metaname": "mobile-international-flat",
+                      "selected": "no",
+                      "available": false,
+                      "excludes": [ "euro-flat-plus", "mobile-international-allnet-flat", "mobile-euro-flat-plus" ],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": false,
+                      "prices": [
+                        {
+                          "amount": 14.99,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "Mobile & International-Flat",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "CALLING_COSTS_GERMAN_MOBILE": {
+                          "name": "CALLING_COSTS_GERMAN_MOBILE",
+                          "displayName": "Gespräche ins deutsche Mobilfunknetz",
+                          "value": "0",
+                          "displayValue": "0 ct/Min",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "Mobile & International-Flat"
+                    },
+                    {
+                      "type": "Optionen",
+                      "metaname": "mobile-international-allnet-flat",
+                      "selected": "no",
+                      "available": false,
+                      "excludes": [ "euro-flat-plus", "mobile-international-flat", "mobile-euro-flat-plus" ],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": false,
+                      "prices": [
+                        {
+                          "amount": 19.99,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "Mobile & International-Allnet-Flat",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "CALLING_COSTS_GERMAN_MOBILE": {
+                          "name": "CALLING_COSTS_GERMAN_MOBILE",
+                          "displayName": "Gespräche ins deutsche Mobilfunknetz",
+                          "value": "0",
+                          "displayValue": "0 ct/Min",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "Mobile & International-Allnet-Flat"
+                    },
+                    {
+                      "type": "Optionen",
+                      "metaname": "mobile-euro-flat-plus",
+                      "selected": "no",
+                      "available": false,
+                      "excludes": [ "euro-flat-plus", "mobile-international-flat", "mobile-international-allnet-flat" ],
+                      "isAllowedByPreconditions": false,
+                      "mandatory": false,
+                      "prices": [
+                        {
+                          "amount": 9.99,
+                          "billingFrequency": "MONTHLY",
+                          "periodStart": 1
+                        }
+                      ],
+                      "elements": [],
+                      "properties": {
+                        "NAME_TM": {
+                          "name": "NAME_TM",
+                          "displayName": "Name",
+                          "value": "Mobile & Euro-Flat plus",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "SHEET_TM": {
+                          "name": "SHEET_TM",
+                          "displayName": "Sheet",
+                          "value": "Optionen",
+                          "displayValue": "",
+                          "type": "TEXT"
+                        },
+                        "CALLING_COSTS_GERMAN_MOBILE": {
+                          "name": "CALLING_COSTS_GERMAN_MOBILE",
+                          "displayName": "Gespräche ins deutsche Mobilfunknetz",
+                          "value": "0",
+                          "displayValue": "0 ct/Min",
+                          "type": "TEXT"
+                        }
+                      },
+                      "name": "Mobile & Euro-Flat plus"
+                    }
+                  ],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "All in One Marker KIP",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "All in One Marker KIP"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "mobile-international-flat",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "euro-flat-plus", "mobile-international-allnet-flat", "mobile-euro-flat-plus" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": false,
+                  "prices": [
+                    {
+                      "amount": 14.99,
+                      "billingFrequency": "MONTHLY",
+                      "periodStart": 1
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Mobile & International-Flat",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "CALLING_COSTS_GERMAN_MOBILE": {
+                      "name": "CALLING_COSTS_GERMAN_MOBILE",
+                      "displayName": "Gespräche ins deutsche Mobilfunknetz",
+                      "value": "0",
+                      "displayValue": "0 ct/Min",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Mobile & International-Flat"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "rufnummernmitnahme-x",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "rufnummernneuvergabe", "rufnummernmitnahme-1", "rufnummernmitnahme-f" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 9.99,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Rufnummernmitnahme",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Rufnummernmitnahme"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "rufnummernmitnahme-1",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "rufnummernneuvergabe", "rufnummernmitnahme-f", "rufnummernmitnahme-x" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 0.0,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Rufnummernmitnahme",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Rufnummernmitnahme"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "rufnummernneuvergabe",
+                  "selected": "user",
+                  "available": false,
+                  "excludes": [ "rufnummernmitnahme-1", "rufnummernmitnahme-f", "rufnummernmitnahme-x" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 0.0,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Rufnummernmitnahme",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Rufnummernmitnahme"
+                },
+                {
+                  "type": "Optionen",
+                  "metaname": "rufnummernmitnahme-f",
+                  "selected": "no",
+                  "available": false,
+                  "excludes": [ "rufnummernneuvergabe", "rufnummernmitnahme-1", "rufnummernmitnahme-x" ],
+                  "isAllowedByPreconditions": false,
+                  "mandatory": true,
+                  "prices": [
+                    {
+                      "amount": 0.0,
+                      "billingFrequency": "ONCE"
+                    }
+                  ],
+                  "elements": [],
+                  "properties": {
+                    "NAME_TM": {
+                      "name": "NAME_TM",
+                      "displayName": "Name",
+                      "value": "Rufnummernmitnahme",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    },
+                    "SHEET_TM": {
+                      "name": "SHEET_TM",
+                      "displayName": "Sheet",
+                      "value": "Optionen",
+                      "displayValue": "",
+                      "type": "TEXT"
+                    }
+                  },
+                  "name": "Rufnummernmitnahme"
+                }
+              ],
+              "properties": {},
+              "name": "n.a"
+            }
+          ]
+        }
+      }
+    },
+    "agreements": { "readAgb": true }
+  }
+}

@@ -12,7 +12,7 @@
         public StoreDbContext(IConfiguration configuration) : base()
         {
 
-            this.connectionString = configuration.GetConnectionString("raw");
+            this.connectionString = configuration.GetConnectionString("epm");
         }
 
         public override string ConnectionString

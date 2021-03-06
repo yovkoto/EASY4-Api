@@ -11,16 +11,16 @@
         {
             var res = new BrandDTO
             {
-                Id = brand.Key,
-                Name = brand.Name
+                id = brand.key,
+                name = brand.name
             };
 
             foreach (var product in brand.Products)
             {
                 var prod = new ProductDTO
                 {
-                    Id = product.Key,
-                    Name = product.Name
+                    id = product.key,
+                    name = product.name
                 };
 
                 foreach (var ph in product.ProductHardware)
@@ -35,13 +35,13 @@
                     {
                         var maps = ph.OptionMaps.Where(x => x.BusinessCase == bc.BusinessCase
                             && x.ActivationType == bc.ActivationType
-                            && x.ProductHardwareId == ph.Id)
+                            && x.ProductHardwareId == ph.id)
                             .ToList();
 
                         var hardware = new HardwareDTO
                         {
-                            Id = ph.Hardware.Key,
-                            Name = ph.Hardware.Name,
+                            id = ph.Hardware.key,
+                            name = ph.Hardware.name,
                             BusinessCase = bc.BusinessCase,
                             ActivationType = bc.ActivationType
                         };
@@ -50,8 +50,8 @@
                         {
                             hardware.Options.Add(new OptionDTO
                             {
-                                Id = om.Option.Key,
-                                Name = om.Option.Name
+                                id = om.Option.key,
+                                name = om.Option.name
                             });
 
                         }

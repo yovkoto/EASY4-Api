@@ -11,17 +11,16 @@
     {
         [Key]
         [JsonProperty("id")]
-        public TKey Id { get; set; }
+        public TKey id { get; set; }
 
         [JsonProperty("name")]
-        public string Name { get; set; }
+        public string name { get; set; }
 
-        public DateTime CreatedOn { get; set; }
+        public DateTime createdOn { get; set; }
 
-        public DateTime? ModifiedOn { get; set; }
+        public DateTime? modifiedOn { get; set; }
 
-        public EasyException Error { get; protected set; }
-
+        public EasyException error { get; protected set; }
 
         public ERequestState state { get; set; }
 
@@ -34,7 +33,7 @@
         {
             if (this is IContainsError)
             {
-                this.Error = error;
+                this.error = error;
                 //((IContainsError)this).AppendError(error);
             }
             else

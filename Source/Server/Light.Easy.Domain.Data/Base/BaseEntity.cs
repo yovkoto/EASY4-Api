@@ -5,18 +5,16 @@
     public class BaseEntity<T>
     {
         [JsonProperty("id")]
-        public T Id { get; set; }
+        public T id { get; set; }
     }
 
     public class BaseEntityIdIntName : BaseEntity<int>
     {
-        [JsonProperty("name")]
-        public string Name { get; set; }
+        public string name { get; set; }
     }
 
     public class BaseEntityIdIntNameKey : BaseEntityIdIntName
     {
-        [JsonProperty("key")]
-        public string Key { get; set; }
+        public string key { get; set; }
     }
 }

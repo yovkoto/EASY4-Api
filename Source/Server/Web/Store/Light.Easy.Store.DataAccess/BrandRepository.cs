@@ -23,7 +23,7 @@
 
         protected override int GetKey(Brand entity)
         {
-            return entity.Id;
+            return entity.id;
         }
 
         protected override StoreDbContext GetDbContext()

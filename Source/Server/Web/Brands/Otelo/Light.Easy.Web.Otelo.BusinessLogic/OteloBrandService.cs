@@ -38,7 +38,7 @@
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
         }
 
-        public BrandDTO GetPortfolio(OperationContext context)
+        public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
             var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 

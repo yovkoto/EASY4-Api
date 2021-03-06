@@ -29,6 +29,6 @@
             => configuration
                     .CreateMap<Option, OptionDTO>()
                     .ForMember(x => x.Excludes,
-                                y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
+                                y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.key)));
     }
 }

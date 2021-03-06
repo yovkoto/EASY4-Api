@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Web.Cable.Domain.Model
+﻿using System.Collections.Generic;
+
+namespace Light.Easy.Web.Cable.Domain.Model
 {
     public class PhoneNumbers
     {
@@ -11,5 +13,10 @@
     {
         public string areaCode { get; set; }
         public string extension { get; set; }
+
+        /// <summary>
+        /// used for portation
+        /// </summary>
+        public List<string> extensions { get; set; }
     }
 }

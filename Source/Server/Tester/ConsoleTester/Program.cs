@@ -33,11 +33,12 @@
 RunAgain:
 
             Console.WriteLine("Press enter to step in");
-            Console.ReadLine();
+            var s = Console.ReadLine();
             
-            //(new CableTester()).Run();
-
-            (new OteloTester()).Run();
+            if(s == "c")
+                (new CableTester()).Run();
+            else if (s == "o")
+                (new OteloTester()).Run();
 
             goto RunAgain;
         }

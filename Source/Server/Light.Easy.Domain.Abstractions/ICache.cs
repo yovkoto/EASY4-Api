@@ -13,6 +13,6 @@
 
     public interface ICacheable
     {
-        string Key { get; }
+        string key { get; }
     }
 }

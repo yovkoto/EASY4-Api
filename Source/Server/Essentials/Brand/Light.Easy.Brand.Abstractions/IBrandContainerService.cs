@@ -2,9 +2,10 @@
 {
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using System.Threading.Tasks;
 
     public interface IBrandContainerService
     {
-        BrandDTO GetPortfolio(OperationContext context);
+        Task<BrandDTO> GetPortfolioAsync(OperationContext context);
     }
 }
