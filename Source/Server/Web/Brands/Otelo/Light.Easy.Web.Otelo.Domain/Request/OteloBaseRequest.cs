@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using Light.Easy.Brand.Domain;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
 
     public class OteloBaseRequest : ApiRequest

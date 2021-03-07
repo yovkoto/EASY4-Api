@@ -7,7 +7,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
-    <ProjectReference Include="..\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

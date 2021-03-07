@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Document;
 
 
     public class DocumentRequest : OteloBaseRequest
@@ -11,7 +12,7 @@
             var data = this.operation.model as Document;
 
             if(data.orderType == EOrderType.preactive)
-                this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
+                this.url = $"/preactive-card/{data.login.username}/activation/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 
             this.model = data;
             this.method = System.Net.Http.HttpMethod.Get;

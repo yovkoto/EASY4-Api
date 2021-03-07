@@ -9,6 +9,7 @@
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Microsoft.Extensions.Caching.StackExchangeRedis;
     using StackExchange.Redis;
     using System;
@@ -144,7 +145,9 @@
             {
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
-                msisdn = order.msisdn
+                login = new Light.Easy.Brand.Domain.CustomerLogin() { 
+                    username = order.msisdn
+                }
             };
 
             var resDoc = brandOtelo.Document(context);

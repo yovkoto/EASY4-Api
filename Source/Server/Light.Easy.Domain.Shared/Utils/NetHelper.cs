@@ -200,7 +200,7 @@
                 var s = values[i].Trim('/');
 
                 if (i == values.Length - 1)
-                    sb.Append("/" + values[i]);
+                    sb.Append("/" + s);
                 else if (i == 0)
                     sb.Append(s);
                 else

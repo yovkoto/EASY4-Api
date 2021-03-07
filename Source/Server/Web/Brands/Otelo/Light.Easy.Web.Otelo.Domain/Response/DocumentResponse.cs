@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Document;
 
-    public class DocumentResponse : OteloBaseResponse, IApiResponse<OrderDocument>
+    public class DocumentResponse : OteloBaseResponse, IApiResponse<Document>
     {
-        public OrderDocument data { get; set; }
+        public Document data { get; set; }
     }
 }

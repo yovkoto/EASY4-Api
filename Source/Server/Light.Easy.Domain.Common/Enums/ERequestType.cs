@@ -34,7 +34,7 @@ namespace Light.Easy.Domain.Common.Enums
         loadCustomerBookableTariffs = 108,
         loadCustomerBookedTariffs = 109,
         loadCustomerSimReplacement = 110,
-        loadCustomerEvn = 111,
+        loadCustomerDocuments = 111, //old: loadCustomerEvn = 111,
         loadCustomerTopstop = 112,
         loadCustomerAutotop = 113,
         loadCustomerSingleTopup = 114,
@@ -47,6 +47,8 @@ namespace Light.Easy.Domain.Common.Enums
         saveOrderPoducts = 121,
         getOrderDetail = 122,
         syncOrder = 123,
+
+        loadCustomerSingleDocument = 124, /*new*/
 
 
 

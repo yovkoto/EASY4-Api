@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    using Light.Easy.Brand.Domain;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Common.Models;
 
     public class OteloBaseResponse : ApiResponse<object>
