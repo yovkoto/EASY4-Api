@@ -4,14 +4,14 @@
 
     public class OrderDelivery
     {
-        public Address Address { get; set; }
+        public Address address { get; set; }
 
-        public Person Person { get; set; }
+        public Person person { get; set; }
 
-        public Tel Tel { get; set; }
+        public Tel tel { get; set; }
 
-        public DateTime? DeliveryDate { get; set; }
+        public DateTime? deliveryDate { get; set; }
 
-        public string CallbackTime { get; set; }
+        public string callbackTime { get; set; }
     }
 }

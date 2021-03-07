@@ -4,6 +4,11 @@
     {
         undefined = 0,
         email = 1,
-        online = 2
+        online = 2,
+    }
+
+    public enum EBillMediumType
+    { 
+        PAPER
     }
 }

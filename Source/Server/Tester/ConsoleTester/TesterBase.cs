@@ -11,10 +11,16 @@
     using System.Threading.Tasks;
     using System;
     using static Light.Easy.Domain.Common.Constants;
+    using static System.Net.Mime.MediaTypeNames;
+    using System.Reflection;
 
     public abstract class TesterBase
     {
+        public readonly string path;
+
         public TesterBase(string key) {
+            path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+
             ContainerContext.Current = new ContainerContext(new Light.Easy.Domain.Shared.Configuration.EasyConfiguration()
             {
                 AppKey = key,

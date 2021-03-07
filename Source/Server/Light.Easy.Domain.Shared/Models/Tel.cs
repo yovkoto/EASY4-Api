@@ -4,10 +4,15 @@
 
     public class Tel
     {
-        public string Prefix { get; set; }
+        public string prefix { get; set; }
 
-        public string Number { get; set; }
+        public string number { get; set; }
 
-        public ETelType Type { get; set; }
+        public ETelType type { get; set; }
+
+        /// <summary>
+        /// used in cable activations
+        /// </summary>
+        public string callBackTime { get; set; }
     }
 }

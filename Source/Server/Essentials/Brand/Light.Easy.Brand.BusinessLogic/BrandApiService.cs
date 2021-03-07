@@ -43,7 +43,7 @@
             var response = this.Process<T, D>(nr, request);
 
             //todo: wrap smarter
-            log.url = nr.Request.Url ;
+            log.url = nr.Request.Url;
             log.operationId = request.operation.id;
             log.container = ContainerContext.Current.Configuration.AppKey;
             log.username = request.operation.principal.Identity.Name;

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Security
 {
+    using Light.Easy.Domain.Common.Enums;
     using System;
 
     public enum EOperationResponse
@@ -23,6 +24,8 @@
         public Guid id { get; set; }
 
         public object model { get; set; }
+
+        public ERequestType type { get; set; }
 
         public OperationData data { get; set; }
 

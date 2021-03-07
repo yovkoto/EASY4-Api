@@ -6,6 +6,11 @@
     {
         public EPaymentType type { get; set; }
 
+        /// <summary>
+        /// used for cable
+        /// </summary>
+        public EBillMediumType billType { get; set; }
+
         public string iban { get; set; }
 
         public string owner { get; set; }
