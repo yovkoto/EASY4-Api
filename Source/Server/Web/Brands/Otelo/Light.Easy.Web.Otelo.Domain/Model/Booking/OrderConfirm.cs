@@ -10,7 +10,7 @@
         [JsonProperty("contract_summary_confirmed")]
         public bool contractSummaryConfirmed { get; set; }
 
-        public Consent.Consent consent { get; set; }
+        public Consent.OrderingConsent consent { get; set; }
 
         [JsonProperty("delivery_type")]
         public Delivery.Delivery delivery { get; set; }

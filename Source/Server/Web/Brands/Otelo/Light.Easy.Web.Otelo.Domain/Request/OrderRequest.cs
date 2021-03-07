@@ -59,7 +59,7 @@
                     number = data.customer.ident.number,
                     nationality = data.customer.ident.nationality
                 },
-                consent = new Model.Consent.Consent()
+                consent = new Model.Consent.OrderingConsent()
                 {
                     adConsent = data.customer.consent.advertising,
                     contractTermsAccepted = data.customer.consent.contractTerms,

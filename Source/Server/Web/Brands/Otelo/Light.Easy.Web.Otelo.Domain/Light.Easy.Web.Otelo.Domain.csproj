@@ -11,4 +11,8 @@
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Model\NewFolder\" />
+  </ItemGroup>
+
 </Project>

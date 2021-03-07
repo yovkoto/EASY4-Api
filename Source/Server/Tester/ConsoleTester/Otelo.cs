@@ -64,6 +64,8 @@
 
             var customer = await brandOtelo.GetCustomer(context);
 
+            var consents = brandOtelo.Consents(context);
+
             var order = new OrderDTO() { 
                 msisdn = "491620042008",
                 activationCode = "1111",
@@ -160,7 +162,7 @@
                 msisdn = order.msisdn,
 
                 contractSummaryConfirmed = true,
-                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.Consent() { 
+                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent() { 
                     adConsent = true,
                     passData = true,
                     contractTermsAccepted = true

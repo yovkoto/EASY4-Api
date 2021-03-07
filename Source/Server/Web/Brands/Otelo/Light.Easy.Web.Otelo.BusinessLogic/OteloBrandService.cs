@@ -15,6 +15,8 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
@@ -82,9 +84,14 @@
             return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation)));
         }
 
-        public IApiResponse<OrderDocument> Document(OperationContext operation)
+        public IApiResponse<Document> Document(OperationContext operation)
         {
-            return this.brandApiService.Run<DocumentResponse, OrderDocument>(this.PrepareRequest(new DocumentRequest(operation)));
+            return this.brandApiService.Run<DocumentResponse, Document>(this.PrepareRequest(new DocumentRequest(operation)));
+        }
+
+        public IApiResponse<Consents> Consents(OperationContext operation)
+        {
+            return this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
         }
 
         IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
