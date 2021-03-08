@@ -126,4 +126,17 @@
         [JsonIgnore]
         public bool IsSelected { get; set; }
     }
+
+    public class Gdpr
+    {
+        public List<GdprEntry> entries { get; set; }
+    }
+
+    [Serializable()]
+    public class GdprEntry
+    {
+        public string name { get; set; }
+
+        public string value { get; set; }
+    }
 }

@@ -4,6 +4,7 @@
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
@@ -39,7 +40,7 @@
             /*
             var portfolio = brandOtelo.GetPortfolio(principal);
             */
-            var login = new Light.Easy.Brand.Domain.CustomerLogin()
+            var login = new CustomerLogin()
             {
                 username = "491723120289",
                 password = "wxo12345",
@@ -67,7 +68,7 @@
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
-                    street = "Schillstr.", houseNumber = "3", zip = "66113", city = "Saarbrücken"
+                    street = "Schillstr.", houseNumber = "3", zip = "66113", city = "Saarbruken"
                 },
                 market = Light.Easy.Domain.Common.Enums.EMarket.PUC,
                 retailerId = "99999999",
@@ -154,11 +155,11 @@
 
             var resAct = brandOtelo.ActivationIntiate(context);
 
-            context.model = new Document()
+            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
-                login = new Light.Easy.Brand.Domain.CustomerLogin() { 
+                login = new CustomerLogin() { 
                     username = order.msisdn
                 }
             };

@@ -39,5 +39,7 @@
         public Consent consent { get; set; }
 
         public Tel mobilePhone { get; set; }
+
+        public CustomerLogin login { get; set; }
     }
 }
