@@ -11,6 +11,12 @@
             this.changed = DateTime.Now;
         }
 
+        public DateTime changed { get; set; }
+
+        public DateTime started { get; set; }
+
+        public DateTime? ended { get; set; }
+
         public Guid operationId { get; set; }
 
         public string container { get; set; }

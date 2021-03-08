@@ -76,7 +76,7 @@
     {
         public CustomerBelatedPorting(OperationContext context) : base(context)
         {
-            MobileNumberPortation data = this.operation.model as MobileNumberPortation;
+            Portation data = this.operation.model as Portation;
             this.url = $"/customers/{data.login.username}/belated-porting?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Post;
             this.model = data;

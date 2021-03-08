@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;

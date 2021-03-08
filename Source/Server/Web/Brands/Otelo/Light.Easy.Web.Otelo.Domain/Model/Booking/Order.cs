@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
 
@@ -41,7 +42,7 @@
         public ProductOrderContext orderContext { get; set; }
 
         [JsonProperty("mobile_number_portability")]
-        public MobileNumberPortation mnp { get; set; }
+        public Portation mnp { get; set; }
 
         [JsonProperty("preactive_card_authentication")]
         public ActivationCheckRemote preactiveAuthentication { get; set; }
