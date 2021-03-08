@@ -64,6 +64,17 @@
 
             var customer = await brandOtelo.GetCustomer(context);
 
+
+            context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
+                address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
+                    street = "Schillstr.", houseNumber = "3", zip = "66113", city = "Saarbrücken"
+                },
+                market = Light.Easy.Domain.Common.Enums.EMarket.PUC,
+                retailerId = "99999999",
+                type = Light.Easy.Web.Otelo.Domain.Model.Validation.EPersonTypeValidation.DELIVERY
+            };
+            brandOtelo.ValidateAddress(context);
+
             var consents = brandOtelo.Consents(context);
 
             var order = new OrderDTO() { 

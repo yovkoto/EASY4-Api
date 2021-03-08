@@ -11,7 +11,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
         [JsonProperty("contact_number")]
         public string contactNumber { get; set; }
 
-        public Address address { get; set; }
+        public Base.Address address { get; set; }
 
         public string email { get; set; }
 

@@ -1,4 +1,5 @@
-﻿using Light.Easy.Web.Otelo.Domain.Model.Customer;
+﻿using Light.Easy.Domain.Data.DTO.Base;
+using Light.Easy.Web.Otelo.Domain.Model.Customer;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
@@ -7,7 +8,7 @@ using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Base
 {
-    public class Person
+    public class Person : BaseModel<object>
     {
         [JsonConverter(typeof(StringEnumConverter))]
         public EGender gender { get; set; }

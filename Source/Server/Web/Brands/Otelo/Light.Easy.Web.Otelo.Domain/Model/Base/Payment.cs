@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Light.Easy.Web.Otelo.Domain.Model.Payment
+namespace Light.Easy.Web.Otelo.Domain.Model.Base
 {
     public enum EPaymentType
     {

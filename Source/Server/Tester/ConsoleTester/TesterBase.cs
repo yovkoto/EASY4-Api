@@ -13,6 +13,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using static System.Net.Mime.MediaTypeNames;
     using System.Reflection;
+    using Light.Easy.Domain.Common;
 
     public abstract class TesterBase
     {
@@ -24,7 +25,11 @@
             ContainerContext.Current = new ContainerContext(new Light.Easy.Domain.Shared.Configuration.EasyConfiguration()
             {
                 AppKey = key,
-
+                Properties = new Dictionary<string, string>() {
+                    { Constants.ConfigurationProperties.DefaultFirstname, "Jon" },
+                    { Constants.ConfigurationProperties.DefaultSurname, "Bovi" },
+                    { Constants.ConfigurationProperties.DefaultTariff, "55" },
+                },
                 Global = new Light.Easy.Domain.Shared.Configuration.EasyConfiguration.ContainerConfiguration()
                 {
                     Cache = new Light.Easy.Domain.Shared.Configuration.EasyBus()
@@ -36,7 +41,7 @@
                     },
                     Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer> {
                         new Light.Easy.Domain.Shared.Configuration.EasyContainer() {  }
-                    }
+                    },
                 },
                 Local = new ContainerConfiguration() { 
                     Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyInterface>() { 

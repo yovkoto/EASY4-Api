@@ -4,8 +4,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
-
-
+    using Light.Easy.Web.Otelo.Domain.Model.Base;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -38,7 +37,7 @@
                     birthDate = data.customer.birthday.ToString(Defaults.DefaultDateFormatIso),
                     email = data.customer.email,
                     password = data.customer.password,
-                    address = new Model.Address()
+                    address = new Model.Base.Address()
                     {
                         houseNumber = data.customer.address.nr,
                         street = data.customer.address.street,
@@ -46,9 +45,9 @@
                         city = data.customer.address.city
                     }
                 },
-                payment = new Model.Payment.Payment()
+                payment = new Model.Base.Payment()
                 {
-                    type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Model.Payment.EPaymentType.BankAccount : Model.Payment.EPaymentType.PrePayment,
+                    type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? EPaymentType.BankAccount : EPaymentType.PrePayment,
                     iban = data.customer.payment.iban,
                     owner = data.customer.payment.owner
                 },

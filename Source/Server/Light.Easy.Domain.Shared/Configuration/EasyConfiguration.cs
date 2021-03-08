@@ -30,6 +30,8 @@
 
         public ContainerConfiguration Local { get; set; }
 
+        public Dictionary<string, string> Properties { get; set; }
+
         public EasyContainer Gateway
         {
             get
@@ -43,6 +45,16 @@
             if (string.IsNullOrEmpty(key)) key = this.AppKey;
 
             return this.Global.Containers.Where(x => x.Key == key).FirstOrDefault();
+        }
+
+        public string GetProperty(string key) { 
+            if(this.Properties != null) {
+                var kvp = this.Properties.FirstOrDefault(x => x.Key == key);
+
+                return kvp.Value;
+            }
+
+            return null;
         }
     }
 }

@@ -9,8 +9,8 @@ namespace Light.Easy.Web.Otelo.Domain.Request
     {
         public ConsentsRequest(OperationContext operation) : base(operation)
         {
-            this.url = $"/consents/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.url = $"/consents/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.method = System.Net.Http.HttpMethod.Get;
         }
     }
 }

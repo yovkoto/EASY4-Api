@@ -7,6 +7,13 @@
             public static string Mrs = "Frau";
         }
 
+        public static class ConfigurationProperties
+        {
+            public static string DefaultFirstname = "defaultFirstname";
+            public static string DefaultSurname = "defaultSurname";
+            public static string DefaultTariff = "defaultTariff";
+        }
+
         public static class Units
         {
             public static string CurrencyUnit => "€";

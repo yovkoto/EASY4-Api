@@ -25,7 +25,7 @@
         [JsonProperty("retailer_identification")]
         public Customer.Identification retailerIdentification { get; set; }
 
-        public Payment.Payment payment { get; set; }
+        public Base.Payment payment { get; set; }
 
         public Consent.OrderingConsent consent { get; set; }
 

@@ -10,6 +10,13 @@
 
         public Guid availabilityId { get; set; }
 
+        /// <summary>
+        /// Represents the basket in the UI
+        /// - first element is allways root, and the children property contains the products
+        /// - - every product has a hardware 
+        /// - - - followed by the services
+        /// One exception is Cable, hardware and services are both in level2
+        /// </summary>
         public Tree selection { get; set; }
 
         public string catKey { get; set; }

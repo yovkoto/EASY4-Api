@@ -94,6 +94,16 @@
             return this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
         }
 
+        public IApiResponse<Domain.Model.Validation.Address> ValidateAddress(OperationContext operation)
+        {
+            return this.brandApiService.Run<ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
+        }
+
+        public IApiResponse<Domain.Model.Validation.Payment> ValidatePayment(OperationContext operation)
+        {
+            return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
+        }
+
         IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
         {
             if (request.authRequired)
