@@ -1,0 +1,27 @@
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
+{
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+
+    public class BookedProduct
+    {
+        [JsonProperty("booked_tariff")]
+        public Tariff bookedTariff { get; set; }
+
+        [JsonProperty("pending_tariff")]
+        public Tariff pendingTariff { get; set; }
+
+        [JsonProperty("hardware_contracts")]
+        public List<HardwareContract> hardwareContracts { get; set; }
+
+        [JsonProperty("booked_tariffoptions")]
+        public List<TariffOption> bookedTariffoptions { get; set; }
+
+        [JsonProperty("status_info")]
+        public string statusInfo { get; set; }
+
+        [JsonProperty("active_promotions")]
+        public List<Promotion> activePromotions { get; set; }
+    }
+}

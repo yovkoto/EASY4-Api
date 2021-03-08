@@ -53,20 +53,20 @@
             return prodEpm;
         }
 
-        public async Task<Customer> GetCustomer(OperationContext operation)
+        public async Task<Domain.Model.Customer.Customer> GetCustomer(OperationContext operation)
         {
             Customer c = new Customer();
 
             var token = await this.tokenRepository.Get(operation);
 
-            var r = this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
+            var r = this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
 
             return r.data;
         }
 
         public void Order(OperationContext operation)
         {
-            this.brandApiService.Run<CustomerResponse, Customer>(this.PrepareRequest(new OrderRequest(operation)));
+            this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new OrderRequest(operation)));
         }
 
         public void ActivationCheck(OperationContext operation)

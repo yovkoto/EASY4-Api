@@ -6,6 +6,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Document;
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class CustomerRequest : OteloBaseRequest
     {
@@ -23,6 +24,11 @@
     /// </summary>
     public class CustomerGdprRequest : OteloBaseRequest
     {
+        /// <summary>
+        /// Will get or update the Gdprs
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="update">If true an update will be exec uted</param>
         public CustomerGdprRequest(OperationContext context, bool update) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
@@ -66,6 +72,29 @@
         }
     }
 
+    public class CustomerBelatedPorting : OteloBaseRequest
+    {
+        public CustomerBelatedPorting(OperationContext context) : base(context)
+        {
+            MobileNumberPortation data = this.operation.model as MobileNumberPortation;
+            this.url = $"/customers/{data.login.username}/belated-porting?channel={OteloBaseRequest.Channel}";
+            this.method = System.Net.Http.HttpMethod.Post;
+            this.model = data;
+            this.authRequired = true;
+        }
+    }
+
+    public class CustomerBookedProducts : OteloBaseRequest
+    {
+        public CustomerBookedProducts(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+            this.url = $"/customers/{login.username}/bookable_products?channel={OteloBaseRequest.Channel}";
+            this.method = System.Net.Http.HttpMethod.Get;
+            this.authRequired = true;
+        }
+    }
+
     public class CustomerBookableProducts : OteloBaseRequest {
         public CustomerBookableProducts(OperationContext context) : base(context)
         {
@@ -76,12 +105,12 @@
         }
     }
 
-    public class CustomerBookablePromotions : OteloBaseRequest
+    public class CustomerAvailablePromotions : OteloBaseRequest
     {
-        public CustomerBookablePromotions(OperationContext context) : base(context)
+        public CustomerAvailablePromotions(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/bookable_products/available-promotions?channel={OteloBaseRequest.Channel}";
+            this.url = $"/customers/{login.username}/bookable-products/available-promotions?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Get;
             this.authRequired = true;
         }

@@ -7,7 +7,12 @@
     using System;
     using System.ComponentModel.DataAnnotations;
 
-    public abstract class BaseModel<TKey> : IAuditInfo
+    public abstract class BaseModel 
+    {
+        public EasyException error { get; protected set; }
+    }
+
+    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo
     {
         [Key]
         [JsonProperty("id")]
@@ -19,8 +24,6 @@
         public DateTime createdOn { get; set; }
 
         public DateTime? modifiedOn { get; set; }
-
-        public EasyException error { get; protected set; }
 
         public ERequestState state { get; set; }
 

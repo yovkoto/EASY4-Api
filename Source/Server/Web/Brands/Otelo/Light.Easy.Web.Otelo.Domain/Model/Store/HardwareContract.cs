@@ -1,0 +1,78 @@
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Light.Easy.Web.Otelo.Domain.Model.Store
+{
+    public class HardwareContract
+    {
+        public string name { get; set; }
+
+        public string imei { get; set; }
+
+        public int? basicFee { get; set; }
+
+        [JsonProperty("status_key")]
+        public string statusKey { get; set; }
+
+        [JsonProperty("contract_start_date")]
+        public string contractStartDate { get; set; }
+
+        [JsonProperty("termination_date")]
+        public string terminationDate { get; set; }
+
+        public DateTime? Termination
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(terminationDate))
+                {
+                    return null;
+                }
+                else
+                {
+                    DateTime d;
+
+                    if (DateTime.TryParse(terminationDate, out d))
+                    {
+                        return d;
+                    }
+
+                    return null;
+                }
+            }
+        }
+
+        public DateTime? ContractStart
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(contractStartDate))
+                {
+                    return null;
+                }
+                else
+                {
+                    DateTime d;
+
+                    if (DateTime.TryParse(contractStartDate, out d))
+                    {
+                        return d;
+                    }
+
+                    return null;
+                }
+            }
+        }
+
+        [JsonIgnore]
+        public DateTime ContractDate
+        {
+            get
+            {
+                return DateTime.Parse(contractStartDate);
+            }
+        }
+    }
+}
