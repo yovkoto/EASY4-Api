@@ -4,7 +4,7 @@
     using System.ComponentModel.DataAnnotations.Schema;
 
     public enum EJournalType
-    { 
+    {
         undefined = 0,
         booking = 1
     }

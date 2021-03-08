@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -15,6 +17,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 
         public int trigger { get; set; }
 
+        [JsonConverter(typeof(StringEnumConverter))]
         public EToupupAutoType type { get; set; }
     }
 }
