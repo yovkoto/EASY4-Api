@@ -1,0 +1,33 @@
+namespace Light.Easy.Storage.Web
+{
+    using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Web;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+
+    public class Startup : EasyStartupBase
+    {
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        {
+        }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.Configure<StorageSettings>(this.configuration.GetSection(nameof(StorageSettings)));
+            this.ConfigureServicesBase(services);
+
+            // services.AddServices();
+
+            services.AddControllers();
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            this.ConfigureBase(app, env);
+        }
+    }
+}

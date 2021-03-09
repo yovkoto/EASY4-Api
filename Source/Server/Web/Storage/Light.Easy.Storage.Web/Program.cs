@@ -1,7 +1,8 @@
-﻿namespace Light.Easy.Web.Storage
+namespace Light.Easy.Storage.Web
 {
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Hosting;
+    using Serilog;
 
     public class Program
     {
@@ -15,6 +16,10 @@
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();
+                })
+                .UseSerilog((ctx, config) =>
+                {
+                    config.ReadFrom.Configuration(ctx.Configuration);
                 });
     }
 }
