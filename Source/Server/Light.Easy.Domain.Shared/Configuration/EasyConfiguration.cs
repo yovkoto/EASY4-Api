@@ -36,7 +36,7 @@
         {
             get
             {
-                return this.Global.Containers.Where(x => x.Key == Constants.Containers.Gateway).First();
+                return this.Global.Containers?.FirstOrDefault(x => x.Key == Constants.Containers.Gateway);
             }
         }
 
