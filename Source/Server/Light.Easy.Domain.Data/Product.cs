@@ -9,6 +9,8 @@
     [Table("StoreProduct")]
     public class Product : BaseEntityIdIntNameKey
     {
+        public string osfKey { get; set; }
+
         [JsonProperty("brandId")]
         public int BrandId { get; set; }
 

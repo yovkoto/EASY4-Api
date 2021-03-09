@@ -8,6 +8,8 @@
 
     public class Hardware : BaseEntityIdIntNameKey
     {
+        public string osfKey { get; set; }
+
         [JsonProperty("brandId")]
         public int BrandId { get; set; }
 

@@ -8,6 +8,8 @@
     [Table("StoreOption")]
     public class Option : BaseEntityIdIntNameKey
     {
+        public string osfKey { get; set; }
+
         [JsonProperty("brandId")]
         public int BrandId { get; set; }
 

@@ -202,6 +202,12 @@ alter table [easy4_Raw].[log].[WebRequest] add container varchar(15);
 alter table [easy4_Raw].[log].[WebRequest] add requestHeaders varchar(1024);
 alter table [easy4_Raw].[log].[WebRequest] add responseHeaders varchar(1024);
 
+select * from [easy4_Raw].dbo.[StoreBrand];
+
+select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
+select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
+
+select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
 select top 100 * from otelo_portaldataneu..sys_log_middleware_daily where code <> 200 and isnull(brand, 'otelo') = 'otelo' order by l_changed desc;

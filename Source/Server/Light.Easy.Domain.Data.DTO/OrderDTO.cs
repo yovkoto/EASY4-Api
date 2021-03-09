@@ -10,6 +10,8 @@
 
         public Guid availabilityId { get; set; }
 
+        public EActivationType activationType { get; set; }
+
         /// <summary>
         /// Represents the basket in the UI
         /// - first element is allways root, and the children property contains the products

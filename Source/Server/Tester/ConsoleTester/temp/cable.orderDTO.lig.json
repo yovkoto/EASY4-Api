@@ -1,0 +1,30 @@
+﻿{
+  "order": {
+    "businessCase": "actDefault",
+    "selection": {
+      "id": "order",
+      "children": [
+        {
+          "id": "kip-100",
+          "name": "Red Internet & Phone 100 Cable",
+          "children": [
+            {
+              "id": "homebox",
+              "name": "HomeBox Fritz!Box 6490",
+              "children": [
+                {
+                  "id": "option-premium-2mon",
+                  "name": "HD Premium Cable"
+                },
+                {
+                  "id": "mobile-euro-flat",
+                  "name": "Mobile & Euro-Flat"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
