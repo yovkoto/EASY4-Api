@@ -2,10 +2,12 @@ namespace Light.Easy.Storage.Web
 {
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Storage.BusinessLogic;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using System;
 
     public class Startup : EasyStartupBase
     {
@@ -17,9 +19,8 @@ namespace Light.Easy.Storage.Web
         public void ConfigureServices(IServiceCollection services)
         {
             services.Configure<StorageSettings>(this.configuration.GetSection(nameof(StorageSettings)));
-            this.ConfigureServicesBase(services);
 
-            // services.AddServices();
+            this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer) });
 
             services.AddControllers();
         }
