@@ -12,9 +12,9 @@
 
     internal class StorageService : IStorageService
     {
-        private readonly StorageSettings settings;
+        private readonly BlobStorageSettings settings;
 
-        public StorageService(IOptionsMonitor<StorageSettings> options)
+        public StorageService(IOptionsMonitor<BlobStorageSettings> options)
         {
             this.settings = options.CurrentValue ?? throw new ArgumentNullException(nameof(options));
         }
