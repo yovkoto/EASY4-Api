@@ -19,17 +19,21 @@
             this.settings = options.CurrentValue ?? throw new ArgumentNullException(nameof(options));
         }
 
-        public async Task<bool> Save(string name, Stream stream, string contentType = "image/jpeg")
+        public async Task<bool> Save(string blobName, string containerName, Stream stream, string contentType = "image/jpeg")
+        {
+            await this.CreateBlobContainerClient(containerName)
+                .GetBlobClient(blobName)
+                .UploadAsync(stream, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
+
+            return true;
+        }
+
+        private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
             StorageSharedKeyCredential credential = new StorageSharedKeyCredential(this.settings.BlobName, this.settings.BlobKey);
             BlobServiceClient blobServiceClient = new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
 
-            await blobServiceClient
-                .GetBlobContainerClient(settings.BlobContainerName)
-                .GetBlobClient(name)
-                .UploadAsync(stream, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
-
-            return true;
+            return blobServiceClient.GetBlobContainerClient(containerName);
         }
     }
 }
