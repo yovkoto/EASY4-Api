@@ -884,7 +884,7 @@
                     ContainerName = "callback-documents",
                     BlobName = docName,
                     ContentType = "application/pdf",
-                    Stream = docBytes
+                    Stream = mem
                 });
             }
             catch
