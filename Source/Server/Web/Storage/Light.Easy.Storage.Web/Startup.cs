@@ -1,11 +1,11 @@
 namespace Light.Easy.Storage.Web
 {
+    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
 
     public class Startup : EasyStartupBase
     {
@@ -13,11 +13,14 @@ namespace Light.Easy.Storage.Web
         {
         }
 
-        public IConfiguration Configuration { get; }
-
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            services.Configure<StorageSettings>(this.configuration.GetSection(nameof(StorageSettings)));
+            this.ConfigureServicesBase(services);
+
+            // services.AddServices();
+
             services.AddControllers();
         }
 
