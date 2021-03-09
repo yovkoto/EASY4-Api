@@ -10,7 +10,7 @@
     using System.IO;
     using System.Threading.Tasks;
 
-    internal class StorageService : IStorageService
+    public class StorageService : IStorageService
     {
         private readonly BlobStorageSettings settings;
 

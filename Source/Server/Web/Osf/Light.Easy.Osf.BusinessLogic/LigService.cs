@@ -875,12 +875,8 @@
                 string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
                 string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
 
-                string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
-
-                this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
+                this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
-
-                await File.WriteAllBytesAsync(docSavePath, docBytes);
 
                 using var mem = new MemoryStream(docBytes);
                 await this.bus.Publish<BlobFile>(new

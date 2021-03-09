@@ -14,7 +14,6 @@
     using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
@@ -22,6 +21,7 @@
     using StackExchange.Redis;
     using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
+    using Serilog;
 
     public class EasyStartupBase
     {
@@ -41,19 +41,6 @@
             IEnumerable<Type> consumers = null,
             IEnumerable<Type> stateMachines = null)
         {
-            //services.AddStackExchangeRedisCache(options =>
-            //{
-            //    Console.WriteLine($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
-
-            //    options.ConfigurationOptions =
-            //           new ConfigurationOptions
-            //           {
-            //               AbortOnConnectFail = false,
-            //               SyncTimeout = 3000,
-            //               EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
-            //           };
-            //});
-
             this.AddCache(services);
 
             if (ContainerContext.Current.Configuration.UseBus)
@@ -69,7 +56,7 @@
                     options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore
                  );
 
-            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
                 services.AddSwaggerSetup(this.configuration);
             }
@@ -82,7 +69,7 @@
             services
                 .AddMassTransit(mt =>
                 {
-                    Console.WriteLine($"Confiugure bus for: {ContainerContext.Current.Configuration.AppKey}");
+                    Log.Logger.Information($"Configure bus for: {ContainerContext.Current.Configuration.AppKey}");
 
                     if (consumers != null)
                     {
@@ -94,7 +81,7 @@
                         stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
                     }
 
-                    mt.AddBus(context => ConfigureBus(context, consumers));
+                    mt.AddBus(context => this.ConfigureBus(context, consumers));
 
                     mt.SetInMemorySagaRepositoryProvider();
                 });
@@ -104,24 +91,19 @@
 
         public void AddCache(IServiceCollection services)
         {
-            Console.WriteLine($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
-
-            var op = new ConfigurationOptions
-            {
-                AbortOnConnectFail = true,
-                SyncTimeout = 3000,
-                EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } },
-            };
+            Log.Logger.Information($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
 
             services.AddStackExchangeRedisCache(options =>
             {
-                options.ConfigurationOptions = op;
+                options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.connection.url);
+                options.ConfigurationOptions.AbortOnConnectFail = true;
+                options.ConfigurationOptions.SyncTimeout = 3000;
             });
 
             services.AddSingleton<ICache, Cache>();
         }
 
-        static IBusControl ConfigureBus(IBusRegistrationContext context,
+        private IBusControl ConfigureBus(IBusRegistrationContext context,
             IEnumerable<Type> consumers)
         {
             var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -132,10 +114,10 @@
                     host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
                 });
 
-
                 rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
                 rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                 rmq.UseHealthCheck(context);
+
                 if (consumers != null)
                 {
                     consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
@@ -150,13 +132,18 @@
                 rmq.ConfigureEndpoints(context);
             });
 
-            Console.WriteLine("bus started for:" + ContainerContext.Current.Configuration.AppKey);
+            Log.Logger.Information($"bus started for: {ContainerContext.Current.Configuration.AppKey}");
 
             bus.Start();
             return bus;
         }
 
-        void Configure(IApplicationBuilder app,
+        protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            this.Configure(app, env);
+        }
+
+        private void Configure(IApplicationBuilder app,
             IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -171,7 +158,7 @@
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {
-                app.SetupSwaggerUi(configuration);
+                app.SetupSwaggerUi(this.configuration);
             }
 
             app.UseEndpoints(endpoints =>
@@ -180,20 +167,17 @@
             });
         }
 
-        protected void ConfigureBase(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-            this.Configure(app, env);
-        }
-
-        void InitContainer()
+        private void InitContainer()
         {
             if (ContainerContext.Current == null)
             {
                 var section = this.configuration.GetSection(EasyConfiguration.Key);
+
                 var config = section.Get<EasyConfiguration>();
+
                 ContainerContext.Current = new ContainerContext(config);
 
-                Console.WriteLine("Init container:" + config.AppKey);
+                Log.Logger.Information($"Init container: {config.AppKey}");
 
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {

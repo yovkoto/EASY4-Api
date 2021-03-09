@@ -1,19 +1,16 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Domain.Web;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using WebTesterMvc.Hubs;
-using WebTesterMvc.Messaging;
-
 namespace WebTesterMvc
 {
+    using System;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Web;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
+    using WebTesterMvc.Hubs;
+    using WebTesterMvc.Messaging;
+
     public class Startup : EasyStartupBase
     {
         public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)

@@ -13,13 +13,13 @@ namespace Light.Easy.Storage.Web
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                })
-                .UseSerilog((ctx, config) =>
-                {
-                    config.ReadFrom.Configuration(ctx.Configuration);
-                });
+              .UseSerilog((ctx, config) =>
+              {
+                  config.ReadFrom.Configuration(ctx.Configuration);
+              })
+              .ConfigureWebHostDefaults(webBuilder =>
+              {
+                  webBuilder.UseStartup<Startup>();
+              });
     }
 }
