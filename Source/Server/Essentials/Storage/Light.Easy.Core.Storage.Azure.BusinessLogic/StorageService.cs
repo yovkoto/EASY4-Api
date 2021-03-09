@@ -19,6 +19,15 @@
             this.settings = options.CurrentValue ?? throw new ArgumentNullException(nameof(options));
         }
 
+        public async Task<Stream> GetByName(string blobName, string containerName)
+        {
+            var res = await this.CreateBlobContainerClient(containerName)
+                .GetBlobClient(blobName)
+                .DownloadAsync();
+
+            return res.Value.Content;
+        }
+
         public async Task<bool> Save(string blobName, string containerName, Stream stream, string contentType = "image/jpeg")
         {
             await this.CreateBlobContainerClient(containerName)
