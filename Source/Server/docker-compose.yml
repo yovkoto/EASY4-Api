@@ -1,39 +1,99 @@
 version: '3.9'
 
 services:
-  redis:
-    image: redis
-    container_name: "redis"
-    networks:
-      cache:
-    ports:
-      - "6379:6379"
-  rabbit:
-    image: masstransit/rabbitmq:latest
-    container_name: "rabbit"
-    networks:
-      backend:
-    ports:
-      - "15672:15672"
-      - "5672:5672"
-  easy4-gateway:
-    image: ${DOCKER_REGISTRY-}easy4-gateway
-    container_name: easy4-gateway
-    build:
-        context: ./Web/Gateways/Light.Easy.Web.Gateway
-        dockerfile: ./Dockerfile
-    networks:
-      backend:
-    ports:
-      - "5005:5005"
-    depends_on:
-     - rabbit
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:5005
-      - Easy__Global__Bus__connection__url=rabbit
-    volumes:
-      - ./Web/Gateways/Light.Easy.Web.Gateway/bin/Debug/netcoreapp3.1:/build2:ro
+ redis:
+   image: redis:latest
+   container_name: "redis"
+   networks:
+    backend:
+   ports:
+    - 6379:6379
+   command: [ "redis-server", "--requirepass ${REDIS_PASS}" ]
+
+ rabbit:
+  image: masstransit/rabbitmq:latest
+  container_name: "rabbit"
+  networks:
+   backend:
+  ports:
+   - "15672:15672"
+   - "5672:5672"
+  environment:
+   - RABBITMQ_DEFAULT_USER=${BUS_USER}
+   - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
+
+ easy4-storage:
+  image: ${DOCKER_REGISTRY-}easy4-storage
+  build:
+   context: .
+   dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
+  container_name: "easy4-storage"
+  restart: "unless-stopped"
+  depends_on: 
+   - rabbit
+  networks:
+   backend:
+  ports:
+   - "${ASPNETCORE_PORTS_STORAGE}:${ASPNETCORE_PORTS_STORAGE}"
+  environment:
+   - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+   - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_STORAGE}
+   - ASPNETCORE_Kestrel__Certificates__Default__Path=${ASPNETCORE_HTTPS_PATH}
+   - ASPNETCORE_Kestrel__Certificates__Default__Password=${ASPNETCORE_HTTPS_PASS}
+   - Easy__Global__Bus__connection__url=${BUS_URL}
+   - Easy__Global__Bus__connection__username=${BUS_USER}
+   - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
+   - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+   - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+  volumes:
+   - ${HOST_HTTPS_VOLUME}
+   - ./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1:/build2:ro
+
+ easy4-osf:
+  image: ${DOCKER_REGISTRY-}easy4-osf
+  build:
+   context: .
+   dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
+  container_name: "easy4-osf"
+  restart: "unless-stopped"
+  depends_on:
+   - rabbit
+   - easy4-storage
+  networks:
+   backend:
+  ports:
+   - "${ASPNETCORE_PORTS_OSF}:${ASPNETCORE_PORTS_OSF}"
+  environment:
+   - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+   - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_OSF}
+   - ASPNETCORE_Kestrel__Certificates__Default__Path=${ASPNETCORE_HTTPS_PATH}
+   - ASPNETCORE_Kestrel__Certificates__Default__Password=${ASPNETCORE_HTTPS_PASS}
+   - Easy__Global__Bus__connection__url=${BUS_URL}
+   - Easy__Global__Bus__connection__username=${BUS_USER}
+   - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
+  volumes:
+   - ${HOST_HTTPS_VOLUME}
+   - ./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1:/build2:ro
+
+#  easy4-gateway:
+#    image: ${DOCKER_REGISTRY-}easy4-gateway
+#    container_name: easy4-gateway
+#    build:
+#        context: ./Web/Gateways/Light.Easy.Web.Gateway
+#        dockerfile: ./Dockerfile
+#    networks:
+#      backend:
+#    ports:
+#      - "5005:5005"
+#    depends_on:
+#     - rabbit
+#    environment:
+#      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+#      - ASPNETCORE_URLS=https://+:5005
+#      - Easy__Global__Bus__connection__url=rabbit
+#    volumes:
+#      - ./Web/Gateways/Light.Easy.Web.Gateway/bin/Debug/netcoreapp3.1:/build2:ro
+
 #  easy4-epm:
 #    image: ${DOCKER_REGISTRY-}easy4-epm
 #    container_name: easy4-epm
@@ -48,8 +108,9 @@ services:
 #     - rabbit
 #     - easy4-gateway
 #    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
+#      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5001
+
 #  easy4-store:
 #    image: ${DOCKER_REGISTRY-}easy4-store
 #    build:
@@ -65,27 +126,28 @@ services:
 #     - rabbit
 #     - easy4-gateway
 #    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
+#      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5002
-  easy4-otelo:
-    image: ${DOCKER_REGISTRY-}easy4-otelo
-    build:
-      context: ./Web/Brands/Otelo/Light.Easy.Web.Otelo
-      dockerfile: ./Dockerfile
-    container_name: "easy4-otelo"
-    restart: "unless-stopped"
-    networks:
-      backend:
-    ports:
-      - "5003:5003"
-    depends_on:
-     - easy4-gateway
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:5003
-      - Easy__Global__Bus__connection__url=rabbit
-    volumes:
-      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2:ro
+
+#  easy4-otelo:
+#    image: ${DOCKER_REGISTRY-}easy4-otelo
+#    build:
+#      context: ./Web/Brands/Otelo/Light.Easy.Web.Otelo
+#      dockerfile: ./Dockerfile
+#    container_name: "easy4-otelo"
+#    restart: "unless-stopped"
+#    networks:
+#      backend:
+#    ports:
+#      - "5003:5003"
+#    depends_on:
+#     - easy4-gateway
+#    environment:
+#      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+#      - ASPNETCORE_URLS=https://+:5003
+#      - Easy__Global__Bus__connection__url=rabbit
+#    volumes:
+#      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2:ro
 
 #  easy4-vf:
 #    image: ${DOCKER_REGISTRY-}easy4-vf
@@ -102,44 +164,9 @@ services:
 #     - rabbit
 #     - easy4-gateway
 #    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
+#      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5004
-#  easy4-osf:
-#    image: ${DOCKER_REGISTRY-}easy4-osf
-#    build:
-#      context: .
-#      dockerfile: ./Docker/Osf/Light.Easy.Osf.Api/Dockerfile
-#    container_name: "easy4-osf"
-#    restart: "unless-stopped"
-#    networks:
-#      backend:
-#    ports:
-#      - "5006:5006"
-#    environment:
-#      - ASPNETCORE_ENVIRONMENT=Development
-#      - ASPNETCORE_URLS=https://+:5006
-#      - ASPNETCORE_Kestrel__Certificates__Default__Password=testPass
-#      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
-#    volumes:
-#      - ~/.aspnet/https:/https:ro
-  easy4-storage:
-    image: ${DOCKER_REGISTRY-}easy4-storage
-    build:
-      context: .
-      dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
-    container_name: "easy4-storage"
-    restart: "unless-stopped"
-    networks:
-      backend:
-    ports:
-      - "5007:5007"
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=https://+:5007
-      - ASPNETCORE_Kestrel__Certificates__Default__Password=testPass
-      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
-    volumes:
-      - ~/.aspnet/https:/https:ro
+
 networks:
   backend:
     driver: bridge

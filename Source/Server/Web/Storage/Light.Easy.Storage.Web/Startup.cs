@@ -18,7 +18,7 @@ namespace Light.Easy.Storage.Web
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<StorageSettings>(this.configuration.GetSection(nameof(StorageSettings)));
+            services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
 
             this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer) });
 
