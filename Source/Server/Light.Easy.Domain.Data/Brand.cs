@@ -6,15 +6,12 @@
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("StoreBrand")]
-    public class Brand : BaseEntityIdIntNameKey
+    public class Brand : BaseEntityNameKey<int>
     {
-        [JsonProperty("products")]
-        public ICollection<Product> Products { get; set; }
+        public ICollection<Product> products { get; set; }
 
-        [JsonProperty("options")]
-        public ICollection<Option> Options { get; set; }
+        public ICollection<Option> options { get; set; }
 
-        [JsonProperty("hardware")]
-        public ICollection<Hardware> Hardware { get; set; }
+        public ICollection<Hardware> hardware { get; set; }
     }
 }

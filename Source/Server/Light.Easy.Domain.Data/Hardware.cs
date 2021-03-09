@@ -4,16 +4,14 @@
     using Newtonsoft.Json;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreHArdware")]
+    [Table("StoreHardware")]
 
-    public class Hardware : BaseEntityIdIntNameKey
+    public class Hardware : BaseEntityNameKey<int>
     {
         public string osfKey { get; set; }
 
-        [JsonProperty("brandId")]
-        public int BrandId { get; set; }
+        public int brandId { get; set; }
 
-        [JsonProperty("brand")]
-        public virtual Brand Brand { get; set; }
+        public virtual Brand brand { get; set; }
     }
 }

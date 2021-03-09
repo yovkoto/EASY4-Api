@@ -15,7 +15,7 @@
                 name = brand.name
             };
 
-            foreach (var product in brand.Products)
+            foreach (var product in brand.products)
             {
                 var prod = new ProductDTO
                 {
@@ -23,25 +23,25 @@
                     name = product.name
                 };
 
-                foreach (var ph in product.ProductHardware)
+                foreach (var ph in product.productHardware)
                 {
                     var businessCases = ph
-                        .OptionMaps
+                        .optionMaps
                         .Select(x => new { x.BusinessCase, x.ActivationType })
                         .Distinct()
                         .ToList();
 
                     foreach (var bc in businessCases)
                     {
-                        var maps = ph.OptionMaps.Where(x => x.BusinessCase == bc.BusinessCase
+                        var maps = ph.optionMaps.Where(x => x.BusinessCase == bc.BusinessCase
                             && x.ActivationType == bc.ActivationType
                             && x.ProductHardwareId == ph.id)
                             .ToList();
 
                         var hardware = new HardwareDTO
                         {
-                            id = ph.Hardware.key,
-                            name = ph.Hardware.name,
+                            id = ph.hardware.key,
+                            name = ph.hardware.name,
                             BusinessCase = bc.BusinessCase,
                             ActivationType = bc.ActivationType
                         };

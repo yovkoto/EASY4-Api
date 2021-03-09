@@ -44,41 +44,41 @@
             //modelBuilder.Entity<Brand>().HasMany(x => x.hardware).WithOne();
 
             modelBuilder.Entity<OptionExclude>()
-                .HasKey(x => new { x.OptionId, x.ExcludeId });
+                .HasKey(x => new { x.optionId, x.excludeId });
 
             modelBuilder.Entity<OptionExclude>()
-                .HasOne(x => x.Option)
-                .WithMany(x => x.ExcludesOptions)
-                .HasForeignKey(x => x.OptionId);
+                .HasOne(x => x.option)
+                .WithMany(x => x.excludesOptions)
+                .HasForeignKey(x => x.optionId);
 
             modelBuilder.Entity<OptionExclude>()
-                .HasOne(x => x.Exclude)
-                .WithMany(x => x.ExcludedByOptions)
-                .HasForeignKey(x => x.ExcludeId);
+                .HasOne(x => x.exclude)
+                .WithMany(x => x.excludedByOptions)
+                .HasForeignKey(x => x.excludeId);
 
             modelBuilder.Entity<Option>()
-                .HasMany(x => x.ExcludesOptions);
+                .HasMany(x => x.excludesOptions);
 
             modelBuilder.Entity<Product>()
-                .HasMany(x => x.ProductHardware);
+                .HasMany(x => x.productHardware);
 
             modelBuilder.Entity<Hardware>()
-                .HasOne(x => x.Brand)
-                .WithMany(x => x.Hardware)
-                .HasForeignKey(x => x.BrandId);
+                .HasOne(x => x.brand)
+                .WithMany(x => x.hardware)
+                .HasForeignKey(x => x.brandId);
 
             modelBuilder.Entity<Product>()
-                .HasOne(x => x.Brand)
-                .WithMany(x => x.Products)
-                .HasForeignKey(x => x.BrandId);
+                .HasOne(x => x.brand)
+                .WithMany(x => x.products)
+                .HasForeignKey(x => x.brandId);
 
             modelBuilder.Entity<Option>()
-                .HasOne(x => x.Brand)
-                .WithMany(x => x.Options)
-                .HasForeignKey(x => x.BrandId);
+                .HasOne(x => x.brand)
+                .WithMany(x => x.options)
+                .HasForeignKey(x => x.brandId);
 
             modelBuilder.Entity<ProductHardware>()
-                .HasMany(x => x.OptionMaps);
+                .HasMany(x => x.optionMaps);
         }
     }
 }

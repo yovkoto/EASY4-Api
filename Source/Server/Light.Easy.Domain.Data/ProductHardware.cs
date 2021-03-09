@@ -8,19 +8,14 @@
     [Table("StoreProductHardware")]
     public class ProductHardware : BaseEntity<int>
     {
-        [JsonProperty("productId")]
-        public int ProductId { get; set; }
+        public int productId { get; set; }
 
-        [JsonProperty("product")]
-        public virtual Product Product { get; set; }
+        public virtual Product product { get; set; }
 
-        [JsonProperty("hardwareId")]
-        public int HardwareId { get; set; }
+        public int hardwareId { get; set; }
 
-        [JsonProperty("hardware")]
-        public virtual Hardware Hardware { get; set; }
+        public virtual Hardware hardware { get; set; }
 
-        [JsonProperty("optionMaps")]
-        public ICollection<OptionMap> OptionMaps { get; set; }
+        public ICollection<OptionMap> optionMaps { get; set; }
     }
 }

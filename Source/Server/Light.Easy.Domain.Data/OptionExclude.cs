@@ -6,16 +6,12 @@
     [Table("StoreOptionExclude")]
     public class OptionExclude
     {
-        [JsonProperty("optionId")]
-        public int OptionId { get; set; }
+        public int optionId { get; set; }
 
-        [JsonProperty("option")]
-        public virtual Option Option { get; set; }
+        public virtual Option option { get; set; }
 
-        [JsonProperty("excludeId")]
-        public int ExcludeId { get; set; }
+        public int excludeId { get; set; }
 
-        [JsonProperty("exclude")]
-        public virtual Option Exclude { get; set; }
+        public virtual Option exclude { get; set; }
     }
 }

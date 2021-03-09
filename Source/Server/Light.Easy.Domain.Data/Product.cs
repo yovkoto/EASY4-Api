@@ -7,18 +7,15 @@
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("StoreProduct")]
-    public class Product : BaseEntityIdIntNameKey
+    public class Product : BaseEntityNameKey<int>
     {
         public string osfKey { get; set; }
 
-        [JsonProperty("brandId")]
-        public int BrandId { get; set; }
+        public int brandId { get; set; }
 
-        [JsonProperty("brand")]
-        public virtual Brand Brand { get; set; }
+        public virtual Brand brand { get; set; }
 
-        [JsonProperty("productHardware")]
-        public ICollection<ProductHardware> ProductHardware { get; set; }
+        public ICollection<ProductHardware> productHardware { get; set; }
 
         [JsonIgnore]
         public int? ActivationFee { get; set; }

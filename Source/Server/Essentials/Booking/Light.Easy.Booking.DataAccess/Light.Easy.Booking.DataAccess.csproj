@@ -4,4 +4,9 @@
     <TargetFramework>netcoreapp3.1</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
+    <ProjectReference Include="..\Light.Easy.Booking.Domain\Light.Easy.Booking.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

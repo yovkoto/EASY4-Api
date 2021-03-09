@@ -21,9 +21,9 @@
         public async Task<Brand> All()
         {
             return await this.mainRepository.Query()
-                .Include(x => x.Products)
-                .Include(x => x.Options)
-                .Include(x => x.Hardware)
+                .Include(x => x.products)
+                .Include(x => x.options)
+                .Include(x => x.hardware)
                 .FirstOrDefaultAsync();
         }
 
@@ -37,11 +37,11 @@
         {
             return await this.mainRepository.Query()
                 .Where(x => x.key == key)
-                .Include(x => x.Products)
-                    .ThenInclude(z => z.ProductHardware)
-                    .ThenInclude(y => y.OptionMaps)
-                .Include(x => x.Options)
-                .Include(x => x.Hardware)
+                .Include(x => x.products)
+                    .ThenInclude(z => z.productHardware)
+                    .ThenInclude(y => y.optionMaps)
+                .Include(x => x.options)
+                .Include(x => x.hardware)
                 .FirstOrDefaultAsync();
         }
     }

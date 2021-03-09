@@ -6,23 +6,19 @@
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("StoreOption")]
-    public class Option : BaseEntityIdIntNameKey
+    public class Option : BaseEntityNameKey<int>
     {
         public string osfKey { get; set; }
 
-        [JsonProperty("brandId")]
-        public int BrandId { get; set; }
+        public int brandId { get; set; }
 
-        [JsonProperty("brand")]
-        public virtual Brand Brand { get; set; }
+        public virtual Brand brand { get; set; }
 
-        [JsonProperty("excludesOptions")]
-        public virtual ICollection<OptionExclude> ExcludesOptions { get; set; }
+        public virtual ICollection<OptionExclude> excludesOptions { get; set; }
 
-        [JsonProperty("excludedByOptions")]
-        public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }
+        public virtual ICollection<OptionExclude> excludedByOptions { get; set; }
 
         [NotMapped]
-        public IEnumerable<string> Excludes { get; set; }
+        public IEnumerable<string> excludes { get; set; }
     }
 }

@@ -19,7 +19,7 @@
         public async Task<Option> All()
         {
             return await this.mainRepository.Query()
-                .Include(x => x.ExcludesOptions)
+                .Include(x => x.excludesOptions)
                 .FirstOrDefaultAsync();
         }
 
