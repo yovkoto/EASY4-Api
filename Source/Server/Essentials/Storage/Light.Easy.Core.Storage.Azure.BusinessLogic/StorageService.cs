@@ -3,6 +3,8 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Options;
+    using System.IO;
+    using System.Threading.Tasks;
 
     internal class StorageService : IStorageService
     {
@@ -13,6 +15,6 @@
             this.settings = options.CurrentValue;
         }
 
-
+        public Task<bool> Save(Stream stream) => throw new System.NotImplementedException();
     }
 }
