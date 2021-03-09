@@ -5,6 +5,6 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions
 {
     public interface IStorageService
     {
-        Task<bool> Save(Stream stream);
+        Task<bool> Save(string id, Stream stream, string contentType = "image/jpeg");
     }
 }

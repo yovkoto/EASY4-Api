@@ -4,6 +4,9 @@
     {
         public string BlobName { get; set; }
 
+        public string BlobContainerName { get; set; }
+
         public string BlobKey { get; set; }
+
     }
 }
