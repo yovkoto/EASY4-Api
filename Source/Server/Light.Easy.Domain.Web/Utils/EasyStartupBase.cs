@@ -198,7 +198,7 @@
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
                     var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
-                    
+
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
