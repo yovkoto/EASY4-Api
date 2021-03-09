@@ -11,10 +11,12 @@
     using System.Xml;
     using System.Xml.Serialization;
     using System.Xml.XPath;
+    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
+    using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
 
@@ -24,14 +26,16 @@
         private readonly string callbackUrl;
         private readonly IServiceProvider serviceProvider;
         private readonly ILogger<LigService> logger;
+        private readonly IBus bus;
 
-        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus)
         {
             this.settings = settings.CurrentValue;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
 
             this.serviceProvider = serviceProvider;
             this.logger = logger;
+            this.bus = bus ?? throw new ArgumentNullException(nameof(bus));
         }
 
         public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
@@ -874,8 +878,18 @@
                 string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
 
                 this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
+                var docBytes = Convert.FromBase64String(base64Pdf);
 
-                await File.WriteAllBytesAsync(docSavePath, Convert.FromBase64String(base64Pdf));
+                await File.WriteAllBytesAsync(docSavePath, docBytes);
+
+                using var mem = new MemoryStream(docBytes);
+                await this.bus.Publish<BlobFile>(new
+                {
+                    ContainerName = "callback-documents",
+                    BlobName = docName,
+                    ContentType = "application/pdf",
+                    Stream = docBytes
+                });
             }
             catch
             {
