@@ -13,7 +13,7 @@
         public CustomerRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}";
+            this.url = $"/customers/{login.username}?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Get;
             this.authRequired = true;
         }

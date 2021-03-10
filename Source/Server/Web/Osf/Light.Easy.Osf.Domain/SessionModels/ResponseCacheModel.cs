@@ -12,5 +12,10 @@
 
         [JsonProperty("token_type")]
         public string TokenType { get; set; }
+
+        public override string ToString()
+        {
+            return $"{TokenType} {Token}";
+        }
     }
 }

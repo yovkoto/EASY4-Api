@@ -38,11 +38,11 @@
             var user = EasyPrincipal.ForDemo();
 
             /*
-            var portfolio = brandOtelo.GetPortfolio(principal);
+            var portfolio = brandOtelo.GetPortfolio(principal); 
             */
             var login = new CustomerLogin()
             {
-                username = "491723120289",
+                username = "491740334045", //"491723120289",
                 password = "wxo12345",
                 type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
             };

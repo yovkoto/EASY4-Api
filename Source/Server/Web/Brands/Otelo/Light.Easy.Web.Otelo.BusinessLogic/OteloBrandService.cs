@@ -118,8 +118,8 @@
         {
             if (request.headers == null) request.headers = new System.Collections.Generic.Dictionary<string, string>();
 
-            request.headers.Add(Constants.Security.XChecksum, this.ComputeXToken(request, ""));
-            request.headers.Add(Constants.Security.XToken, authorization.token.accessToken);
+            //request.headers.Add(Constants.Security.XChecksum, this.ComputeXToken(request, ""));
+            //request.headers.Add(Constants.Security.XToken, authorization.token.accessToken);
             request.headers.Add(Constants.Security.Authorization, "Bearer " + authorization.token.accessToken);
         }
 

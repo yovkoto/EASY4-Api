@@ -84,7 +84,7 @@
         public static class HttpHeaders {
             public static string Authorization = "Authorization";
 
-            public static string XTransaction = "X-Transaction";
+            public static string XTransaction = "X-Transaction-ID";
         }
 
         public static class Otelo
