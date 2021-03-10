@@ -28,7 +28,7 @@ services:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
   container_name: "easy4-storage"
-  restart: "unless-stopped"
+  restart: "always"
 #  depends_on: 
 #   - rabbit
 #   - redis
@@ -57,7 +57,7 @@ services:
    context: .
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
   container_name: "easy4-osf"
-  restart: "unless-stopped"
+  restart: "always"
 #  depends_on:
 #   - rabbit
 #   - easy4-storage
@@ -120,7 +120,7 @@ services:
 #      context: .
 #      dockerfile: ./Light.Easy.Web.Store/Dockerfile
 #    container_name: "easy4-store"
-#    restart: "unless-stopped"
+#    restart: "always"
 #    networks:
 #      backend:
 #    ports:
@@ -138,7 +138,7 @@ services:
 #      context: ./Web/Brands/Otelo/Light.Easy.Web.Otelo
 #      dockerfile: ./Dockerfile
 #    container_name: "easy4-otelo"
-#    restart: "unless-stopped"
+#    restart: "always"
 #    networks:
 #      backend:
 #    ports:
@@ -158,7 +158,7 @@ services:
 #      context: .
 #      dockerfile: ./Light.Easy.Web.Vf/Dockerfile
 #    container_name: "easy4-vf"
-#    restart: "unless-stopped"
+#    restart: "always"
 #    networks:
 #      backend:
 #    ports:
