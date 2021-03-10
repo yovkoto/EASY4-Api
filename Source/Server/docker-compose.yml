@@ -29,9 +29,9 @@ services:
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
   container_name: "easy4-storage"
   restart: "unless-stopped"
-  depends_on: 
-   - rabbit
-   - redis
+#  depends_on: 
+#   - rabbit
+#   - redis
   networks:
    backend:
   ports:
@@ -58,9 +58,9 @@ services:
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
   container_name: "easy4-osf"
   restart: "unless-stopped"
-  depends_on:
-   - rabbit
-   - easy4-storage
+#  depends_on:
+#   - rabbit
+#   - easy4-storage
   networks:
    backend:
   ports:
