@@ -12,6 +12,8 @@
     {
         public EServiceType type { get; set; }
 
+        public string osfKey { get; set; }
+
         public IEnumerable<string> excludes { get; set; }
 
         public IEnumerable<OptionDTO> children { get; set; } = new List<OptionDTO>();

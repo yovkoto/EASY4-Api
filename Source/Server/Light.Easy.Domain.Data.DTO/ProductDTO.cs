@@ -6,7 +6,8 @@
 
     public class ProductDTO : Base.BaseModel<string>, IMapFrom<Product>
     {
-        [JsonProperty("hardware")]
-        public List<HardwareDTO> Hardware { get; set; } = new List<HardwareDTO>();
+        public string osfKey { get; set; }
+
+        public List<HardwareDTO> hardware { get; set; } = new List<HardwareDTO>();
     }
 }

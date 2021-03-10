@@ -29,6 +29,7 @@
         public async Task<object> GetCustomer(InstalledBaseRequestModel model)
         {
             var token = await this.service.FindSession(model.Id);
+
             this.settings.InstalledBase.Headers[Constants.HttpHeaders.Authorization] = token.ToString();
 
             var url = $"{this.settings.InstalledBase.Url}{await this.httpHelperService.GenerateQueryParameters(model)}";

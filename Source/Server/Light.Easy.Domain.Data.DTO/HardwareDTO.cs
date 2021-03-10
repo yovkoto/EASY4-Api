@@ -8,13 +8,12 @@
 
     public class HardwareDTO : BaseModel<string>, IMapFrom<Hardware>
     {
-        [JsonProperty("businessCase")]
-        public EBusinessCase BusinessCase { get; set; }
+        public string osfKey { get; set; }
 
-        [JsonProperty("activationType")]
-        public EActivationType ActivationType { get; set; }
+        public EBusinessCase businessCase { get; set; }
 
-        [JsonProperty("options")]
-        public List<OptionDTO> Options { get; set; } = new List<OptionDTO>();
+        public EActivationType activationType { get; set; }
+
+        public List<OptionDTO> options { get; set; } = new List<OptionDTO>();
     }
 }

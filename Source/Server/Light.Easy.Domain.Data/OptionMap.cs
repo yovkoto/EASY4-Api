@@ -8,40 +8,32 @@
     [Table("StoreOptionMap")]
     public class OptionMap : BaseEntity<int>
     {
-        [JsonProperty("productHardwareId")]
-        public int ProductHardwareId { get; set; }
+        public int productHardwareId { get; set; }
 
-        [JsonProperty("productHardware")]
-        public virtual ProductHardware ProductHardware { get; set; }
+        public virtual ProductHardware productHardware { get; set; }
 
-        [JsonProperty("optionId")]
-        public int OptionId { get; set; }
+        public int optionId { get; set; }
 
-        [JsonProperty("option")]
-        public virtual Option Option { get; set; }
+        public virtual Option option { get; set; }
 
-        [JsonProperty("businessCaseId")]
-        public int BusinessCaseId { get; set; }
+        public int businessCaseId { get; set; }
 
-        [JsonProperty("activationTypeId")]
-        public int ActivationTypeId { get; set; }
+        public int activationTypeId { get; set; }
 
-        [JsonProperty("mandatory")]
-        public bool? Mandatory { get; set; }
+        public bool? mandatory { get; set; }
 
-        [JsonProperty("available")]
-        public bool? Available { get; set; }
+        public bool? available { get; set; }
 
         [NotMapped]
         public EBusinessCase BusinessCase
         {
             get
             {
-                return (EBusinessCase)this.BusinessCaseId;
+                return (EBusinessCase)this.businessCaseId;
             }
             set
             {
-                this.BusinessCaseId = (int)value;
+                this.businessCaseId = (int)value;
             }
         }
 
@@ -50,11 +42,11 @@
         {
             get
             {
-                return (EActivationType)this.ActivationTypeId;
+                return (EActivationType)this.activationTypeId;
             }
             set
             {
-                this.ActivationTypeId = (int)value;
+                this.activationTypeId = (int)value;
             }
         }
     }
