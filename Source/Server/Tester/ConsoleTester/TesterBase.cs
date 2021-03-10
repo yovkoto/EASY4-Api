@@ -43,7 +43,28 @@
                         new Light.Easy.Domain.Shared.Configuration.EasyContainer() {  }
                     },
                 },
-                Local = new ContainerConfiguration() { 
+                Local = new ContainerConfiguration() {
+                    /*
+                        MAGMA API User Credential - INT
+                        API-User: otelo-easy
+                        Password: 7AuYJnFqsM3JHRjW
+                        Client_ID: otelo-easy
+                        Client_Secret: sxUtTU6NvUbTFzSS
+
+                        MAGMA API User Credential - STAGE
+                        API-User: otelo-easy
+                        Password: oy9TKQn4RgJjGDwp
+
+                        Client_ID: otelo-easy
+                        Client_Secret: NhZaLmeS45SzzKMc
+
+                        Now:
+                            username = "otelo-easy",
+                            password = "7AuYJnFqsM3JHRjW",
+                            clientId = "otelo",
+                            clientSecret = "87BZfmQ4YBvNKBvN"
+
+                    */
                     Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyInterface>() { 
                         key == BrandKeys.Otelo ? 
                         new Light.Easy.Domain.Shared.Configuration.EasyInterface() { 
@@ -51,8 +72,8 @@
                             url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
                             username = "otelo-easy",
                             password = "7AuYJnFqsM3JHRjW",
-                            clientId = "otelo",
-                            clientSecret = "87BZfmQ4YBvNKBvN"
+                            clientId = "otelo-easy",
+                            clientSecret = "sxUtTU6NvUbTFzSS"
                         }
                         :
                         new Light.Easy.Domain.Shared.Configuration.EasyInterface() {

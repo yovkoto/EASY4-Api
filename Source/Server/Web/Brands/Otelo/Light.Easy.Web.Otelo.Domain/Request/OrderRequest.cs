@@ -5,6 +5,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
+    using System.Collections.Generic;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -25,6 +26,10 @@
                 product = new Model.Store.Product()
                 {
                     tariffIdentifier = int.Parse(data.selection.id),
+                    promotions = new List<Model.Store.Promotion>() { 
+                        //todo: replace with real mapping
+                        new Model.Store.Promotion() { id = int.Parse(data.selection.children[0].id) }
+                    },
                     hardwareInfo = new Model.Store.Hardware()
                     {
                         hardwareClassName = data.selection.children[0].id
