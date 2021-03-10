@@ -22,6 +22,7 @@
     using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
     using Serilog;
+    using MassTransit.MessageData;
 
     public class EasyStartupBase
     {
@@ -106,8 +107,11 @@
         private IBusControl ConfigureBus(IBusRegistrationContext context,
             IEnumerable<Type> consumers)
         {
+            IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
             var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
             {
+                rmq.UseMessageData(messageDataRepository);
+
                 rmq.Host(ContainerContext.Current.Configuration.Global.Bus.connection.url, host =>
                 {
                     host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);

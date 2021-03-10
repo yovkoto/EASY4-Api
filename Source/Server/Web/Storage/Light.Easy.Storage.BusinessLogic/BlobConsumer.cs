@@ -15,6 +15,6 @@
             this.storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
         }
 
-        public Task Consume(ConsumeContext<BlobFile> context) => this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, context.Message.Stream, context.Message.ContentType);
+        public async Task Consume(ConsumeContext<BlobFile> context) => await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, context.Message.Bytes, context.Message.ContentType);
     }
 }

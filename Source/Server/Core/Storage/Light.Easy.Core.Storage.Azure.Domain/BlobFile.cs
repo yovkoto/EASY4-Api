@@ -1,12 +1,10 @@
-﻿using System.IO;
-
-namespace Light.Easy.Core.Storage.Azure.Domain
+﻿namespace Light.Easy.Core.Storage.Azure.Domain
 {
     public interface BlobFile
     {
         string ContainerName { get; }
 
-        Stream Stream { get; }
+        byte[] Bytes { get; }
 
         string BlobName { get; }
 

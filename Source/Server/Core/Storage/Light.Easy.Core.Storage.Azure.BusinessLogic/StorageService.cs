@@ -28,13 +28,16 @@
             return res.Value.Content;
         }
 
-        public async Task<bool> Save(string blobName, string containerName, Stream stream, string contentType = "image/jpeg")
+        public async Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg")
         {
-            await this.CreateBlobContainerClient(containerName)
-                .GetBlobClient(blobName)
-                .UploadAsync(stream, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
+            using (var mem = new MemoryStream(bytes))
+            {
+                await this.CreateBlobContainerClient(containerName)
+                    .GetBlobClient(blobName)
+                    .UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
 
-            return true;
+                return true;
+            }
         }
 
         private BlobContainerClient CreateBlobContainerClient(string containerName)

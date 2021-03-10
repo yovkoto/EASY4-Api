@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -878,13 +877,13 @@
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
 
-                using var mem = new MemoryStream(docBytes);
+                // var mem = new MemoryStream(docBytes);
                 await this.bus.Publish<BlobFile>(new
                 {
                     ContainerName = "callback-documents",
                     BlobName = docName,
                     ContentType = "application/pdf",
-                    Stream = mem
+                    Bytes = docBytes
                 });
             }
             catch
