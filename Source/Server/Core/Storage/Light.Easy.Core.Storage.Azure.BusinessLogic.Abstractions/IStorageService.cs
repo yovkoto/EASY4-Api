@@ -7,6 +7,6 @@ namespace Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions
     {
         Task<Stream> GetByName(string blobName, string containerName);
 
-        Task<bool> Save(string blobName, string containerName, Stream stream, string contentType = "image/jpeg");
+        Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg");
     }
 }

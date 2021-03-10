@@ -111,7 +111,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebTesterMvc", "Tester\WebT
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebTester", "Tester\WebTester\WebTester.csproj", "{D8351684-4700-4003-889B-C8EDAD1487B7}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Dsl", "Web\Brands\DSL\Light.Easy.Web.Dsl\Light.Easy.Web.Dsl.csproj", "{3746BB8C-8623-495C-9683-71A5EC9F08E6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Dsl", "Web\Brands\Dsl\Light.Easy.Web.Dsl\Light.Easy.Web.Dsl.csproj", "{3746BB8C-8623-495C-9683-71A5EC9F08E6}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable", "Web\Brands\Cable\Light.Easy.Web.Cable\Light.Easy.Web.Cable.csproj", "{09292F3E-C65F-4DFE-BF3F-F0B2CA32835D}"
 EndProject

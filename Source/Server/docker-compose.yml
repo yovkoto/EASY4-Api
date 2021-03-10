@@ -31,6 +31,7 @@ services:
   restart: "unless-stopped"
   depends_on: 
    - rabbit
+   - redis
   networks:
    backend:
   ports:
@@ -43,6 +44,7 @@ services:
    - Easy__Global__Bus__connection__url=${BUS_URL}
    - Easy__Global__Bus__connection__username=${BUS_USER}
    - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
+   - Easy__Global__Cache__connection__url=${CACHE_URL}
    - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
   volumes:
@@ -71,6 +73,7 @@ services:
    - Easy__Global__Bus__connection__url=${BUS_URL}
    - Easy__Global__Bus__connection__username=${BUS_USER}
    - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
+   - Easy__Global__Cache__connection__url=${CACHE_URL}
   volumes:
    - ${HOST_HTTPS_VOLUME}
    - ./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1:/build2:ro

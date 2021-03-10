@@ -2,7 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -875,20 +874,16 @@
                 string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
                 string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
 
-                string docSavePath = Path.Combine(this.settings.Lig.StoragePath, docName);
-
-                this.logger.LogInformation($"Saved document {docName} to: {docSavePath}");
+                this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
 
-                await File.WriteAllBytesAsync(docSavePath, docBytes);
-
-                using var mem = new MemoryStream(docBytes);
+                // var mem = new MemoryStream(docBytes);
                 await this.bus.Publish<BlobFile>(new
                 {
                     ContainerName = "callback-documents",
                     BlobName = docName,
                     ContentType = "application/pdf",
-                    Stream = docBytes
+                    Bytes = docBytes
                 });
             }
             catch

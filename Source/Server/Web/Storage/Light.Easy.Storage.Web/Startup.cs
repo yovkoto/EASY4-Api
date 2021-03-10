@@ -1,5 +1,7 @@
 namespace Light.Easy.Storage.Web
 {
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Web;
     using Light.Easy.Storage.BusinessLogic;
@@ -21,6 +23,8 @@ namespace Light.Easy.Storage.Web
             services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
 
             this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer) });
+
+            services.AddTransient<IStorageService, StorageService>();
 
             services.AddControllers();
         }
