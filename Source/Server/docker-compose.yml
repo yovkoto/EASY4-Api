@@ -28,7 +28,7 @@ services:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
    args: 
-    - BuildPathSuffix=./bin/$buildEnv/netcoreapp3.1
+    - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1
   container_name: "easy4-storage"
   restart: "always"
 #  depends_on: 
@@ -57,7 +57,7 @@ services:
    context: .
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
    args: 
-    - BuildPathSuffix=./bin/$buildEnv/netcoreapp3.1
+    - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1
   container_name: "easy4-osf"
   restart: "always"
 #  depends_on:
@@ -68,6 +68,7 @@ services:
   ports:
    - "${ASPNETCORE_PORTS_OSF}:${ASPNETCORE_PORTS_OSF}"
   environment:
+   - HOST_HTTPS_PATH=${HOST_HTTPS_PATH}
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_OSF}
    - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
