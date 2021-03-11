@@ -1,6 +1,8 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.Domain;
+using Light.Easy.Web.Otelo.Domain.Model.Consent;
 using Light.Easy.Web.Otelo.Domain.Model.Customer;
+using Light.Easy.Web.Otelo.Domain.Model.Document;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,16 +11,41 @@ namespace Light.Easy.Web.Otelo.Domain.Response
 {
     public class CustomerResponse : OteloBaseResponse, IApiResponse<Model.Customer.Customer>
     {
-        Model.Customer.Customer IApiResponse<Model.Customer.Customer>.data { get; set; }
+        public new Model.Customer.Customer data { get; set; }
+    }
+
+    public class CustomerConsumptionResponse : OteloBaseResponse, IApiResponse<Model.Customer.Consumption>
+    {
+        public new Consumption data { get; set; }
+    }
+
+    public class CustomerConsentsGetResponse : OteloBaseResponse, IApiResponse<Consents>
+    {
+        public new Consents data { get; set; }
+    }
+
+    public class CustomerGdprGetResponse : OteloBaseResponse, IApiResponse<Gdpr>
+    {
+        public new Gdpr data { get; set; }
+    }
+
+    public class CustomerDocumentsResponse : OteloBaseResponse, IApiResponse<DocumentList>
+    {
+        public new DocumentList data { get; set; }
     }
 
     public class CustomerAvailablePromotionsResponse : OteloBaseResponse, IApiResponse<Model.Customer.AvailablePromotions>
     {
-        Model.Customer.AvailablePromotions IApiResponse<Model.Customer.AvailablePromotions>.data { get; set; }
+        public new AvailablePromotions data { get; set; }
     }
 
-    public class CustomerBookedProductResponse : OteloBaseResponse, IApiResponse<BookedProduct>
+    public class CustomerBookedProductsResponse : OteloBaseResponse, IApiResponse<BookedProduct>
     {
-        BookedProduct IApiResponse<BookedProduct>.data { get; set; }
+        public new BookedProduct data { get; set; }
+    }
+
+    public class CustomerBookableProductsResponse : OteloBaseResponse, IApiResponse<BookableProducts>
+    {
+        public new BookableProducts data { get; set; }
     }
 }

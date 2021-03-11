@@ -5,7 +5,7 @@
 
     public enum EFlat
     {
-        none
+        none, otelo, community, festnetz, otelo_festnetz, all
     }
 
     public class Tariff : Store.Product

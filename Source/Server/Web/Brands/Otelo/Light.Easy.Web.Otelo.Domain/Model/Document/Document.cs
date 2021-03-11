@@ -1,4 +1,6 @@
 ﻿using Light.Easy.Brand.Domain;
+using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Data.DTO.Base;
 using Light.Easy.Web.Otelo.Domain.Model.Booking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using Newtonsoft.Json;
@@ -34,7 +36,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Document
         public string processId { get; set; }
     }
 
-    public class DocumentList { 
+    public class DocumentList : BaseModel<string>, IContainsError
+    {
         public List<Document> documents { get; set; }
     }
 }

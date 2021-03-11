@@ -96,26 +96,33 @@
         {
             var response = new T();
 
-            if (request.successCodes.ToList().Contains((int)result.StatusCode))
+            try
             {
-                response = JsonConvert.DeserializeObject<T>(result.Raw);
-                response.ok = true;
-                //todo : solve smarter
-                if (response.data == null)
+                if (request.successCodes.ToList().Contains((int)result.StatusCode))
                 {
-                    response.data = JsonConvert.DeserializeObject<D>(result.Raw);
+                    response = JsonConvert.DeserializeObject<T>(result.Raw);
+                    response.ok = true;
+                    //todo : solve smarter
+                    if (response.data == null)
+                    {
+                        response.data = JsonConvert.DeserializeObject<D>(result.Raw);
+                    }
+                }
+                else
+                {
+                    //todo: handle smarter ... details is object or string
+                    try
+                    {
+                        response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                    }
+                    catch
+                    {
+                        // no need to further processing is being stored 
+                    }
                 }
             }
-            else
-            {
-                //todo: handle smarter ... details is object or string
-                try
-                {
-                    response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
-                }
-                catch { 
-                    // no need to further processing is being stored 
-                }
+            catch (Exception ex) {
+                Console.WriteLine(ex);
             }
 
             response.headers = result.Headers;

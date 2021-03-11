@@ -15,5 +15,7 @@
         public DateTime birthday { get; set; }
 
         public ECustomerLoginType type { get; set; }
+
+        public string customerId { get; set; }
     }
 }
