@@ -20,7 +20,7 @@
     public class OteloTester : TesterBase
     {
         public OteloTester() : base("otelo") { }
-        
+
         public override async Task Run() {
             var cache = new Cache(new RedisCache(new RedisCacheOptions()
                     {
@@ -62,9 +62,7 @@
                     type = EOperationResponse.Bus
                 }
             };
-
             var customer = await brandOtelo.GetCustomer(context);
-
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
@@ -90,12 +88,7 @@
                             id = HardwareClasses.items[0].id,
                             children = new List<Light.Easy.Domain.Shared.Models.Tree>(){ 
                                 new Light.Easy.Domain.Shared.Models.Tree() { 
-                                    id = "HW-I-V-SUB0-1",
-                                    children = new List<Light.Easy.Domain.Shared.Models.Tree>() { 
-                                        new Light.Easy.Domain.Shared.Models.Tree() { 
-                                            id = "998531"
-                                        }
-                                    }
+                                    id = "998531"
                                 }
                             }
                         }

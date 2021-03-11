@@ -44,28 +44,61 @@
         }
     }
 
+    public class CustomerConsentsRequest : CustomerRequest
+    {
+        public CustomerConsentsRequest(OperationContext context, bool update) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+
+            if (update)
+            {
+                this.url = $"/customers/{login.username}?channel={OteloBaseRequest.Channel}";
+                this.method = System.Net.Http.HttpMethod.Get;
+            }
+            else
+            {
+                this.url = $"/customers/{login.customerId}public new ";
+                this.method = System.Net.Http.HttpMethod.Patch;
+            }
+
+            this.authRequired = true;
+        }
+    }
 
     public class CustomerConsumptionRequest : CustomerRequest
     {
         public CustomerConsumptionRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/consumption/summary";
+            this.url = $"/customers/{login.username}/consumption/summary?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Get;
             this.authRequired = true;
         }
     }
 
-    public class CustomerDocuments : CustomerRequest
+    public class CustomerDocumentsGetRequest : CustomerRequest
     {
-        public CustomerDocuments(OperationContext context) : base(context)
+        public CustomerDocumentsGetRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+
+            //if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
+                this.url = $"/customers/{login.username}/documents?channel={OteloBaseRequest.Channel}";
+            //else
+            //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
+
+            this.method = System.Net.Http.HttpMethod.Get;
+            this.authRequired = true;
+        }
+    }
+
+    public class CustomerDocumentDownloadRequest : CustomerRequest
+    {
+        public CustomerDocumentDownloadRequest(OperationContext context) : base(context)
         {
             Model.Document.Document doc = this.operation.model as Model.Document.Document;
 
-            if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
-                this.url = $"/customers/{doc.login.username}/documents";
-            else
-                this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
+            this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
 
             this.method = System.Net.Http.HttpMethod.Get;
             this.authRequired = true;
@@ -84,19 +117,19 @@
         }
     }
 
-    public class CustomerBookedProducts : OteloBaseRequest
+    public class CustomerBookedProductsRequest : OteloBaseRequest
     {
-        public CustomerBookedProducts(OperationContext context) : base(context)
+        public CustomerBookedProductsRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/bookable_products?channel={OteloBaseRequest.Channel}";
+            this.url = $"/customers/{login.username}/booked-products?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Get;
             this.authRequired = true;
         }
     }
 
-    public class CustomerBookableProducts : OteloBaseRequest {
-        public CustomerBookableProducts(OperationContext context) : base(context)
+    public class CustomerBookableProductsRequest : OteloBaseRequest {
+        public CustomerBookableProductsRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/bookable_products?channel={OteloBaseRequest.Channel}";

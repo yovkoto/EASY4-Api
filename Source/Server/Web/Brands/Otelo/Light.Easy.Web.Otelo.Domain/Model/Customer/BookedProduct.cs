@@ -24,4 +24,10 @@
         [JsonProperty("active_promotions")]
         public List<Promotion> activePromotions { get; set; }
     }
+
+    public class BookableProducts
+    { 
+        [JsonProperty("bookable_tariffs")]
+        public IEnumerable<Tariff> tariffs { get; set; }
+    }
 }

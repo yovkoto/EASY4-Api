@@ -28,7 +28,7 @@
                     tariffIdentifier = int.Parse(data.selection.id),
                     promotions = new List<Model.Store.Promotion>() { 
                         //todo: replace with real mapping
-                        new Model.Store.Promotion() { id = int.Parse(data.selection.children[0].id) }
+                        new Model.Store.Promotion() { id = int.Parse(data.selection.children[0].children[0].id) }
                     },
                     hardwareInfo = new Model.Store.Hardware()
                     {

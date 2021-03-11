@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using System;
 
@@ -21,6 +22,8 @@
         /// used for: otelo
         /// </summary>
         public string securityAnswer { get; set; }
+
+        public IEquatable<ContractDTO> contracts { get; set; }
 
         public Address address { get; set; }
 

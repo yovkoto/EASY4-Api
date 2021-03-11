@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
@@ -21,12 +22,14 @@
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
 
-    public class OteloBrandService : IBrandContainerService
+    public class OteloBrandService : BaseService, IBrandContainerService
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
         readonly ICache cache;
         readonly AuthTokenRepository tokenRepository;
+
+        readonly CustomerService customerService;
 
         public OteloBrandService(
             IBrandApiService brandApiService,
@@ -38,6 +41,8 @@
             this.cache = cache;
 
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
+
+            this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.cache, this.tokenRepository);
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -53,15 +58,9 @@
             return prodEpm;
         }
 
-        public async Task<Domain.Model.Customer.Customer> GetCustomer(OperationContext operation)
+        public async Task<CustomerDTO> GetCustomer(OperationContext operation)
         {
-            Customer c = new Customer();
-
-            var token = await this.tokenRepository.Get(operation);
-
-            var r = this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
-
-            return r.data;
+            return await this.customerService.GetCustomer(operation);
         }
 
         public void Order(OperationContext operation)
@@ -102,38 +101,6 @@
         public IApiResponse<Domain.Model.Validation.Payment> ValidatePayment(OperationContext operation)
         {
             return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
-        }
-
-        IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
-        {
-            if (request.authRequired)
-            {
-                this.AppendSecurity(request, authorization);
-            }
-
-            return request;
-        }
-
-        void AppendSecurity(IApiRequest request, AuthToken authorization)
-        {
-            if (request.headers == null) request.headers = new System.Collections.Generic.Dictionary<string, string>();
-
-            //request.headers.Add(Constants.Security.XChecksum, this.ComputeXToken(request, ""));
-            //request.headers.Add(Constants.Security.XToken, authorization.token.accessToken);
-            request.headers.Add(Constants.Security.Authorization, "Bearer " + authorization.token.accessToken);
-        }
-
-        string ComputeXToken(IApiRequest request, string xtoken)
-        {
-            SHA1 hash = SHA1CryptoServiceProvider.Create();
-            string data = request.model == null ? "" : JsonConvert.SerializeObject(request.model);
-
-            string dataString = string.Format("{0}#{1}#{2}", request.url, xtoken, data);
-            byte[] plainTextBytes = Encoding.ASCII.GetBytes(dataString);
-            byte[] hashBytes = hash.ComputeHash(plainTextBytes);
-            string localChecksum = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
-
-            return localChecksum;
         }
     }
 }
