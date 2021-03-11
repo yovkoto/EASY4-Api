@@ -29,14 +29,6 @@
             return Ok(r);
         }
 
-        //[HttpPost]
-        //public async Task<IActionResult> GetPortfolio(EasyMicroserviceOperation operation)
-        //{
-        //    var r = await PortfolioBusRequest.Start(this.publisher, operation);
-
-        //    return Ok(r);
-        //}
-
         async Task RequestPortfolio() 
         {
             await this.publisher.Publish<IPortfolioRequest>(new

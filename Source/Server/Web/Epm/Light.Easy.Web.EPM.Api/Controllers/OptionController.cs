@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;

@@ -6,7 +6,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreProduct")]
+    [Table("Product", Schema = Brand.Schema)]
     public class Product : BaseEntityNameKey<int>
     {
         public string osfKey { get; set; }

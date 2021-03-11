@@ -2,16 +2,15 @@
 using Light.Easy.Domain.DataAccess;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
+using Light.Easy.Domain.Data;
+using Light.Easy.Domain.Data.Context;
 
 namespace Light.Easy.Web.Log.DataAccess
 {
-    public class BookingDbContext : SqlServerDbContext
+    public class BookingDbContext : EasyDbContext
     {
-        private readonly string connectionString;
-
-        public BookingDbContext(IConfiguration configuration) : base()
+        public BookingDbContext(IConfiguration configuration) : base(configuration, "booking")
         {
-            this.connectionString = configuration.GetConnectionString("booking");
         }
 
         public override string ConnectionString
@@ -32,8 +31,8 @@ namespace Light.Easy.Web.Log.DataAccess
 
         public DbSet<Customer> customers { get; set; }
 
-        public DbSet<Product> products { get; set; }
+        public DbSet<Booking.Domain.Product> products { get; set; }
 
-        public DbSet<Option> options { get; set; }
+        public DbSet<Booking.Domain.Option> options { get; set; }
     }
 }

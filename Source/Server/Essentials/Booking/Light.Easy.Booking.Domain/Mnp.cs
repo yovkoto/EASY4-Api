@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    [Table("Mnp", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("Mnp", Schema = EntityBase.DefaultSchema)]
     public class Mnp : BaseEntity<int>
     {
         public int orderId { get; set; }

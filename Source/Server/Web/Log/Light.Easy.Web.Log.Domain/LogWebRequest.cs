@@ -19,6 +19,8 @@
 
         public Guid operationId { get; set; }
 
+        public Guid? parentId { get; set; }
+
         public string container { get; set; }
 
         public string username { get; set; }

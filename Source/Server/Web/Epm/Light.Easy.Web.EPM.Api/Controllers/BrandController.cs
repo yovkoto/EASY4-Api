@@ -5,13 +5,13 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Store.BusinessLogic;
-    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Web.EPM.BusinessLogic;
 
     public class BrandController : ReadController<Brand, int>
     {

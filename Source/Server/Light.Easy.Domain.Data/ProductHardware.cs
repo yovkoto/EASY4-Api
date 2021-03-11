@@ -5,7 +5,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreProductHardware")]
+    [Table("ProductHardware", Schema = Brand.Schema)]
     public class ProductHardware : BaseEntity<int>
     {
         public int productId { get; set; }

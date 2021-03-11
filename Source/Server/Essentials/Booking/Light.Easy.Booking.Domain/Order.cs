@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    [Table("Order", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("Order", Schema = EntityBase.DefaultSchema)]
     public class Order : BaseEntityChanged<Guid>
     {
         public DateTime activationDate { get; set; }

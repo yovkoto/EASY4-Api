@@ -23,6 +23,8 @@
     {
         public Guid id { get; set; }
 
+        public Guid? parentId { get; set; }
+
         public object model { get; set; }
 
         public ERequestType type { get; set; }

@@ -5,7 +5,7 @@ using System.Text;
 namespace Light.Easy.Booking.Domain
 {
 
-    public class BookingEntityBase
+    public class EntityBase
     {
         public const string DefaultSchema = "booking";
     }

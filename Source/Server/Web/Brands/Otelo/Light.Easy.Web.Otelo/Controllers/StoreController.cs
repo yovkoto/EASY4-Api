@@ -1,15 +1,14 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.Web;
 
     public class PortfolioController : WebStoreController
     {
-        IBrandService brandService;
+        //IBrandService brandService;
 
-        public PortfolioController(IBrandService brandService) {
-            this.brandService = brandService;
-        }
+        //public PortfolioController(IBrandService brandService) {
+        //    this.brandService = brandService;
+        //}
 
         //[HttpGet]
         //[Route("{action}")]

@@ -13,7 +13,7 @@ namespace Light.Easy.Booking.Domain
         boniCheck = 4
     }
 
-    [Table("Document", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("Document", Schema = EntityBase.DefaultSchema)]
     public class Document : BaseEntityAddress<Guid>
     {
         public int orderId { get; set; }

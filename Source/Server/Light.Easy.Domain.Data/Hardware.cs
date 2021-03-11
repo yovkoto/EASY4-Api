@@ -4,7 +4,7 @@
     using Newtonsoft.Json;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreHardware")]
+    [Table("Hardware", Schema = Brand.Schema)]
 
     public class Hardware : BaseEntityNameKey<int>
     {

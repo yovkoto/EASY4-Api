@@ -52,13 +52,13 @@
 
             if (update)
             {
-                this.url = $"/customers/{login.username}?channel={OteloBaseRequest.Channel}";
-                this.method = System.Net.Http.HttpMethod.Get;
+                this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
+                this.method = System.Net.Http.HttpMethod.Patch;
             }
             else
             {
-                this.url = $"/customers/{login.customerId}public new ";
-                this.method = System.Net.Http.HttpMethod.Patch;
+                this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
+                this.method = System.Net.Http.HttpMethod.Get;
             }
 
             this.authRequired = true;

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    [Table("DeliverySite", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("DeliverySite", Schema = EntityBase.DefaultSchema)]
     public class DeliverySite : BaseEntityAddress<int>
     {
         public int orderId { get; set; }
@@ -14,7 +14,7 @@ namespace Light.Easy.Booking.Domain
         public virtual Order order { get; set; }
     }
 
-    [Table("InstallationSite", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("InstallationSite", Schema = EntityBase.DefaultSchema)]
     public class InstallationSite : DeliverySite
     {
     }

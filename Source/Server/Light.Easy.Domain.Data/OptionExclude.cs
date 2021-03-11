@@ -3,7 +3,7 @@
     using Newtonsoft.Json;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreOptionExclude")]
+    [Table("OptionExclude", Schema = Brand.Schema)]
     public class OptionExclude
     {
         public int optionId { get; set; }

@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    [Table("Step", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("Step", Schema = EntityBase.DefaultSchema)]
     public class Step : BaseEntityChanged<int>
     {
         public int statusId { get; set; }

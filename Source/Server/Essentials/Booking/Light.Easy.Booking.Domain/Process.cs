@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    [Table("Process", Schema = BookingEntityBase.DefaultSchema)]
+    [Table("Process", Schema = EntityBase.DefaultSchema)]
     public class Process : BaseEntityChanged<Guid>
     {
         public virtual ICollection<Order> orders { get; set; }

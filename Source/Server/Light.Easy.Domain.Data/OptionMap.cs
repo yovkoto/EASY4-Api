@@ -5,7 +5,7 @@
     using Newtonsoft.Json;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreOptionMap")]
+    [Table("OptionMap", Schema = Brand.Schema)]
     public class OptionMap : BaseEntity<int>
     {
         public int productHardwareId { get; set; }

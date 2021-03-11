@@ -5,9 +5,11 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("StoreBrand")]
+    [Table("Brand", Schema = Brand.Schema)]
     public class Brand : BaseEntityNameKey<int>
     {
+        public const string Schema = "epm";
+
         public ICollection<Product> products { get; set; }
 
         public ICollection<Option> options { get; set; }

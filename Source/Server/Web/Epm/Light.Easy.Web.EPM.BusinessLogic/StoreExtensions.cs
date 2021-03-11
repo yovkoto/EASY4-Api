@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Store.BusinessLogic
+﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;

@@ -45,6 +45,7 @@
             //todo: wrap smarter
             log.url = nr.Request.Url;
             log.operationId = request.operation.id;
+            log.parentId = request.operation.parentId;
             log.container = ContainerContext.Current.Configuration.AppKey;
             log.username = request.operation.principal.Identity.Name;
             log.responseHeaders = response.GetHeaders();

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Store.BusinessLogic
+﻿namespace Light.Easy.EPM.BusinessLogic
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;

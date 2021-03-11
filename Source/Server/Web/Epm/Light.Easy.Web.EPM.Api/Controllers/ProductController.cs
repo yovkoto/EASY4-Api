@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.Extensions.Logging;
 
     public class ProductController : ReadController<Product, int>

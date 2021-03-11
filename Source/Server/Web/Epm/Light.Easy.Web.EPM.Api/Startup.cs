@@ -3,9 +3,10 @@ namespace Light.Easy.Web.EPM.Api
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Store.BusinessLogic;
-    using Light.Easy.Store.DataAccess;
-    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.EPM.BusinessLogic;
+    using Light.Easy.EPM.DataAccess;
+    using Light.Easy.EPM.DataAccess.Abstractions;
+    using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -35,7 +36,7 @@ namespace Light.Easy.Web.EPM.Api
             }
 
             services
-                .AddWebService<StoreDbContext>(this.Configuration)
+                .AddWebService<EpmDbContext>(this.Configuration)
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IProductRepository, ProductRepository>()
