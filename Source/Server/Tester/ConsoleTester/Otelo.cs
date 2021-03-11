@@ -28,7 +28,7 @@
                         {
                             AbortOnConnectFail = false,
                             SyncTimeout = 3000,
-                            EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } }
+                            EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
                         }
                     }
             ));

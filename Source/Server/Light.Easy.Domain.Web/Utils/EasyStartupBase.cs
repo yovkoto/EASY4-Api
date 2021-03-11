@@ -96,7 +96,7 @@
 
             services.AddStackExchangeRedisCache(options =>
             {
-                options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.connection.url);
+                options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
                 options.ConfigurationOptions.AbortOnConnectFail = true;
                 options.ConfigurationOptions.SyncTimeout = 3000;
             });
@@ -112,10 +112,10 @@
             {
                 rmq.UseMessageData(messageDataRepository);
 
-                rmq.Host(ContainerContext.Current.Configuration.Global.Bus.connection.url, host =>
+                rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
                 {
-                    host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);
-                    host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
+                    host.Username(ContainerContext.Current.Configuration.Global.Bus.Connection.Username);
+                    host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
                 });
 
                 rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);

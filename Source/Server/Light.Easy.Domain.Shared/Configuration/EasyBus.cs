@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Configuration
 {
-    public class EasyBus 
+    public class EasyBus
     {
-        public EasyInterface connection { get; set; }
+        public EasyConnection Connection { get; set; }
     }
 }
