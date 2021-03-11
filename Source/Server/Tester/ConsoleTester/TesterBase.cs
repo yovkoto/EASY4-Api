@@ -32,7 +32,7 @@
                 },
                 Global = new Light.Easy.Domain.Shared.Configuration.EasyConfiguration.ContainerConfiguration()
                 {
-                    Cache = new Light.Easy.Domain.Shared.Configuration.EasyBus()
+                    Cache = new Light.Easy.Domain.Shared.Configuration.EasyCacheConfiguration()
                     {
                         Connection = new Light.Easy.Domain.Shared.Configuration.EasyConnection()
                         {

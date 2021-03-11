@@ -43,10 +43,11 @@ services:
    - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_STORAGE}
    - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
    - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
-   - Easy__Global__Bus__connection__url=${BUS_URL}
-   - Easy__Global__Bus__connection__username=${BUS_USER}
-   - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
-   - Easy__Global__Cache__connection__url=${CACHE_URL}
+   - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+   - Easy__Global__Bus__Connection__Url=${BUS_URL}
+   - Easy__Global__Bus__Connection__Username=${BUS_USER}
+   - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
+   - Easy__Global__Cache__Connection__Url=${CACHE_URL}
    - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
@@ -71,10 +72,11 @@ services:
    - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_OSF}
    - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
    - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
-   - Easy__Global__Bus__connection__url=${BUS_URL}
-   - Easy__Global__Bus__connection__username=${BUS_USER}
-   - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
-   - Easy__Global__Cache__connection__url=${CACHE_URL}
+   - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+   - Easy__Global__Bus__Connection__Url=${BUS_URL}
+   - Easy__Global__Bus__Connection__Username=${BUS_USER}
+   - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
+   - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
 #  easy4-gateway:
 #    image: ${DOCKER_REGISTRY-}easy4-gateway
@@ -91,7 +93,7 @@ services:
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5005
-#      - Easy__Global__Bus__connection__url=rabbit
+#      - Easy__Global__Bus__Connection__Url=rabbit
 #    volumes:
 #      - ./Web/Gateways/Light.Easy.Web.Gateway/bin/Debug/netcoreapp3.1:/build2:ro
 
@@ -146,7 +148,7 @@ services:
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5003
-#      - Easy__Global__Bus__connection__url=rabbit
+#      - Easy__Global__Bus__Connection__Url=rabbit
 #    volumes:
 #      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2:ro
 
