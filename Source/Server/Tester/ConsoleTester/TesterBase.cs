@@ -32,11 +32,11 @@
                 },
                 Global = new Light.Easy.Domain.Shared.Configuration.EasyConfiguration.ContainerConfiguration()
                 {
-                    Cache = new Light.Easy.Domain.Shared.Configuration.EasyBus()
+                    Cache = new Light.Easy.Domain.Shared.Configuration.EasyCacheConfiguration()
                     {
-                        connection = new Light.Easy.Domain.Shared.Configuration.EasyInterface()
+                        Connection = new Light.Easy.Domain.Shared.Configuration.EasyConnection()
                         {
-                            url = "localhost:6379"
+                            Url = "localhost:6379"
                         }
                     },
                     Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer> {
@@ -65,22 +65,22 @@
                             clientSecret = "87BZfmQ4YBvNKBvN"
 
                     */
-                    Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyInterface>() { 
+                    Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyConnection>() { 
                         key == BrandKeys.Otelo ? 
-                        new Light.Easy.Domain.Shared.Configuration.EasyInterface() { 
-                            id = ContainerContext.ApiBrand,
-                            url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
-                            username = "otelo-easy",
-                            password = "7AuYJnFqsM3JHRjW",
-                            clientId = "otelo-easy",
-                            clientSecret = "sxUtTU6NvUbTFzSS"
+                        new Light.Easy.Domain.Shared.Configuration.EasyConnection() { 
+                            Id = ContainerContext.ApiBrand,
+                            Url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
+                            Username = "otelo-easy",
+                            Password = "7AuYJnFqsM3JHRjW",
+                            ClientId = "otelo-easy",
+                            ClientSecret = "sxUtTU6NvUbTFzSS"
                         }
                         :
-                        new Light.Easy.Domain.Shared.Configuration.EasyInterface() {
-                            id = ContainerContext.ApiBrand,
-                            url = "https://devproxy-int-kabel.tradelight.net",
-                            username = "PM019501",
-                            password = "e7e2b4ce429709e58036f3702ac63264906b69ec"
+                        new Light.Easy.Domain.Shared.Configuration.EasyConnection() {
+                            Id = ContainerContext.ApiBrand,
+                            Url = "https://devproxy-int-kabel.tradelight.net",
+                            Username = "PM019501",
+                            Password = "e7e2b4ce429709e58036f3702ac63264906b69ec"
                         }
                     }
                 }

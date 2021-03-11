@@ -74,18 +74,18 @@
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = ContainerContext.Current.Configuration
-                .Local.Interfaces.Where(x => x.id == ContainerContext.ApiBrand).First();
+                .Local.Interfaces.Where(x => x.Id == ContainerContext.ApiBrand).First();
 
             var nr = new NetRequest()
             {
-                Url = NetPath.Combine(brandApi.url, request.url),
+                Url = NetPath.Combine(brandApi.Url, request.url),
                 Data = request.model,
                 Method = request.method,
                 Headers = request.headers,
-                Credentials = string.IsNullOrEmpty(brandApi.username) ? null : new NetCredentials()
+                Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials()
                 {
-                    Username = brandApi.username,
-                    Password = brandApi.password
+                    Username = brandApi.Username,
+                    Password = brandApi.Password
                 }
             };
 

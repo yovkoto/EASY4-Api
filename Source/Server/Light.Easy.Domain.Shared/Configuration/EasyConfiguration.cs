@@ -11,9 +11,9 @@
 
             public EasyBus Bus { get; set; }
 
-            public EasyBus Cache { get; set; }
+            public EasyCacheConfiguration Cache { get; set; }
 
-            public List<EasyInterface> Interfaces { get; set; }
+            public List<EasyConnection> Interfaces { get; set; }
         }
 
         public static string Key => "Easy";

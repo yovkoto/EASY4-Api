@@ -27,6 +27,8 @@ services:
   build:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
+   args: 
+    - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1
   container_name: "easy4-storage"
   restart: "always"
 #  depends_on: 
@@ -39,23 +41,23 @@ services:
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_STORAGE}
-   - ASPNETCORE_Kestrel__Certificates__Default__Path=${ASPNETCORE_HTTPS_PATH}
-   - ASPNETCORE_Kestrel__Certificates__Default__Password=${ASPNETCORE_HTTPS_PASS}
-   - Easy__Global__Bus__connection__url=${BUS_URL}
-   - Easy__Global__Bus__connection__username=${BUS_USER}
-   - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
-   - Easy__Global__Cache__connection__url=${CACHE_URL}
+   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
+   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
+   - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+   - Easy__Global__Bus__Connection__Url=${BUS_URL}
+   - Easy__Global__Bus__Connection__Username=${BUS_USER}
+   - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
+   - Easy__Global__Cache__Connection__Url=${CACHE_URL}
    - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
-  volumes:
-   - ${HOST_HTTPS_VOLUME}
-   - ./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1:/build2:ro
 
  easy4-osf:
   image: ${DOCKER_REGISTRY-}easy4-osf
   build:
    context: .
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
+   args: 
+    - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1
   container_name: "easy4-osf"
   restart: "always"
 #  depends_on:
@@ -66,17 +68,16 @@ services:
   ports:
    - "${ASPNETCORE_PORTS_OSF}:${ASPNETCORE_PORTS_OSF}"
   environment:
+   - HOST_HTTPS_PATH=${HOST_HTTPS_PATH}
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_OSF}
-   - ASPNETCORE_Kestrel__Certificates__Default__Path=${ASPNETCORE_HTTPS_PATH}
-   - ASPNETCORE_Kestrel__Certificates__Default__Password=${ASPNETCORE_HTTPS_PASS}
-   - Easy__Global__Bus__connection__url=${BUS_URL}
-   - Easy__Global__Bus__connection__username=${BUS_USER}
-   - Easy__Global__Bus__connection__password=${BUS_PASSWORD}
-   - Easy__Global__Cache__connection__url=${CACHE_URL}
-  volumes:
-   - ${HOST_HTTPS_VOLUME}
-   - ./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1:/build2:ro
+   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
+   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
+   - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+   - Easy__Global__Bus__Connection__Url=${BUS_URL}
+   - Easy__Global__Bus__Connection__Username=${BUS_USER}
+   - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
+   - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
 #  easy4-gateway:
 #    image: ${DOCKER_REGISTRY-}easy4-gateway
@@ -93,7 +94,7 @@ services:
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5005
-#      - Easy__Global__Bus__connection__url=rabbit
+#      - Easy__Global__Bus__Connection__Url=rabbit
 #    volumes:
 #      - ./Web/Gateways/Light.Easy.Web.Gateway/bin/Debug/netcoreapp3.1:/build2:ro
 
@@ -148,7 +149,7 @@ services:
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
 #      - ASPNETCORE_URLS=https://+:5003
-#      - Easy__Global__Bus__connection__url=rabbit
+#      - Easy__Global__Bus__Connection__Url=rabbit
 #    volumes:
 #      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2:ro
 
@@ -172,6 +173,4 @@ services:
 
 networks:
   backend:
-    driver: bridge
-  cache:
     driver: bridge

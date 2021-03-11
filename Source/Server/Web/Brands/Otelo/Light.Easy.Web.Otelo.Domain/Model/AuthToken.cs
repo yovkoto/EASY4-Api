@@ -75,13 +75,13 @@
         {
             AuthTokenRequest r = new AuthTokenRequest() { operation = context };
 
-            EasyInterface config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.id == ContainerContext.ApiBrand).First();
+            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == ContainerContext.ApiBrand).First();
 
             r.model = customer.type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
                 new AuthTokenRequestData()
                 {
-                    client_id = config.clientId,
-                    client_secret = config.clientSecret,
+                    client_id = config.ClientId,
+                    client_secret = config.ClientSecret,
                     grant_type = "password",
                     username = this.customer.username,
                     password = HttpUtility.UrlEncode(customer.password),

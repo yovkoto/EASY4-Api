@@ -23,6 +23,8 @@
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
     using Serilog;
     using MassTransit.MessageData;
+    using MassTransit.Azure.ServiceBus.Core.Configurators;
+    using Microsoft.Azure.ServiceBus.Primitives;
 
     public class EasyStartupBase
     {
@@ -96,7 +98,7 @@
 
             services.AddStackExchangeRedisCache(options =>
             {
-                options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.connection.url);
+                options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
                 options.ConfigurationOptions.AbortOnConnectFail = true;
                 options.ConfigurationOptions.SyncTimeout = 3000;
             });
@@ -108,35 +110,75 @@
             IEnumerable<Type> consumers)
         {
             IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
-            var bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
+            IBusControl bus = null;
+            if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
-                rmq.UseMessageData(messageDataRepository);
-
-                rmq.Host(ContainerContext.Current.Configuration.Global.Bus.connection.url, host =>
+                bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
                 {
-                    host.Username(ContainerContext.Current.Configuration.Global.Bus.connection.username);
-                    host.Password(ContainerContext.Current.Configuration.Global.Bus.connection.password);
-                });
+                    rmq.UseMessageData(messageDataRepository);
 
-                rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-                rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
-                rmq.UseHealthCheck(context);
-
-                if (consumers != null)
-                {
-                    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+                    rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
                     {
-                        endpoint.ConfigureConsumer(context, consumer);
-                    }));
-                }
+                        host.Username(ContainerContext.Current.Configuration.Global.Bus.Connection.Username);
+                        host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
+                    });
 
-                rmq.UseDelayedExchangeMessageScheduler();
-                rmq.Lazy = true;
-                rmq.UseInMemoryOutbox();
-                rmq.ConfigureEndpoints(context);
-            });
+                    rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+                    rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                    rmq.UseHealthCheck(context);
 
-            Log.Logger.Information($"bus started for: {ContainerContext.Current.Configuration.AppKey}");
+                    if (consumers != null)
+                    {
+                        consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+                        {
+                            endpoint.ConfigureConsumer(context, consumer);
+                        }));
+                    }
+
+                    rmq.UseDelayedExchangeMessageScheduler();
+                    rmq.Lazy = true;
+                    rmq.UseInMemoryOutbox();
+                    rmq.ConfigureEndpoints(context);
+                });
+            }
+            else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
+            {
+                bus = Bus.Factory.CreateUsingAzureServiceBus(cfg =>
+                {
+                    cfg.UseMessageData(messageDataRepository);
+
+                    var settings = new HostSettings
+                    {
+                        ServiceUri = new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url),
+                        TokenProvider = TokenProvider.CreateManagedIdentityTokenProvider()
+                    };
+
+                    cfg.Host(settings);
+
+                    cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+                    cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                    cfg.UseHealthCheck(context);
+
+                    if (consumers != null)
+                    {
+                        consumers.ForEach(consumer => cfg.ReceiveEndpoint(consumer.FullName, endpoint =>
+                        {
+                            endpoint.ConfigureConsumer(context, consumer);
+                        }));
+                    }
+
+                    cfg.UseDelayedExchangeMessageScheduler();
+                    cfg.UseInMemoryOutbox();
+                    cfg.ConfigureEndpoints(context);
+                });
+            }
+
+            if (bus == null)
+            {
+                throw new InvalidOperationException("Invalid broker type in configuration.");
+            }
+
+            Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
 
             bus.Start();
             return bus;
