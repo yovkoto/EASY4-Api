@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    [Table("OrderProduct", Schema = EntityBase.DefaultSchema)]
+    [Table("Product", Schema = EntityBase.DefaultSchema)]
     public class Product : BaseEntity<int>
     {
         public string productId { get; set; }
@@ -15,20 +15,10 @@ namespace Light.Easy.Booking.Domain
 
         public string catId { get; set; }
 
-        public int orderId { get; set; }
+        //public int orderId { get; set; }
 
         public virtual Order order { get; set; }
 
         public virtual ICollection<Option> options { get; set; }
-    }
-
-    [Table("Option", Schema = EntityBase.DefaultSchema)]
-    public class Option : BaseEntity<int>
-    {
-        public string optionId { get; set; }
-
-        public int productId { get; set; }
-
-        public virtual Product product { get; set; }
     }
 }

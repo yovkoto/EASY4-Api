@@ -5,7 +5,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="5.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
+    <ProjectReference Include="..\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Booking.Domain\Light.Easy.Booking.Domain.csproj" />
   </ItemGroup>
 

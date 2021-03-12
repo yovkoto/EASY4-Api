@@ -9,7 +9,7 @@ namespace Light.Easy.Booking.Domain
     [Table("Mnp", Schema = EntityBase.DefaultSchema)]
     public class Mnp : BaseEntity<int>
     {
-        public int orderId { get; set; }
+        public Guid orderId { get; set; }
 
         public virtual Order order { get; set; }
     }
