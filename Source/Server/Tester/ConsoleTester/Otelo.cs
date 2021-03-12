@@ -24,7 +24,7 @@
         public override async Task Run() {
             var cache = new Cache(new RedisCache(new RedisCacheOptions()
                     {
-                        ConfigurationOptions= new ConfigurationOptions()
+                        ConfigurationOptions = new ConfigurationOptions()
                         {
                             AbortOnConnectFail = false,
                             SyncTimeout = 3000,

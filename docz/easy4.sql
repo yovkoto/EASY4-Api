@@ -9,6 +9,7 @@ use easy4_raw;
 --CREATE SCHEMA type;
 --CREATE SCHEMA log;
 --CREATE SCHEMA epm;
+--CREATE SCHEMA booking;
 
 drop table epm.OptionMap;
 drop table epm.OptionExclude;
@@ -98,7 +99,6 @@ insert into epm.Hardware  (id, brandId, [key], name) values(3, 2, 'iphone', 'Ote
 insert into epm.Hardware  (id, brandId, [key], osfKey, name) values(4, 3, 'homebox', 'H3C', 'HomeBox Fritz!Box 6490');
 set identity_insert epm.Hardware   off;
 
-
 create table epm.[Option] 
 (
 	id int identity(1,1) primary key,
@@ -130,22 +130,11 @@ create table epm.ProductHardware
 	hardwareId int foreign key references epm.Hardware(id)
 );
 
---select * from StoreProductHardware;
 insert into epm.ProductHardware(productId, hardwareId) values(1,1);
 insert into epm.ProductHardware(productId, hardwareId) values(1,2);
 insert into epm.ProductHardware(productId, hardwareId) values(2,1);
 insert into epm.ProductHardware(productId, hardwareId) values(3,3);
 insert into epm.ProductHardware(productId, hardwareId) values(4,4);
-
-
-ALTER SCHEMA epm TRANSFER OBJECT::store.Brand; 
-ALTER SCHEMA epm TRANSFER OBJECT::store.Product; 
-ALTER SCHEMA epm TRANSFER OBJECT::store.Hardware; 
-ALTER SCHEMA epm TRANSFER OBJECT::store.[Option]; 
-ALTER SCHEMA epm TRANSFER OBJECT::store.OptionMap; 
-ALTER SCHEMA epm TRANSFER OBJECT::store.ProductHardware; 
-ALTER SCHEMA epm TRANSFER OBJECT::store.OptionExclude; 
-
 
 create table epm.OptionMap(
 	id int identity(1,1) primary key,
@@ -157,7 +146,7 @@ create table epm.OptionMap(
 	mandatory bit null,
 	available bit null,
 
-	optionId int foreign key references StoreOption(id)
+	optionId int foreign key references epm.[Option](id)
 );
 
 insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 1);
@@ -186,21 +175,119 @@ insert into epm.OptionExclude(optionId, excludeId) values(1,3);
 insert into epm.OptionExclude(optionId, excludeId) values(1,4);
 
 
-select 
-	b.name as brand,
-	p.name as product	,
-	h.name as hardware	,
-	s.name as service	,
-	bc.name as business_case,
-	ac.name as activation_type
-from epm.OptionMap m
-inner join epm.ProductHardware ph on ph.id = m.productHardwareId
-inner join epm.[Option] s on s.id = m.optionId
-inner join epm.Product p on p.id = ph.productId
-inner join epm.Brand b on b.id = p.brandId
-inner join epm.Hardware h on h.id = ph.hardwareId
-inner join type.businesscase bc on bc.id = m.businesscaseId
-inner join type.activationtype ac on ac.id = m.activationtypeId;
+create table epm.OptionMap(
+	id int identity(1,1) primary key,
+	productHardwareId int foreign key references epm.ProductHardware(id),
+
+	businesscaseId int		foreign key references [type].[businesscase](id),
+	activationtypeId int	foreign key references [type].[activationtype](id),
+	
+	mandatory bit null,
+	available bit null,
+
+	optionId int foreign key references StoreOption(id)
+);
+
+
+/*booking*/
+
+if object_id('booking.Mnp') is not null  drop table booking.Mnp;
+if object_id('booking.DeliverySite') is not null  drop table booking.DeliverySite;
+if object_id('booking.InstallationSite') is not null  drop table booking.InstallationSite;
+if object_id('booking.Option') is not null  drop table booking.[Option];
+if object_id('booking.Product') is not null  drop table booking.Product;
+if object_id('booking.Customer') is not null  drop table booking.Customer;
+if object_id('booking.Order') is not null  drop table booking.[Order];
+if object_id('booking.Process') is not null  drop table booking.Process;
+
+create table booking.Process(
+	id uniqueidentifier primary key default newid(),
+	changed datetime default getdate(),
+
+	username varchar(31) not null,
+);
+
+create table booking.[Order](
+	id uniqueidentifier primary key default newid(),
+	changed datetime default getdate(),
+
+	brandId varchar(15),
+
+	activationDate datetime	null,
+	portationDate datetime	null,
+
+	activationTypeId int foreign key references [type].[activationtype](id),
+
+	processId uniqueidentifier foreign key references booking.[Process](id)
+);
+
+create table booking.Customer(
+	id int identity(1,1) primary key,
+	
+	firstname varchar(31),
+	surname   varchar(31),
+
+	processId uniqueidentifier foreign key references booking.[Process](id),
+);
+
+create table booking.Mnp (
+	id int identity(1,1) primary key,
+	
+	firstname varchar(31),
+	surname   varchar(31),
+
+	orderId uniqueidentifier foreign key references booking.[Order](id),
+);
+
+create table booking.[Product] (
+	id int identity(1,1) primary key,
+	
+	productId varchar(31),
+	hardwareId	varchar(31) null,
+
+	catId varchar(31),
+
+	orderId uniqueidentifier foreign key references booking.[Order](id),
+);
+
+create table booking.[Option] (
+	id int identity(1,1) primary key,
+	
+	optionId varchar(31),
+
+	productId int foreign key references booking.[Product](id),
+);
+
+create table booking.DeliverySite (
+	id int identity(1,1) primary key,
+
+	zip		varchar(15),
+	city	varchar(100),
+	street  varchar(100),
+	nr		varchar(15),
+
+	orderId uniqueidentifier foreign key references booking.[Order](id),
+);
+
+create table booking.InstallationSite (
+	id int identity(1,1) primary key,
+
+	zip		varchar(15),
+	city	varchar(100),
+	street  varchar(100),
+	nr		varchar(15),
+
+	orderId uniqueidentifier foreign key references booking.[Order](id),
+);
+
+
+select *
+from booking.Process p
+inner join booking.[Order] o on o.processid = p.id
+inner join booking.product pp on pp.orderid = o.id;
+
+
+/*log*/
 
 create table [log].[WebRequest]
 (
@@ -231,7 +318,23 @@ create table [log].[WebRequest]
 
 
 
+/*check*/
 
+select 
+	b.name as brand,
+	p.name as product	,
+	h.name as hardware	,
+	s.name as service	,
+	bc.name as business_case,
+	ac.name as activation_type
+from epm.OptionMap m
+inner join epm.ProductHardware ph on ph.id = m.productHardwareId
+inner join epm.[Option] s on s.id = m.optionId
+inner join epm.Product p on p.id = ph.productId
+inner join epm.Brand b on b.id = p.brandId
+inner join epm.Hardware h on h.id = ph.hardwareId
+inner join type.businesscase bc on bc.id = m.businesscaseId
+inner join type.activationtype ac on ac.id = m.activationtypeId;
 
 
 
@@ -255,11 +358,3 @@ select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;
-
-select top 100 * from otelo_portaldataneu..sys_log_middleware_daily order by l_id desc;
-
-select top 100 * from otelo_portaldataneu..sys_log_middleware_daily where code <> 200 and isnull(brand, 'otelo') = 'otelo' order by l_changed desc;
-
-{"client_id":"otelo","client_secret":"87BZfmQ4YBvNKBvN","grant_type":"password","username":"491740334045","password":"wxo12345","retailer_name":"lightds","void":"99999999"}
-[header-X-Transaction-ID=d1be0d77-0966-4c81-9978-93e2f8bff6fa]
-{"status":400,"title":"Error while evaluating expression: ${BpNewCustomerRegistrationService.applyPromotions(execution)}. Cause: de.vodafone.magma.bp.common.interceptor.BpExceptionInterceptorException: de.vodafone.magma.domainmodel.common.error.MagmaProcessException: Promotion not configured: ID853-15_2GB_Go_FH_BNT","type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","detail":"ProcessEngineException","context":{"magma_transaction_id":"MA_iYQmopS0","transaction_id":"null"}}

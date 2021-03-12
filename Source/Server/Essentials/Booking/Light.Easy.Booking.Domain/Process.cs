@@ -9,7 +9,11 @@ namespace Light.Easy.Booking.Domain
     [Table("Process", Schema = EntityBase.DefaultSchema)]
     public class Process : BaseEntityChanged<Guid>
     {
+        public Process() : base() { }
+
         public virtual ICollection<Order> orders { get; set; }
+
+        public string username { get; set; }
 
         public virtual Customer customer { get; set; }
     }

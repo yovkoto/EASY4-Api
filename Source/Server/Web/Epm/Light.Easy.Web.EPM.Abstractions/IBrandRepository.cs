@@ -5,5 +5,6 @@
 
     public interface IBrandRepository : IReadRepository<Brand, int>
     {
+
     }
 }

@@ -34,11 +34,13 @@ RunAgain:
 
             Console.WriteLine("Press enter to step in");
             var s = Console.ReadLine();
-            
+
             if(s == "c")
                 (new CableTester()).Run();
             else if (s == "o")
                 (new OteloTester()).Run();
+            else if (s == "b")
+                (new BookingTester()).Run();
 
             goto RunAgain;
         }

@@ -10,21 +10,21 @@ namespace Light.Easy.Booking.Domain
     [Table("Order", Schema = EntityBase.DefaultSchema)]
     public class Order : BaseEntityChanged<Guid>
     {
-        public DateTime activationDate { get; set; }
+        public Order() : base() { }
+
+        public DateTime? activationDate { get; set; }
 
         public string brandId { get; set; }
 
         public int activationTypeId { get; set; }
 
-        public int processId { get; set; }
+        //public int processId { get; set; }
 
         public virtual Mnp mnp { get; set; }
 
-        public virtual Process process { get; set; }
-
         public virtual InstallationSite installationSite { get; set; }
 
-        public virtual DeliverySite deliverySite { get; set; }
+        //public virtual DeliverySite deliverySite { get; set; }
 
         public virtual ICollection<Product> products { get; set; }
 
