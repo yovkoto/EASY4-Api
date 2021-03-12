@@ -23,7 +23,7 @@ services:
    - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
 
  easy4-storage:
-  image: easy4-storage
+  image: lightds.azurecr.io/easy4-osf
   build:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
@@ -52,7 +52,7 @@ services:
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
  easy4-osf:
-  image: easy4-osf
+  image: lightds.azurecr.io/easy4-osf
   build:
    context: .
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
