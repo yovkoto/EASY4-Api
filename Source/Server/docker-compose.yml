@@ -23,7 +23,7 @@ services:
    - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
 
  easy4-storage:
-  image: lightds.azurecr.io/easy4-osf
+  image: lightds.azurecr.io/easy4-storage
   build:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
