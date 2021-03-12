@@ -1,14 +1,13 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using Light.Easy.Domain.Data.DTO.Base;
     using System;
     using System.Collections.Generic;
 
-    public class ProcessDTO
+    public class ProcessDTO : BaseModel<Guid>
     {
-        public Guid Id { get; set; }
+        public List<OrderDTO> orders { get; set; }
 
-        public List<OrderDTO> Orders { get; set; }
-
-        public CustomerDTO Customer { get; set; }
+        public CustomerDTO customer { get; set; }
     }
 }

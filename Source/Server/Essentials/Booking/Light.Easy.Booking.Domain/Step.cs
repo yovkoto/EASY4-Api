@@ -14,7 +14,7 @@ namespace Light.Easy.Booking.Domain
 
         public int typeId { get; set; }
 
-        public int orderId { get; set; }
+        //public int orderId { get; set; }
 
         public virtual Order order { get; set; }
 

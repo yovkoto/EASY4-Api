@@ -16,7 +16,9 @@
         private readonly IStoreWebService storeWebService;
         private readonly IBrandContainerService brandService;
 
-        public PortfolioRequestConsumer(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService)
+        public PortfolioRequestConsumer(IBus bus, 
+            IStoreWebService storeWebService, 
+            IBrandContainerService brandService)
         {
             this.bus = bus;
             this.brandService = brandService;

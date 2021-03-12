@@ -57,11 +57,12 @@
                     clientIp = "83.169.48.67",
                     userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                responseConfiguration = new OperationResponse()
+                reaction = new OperationReaction()
                 {
                     type = EOperationResponse.Bus
                 }
             };
+
             var customer = await brandOtelo.GetCustomer(context);
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
@@ -77,9 +78,10 @@
             var consents = brandOtelo.Consents(context);
 
             var order = new OrderDTO() { 
-                msisdn = "491620042008",
-                activationCode = "1111",
-
+                config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO() {
+                    msisdn = "491620042008",
+                    activationCode = "1111",
+                },
                 selection = new Light.Easy.Domain.Shared.Models.Tree() { 
                     id = "55", // "102838211", //"55",
                     children = new List<Light.Easy.Domain.Shared.Models.Tree>()
@@ -141,7 +143,7 @@
                     clientIp = "83.169.48.67",
                     userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                responseConfiguration = new OperationResponse() { 
+                reaction = new OperationReaction() { 
                     type = EOperationResponse.Bus
                 }
             };
@@ -153,7 +155,7 @@
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
                 login = new CustomerLogin() { 
-                    username = order.msisdn
+                    username = order.config.msisdn
                 }
             };
 
@@ -164,7 +166,7 @@
             {
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
-                msisdn = order.msisdn,
+                msisdn = order.config.msisdn,
 
                 contractSummaryConfirmed = true,
                 consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent() { 

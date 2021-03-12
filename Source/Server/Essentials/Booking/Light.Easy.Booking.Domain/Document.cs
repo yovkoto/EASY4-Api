@@ -16,7 +16,7 @@ namespace Light.Easy.Booking.Domain
     [Table("Document", Schema = EntityBase.DefaultSchema)]
     public class Document : BaseEntityAddress<Guid>
     {
-        public int orderId { get; set; }
+        //public int orderId { get; set; }
 
         public int documentTypeId { get; set; }
 

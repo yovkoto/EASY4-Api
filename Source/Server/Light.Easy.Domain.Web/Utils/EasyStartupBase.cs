@@ -25,6 +25,10 @@
     using MassTransit.MessageData;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using Microsoft.Azure.ServiceBus.Primitives;
+    using AutoMapper;
+    using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Domain.Common.Interfaces;
+    using System.Reflection;
 
     public class EasyStartupBase
     {
@@ -45,6 +49,8 @@
             IEnumerable<Type> stateMachines = null)
         {
             this.AddCache(services);
+
+            //this.ConfigureAutoMapper(services);
 
             if (ContainerContext.Current.Configuration.UseBus)
             {
@@ -105,6 +111,24 @@
 
             services.AddSingleton<ICache, Cache>();
         }
+
+        //private void ConfigureAutoMapper(IServiceCollection services) {
+        //    // Scan for all profiles in an assembly
+        //    var config = new MapperConfiguration(cfg => {
+        //        cfg.AddMaps("Light.Easy.Booking.BusinessLogic");
+        //        //cfg.AddMaps(Assembly.GetExecutingAssembly());
+        //    });
+
+
+        //    // add automapper to all controllers and consumers
+        //    services.AddAutoMapper(typeof(EasyBaseController),
+        //        typeof(IConsumer),
+        //        typeof(IContainerService));
+
+        //    //Mapper.Initialize(config);
+
+        //    //var configuration = new MapperConfiguration(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
+        //}
 
         private IBusControl ConfigureBus(IBusRegistrationContext context,
             IEnumerable<Type> consumers)

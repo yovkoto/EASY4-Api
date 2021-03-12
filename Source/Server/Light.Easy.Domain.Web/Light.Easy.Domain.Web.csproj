@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="8.1.1" />
     <PackageReference Include="MassTransit.Azure.ServiceBus.Core" Version="7.1.6" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.2.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="5.0.0" />
@@ -32,6 +33,7 @@
     <ProjectReference Include="..\Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
   </ItemGroup>
 
 </Project>

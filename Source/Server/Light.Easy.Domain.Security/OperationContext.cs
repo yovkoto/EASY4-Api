@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Security
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Error;
     using System;
 
     public enum EOperationResponse
@@ -33,7 +34,7 @@
 
         public EasyPrincipal principal { get; set; }
 
-        public OperationResponse responseConfiguration { get; set; }
+        public OperationReaction reaction { get; set; }
     }
 
     public class OperationData
@@ -43,7 +44,7 @@
         public string userAgent { get; set; }
     }
 
-    public class OperationResponse
+    public class OperationReaction
     {
         /// <summary>
         /// How should be the response delivered
@@ -51,5 +52,10 @@
         public EOperationResponse type { get; set; }
 
         public string url { get; set; }
+    }
+
+    public class OperationResponse
+    { 
+        public EasyException error { get; set; }
     }
 }

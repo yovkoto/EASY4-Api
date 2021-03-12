@@ -9,7 +9,9 @@ namespace Light.Easy.Web.Log.DataAccess
 {
     public class BookingDbContext : EasyDbContext
     {
-        public BookingDbContext(IConfiguration configuration) : base(configuration, "booking")
+        public const string ContextKey = "booking";
+
+        public BookingDbContext(IConfiguration configuration) : base(configuration, BookingDbContext.ContextKey)
         {
         }
 
@@ -68,16 +70,30 @@ namespace Light.Easy.Web.Log.DataAccess
                 .Property(x => x.id)
                 .ValueGeneratedOnAdd();
 
+            modelBuilder.Entity<Order>()
+                .HasMany(x => x.products);
 
-            //modelBuilder.Entity<Order>()
-            //    .HasOne(x => x.deliverySite)
-            //    .WithOne(x => x.order)
-            //    .HasForeignKey<DeliverySite>(x => x.orderId);
+            modelBuilder.Entity<Order>()
+                .HasMany(x => x.steps);
 
-            //modelBuilder.Entity<Order>()
-            //    .HasOne(x => x.installationSite)
-            //    .WithOne(x => x.order)
-            //    .HasForeignKey<InstallationSite>(x => x.orderId);
+            modelBuilder.Entity<Order>()
+                .HasMany(x => x.documents);
+
+            modelBuilder.Entity<Document>()
+                .HasKey(x => x.id);
+
+            modelBuilder.Entity<Document>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<DeliverySite>()
+                .HasOne(x => x.order)
+                .WithOne(x => x.deliverySite)
+                .HasForeignKey<DeliverySite>(x => x.orderId);
+
+            modelBuilder.Entity<DeliverySite>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<InstallationSite>()
                 .HasOne(x => x.order)
@@ -96,9 +112,6 @@ namespace Light.Easy.Web.Log.DataAccess
             modelBuilder.Entity<Mnp>()
                 .Property(x => x.id)
                 .ValueGeneratedOnAdd();
-
-            modelBuilder.Entity<Order>()
-                .HasMany(x => x.products);
 
             modelBuilder.Entity<Booking.Domain.Product>()
                 .Property(x => x.id)

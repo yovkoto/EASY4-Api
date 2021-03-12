@@ -26,7 +26,7 @@ namespace ConsoleTester
             {
                 Process p = new Process()
                 {
-                    username = "99999999-004",
+                    creator = "99999999-004",
                     customer = new Customer()
                     {
                         firstname = "Stefan"

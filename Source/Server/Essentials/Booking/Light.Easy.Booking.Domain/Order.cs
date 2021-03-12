@@ -16,6 +16,12 @@ namespace Light.Easy.Booking.Domain
 
         public string brandId { get; set; }
 
+        public string msisdn { get; set; }
+
+        public string imei { get; set; }
+
+        public string activationCode { get; set; }
+
         public int activationTypeId { get; set; }
 
         //public int processId { get; set; }
@@ -24,11 +30,13 @@ namespace Light.Easy.Booking.Domain
 
         public virtual InstallationSite installationSite { get; set; }
 
-        //public virtual DeliverySite deliverySite { get; set; }
+        public virtual DeliverySite deliverySite { get; set; }
 
         public virtual ICollection<Product> products { get; set; }
 
         public virtual ICollection<Step> steps { get; set; }
+
+        public virtual ICollection<Document> documents { get; set; }
 
         [NotMapped]
         public EActivationType ActivationType {

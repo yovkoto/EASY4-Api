@@ -878,7 +878,7 @@
                 var docBytes = Convert.FromBase64String(base64Pdf);
 
                 // var mem = new MemoryStream(docBytes);
-                await this.bus.Publish<BlobFile>(new
+                await this.bus.Publish<IBlobFile>(new
                 {
                     ContainerName = "callback-documents",
                     BlobName = docName,

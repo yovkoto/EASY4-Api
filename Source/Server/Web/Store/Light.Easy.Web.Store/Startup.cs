@@ -12,6 +12,11 @@
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Infrastructure;
     using Microsoft.EntityFrameworkCore;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Store.DataAccess.Abstractions;
+    using Light.Easy.Store.BusinessLogic;
+    using Light.Easy.Booking.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
@@ -31,8 +36,12 @@
                 typeof(PortfolioStateMachine)
             });
 
-            services.AddDbContext<BookingDbContext>(options => options.UseSqlServer("booking"));
+            services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.Maps));
 
+            services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
+            services.AddScoped<IStoreService, StoreService>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IBookingService, BookingService>();
             services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
         }
     }

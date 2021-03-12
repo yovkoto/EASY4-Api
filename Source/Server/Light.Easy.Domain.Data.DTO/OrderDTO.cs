@@ -1,16 +1,20 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
     using System;
 
-    public class OrderDTO
+    public class OrderDTO : BaseModel<Guid>
     {
         public Guid id { get; set; }
 
         public Guid availabilityId { get; set; }
 
         public EActivationType activationType { get; set; }
+
+        public string brandId { get; set; }
 
         /// <summary>
         /// Represents the basket in the UI
@@ -21,15 +25,7 @@
         /// </summary>
         public Tree selection { get; set; }
 
-        public string catKey { get; set; }
-
-        public string brandKey { get; set; }
-
-        public string msisdn { get; set; }
-
-        public string imei { get; set; }
-
-        public string activationCode { get; set; }
+        public OrderConfigDTO config { get; set; }
 
         public ECreditDebit creditDebitType { get; set; }
 

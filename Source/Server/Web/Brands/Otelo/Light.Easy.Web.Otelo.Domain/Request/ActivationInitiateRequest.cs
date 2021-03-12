@@ -12,10 +12,10 @@
 
             ((Order)this.model).preactiveAuthentication = new ActivationCheckRemote()
             {
-                code = data.activationCode
+                code = data.config.activationCode
             };
 
-            this.url = $"/preactive-card/{data.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
+            this.url = $"/preactive-card/{data.config.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Post;
         }
     }
