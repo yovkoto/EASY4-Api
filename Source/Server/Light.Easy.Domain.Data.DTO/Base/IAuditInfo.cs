@@ -4,8 +4,8 @@
 
     public interface IAuditInfo
     {
-        DateTime createdOn { get; set; }
+        DateTime created { get; set; }
 
-        DateTime? modifiedOn { get; set; }
+        DateTime? changed { get; set; }
     }
 }

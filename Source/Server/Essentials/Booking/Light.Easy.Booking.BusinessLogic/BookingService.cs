@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Light.Easy.Booking.DataAccess.Abstractions;
+using Light.Easy.Booking.Domain;
 using Light.Easy.Domain.Security;
 using Light.Easy.Models.DTO.Booking;
 using System;
@@ -20,8 +21,11 @@ namespace Light.Easy.Booking.BusinessLogic
             this.mapper = mapper;
         }
 
-        public OperationResponse InitiateProcess(ProcessDTO process) {
-            return null;
+        public ProcessDTO Auto(ProcessDTO process) {
+            var p = mapper.Map<Process>(process);
+            this.bookingReposiotry.Add(p);
+
+            return process;
         }
     }
 }

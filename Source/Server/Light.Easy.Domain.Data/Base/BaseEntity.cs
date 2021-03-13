@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
+    using Light.Easy.Domain.Common.Interfaces;
     using Newtonsoft.Json;
     using System;
 
@@ -31,7 +32,29 @@
         public string key { get; set; }
     }
 
-    public class BaseEntityAddress<T> : BaseEntity<T>
+    public class BaseEntityPerson<T> : BaseEntity<T>, IHasPerson
+    {
+        public int salutationId { get; set; }
+
+        public string firstname { get; set; }
+
+        public string surname { get; set; }
+
+        public DateTime? birthday { get; set; }
+    }
+
+    public class BaseEntityPersonAddress<T> : BaseEntityAddress<T>, IHasPerson
+    {
+        public int salutationId { get; set; }
+
+        public string firstname { get; set; }
+
+        public string surname { get; set; }
+
+        public DateTime? birthday { get; set; }
+    }
+
+    public class BaseEntityAddress<T> : BaseEntity<T>, IHasAddress
     { 
         public string zip { get; set; }
 

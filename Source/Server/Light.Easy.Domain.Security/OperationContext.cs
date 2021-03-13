@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Security
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using System;
 
@@ -54,8 +55,28 @@
         public string url { get; set; }
     }
 
-    public class OperationResponse
-    { 
+    public class OperationResponse : IContainsError
+    {
+        public object model { get; set; }
+
         public EasyException error { get; set; }
+
+        /// <summary>
+        /// Will add an Error object to current object, if supported
+        /// </summary>
+        /// <param name="error">The <see cref="EasyException"/> to be added </param>
+        /// <exception cref="System.ArgumentException">Thrown whrn object does not implement IContainsError</exception>
+        public void AppendError(EasyException error)
+        {
+            if (this is IContainsError)
+            {
+                this.error = error;
+                //((IContainsError)this).AppendError(error);
+            }
+            else
+            {
+                throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
+            }
+        }
     }
 }

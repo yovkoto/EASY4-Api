@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using DemoData;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Messaging;
     using Light.Easy.Domain.Messaging.Requests;
@@ -21,12 +22,15 @@
     {
         private readonly IBus publisher;
         private readonly IMapper mapper;
+        private readonly IBookingService bookingService;
 
         public BookingController(IBus publisher,
-            IMapper mapper)
+            IMapper mapper,
+            IBookingService bookingService)
         {
             this.publisher = publisher;
             this.mapper = mapper;
+            this.bookingService = bookingService;
         }
 
         [HttpGet]
@@ -34,6 +38,13 @@
         public async Task<OperationResponse> Start() {
             var o = DemoOrder.OteloBntProcess;
             var oo = this.mapper.Map<Process>(o);
+
+            this.bookingService.Auto(o);
+
+            o = DemoOrder.OteloExistingProcess;
+            oo = this.mapper.Map<Process>(o);
+
+            this.bookingService.Auto(o);
 
             return null;
         }

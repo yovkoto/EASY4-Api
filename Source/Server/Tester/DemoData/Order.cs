@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Shared.Models;
+﻿using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Web.Otelo.Domain;
 using System;
@@ -49,7 +50,7 @@ namespace DemoData
             }
         }
 
-        public static OrderDTO OteloBnt {
+        public static OrderDTO OteloOrderBnt {
             get {
                 return new OrderDTO()
                 {
@@ -58,6 +59,8 @@ namespace DemoData
                         msisdn = "491620042008",
                         activationCode = "1111",
                     },
+                    activationDate = DateTime.Now,
+                    changed = DateTime.Now,
                     selection = new Light.Easy.Domain.Shared.Models.Tree()
                     {
                         id = "55", // "102838211", //"55",
@@ -77,17 +80,85 @@ namespace DemoData
             }
         }
 
+        public static ContractDTO OteloContract {
+            get {
+                return new ContractDTO() {
+                    contractId = "111111",
+                    created = DateTime.Now,
+                    bookedProduct = new ProductDTO() {
+                        id = "3",
+                        hardware = new List<HardwareDTO>() {
+                            new HardwareDTO() {
+                                id = "SIM",
+                                options = new List<OptionDTO>() {
+                                    new OptionDTO() { id = "mutli" },
+                                    new OptionDTO() { id = "home" }
+                                }
+                            }
+                        }
+                    },
+                    bookableProducts = new List<ProductDTO>() {
+                         new ProductDTO() {
+                            id = "31",
+                            hardware = new List<HardwareDTO>() {
+                                new HardwareDTO() {
+                                    id = "SIM",
+                                    options = new List<OptionDTO>() {
+                                        new OptionDTO() { id = "mutli" },
+                                        new OptionDTO() { id = "home" }
+                                    }
+                                }
+                            }
+                        },
+                        new ProductDTO() {
+                            id = "32",
+                            hardware = new List<HardwareDTO>() {
+                                new HardwareDTO() {
+                                    id = "SIM",
+                                    options = new List<OptionDTO>() {
+                                        new OptionDTO() { id = "mutli" },
+                                        new OptionDTO() { id = "home" }
+                                    }
+                                }
+                            }
+                        },
+                    }
+                };
+            }
+        }
+
         public static ProcessDTO OteloBntProcess
         {
             get {
                 return new ProcessDTO()
                 {
-                    orders = new List<OrderDTO>() 
-                    { 
-                        DemoOrder.OteloBnt
+                    orders = new List<OrderDTO>()
+                    {
+                        DemoOrder.OteloOrderBnt
                     },
+                    creator = "9999999-004",
+                    changed = DateTime.Now,
                     customer = DemoOrder.CustomerBnt
                 };
+            }
+        }
+
+        public static ProcessDTO OteloExistingProcess
+        {
+            get
+            {
+                var p = new ProcessDTO()
+                {
+                    customer = DemoOrder.CustomerBnt,
+                    creator = "9999999-006",
+                    created = DateTime.Now,
+                };
+
+                p.customer.contracts = new List<ContractDTO>() { 
+                    DemoOrder.OteloContract
+                };
+
+                return p;
             }
         }
     }

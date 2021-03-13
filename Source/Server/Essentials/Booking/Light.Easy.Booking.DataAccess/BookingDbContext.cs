@@ -63,6 +63,41 @@ namespace Light.Easy.Web.Log.DataAccess
                 .Property(x => x.id)
                 .ValueGeneratedOnAdd();
 
+            modelBuilder.Entity<Customer>()
+                .HasMany(x => x.contracts)
+                .WithOne(x => x.customer);
+
+            modelBuilder.Entity<Payment>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<Payment>()
+                .HasOne(x => x.customer)
+                .WithOne(x => x.payment)
+                .HasForeignKey<Payment>(x=>x.customerId);
+
+            modelBuilder.Entity<Contract>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<Contract>()
+                .HasMany(x => x.bookableProducts)
+                .WithOne(x => x.contract)
+                .HasForeignKey(x => x.contractId);
+
+            modelBuilder.Entity<Contract>()
+                .HasOne(x => x.bookedProduct)
+                .WithOne(x => x.contract)
+                .HasForeignKey<BookedProduct>(x => x.contractId);
+
+            modelBuilder.Entity<BookableProduct>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<BookedProduct>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
             modelBuilder.Entity<Order>()
                 .HasKey(x => x.id);
 
@@ -98,7 +133,7 @@ namespace Light.Easy.Web.Log.DataAccess
             modelBuilder.Entity<InstallationSite>()
                 .HasOne(x => x.order)
                 .WithOne(x => x.installationSite)
-                .HasForeignKey<InstallationSite>(x=>x.orderId);
+                .HasForeignKey<InstallationSite>(x => x.orderId);
 
             modelBuilder.Entity<InstallationSite>()
                 .Property(x => x.id)
@@ -120,7 +155,17 @@ namespace Light.Easy.Web.Log.DataAccess
             modelBuilder.Entity<Booking.Domain.Option>()
                 .HasOne(x => x.product)
                 .WithMany(x => x.options)
-                .HasForeignKey(x=>x.productId);
+                .HasForeignKey(x => x.productId);
+
+            modelBuilder.Entity<Booking.Domain.Option>()
+                .HasOne(x => x.bookedProduct)
+                .WithMany(x => x.options)
+                .HasForeignKey(x => x.bookedProductId);
+
+            modelBuilder.Entity<Booking.Domain.Option>()
+                .HasOne(x => x.bookableProduct)
+                .WithMany(x => x.options)
+                .HasForeignKey(x => x.bookableProductId);
 
             modelBuilder.Entity<Booking.Domain.Option>()
                 .Property(x => x.id)

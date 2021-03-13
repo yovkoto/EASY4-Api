@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using System;
+    using System.Collections.Generic;
 
     public class CustomerDTO : Person
     {
@@ -23,7 +24,7 @@
         /// </summary>
         public string securityAnswer { get; set; }
 
-        public IEquatable<ContractDTO> contracts { get; set; }
+        public IEnumerable<ContractDTO> contracts { get; set; }
 
         public Address address { get; set; }
 

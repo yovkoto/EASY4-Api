@@ -11,8 +11,16 @@ namespace Light.Easy.Booking.Domain
     {
         public string optionId { get; set; }
 
-        public int productId { get; set; }
+        public int? productId { get; set; }
+
+        public int? bookableProductId { get; set; }
+
+        public int? bookedProductId { get; set; }
 
         public virtual Product product { get; set; }
+
+        public virtual BookedProduct bookedProduct{ get; set; }
+
+        public virtual BookableProduct bookableProduct { get; set; }
     }
 }

@@ -1,18 +1,29 @@
-﻿using Light.Easy.Domain.Data.Base;
+﻿using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Data.Base;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Light.Easy.Booking.Domain
 {
     [Table("Customer", Schema = EntityBase.DefaultSchema)]
-    public class Customer : BaseEntity<int>
+    public class Customer : BaseEntityPersonAddress<int>
     {
-        public string firstname { get; set; }
-        
         public Guid processId { get; set; }
 
         public virtual Process process { get; set; }
+
+        public virtual Payment payment { get; set; }
+
+        public virtual ICollection<Contract> contracts { get; set; }
+
+        [NotMapped]
+        [JsonIgnore]
+        public ESalutation Salutation {
+            get { return (ESalutation)this.salutationId; }
+            set { this.salutationId = (int) value ; }
+        }
     }
 }

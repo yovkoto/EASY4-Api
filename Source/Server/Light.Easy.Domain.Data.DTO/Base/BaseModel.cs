@@ -7,7 +7,7 @@
     using System;
     using System.ComponentModel.DataAnnotations;
 
-    public abstract class BaseModel 
+    public abstract class BaseModel
     {
         public EasyException error { get; protected set; }
     }
@@ -21,9 +21,11 @@
         [JsonProperty("name")]
         public string name { get; set; }
 
-        public DateTime createdOn { get; set; }
+        public string creator { get; set; }
 
-        public DateTime? modifiedOn { get; set; }
+        public DateTime created { get; set; }
+
+        public DateTime? changed { get; set; }
 
         public ERequestState state { get; set; }
 
