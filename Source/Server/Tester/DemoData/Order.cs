@@ -59,8 +59,9 @@ namespace DemoData
                         msisdn = "491620042008",
                         activationCode = "1111",
                     },
+                    activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
                     activationDate = DateTime.Now,
-                    changed = DateTime.Now,
+                    created = DateTime.Now,
                     selection = new Light.Easy.Domain.Shared.Models.Tree()
                     {
                         id = "55", // "102838211", //"55",
@@ -79,6 +80,38 @@ namespace DemoData
                 };
             }
         }
+
+        public static OrderDTO OteloOrderBntMnp
+        {
+            get
+            {
+                return new OrderDTO()
+                {
+                    mnp = new MnpDTO() { 
+                        differentCustomer = false
+                    },
+                    activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
+                    activationDate = DateTime.Now,
+                    created = DateTime.Now,
+                    selection = new Light.Easy.Domain.Shared.Models.Tree()
+                    {
+                        id = "55", // "102838211", //"55",
+                        children = new List<Tree>()
+                    {
+                        new Tree() {
+                            id = HardwareClasses.items[0].id,
+                            children = new List<Tree>(){
+                                new Light.Easy.Domain.Shared.Models.Tree() {
+                                    id = "998531"
+                                }
+                            }
+                        }
+                    }
+                    }
+                };
+            }
+        }
+
 
         public static ContractDTO OteloContract {
             get {
@@ -137,7 +170,24 @@ namespace DemoData
                         DemoOrder.OteloOrderBnt
                     },
                     creator = "9999999-004",
-                    changed = DateTime.Now,
+                    created = DateTime.Now,
+                    customer = DemoOrder.CustomerBnt
+                };
+            }
+        }
+
+        public static ProcessDTO OteloBntMnpProcess
+        {
+            get
+            {
+                return new ProcessDTO()
+                {
+                    orders = new List<OrderDTO>()
+                    {
+                        DemoOrder.OteloOrderBntMnp
+                    },
+                    creator = "9999999-004",
+                    created = DateTime.Now,
                     customer = DemoOrder.CustomerBnt
                 };
             }

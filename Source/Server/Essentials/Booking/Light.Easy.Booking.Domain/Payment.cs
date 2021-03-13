@@ -8,7 +8,8 @@ using System.Text.Json.Serialization;
 
 namespace Light.Easy.Booking.Domain
 {
-    public class Payment : BaseEntityChanged<int>
+    [Table("Payment", Schema = EntityBase.DefaultSchema)]
+    public class Payment : BaseEntity<int>
     {
         public int typeId { get; set; }
 

@@ -8,9 +8,9 @@
     {
         protected readonly string connectionString;
 
-        public EasyDbContext(IConfiguration configuration, string defaultConnection) : base()
+        public EasyDbContext(IConfiguration configuration, 
+            string defaultConnection) : base()
         {
-
             this.connectionString = configuration.GetConnectionString(defaultConnection);
         }
 

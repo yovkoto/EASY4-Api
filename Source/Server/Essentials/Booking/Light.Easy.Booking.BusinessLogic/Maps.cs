@@ -24,13 +24,26 @@ namespace Light.Easy.Booking.BusinessLogic
             this.CreateMap<ContractDTO, Contract>();
 
             this.CreateMap<ProductDTO, Product>()
-                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null ? null : d.hardware[0].id));
+                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null ? null : d.hardware[0].id))
+                .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
+                .ForMember(t => t.id, s => s.Ignore());
+
             this.CreateMap<ProductDTO, BookableProduct>()
-                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null ? null : d.hardware[0].id));
+                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null ? null : d.hardware[0].id))
+                .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
+                .ForMember(t => t.id, s => s.Ignore());
+
             this.CreateMap<ProductDTO, BookedProduct>()
-                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null ? null : d.hardware[0].id));
+                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null ? null : d.hardware[0].id))
+                .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
+                .ForMember(t => t.id, s => s.Ignore());
 
             this.CreateMap<OptionDTO, Option>();
+
+            this.CreateMap<MnpDTO, Mnp>();
+
+            this.CreateMap<OptionDTO, Option>()
+               .ForMember(t => t.optionId, s => s.MapFrom(d => d.id));
 
             this.CreateMap<Light.Easy.Domain.Shared.Models.Payment, Payment>();
         }

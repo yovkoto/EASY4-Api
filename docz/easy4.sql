@@ -41,6 +41,17 @@ create table [type].activationtype
 insert into [type].activationtype(id,name) values(1,'activation default');
 insert into [type].activationtype(id,name) values(2,'portation default');
 
+create table [type].portationtype
+(
+	id int primary key,
+	name varchar(max)
+);
+
+insert into [type].portationtype(id,name) values(1,'asap');
+insert into [type].portationtype(id,name) values(2,'contract end');
+insert into [type].portationtype(id,name) values(3,'custom');
+insert into [type].portationtype(id,name) values(4,'date');
+
 create table epm.Brand
 (
 	id int identity(1,1) primary key,
@@ -190,11 +201,14 @@ create table epm.OptionMap(
 
 
 /*booking*/
-
+if object_id('booking.Payment') is not null  drop table booking.Payment;
+if object_id('booking.Contract') is not null  drop table booking.Contract;
 if object_id('booking.Mnp') is not null  drop table booking.Mnp;
 if object_id('booking.DeliverySite') is not null  drop table booking.DeliverySite;
 if object_id('booking.InstallationSite') is not null  drop table booking.InstallationSite;
 if object_id('booking.Option') is not null  drop table booking.[Option];
+if object_id('booking.BookableProduct') is not null  drop table booking.BookableProduct;
+if object_id('booking.BookedProduct') is not null  drop table booking.BookedProduct;
 if object_id('booking.Product') is not null  drop table booking.Product;
 if object_id('booking.Customer') is not null  drop table booking.Customer;
 if object_id('booking.Order') is not null  drop table booking.[Order];
@@ -202,19 +216,27 @@ if object_id('booking.Process') is not null  drop table booking.Process;
 
 create table booking.Process(
 	id uniqueidentifier primary key default newid(),
-	changed datetime default getdate(),
+	created datetime not null,
+	changed datetime default null,
 
-	username varchar(31) not null,
+	parentId uniqueidentifier,
+
+	creator varchar(31) not null,
 );
 
 create table booking.[Order](
 	id uniqueidentifier primary key default newid(),
-	changed datetime default getdate(),
+	created datetime not null,
+	changed datetime default null,
 
 	brandId varchar(15),
 
-	activationDate datetime	null,
-	portationDate datetime	null,
+	activationDate	datetime	null,
+	portationDate	datetime	null,
+
+	activationCode	varchar(15),
+	msisdn			varchar(31),
+	imei			varchar(31),
 
 	activationTypeId int foreign key references [type].[activationtype](id),
 
@@ -224,8 +246,16 @@ create table booking.[Order](
 create table booking.Customer(
 	id int identity(1,1) primary key,
 	
+	salutationId int,
+	birthday datetime null,
 	firstname varchar(31),
 	surname   varchar(31),
+
+	zip		varchar(15),
+	city	varchar(100),
+	street  varchar(100),
+	nr		varchar(15),
+	nre		varchar(15),
 
 	processId uniqueidentifier foreign key references booking.[Process](id),
 );
@@ -235,6 +265,10 @@ create table booking.Mnp (
 	
 	firstname varchar(31),
 	surname   varchar(31),
+
+	differentCustomer bit,
+	typeId int,
+	portationDate datetime null,
 
 	orderId uniqueidentifier foreign key references booking.[Order](id),
 );
@@ -250,12 +284,26 @@ create table booking.[Product] (
 	orderId uniqueidentifier foreign key references booking.[Order](id),
 );
 
+create table booking.BookableProduct (
+	id int identity(1,1) primary key,
+	
+	productId varchar(31),
+);
+
+create table booking.BookedProduct (
+	id int identity(1,1) primary key,
+	
+	productId varchar(31),
+);
+
 create table booking.[Option] (
 	id int identity(1,1) primary key,
 	
 	optionId varchar(31),
 
-	productId int foreign key references booking.[Product](id),
+	productId			int null foreign key references booking.[Product](id),
+	bookableProductId	int null foreign key references booking.BookableProduct(id),
+	bookedProductId		int null foreign key references booking.BookedProduct(id),
 );
 
 create table booking.DeliverySite (
@@ -265,6 +313,7 @@ create table booking.DeliverySite (
 	city	varchar(100),
 	street  varchar(100),
 	nr		varchar(15),
+	nre		varchar(15),
 
 	orderId uniqueidentifier foreign key references booking.[Order](id),
 );
@@ -276,9 +325,30 @@ create table booking.InstallationSite (
 	city	varchar(100),
 	street  varchar(100),
 	nr		varchar(15),
+	nre		varchar(15),
 
 	orderId uniqueidentifier foreign key references booking.[Order](id),
 );
+
+create table booking.Contract (
+	id int identity(1,1) primary key,
+	
+	contractId varchar(31),
+	created	datetime null,
+
+	customerId int foreign key references booking.Customer(id),
+);
+
+create table booking.Payment (
+	id int identity(1,1) primary key,
+	
+	typeId int,
+	iban    varchar(31),
+	owner    varchar(31),
+
+	customerId int foreign key references booking.Customer(id),
+);
+
 
 
 select *

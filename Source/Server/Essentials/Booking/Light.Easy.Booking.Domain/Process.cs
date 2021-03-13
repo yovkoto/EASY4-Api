@@ -7,7 +7,7 @@ using System.Text;
 namespace Light.Easy.Booking.Domain
 {
     [Table("Process", Schema = EntityBase.DefaultSchema)]
-    public class Process : BaseEntityChanged<Guid>
+    public class Process : BaseEntityCreatedChanged<Guid>
     {
         public Process() : base() { }
 

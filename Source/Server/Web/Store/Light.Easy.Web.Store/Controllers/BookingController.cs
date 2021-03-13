@@ -38,10 +38,13 @@
         public async Task<OperationResponse> Start() {
             var o = DemoOrder.OteloBntProcess;
             var oo = this.mapper.Map<Process>(o);
-
             this.bookingService.Auto(o);
 
             o = DemoOrder.OteloExistingProcess;
+            oo = this.mapper.Map<Process>(o);
+            this.bookingService.Auto(o);
+
+            o = DemoOrder.OteloBntMnpProcess;
             oo = this.mapper.Map<Process>(o);
 
             this.bookingService.Auto(o);

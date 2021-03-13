@@ -8,7 +8,7 @@ using System.Text;
 namespace Light.Easy.Booking.Domain
 {
     [Table("Order", Schema = EntityBase.DefaultSchema)]
-    public class Order : BaseEntityChanged<Guid>
+    public class Order : BaseEntityCreatedChanged<Guid>
     {
         public Order() : base() { }
 

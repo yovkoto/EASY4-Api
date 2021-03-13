@@ -24,7 +24,12 @@
 
     public class BaseEntityChanged<T> : BaseEntity<T>
     {
-        public DateTime changed { get; set; } = DateTime.Now;
+        public DateTime? changed { get; set; } = DateTime.Now;
+    }
+
+    public class BaseEntityCreatedChanged<T> : BaseEntityChanged<T>
+    {
+        public DateTime created { get; set; } = DateTime.Now;
     }
 
     public class BaseEntityNameKey<T> : BaseEntityName<T>

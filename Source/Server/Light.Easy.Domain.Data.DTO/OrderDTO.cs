@@ -44,7 +44,7 @@
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
-        public Mnp mnp { get; set; }
+        public MnpDTO mnp { get; set; }
 
         /// <summary>
         /// Object will be used to deliver data models which come from E3
