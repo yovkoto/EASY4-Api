@@ -40,9 +40,9 @@ services:
    - "${ASPNETCORE_PORTS_STORAGE}:${ASPNETCORE_PORTS_STORAGE}"
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_STORAGE}
-   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
-   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
+   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_STORAGE}
+#   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
+#   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
    - Easy__Global__Bus__Connection__Url=${BUS_URL}
    - Easy__Global__Bus__Connection__Username=${BUS_USER}
@@ -70,9 +70,9 @@ services:
   environment:
    - HOST_HTTPS_PATH=${HOST_HTTPS_PATH}
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=https://+:${ASPNETCORE_PORTS_OSF}
-   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
-   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
+   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_OSF}
+#   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
+#   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
    - Easy__Global__Bus__Connection__Url=${BUS_URL}
    - Easy__Global__Bus__Connection__Username=${BUS_USER}
@@ -93,7 +93,7 @@ services:
 #     - rabbit
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-#      - ASPNETCORE_URLS=https://+:5005
+#      - ASPNETCORE_URLS=http://+:5005
 #      - Easy__Global__Bus__Connection__Url=rabbit
 #    volumes:
 #      - ./Web/Gateways/Light.Easy.Web.Gateway/bin/Debug/netcoreapp3.1:/build2:ro
@@ -113,7 +113,7 @@ services:
 #     - easy4-gateway
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-#      - ASPNETCORE_URLS=https://+:5001
+#      - ASPNETCORE_URLS=http://+:5001
 
 #  easy4-store:
 #    image: ${DOCKER_REGISTRY-}easy4-store
@@ -131,7 +131,7 @@ services:
 #     - easy4-gateway
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-#      - ASPNETCORE_URLS=https://+:5002
+#      - ASPNETCORE_URLS=http://+:5002
 
 #  easy4-otelo:
 #    image: ${DOCKER_REGISTRY-}easy4-otelo
@@ -148,7 +148,7 @@ services:
 #     - easy4-gateway
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-#      - ASPNETCORE_URLS=https://+:5003
+#      - ASPNETCORE_URLS=http://+:5003
 #      - Easy__Global__Bus__Connection__Url=rabbit
 #    volumes:
 #      - ./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Debug/netcoreapp3.1:/build2:ro
@@ -169,7 +169,7 @@ services:
 #     - easy4-gateway
 #    environment:
 #      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-#      - ASPNETCORE_URLS=https://+:5004
+#      - ASPNETCORE_URLS=http://+:5004
 
 networks:
   backend:
