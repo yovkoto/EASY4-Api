@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using System.Collections.Generic;
@@ -25,7 +28,7 @@
         public List<Promotion> activePromotions { get; set; }
     }
 
-    public class BookableProducts
+    public class BookableProducts : OperationResponse, IContainsError
     { 
         [JsonProperty("bookable_tariffs")]
         public IEnumerable<Tariff> tariffs { get; set; }

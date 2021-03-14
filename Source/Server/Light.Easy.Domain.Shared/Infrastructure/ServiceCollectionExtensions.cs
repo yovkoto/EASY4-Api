@@ -73,6 +73,15 @@
                 .AddCors()
                 .AddHttpContextAccessor();
 
+            services.AddWebServices(configuration);
+
+            return services;
+        }
+
+        public static IServiceCollection AddWebServices(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
             services
                 .AddControllers()
                 .AddJsonOptions(opt =>

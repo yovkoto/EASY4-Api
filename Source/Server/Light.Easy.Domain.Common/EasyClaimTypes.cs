@@ -9,6 +9,8 @@
 
             public static string RetailerVoId = $"{RetailerClaims.Base}/voId";
 
+            public static string RetailerVpkn = $"{RetailerClaims.Base}/vpkn";
+
             public static string RetailerName = $"{RetailerClaims.Base}/retailerName";
         }
     }

@@ -5,6 +5,7 @@
 
     public interface IContainsError
     {
+        EasyException error { get; }
         void AppendError(EasyException error);
     }
 

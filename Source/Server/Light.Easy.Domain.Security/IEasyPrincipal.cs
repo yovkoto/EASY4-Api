@@ -60,7 +60,8 @@ namespace Light.Easy.Domain.Security
                 },
                 Claims = new List<Claim>() { 
                     new Claim(EasyClaimTypes.RetailerClaims.RetailerName, "lightds"),
-                    new Claim(EasyClaimTypes.RetailerClaims.RetailerVoId, "99999999")
+                    new Claim(EasyClaimTypes.RetailerClaims.RetailerVoId, "99999999"),
+                    new Claim(EasyClaimTypes.RetailerClaims.RetailerVpkn, "99999999"),
                 },
                 Roles = "user".Split(';').ToList()
             };

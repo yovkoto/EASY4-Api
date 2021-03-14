@@ -28,6 +28,8 @@
             this.cache = cache;
         }
 
+
+
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
             BrandDTO brand = new BrandDTO() { id = ContainerContext.Current.Configuration.AppKey };
@@ -67,6 +69,11 @@
         IApiRequest PrepareRequest(IApiRequest request)
         {
             return request;
+        }
+
+        public Task<OperationResponse> GetCustomerAsync(OperationContext context)
+        {
+            throw new System.NotImplementedException();
         }
     }
 }

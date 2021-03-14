@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
+    using Microsoft.AspNetCore.Http;
     using System;
 
     public enum EOperationResponse
@@ -10,15 +11,15 @@
         /// <summary>
         /// result is being pushed to bus
         /// </summary>
-        Bus = 0,
+        Bus = 1,
         /// <summary>
         /// A callback url has to be deliverd so the service cann push the response to it
         /// </summary>
-        Callback = 1,
+        Callback = 2,
         /// <summary>
-        /// Direct delivery 
+        /// Direct delivery, should be the default 
         /// </summary>
-        Deliver = 2
+        Return = 4
     }
 
     public class OperationContext
@@ -36,6 +37,20 @@
         public EasyPrincipal principal { get; set; }
 
         public OperationReaction reaction { get; set; }
+
+        public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply) {
+            OperationContext ctx = new OperationContext();
+
+            //ctx.principal = EasyPrincipal.FromContext(httpContext);
+
+#if DEBUG
+            ctx.principal = EasyPrincipal.ForDemo();
+#endif
+
+            apply?.Invoke(ctx);
+
+            return ctx;
+        }
     }
 
     public class OperationData
@@ -50,7 +65,7 @@
         /// <summary>
         /// How should be the response delivered
         /// </summary>
-        public EOperationResponse type { get; set; }
+        public EOperationResponse type { get; set; } = EOperationResponse.Return;
 
         public string url { get; set; }
     }

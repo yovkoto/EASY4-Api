@@ -11,6 +11,7 @@ namespace ConsoleTester
     public class BookingTester : TesterBase
     {
         private readonly IConfiguration configuration;
+
         public BookingTester() : base("otelo") {
             this.configuration = new ConfigurationBuilder()
                 .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)

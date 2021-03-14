@@ -6,6 +6,9 @@ using System.Text;
 
 namespace Light.Easy.Booking.DataAccess.Abstractions
 {
+    /// <summary>
+    /// intrface to describe all booking processes
+    /// </summary>
     public interface IBookingService : IContainerService
     {
         ProcessDTO Auto(ProcessDTO process);

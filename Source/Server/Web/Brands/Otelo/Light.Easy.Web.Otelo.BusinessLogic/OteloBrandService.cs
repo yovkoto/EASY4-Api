@@ -5,6 +5,7 @@
     using System.Security.Cryptography;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Abstractions;
@@ -17,6 +18,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
@@ -26,7 +28,9 @@
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
+        readonly IBookingService bookingService;
         readonly ICache cache;
+        readonly IPortfolioService portfolioService;
         readonly AuthTokenRepository tokenRepository;
 
         readonly CustomerService customerService;
@@ -34,15 +38,41 @@
         public OteloBrandService(
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
-            ICache cache)
+            ICache cache,
+            IBookingService bookingService)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
+            this.bookingService = bookingService;
             this.cache = cache;
+            this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
 
-            this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.cache, this.tokenRepository);
+            this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
+        }
+
+        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context) {
+            BookableProducts res = new BookableProducts();
+
+            await Task.Run(() =>
+            {
+                res = ((PortfolioService)this.portfolioService).GetBookableProducts(context);
+            });
+
+            return res;
+        }
+
+        public async Task<PromotionList> GetPromotionsAsync(OperationContext context)
+        {
+            PromotionList res = new PromotionList();
+
+            await Task.Run(() =>
+            {
+                res = ((PortfolioService)this.portfolioService).GetPromotions(context);
+            });
+
+            return res;
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -51,16 +81,16 @@
 
             var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
 
-            var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+            var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Debit) { });
 
-            var promotions = this.brandApiService.Run<PromotionsResponse, IEnumerable<Promotion>>(new PromotionsRequest(Constants.Otelo.Markets.Credit, context.principal.VoId) { });
+            //var promotions = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(Constants.Otelo.Markets.Credit, context.principal.VoId) { });
 
             return prodEpm;
         }
 
-        public async Task<CustomerDTO> GetCustomer(OperationContext operation)
+        public async Task<OperationResponse> GetCustomerAsync(OperationContext operation)
         {
-            return await this.customerService.GetCustomer(operation);
+            return await this.customerService.GetCustomerAsync(operation);
         }
 
         public void Order(OperationContext operation)

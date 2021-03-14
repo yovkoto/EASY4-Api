@@ -10,6 +10,9 @@
 
     public class MappingProfile : Profile
     {
+        public MappingProfile()
+            => this.RegisterMappings(Assembly.GetExecutingAssembly());
+
         public MappingProfile(Assembly assemblies)
             => this.RegisterMappings(assemblies);
 

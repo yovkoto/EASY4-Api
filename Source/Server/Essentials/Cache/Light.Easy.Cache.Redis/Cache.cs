@@ -32,6 +32,11 @@
             return default;
         }
 
+        public override async Task Remove(string key)
+        {
+            await this.cache.RemoveAsync(key);
+        }
+
         public override async Task<T> GetObject<T>(ICacheable item)
         {
             return await this.GetObject<T>(item.key);
@@ -60,6 +65,8 @@
         public abstract Task<T> GetObject<T>(string key);
 
         public abstract Task<T> GetObject<T>(ICacheable item);
+
+        public abstract Task Remove(string key);
 
         public abstract Task SetObject(string key, object item, int minutesExpiration);
     }

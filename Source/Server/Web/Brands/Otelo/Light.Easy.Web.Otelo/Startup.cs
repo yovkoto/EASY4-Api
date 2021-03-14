@@ -1,19 +1,27 @@
 ﻿namespace Light.Easy.Web.Otelo
 {
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Log.DataAccess;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Messaging;
+    using Light.Easy.Domain.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
+    using System.Reflection;
+    using AutoMapper;
 
     public class Startup : EasyStartupBase
     {
@@ -29,15 +37,26 @@
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumerInner)
+                typeof(PortfolioRequestConsumerInner),
+                typeof(CustomerLoginConsumerInner)
             });
+
+            //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
             services.AddSingleton<IPortfolioService, PortfolioService>();
 
-            services.AddSingleton<IBrandContainerService, OteloBrandService>();
+            services.AddScoped<IBrandContainerService, OteloBrandService>();
             services.AddSingleton<IBrandApiService, BrandApiService>();
             services.AddSingleton<IStoreWebService, StoreWebService>();
+            services.AddSingleton<IPortfolioService, PortfolioService>();
+
+            services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IBookingService, BookingService>();
+
             services.AddSingleton<ICache, Cache>();
+
+            services.AddWebServices(this.configuration);
         }
     }
 }

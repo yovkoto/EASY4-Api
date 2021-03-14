@@ -1,4 +1,5 @@
-﻿using Light.Easy.Brand.Abstractions;
+﻿using Light.Easy.Booking.DataAccess.Abstractions;
+using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.Domain;
 using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Security;
@@ -18,12 +19,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
+        readonly IBookingService bookingService;
         readonly ICache cache;
         readonly AuthTokenRepository tokenRepository;
 
         public CustomerService(
                 IBrandApiService brandApiService,
                 IStoreWebService storeWebService,
+                IBookingService bookingService,
                 ICache cache,
                 AuthTokenRepository tokenRepository)
         {
@@ -33,7 +36,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.tokenRepository = tokenRepository;
         }
 
-        public async Task<CustomerDTO> GetCustomer(OperationContext operation)
+        public async Task<OperationResponse> GetCustomerAsync(OperationContext operation)
         {
             var token = await this.tokenRepository.Get(operation);
 
@@ -51,7 +54,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var gdpr = this.brandApiService.Run<CustomerGdprGetResponse, Domain.Model.Consent.Gdpr>(this.PrepareRequest(new CustomerGdprRequest(operation, false), token));
 
-            return new CustomerDTO();
+            return new OperationResponse();
         }
     }
 }

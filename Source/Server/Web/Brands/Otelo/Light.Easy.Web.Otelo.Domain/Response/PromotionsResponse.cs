@@ -7,11 +7,8 @@ using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    public class PromotionsResponse : OteloBaseResponse, IApiResponse<IEnumerable<Promotion>>
+    public class PromotionsResponse : OteloBaseResponse, IApiResponse<PromotionList>
     {
-        [JsonProperty("bookable_promotions")]
-        public IEnumerable<Promotion> data {get;set;}
-
-        //public void SetData(IEnumerable<Promotion> data) { this.bookablePromotions = data; }
+        public new PromotionList data { get; set; }
     }
 }

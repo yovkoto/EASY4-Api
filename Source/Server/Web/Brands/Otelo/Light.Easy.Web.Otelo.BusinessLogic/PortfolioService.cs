@@ -1,20 +1,29 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Store.Web;
+using Light.Easy.Web.Otelo.Domain.Model;
+using Light.Easy.Web.Otelo.Domain.Model.Customer;
+using Light.Easy.Web.Otelo.Domain.Request;
+using Light.Easy.Web.Otelo.Domain.Response;
 using System;
 using System.Collections.Generic;
 using System.Security.Principal;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     public class PortfolioService : IPortfolioService
     {
-        IStoreWebService storeWebService;
+        readonly IStoreWebService storeWebService;
+        readonly IBrandApiService brandApiService;
 
-        public PortfolioService(IStoreWebService storeWebService) {
+        public PortfolioService(IStoreWebService storeWebService,
+            IBrandApiService brandApiService) {
             this.storeWebService = storeWebService;
+            this.brandApiService = brandApiService;
         }
 
         public BrandDTO Prepare(IPrincipal principal)
@@ -28,6 +37,19 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public BrandDTO Apply(BrandDTO portfolio) {
             return portfolio;
+        }
+
+        public BookableProducts GetBookableProducts(OperationContext context) {
+            var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
+
+            return api.data;
+        }
+
+        public PromotionList GetPromotions(OperationContext context)
+        {
+            var api = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
+
+            return api.data;
         }
     }
 }

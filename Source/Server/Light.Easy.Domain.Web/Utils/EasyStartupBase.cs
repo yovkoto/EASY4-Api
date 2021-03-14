@@ -50,7 +50,7 @@
         {
             this.AddCache(services);
 
-            //this.ConfigureAutoMapper(services);
+            services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
             if (ContainerContext.Current.Configuration.UseBus)
             {

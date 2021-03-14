@@ -14,10 +14,21 @@
     using static System.Net.Mime.MediaTypeNames;
     using System.Reflection;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Web.Log.DataAccess;
+    using Microsoft.Extensions.Configuration;
+    using AutoMapper;
+    using Microsoft.Extensions.DependencyInjection;
+    using Light.Easy.Domain.Services.Mapping;
 
     public abstract class TesterBase
     {
         public readonly string path;
+
+        protected BookingService bookingService;
+        protected IMapper mapper;
+        protected IConfiguration configuration;
 
         public TesterBase(string key) {
             path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
@@ -93,32 +104,20 @@
                 ContainerContext.Current.Configuration.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
             }
 
+            this.configuration = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddEnvironmentVariables()
+                .Build();
 
-            //var cache = new Cache(new RedisCache(new RedisCacheOptions()
-            //{
-            //    ConfigurationOptions = new ConfigurationOptions()
-            //    {
-            //        AbortOnConnectFail = false,
-            //        SyncTimeout = 3000,
-            //        EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.connection.url } }
-            //    }
-            //}));
+            MappingProfile mp = new MappingProfile(Assembly.GetExecutingAssembly());
+            //var services = new ServiceCollection();
+            //services.AddAutoMapper(mapperConfig => mapperConfig.AddProfiles(GetType().Assembly))
+            //ServiceProvider sp = services.BuildServiceProvider();
 
-            //Task.Run(async () =>
-            //{
-            //    string key = "otelo:auth#99999999-004:491723120289";
+            BookingDbContext ctx = new BookingDbContext(configuration);
+            BookingRepository br = new BookingRepository(ctx);
 
-            //    try
-            //    {
-            //        await cache.SetObject(key, "bbb", 10);
-            //    }
-            //    catch (Exception ex) { 
-                    
-            //    }
-            //    var aa = await cache.GetObject<string>(key);
-            //    Console.WriteLine("a:" + aa);
-            //}).Wait();
-
+            this.bookingService = new BookingService(br, MappingProfile.MapperInstance);
         }
 
         public abstract Task Run();

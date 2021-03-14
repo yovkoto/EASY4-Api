@@ -52,9 +52,9 @@
                 
             });
 
-            wrap.Data.id = ContainerContext.Current.Configuration.AppKey;
+            //wrap.data.id = ContainerContext.Current.Configuration.AppKey;
 
-            await this.Respond(wrap.Data);
+            await this.Respond(wrap);
         }
 
         public async Task Respond(BrandDTO data) {

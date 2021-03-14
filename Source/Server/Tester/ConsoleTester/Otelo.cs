@@ -1,8 +1,10 @@
 ﻿namespace ConsoleTester
 {
+    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
@@ -33,7 +35,7 @@
                     }
             ));
 
-            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache);
+            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
 
             var user = EasyPrincipal.ForDemo();
 
@@ -63,7 +65,7 @@
                 }
             };
 
-            var customer = await brandOtelo.GetCustomer(context);
+            var customer = await brandOtelo.GetCustomerAsync(context);
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
