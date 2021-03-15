@@ -1,5 +1,7 @@
 # Easy4.Api
 
+[![Build status](https://dev.azure.com/lightds/Easy4/_apis/build/status/Easy4-Test)](https://dev.azure.com/lightds/Easy4/_build/latest?definitionId=9)
+
 ## Docker
 ### Prerequisites
 ``dotnet dev-certs https -ep %USERPROFILE%\.aspnet\https\aspnetapp.pfx -p testPass``

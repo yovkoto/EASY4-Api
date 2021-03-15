@@ -66,10 +66,12 @@ services:
   networks:
    backend:
   ports:
-   - "${ASPNETCORE_PORTS_OSF}:${ASPNETCORE_PORTS_OSF}"
+   - "${ASPNETCORE_PORTS_OSF_INT}:${ASPNETCORE_PORTS_OSF_EXT}"
+  labels:
+      kompose.service.type: LoadBalancer
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_OSF}
+   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_OSF_INT}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
