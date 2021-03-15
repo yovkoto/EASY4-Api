@@ -4,7 +4,6 @@
 
     public class BaseModel<T>
     {
-        [JsonProperty("id")]
         public T id { get; set; }
 
         public string name { get; set; }

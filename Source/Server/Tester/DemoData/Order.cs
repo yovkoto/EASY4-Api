@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ﻿using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
@@ -8,9 +7,6 @@ using System.Collections.Generic;
 using static Light.Easy.Domain.Common.Constants;
 
 namespace DemoData
-=======
-﻿namespace DemoData
->>>>>>> b518ee4ab1f31d693cd5f6f2d44e2c27a8af5392
 {
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
@@ -55,7 +51,6 @@ namespace DemoData
             }
         };
 
-<<<<<<< HEAD
         public static OrderDTO OteloOrderBnt {
             get {
                 return new OrderDTO()
@@ -69,36 +64,26 @@ namespace DemoData
                     activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
                     activationDate = DateTime.Now,
                     created = DateTime.Now,
-                    selection = new Light.Easy.Domain.Shared.Models.Tree()
-                    {
-                        id = "55", // "102838211", //"55",
-                        children = new List<Tree>()
-                    {
-                        new Tree() {
-                            id = HardwareClasses.items[0].id,
-                            children = new List<Tree>(){
-                                new Light.Easy.Domain.Shared.Models.Tree() {
-                                    id = "998531"
-                                }
-                            }
-                        }
-                    }
-                    }
+                    selection =
+                        new Tree<Selection>(new Selection
+                        { id = "root", name = "root" },
+                                new Tree<Selection>(new Selection
+                                { id = "55" },
+                                    new Tree<Selection>(new Selection
+                                    { id = HardwareClasses.items[0].id },
+                                        new Tree<Selection>(new Selection
+                                        { id = "998531", name = "HD Premium Cable" }))))
                 };
             }
         }
-=======
-        public static OrderDTO OteloOrderBnt => new OrderDTO()
+
+        public static OrderDTO CableOrderBnt => new OrderDTO()
         {
-            config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
-            {
-                msisdn = "491620042008",
-                activationCode = "1111",
-            },
+            brandId = BrandKeys.Cable,
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             activationDate = DateTime.Now,
             created = DateTime.Now,
-            selections =
+            selection =
                         new Tree<Selection>(new Selection
                         { id = "root", name = "root" },
                                 new Tree<Selection>(new Selection
@@ -110,7 +95,6 @@ namespace DemoData
                                         new Tree<Selection>(new Selection
                                         { id = "mobile-euro-flat", name = "Mobile & Euro-Flat" }))))
         };
->>>>>>> b518ee4ab1f31d693cd5f6f2d44e2c27a8af5392
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
@@ -137,34 +121,6 @@ namespace DemoData
             //}
             //}
         };
-
-        public static OrderDTO CableOrderBnt
-        {
-            get
-            {
-                return new OrderDTO()
-                {
-                    brandId = BrandKeys.Cable,
-                    activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
-                    activationDate = DateTime.Now,
-                    created = DateTime.Now,
-                    selection = new Tree()
-                    {
-                        id = "kip100", 
-                        children = new List<Tree>()
-                    {
-                        new Tree() {
-                            id = "homebox",
-                            children = new List<Tree>(){
-                                new Tree() {id = "option-premium-2mon"},
-                                new Tree() {id = "mobile-euro-flat"}
-                            }
-                        }
-                    }
-                    }
-                };
-            }
-        }
 
         public static ContractDTO OteloContract => new ContractDTO()
         {
@@ -222,7 +178,6 @@ namespace DemoData
             customer = DemoOrder.CustomerBnt
         };
 
-<<<<<<< HEAD
         public static ProcessDTO CableBntProcess
         {
             get
@@ -240,10 +195,7 @@ namespace DemoData
             }
         }
 
-        public static ProcessDTO OteloBntMnpProcess
-=======
         public static ProcessDTO OteloBntMnpProcess => new ProcessDTO()
->>>>>>> b518ee4ab1f31d693cd5f6f2d44e2c27a8af5392
         {
             orders = new List<OrderDTO>()
                     {

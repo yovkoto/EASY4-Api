@@ -84,20 +84,15 @@
                     msisdn = "491620042008",
                     activationCode = "1111",
                 },
-                selection = new Light.Easy.Domain.Shared.Models.Tree() { 
-                    id = "55", // "102838211", //"55",
-                    children = new List<Light.Easy.Domain.Shared.Models.Tree>()
-                    {
-                        new Light.Easy.Domain.Shared.Models.Tree() { 
-                            id = HardwareClasses.items[0].id,
-                            children = new List<Light.Easy.Domain.Shared.Models.Tree>(){ 
-                                new Light.Easy.Domain.Shared.Models.Tree() { 
-                                    id = "998531"
-                                }
-                            }
-                        }
-                    }
-                },
+                selection =
+                        new Tree<Selection>(new Selection
+                        { id = "root", name = "root" },
+                                new Tree<Selection>(new Selection
+                                { id = "55" },
+                                    new Tree<Selection>(new Selection
+                                    { id = HardwareClasses.items[0].id },
+                                        new Tree<Selection>(new Selection
+                                        { id = "998531", name = "HD Premium Cable" })))),
                 customer = new CustomerDTO() { 
                     address = new Light.Easy.Domain.Shared.Models.Address() { 
                         street = "Vogelsanger Str.",

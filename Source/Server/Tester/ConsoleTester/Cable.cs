@@ -56,17 +56,17 @@
             var address = brand.GetAddress(op);
 
             op.model = new OrderDTO() {
-                selection = new Tree() {
-                    id = "order",
-                    children = new System.Collections.Generic.List<Tree>() {
-                        new Tree() {
-                            id = "kip-250",
-                            children = new System.Collections.Generic.List<Tree>() {
-                                new Tree() { }
-                            }
-                        }
-                    }
-                },
+                selection =
+                        new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                        { id = "root", name = "root" },
+                                new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                { id = "kip-100", name = "Red Internet & Phone 100 Cable" },
+                                    new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                    { id = "homebox", name = "HomeBox Fritz!Box 6490" },
+                                        new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                        { id = "option-premium-2mon", name = "HD Premium Cable" }),
+                                        new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                        { id = "mobile-euro-flat", name = "Mobile & Euro-Flat" })))),
                 customer = new CustomerDTO() {
                     salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                     firstname = "Jon",

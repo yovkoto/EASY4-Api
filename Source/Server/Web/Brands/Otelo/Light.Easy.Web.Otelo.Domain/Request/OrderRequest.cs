@@ -25,14 +25,14 @@
             {
                 product = new Model.Store.Product()
                 {
-                    tariffIdentifier = int.Parse(data.selection.id),
+                    tariffIdentifier = int.Parse(data.selection.value.id),
                     promotions = new List<Model.Store.Promotion>() { 
                         //todo: replace with real mapping
-                        new Model.Store.Promotion() { id = int.Parse(data.selection.children[0].children[0].id) }
+                        new Model.Store.Promotion() { id = int.Parse(data.selection.children[0].children[0].value.id) }
                     },
                     hardwareInfo = new Model.Store.Hardware()
                     {
-                        hardwareClassName = data.selection.children[0].id
+                        hardwareClassName = data.selection.children[0].value.id
                     }
                 },
                 customer = new Model.Customer.Customer()

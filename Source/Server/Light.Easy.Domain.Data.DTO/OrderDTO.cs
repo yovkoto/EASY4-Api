@@ -21,7 +21,7 @@
         /// - - - followed by the services
         /// One exception is Cable, hardware and services are both in level2
         /// </summary>
-        public Tree<Selection> selections { get; set; }
+        public Tree<Selection> selection { get; set; }
 
         public OrderConfigDTO config { get; set; }
 
