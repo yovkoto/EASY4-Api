@@ -4,6 +4,7 @@ using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Web.Otelo.Domain;
 using System;
 using System.Collections.Generic;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace DemoData
 {
@@ -59,6 +60,7 @@ namespace DemoData
                         msisdn = "491620042008",
                         activationCode = "1111",
                     },
+                    brandId = BrandKeys.Otelo,
                     activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
                     activationDate = DateTime.Now,
                     created = DateTime.Now,
@@ -112,6 +114,33 @@ namespace DemoData
             }
         }
 
+        public static OrderDTO CableOrderBnt
+        {
+            get
+            {
+                return new OrderDTO()
+                {
+                    brandId = BrandKeys.Cable,
+                    activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+                    activationDate = DateTime.Now,
+                    created = DateTime.Now,
+                    selection = new Tree()
+                    {
+                        id = "kip100", 
+                        children = new List<Tree>()
+                    {
+                        new Tree() {
+                            id = "homebox",
+                            children = new List<Tree>(){
+                                new Tree() {id = "option-premium-2mon"},
+                                new Tree() {id = "mobile-euro-flat"}
+                            }
+                        }
+                    }
+                    }
+                };
+            }
+        }
 
         public static ContractDTO OteloContract {
             get {
@@ -168,6 +197,23 @@ namespace DemoData
                     orders = new List<OrderDTO>()
                     {
                         DemoOrder.OteloOrderBnt
+                    },
+                    creator = "9999999-004",
+                    created = DateTime.Now,
+                    customer = DemoOrder.CustomerBnt
+                };
+            }
+        }
+
+        public static ProcessDTO CableBntProcess
+        {
+            get
+            {
+                return new ProcessDTO()
+                {
+                    orders = new List<OrderDTO>()
+                    {
+                        DemoOrder.CableOrderBnt
                     },
                     creator = "9999999-004",
                     created = DateTime.Now,

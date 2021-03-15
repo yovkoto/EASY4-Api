@@ -13,4 +13,9 @@
     {
         ERequestState state { get; set; }
     }
+
+    public interface IEasyCompatible
+    {
+        object GetData();
+    }
 }

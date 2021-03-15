@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Security
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
@@ -38,6 +39,11 @@
 
         public OperationReaction reaction { get; set; }
 
+        /// <summary>
+        /// represents the version of the easy
+        /// </summary>
+        public string easyContext { get; private set; }
+
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply) {
             OperationContext ctx = new OperationContext();
 
@@ -46,6 +52,11 @@
 #if DEBUG
             ctx.principal = EasyPrincipal.ForDemo();
 #endif
+
+            if (httpContext.Request.Headers.ContainsKey(Constants.Security.EasyContext))
+            {
+                ctx.easyContext = httpContext.Request.Headers[Constants.Security.EasyContext];
+            }
 
             apply?.Invoke(ctx);
 

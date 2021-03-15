@@ -78,7 +78,7 @@
 
             if (e != null)
             {
-                ((IContainsError)wrap.data).AppendError(e);
+                ((IContainsError)wrap).AppendError(e);
             }
 
             return wrap.data;
@@ -110,10 +110,11 @@
         static ContentResult GetResult(object data)
         {
             var e = data as IContainsError;
+            var ec = data as IEasyCompatible;
 
             return new ContentResult()
             {
-                Content = JsonConvert.SerializeObject(data),
+                Content = JsonConvert.SerializeObject(ec != null ? ec.GetData() : data),
                 ContentType = Constants.HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
             };

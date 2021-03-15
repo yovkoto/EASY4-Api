@@ -30,9 +30,13 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         public IEnumerable<string> criteriaHardware { get; set; }
     }
 
-    public class PromotionList : OperationResponse, IContainsError
+    public class PromotionList : OperationResponse, IContainsError, IEasyCompatible
     {
         [JsonProperty("bookable_promotions")]
         public List<Promotion> data { get; set; }
+
+        public object GetData() {
+            return this.data;
+        }
     }
 }
