@@ -8,8 +8,6 @@
 
     public class OrderDTO : BaseModel<Guid>
     {
-        public Guid id { get; set; }
-
         public Guid availabilityId { get; set; }
 
         public EActivationType activationType { get; set; }
@@ -23,7 +21,7 @@
         /// - - - followed by the services
         /// One exception is Cable, hardware and services are both in level2
         /// </summary>
-        public Tree selection { get; set; }
+        public Tree<Selection> selections { get; set; }
 
         public OrderConfigDTO config { get; set; }
 
