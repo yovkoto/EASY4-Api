@@ -3,8 +3,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "https://localhost:5006",
-      "sslPort": 5006
+      "applicationUrl": "http://localhost:5006"
     }
   },
   "$schema": "http://json.schemastore.org/launchsettings.json",
@@ -12,15 +11,14 @@
     "Light.Easy.Osf.Api": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Test"
       },
-      "applicationUrl": "https://localhost:5006"
+      "applicationUrl": "http://localhost:5006"
     },
     "Docker": {
       "commandName": "Docker",
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
-      "publishAllPorts": true,
-      "useSSL": true
+      "publishAllPorts": true
     }
   }
 }

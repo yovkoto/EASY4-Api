@@ -3,8 +3,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "https://localhost:5007",
-      "sslPort": 5007
+      "applicationUrl": "http://localhost:5007"
     }
   },
   "$schema": "http://json.schemastore.org/launchsettings.json",
@@ -18,15 +17,14 @@
     "Light.Easy.Storage.Web": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Test"
       },
-      "applicationUrl": "https://localhost:5007"
+      "applicationUrl": "http://localhost:5007"
     },
     "Docker": {
       "commandName": "Docker",
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
-      "publishAllPorts": true,
-      "useSSL": true
+      "publishAllPorts": true
     }
   }
 }

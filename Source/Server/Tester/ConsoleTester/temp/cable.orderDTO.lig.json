@@ -2,9 +2,9 @@
   "order": {
     "businessCase": "actDefault",
     "brandId": "cable", /*vf, otelo, cable, dsl, unity*/
-    "catId": "fn", /*vf, otelo, fn==festnetz(home internet), tv*/
+    "catId": "fn", /*vf, otelo, fn == festnetz (home internet), tv*/
     "selection": {
-      "id": "order", /*its allways dummy*/
+      "id": "root", /*its allways dummy*/
       "children": [
         {
           "id": "kip-100",
