@@ -9,6 +9,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
     {
         [JsonProperty("tariffoption_id")]
         public string id { get; set; }
+
+        [JsonProperty("tariffoption_name")]
+        public string name { get; set; }
     }
 
 }

@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Light.Easy.Domain.Common.Attributes;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,7 +8,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
     public class Hardware
     {
-        //e3
+        [Easy3]
         [JsonProperty("name")]
         public string name { get; set; }
 

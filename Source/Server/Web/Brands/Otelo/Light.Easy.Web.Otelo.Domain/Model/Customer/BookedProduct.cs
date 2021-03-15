@@ -6,6 +6,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using System.Collections.Generic;
+    using System.Linq;
 
     public class BookedProduct
     {
@@ -34,6 +35,16 @@
         public IEnumerable<Tariff> tariffs { get; set; }
 
         public object GetData() {
+            foreach (var t in this.tariffs)
+            {
+                t.availability = new List<string>();
+
+                t.bookableTariffoptions = t.tariffOptions.ToDictionary(k => k.id, v => v);
+
+                //todo: add the others
+                t.availability.Add("presales");
+            }
+
             return this.tariffs;
         }
     }
