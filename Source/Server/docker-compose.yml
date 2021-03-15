@@ -68,7 +68,6 @@ services:
   ports:
    - "${ASPNETCORE_PORTS_OSF}:${ASPNETCORE_PORTS_OSF}"
   environment:
-   - HOST_HTTPS_PATH=${HOST_HTTPS_PATH}
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_OSF}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}

@@ -25,6 +25,7 @@
     using MassTransit.MessageData;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using Microsoft.Azure.ServiceBus.Primitives;
+    using Microsoft.Identity.Client;
     using AutoMapper;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Domain.Common.Interfaces;
@@ -171,16 +172,30 @@
                 {
                     cfg.UseMessageData(messageDataRepository);
 
+                    AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+                    {
+                        IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientId)
+                                        .WithAuthority(authority)
+                                        .WithClientSecret(ContainerContext.Current.Configuration.Global.Bus.Connection.ClientSecret)
+                                        .Build();
+
+                        var serviceBusAudience = new Uri("https://servicebus.azure.net");
+
+                        var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
+
+                        return authResult.AccessToken;
+                    };
+
                     var settings = new HostSettings
                     {
                         ServiceUri = new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url),
-                        TokenProvider = TokenProvider.CreateManagedIdentityTokenProvider()
+                        TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}")
                     };
 
                     cfg.Host(settings);
 
-                    cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-                    cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                    // cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+                    // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                     cfg.UseHealthCheck(context);
 
                     if (consumers != null)
@@ -202,9 +217,8 @@
                 throw new InvalidOperationException("Invalid broker type in configuration.");
             }
 
-            Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
-
             bus.Start();
+            Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
             return bus;
         }
 
