@@ -18,6 +18,7 @@
 
     public interface IEasyCompatible
     {
+        string compatibility { get; set; }
         object GetData();
     }
 }

@@ -29,13 +29,15 @@
         {
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, object>(() =>
             {
-                return ((OteloBrandService)this.brandService).GetBookableProductsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
                     c.model = new Portfolio()
                     {
                         market = (EMarket)Enum.Parse(typeof(EMarket), market)
                     };
-                })).Result;
+                });
+
+                return ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc).Result;
             },
             null, null);
         }

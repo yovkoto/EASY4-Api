@@ -22,6 +22,8 @@
 
         public ApiRequest(OperationContext context) : this() {
             this.operation = context;
+
+            this.compatibility = context.compatibility;
         }
 
         public string GetHeaders() {
@@ -37,6 +39,8 @@
         public Dictionary<string, string> headers { get; set; }
 
         public object model { get; set; }
+
+        public string compatibility { get; set; }
 
         public bool authRequired { get; set; } = false;
 

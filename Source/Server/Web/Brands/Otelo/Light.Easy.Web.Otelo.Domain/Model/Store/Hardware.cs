@@ -7,11 +7,15 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
     public class Hardware
     {
+        //e3
+        [JsonProperty("name")]
+        public string name { get; set; }
+
         [JsonProperty("hardware_class_name")]
         public string hardwareClassName { get; set; }
 
         [JsonProperty("hardware_class")]
-        public string hardwareClass { get; set; }
+        public string hardwareClass { get { return this.name; } set { this.name = value; } }
 
         public string imei { get; set; }
 

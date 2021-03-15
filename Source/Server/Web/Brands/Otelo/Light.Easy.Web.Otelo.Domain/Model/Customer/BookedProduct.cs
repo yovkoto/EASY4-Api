@@ -28,9 +28,13 @@
         public List<Promotion> activePromotions { get; set; }
     }
 
-    public class BookableProducts : OperationResponse, IContainsError
+    public class BookableProducts : OperationResponse, IContainsError, IEasyCompatible
     { 
         [JsonProperty("bookable_tariffs")]
         public IEnumerable<Tariff> tariffs { get; set; }
+
+        public object GetData() {
+            return this.tariffs;
+        }
     }
 }

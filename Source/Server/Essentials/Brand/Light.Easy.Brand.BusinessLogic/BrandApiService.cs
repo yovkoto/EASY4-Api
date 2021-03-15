@@ -4,6 +4,7 @@
     using System.Linq;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
@@ -102,11 +103,17 @@
                 if (request.successCodes.ToList().Contains((int)result.StatusCode))
                 {
                     response = JsonConvert.DeserializeObject<T>(result.Raw);
+
                     response.ok = true;
                     //todo : solve smarter
                     if (response.data == null)
                     {
                         response.data = JsonConvert.DeserializeObject<D>(result.Raw);
+                    }
+
+                    if (response.data != null)
+                    {
+                        ((IEasyCompatible)response.data).compatibility = request.operation.compatibility;
                     }
                 }
                 else

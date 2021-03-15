@@ -26,7 +26,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 .ForMember(t => t.id, s => s.MapFrom(d => d.tariffIdentifier.ToString()));
 
             this.CreateMap<Domain.Model.Store.Hardware, HardwareDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.hardwareClass));
+                .ForMember(t => t.id, s => s.MapFrom(d => d.hardwareClassName))
+                .ForMember(t => t.name, s => s.MapFrom(d => d.hardwareClassName));
 
             this.CreateMap<Domain.Model.Store.TariffOption, OptionDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.id));

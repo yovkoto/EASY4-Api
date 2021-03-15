@@ -43,7 +43,7 @@
         /// <summary>
         /// represents the version of the easy
         /// </summary>
-        public string easyContext { get; private set; }
+        public string compatibility { get; private set; }
 
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply) {
             OperationContext ctx = new OperationContext();
@@ -56,7 +56,7 @@
 
             if (httpContext.Request.Headers.ContainsKey(Constants.Security.EasyContext))
             {
-                ctx.easyContext = httpContext.Request.Headers[Constants.Security.EasyContext];
+                ctx.compatibility = httpContext.Request.Headers[Constants.Security.EasyContext];
             }
 
             apply?.Invoke(ctx);
@@ -89,6 +89,8 @@
         public EasyException error { get; set; }
 
         public ApiError apiError { get; set; }
+
+        public string compatibility { get;set; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported

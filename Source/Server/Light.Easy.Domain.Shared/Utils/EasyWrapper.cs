@@ -84,18 +84,6 @@
             return wrap.data;
         }
 
-        //public static async Task<EasyWrapper<S>> RunAutoAsync<S, V>(Func<S> runnable, V model)
-        //{
-        //    var rapi = new EasyWrapper<S>();
-
-        //    await Task.Run(() =>
-        //    {
-        //        rapi = EasyWrapper<S>.RunInner<V>(runnable, model);
-        //    });
-
-        //    return rapi; 
-        //}
-
         ContentResult GetResult()
         {
             var e = this.data as IContainsError;
@@ -110,11 +98,25 @@
         static ContentResult GetResult(object data)
         {
             var e = data as IContainsError;
-            var ec = data as IEasyCompatible;
+            var output = data;
+
+            if (e.error == null)
+            {
+                var ec = data as IEasyCompatible;
+
+                if (ec != null)
+                {
+                    output = ec.GetData();
+                }
+            }
+            else
+            {
+                output = e.error;
+            }
 
             return new ContentResult()
             {
-                Content = JsonConvert.SerializeObject(ec != null ? ec.GetData() : data),
+                Content = JsonConvert.SerializeObject(output),
                 ContentType = Constants.HttpContentType.ApplicationJson,
                 StatusCode = (int)(e.error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
             };
@@ -123,7 +125,8 @@
         public static async Task<ContentResult> RunAutoAsync<S, V>(
             Func<S> runnable,
             V model,
-            Action<S> completer)
+            Action<S> completer,
+            string compatibility = null)
             where S : new()
         {
             var rapi = new S();
