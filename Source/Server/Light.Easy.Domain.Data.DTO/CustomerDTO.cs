@@ -24,7 +24,7 @@
         /// </summary>
         public string securityAnswer { get; set; }
 
-        public IEnumerable<ContractDTO> contracts { get; set; }
+        public List<ContractDTO> contracts { get; set; }
 
         public Address address { get; set; }
 

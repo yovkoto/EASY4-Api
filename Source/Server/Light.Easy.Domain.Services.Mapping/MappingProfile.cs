@@ -13,8 +13,13 @@
         public MappingProfile()
             => this.RegisterMappings(Assembly.GetExecutingAssembly());
 
-        public MappingProfile(Assembly assemblies)
-            => this.RegisterMappings(assemblies);
+        public MappingProfile(Assembly assembly) : this()
+            => this.RegisterMappings(assembly);
+
+        public MappingProfile(params Assembly[] assemblies) : this() {
+            foreach (var a in assemblies)
+                this.RegisterMappings(a);
+        }
 
         public static IMapper MapperInstance { get; set; }
 
@@ -25,6 +30,7 @@
             var types = assemblies.GetExportedTypes().ToList();
 
             var config = new MapperConfigurationExpression();
+
             config.CreateProfile(
                 "ReflectionProfile",
                 configuration =>

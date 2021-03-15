@@ -1,5 +1,6 @@
 ﻿namespace ConsoleTester
 {
+    using DemoData;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.Redis;
@@ -42,18 +43,12 @@
             /*
             var portfolio = brandOtelo.GetPortfolio(principal); 
             */
-            var login = new CustomerLogin()
-            {
-                username = "491740334045", //"491723120289",
-                password = "wxo12345",
-                type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
-            };
 
             OperationContext context = new OperationContext()
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = login, 
+                model = DemoOrder.OteloLogin, 
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",

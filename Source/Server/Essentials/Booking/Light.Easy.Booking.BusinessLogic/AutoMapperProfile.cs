@@ -8,9 +8,9 @@ using System.Text;
 
 namespace Light.Easy.Booking.BusinessLogic
 {
-    public class Maps : Profile
+    public class AutoMapperProfile : Profile
     {
-        public Maps()
+        public AutoMapperProfile()
         {
             this.CreateMap<ProcessDTO, Process>();
 

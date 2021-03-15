@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Cable.Domain.Model;
     using Light.Easy.Web.Cable.Domain.Request;
@@ -71,7 +72,7 @@
             return request;
         }
 
-        public Task<OperationResponse> GetCustomerAsync(OperationContext context)
+        public Task<ProcessDTO> GetCustomerAsync(OperationContext context)
         {
             throw new System.NotImplementedException();
         }

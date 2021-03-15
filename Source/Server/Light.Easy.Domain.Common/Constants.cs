@@ -46,6 +46,7 @@
                 public static string UnknownError = "0x0000001";
                 public static string UnknownApiError = "0x0000002";
                 public static string UnknownResponseError = "0x0000003";
+                public static string ApiError = "0x1000";
             }
 
             public static class Brand

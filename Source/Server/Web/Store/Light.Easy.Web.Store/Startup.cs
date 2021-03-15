@@ -17,6 +17,7 @@
     using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Booking.BusinessLogic;
+
     using System.Reflection;
 
     public class Startup : EasyStartupBase
@@ -37,8 +38,8 @@
                 typeof(PortfolioStateMachine)
             });
 
-            services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
-            //services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.Maps));
+            //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
+            services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
 
             services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
             services.AddScoped<IStoreService, StoreService>();

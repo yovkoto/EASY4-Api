@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Error
 {
+    using Light.Easy.Domain.Common.Models;
     using System;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -11,11 +12,22 @@
 
         public new object InnerException { get; set; }
 
+        public ApiError apiError { get; set; }
+
         public EasyException(Exception err)
         {
             this.ErrorCode = ErrorCodes.Internal.UnknownError;
 
             this.InnerException = err;
+        }
+
+        public static EasyException FromApi(ApiError apiError)
+        {
+            EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.status);
+
+            e.apiError = apiError;
+
+            return e;
         }
 
         public EasyException(string code)

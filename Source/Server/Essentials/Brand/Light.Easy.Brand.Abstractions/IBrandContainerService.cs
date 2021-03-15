@@ -9,6 +9,6 @@
     {
         Task<BrandDTO> GetPortfolioAsync(OperationContext context);
 
-        Task<OperationResponse> GetCustomerAsync(OperationContext context);
+        Task<ProcessDTO> GetCustomerAsync(OperationContext context);
     }
 }

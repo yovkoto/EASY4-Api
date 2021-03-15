@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Http;
     using System;
@@ -87,6 +88,8 @@
 
         public EasyException error { get; set; }
 
+        public ApiError apiError { get; set; }
+
         /// <summary>
         /// Will add an Error object to current object, if supported
         /// </summary>
@@ -97,7 +100,6 @@
             if (this is IContainsError)
             {
                 this.error = error;
-                //((IContainsError)this).AppendError(error);
             }
             else
             {

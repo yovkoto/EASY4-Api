@@ -21,6 +21,8 @@
     using AutoMapper;
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Models.DTO.Booking;
+    using AutoMapper.Configuration;
 
     public abstract class TesterBase
     {
@@ -28,7 +30,7 @@
 
         protected BookingService bookingService;
         protected IMapper mapper;
-        protected IConfiguration configuration;
+        protected Microsoft.Extensions.Configuration.IConfiguration configuration;
 
         public TesterBase(string key) {
             path = System.IO.Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
@@ -109,10 +111,26 @@
                 .AddEnvironmentVariables()
                 .Build();
 
-            MappingProfile mp = new MappingProfile(Assembly.GetExecutingAssembly());
-            //var services = new ServiceCollection();
-            //services.AddAutoMapper(mapperConfig => mapperConfig.AddProfiles(GetType().Assembly))
-            //ServiceProvider sp = services.BuildServiceProvider();
+            MappingProfile mp = new MappingProfile(
+                Assembly.GetAssembly(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile)),
+                Assembly.GetAssembly(typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile)));
+            var services = new ServiceCollection();
+            services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
+            services.AddAutoMapper(typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile));
+
+            var config = new MapperConfigurationExpression() { };
+            config.AddProfile(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
+            config.AddProfile(typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile));
+            MappingProfile.MapperInstance = new Mapper(new MapperConfiguration(config));
+
+            var c = new Light.Easy.Web.Otelo.Domain.Model.Customer.Customer() {
+                firstname = "stevo"
+            };
+
+            var cc = new CustomerDTO();
+
+            MappingProfile.MapperInstance.Map(c, cc);
+
 
             BookingDbContext ctx = new BookingDbContext(configuration);
             BookingRepository br = new BookingRepository(ctx);

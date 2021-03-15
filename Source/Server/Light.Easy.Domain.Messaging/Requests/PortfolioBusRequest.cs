@@ -106,6 +106,7 @@
     public class PortfolioBusResponse
     {
         public EasyException Error { get; set; }
+
         public IEnumerable<BrandDTO> Brands { get; set; }
     }
 

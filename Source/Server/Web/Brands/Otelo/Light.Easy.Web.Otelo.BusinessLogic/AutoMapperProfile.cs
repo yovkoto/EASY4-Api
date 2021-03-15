@@ -1,0 +1,38 @@
+﻿using AutoMapper;
+using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Models.DTO.Booking;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Light.Easy.Web.Otelo.BusinessLogic
+{
+    public class AutoMapperProfile : Profile
+    {
+        public AutoMapperProfile()
+        {
+            this.CreateMap<Domain.Model.Customer.Customer, CustomerDTO>();
+
+            this.CreateMap<Domain.Model.Customer.Contract, ContractDTO>();
+
+            this.CreateMap<Domain.Model.Base.Address, Address>();
+
+            this.CreateMap<Domain.Model.Base.Payment, Payment>();
+
+            this.CreateMap<Domain.Model.Base.Payment, Payment>();
+
+            this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.tariffIdentifier.ToString()));
+
+            this.CreateMap<Domain.Model.Store.Hardware, HardwareDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.hardwareClass));
+
+            this.CreateMap<Domain.Model.Store.TariffOption, OptionDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.id));
+
+            this.CreateMap<Domain.Model.Store.Promotion, OptionDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.id));
+        }
+    }
+}

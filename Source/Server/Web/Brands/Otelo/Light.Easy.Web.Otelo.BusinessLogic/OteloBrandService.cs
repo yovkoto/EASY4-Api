@@ -5,6 +5,7 @@
     using System.Security.Cryptography;
     using System.Text;
     using System.Threading.Tasks;
+    using AutoMapper;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.Domain;
@@ -31,6 +32,7 @@
         readonly IBookingService bookingService;
         readonly ICache cache;
         readonly IPortfolioService portfolioService;
+        readonly IMapper mapper;
         readonly AuthTokenRepository tokenRepository;
 
         readonly CustomerService customerService;
@@ -50,6 +52,11 @@
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
 
             this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
+        }
+
+        public async Task<ProcessDTO> Login(OperationContext context)
+        {
+            return await this.customerService.LoginAsync(context);
         }
 
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context) {
@@ -88,7 +95,7 @@
             return prodEpm;
         }
 
-        public async Task<OperationResponse> GetCustomerAsync(OperationContext operation)
+        public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
             return await this.customerService.GetCustomerAsync(operation);
         }
