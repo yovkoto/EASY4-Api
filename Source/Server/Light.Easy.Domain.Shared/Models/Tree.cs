@@ -1,17 +1,38 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     public class Tree<T>
     {
+        public List<Tree<T>> children { get; private set; }
+
         public T value { get; private set; }
 
-        public List<Tree<T>> children { get; private set; }
+        public Tree<T> parent { get; private set; }
 
         public Tree(T value, params Tree<T>[] children)
         {
             this.value = value;
             this.children = new List<Tree<T>>(children);
+        }
+
+        public Tree<T> AddChild(T value)
+        {
+            var node = new Tree<T>(value) { parent = this };
+            this.children.Add(node);
+            return node;
+        }
+
+        public IEnumerable<Tree<T>> AddChildren(params T[] values)
+        {
+            return values.Select(AddChild).ToArray();
+        }
+
+        public bool RemoveChild(Tree<T> node)
+        {
+            return this.children.Remove(node);
         }
 
         public IEnumerable<T> OrderDFS()

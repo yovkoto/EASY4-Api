@@ -4,6 +4,8 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using System;
 
     public class OrderDTO : BaseModel<Guid>
@@ -21,7 +23,9 @@
         /// - - - followed by the services
         /// One exception is Cable, hardware and services are both in level2
         /// </summary>
-        public Tree<Selection> selection { get; set; }
+        [JsonProperty("selection")]
+        [JsonConverter(typeof(SelectionsConverter))]
+        public Tree<Selection> selections { get; set; }
 
         public OrderConfigDTO config { get; set; }
 
@@ -48,5 +52,87 @@
         /// Object will be used to deliver data models which come from E3
         /// </summary>
         public object supportData { get; set; }
+    }
+
+    internal class SelectionsConverter : JsonConverter
+    {
+        public override bool CanConvert(Type t) => t == typeof(object);
+
+        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+        {
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
+            var value = serializer.Deserialize(reader) as JObject;
+            var v1 = new Selection
+            {
+                id = (string)value["id"],
+                name = (string)value["name"]
+            };
+
+            var tree = new Tree<Selection>(v1);
+
+            ReadChilds(tree, value);
+
+            return tree;
+
+            void ReadChilds(Tree<Selection> node, JObject jObject)
+            {
+                JToken foreachableObj = jObject["children"];
+                if (foreachableObj is null)
+                {
+                    return;
+                }
+
+                foreach (JToken child in foreachableObj)
+                {
+                    var selection = new Selection
+                    {
+                        id = (string)child["id"],
+                        name = (string)child["name"]
+                    };
+
+                    ReadChilds(node.AddChild(selection), child as JObject);
+                }
+            }
+        }
+
+        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+        {
+            if (value == null)
+            {
+                serializer.Serialize(writer, null);
+                return;
+            }
+            var t = value as Tree<Selection>;
+
+            WriteChilds(writer, t);
+
+            void WriteChilds(JsonWriter node, Tree<Selection> tree)
+            {
+                writer.WriteStartObject();
+                writer.WritePropertyName(nameof(tree.value.id));
+                writer.WriteValue(tree.value.id);
+                if (tree.value.id != "root")
+                {
+                    writer.WritePropertyName(nameof(tree.value.name));
+                    writer.WriteValue(tree.value.name);
+                }
+
+                if (tree.children.Count != 0)
+                {
+                    writer.WritePropertyName(nameof(tree.children));
+                    writer.WriteStartArray();
+                    foreach (var item in tree.children)
+                    {
+                        WriteChilds(writer, item);
+                    }
+                    writer.WriteEndArray();
+                }
+                writer.WriteEndObject();
+            }
+        }
     }
 }
