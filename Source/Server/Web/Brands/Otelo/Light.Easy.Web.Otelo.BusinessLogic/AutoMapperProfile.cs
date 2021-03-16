@@ -34,6 +34,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             this.CreateMap<Domain.Model.Store.Promotion, OptionDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.id));
+
+            this.CreateMap<Domain.Model.Consent.Consents, CustomerConsents>();
+
+            this.CreateMap<Domain.Model.Document.Document, DocumentDTO>();
         }
     }
 }

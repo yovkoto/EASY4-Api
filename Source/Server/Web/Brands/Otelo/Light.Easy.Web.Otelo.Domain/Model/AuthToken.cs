@@ -47,7 +47,7 @@
 
                 token = new AuthToken() { token = res.data };
 
-                await this.cache.SetObject(this.key, token);
+                await this.cache.SetObject(this.key, token, 1);
             }
 
             return token;

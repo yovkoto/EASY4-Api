@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Brand.Domain;
+using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.DTO.Base;
 using Light.Easy.Web.Otelo.Domain.Model.Booking;
@@ -9,11 +10,6 @@ using System.Collections.Generic;
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Document
 {
-    public enum EDocumentType
-    {
-        bill, evn, dunning, contract, contractsummary
-    }
-
     public class Document : DocumentDownload
     {
         [JsonProperty("document_identifier")]

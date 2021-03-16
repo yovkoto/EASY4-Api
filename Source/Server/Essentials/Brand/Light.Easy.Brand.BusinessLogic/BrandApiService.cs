@@ -111,7 +111,7 @@
                         response.data = JsonConvert.DeserializeObject<D>(result.Raw);
                     }
 
-                    if (response.data != null)
+                    if (response.data != null && response.data is IEasyCompatible)
                     {
                         ((IEasyCompatible)response.data).compatibility = request.operation.compatibility;
                     }

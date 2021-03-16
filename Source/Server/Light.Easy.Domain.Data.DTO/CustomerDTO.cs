@@ -40,7 +40,17 @@
 
         public Identification ident { get; set; }
 
-        public Consent consent { get; set; }
+        /// <summary>
+        /// This model will be sent from UI
+        /// </summary>
+        public OrderConsent consent { get; set; }
+
+        /// <summary>
+        /// Willbe filled by backend api and send to UI
+        /// </summary>
+        public CustomerConsents consents { get; set; }
+
+        public List<DocumentDTO> documents { get; set; }
 
         public Tel mobilePhone { get; set; }
 

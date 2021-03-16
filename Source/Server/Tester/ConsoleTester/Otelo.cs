@@ -70,66 +70,13 @@
                 retailerId = "99999999",
                 type = Light.Easy.Web.Otelo.Domain.Model.Validation.EPersonTypeValidation.DELIVERY
             };
-            brandOtelo.ValidateAddress(context);
-
-            var consents = brandOtelo.Consents(context);
-
-            var order = new OrderDTO() { 
-                config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO() {
-                    msisdn = "491620042008",
-                    activationCode = "1111",
-                },
-                selections =
-                        new Tree<Selection>(new Selection
-                        { id = "root", name = "root" },
-                                new Tree<Selection>(new Selection
-                                { id = "55" },
-                                    new Tree<Selection>(new Selection
-                                    { id = HardwareClasses.items[0].id },
-                                        new Tree<Selection>(new Selection
-                                        { id = "998531", name = "HD Premium Cable" })))),
-                customer = new CustomerDTO() { 
-                    address = new Light.Easy.Domain.Shared.Models.Address() { 
-                        street = "Vogelsanger Str.",
-                        nr = "126",
-                        zip = "50823",
-                        city ="Köln"
-                    },
-                    birthday = new DateTime(1976,12,21),
-                    password = "Wxo+12345",
-                    email = "dummy@avarto.de",
-                    firstname = "Jon",
-                    surname = "Bovi",
-                    consent = new Light.Easy.Domain.Shared.Models.Consent() { 
-                        advertising = true,
-                        contractTerms = true,
-                        shareData = true
-                    },
-                    payment = new Light.Easy.Domain.Shared.Models.Payment() { 
-                        type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                        iban = "DE02700100800030876808",
-                        owner = "Jon Bovi"
-                    },
-                    ident = new Light.Easy.Domain.Shared.Models.Identification() { 
-                        authority = "Bonn",
-                        number = "1234567891",
-                        medium = "IDC",
-                        nationality = "DEU"
-                    }
-                }
-            };
-
-            var actCheck = new ActivationCheck()
-            {
-                msisdn = "491620042008",
-                code = "1111"
-            };
+            var addr = brandOtelo.ValidateAddress(context);
 
             context = new OperationContext()
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = order, //actCheck, //order,
+                model = DemoData.DemoOrder.OteloBntProcess.orders[0], //actCheck, //order,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -147,7 +94,7 @@
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
                 login = new CustomerLogin() { 
-                    username = order.config.msisdn
+                    username = DemoOrder.OteloBntProcess.orders[0].config.msisdn
                 }
             };
 
@@ -158,7 +105,7 @@
             {
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
-                msisdn = order.config.msisdn,
+                msisdn = DemoOrder.OteloBntProcess.orders[0].config.msisdn,
 
                 contractSummaryConfirmed = true,
                 consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent() { 

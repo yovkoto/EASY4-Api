@@ -202,13 +202,13 @@ create table epm.OptionMap(
 
 /*booking*/
 if object_id('booking.Payment') is not null  drop table booking.Payment;
-if object_id('booking.Contract') is not null  drop table booking.Contract;
 if object_id('booking.Mnp') is not null  drop table booking.Mnp;
 if object_id('booking.DeliverySite') is not null  drop table booking.DeliverySite;
 if object_id('booking.InstallationSite') is not null  drop table booking.InstallationSite;
 if object_id('booking.Option') is not null  drop table booking.[Option];
 if object_id('booking.BookableProduct') is not null  drop table booking.BookableProduct;
 if object_id('booking.BookedProduct') is not null  drop table booking.BookedProduct;
+if object_id('booking.Contract') is not null  drop table booking.Contract;
 if object_id('booking.Product') is not null  drop table booking.Product;
 if object_id('booking.Customer') is not null  drop table booking.Customer;
 if object_id('booking.Order') is not null  drop table booking.[Order];
@@ -260,6 +260,15 @@ create table booking.Customer(
 	processId uniqueidentifier foreign key references booking.[Process](id),
 );
 
+create table booking.Contract (
+	id int identity(1,1) primary key,
+	
+	contractId varchar(31),
+	created	datetime null,
+
+	customerId int foreign key references booking.Customer(id),
+);
+
 create table booking.Mnp (
 	id int identity(1,1) primary key,
 	
@@ -288,12 +297,18 @@ create table booking.BookableProduct (
 	id int identity(1,1) primary key,
 	
 	productId varchar(31),
+	hardwareId	varchar(31) null,
+
+	contractId int foreign key references booking.Contract(id),
 );
 
 create table booking.BookedProduct (
 	id int identity(1,1) primary key,
 	
 	productId varchar(31),
+	hardwareId	varchar(31) null,
+
+	contractId int foreign key references booking.Contract(id),
 );
 
 create table booking.[Option] (
@@ -328,15 +343,6 @@ create table booking.InstallationSite (
 	nre		varchar(15),
 
 	orderId uniqueidentifier foreign key references booking.[Order](id),
-);
-
-create table booking.Contract (
-	id int identity(1,1) primary key,
-	
-	contractId varchar(31),
-	created	datetime null,
-
-	customerId int foreign key references booking.Customer(id),
 );
 
 create table booking.Payment (
@@ -389,6 +395,13 @@ create table [log].[WebRequest]
 
 
 /*check*/
+
+select *
+from booking.Process p
+inner join booking.Customer c on c.processId = p.id
+inner join booking.Contract cc on cc.customerId = c.id 
+inner join booking.BookedProduct bp on bp.contractId = cc.id 
+;
 
 select 
 	b.name as brand,

@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain;
     using System;
     using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
@@ -12,7 +13,7 @@
 
         public static CustomerLogin OteloLogin => new CustomerLogin 
         {
-            username = "491740334045", //"491723120289",
+            username = "491723120289", //"491740334045", //"491723120289",
             password = "wxo12345",
             type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
@@ -31,7 +32,7 @@
         email = "dummy@avarto.de",
         firstname = "Jon",
         surname = "Bovi",
-        consent = new Light.Easy.Domain.Shared.Models.Consent()
+        consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
         {
             advertising = true,
             contractTerms = true,
@@ -62,22 +63,17 @@
         activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
         activationDate = DateTime.Now,
         created = DateTime.Now,
-        selections =
+        customer = CustomerBnt,
+        selections = 
                    ((Func<Tree<Selection>>)(() =>
                    {
                        var root = new Tree<Selection>(new Selection());
                        {
                            var node0 = root.AddChild(new Selection
-                           { id = "kip-100", name = "Red Internet & Phone 100 Cable" });
+                           { id = "55" });
                            {
-                               var node01 = node0.AddChild(new Selection
-                               { id = "homebox", name = "HomeBox Fritz!Box 6490" });
-                               {
-                                   var node011 = node01.AddChild(new Selection
-                                   { id = "option-premium-2mon", name = "HD Premium Cable" });
-                                   var node012 = node01.AddChild(new Selection
-                                   { id = "mobile-euro-flat", name = "Mobile & Euro-Flat" });
-                               }
+                               node0.AddChild(new Selection
+                               { id = HardwareClasses.items[0].id, name = "HomeBox Fritz!Box 6490" });
                            }
                        }
                        return root;

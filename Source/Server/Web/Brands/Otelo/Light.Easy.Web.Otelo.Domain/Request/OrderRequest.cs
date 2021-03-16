@@ -25,14 +25,14 @@
             {
                 product = new Model.Store.Product()
                 {
-                    tariffIdentifier = int.Parse(data.selections.value.id),
-                    promotions = new List<Model.Store.Promotion>() { 
-                        //todo: replace with real mapping
-                        new Model.Store.Promotion() { id = int.Parse(data.selections.children[0].children[0].value.id) }
-                    },
+                    tariffIdentifier = int.Parse(data.selections.children[0].value.id),
+                    //promotions = new List<Model.Store.Promotion>() { 
+                    //    //todo: replace with real mapping
+                    //    new Model.Store.Promotion() { id = int.Parse(data.selections.children[0].children[0].value.id) }
+                    //},
                     hardwareInfo = new Model.Store.Hardware()
                     {
-                        hardwareClassName = data.selections.children[0].value.id
+                        hardwareClassName = data.selections.children[0].children[0].value.id
                     }
                 },
                 customer = new Model.Customer.Customer()

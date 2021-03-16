@@ -29,7 +29,6 @@
 
             var con = ConnectionMultiplexer.Connect(options);
 
-
 RunAgain:
 
             Console.WriteLine("Press enter to step in");
