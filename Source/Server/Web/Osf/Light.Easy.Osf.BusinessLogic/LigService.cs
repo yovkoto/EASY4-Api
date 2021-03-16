@@ -687,17 +687,23 @@
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
 
-                // var mem = new MemoryStream(docBytes);
-                await this.bus.Publish<IBlobFile>(new
+
+                var client = this.bus.CreateRequestClient<IBlobFile>();
+
+                using var request = client.Create(new
                 {
                     ContainerName = "callback-documents",
                     BlobName = docName,
                     ContentType = "application/pdf",
                     Bytes = docBytes
                 });
+
+                var response = await request.GetResponse<IBlobFileSaved<string>>();
+                var savedId = response.Message.Id;
             }
-            catch
+            catch (Exception ex)
             {
+                this.logger.LogError(ex.ToString());
             }
 
             return sb.ToString();

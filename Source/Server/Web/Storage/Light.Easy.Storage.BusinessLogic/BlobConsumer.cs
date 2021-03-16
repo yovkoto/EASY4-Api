@@ -15,6 +15,12 @@
             this.storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
         }
 
-        public async Task Consume(ConsumeContext<IBlobFile> context) => await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, context.Message.Bytes, context.Message.ContentType);
+        public async Task Consume(ConsumeContext<IBlobFile> context)
+        {
+            if (await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, context.Message.Bytes, context.Message.ContentType))
+            {
+                await context.RespondAsync<IBlobFileSaved<string>>(new { Id = context.Message.BlobName });
+            }
+        }
     }
 }
