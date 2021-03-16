@@ -8,7 +8,15 @@
     using static Light.Easy.Domain.Common.Constants;
 
     public static class DemoOrder
-{
+    {
+
+        public static CustomerLogin OteloLogin => new CustomerLogin 
+            {
+                username = "491740334045", //"491723120289",
+                password = "wxo12345",
+                type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+            };
+
     public static CustomerDTO CustomerBnt => new CustomerDTO()
     {
         address = new Light.Easy.Domain.Shared.Models.Address()
