@@ -11,11 +11,11 @@
     {
 
         public static CustomerLogin OteloLogin => new CustomerLogin 
-            {
-                username = "491740334045", //"491723120289",
-                password = "wxo12345",
-                type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
-            };
+        {
+            username = "491740334045", //"491723120289",
+            password = "wxo12345",
+            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+        };
 
     public static CustomerDTO CustomerBnt => new CustomerDTO()
     {

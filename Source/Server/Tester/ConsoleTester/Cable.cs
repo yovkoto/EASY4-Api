@@ -56,7 +56,7 @@
             var address = brand.GetAddress(op);
 
             op.model = new OrderDTO() {
-                selection =
+                selections =
                         new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
                         { id = "root", name = "root" },
                                 new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection

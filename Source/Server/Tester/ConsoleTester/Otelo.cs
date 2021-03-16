@@ -79,7 +79,7 @@
                     msisdn = "491620042008",
                     activationCode = "1111",
                 },
-                selection =
+                selections =
                         new Tree<Selection>(new Selection
                         { id = "root", name = "root" },
                                 new Tree<Selection>(new Selection
