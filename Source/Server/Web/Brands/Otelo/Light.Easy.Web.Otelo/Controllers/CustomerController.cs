@@ -19,13 +19,10 @@
     public class CustomerController : WebStoreController
     {
         IBrandContainerService brandService;
-        ICustomerService customerService;
 
-        public CustomerController(IBrandContainerService brandService,
-            ICustomerService customerService)
+        public CustomerController(IBrandContainerService brandService)
         {
             this.brandService = brandService;
-            this.customerService = customerService;
         }
 
         [HttpPost]

@@ -11,7 +11,7 @@
 
         public string surname { get; set; }
 
-        public DateTime birthday { get; set; }
+        public DateTime? birthday { get; set; }
     }
 
     public class PersonAddress { 

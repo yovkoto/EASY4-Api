@@ -39,7 +39,7 @@
                 {
                     firstname = data.customer.firstname,
                     surname = data.customer.surname,
-                    birthDate = data.customer.birthday.ToString(Defaults.DefaultDateFormatIso),
+                    birthDate = data.customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso),
                     email = data.customer.email,
                     password = data.customer.password,
                     address = new Model.Base.Address()

@@ -111,12 +111,7 @@
                 .AddEnvironmentVariables()
                 .Build();
 
-            MappingProfile mp = new MappingProfile(
-                Assembly.GetAssembly(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile)),
-                Assembly.GetAssembly(typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile)));
-            var services = new ServiceCollection();
-            services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
-            services.AddAutoMapper(typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile));
+            MappingProfile m = new MappingProfile(Assembly.GetExecutingAssembly());
 
             var config = new MapperConfigurationExpression() { };
             config.AddProfile(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));

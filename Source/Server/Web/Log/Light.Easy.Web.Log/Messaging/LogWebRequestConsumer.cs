@@ -24,7 +24,13 @@
         {
             Console.WriteLine($"Logger:WebRequest for {context.Message.username}");
 
-            this.repository.Add(context.Message);
+            try
+            {
+                this.repository.Add(context.Message);
+            }
+            catch (Exception ex) {
+                Console.WriteLine(ex);
+            }
 
             return null;
         }

@@ -13,21 +13,16 @@
         public MappingProfile()
             => this.RegisterMappings(Assembly.GetExecutingAssembly());
 
-        public MappingProfile(Assembly assembly) : this()
+        public MappingProfile(Assembly assembly)
             => this.RegisterMappings(assembly);
-
-        public MappingProfile(params Assembly[] assemblies) : this() {
-            foreach (var a in assemblies)
-                this.RegisterMappings(a);
-        }
 
         public static IMapper MapperInstance { get; set; }
 
-        private void RegisterMappings(Assembly assemblies)
+        private void RegisterMappings(Assembly assembly)
         {
             this.ForAllMaps((obj, cfg) => cfg.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null)));
 
-            var types = assemblies.GetExportedTypes().ToList();
+            var types = assembly.GetExportedTypes().ToList();
 
             var config = new MapperConfigurationExpression();
 
@@ -54,8 +49,30 @@
                     }
                 });
 
+            this.RegisterGlobalProfiles(config);
+
             MapperInstance = new Mapper(new MapperConfiguration(config));
         }
+
+        private void RegisterGlobalProfiles(MapperConfigurationExpression config) {
+            var type = typeof(Profile);
+
+            var types = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(s => s.GetTypes())
+                .Where(p => type.IsAssignableFrom(p));
+
+            foreach (var a in types)
+            {
+                try
+                {
+                    if (a == typeof(MappingProfile))
+                        continue;
+                    
+                    config.AddProfile(a);
+                }
+                catch { }
+            }
+        } 
 
         private static IEnumerable<TypesMap> GetFromMaps(IEnumerable<Type> types)
         {
