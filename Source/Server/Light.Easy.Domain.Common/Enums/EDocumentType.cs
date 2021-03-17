@@ -9,6 +9,8 @@ namespace Light.Easy.Domain.Common.Enums
     /// </summary>
     public enum EDocumentType
     {
-        bill, evn, dunning, contract, contractsummary
+        bill = 1, evn = 2, dunning = 3, contract = 4, contractsummary = 5,
+
+        boniCheck = 6
     }
 }

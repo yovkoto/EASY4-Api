@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Light.Easy.Booking.DataAccess.Abstractions;
 using Light.Easy.Booking.Domain;
+using Light.Easy.Domain.Messaging.Abstractions;
 using Light.Easy.Domain.Security;
 using Light.Easy.Models.DTO.Booking;
 using System;
@@ -12,12 +13,15 @@ namespace Light.Easy.Booking.BusinessLogic
     public class BookingService : IBookingService
     {
         private readonly IBookingRepository bookingReposiotry;
+        private readonly IOrderRepository orderReposiotry;
         private readonly IMapper mapper;
 
         public BookingService(IBookingRepository bookingReposiotry,
+            IOrderRepository orderReposiotry,
             IMapper mapper)
         {
             this.bookingReposiotry = bookingReposiotry;
+            this.orderReposiotry = orderReposiotry;
             this.mapper = mapper;
         }
 
@@ -26,6 +30,11 @@ namespace Light.Easy.Booking.BusinessLogic
             this.bookingReposiotry.Add(p);
 
             return process;
+        }
+
+        public OrderDTO AddDocumentToOrder(IAddDocumentToOrder model) 
+        {
+            return mapper.Map<OrderDTO>(this.orderReposiotry.AddDocument(model.orderId, model.document));
         }
     }
 }

@@ -129,8 +129,9 @@
 
             BookingDbContext ctx = new BookingDbContext(configuration);
             BookingRepository br = new BookingRepository(ctx);
+            OrderRepository or = new OrderRepository(ctx);
 
-            this.bookingService = new BookingService(br, MappingProfile.MapperInstance);
+            this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
         }
 
         public abstract Task Run();

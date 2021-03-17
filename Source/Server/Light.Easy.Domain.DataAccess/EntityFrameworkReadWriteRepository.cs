@@ -16,7 +16,6 @@
         where TKey : IComparable
         where TContext : DbContext
     {
-
         /// <inheritdoc/>
         public virtual TEntity Add(TEntity entity)
         {

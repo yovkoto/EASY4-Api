@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Data.Base;
+﻿using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Data.Base;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -6,15 +7,8 @@ using System.Text;
 
 namespace Light.Easy.Booking.Domain
 {
-    public enum EBookingDocumentType
-    { 
-        contract = 1,
-        contractSummary = 2,
-        boniCheck = 4
-    }
-
     [Table("Document", Schema = EntityBase.DefaultSchema)]
-    public class Document : BaseEntityAddress<Guid>
+    public class Document : BaseEntityCreated<Guid>
     {
         //public int orderId { get; set; }
 
@@ -27,6 +21,6 @@ namespace Light.Easy.Booking.Domain
         public virtual Order order { get; set; }
 
         [NotMapped]
-        public EBookingDocumentType documentType { get { return (EBookingDocumentType)this.documentTypeId; } set { this.documentTypeId = (int)value; } }
+        public EDocumentType documentType { get { return (EDocumentType)this.documentTypeId; } set { this.documentTypeId = (int)value; } }
     }
 }

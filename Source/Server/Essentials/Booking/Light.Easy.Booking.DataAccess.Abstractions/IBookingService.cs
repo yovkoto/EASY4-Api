@@ -1,4 +1,6 @@
 ﻿using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Messaging.Abstractions;
+using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
 using System;
 using System.Collections.Generic;
@@ -12,5 +14,7 @@ namespace Light.Easy.Booking.DataAccess.Abstractions
     public interface IBookingService : IContainerService
     {
         ProcessDTO Auto(ProcessDTO process);
+
+        OrderDTO AddDocumentToOrder(IAddDocumentToOrder document);
     }
 }

@@ -27,6 +27,11 @@
         public DateTime? changed { get; set; } = DateTime.Now;
     }
 
+    public class BaseEntityCreated<T> : BaseEntity<T>
+    {
+        public DateTime created { get; set; } = DateTime.Now;
+    }
+
     public class BaseEntityCreatedChanged<T> : BaseEntityChanged<T>
     {
         public DateTime created { get; set; } = DateTime.Now;
