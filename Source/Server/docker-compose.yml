@@ -23,7 +23,7 @@ services:
    - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
 
  easy4-storage:
-  image: lightds.azurecr.io/easy4-storage
+  image: easy4-storage
   build:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
@@ -37,10 +37,12 @@ services:
   networks:
    backend:
   ports:
-   - "${ASPNETCORE_PORTS_STORAGE}:${ASPNETCORE_PORTS_STORAGE}"
+   - "5007"
+  labels:
+    kompose.image-pull-policy: Never
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_STORAGE}
+   - ASPNETCORE_URLS=http://+:5007
 #   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
@@ -51,8 +53,22 @@ services:
    - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
+ easy4-osf-load:
+  image: easy4-osf-load
+  build:
+   context: ./Docker/osf-load
+   dockerfile: ./Dockerfile
+  container_name: "easy4-osf-load"
+  networks:
+   load:
+  ports:
+   - "443"
+  labels:
+    kompose.service.type: LoadBalancer
+    kompose.image-pull-policy: Never
+
  easy4-osf:
-  image: lightds.azurecr.io/easy4-osf
+  image: easy4-osf
   build:
    context: .
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -66,12 +82,12 @@ services:
   networks:
    backend:
   ports:
-   - "${ASPNETCORE_PORTS_OSF_INT}:${ASPNETCORE_PORTS_OSF_EXT}"
+   - "5006"
   labels:
-      kompose.service.type: LoadBalancer
+      kompose.image-pull-policy: Never
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_OSF_INT}
+   - ASPNETCORE_URLS=http://+:5006
 #   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
@@ -174,4 +190,6 @@ services:
 
 networks:
   backend:
+    driver: bridge
+  load:
     driver: bridge
