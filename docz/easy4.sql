@@ -437,3 +437,4 @@ select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;
+{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}

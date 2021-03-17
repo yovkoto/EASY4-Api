@@ -11,6 +11,6 @@ namespace Light.Easy.Domain.Data.DTO
     {
         public CustomerDTO customer { get; set; }
 
-        public EPortationType typeId { get; set; }
+        public EPortationType type { get; set; }
     }
 }
