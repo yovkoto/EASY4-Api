@@ -11,7 +11,7 @@ services:
    command: [ "redis-server", "--requirepass ${REDIS_PASS}" ]
 
  easy4-storage:
-  image: lightds.azurecr.io/easy4-storage
+  image: lightds.azurecr.io/easy4-storage:latest
   build:
    context: .
    dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
@@ -25,10 +25,10 @@ services:
   networks:
    backend:
   ports:
-   - "${ASPNETCORE_PORTS_STORAGE}:${ASPNETCORE_PORTS_STORAGE}"
+   - "5007"
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_STORAGE}
+   - ASPNETCORE_URLS=http://+:5007
 #   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
@@ -39,9 +39,23 @@ services:
    - Easy__Global__Cache__Connection__Url=${CACHE_URL}
    - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+ 
+ easy4-osf-load:
+  image: easy4-osf-load:latest
+  build:
+   context: ./Docker/osf-load
+   dockerfile: ./Dockerfile
+  container_name: "easy4-osf-load"
+  networks:
+   load:
+  ports:
+   - "443"
+  labels:
+    kompose.service.type: LoadBalancer
+    kompose.image-pull-policy: Always
 
  easy4-osf:
-  image: lightds.azurecr.io/easy4-osf
+  image: lightds.azurecr.io/easy4-osf:latest
   build:
    context: .
    dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -55,10 +69,12 @@ services:
   networks:
    backend:
   ports:
-   - "${ASPNETCORE_PORTS_OSF_INT}:${ASPNETCORE_PORTS_OSF_EXT}"
+   - "5006"
+  labels:
+   kompose.image-pull-policy: Always
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-   - ASPNETCORE_URLS=http://+:${ASPNETCORE_PORTS_OSF_INT}
+   - ASPNETCORE_URLS=http://+:5006
 #   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
 #   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
@@ -162,4 +178,6 @@ services:
 
 networks:
   backend:
+    driver: bridge
+  load:
     driver: bridge
