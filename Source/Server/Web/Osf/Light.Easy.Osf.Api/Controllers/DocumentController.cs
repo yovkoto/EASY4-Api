@@ -218,36 +218,9 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<bool> Mobile(cs cs)
-        {
-            this.logger.LogInformation("SendDocumentMobile");
-            return await this.ligService.SendDocumentMobile(cs);
-        }
-
-        [HttpPost("[action]")]
-        public async Task<bool> Fixed(cs cs)
-        {
-            this.logger.LogInformation("SendDocumentFixed");
-            return await this.ligService.SendDocumentFixed(cs);
-        }
-
-        [HttpPost("[action]")]
-        public async Task<bool> Cable(cs cs)
-        {
-            this.logger.LogInformation("SendDocumentCable");
-            return await this.ligService.SendDocumentCable(cs);
-        }
-
-        [HttpPost("[action]")]
-        public async Task<bool> Tv(cs cs)
-        {
-            this.logger.LogInformation("SendDocumentTv");
-            return await this.ligService.SendDocumentTv(cs);
-        }
-
-        [HttpPost("[action]")]
         public async Task<bool> Order(OperationContext operationContext)
         {
+            this.logger.LogInformation("New order recieved via Osf.Api");
             return await this.orderService.MakeOrder(operationContext);
         }
     }
