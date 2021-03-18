@@ -12,7 +12,7 @@
 
         public string password { get; set; }
 
-        public DateTime birthday { get; set; }
+        public DateTime? birthday { get; set; }
 
         public ECustomerLoginType type { get; set; }
 

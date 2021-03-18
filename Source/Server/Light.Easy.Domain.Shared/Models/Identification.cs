@@ -2,6 +2,9 @@
 {
     using System;
 
+    /// <summary>
+    /// This class will be used to idetify a customer ordering products etc.
+    /// </summary>
     public class Identification
     {
         /// <summary>

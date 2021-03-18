@@ -1,5 +1,4 @@
 ﻿{
-  "order": {
     "businessCase": "actDefault",
     "brandId": "cable", /*vf, otelo, cable, dsl, unity*/
     "catId": "fn", /*vf, otelo, fn == festnetz (home internet), tv*/
@@ -29,4 +28,3 @@
       ]
     }
   }
-}

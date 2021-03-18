@@ -13,6 +13,11 @@ namespace Light.Easy.Domain.Shared.Models
 
         public string contentType { get; set; }
 
+        /// <summary>
+        /// represents the binary document as base64 string
+        /// </summary>
+        public string content { get; set; }
+
         public EDocumentType type { get; set; }
     }
 }

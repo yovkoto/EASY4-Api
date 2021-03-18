@@ -42,6 +42,15 @@
             return await this.GetObject<T>(item.key);
         }
 
+        public override async Task<T> GetAndRemoveObject<T>(ICacheable item)
+        {
+            var data = await this.GetObject<T>(item.key);
+
+            await this.Remove(item.key);
+
+            return data;
+        }
+
         public override async Task SetObject(string key, object item, int minutesExpiration = 0)
         {
             Console.WriteLine("Set cache:" + key);
@@ -65,6 +74,8 @@
         public abstract Task<T> GetObject<T>(string key);
 
         public abstract Task<T> GetObject<T>(ICacheable item);
+
+        public abstract Task<T> GetAndRemoveObject<T>(ICacheable item);
 
         public abstract Task Remove(string key);
 

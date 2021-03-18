@@ -28,7 +28,8 @@
             {
                 this.repository.Add(context.Message);
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 Console.WriteLine(ex);
             }
 

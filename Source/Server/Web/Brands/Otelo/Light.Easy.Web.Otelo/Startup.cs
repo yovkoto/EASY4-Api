@@ -52,6 +52,7 @@
 
             services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
             services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
 
             services.AddSingleton<ICache, Cache>();

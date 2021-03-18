@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace Light.Easy.Domain.Shared.Models
 {
+    /// <summary>
+    /// This class represents what type of advertisment a customer is accepting
+    /// </summary>
     public class OrderConsent
     {
         public bool advertising { get; set; }

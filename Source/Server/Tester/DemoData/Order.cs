@@ -116,20 +116,24 @@
                 activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
                 activationDate = DateTime.Now,
                 created = DateTime.Now,
-                //selection = new Tree()
-                //{
-                //    id = "kip100",
-                //    children = new List<Tree>()
-                //{
-                //    new Tree() {
-                //        id = "homebox",
-                //        children = new List<Tree>(){
-                //            new Tree() {id = "option-premium-2mon"},
-                //            new Tree() {id = "mobile-euro-flat"}
-                //        }
-                //    }
-                //}
-                //}
+                selections =
+                   ((Func<Tree<Selection>>)(() =>
+                   {
+                       var root = new Tree<Selection>(new Selection());
+                       {
+                           var node0 = root.AddChild(new Selection
+                           { id = "kip100" });
+                           {
+                               var node1 = node0.AddChild(new Selection
+                               { id = "homebox", name = "HomeBox Fritz!Box 6490" });
+                               {
+                                   node1.AddChild(new Selection() { id = "option-premium-2mon" });
+                                   node1.AddChild(new Selection() { id = "mobile-euro-flat" });
+                               }
+                           }
+                       }
+                       return root;
+                   }))()
             };
         }
     }

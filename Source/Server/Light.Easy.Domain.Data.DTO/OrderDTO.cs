@@ -7,6 +7,7 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using System;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModel<Guid>
     {
@@ -14,7 +15,15 @@
 
         public EActivationType activationType { get; set; }
 
+        /// <summary>
+        /// The brand of the booked product <see cref="BrandKeys"/>
+        /// </summary>
         public string brandId { get; set; }
+
+        /// <summary>
+        /// The category of the booked product <see cref="CatKeys"/>
+        /// </summary>
+        public string catId { get; set; }
 
         /// <summary>
         /// Represents the basket in the UI

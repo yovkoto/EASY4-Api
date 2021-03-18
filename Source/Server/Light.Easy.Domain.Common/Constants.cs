@@ -64,6 +64,14 @@
             public static string Unity = "unity";
         }
 
+        public static class CatKeys
+        {
+            public const string Vodafone = "vf";
+            public const string Otelo = "otelo";
+            public static string Tv = "tv";
+            public static string Internet = "fn";
+        }
+
         public static class Containers
         {
             public static string Store => "store";

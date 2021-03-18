@@ -27,14 +27,15 @@
 
         [HttpPost]
         [Route("{action}")]
-        public async Task<ActionResult> Login(CustomerLogin login)
+        public async Task<ActionResult> Login(OperationContext context)
         {
             return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, object>(() =>
             {
-                return ((OteloBrandService)this.brandService).Login(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    c.model = login;
-                })).Result;
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                Console.WriteLine($"login for: {(context.model as CustomerLogin).username}");
+
+                return ((OteloBrandService)this.brandService).Login(context).Result;
             },
             null, null);
         }
