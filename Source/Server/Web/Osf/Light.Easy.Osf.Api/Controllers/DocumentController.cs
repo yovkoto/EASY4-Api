@@ -2,6 +2,8 @@
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
@@ -13,11 +15,13 @@
     {
         private readonly ILigService ligService;
         private readonly ILogger<DocumentController> logger;
+        private readonly IOrderService orderService;
 
-        public DocumentController(ILigService ligService, ILogger<DocumentController> logger)
+        public DocumentController(ILigService ligService, IOrderService orderService, ILogger<DocumentController> logger)
         {
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
         }
 
         [HttpGet("[action]")]
@@ -239,6 +243,12 @@
         {
             this.logger.LogInformation("SendDocumentTv");
             return await this.ligService.SendDocumentTv(cs);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<bool> Order(OperationContext operationContext)
+        {
+            return await this.orderService.MakeOrder(operationContext);
         }
     }
 }

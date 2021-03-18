@@ -39,7 +39,7 @@ services:
   ports:
    - "5007"
   labels:
-    kompose.image-pull-policy: Never
+    kompose.image-pull-policy: Always
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:5007
@@ -65,7 +65,7 @@ services:
    - "443"
   labels:
     kompose.service.type: LoadBalancer
-    kompose.image-pull-policy: Never
+    kompose.image-pull-policy: Always
 
  easy4-osf:
   image: easy4-osf
@@ -84,7 +84,7 @@ services:
   ports:
    - "5006"
   labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: Always
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:5006

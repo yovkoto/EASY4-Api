@@ -14,6 +14,7 @@
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IJsonDataService, JsonDataService>()
+                    .AddScoped<IOrderService, OrderService>()
                     .AddSingleton<IHttpHelperService, HttpHelperService>()
                     .AddSingleton<ICache, Cache.Redis.Cache>();
 
