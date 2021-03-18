@@ -152,7 +152,8 @@ namespace Light.Easy.Domain.Security
         }
 
         public string RetailerName {
-            get {
+            get
+            {
                 return this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
             }
         }

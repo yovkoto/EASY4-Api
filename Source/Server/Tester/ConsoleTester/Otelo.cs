@@ -19,6 +19,7 @@
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using System.Linq;
 
     public class OteloTester : TesterBase
     {
@@ -48,7 +49,7 @@
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoOrder.OteloLogin, 
+                model = DemoOrder.OteloLoginPostpaid, 
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -63,9 +64,7 @@
             var customer = await brandOtelo.GetCustomerAsync(context);
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
-                address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
-                    street = "Schillstr.", houseNumber = "3", zip = "66113", city = "Saarbruken"
-                },
+                address = Addresses.data.First().address,
                 market = Light.Easy.Domain.Common.Enums.EMarket.PUC,
                 retailerId = "99999999",
                 type = Light.Easy.Web.Otelo.Domain.Model.Validation.EPersonTypeValidation.DELIVERY

@@ -113,24 +113,6 @@
             services.AddSingleton<ICache, Cache>();
         }
 
-        //private void ConfigureAutoMapper(IServiceCollection services) {
-        //    // Scan for all profiles in an assembly
-        //    var config = new MapperConfiguration(cfg => {
-        //        cfg.AddMaps("Light.Easy.Booking.BusinessLogic");
-        //        //cfg.AddMaps(Assembly.GetExecutingAssembly());
-        //    });
-
-
-        //    // add automapper to all controllers and consumers
-        //    services.AddAutoMapper(typeof(EasyBaseController),
-        //        typeof(IConsumer),
-        //        typeof(IContainerService));
-
-        //    //Mapper.Initialize(config);
-
-        //    //var configuration = new MapperConfiguration(cfg => cfg.AddMaps(Assembly.GetExecutingAssembly()));
-        //}
-
         private IBusControl ConfigureBus(IBusRegistrationContext context,
             IEnumerable<Type> consumers)
         {
@@ -265,7 +247,7 @@
 
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
-                    var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers") });
+                    var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey) });
 
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {

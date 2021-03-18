@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Domain.Common
+﻿using System.Collections.Generic;
+
+namespace Light.Easy.Domain.Common
 {
     public static class Constants
     {
@@ -59,9 +61,19 @@
         {
             public const string Vodafone = "vf";
             public const string Otelo = "otelo";
-            public static string Cable = "cable";
-            public static string Dsl = "dsl";
-            public static string Unity = "unity";
+            public const string Cable = "cable";
+            public const string Dsl = "dsl";
+            public const string Unity = "unity";
+
+            public static List<string> All 
+            {
+                get {
+                    return new List<string>()
+                    {
+                        BrandKeys.Vodafone, BrandKeys.Otelo, BrandKeys.Cable, BrandKeys.Dsl, BrandKeys.Unity
+                    };
+                }
+            }
         }
 
         public static class CatKeys

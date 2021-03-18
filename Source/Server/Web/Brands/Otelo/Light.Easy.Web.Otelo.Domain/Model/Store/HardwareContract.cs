@@ -22,6 +22,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         [JsonProperty("termination_date")]
         public string terminationDate { get; set; }
 
+        [JsonIgnore]
         public DateTime? Termination
         {
             get
@@ -44,6 +45,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
             }
         }
 
+        [JsonIgnore]
         public DateTime? ContractStart
         {
             get

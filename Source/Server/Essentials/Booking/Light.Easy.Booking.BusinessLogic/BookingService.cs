@@ -26,7 +26,7 @@ namespace Light.Easy.Booking.BusinessLogic
         }
 
         public ProcessDTO Auto(ProcessDTO process) {
-            var p = mapper.Map<Process>(process);
+            var p = Light.Easy.Domain.Services.Mapping.MappingProfile.MapperInstance.Map<Process>(process);
             this.bookingReposiotry.Add(p);
 
             return process;

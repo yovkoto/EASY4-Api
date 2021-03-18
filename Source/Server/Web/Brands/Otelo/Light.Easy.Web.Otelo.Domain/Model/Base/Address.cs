@@ -10,7 +10,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
         public string street { get; set; }
 
         [JsonProperty("house_number")]
-        public string houseNumber { get; set; }
+        public string nr { get; set; }
 
         public string zip { get; set; }
 

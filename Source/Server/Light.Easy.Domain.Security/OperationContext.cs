@@ -24,6 +24,18 @@
         Return = 4
     }
 
+    public class OperationContextTyped<T> : OperationContext
+        where T : class, new()
+    {
+        public new T model { get; set; }
+
+        public OperationContext Unwrap() {
+            var o = this as OperationContext;
+            o.model = this.model as T;
+            return o;
+        }
+    }
+
     public class OperationContext
     {
         public Guid id { get; set; }

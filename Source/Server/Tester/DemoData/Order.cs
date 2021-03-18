@@ -11,14 +11,21 @@
     public static class DemoOrder
     {
 
-        public static CustomerLogin OteloLogin => new CustomerLogin 
+        public static CustomerLogin OteloLoginPrepaid => new CustomerLogin 
         {
-            username = "491723120289", //"491740334045", //"491723120289",
+            username = "491723120289",
             password = "wxo12345",
             type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-    public static CustomerDTO CustomerBnt => new CustomerDTO()
+        public static CustomerLogin OteloLoginPostpaid => new CustomerLogin
+        {
+            username = "491723688338", 
+            password = "wxo12345",
+            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+        };
+
+        public static CustomerDTO CustomerBnt => new CustomerDTO()
     {
         address = new Light.Easy.Domain.Shared.Models.Address()
         {
@@ -73,7 +80,7 @@
                            { id = "55" });
                            {
                                node0.AddChild(new Selection
-                               { id = HardwareClasses.items[0].id, name = "HomeBox Fritz!Box 6490" });
+                               { id = HardwareClasses.items[0].id, name = "Sub " });
                            }
                        }
                        return root;
@@ -84,26 +91,29 @@
     {
         mnp = new MnpDTO()
         {
-            differentCustomer = false
+            differentCustomer = false,
+        },
+        config = new OrderConfigDTO()
+        {
+            msisdn = "49177500488"
         },
         activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
         activationDate = DateTime.Now,
         created = DateTime.Now,
-        //selection = new Light.Easy.Domain.Shared.Models.Tree()
-        //{
-        //    id = "55", // "102838211", //"55",
-        //    children = new List<Tree>()
-        //{
-        //    new Tree() {
-        //        id = HardwareClasses.items[0].id,
-        //        children = new List<Tree>(){
-        //            new Light.Easy.Domain.Shared.Models.Tree() {
-        //                id = "998531"
-        //            }
-        //        }
-        //    }
-        //}
-        //}
+        selections =
+                   ((Func<Tree<Selection>>)(() =>
+                   {
+                       var root = new Tree<Selection>(new Selection());
+                       {
+                           var node0 = root.AddChild(new Selection
+                           { id = "55" });
+                           {
+                               node0.AddChild(new Selection
+                               { id = HardwareClasses.items[0].id, name = "Sub " });
+                           }
+                       }
+                       return root;
+                   }))()
     };
 
     public static OrderDTO CableOrderBnt

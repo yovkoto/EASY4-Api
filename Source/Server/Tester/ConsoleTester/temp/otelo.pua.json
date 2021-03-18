@@ -1,0 +1,100 @@
+{
+  "orders": null,
+  "customer": {
+    "email": "michael.bree@vodafone.com",
+    "email2": null,
+    "password": null,
+    "securityQuestion": "anonymous",
+    "securityAnswer": null,
+    "contracts": [
+      {
+        "contractId": "2200005931",
+        "created": null,
+        "bookedProduct": {
+          "osfKey": null,
+          "businessCases": 0,
+          "hardware": [
+            {
+              "osfKey": null,
+              "businessCase": 0,
+              "activationType": 0,
+              "options": null,
+              "id": "HW-I-V-SUB0-1",
+              "name": null,
+              "creator": null,
+              "created": "0001-01-01T00:00:00",
+              "changed": null,
+              "state": 0,
+              "error": null
+            }
+          ],
+          "id": "3",
+          "name": "Allnet-Flat Classic",
+          "creator": null,
+          "created": "0001-01-01T00:00:00",
+          "changed": null,
+          "state": 0,
+          "error": null
+        },
+        "bookableProducts": [
+          {
+            "osfKey": null,
+            "businessCases": 0,
+            "hardware": null,
+            "id": "4",
+            "name": "Allnet-Flat Comfort",
+            "creator": null,
+            "created": "0001-01-01T00:00:00",
+            "changed": null,
+            "state": 0,
+            "error": null
+          },
+          {
+            "osfKey": null,
+            "businessCases": 0,
+            "hardware": null,
+            "id": "5",
+            "name": "Allnet-Flat Max",
+            "creator": null,
+            "created": "0001-01-01T00:00:00",
+            "changed": null,
+            "state": 0,
+            "error": null
+          }
+        ],
+        "documents": null
+      }
+    ],
+    "address": {
+      "street": "Vogelsanger Str.",
+      "nr": null,
+      "zip": "50823",
+      "city": "Köln",
+      "district": null,
+      "id": null,
+      "name": null
+    },
+    "evn": null,
+    "delivery": null,
+    "billing": null,
+    "inst": null,
+    "payment": null,
+    "ident": null,
+    "consent": null,
+    "consents": null,
+    "documents": null,
+    "mobilePhone": null,
+    "login": null,
+    "salutation": 0,
+    "firstname": "CNE",
+    "surname": "Vodafone",
+    "birthday": null
+  },
+  "id": "00000000-0000-0000-0000-000000000000",
+  "name": null,
+  "creator": "99999999-004",
+  "created": "2021-03-18T16:18:35.9810513+02:00",
+  "changed": null,
+  "state": 0,
+  "error": null
+}
