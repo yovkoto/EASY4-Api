@@ -125,9 +125,11 @@
             return this.brandApiService.Run<DocumentResponse, Document>(this.PrepareRequest(new DocumentRequest(operation)));
         }
 
-        public IApiResponse<Consents> Consents(OperationContext operation)
+        public Consents GetConsents(OperationContext operation)
         {
-            return this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
+            var api = this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
+
+            return api.data;
         }
 
         public IApiResponse<Domain.Model.Validation.Address> ValidateAddress(OperationContext operation)

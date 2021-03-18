@@ -59,9 +59,10 @@ namespace Light.Easy.Domain.Security
                     Name = username,
                 },
                 Claims = new List<Claim>() { 
-                    new Claim(EasyClaimTypes.RetailerClaims.RetailerName, "lightds"),
-                    new Claim(EasyClaimTypes.RetailerClaims.RetailerVoId, "99999999"),
-                    new Claim(EasyClaimTypes.RetailerClaims.RetailerVpkn, "99999999"),
+                    new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
+                    new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
+                    new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
+                    new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
                 },
                 Roles = "user".Split(';').ToList()
             };
@@ -152,7 +153,7 @@ namespace Light.Easy.Domain.Security
 
         public string RetailerName {
             get {
-                return this.GetClaimValue(EasyClaimTypes.RetailerClaims.RetailerName);
+                return this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);
             }
         }
 
@@ -160,7 +161,7 @@ namespace Light.Easy.Domain.Security
         {
             get
             {
-                return this.GetClaimValue(EasyClaimTypes.RetailerClaims.RetailerVoId);
+                return this.GetClaimValue(EasyClaimTypes.Dealer.Void);
             }
         }
     }

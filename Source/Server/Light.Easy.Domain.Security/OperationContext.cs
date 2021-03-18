@@ -45,7 +45,7 @@
         /// </summary>
         public string compatibility { get; private set; }
 
-        public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply) {
+        public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null) {
             OperationContext ctx = new OperationContext();
 
             //ctx.principal = EasyPrincipal.FromContext(httpContext);

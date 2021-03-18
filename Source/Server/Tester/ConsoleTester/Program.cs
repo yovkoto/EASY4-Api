@@ -11,8 +11,6 @@
     {
         static void Main(string[] args)
         {
-            Light.Easy.Models.DTO.Booking.OrderDTO o = JsonConvert.DeserializeObject<Light.Easy.Models.DTO.Booking.OrderDTO>(json);
-
             JsonConvert.DefaultSettings = () => new JsonSerializerSettings
             {
                 //Formatting = Formatting.Indented,
