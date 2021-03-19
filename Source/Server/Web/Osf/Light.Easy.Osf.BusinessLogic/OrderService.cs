@@ -9,20 +9,33 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Osf.Domain.JsonExportModels.Cable;
-    using Newtonsoft.Json;
-    using System.IO;
+    using AutoMapper;
+    using Light.Easy.Domain.Abstractions;
 
     internal class OrderService : IOrderService
     {
         private readonly IJsonDataService dataService;
+        private readonly ILigService ligService;
+        private readonly IMapper mapper;
+        private readonly ICache cache;
 
-        public OrderService(IJsonDataService dataService)
+        public OrderService(IJsonDataService dataService, ILigService ligService, IMapper mapper, ICache cache)
         {
             this.dataService = dataService;
+            this.ligService = ligService;
+            this.mapper = mapper;
+            this.cache = cache;
         }
 
-        public Task<bool> MakeOrder(OperationContext context) => throw new NotImplementedException();
+        public async Task<bool> MakeOrder(OperationContext context)
+        {
+            var orderModel = context.model as OrderDTO;
+            orderModel = await this.UpdateOrder(orderModel); // We load prices and names
+
+            var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel); // TODO NEEDS AUTOMAP CONFIGURATION PROFILE HERE OrderDTO => cs (xml for send docu request to lig)
+
+            return await this.ligService.SendDocumentCable(cs); // TODO FIX RETURN TYPE HERE GET AUFTRAG ID AND CACHE IN REDIS so we can map it when we recieve docu callback later on
+        }
 
         public async Task<OrderDTO> UpdateOrder(OrderDTO order)
         {
