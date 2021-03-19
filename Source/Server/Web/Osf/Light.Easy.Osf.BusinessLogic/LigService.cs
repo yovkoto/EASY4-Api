@@ -35,6 +35,12 @@
             this.serviceProvider = serviceProvider;
             this.logger = logger;
             this.bus = bus ?? throw new ArgumentNullException(nameof(bus));
+
+            System.Net.ServicePointManager.ServerCertificateValidationCallback +=
+            (se, cert, chain, sslerror) =>
+            {
+                return true;
+            };
         }
 
         public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
