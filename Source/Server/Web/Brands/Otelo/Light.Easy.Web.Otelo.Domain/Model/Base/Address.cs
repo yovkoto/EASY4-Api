@@ -7,6 +7,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
 {
     public class Address
     {
+        public string houseNumber { get; set; }
+
         public string street { get; set; }
 
         [JsonProperty("house_number")]
