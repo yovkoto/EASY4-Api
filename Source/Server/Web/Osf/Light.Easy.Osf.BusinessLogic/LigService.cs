@@ -35,12 +35,6 @@
             this.serviceProvider = serviceProvider;
             this.logger = logger;
             this.bus = bus ?? throw new ArgumentNullException(nameof(bus));
-
-            System.Net.ServicePointManager.ServerCertificateValidationCallback +=
-            (se, cert, chain, sslerror) =>
-            {
-                return true;
-            };
         }
 
         public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
@@ -821,6 +815,9 @@
             }
 
             client.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior(this.serviceProvider));
+
+            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication = new System.ServiceModel.Security.X509ServiceCertificateAuthentication();
+            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication.CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None;
 
             await client.OpenAsync();
 
