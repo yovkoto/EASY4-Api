@@ -9,6 +9,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
@@ -16,6 +17,7 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
 
 
@@ -41,14 +43,18 @@
 
             var token = await this.cache.GetObject<AuthToken>(this);
 
-            if (token == null)
+            if (token == null || !token.isValid)
             {
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
-                token = new AuthToken() { token = res.data };
-
-                await this.cache.SetObject(this.key, token, 1);
+                token = new AuthToken() { token = res.data, lastUsage = DateTime.Now };
             }
+            else
+            {
+                token.lastUsage = DateTime.Now;
+            }
+
+            await this.cache.SetObject(this.key, token, Defaults.DefaultCacheLifetime);
 
             return token;
         }
@@ -75,7 +81,7 @@
         {
             AuthTokenRequest r = new AuthTokenRequest() { operation = context };
 
-            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == ContainerContext.ApiBrand).First();
+            EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
             r.model = customer.type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
                 new AuthTokenRequestData()

@@ -221,6 +221,8 @@ create table booking.Process(
 
 	parentId uniqueidentifier,
 
+	operationId uniqueidentifier,
+
 	creator varchar(31) not null,
 );
 
@@ -298,6 +300,8 @@ create table booking.BookableProduct (
 	
 	productId varchar(31),
 	hardwareId	varchar(31) null,
+
+	businessCasesId int default 0,
 
 	contractId int foreign key references booking.Contract(id),
 );
@@ -391,6 +395,20 @@ create table [log].[WebRequest]
 	response varchar(max)
 );
 
+create table [log].[Journal]
+(
+	id int identity(1,1) primary key,
+	changed datetime,
+
+	operationId uniqueidentifier,
+	username varchar(31),
+
+	[status] int,
+	[type] int,
+
+	message varchar(max)
+);
+
 
 /*check*/
 
@@ -433,7 +451,9 @@ alter table [easy4_Raw].[log].[WebRequest] add responseHeaders varchar(1024);
 select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
 select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
+
 select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
+select top 10 * from [easy4_Raw].[log].[WebRequest] where operationId = '81EAFD4A-CC8F-47C1-B68C-8BA53AA7E5BC' order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;

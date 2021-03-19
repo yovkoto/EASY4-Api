@@ -10,6 +10,18 @@
         none, otelo, community, festnetz, otelo_festnetz, all
     }
 
+    /*
+     * IDL: in delivery, not yet available to the customer
+     * PDL: partly delivered, not completly available to the customer
+     * CDL: completely delivered, product is active for the customer
+     * TER: terminated, no longer available to the customer
+     * SUS: suspended, option currently in sleeping state, possibly due to lack of
+     */
+    public enum EBookedTariffStatus
+    {
+        IDL, IPL, CDL, TER, SUS
+    }
+
     public class Tariff : Store.Product
     {
         [JsonProperty("base_tariff_id")]
@@ -22,9 +34,11 @@
         public int basicFee { get; set; }
 
         [JsonProperty("phone_flat")]
+        [JsonConverter(typeof(StringEnumConverter))]
         public EFlat phoneFlat { get; set; }
 
         [JsonProperty("sms_flat")]
+        [JsonConverter(typeof(StringEnumConverter))]
         public EFlat smsFlat { get; set; }
 
         [JsonProperty("contract_period")]
@@ -52,6 +66,40 @@
         [Easy3]
         [JsonProperty("bookable_tariffoptions")]
         public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
+    }
+
+    public class BookedTariff : Tariff
+    {
+        [JsonConverter(typeof(StringEnumConverter))]
+        [JsonProperty(PropertyName = "status_key")]
+        public EBookedTariffStatus status { get; set; }
+    }
+
+    public class BookableTariff : Tariff 
+    {
+        [JsonProperty(PropertyName = "is_current_tariff")]
+        public bool isCurrentTariff { get; set; }
+
+        [JsonProperty(PropertyName = "is_current_base_tariff")]
+        public bool isCurrentBaseTariff { get; set; }
+
+        [JsonProperty(PropertyName = "available_conditions")]
+        public List<AvailableCondition> availableConditions { get; set; }
+    }
+
+    public class AvailableCondition
+    {
+        [JsonProperty(PropertyName = "includes_hardware")]
+        public bool includesHardware { get; set; }
+
+        [JsonProperty(PropertyName = "requires_contract_renewal")]
+        public bool requiresContractRenewal { get; set; }
+
+        [JsonProperty(PropertyName = "transfer_fee")]
+        public int? transferFee { get; set; }
+
+        [JsonProperty(PropertyName = "realization_date")]
+        public string realizationDate { get; set; }
     }
 
     public enum EAvailabilityMnp

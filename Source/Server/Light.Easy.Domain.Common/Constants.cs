@@ -49,11 +49,24 @@ namespace Light.Easy.Domain.Common
                 public static string UnknownApiError = "0x0000002";
                 public static string UnknownResponseError = "0x0000003";
                 public static string ApiError = "0x1000";
+
+                public static string GatewayNotAccessible = "0x0000101";
+                public static string EpmNotAccessible = "0x0000102";
             }
 
             public static class Brand
             {
-                public static string RetailerIdMissing = "0x2000001";
+                public static string RetailerIdMissing = "1x0000001";
+
+                public static string EpmProductsMissing = "1x0000100";
+            }
+
+            public static class Database
+            {
+                public static string ConnectionFailed = "2x0000001";
+                public static string InsertFailed = "2x0000002";
+                public static string UpdateFailed = "2x0000003";
+                public static string DeleteFailed = "2x0000004";
             }
         }
 
@@ -91,8 +104,14 @@ namespace Light.Easy.Domain.Common
             public static string EPM => "epm";
             public static string Gateway => "gateway";
             public static string Log => "log";
-
             public static string TesterMvc => "testerMvc";
+        }
+
+        public static class InterfaceKeys
+        {
+            public static string ApiBrand = "apiBrand";
+
+            public static string RemoteJournal = "remoteJournal";
         }
 
         public static class HttpContentType

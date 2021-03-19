@@ -38,7 +38,7 @@
 
         public OrderConfigDTO config { get; set; }
 
-        public ECreditDebit creditDebitType { get; set; }
+        public ECreditDebitType creditDebitType { get; set; }
 
         public DateTime activationDate { get; set; }
 

@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common.Enums
 {
-    public enum ECreditDebit
+    public enum ECreditDebitType
     {
         undefined = 0,
         postpaid = 1,

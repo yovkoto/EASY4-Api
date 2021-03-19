@@ -55,5 +55,7 @@
         public Tel mobilePhone { get; set; }
 
         public CustomerLogin login { get; set; }
+
+        public List<CustomerActivityDTO> activities { get; set; }
     }
 }

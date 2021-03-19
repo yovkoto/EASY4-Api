@@ -60,6 +60,8 @@
                     stateMachines);
             }
 
+            services.AddSingleton<ICache, Cache>();
+
             services
                 .AddControllers()
                 .AddNewtonsoftJson(options =>
@@ -233,6 +235,9 @@
             });
         }
 
+        /// <summary>
+        /// Will get some basic settings from the gateway/router
+        /// </summary>
         private void InitContainer()
         {
             if (ContainerContext.Current == null)

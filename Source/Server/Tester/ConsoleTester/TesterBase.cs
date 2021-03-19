@@ -81,7 +81,7 @@
                     Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyConnection>() { 
                         key == BrandKeys.Otelo ? 
                         new Light.Easy.Domain.Shared.Configuration.EasyConnection() { 
-                            Id = ContainerContext.ApiBrand,
+                            Id = InterfaceKeys.ApiBrand,
                             Url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
                             Username = "otelo-easy",
                             Password = "7AuYJnFqsM3JHRjW",
@@ -90,7 +90,7 @@
                         }
                         :
                         new Light.Easy.Domain.Shared.Configuration.EasyConnection() {
-                            Id = ContainerContext.ApiBrand,
+                            Id = InterfaceKeys.ApiBrand,
                             Url = "https://devproxy-int-kabel.tradelight.net",
                             Username = "PM019501",
                             Password = "e7e2b4ce429709e58036f3702ac63264906b69ec"

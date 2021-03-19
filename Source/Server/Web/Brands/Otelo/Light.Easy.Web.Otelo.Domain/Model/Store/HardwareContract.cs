@@ -1,10 +1,14 @@
 ﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
+    public enum EHardwareContractStatus
+    { CRE, ACT, TER, DIS, CAN }
+
     public class HardwareContract
     {
         public string name { get; set; }
@@ -14,7 +18,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         public int? basicFee { get; set; }
 
         [JsonProperty("status_key")]
-        public string statusKey { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EHardwareContractStatus statusKey { get; set; }
 
         [JsonProperty("contract_start_date")]
         public string contractStartDate { get; set; }

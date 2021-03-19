@@ -44,7 +44,7 @@
                     password = data.customer.password,
                     address = new Model.Base.Address()
                     {
-                        houseNumber = data.customer.address.nr,
+                        nr = data.customer.address.nr,
                         street = data.customer.address.street,
                         zip = data.customer.address.zip,
                         city = data.customer.address.city

@@ -13,6 +13,8 @@ namespace Light.Easy.Booking.Domain
 
         public virtual ICollection<Order> orders { get; set; }
 
+        public Guid operationId { get; set; }
+
         public string creator { get; set; }
 
         public virtual Customer customer { get; set; }

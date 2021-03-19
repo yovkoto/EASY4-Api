@@ -10,6 +10,13 @@
 
     public static class DemoOrder
     {
+        /*
+            [09.03 17:25] Datskovskiy, Jan, Vodafone DE (External)
+            491740334073 Test123 
+            491740334074 Test123 
+            491740334079 Test123 
+            491740334081 wxo12345 
+        */
 
         public static CustomerLogin OteloLoginPrepaid => new CustomerLogin 
         {
@@ -62,6 +69,7 @@
 
     public static OrderDTO OteloOrderBnt => new OrderDTO()
     {
+        //491620042008 - 491620042015
         config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
         {
             msisdn = "491620042008",

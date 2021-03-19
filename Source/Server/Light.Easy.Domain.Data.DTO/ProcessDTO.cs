@@ -8,6 +8,7 @@
     public class ProcessDTO : BaseModel<Guid>, IContainsError
     {
 
+        public Guid operationId { get; set; }
 
         public List<OrderDTO> orders { get; set; }
 

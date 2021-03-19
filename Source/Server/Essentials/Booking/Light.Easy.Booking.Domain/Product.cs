@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Data.Base;
+﻿using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Data.Base;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -42,6 +43,13 @@ namespace Light.Easy.Booking.Domain
 
         public virtual Contract contract { get; set; }
 
+        public int businessCasesId { get; set; }
+
         public virtual ICollection<Option> options { get; set; }
+
+        public EBusinessCase businessCases {
+            get { return (EBusinessCase)this.businessCasesId; }
+            set { this.businessCasesId = (int) value; }
+        }
     }
 }

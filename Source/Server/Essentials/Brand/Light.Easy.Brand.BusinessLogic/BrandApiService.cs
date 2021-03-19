@@ -12,6 +12,7 @@
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BrandApiService : IBrandApiService
     {
@@ -75,7 +76,7 @@
         private NetRequest PrepareRequest(IApiRequest request)
         {
             var brandApi = ContainerContext.Current.Configuration
-                .Local.Interfaces.Where(x => x.Id == ContainerContext.ApiBrand).First();
+                .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
             var nr = new NetRequest()
             {

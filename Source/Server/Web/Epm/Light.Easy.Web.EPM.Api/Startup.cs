@@ -2,6 +2,7 @@ namespace Light.Easy.Web.EPM.Api
 {
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
+    using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.EPM.DataAccess;
@@ -12,31 +13,28 @@ namespace Light.Easy.Web.EPM.Api
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
+    using System;
+    using System.Collections.Generic;
     using System.Reflection;
 
-    public class Startup
+    public class Startup : EasyStartupBase
     {
-        private readonly IWebHostEnvironment env;
-
-        public Startup(IConfiguration configuration,
-            IWebHostEnvironment env)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
-            this.Configuration = configuration;
-            this.env = env;
         }
 
-        public IConfiguration Configuration { get; }
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            this.ConfigureBase(app, env);
+        }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            if (this.env.IsDevelopment())
-            {
-                services.AddSwaggerSetup(this.Configuration);
-            }
+            this.ConfigureServicesBase(services, new List<Type> {
+            });
 
             services
-                .AddWebService<EpmDbContext>(this.Configuration)
+                .AddWebService<EpmDbContext>(this.configuration)
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IProductRepository, ProductRepository>()
@@ -47,10 +45,5 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IBrandRepository, BrandRepository>()
                 .AddScoped<IBrandService, BrandService>();
         }
-
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-            => app
-                .UseWebBuilder(env);
     }
 }

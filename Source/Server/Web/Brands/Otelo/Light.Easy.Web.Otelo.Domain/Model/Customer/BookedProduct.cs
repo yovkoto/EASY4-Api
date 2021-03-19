@@ -30,9 +30,9 @@
     }
 
     public class BookableProducts : OperationResponse, IContainsError, IEasyCompatible
-    { 
+    {
         [JsonProperty("bookable_tariffs")]
-        public IEnumerable<Tariff> tariffs { get; set; }
+        public IEnumerable<BookableTariff> tariffs { get; set; }
 
         public object GetData() {
             foreach (var t in this.tariffs)

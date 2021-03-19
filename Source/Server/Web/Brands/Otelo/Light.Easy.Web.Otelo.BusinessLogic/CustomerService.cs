@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Linq;
 using System.Threading.Tasks;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
@@ -101,8 +102,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     //store it to DB
                     this.bookingService.Auto(res);
                 }
-                catch (Exception e) {
-                    Console.WriteLine(e);
+                catch (Exception e)
+                {
+                    throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
             else
