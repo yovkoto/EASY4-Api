@@ -4,9 +4,11 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Selections;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using System;
+    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModel<Guid>
@@ -24,6 +26,8 @@
         /// The category of the booked product <see cref="CatKeys"/>
         /// </summary>
         public string catId { get; set; }
+
+        public List<ResponseSelectionPrices> totalPrices { get; set; }
 
         /// <summary>
         /// Represents the basket in the UI
@@ -78,7 +82,7 @@
             var v1 = new Selection
             {
                 id = (string)value["id"],
-                name = (string)value["name"]
+                name = (string)value["name"],
             };
 
             var tree = new Tree<Selection>(v1);
@@ -100,7 +104,7 @@
                     var selection = new Selection
                     {
                         id = (string)child["id"],
-                        name = (string)child["name"]
+                        name = (string)child["name"],
                     };
 
                     ReadChilds(node.AddChild(selection), child as JObject);
@@ -128,6 +132,23 @@
                 {
                     writer.WritePropertyName(nameof(tree.value.name));
                     writer.WriteValue(tree.value.name);
+
+                    writer.WritePropertyName(nameof(tree.value.description));
+                    writer.WriteValue(tree.value.description);
+
+                    writer.WritePropertyName(nameof(tree.value.prices));
+                    writer.WriteStartArray();
+                    foreach (var item in tree.value.prices)
+                    {
+                        writer.WriteStartObject();
+                        writer.WritePropertyName(nameof(item.Months));
+                        writer.WriteValue(item.Months);
+                        writer.WritePropertyName(nameof(item.Prices));
+                        writer.WriteValue(item.Prices);
+                        writer.WriteEndObject();
+                    }
+                    writer.WriteEndArray();
+
                 }
 
                 if (tree.children.Count != 0)

@@ -55,40 +55,46 @@
 
             var address = brand.GetAddress(op);
 
-            op.model = new OrderDTO() {
+            op.model = new OrderDTO()
+            {
                 selections =
-                        new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                        new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                         { id = "root", name = "root" },
-                                new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                 { id = "kip-100", name = "Red Internet & Phone 100 Cable" },
-                                    new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                    new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                     { id = "homebox", name = "HomeBox Fritz!Box 6490" },
-                                        new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                        new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { id = "option-premium-2mon", name = "HD Premium Cable" }),
-                                        new Tree<Light.Easy.Domain.Shared.Models.Selection>(new Light.Easy.Domain.Shared.Models.Selection
+                                        new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { id = "mobile-euro-flat", name = "Mobile & Euro-Flat" })))),
-                customer = new CustomerDTO() {
+                customer = new CustomerDTO()
+                {
                     salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                     firstname = "Jon",
                     surname = "Bon Jovi",
                     email = "dummy@avarto.de",
                     birthday = new System.DateTime(1977, 2, 19),
-                    mobilePhone = new Tel() {
+                    mobilePhone = new Tel()
+                    {
                         type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
                         prefix = "0173",
                         number = "8520029",
                         callBackTime = "11:11"
                     },
-                    address = new Light.Easy.Domain.Shared.Models.Address() { 
-                        zip = "38448", 
+                    address = new Light.Easy.Domain.Shared.Models.Address()
+                    {
+                        zip = "38448",
                         city = "Wolfsburg",
                         street = "Bartenslebenring",
                         district = "Tiergartenbreite",
-                        nr="11",
+                        nr = "11",
                         id = "4622098"
                     },
-                    billing = new OrderBilling() { 
-                        billingAddress = new PersonAddress() {
+                    billing = new OrderBilling()
+                    {
+                        billingAddress = new PersonAddress()
+                        {
                             person = new Light.Easy.Domain.Shared.Models.Person()
                             {
                                 salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
@@ -104,7 +110,7 @@
                                 nr = "11",
                                 id = "4622098"
                             }
-                        }, 
+                        },
                         accountHolder = new PersonAddress()
                         {
                             person = new Light.Easy.Domain.Shared.Models.Person()
@@ -124,14 +130,17 @@
                             },
                             email = "dummy@avarto.de"
                         },
-                        payment = new Light.Easy.Domain.Shared.Models.Payment() { 
+                        payment = new Light.Easy.Domain.Shared.Models.Payment()
+                        {
                             iban = "DE02700100800030876808",
 
                         }
                     },
-                    delivery = new OrderDelivery() { 
-                        deliveryDate = new System.DateTime(2021,2,21),
-                        person = new Light.Easy.Domain.Shared.Models.Person() {
+                    delivery = new OrderDelivery()
+                    {
+                        deliveryDate = new System.DateTime(2021, 2, 21),
+                        person = new Light.Easy.Domain.Shared.Models.Person()
+                        {
                             salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                             firstname = "Jon",
                             surname = "Bon Jovi"
