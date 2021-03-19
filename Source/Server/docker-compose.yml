@@ -39,12 +39,10 @@ services:
   ports:
    - "5007"
   labels:
-    kompose.image-pull-policy: Always
+    kompose.image-pull-policy: IfNotPresent
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:5007
-#   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
-#   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
    - Easy__Global__Bus__Connection__Url=${BUS_URL}
    - Easy__Global__Bus__Connection__Username=${BUS_USER}
@@ -65,7 +63,7 @@ services:
    - "443"
   labels:
     kompose.service.type: LoadBalancer
-    kompose.image-pull-policy: Always
+    kompose.image-pull-policy: "IfNotPresent"
 
  easy4-osf:
   image: easy4-osf
@@ -84,12 +82,10 @@ services:
   ports:
    - "5006"
   labels:
-      kompose.image-pull-policy: Always
+      kompose.image-pull-policy: IfNotPresent
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:5006
-#   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
-#   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
    - Easy__Global__Bus__Connection__Url=${BUS_URL}
    - Easy__Global__Bus__Connection__Username=${BUS_USER}
