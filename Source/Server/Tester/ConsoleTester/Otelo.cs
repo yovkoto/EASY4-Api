@@ -20,36 +20,27 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using System.Linq;
+    using static System.Net.Mime.MediaTypeNames;
 
     public class OteloTester : TesterBase
     {
-        public OteloTester() : base("otelo") { }
+        OteloBrandService brandOtelo;
+
+        public OteloTester() : base("otelo") {
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
+        }
 
         public override async Task Run() {
-            var cache = new Cache(new RedisCache(new RedisCacheOptions()
-                    {
-                        ConfigurationOptions = new ConfigurationOptions()
-                        {
-                            AbortOnConnectFail = false,
-                            SyncTimeout = 3000,
-                            EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-                        }
-                    }
-            ));
+            await this.RunEC();
+        }
 
-            OteloBrandService brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
-
-            var user = EasyPrincipal.ForDemo();
-
-            /*
-            var portfolio = brandOtelo.GetPortfolio(principal); 
-            */
-
+        public async Task RunD()
+        { 
             OperationContext context = new OperationContext()
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoOrder.OteloLoginPostpaid, 
+                model = DemoOrder.OteloLoginPostpaid,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -63,7 +54,8 @@
 
             var customer = await brandOtelo.GetCustomerAsync(context);
 
-            context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
+            context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address()
+            {
                 address = Addresses.data.First().address,
                 market = Light.Easy.Domain.Common.Enums.EMarket.PUC,
                 retailerId = "99999999",
@@ -81,7 +73,8 @@
                     clientIp = "83.169.48.67",
                     userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction() { 
+                reaction = new OperationReaction()
+                {
                     type = EOperationResponse.Bus
                 }
             };
@@ -92,7 +85,8 @@
             {
                 orderType = EOrderType.preactive,
                 processId = resAct.data.processId,
-                login = new CustomerLogin() { 
+                login = new CustomerLogin()
+                {
                     username = DemoOrder.OteloBntProcess.orders[0].config.msisdn
                 }
             };
@@ -107,7 +101,8 @@
                 msisdn = DemoOrder.OteloBntProcess.orders[0].config.msisdn,
 
                 contractSummaryConfirmed = true,
-                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent() { 
+                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
+                {
                     adConsent = true,
                     passData = true,
                     contractTermsAccepted = true
@@ -118,6 +113,23 @@
 
             //brandOtelo.ActivationCheck(context);
             //brandOtelo.Order(context);
+        }
+
+        public async Task RunEC()
+        {
+            Dictionary<string, string> apiCalls = new Dictionary<string, string>();
+
+            string dir = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+
+            apiCalls.Add("customer", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.customer.json"));
+            apiCalls.Add("booked", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.booked.json"));
+            apiCalls.Add("bookable", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.bookable.json"));
+            apiCalls.Add("consumption", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.consumption.json"));
+            apiCalls.Add("documents", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.documents.json"));
+            apiCalls.Add("consents", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.consents.json"));
+            apiCalls.Add("gdpr", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.gdpr.json"));
+
+            brandOtelo.Test(apiCalls);
         }
     }
 }

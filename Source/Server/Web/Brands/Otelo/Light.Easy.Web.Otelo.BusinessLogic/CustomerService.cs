@@ -18,6 +18,10 @@ using System.Text;
 using System.Linq;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
+using Newtonsoft.Json;
+using Light.Easy.Web.Otelo.Domain.Model.Store;
+using Light.Easy.Booking.Domain;
+using Light.Easy.Web.Otelo.Domain.Model.Consent;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
@@ -111,6 +115,67 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 res.AppendError(EasyException.FromApi(customer.error));
             }
+
+            return res;
+        }
+
+        public async Task<ProcessDTO> Test(object input)
+        {
+            ProcessDTO res = new ProcessDTO()
+            {
+                creator = "000",
+                created = DateTime.Now,
+                customer = new CustomerDTO() { }
+            };
+
+            Dictionary<string, string> data = input as Dictionary<string, string>;
+
+
+                try
+                {
+                    var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
+                    MappingProfile.MapperInstance.Map(c, res.customer);
+                    res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
+                        new ContractDTO()
+                    };
+
+                    MappingProfile.MapperInstance.Map(c.contract, res.customer.contracts[0]);
+
+                    var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
+                res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked, new ProductDTO());
+                    //res.customer.contracts[0].bookedProduct.hardwareContracts = new List<HardwareContractDTO>() {
+                    //    new HardwareContractDTO() {
+                    //        id = booked.hardwareContracts.Count == 0 ? Domain.HardwareClasses.SIMONLY : booked.hardwareContracts[0].name
+                    //    }
+                    //};
+
+                    var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
+                res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.tariffs)
+                        .Select(x => MappingProfile.MapperInstance.Map(x, new ProductDTO())).ToList();
+
+                    var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
+
+                var documents = JsonConvert.DeserializeObject<Domain.Model.Document.DocumentList>(data["documents"]);
+                if (documents.error == null)
+                    {
+                        res.customer.documents = new List<DocumentDTO>();
+
+                        documents.documents.ForEach(x => res.customer.documents.Add(MappingProfile.MapperInstance.Map(x, new DocumentDTO())));
+                    }
+
+                    var consents = JsonConvert.DeserializeObject<Consents>(data["consents"]);
+                if (consents.error == null)
+                        MappingProfile.MapperInstance.Map(consents, res.customer.consents);
+
+                    var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
+
+                //store it to DB
+                this.bookingService.Auto(res);
+                }
+                catch (Exception e)
+                {
+                    throw new EasyException(ErrorCodes.Database.InsertFailed, e);
+                }
 
             return res;
         }

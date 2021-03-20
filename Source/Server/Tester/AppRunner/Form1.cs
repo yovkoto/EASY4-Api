@@ -21,6 +21,8 @@ namespace AppRunner
             InitializeComponent();
 
             createButtons();
+
+            this.TopMost = true;
         }
 
         private void createButtons() {

@@ -315,6 +315,17 @@ create table booking.BookedProduct (
 	contractId int foreign key references booking.Contract(id),
 );
 
+create table booking.HardwareContract (
+	id int identity(1,1) primary key,
+	
+	name varchar(100),
+	imei varchar(31),
+	statusKey varchar(15),
+	terminationDate datetime null,
+
+	productId int foreign key references booking.BookedProduct(id),
+);
+
 create table booking.[Option] (
 	id int identity(1,1) primary key,
 	

@@ -11,6 +11,29 @@
 
         public EBusinessCase businessCases { get; set; }
 
-        public List<HardwareDTO> hardware { get; set; } = new List<HardwareDTO>();
+        public List<HardwareDTO> hardware { get; set; } 
+
+        /// <summary>
+        /// Contains a list with hardware contracts for the customer after login
+        /// </summary>
+        public List<HardwareContractDTO> hardwareContracts { get; set; } 
+    }
+
+    /// <summary>
+    /// used for otelo
+    /// </summary>
+    public class BookableConditionDTO
+    {
+        [JsonProperty(PropertyName = "includes_hardware")]
+        public bool includesHardware { get; set; }
+
+        [JsonProperty(PropertyName = "requires_contract_renewal")]
+        public bool requiresContractRenewal { get; set; }
+
+        [JsonProperty(PropertyName = "transfer_fee")]
+        public int? transferFee { get; set; }
+
+        [JsonProperty(PropertyName = "realization_date")]
+        public string realizationDate { get; set; }
     }
 }

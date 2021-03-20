@@ -2,6 +2,7 @@
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
+using Light.Easy.Web.Otelo.Domain.Model.Customer;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -38,6 +39,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.CreateMap<Domain.Model.Consent.Consents, CustomerConsents>();
 
             this.CreateMap<Domain.Model.Document.Document, DocumentDTO>();
+
+            this.CreateMap<BookedProduct, ProductDTO>()
+                .ForMember(t=>t, s=>s.MapFrom(d=>d.bookedTariff))
+                .ForMember(t=>t.hardwareContracts, s=>s.MapFrom(d=>d.hardwareContracts));
         }
     }
 }

@@ -2,6 +2,7 @@
 {
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
@@ -73,6 +74,12 @@
         [JsonConverter(typeof(StringEnumConverter))]
         [JsonProperty(PropertyName = "status_key")]
         public EBookedTariffStatus status { get; set; }
+
+        [JsonProperty("change_tariff_flag")]
+        public bool? changeTariffFlag { get; set; }
+
+        [JsonProperty("renew_contract_flag")]
+        public bool? renewContractFlag { get; set; }
     }
 
     public class BookableTariff : Tariff 
@@ -84,22 +91,7 @@
         public bool isCurrentBaseTariff { get; set; }
 
         [JsonProperty(PropertyName = "available_conditions")]
-        public List<AvailableCondition> availableConditions { get; set; }
-    }
-
-    public class AvailableCondition
-    {
-        [JsonProperty(PropertyName = "includes_hardware")]
-        public bool includesHardware { get; set; }
-
-        [JsonProperty(PropertyName = "requires_contract_renewal")]
-        public bool requiresContractRenewal { get; set; }
-
-        [JsonProperty(PropertyName = "transfer_fee")]
-        public int? transferFee { get; set; }
-
-        [JsonProperty(PropertyName = "realization_date")]
-        public string realizationDate { get; set; }
+        public List<BookableConditionDTO> availableConditions { get; set; }
     }
 
     public enum EAvailabilityMnp

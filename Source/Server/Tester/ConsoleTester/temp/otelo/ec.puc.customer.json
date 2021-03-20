@@ -1,0 +1,38 @@
+﻿{
+  "contact_number": null,
+  "customer_id": "1500036501",
+  "address": {
+    "street": "Ferdinand-Braun-Platz",
+    "house_number": "2",
+    "zip": "40549",
+    "city": "Düsseldorf",
+    "supplement": null
+  },
+  "email": "oanamaria.urescu@vodafone.com",
+  "password": null,
+  "security_question": "Bitte geben Sie hier eine Sicherheitsfrage ein",
+  "security_answer": null,
+  "contract": {
+    "contract_id": "2200056523",
+    "msisdn": "491723688338",
+    "imei": null,
+    "dismissal_date": null,
+    "next_possible_dismissal_date": null,
+    "termination_date": null,
+    "status": 1,
+    "payment_model": 0
+  },
+  "customer_context": { "market": "PUC" },
+  "gender": "MALE",
+  "academic_title": null,
+  "first_name": "CNE",
+  "last_name": "Vodafone",
+  "birth_date": "1994-02-14",
+  "id": null,
+  "name": null,
+  "creator": null,
+  "created": "0001-01-01T00:00:00",
+  "changed": null,
+  "state": 0,
+  "error": null
+}

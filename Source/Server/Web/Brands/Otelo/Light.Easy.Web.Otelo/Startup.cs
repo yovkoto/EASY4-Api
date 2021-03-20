@@ -71,7 +71,7 @@
             {
                 var sp = services.BuildServiceProvider();
                 var service = (ICache) sp.GetService(typeof(ICache));
-                await (new BrandCache(services[98] as ICache)).Init();
+                await (new BrandCache(service)).Init();
             }).Wait();
         }
     }

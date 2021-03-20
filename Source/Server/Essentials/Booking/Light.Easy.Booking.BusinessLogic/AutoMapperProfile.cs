@@ -38,6 +38,11 @@ namespace Light.Easy.Booking.BusinessLogic
                 .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
                 .ForMember(t => t.id, s => s.Ignore());
 
+            this.CreateMap<HardwareContractDTO, HardwareContract>()
+                .ForMember(t => t.statusKey, s => s.MapFrom(d => d.statusKey.ToString()));
+
+            this.CreateMap<BookableConditionDTO, BookableCondition>();
+
             this.CreateMap<OptionDTO, Option>();
 
             this.CreateMap<MnpDTO, Mnp>();

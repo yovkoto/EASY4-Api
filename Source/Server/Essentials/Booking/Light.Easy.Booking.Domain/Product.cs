@@ -34,6 +34,31 @@ namespace Light.Easy.Booking.Domain
         public virtual Contract contract { get; set; }
 
         public virtual ICollection<Option> options { get; set; }
+
+        /// <summary>
+        /// used in otelo.ec
+        /// </summary>
+        public virtual ICollection<HardwareContract> hardware { get; set; }
+    }
+
+    /// <summary>
+    /// Represents the mobile phones a uses has booked during his contract period
+    /// the one with status ACT is the last one
+    /// </summary>
+    [Table("HardwareContract", Schema = EntityBase.DefaultSchema)]
+    public class HardwareContract : BaseEntity<int>
+    {
+        public int productId { get; set; }
+
+        public virtual BookedProduct product { get; set; }
+
+        public string name { get; set; }
+
+        public string imei { get; set; }
+
+        public string statusKey { get; set; }
+
+        public DateTime? terminationDate { get; set; }
     }
 
     [Table("BookableProduct", Schema = EntityBase.DefaultSchema)]
@@ -47,9 +72,27 @@ namespace Light.Easy.Booking.Domain
 
         public virtual ICollection<Option> options { get; set; }
 
+        /// <summary>
+        /// used in otelo.ec
+        /// </summary>
+        public virtual ICollection<BookableCondition> conditions { get; set; }
+
+        [NotMapped]
         public EBusinessCase businessCases {
             get { return (EBusinessCase)this.businessCasesId; }
             set { this.businessCasesId = (int) value; }
         }
+    }
+
+    [Table("BookableCondition", Schema = EntityBase.DefaultSchema)]
+    public class BookableCondition : BaseEntity<int>
+    {
+        public int productId { get; set; }
+
+        public virtual BookableProduct product { get; set; }
+
+        public bool requiresContractRenewal { get; set; }
+
+        public bool includesHardware { get; set; }
     }
 }

@@ -32,7 +32,6 @@
         readonly IBookingService bookingService;
         readonly ICache cache;
         readonly IPortfolioService portfolioService;
-        readonly IMapper mapper;
         readonly AuthTokenRepository tokenRepository;
 
         readonly CustomerService customerService;
@@ -140,6 +139,14 @@
         public IApiResponse<Domain.Model.Validation.Payment> ValidatePayment(OperationContext operation)
         {
             return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
+        }
+
+        public void Test(object someData) {
+#if !DEBUG
+            return;
+#else 
+            this.customerService.Test(someData);
+#endif
         }
     }
 }

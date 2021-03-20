@@ -13,6 +13,9 @@ namespace Light.Easy.Booking.Domain
 
         public DateTime? created { get; set; }
 
+        [NotMapped]
+        public string model { get; set; }
+
         public virtual Customer customer { get; set; }
 
         public virtual BookedProduct bookedProduct { get; set; }

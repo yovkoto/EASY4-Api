@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
@@ -11,13 +12,13 @@
     public class BookedProduct
     {
         [JsonProperty("booked_tariff")]
-        public Tariff bookedTariff { get; set; }
+        public BookedTariff bookedTariff { get; set; }
 
         [JsonProperty("pending_tariff")]
         public Tariff pendingTariff { get; set; }
 
         [JsonProperty("hardware_contracts")]
-        public List<HardwareContract> hardwareContracts { get; set; }
+        public List<HardwareContractDTO> hardwareContracts { get; set; }
 
         [JsonProperty("booked_tariffoptions")]
         public List<TariffOption> bookedTariffoptions { get; set; }

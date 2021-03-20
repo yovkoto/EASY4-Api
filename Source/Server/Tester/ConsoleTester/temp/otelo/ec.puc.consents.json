@@ -1,0 +1,34 @@
+﻿{
+  "contract_terms_version": null,
+  "document_templates": null,
+  "consent_texts": [
+    {
+      "text": "<p><strong>Hinweis:</strong> Die Vodafone GmbH darf meine Telefonnummer sowie meine Post- und E-Mail-Adresse nutzen, um mir per Messenger, SMS, MMS, Post und E-Mail Infos zur Beratung, zur Werbung für eigene ähnliche Angebote und zur Marktforschung zu schicken. <strong>Ich kann der Nutzung meiner Telefonnummer und Adressen zu diesem Zwecke jederzeit ganz oder teilweise schriftlich oder elektronisch für die Zukunft widersprechen.</strong></p>",
+      "hash": "DD711B1D569BCE111111E012DAF62479",
+      "consent_type": "PRI",
+      "name": "privilege_terms",
+      "version": "2.0"
+    },
+    {
+      "text": "<p><strong>Ja</strong>, ich willige ein, dass die Vodafone-Unternehmen<sup>1</sup>, auch wechselseitig füreinander, mich telefonisch und per elektronischer Post (z.B. E-Mail, Messenger, SMS und MMS) bezüglich Produkten und Dienstleistungen<sup>2</sup> zu Werbezwecken und zur Marktforschung kontaktieren. <strong>Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen.</strong><br /> <br /> <small><sup>1</sup><strong>Vodafone-Unternehmen: </strong>Vodafone GmbH, Ferdinand-Braun-Platz 1, 40549 Düsseldorf, Vodafone Kabel Deutschland GmbH (voraussichtlich ab 01.02.2021 firmierend unter Vodafone Deutschland GmbH), Betastraße 6-8, 85774 Unterföhring sowie Vodafone West GmbH, Vodafone Hessen GmbH &amp; Co. KG, Vodafone BW GmbH, Vodafone NRW GmbH, alle Aachener Str. 746-750, 50933 Köln.</small><br /> <small><sup>2</sup><strong>Produkte und Dienstleistungen: </strong>Aus den Bereichen Mobilfunk, Internet &amp; Festnetz, TV, Multimedia und Entertainment, Internet of Things (IoT) und Cloud-/Hosting Dienste sowie dazugehörige Hardware und Software.</small></p>",
+      "hash": "47708ECC8644DA6AE130FCF0C42D239A",
+      "consent_type": "BEW",
+      "name": "bew_checkout_terms",
+      "version": "9.0"
+    },
+    {
+      "text": "<p><strong>Ja</strong>, ich willige ein, dass die Vodafone GmbH als Inhaberin der Marke otelo sowie die anderen Vodafone-Unternehmen<sup>1</sup> meine Nutzungsdaten<sup>2</sup>, Standortdaten und sonstigen Verkehrsdaten<sup>3</sup> verwenden und untereinander austauschen, um ihre Tele-medien- und Telekommunikationsdienste für mich bedarfsgerecht und individuell zu gestalten, zu vermarkten sowie Dienste mit Zusatznutzen für mich bereitzustellen. <strong>Ich kann meine Einwilligung jederzeit ganz oder teilweise mit Wirkung für die Zukunft widerrufen.</strong><br /> <br /> <small><sup>1</sup><strong>Vodafone-Unternehmen:</strong> Vodafone GmbH, Ferdinand-Braun-Platz 1, 40549 Düsseldorf, Vodafone Kabel Deutschland GmbH (voraussichtlich ab 01.02.2021 firmierend unter Vodafone Deutschland GmbH), Betastraße 6-8, 85774 Unterföhring sowie Vodafone West GmbH, Vodafone Hessen GmbH &amp; Co. KG, Vodafone BW GmbH, Vodafone NRW GmbH, alle Aachener Str. 746-750, 50933 Köln.</small><br /> <small><sup>2</sup><strong>Nutzungsdaten:</strong> Informationen über Art, Umfang und Zeitpunkt der Nutzung von Telemediendiensten. Dies sind insbesondere (1) TV-, Multimedia- und Entertainment-Dienste, (2) Webseiten von Vodafone und (3) Online-Inhalte von Vodafone, die auf Webseiten von Kooperations- und Werbepartnern angezeigt werden. Die Daten identifizieren mich oder mein Gerät direkt und sind zum Teil in meinem Gerät gespeichert, z.B. als Cookies.</small><br /> <small><sup>3</sup><strong>Verkehrsdaten:</strong> Daten, die bei der Erbringung eines Telekommunikationsdienstes (wie SMS, Telefon &amp; Internet) erhoben, verarbeitet und genutzt werden, z.B. Art des genutzten Telekommunikationsdienstes, Anfang, Ende und Dauer der Verbindungen, das genutzte Datenvolumen, Geräte oder Anschlüsse sowie weitere Verkehrsdaten, die erhoben werden, auch wenn mein Gerät inaktiv ist (z.B. Signalisierungsdaten). Vodafone speichert und nutzt meine Verkehrsdaten einschließlich der Standortdaten maximal 6 Monate.</small></p>",
+      "hash": "B6880DC6A34206311459CC352852627E",
+      "consent_type": "DAT",
+      "name": "data_handling_terms",
+      "version": "12.0"
+    }
+  ],
+  "id": null,
+  "name": null,
+  "creator": null,
+  "created": "0001-01-01T00:00:00",
+  "changed": null,
+  "state": 0,
+  "error": null
+}

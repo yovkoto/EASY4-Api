@@ -1,0 +1,856 @@
+﻿{
+  "bookable_tariffs": [
+    {
+      "base_tariff_id": "102787911",
+      "base_tariff_name": null,
+      "basic_fee": 1999,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 3,
+      "name": "Allnet-Flat Classic",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3030931",
+          "tariffoption_name": "Extra-Data 250 MB"
+        },
+        {
+          "tariffoption_id": "3031531",
+          "tariffoption_name": "LTE 50 Option 1 Mon"
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option"
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102787912",
+      "base_tariff_name": null,
+      "basic_fee": 2499,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 4,
+      "name": "Allnet-Flat Comfort",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3031031",
+          "tariffoption_name": "Extra-Data 300 MB"
+        },
+        {
+          "tariffoption_id": "3031531",
+          "tariffoption_name": "LTE 50 Option 1 Mon"
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option"
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102787913",
+      "base_tariff_name": null,
+      "basic_fee": 2999,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 5,
+      "name": "Allnet-Flat Max",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3031131",
+          "tariffoption_name": "Extra-Data 500 MB"
+        },
+        {
+          "tariffoption_id": "3031531",
+          "tariffoption_name": "LTE 50 Option 1 Mon"
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option"
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "2745913",
+      "base_tariff_name": null,
+      "basic_fee": 999,
+      "phone_flat": 0,
+      "sms_flat": 0,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 21,
+      "name": "Basic 24 Mon",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030531",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030831",
+          "tariffoption_name": "Extra-Data 150 MB"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102787911",
+      "base_tariff_name": null,
+      "basic_fee": 1999,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 37,
+      "name": "Allnet-Flat Classic Young",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3030931",
+          "tariffoption_name": "Extra-Data 250 MB"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102838211",
+      "base_tariff_name": null,
+      "basic_fee": 1499,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 55,
+      "name": "Allnet-Flat Go",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3030931",
+          "tariffoption_name": "Extra-Data 250 MB"
+        },
+        {
+          "tariffoption_id": "3031531",
+          "tariffoption_name": "LTE 50 Option 1 Mon"
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option"
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102838211",
+      "base_tariff_name": null,
+      "basic_fee": 1499,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 75,
+      "name": "Allnet-Flat Go Young",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3030931",
+          "tariffoption_name": "Extra-Data 250 MB"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102787912",
+      "base_tariff_name": null,
+      "basic_fee": 2499,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 76,
+      "name": "Allnet-Flat Comfort Young",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3031031",
+          "tariffoption_name": "Extra-Data 300 MB"
+        },
+        {
+          "tariffoption_id": "3031531",
+          "tariffoption_name": "LTE 50 Option 1 Mon"
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option"
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    },
+    {
+      "base_tariff_id": "102787913",
+      "base_tariff_name": null,
+      "basic_fee": 2999,
+      "phone_flat": 5,
+      "sms_flat": 5,
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": 3
+      },
+      "hardware_classes": [
+        {
+          "name": "HW-I-V-SUB0-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB0-1",
+          "imei": null,
+          "monthly_subsidy_fee": 0,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB5-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB5-1",
+          "imei": null,
+          "monthly_subsidy_fee": 500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB10-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB10-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB15-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB15-1",
+          "imei": null,
+          "monthly_subsidy_fee": 1500,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB20-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB20-1",
+          "imei": null,
+          "monthly_subsidy_fee": 2000,
+          "single_payment_fee": 0
+        },
+        {
+          "name": "HW-I-V-SUB250C-1",
+          "hardware_class_name": null,
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "imei": null,
+          "monthly_subsidy_fee": 250,
+          "single_payment_fee": 0
+        }
+      ],
+      "articles": null,
+      "tariffOptions": null,
+      "availability_restrictions": { "criteria_mnp": "NO_MNP" },
+      "available_for_contract_renewal": false,
+      "availability": null,
+      "bookable_tariffoptions": null,
+      "tariff_identifier": 77,
+      "name": "Allnet-Flat Max Young",
+      "promo_code": null,
+      "promotions": null,
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option"
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon."
+        },
+        {
+          "tariffoption_id": "3031131",
+          "tariffoption_name": "Extra-Data 500 MB"
+        }
+      ],
+      "article": null,
+      "hardware_info": null
+    }
+  ],
+  "model": null,
+  "error": null,
+  "apiError": null,
+  "compatibility": null
+}

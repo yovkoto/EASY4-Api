@@ -98,6 +98,24 @@ namespace Light.Easy.Web.Log.DataAccess
                 .Property(x => x.id)
                 .ValueGeneratedOnAdd();
 
+            modelBuilder.Entity<HardwareContract>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<HardwareContract>()
+                .HasOne(x => x.product)
+                .WithMany(x => x.hardware)
+                .HasForeignKey(x => x.productId);
+
+            modelBuilder.Entity<BookableCondition>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<BookableCondition>()
+                .HasOne(x => x.product)
+                .WithMany(x => x.conditions)
+                .HasForeignKey(x => x.productId);
+
             modelBuilder.Entity<Order>()
                 .HasKey(x => x.id);
 

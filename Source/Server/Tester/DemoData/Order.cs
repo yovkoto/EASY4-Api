@@ -72,7 +72,7 @@
         //491620042008 - 491620042015
         config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
         {
-            msisdn = "491620042008",
+            msisdn = "491620042009",
             activationCode = "1111",
         },
         activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
