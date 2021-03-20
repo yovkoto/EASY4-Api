@@ -3,7 +3,6 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;

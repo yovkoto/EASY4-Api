@@ -1,18 +1,16 @@
-﻿using Light.Easy.Booking.Domain;
-using Light.Easy.Web.Log.DataAccess;
-using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ConsoleTester
+﻿namespace ConsoleTester
 {
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Web.Log.DataAccess;
+    using Microsoft.Extensions.Configuration;
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+
     public class BookingTester : TesterBase
     {
-        private readonly IConfiguration configuration;
-
-        public BookingTester() : base("otelo") {
+        public BookingTester() : base("otelo")
+        {
             this.configuration = new ConfigurationBuilder()
                 .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
                 .AddEnvironmentVariables()
@@ -37,10 +35,10 @@ namespace ConsoleTester
                         ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
                         activationDate = DateTime.Now,
                         products = new List<Product>() {
-                            new Product() { 
+                            new Product() {
                                 productId = "55",
                                 hardwareId = "SIM",
-                                options = new List<Light.Easy.Booking.Domain.Option> { 
+                                options = new List<Light.Easy.Booking.Domain.Option> {
                                     new Option() { optionId = "1" }
                                 }
                             }
@@ -51,9 +49,10 @@ namespace ConsoleTester
 
                 db.Add(p);
 
-                db.SaveChanges();
+                await db.SaveChangesAsync();
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Console.WriteLine(e);
             }
         }

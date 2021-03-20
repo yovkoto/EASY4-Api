@@ -3,14 +3,12 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cache.Redis;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Cable.BusinessLogic;
-    using Light.Easy.Web.Cable.Domain.Model;
     using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Newtonsoft.Json;
     using StackExchange.Redis;
@@ -158,7 +156,7 @@
                 },
                 supportData = sum.order
             };
-
+            var opJson = JsonConvert.SerializeObject(op);
             var cs = brand.ContractSummary(op);
         }
     }
