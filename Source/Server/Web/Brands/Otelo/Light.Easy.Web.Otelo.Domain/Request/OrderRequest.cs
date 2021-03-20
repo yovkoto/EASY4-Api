@@ -32,7 +32,7 @@
                     //},
                     hardwareInfo = new Model.Store.Hardware()
                     {
-                        hardwareClassName = data.selections.children[0].children[0].value.id
+                        hardwareClass = data.selections.children[0].children[0].value.id
                     }
                 },
                 customer = new Model.Customer.Customer()

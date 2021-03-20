@@ -16,7 +16,9 @@
         /// <summary>
         /// Contains a list with hardware contracts for the customer after login
         /// </summary>
-        public List<HardwareContractDTO> hardwareContracts { get; set; } 
+        public IEnumerable<HardwareContractDTO> hardwareContracts { get; set; }
+
+        public IEnumerable<OptionDTO> options { get; set; }
     }
 
     /// <summary>

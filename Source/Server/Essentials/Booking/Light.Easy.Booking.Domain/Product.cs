@@ -38,8 +38,9 @@ namespace Light.Easy.Booking.Domain
         /// <summary>
         /// used in otelo.ec
         /// </summary>
-        public virtual ICollection<HardwareContract> hardware { get; set; }
+        public virtual ICollection<HardwareContract> hardwareContracts { get; set; }
     }
+
 
     /// <summary>
     /// Represents the mobile phones a uses has booked during his contract period
@@ -76,6 +77,8 @@ namespace Light.Easy.Booking.Domain
         /// used in otelo.ec
         /// </summary>
         public virtual ICollection<BookableCondition> conditions { get; set; }
+
+        public virtual ICollection<Hardware> bookableHardware { get; set; }
 
         [NotMapped]
         public EBusinessCase businessCases {

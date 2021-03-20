@@ -104,7 +104,7 @@ namespace Light.Easy.Web.Log.DataAccess
 
             modelBuilder.Entity<HardwareContract>()
                 .HasOne(x => x.product)
-                .WithMany(x => x.hardware)
+                .WithMany(x => x.hardwareContracts)
                 .HasForeignKey(x => x.productId);
 
             modelBuilder.Entity<BookableCondition>()
@@ -114,6 +114,15 @@ namespace Light.Easy.Web.Log.DataAccess
             modelBuilder.Entity<BookableCondition>()
                 .HasOne(x => x.product)
                 .WithMany(x => x.conditions)
+                .HasForeignKey(x => x.productId);
+
+            modelBuilder.Entity<Booking.Domain.Hardware>()
+                .Property(x => x.id)
+                .ValueGeneratedOnAdd();
+
+            modelBuilder.Entity<Booking.Domain.Hardware>()
+                .HasOne(x => x.product)
+                .WithMany(x => x.bookableHardware)
                 .HasForeignKey(x => x.productId);
 
             modelBuilder.Entity<Order>()

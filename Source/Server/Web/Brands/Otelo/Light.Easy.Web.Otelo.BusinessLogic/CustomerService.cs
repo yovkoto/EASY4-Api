@@ -142,16 +142,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     MappingProfile.MapperInstance.Map(c.contract, res.customer.contracts[0]);
 
                     var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
-                res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked, new ProductDTO());
-                    //res.customer.contracts[0].bookedProduct.hardwareContracts = new List<HardwareContractDTO>() {
-                    //    new HardwareContractDTO() {
-                    //        id = booked.hardwareContracts.Count == 0 ? Domain.HardwareClasses.SIMONLY : booked.hardwareContracts[0].name
-                    //    }
-                    //};
+                res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked.bookedTariff, new ProductDTO());
+                res.customer.contracts[0].bookedProduct.hardwareContracts = booked.hardwareContracts;
+                if(booked.bookedTariffoptions != null)
+                res.customer.contracts[0].bookedProduct.options = 
+                        booked.bookedTariffoptions.Select(x=> MappingProfile.MapperInstance.Map<OptionDTO>(x));
+                //res.customer.contracts[0].bookedProduct.hardwareContracts = new List<HardwareContractDTO>() {
+                //    new HardwareContractDTO() {
+                //        id = booked.hardwareContracts.Count == 0 ? Domain.HardwareClasses.SIMONLY : booked.hardwareContracts[0].name
+                //    }
+                //};
 
-                    var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
+                var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
                 res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.tariffs)
-                        .Select(x => MappingProfile.MapperInstance.Map(x, new ProductDTO())).ToList();
+                        .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
                     var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 
@@ -170,7 +174,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
 
                 //store it to DB
-                this.bookingService.Auto(res);
+                var p = this.bookingService.Auto(res);
                 }
                 catch (Exception e)
                 {

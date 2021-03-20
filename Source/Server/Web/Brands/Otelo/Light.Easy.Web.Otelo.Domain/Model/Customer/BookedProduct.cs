@@ -40,7 +40,7 @@
             {
                 t.availability = new List<string>();
 
-                t.bookableTariffoptions = t.tariffOptions == null ? null : t.tariffOptions.ToDictionary(k => k.id, v => v);
+                t.bookableTariffoptions = t.options == null ? null : t.options.ToDictionary(k => k.id, v => v);
 
                 //todo: add the others
                 t.availability.Add("presales");

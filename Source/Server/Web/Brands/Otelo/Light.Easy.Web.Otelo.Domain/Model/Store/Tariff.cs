@@ -52,8 +52,8 @@
 
         public List<Store.Article> articles { get; set; }
 
-        [JsonProperty("tariffOptions")]
-        public List<TariffOption> tariffOptions { get; set; }
+        [JsonProperty("tariffoptions")]
+        public List<TariffOption> options { get; set; }
 
         [JsonProperty("availability_restrictions")]
         public AvailabilityRestrictions availabilityRestrictions { get; set; }

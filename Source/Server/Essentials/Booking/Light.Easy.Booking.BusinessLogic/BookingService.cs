@@ -6,7 +6,7 @@ using Light.Easy.Domain.Security;
 using Light.Easy.Models.DTO.Booking;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace Light.Easy.Booking.BusinessLogic
 {
@@ -27,6 +27,7 @@ namespace Light.Easy.Booking.BusinessLogic
 
         public ProcessDTO Auto(ProcessDTO process) {
             var p = Light.Easy.Domain.Services.Mapping.MappingProfile.MapperInstance.Map<Process>(process);
+
             this.bookingReposiotry.Add(p);
 
             return process;

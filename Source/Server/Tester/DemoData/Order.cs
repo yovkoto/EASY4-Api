@@ -68,34 +68,19 @@
             }
         };
 
-        public static OrderDTO OteloOrderBnt => new OrderDTO()
-        {
-<<<<<<< HEAD
+        public static OrderDTO OteloOrderBnt => new OrderDTO() {
+            config = new OrderConfigDTO()
+            {
             msisdn = "491620042009",
             activationCode = "1111",
-        },
-        activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
-        activationDate = DateTime.Now,
-        created = DateTime.Now,
-        customer = CustomerBnt,
-        selections = 
-                   ((Func<Tree<Selection>>)(() =>
-                   {
-                       var root = new Tree<Selection>(new Selection());
-=======
-            config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
-            {
-                msisdn = "491620042008",
-                activationCode = "1111",
             },
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             activationDate = DateTime.Now,
             created = DateTime.Now,
             customer = CustomerBnt,
-            selections =
-                       ((Func<Tree<Selection>>)(() =>
->>>>>>> 98f528937f098bb99224e4ae065d17cc4f268db9
-                       {
+            selections = 
+                   ((Func<Tree<Selection>>)(() =>
+                   {
                            var root = new Tree<Selection>(new Selection());
                            {
                                var node0 = root.AddChild(new Selection
