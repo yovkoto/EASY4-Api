@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain;
     using System;
@@ -18,7 +19,7 @@
             491740334081 wxo12345 
         */
 
-        public static CustomerLogin OteloLoginPrepaid => new CustomerLogin 
+        public static CustomerLogin OteloLoginPrepaid => new CustomerLogin
         {
             username = "491723120289",
             password = "wxo12345",
@@ -27,51 +28,49 @@
 
         public static CustomerLogin OteloLoginPostpaid => new CustomerLogin
         {
-            username = "491723688338", 
+            username = "491723688338",
             password = "wxo12345",
             type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
         public static CustomerDTO CustomerBnt => new CustomerDTO()
-    {
-        address = new Light.Easy.Domain.Shared.Models.Address()
         {
-            street = "Vogelsanger Str.",
-            nr = "126",
-            zip = "50823",
-            city = "Köln"
-        },
-        birthday = new DateTime(1976, 12, 21),
-        password = "Wxo+12345",
-        email = "dummy@avarto.de",
-        firstname = "Jon",
-        surname = "Bovi",
-        consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
-        {
-            advertising = true,
-            contractTerms = true,
-            shareData = true
-        },
-        payment = new Light.Easy.Domain.Shared.Models.Payment()
-        {
-            type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-            iban = "DE02700100800030876808",
-            owner = "Jon Bovi"
-        },
-        ident = new Light.Easy.Domain.Shared.Models.Identification()
-        {
-            authority = "Bonn",
-            number = "1234567891",
-            medium = "IDC",
-            nationality = "DEU"
-        }
-    };
+            address = new Light.Easy.Domain.Shared.Models.Address()
+            {
+                street = "Vogelsanger Str.",
+                nr = "126",
+                zip = "50823",
+                city = "Köln"
+            },
+            birthday = new DateTime(1976, 12, 21),
+            password = "Wxo+12345",
+            email = "dummy@avarto.de",
+            firstname = "Jon",
+            surname = "Bovi",
+            consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            {
+                advertising = true,
+                contractTerms = true,
+                shareData = true
+            },
+            payment = new Light.Easy.Domain.Shared.Models.Payment()
+            {
+                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                iban = "DE02700100800030876808",
+                owner = "Jon Bovi"
+            },
+            ident = new Light.Easy.Domain.Shared.Models.Identification()
+            {
+                authority = "Bonn",
+                number = "1234567891",
+                medium = "IDC",
+                nationality = "DEU"
+            }
+        };
 
-    public static OrderDTO OteloOrderBnt => new OrderDTO()
-    {
-        //491620042008 - 491620042015
-        config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
+        public static OrderDTO OteloOrderBnt => new OrderDTO()
         {
+<<<<<<< HEAD
             msisdn = "491620042009",
             activationCode = "1111",
         },
@@ -83,87 +82,102 @@
                    ((Func<Tree<Selection>>)(() =>
                    {
                        var root = new Tree<Selection>(new Selection());
-                       {
-                           var node0 = root.AddChild(new Selection
-                           { id = "55" });
-                           {
-                               node0.AddChild(new Selection
-                               { id = HardwareClasses.items[0].id, name = "Sub " });
-                           }
-                       }
-                       return root;
-                   }))()
-    };
-
-    public static OrderDTO OteloOrderBntMnp => new OrderDTO()
-    {
-        mnp = new MnpDTO()
-        {
-            differentCustomer = false,
-        },
-        config = new OrderConfigDTO()
-        {
-            msisdn = "49177500488"
-        },
-        activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
-        activationDate = DateTime.Now,
-        created = DateTime.Now,
-        selections =
-                   ((Func<Tree<Selection>>)(() =>
-                   {
-                       var root = new Tree<Selection>(new Selection());
-                       {
-                           var node0 = root.AddChild(new Selection
-                           { id = "55" });
-                           {
-                               node0.AddChild(new Selection
-                               { id = HardwareClasses.items[0].id, name = "Sub " });
-                           }
-                       }
-                       return root;
-                   }))()
-    };
-
-    public static OrderDTO CableOrderBnt
-    {
-        get
-        {
-            return new OrderDTO()
+=======
+            config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
             {
-                brandId = BrandKeys.Cable,
-                activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
-                activationDate = DateTime.Now,
-                created = DateTime.Now,
-                selections =
-                   ((Func<Tree<Selection>>)(() =>
-                   {
-                       var root = new Tree<Selection>(new Selection());
+                msisdn = "491620042008",
+                activationCode = "1111",
+            },
+            activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+            activationDate = DateTime.Now,
+            created = DateTime.Now,
+            customer = CustomerBnt,
+            selections =
+                       ((Func<Tree<Selection>>)(() =>
+>>>>>>> 98f528937f098bb99224e4ae065d17cc4f268db9
                        {
-                           var node0 = root.AddChild(new Selection
-                           { id = "kip100" });
+                           var root = new Tree<Selection>(new Selection());
                            {
-                               var node1 = node0.AddChild(new Selection
-                               { id = "homebox", name = "HomeBox Fritz!Box 6490" });
+                               var node0 = root.AddChild(new Selection
+                               { id = "55" });
                                {
-                                   node1.AddChild(new Selection() { id = "option-premium-2mon" });
-                                   node1.AddChild(new Selection() { id = "mobile-euro-flat" });
+                                   node0.AddChild(new Selection
+                                   { id = HardwareClasses.items[0].id, name = "Sub " });
                                }
                            }
-                       }
-                       return root;
-                   }))()
-            };
-        }
-    }
+                           return root;
+                       }))()
+        };
 
-    public static ContractDTO OteloContract => new ContractDTO()
-    {
-        contractId = "111111",
-        created = DateTime.Now,
-        bookedProduct = new ProductDTO()
+        public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            id = "3",
-            hardware = new List<HardwareDTO>() {
+            mnp = new MnpDTO()
+            {
+                differentCustomer = false,
+            },
+            config = new OrderConfigDTO()
+            {
+                msisdn = "49177500488"
+            },
+            activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
+            activationDate = DateTime.Now,
+            created = DateTime.Now,
+            selections =
+                       ((Func<Tree<Selection>>)(() =>
+                       {
+                           var root = new Tree<Selection>(new Selection());
+                           {
+                               var node0 = root.AddChild(new Selection
+                               { id = "55" });
+                               {
+                                   node0.AddChild(new Selection
+                                   { id = HardwareClasses.items[0].id, name = "Sub " });
+                               }
+                           }
+                           return root;
+                       }))()
+        };
+
+        public static OrderDTO CableOrderBnt
+        {
+            get
+            {
+                return new OrderDTO()
+                {
+                    brandId = BrandKeys.Cable,
+                    activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+                    activationDate = DateTime.Now,
+                    created = DateTime.Now,
+                    selections =
+                       ((Func<Tree<Selection>>)(() =>
+                       {
+                           var root = new Tree<Selection>(new Selection());
+                           {
+                               var node0 = root.AddChild(new Selection
+                               { id = "kip100" });
+                               {
+                                   var node1 = node0.AddChild(new Selection
+                                   { id = "homebox", name = "HomeBox Fritz!Box 6490" });
+                                   {
+                                       node1.AddChild(new Selection() { id = "option-premium-2mon" });
+                                       node1.AddChild(new Selection() { id = "mobile-euro-flat" });
+                                   }
+                               }
+                           }
+                           return root;
+                       }))()
+                };
+            }
+        }
+
+        public static ContractDTO OteloContract => new ContractDTO()
+        {
+            contractId = "111111",
+            created = DateTime.Now,
+            bookedProduct = new ProductDTO()
+            {
+                id = "3",
+                hardware = new List<HardwareDTO>() {
                             new HardwareDTO() {
                                 id = "SIM",
                                 options = new List<OptionDTO>() {
@@ -172,8 +186,8 @@
                                 }
                             }
                         }
-        },
-        bookableProducts = new List<ProductDTO>() {
+            },
+            bookableProducts = new List<ProductDTO>() {
                          new ProductDTO() {
                             id = "31",
                             hardware = new List<HardwareDTO>() {
@@ -199,55 +213,55 @@
                             }
                         },
                     }
-    };
+        };
 
-    public static ProcessDTO OteloBntProcess => new ProcessDTO()
-    {
-        orders = new List<OrderDTO>()
+        public static ProcessDTO OteloBntProcess => new ProcessDTO()
+        {
+            orders = new List<OrderDTO>()
                     {
                         DemoOrder.OteloOrderBnt
                     },
-        creator = "9999999-004",
-        created = DateTime.Now,
-        customer = DemoOrder.CustomerBnt
-    };
+            creator = "9999999-004",
+            created = DateTime.Now,
+            customer = DemoOrder.CustomerBnt
+        };
 
-    public static ProcessDTO CableBntProcess
-    {
-        get
+        public static ProcessDTO CableBntProcess
         {
-            return new ProcessDTO()
+            get
             {
-                orders = new List<OrderDTO>()
+                return new ProcessDTO()
+                {
+                    orders = new List<OrderDTO>()
                     {
                         DemoOrder.CableOrderBnt
                     },
-                creator = "9999999-004",
-                created = DateTime.Now,
-                customer = DemoOrder.CustomerBnt
-            };
+                    creator = "9999999-004",
+                    created = DateTime.Now,
+                    customer = DemoOrder.CustomerBnt
+                };
+            }
         }
-    }
 
-    public static ProcessDTO OteloBntMnpProcess => new ProcessDTO();
+        public static ProcessDTO OteloBntMnpProcess => new ProcessDTO();
 
-    public static ProcessDTO OteloExistingProcess
-    {
-        get
+        public static ProcessDTO OteloExistingProcess
         {
-            ProcessDTO p = new ProcessDTO()
+            get
             {
-                customer = DemoOrder.CustomerBnt,
-                creator = "9999999-006",
-                created = DateTime.Now,
-            };
+                ProcessDTO p = new ProcessDTO()
+                {
+                    customer = DemoOrder.CustomerBnt,
+                    creator = "9999999-006",
+                    created = DateTime.Now,
+                };
 
-            p.customer.contracts = new List<ContractDTO>() {
+                p.customer.contracts = new List<ContractDTO>() {
                     DemoOrder.OteloContract
                 };
 
-            return p;
+                return p;
+            }
         }
     }
-}
 }

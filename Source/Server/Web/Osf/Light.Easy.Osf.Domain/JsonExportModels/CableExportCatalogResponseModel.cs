@@ -170,8 +170,7 @@
         public string Tags { get; set; }
 
         [JsonProperty("price_sliding", NullValueHandling = NullValueHandling.Ignore)]
-        [JsonConverter(typeof(PriceSlidingConverter))]
-        public PriceSliding? PriceSliding { get; set; }
+        public string PriceSliding { get; set; }
 
         [JsonProperty("relation_options", NullValueHandling = NullValueHandling.Ignore)]
         [JsonConverter(typeof(RelationOptionsConverter))]

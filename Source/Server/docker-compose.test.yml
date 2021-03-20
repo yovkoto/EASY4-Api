@@ -26,11 +26,11 @@ services:
    backend:
   ports:
    - "5007"
+  labels:
+    kompose.image-pull-policy: Always
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:5007
-#   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
-#   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
    - Easy__Global__Bus__Connection__Url=${BUS_URL}
    - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
@@ -41,7 +41,7 @@ services:
    - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
  
  easy4-osf-load:
-  image: easy4-osf-load:latest
+  image: lightds.azurecr.io/easy4-osf-load:latest
   build:
    context: ./Docker/osf-load
    dockerfile: ./Dockerfile
@@ -75,8 +75,6 @@ services:
   environment:
    - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
    - ASPNETCORE_URLS=http://+:5006
-#   - ASPNETCORE_Kestrel__Certificates__Default__Path=${CONTAINER_HTTPS_PATH}
-#   - ASPNETCORE_Kestrel__Certificates__Default__Password=${CONTAINER_HTTPS_PASS}
    - Easy__Global__Bus__BrokerType=${BUS_TYPE}
    - Easy__Global__Bus__Connection__Url=${BUS_URL}
    - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
