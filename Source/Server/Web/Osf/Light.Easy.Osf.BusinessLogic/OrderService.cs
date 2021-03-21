@@ -11,6 +11,7 @@
     using Light.Easy.Models.DTO.Booking;
     using AutoMapper;
     using Light.Easy.Domain.Abstractions;
+    using Newtonsoft.Json;
 
     internal class OrderService : IOrderService
     {
@@ -29,6 +30,8 @@
 
         public async Task<bool> MakeOrder(OperationContext context)
         {
+            context.model = JsonConvert.DeserializeObject<OrderDTO>(context.model.ToString());
+
             var orderModel = context.model as OrderDTO;
             orderModel = await this.UpdateOrder(orderModel); // We load prices and names
 
@@ -198,7 +201,7 @@
                         DFS(child);
                     }
 
-                    if (node.value.id != "root")
+                    if (node.value.id != "root" && totalPriceByProduct.ContainsKey(node.value.id))
                     {
                         node.value.prices = totalPriceByProduct[node.value.id];
                         node.value.description = "123";

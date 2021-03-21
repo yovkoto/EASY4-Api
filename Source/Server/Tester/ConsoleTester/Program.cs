@@ -1,11 +1,9 @@
 ﻿namespace ConsoleTester
 {
-    using Light.Easy.Cache.Redis;
-    using Light.Easy.Domain.Shared.Context;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Newtonsoft.Json;
     using StackExchange.Redis;
     using System;
+    using System.Threading.Tasks;
 
     class Program
     {
@@ -29,19 +27,29 @@
 
             var con = ConnectionMultiplexer.Connect(options);
 
-RunAgain:
+            MainAsync(args).Wait();
+        }
 
-            Console.WriteLine("Press enter to step in");
-            var s = Console.ReadLine();
+        private static async Task MainAsync(string[] args)
+        {
+            while (true)
+            {
+                Console.WriteLine("Press enter to step in");
+                var s = Console.ReadLine();
 
-            if(s == "c")
-                (new CableTester()).Run();
-            else if (s == "o")
-                (new OteloTester()).Run();
-            else if (s == "b")
-                (new BookingTester()).Run();
-
-            goto RunAgain;
+                if (s == "c")
+                {
+                    new CableTester().Run();
+                }
+                else if (s == "o")
+                {
+                    new OteloTester().Run();
+                }
+                else if (s == "b")
+                {
+                    new BookingTester().Run();
+                }
+            }
         }
     }
 }

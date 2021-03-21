@@ -27,7 +27,7 @@
     public class OperationContextTyped<T> : OperationContext
         where T : class, new()
     {
-        public new T model { get; set; }
+        public virtual T model { get; set; }
 
         public OperationContext Unwrap() {
             var o = this as OperationContext;
@@ -42,7 +42,7 @@
 
         public Guid? parentId { get; set; }
 
-        public object model { get; set; }
+        public virtual object model { get; set; }
 
         public ERequestType type { get; set; }
 

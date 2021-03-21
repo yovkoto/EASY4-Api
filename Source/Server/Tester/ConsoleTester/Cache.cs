@@ -1,12 +1,4 @@
-﻿using Light.Easy.Domain.Shared.Configuration;
-using Light.Easy.Domain.Shared.Context;
-using Newtonsoft.Json;
-using StackExchange.Redis;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace ConsoleTester
+﻿namespace ConsoleTester
 {
     /*
     public enum ECacheType
