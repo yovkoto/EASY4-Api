@@ -6,15 +6,15 @@
 
     public interface ILigService
     {
-        Task<bool> SendDocumentMobile(cs cs);
+        Task<string> SendDocumentMobile(cs cs);
 
-        Task<bool> SendDocumentFixed(cs cs);
+        Task<string> SendDocumentFixed(cs cs);
 
-        Task<bool> SendDocumentCable(cs cs);
+        Task<string> SendDocumentCable(cs cs);
 
-        Task<bool> SendDocumentTv(cs cs);
+        Task<string> SendDocumentTv(cs cs);
 
-        Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId);
+        Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId);
 
         Task<string> SaveDocument(XmlElement element);
     }

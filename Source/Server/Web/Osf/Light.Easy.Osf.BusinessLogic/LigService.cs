@@ -37,7 +37,7 @@
             this.bus = bus ?? throw new ArgumentNullException(nameof(bus));
         }
 
-        public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
+        public async Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId)
         {
             var sh = new SecurityHeaderType()
             {
@@ -60,10 +60,10 @@
                 requestId = requestId,
             });
 
-            return res.customerReactionStatusResponse.errorCode == null;
+            return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<bool> SendDocumentMobile(cs cs)
+        public async Task<string> SendDocumentMobile(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -105,10 +105,10 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<bool> SendDocumentFixed(cs cs)
+        public async Task<string> SendDocumentFixed(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -244,10 +244,10 @@
             };
              */
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<bool> SendDocumentCable(cs cs)
+        public async Task<string> SendDocumentCable(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -542,10 +542,10 @@
             };
             */
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<bool> SendDocumentTv(cs cs)
+        public async Task<string> SendDocumentTv(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -654,7 +654,7 @@
             };
             */
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
         public async Task<string> SaveDocument(XmlElement xmlElement)
@@ -709,7 +709,7 @@
             return sb.ToString();
         }
 
-        private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        private async Task<string> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             OperationContextScope scope = null;
             try
@@ -773,7 +773,8 @@
                     boId = "0",
                 };
 
-                return client.SendDocumentAsync(sh, am, documentRequest).GetAwaiter().GetResult();
+                var res = await client.SendDocumentAsync(sh, am, documentRequest);
+                return res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
             }
             catch (Exception)
             {
