@@ -308,6 +308,8 @@ create table booking.BookableProduct (
 	hardwareId	varchar(31) null,
 	
 	context varchar(31),
+	isCurrent bit,
+	requiresContractRenewal bit,
 
 	businessCasesId int default 0,
 
@@ -338,9 +340,12 @@ create table booking.BookedProduct (
 	productId varchar(31),
 	hardwareId	varchar(31) null,
 
+	availableForContractRenewal bit,
+	isCurrent bit,
+
 	contractId int foreign key references booking.Contract(id),
 );
-
+alter table booking.BookableProduct add requiresContractRenewal bit
 create table booking.HardwareContract (
 	id int identity(1,1) primary key,
 	
@@ -501,6 +506,7 @@ select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 1
 
 
 select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
+select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 384 order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where operationId = '81EAFD4A-CC8F-47C1-B68C-8BA53AA7E5BC' order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [easy4_Raw].[log].[WebRequest] where id in (187, 191) order by id desc;

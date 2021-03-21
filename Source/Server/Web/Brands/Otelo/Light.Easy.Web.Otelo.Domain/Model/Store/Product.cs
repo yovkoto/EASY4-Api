@@ -25,13 +25,13 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         [JsonProperty("hardware_info")]
         public Hardware hardwareInfo { get; set; }
 
-        [JsonProperty("is)current")]
-        public bool isCurrent { get; set; }
+        //[JsonProperty("is)current")]
+        //public bool isCurrent { get; set; }
 
-        [JsonProperty("available_for_contract_renewal")]
-        public bool availableForContractRenewal { get; set; }
+        //[JsonProperty("available_for_contract_renewal")]
+        //public bool availableForContractRenewal { get; set; }
 
-        [JsonProperty("requires_contract_renewal")]
-        public bool requiresContractRenewal { get; set; }
+        //[JsonProperty("requires_contract_renewal")]
+        //public bool requiresContractRenewal { get; set; }
     }
 }

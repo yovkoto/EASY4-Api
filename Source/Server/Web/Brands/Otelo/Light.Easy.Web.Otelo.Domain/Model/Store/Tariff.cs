@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System.Linq;
 
     public enum EFlat
     {
@@ -58,8 +59,8 @@
         [JsonProperty("availability_restrictions")]
         public AvailabilityRestrictions availabilityRestrictions { get; set; }
 
-        [JsonProperty("available_for_contract_renewal")]
-        public new bool availableForContractRenewal { get; set; }
+        //[JsonProperty("available_for_contract_renewal")]
+        //public bool availableForContractRenewal { get; set; }
 
         [Easy3]
         public List<string> availability { get; set; }
@@ -76,22 +77,55 @@
         public EBookedTariffStatus status { get; set; }
 
         [JsonProperty("change_tariff_flag")]
-        public bool? changeTariffFlag { get; set; }
+        public bool changeTariffFlag { get; set; }
+
+        [JsonProperty("tariff_change_possible")]
+        public bool tariffChangePossible { get; set; }
 
         [JsonProperty("renew_contract_flag")]
-        public bool? renewContractFlag { get; set; }
+        public bool renewContractFlag { get; set; }
     }
 
     public class BookableTariff : Tariff 
     {
         [JsonProperty(PropertyName = "is_current_tariff")]
-        public bool isCurrentTariff { get; set; }
+        public bool isCurrent { get; set; }
 
         [JsonProperty(PropertyName = "is_current_base_tariff")]
         public bool isCurrentBaseTariff { get; set; }
 
         [JsonProperty(PropertyName = "available_conditions")]
         public List<BookableConditionDTO> conditions { get; set; }
+
+        [JsonIgnore]
+        public bool RequiresContractRenewal
+        {
+            get
+            {
+                return this.conditions == null ? false : this.conditions.Where(x => x.requiresContractRenewal).Count() > 0;
+
+            }
+        }
+
+        [JsonIgnore]
+        public bool DoesNotRequiresContractRenewal
+        {
+            get
+            {
+                return this.conditions == null ? false : this.conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
+
+            }
+        }
+
+        [JsonIgnore]
+        public bool IncludesHardware
+        {
+            get
+            {
+                return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
+
+            }
+        }
     }
 
     public enum EAvailabilityMnp

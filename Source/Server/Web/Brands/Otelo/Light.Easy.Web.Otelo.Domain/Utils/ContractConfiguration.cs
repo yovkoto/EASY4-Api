@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Linq;
 using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Web.Otelo.Domain.Model.Store;
 
 namespace Light.Easy.Web.Otelo.Domain.Utils
 {
@@ -25,7 +26,7 @@ namespace Light.Easy.Web.Otelo.Domain.Utils
 
         public bool IsValid { get; private set; }
 
-        public bool RenewContracPossible { get; set; }
+        public bool RenewContractPossible { get; set; }
 
         public bool TariffChangePossible { get; set; }
 
@@ -33,45 +34,45 @@ namespace Light.Easy.Web.Otelo.Domain.Utils
 
         public bool InAvailableTariffs { get; set; }
 
-        public bool renewContractWithTariffChangePossible { get; set; }
+        public bool RenewContractWithTariffChangePossible { get; set; }
 
-        public List<BookableProduct> TariffsVVL { get; set; }
+        public List<BookableTariff> TariffsVVL { get; set; }
 
-        public List<BookableProduct> TariffsVVLTW { get; set; }
+        public List<BookableTariff> TariffsVVLTW { get; set; }
 
-        public List<BookableProduct> TariffsTW { get; set; }
+        public List<BookableTariff> TariffsTW { get; set; }
 
-        public List<BookableProduct> TariffsSR { get; set; }
+        public List<BookableTariff> TariffsSR { get; set; }
 
-        public Dictionary<string, string> GetTariffs(ETariffProcess process)
-        {
-            List<BookableProduct> bookable = new List<BookableProduct>();
+        //public Dictionary<string, string> GetTariffs(ETariffProcess process)
+        //{
+        //    List<BookableTariff> bookable = new List<BookableTariff>();
 
-            switch (process)
-            {
-                case ETariffProcess.ECSR:
-                    bookable = this.TariffsSR;
-                    break;
-                case ETariffProcess.ECTW:
-                    bookable = this.TariffsTW;
-                    break;
-                case ETariffProcess.ECVVLTW:
-                    bookable = this.TariffsVVLTW;
-                    break;
-                case ETariffProcess.ECVVL:
-                    bookable = this.TariffsVVL;
-                    break;
-            }
+        //    switch (process)
+        //    {
+        //        case ETariffProcess.ECSR:
+        //            bookable = this.TariffsSR;
+        //            break;
+        //        case ETariffProcess.ECTW:
+        //            bookable = this.TariffsTW;
+        //            break;
+        //        case ETariffProcess.ECVVLTW:
+        //            bookable = this.TariffsVVLTW;
+        //            break;
+        //        case ETariffProcess.ECVVL:
+        //            bookable = this.TariffsVVL;
+        //            break;
+        //    }
 
-            //todo: add name if needed
-            return bookable.ToDictionary(k => k.productId, v => v.productId);
-        }
+        //    //todo: add name if needed
+        //    return bookable.ToDictionary(k => k.tariffIdentifier, v => v.tariffIdentifier);
+        //}
 
-        public List<BookableProduct> TariffsAll
+        public List<BookableTariff> TariffsAll
         {
             get
             {
-                List<BookableProduct> res = new List<BookableProduct>();
+                List<BookableTariff> res = new List<BookableTariff>();
 
                 if (TariffsVVL != null)
                     res.AddRange(TariffsVVL);

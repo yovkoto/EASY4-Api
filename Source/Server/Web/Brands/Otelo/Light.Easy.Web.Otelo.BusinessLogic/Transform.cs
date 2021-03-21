@@ -1,4 +1,8 @@
-﻿using Light.Easy.Models.DTO.Booking;
+﻿using Light.Easy.Booking.Domain;
+using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Services.Mapping;
+using Light.Easy.Models.DTO.Booking;
+using Light.Easy.Web.Otelo.Domain.Model.Store;
 using Light.Easy.Web.Otelo.Domain.Utils;
 using System;
 using System.Collections.Generic;
@@ -8,19 +12,17 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     public class Transform
     {
-        /*
-        public void PrepareProcessExistingCustomer(ProcessDTO process) {
-            foreach (var c in process.customer.contracts)
-            { 
-                foreach(var p in)
-            }
+        public void PrepareProcessExistingCustomer(ProcessDTO process, 
+            BrandDTO epmData) {
+            
+
         }
 
-        public ContractConfiguration GetConfiguration(ProcessDTO process)
+        ContractConfiguration GetConfiguration(ProcessDTO process)
         {
             var contract = process.customer.contracts[0];
-            var bookable = contract.bookableProducts;
-            var booked = contract.bookedProduct;
+            var bookable = contract.bookableProducts.Select(x => MappingProfile.MapperInstance.Map<BookableTariff>(x)).ToList();
+            var booked = MappingProfile.MapperInstance.Map<BookedTariff>(contract.bookedProduct);
 
             ContractConfiguration config = new ContractConfiguration()
             {
@@ -31,42 +33,42 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             if (bookable != null && bookable.Count() > 0)
             {
                 config.TariffsSR = bookable
-                    .Where(x => x.requiresContractRenewal && x.isCurrent && !x.includesHardware)
+                    .Where(x => x.RequiresContractRenewal && x.isCurrent && !x.IncludesHardware)
                     .ToList();
 
                 config.RemoveSubPossible = config.TariffsSR.Count > 0;
 
                 config.TariffsVVL = bookable
-                    .Where(x => x.requiresContractRenewal && x.isCurrent)
+                    .Where(x => x.RequiresContractRenewal && x.isCurrent)
                     .ToList();
 
-                config.RenewContracPossible = config.TariffsVVL.Count > 0;
+                config.RenewContractPossible = config.TariffsVVL.Count > 0;
 
                 config.TariffsVVLTW = bookable
-                    .Where(x => x.requiresContractRenewal && !x.isCurrent)
+                    .Where(x => x.RequiresContractRenewal && !x.isCurrent)
                     .ToList();
 
-                config.renewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
+                config.RenewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
 
                 config.TariffsTW = bookable
-                    .Where(x => x.DoesNotRequiresContractRenewal && !x.isCurrent && !x.IsCurrentBaseTariff)
+                    .Where(x => x.DoesNotRequiresContractRenewal && !x.isCurrent) 
+                    // todo: +nils && !x.IsCurrentBaseTariff) - not delivered by api
                     .ToList();
 
                 config.TariffChangePossible = config.TariffsTW.Count > 0;
             }
 
-            if (!booked.TariffChangePossible)
+            if (booked.changeTariffFlag)
             {
-                config.TariffChangePossible = config.renewContractWithTariffChangePossible = false;
+                config.TariffChangePossible = config.RenewContractWithTariffChangePossible = false;
             }
 
-            if (Booked.Tariff.ChangeTariffFlag)
+            if (booked.changeTariffFlag)
             {
-                config.RemoveSubPossible = config.RenewContracPossible = config.TariffChangePossible = config.RenewContractWithTariffChangePossible = false;
+                config.RemoveSubPossible = config.RenewContractPossible = config.TariffChangePossible = config.RenewContractWithTariffChangePossible = false;
             }
 
             return config;
         }
-        */
     }
 }

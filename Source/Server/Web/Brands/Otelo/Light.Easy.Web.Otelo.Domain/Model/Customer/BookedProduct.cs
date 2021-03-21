@@ -28,6 +28,15 @@
 
         [JsonProperty("active_promotions")]
         public List<Promotion> activePromotions { get; set; }
+
+        [JsonProperty("tariff_change_possible")]
+        public bool tariffChangePossible { get; set; }
+
+        [JsonProperty("change_tariff_flag")]
+        public bool changeTariffFlag { get; set; }
+
+        [JsonProperty("renew_contract_flag")]
+        public bool renewContractFlag { get; set; }
     }
 
     public class BookableProducts : OperationResponse, IContainsError, IEasyCompatible

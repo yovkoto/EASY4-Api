@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Newtonsoft.Json;
     using System.Collections.Generic;
+    using System.Linq;
 
     public class ProductDTO : Base.BaseModel<string>, IMapFrom<Product>
     {
@@ -20,20 +21,42 @@
 
         public IEnumerable<OptionDTO> options { get; set; }
 
-        [JsonIgnore]
         public bool isCurrent { get; set; }
 
         [JsonIgnore]
-        public bool includesHardware { get; set; }
-
-        [JsonIgnore]
-        public bool availableForContractRenewal { get; set; }
-
-        [JsonIgnore]
-        public bool requiresContractRenewal { get; set; }
+        public bool IsCurrent { get; set; }
 
         [JsonIgnore]
         public IEnumerable<BookableConditionDTO> conditions { get; set; }
+
+        [JsonIgnore]
+        public bool RequiresContractRenewal {
+            get {
+                return this.conditions == null ? false : this.conditions.Where(x => x.requiresContractRenewal).Count() > 0;
+
+            }
+        }
+
+        [JsonIgnore]
+        public bool DoesNotRequiresContractRenewal
+        {
+            get
+            {
+                return this.conditions == null ? false : this.conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
+
+            }
+        }
+
+        [JsonIgnore]
+        public bool IncludesHardware
+        {
+            get
+            {
+                return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
+
+            }
+        }
+
     }
 
     /// <summary>

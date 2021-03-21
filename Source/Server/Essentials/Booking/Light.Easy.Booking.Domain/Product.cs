@@ -35,9 +35,11 @@ namespace Light.Easy.Booking.Domain
 
         public virtual ICollection<Option> options { get; set; }
 
-        public bool isCurrent { get; set; }
+        public bool tariffChangePossible { get; set; }
 
-        public bool availableForContractRenewal { get; set; }
+        public bool changeTariffFlag { get; set; }
+
+        public bool renewContractFlag { get; set; }
 
         /// <summary>
         /// used in otelo.ec
@@ -79,6 +81,8 @@ namespace Light.Easy.Booking.Domain
         /// used for otelo to determine if allowed fr bnt or vvl
         /// </summary>
         public string context { get; set; }
+
+        public bool isCurrent { get; set; }
 
         public bool requiresContractRenewal { get; set; }
 

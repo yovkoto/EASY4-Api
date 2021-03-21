@@ -19,6 +19,9 @@
     using AutoMapper.Configuration;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
+    using Light.Easy.Cache.Redis;
+    using StackExchange.Redis;
 
     public abstract class TesterBase
     {
