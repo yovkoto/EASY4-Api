@@ -37,7 +37,12 @@
 
             var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel);
 
-            return await this.ligService.SendDocumentCable(cs); // TODO FIX RETURN TYPE HERE GET AUFTRAG ID AND CACHE IN REDIS so we can map it when we recieve docu callback later on
+            string contractId = await this.ligService.SendDocumentCable(cs);
+
+            // save to cache so we can get it when we recieve the document in document callback from LIG
+            await this.cache.SetObject(contractId, orderModel);
+
+            return true;
         }
 
         public async Task<OrderDTO> UpdateOrder(OrderDTO order)
