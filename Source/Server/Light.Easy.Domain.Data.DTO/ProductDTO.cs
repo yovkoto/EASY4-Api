@@ -11,7 +11,7 @@
 
         public EBusinessCase businessCases { get; set; }
 
-        public List<HardwareDTO> hardware { get; set; } 
+        public List<HardwareDTO> hardware { get; set; }
 
         /// <summary>
         /// Contains a list with hardware contracts for the customer after login
@@ -19,6 +19,21 @@
         public IEnumerable<HardwareContractDTO> hardwareContracts { get; set; }
 
         public IEnumerable<OptionDTO> options { get; set; }
+
+        [JsonIgnore]
+        public bool isCurrent { get; set; }
+
+        [JsonIgnore]
+        public bool includesHardware { get; set; }
+
+        [JsonIgnore]
+        public bool availableForContractRenewal { get; set; }
+
+        [JsonIgnore]
+        public bool requiresContractRenewal { get; set; }
+
+        [JsonIgnore]
+        public IEnumerable<BookableConditionDTO> conditions { get; set; }
     }
 
     /// <summary>

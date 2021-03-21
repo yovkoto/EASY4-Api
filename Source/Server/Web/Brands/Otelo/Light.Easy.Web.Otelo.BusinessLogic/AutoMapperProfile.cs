@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Light.Easy.Booking.Domain;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
@@ -20,12 +21,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             this.CreateMap<Domain.Model.Base.Address, Address>();
 
-            this.CreateMap<Domain.Model.Base.Payment, Payment>();
-
-            this.CreateMap<Domain.Model.Base.Payment, Payment>();
+            this.CreateMap<Domain.Model.Base.Payment, Easy.Domain.Shared.Models.Payment>();
 
             this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.tariffIdentifier.ToString()));
+
+            this.CreateMap<ProductDTO, BookableProduct>();
 
             this.CreateMap<BookableTariff, ProductDTO>()
                 .ForMember(t => t.hardware, s => s.MapFrom(d => d.hardwareClasses));

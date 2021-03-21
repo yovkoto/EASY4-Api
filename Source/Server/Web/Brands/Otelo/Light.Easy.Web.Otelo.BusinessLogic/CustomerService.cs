@@ -62,6 +62,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var token = await this.tokenRepository.Get(operation);
 
+            
             var customer = this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
 
             if (customer.error == null)
@@ -84,7 +85,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     };
 
                     var bookable = this.brandApiService.Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
-                    res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.Tariff>)bookable.data.tariffs)
+                    res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
                         .Select(x => MappingProfile.MapperInstance.Map(x, new Light.Easy.Domain.Data.DTO.ProductDTO())).ToList();
 
                     var consumption = this.brandApiService.Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(this.PrepareRequest(new CustomerConsumptionRequest(operation), token));

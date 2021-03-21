@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Linq;
+using Light.Easy.Domain.Data.DTO;
 
 namespace Light.Easy.Web.Otelo.Domain.Utils
 {
@@ -16,7 +17,7 @@ namespace Light.Easy.Web.Otelo.Domain.Utils
 
     public class ContractConfiguration
     {
-        public int TargetVvlTariff { get; set; } = 0;
+        public string targetVvlTariff { get; set; }
 
         public bool VVLSimOnlyDisabled { get; set; } = false;
 
@@ -32,11 +33,14 @@ namespace Light.Easy.Web.Otelo.Domain.Utils
 
         public bool InAvailableTariffs { get; set; }
 
-        public bool RenewContractWithTariffChangePossible { get; set; }
+        public bool renewContractWithTariffChangePossible { get; set; }
 
         public List<BookableProduct> TariffsVVL { get; set; }
+
         public List<BookableProduct> TariffsVVLTW { get; set; }
+
         public List<BookableProduct> TariffsTW { get; set; }
+
         public List<BookableProduct> TariffsSR { get; set; }
 
         public Dictionary<string, string> GetTariffs(ETariffProcess process)

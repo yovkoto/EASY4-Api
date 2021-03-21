@@ -53,9 +53,7 @@
             log.responseHeaders = response.GetHeaders();
             log.requestHeaders = request.GetHeaders();
             log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
-            log.response = response.ok ?
-                response.data == null ? null : JsonConvert.SerializeObject(response.data)
-                : (response.error == null ? nr.Raw : JsonConvert.SerializeObject(response.error));
+            log.response = nr.Raw; // we log here the raw response from the api
             log.ended = DateTime.Now;
             log.httpCode = (int)nr.StatusCode;
             log.method = request.method.ToString();

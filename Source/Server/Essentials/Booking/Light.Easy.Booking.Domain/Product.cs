@@ -35,6 +35,10 @@ namespace Light.Easy.Booking.Domain
 
         public virtual ICollection<Option> options { get; set; }
 
+        public bool isCurrent { get; set; }
+
+        public bool availableForContractRenewal { get; set; }
+
         /// <summary>
         /// used in otelo.ec
         /// </summary>
@@ -70,6 +74,13 @@ namespace Light.Easy.Booking.Domain
         public virtual Contract contract { get; set; }
 
         public int businessCasesId { get; set; }
+
+        /// <summary>
+        /// used for otelo to determine if allowed fr bnt or vvl
+        /// </summary>
+        public string context { get; set; }
+
+        public bool requiresContractRenewal { get; set; }
 
         public virtual ICollection<Option> options { get; set; }
 

@@ -59,7 +59,7 @@
         public AvailabilityRestrictions availabilityRestrictions { get; set; }
 
         [JsonProperty("available_for_contract_renewal")]
-        public bool availableForContractRenewal { get; set; }
+        public new bool availableForContractRenewal { get; set; }
 
         [Easy3]
         public List<string> availability { get; set; }
@@ -91,7 +91,7 @@
         public bool isCurrentBaseTariff { get; set; }
 
         [JsonProperty(PropertyName = "available_conditions")]
-        public List<BookableConditionDTO> availableConditions { get; set; }
+        public List<BookableConditionDTO> conditions { get; set; }
     }
 
     public enum EAvailabilityMnp

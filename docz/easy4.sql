@@ -206,6 +206,9 @@ if object_id('booking.Mnp') is not null  drop table booking.Mnp;
 if object_id('booking.DeliverySite') is not null  drop table booking.DeliverySite;
 if object_id('booking.InstallationSite') is not null  drop table booking.InstallationSite;
 if object_id('booking.Option') is not null  drop table booking.[Option];
+if object_id('booking.Hardware') is not null  drop table booking.Hardware;
+if object_id('booking.BookableCondition') is not null  drop table booking.BookableCondition;
+if object_id('booking.HardwareContract') is not null  drop table booking.HardwareContract;
 if object_id('booking.BookableProduct') is not null  drop table booking.BookableProduct;
 if object_id('booking.BookedProduct') is not null  drop table booking.BookedProduct;
 if object_id('booking.Contract') is not null  drop table booking.Contract;
@@ -252,6 +255,9 @@ create table booking.Customer(
 	birthday datetime null,
 	firstname varchar(31),
 	surname   varchar(31),
+
+	email varchar(100),
+	password varchar(100),
 
 	zip		varchar(15),
 	city	varchar(100),
@@ -300,11 +306,31 @@ create table booking.BookableProduct (
 	
 	productId varchar(31),
 	hardwareId	varchar(31) null,
+	
+	context varchar(31),
 
 	businessCasesId int default 0,
 
 	contractId int foreign key references booking.Contract(id),
 );
+
+create table booking.BookableCondition (
+	id int identity(1,1) primary key,
+	
+	requiresContractRenewal bit,
+	includesHardware bit,
+
+	productId int foreign key references booking.BookableProduct(id),
+);
+
+create table booking.Hardware (
+	id int identity(1,1) primary key,
+	
+	hardwareId	varchar(31) null,
+
+	productId int foreign key references booking.BookableProduct(id),
+);
+
 
 create table booking.BookedProduct (
 	id int identity(1,1) primary key,
@@ -372,10 +398,7 @@ create table booking.Payment (
 
 
 
-select *
-from booking.Process p
-inner join booking.[Order] o on o.processid = p.id
-inner join booking.product pp on pp.orderid = o.id;
+
 
 
 /*log*/
@@ -422,13 +445,27 @@ create table [log].[Journal]
 
 
 /*check*/
+select * from booking.PRocess order by created desc;
 
-select *
+select p.created, p.creator, c.firstname, bp.productId, hc.*
 from booking.Process p
 inner join booking.Customer c on c.processId = p.id
 inner join booking.Contract cc on cc.customerId = c.id 
 inner join booking.BookedProduct bp on bp.contractId = cc.id 
-;
+left outer join booking.HardwareContract hc on hc.productId = bp.id
+where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
+
+select p.created, p.creator, c.firstname, bp.productId, bc.*, h.*
+from booking.Process p
+inner join booking.Customer c on c.processId = p.id
+inner join booking.Contract cc on cc.customerId = c.id 
+inner join booking.BookableProduct bp on bp.contractId = cc.id 
+left outer join booking.BookableCondition bc on bc.productId = bp.id
+left join booking.Hardware h on h.productId = bp.id 
+where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
+
+select * from booking.HardwareContract;
+select * from booking.BookableProduct;
 
 select 
 	b.name as brand,

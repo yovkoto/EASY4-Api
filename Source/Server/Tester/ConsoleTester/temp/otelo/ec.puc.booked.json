@@ -1,99 +1,89 @@
 ﻿{
   "booked_tariff": {
+    "tariff_identifier": 55,
+    "name": "Allnet-Flat Go",
     "base_tariff_id": "102838211",
     "base_tariff_name": "otelo Allnet-Flat Go",
     "basic_fee": 1499,
-    "phone_flat": 5,
-    "sms_flat": 5,
+    "phone_flat": "all",
+    "sms_flat": "all",
     "contract_period": 24,
     "runtime": {
       "amount": 24,
-      "unit": 3
+      "unit": "month"
     },
-    "hardware_classes": null,
-    "articles": null,
-    "tariffOptions": null,
-    "availability_restrictions": null,
-    "available_for_contract_renewal": false,
-    "availability": null,
-    "bookable_tariffoptions": null,
-    "tariff_identifier": 55,
-    "name": "Allnet-Flat Go",
-    "promo_code": null,
-    "promotions": null,
-    "tariffoptions": null,
-    "article": null,
-    "hardware_info": null
+    "status_key": "CDL",
+    "contract_start_date": "2018-04-12",
+    "tariff_change_possible": true,
+    "change_tariff_flag": true,
+    "change_tariff_date": "2021-01-28",
+    "renew_contract_flag": false,
+    "renew_contract_date": null,
+    "termination_date": null
   },
   "pending_tariff": null,
   "hardware_contracts": [
     {
       "name": "iPhone 12 Mini 64 GB Weiß",
       "imei": null,
-      "basicFee": null,
+      "basic_fee": 2000,
       "status_key": "CAN",
       "contract_start_date": "2020-12-03",
-      "termination_date": "2020-12-03",
-      "Termination": "2020-12-03T00:00:00",
-      "ContractStart": "2020-12-03T00:00:00"
+      "termination_date": "2020-12-03"
     },
     {
       "name": "Huawei P Smart 2021 128GB DS Crush Green",
       "imei": null,
-      "basicFee": null,
+      "basic_fee": 500,
       "status_key": "CAN",
       "contract_start_date": "2020-11-19",
-      "termination_date": "2020-11-19",
-      "Termination": "2020-11-19T00:00:00",
-      "ContractStart": "2020-11-19T00:00:00"
+      "termination_date": "2020-11-19"
     },
     {
       "name": "Samsung Galaxy A51 Prism Crush White",
       "imei": null,
-      "basicFee": null,
+      "basic_fee": 800,
       "status_key": "CAN",
       "contract_start_date": "2020-12-05",
-      "termination_date": "2020-12-05",
-      "Termination": "2020-12-05T00:00:00",
-      "ContractStart": "2020-12-05T00:00:00"
+      "termination_date": "2020-12-05"
     },
     {
       "name": "Samsung Galaxy A71 Prism Crush Black",
       "imei": null,
-      "basicFee": null,
+      "basic_fee": 1000,
       "status_key": "CAN",
       "contract_start_date": "2020-04-09",
-      "termination_date": "2020-04-09",
-      "Termination": "2020-04-09T00:00:00",
-      "ContractStart": "2020-04-09T00:00:00"
+      "termination_date": "2020-04-09"
     },
     {
       "name": "Xiaomi Redmi Note 9 Pro",
       "imei": null,
-      "basicFee": null,
+      "basic_fee": 600,
       "status_key": "CAN",
       "contract_start_date": "2020-07-10",
-      "termination_date": "2020-07-10",
-      "Termination": "2020-07-10T00:00:00",
-      "ContractStart": "2020-07-10T00:00:00"
+      "termination_date": "2020-07-10"
     },
     {
       "name": "Xiaomi Redmi Note 9 Pro",
       "imei": null,
-      "basicFee": null,
+      "basic_fee": 600,
       "status_key": "CAN",
       "contract_start_date": "2020-07-10",
-      "termination_date": "2020-07-10",
-      "Termination": "2020-07-10T00:00:00",
-      "ContractStart": "2020-07-10T00:00:00"
+      "termination_date": "2020-07-10"
     }
   ],
   "booked_tariffoptions": [],
-  "status_info": null,
   "active_promotions": [
     {
       "promotion_id": 9010,
-      "promotion_name": "PARTIALLYBOOKED"
+      "promotion_name": "PARTIALLYBOOKED",
+      "incentive_info_heading": "Ihr otelo-Vorteil",
+      "incentive_info_description": "+1GB zusätzlich (Rubbellos)",
+      "promotion_type": "ONLINEPORTAL",
+      "communication_style": "EXPLICIT",
+      "booking_state": "PARTIALLYBOOKED",
+      "effective_date": "2021-02-25",
+      "expiration_date": "2021-03-25"
     }
   ]
 }
