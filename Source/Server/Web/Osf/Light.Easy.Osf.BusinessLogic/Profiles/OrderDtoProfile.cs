@@ -1,0 +1,14 @@
+﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
+{
+    using AutoMapper;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Osf.Domain.DocumentModels;
+
+    public class OrderDtoProfile : Profile
+    {
+        public OrderDtoProfile()
+        {
+            this.CreateMap<OrderDTO, cs>();
+        }
+    }
+}
