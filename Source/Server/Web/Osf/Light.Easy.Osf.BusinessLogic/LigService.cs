@@ -706,7 +706,7 @@
                 var response = await request.GetResponse<IBlobFileSaved<string>>();
                 var savedId = response.Message.Id;
 
-                var orderDto = await this.cache.GetObject<OrderDTO>(contractId);
+                var orderDto = await this.cache.GetObjectAsync<OrderDTO>(contractId);
                 if (orderDto != null)
                 {
                     await this.bus.Send<IAddDocumentToOrder>(new
@@ -720,6 +720,8 @@
                             type = Easy.Domain.Common.Enums.EDocumentType.contract
                         }
                     });
+
+                    this.cache.
                 }
             }
             catch (Exception ex)

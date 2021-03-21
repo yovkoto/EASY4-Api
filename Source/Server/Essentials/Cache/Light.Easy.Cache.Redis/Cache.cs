@@ -13,12 +13,10 @@
 
         public Cache(IDistributedCache cache)
         {
-            Console.WriteLine("Cache init for" + ContainerContext.Current.Configuration.AppKey);
-
             this.cache = cache;
         }
 
-        public override async Task<T> GetObject<T>(string key)
+        public override async Task<T> GetObjectAsync<T>(string key)
         {
             Console.WriteLine("Get cache:" + key);
 
@@ -32,26 +30,26 @@
             return default;
         }
 
-        public override async Task Remove(string key)
+        public override async Task RemoveAsync(string key)
         {
             await this.cache.RemoveAsync(key);
         }
 
-        public override async Task<T> GetObject<T>(ICacheable item)
+        public override async Task<T> GetObjectAsync<T>(ICacheable item)
         {
-            return await this.GetObject<T>(item.key);
+            return await this.GetObjectAsync<T>(item.Key);
         }
 
         public override async Task<T> GetAndRemoveObject<T>(ICacheable item)
         {
-            var data = await this.GetObject<T>(item.key);
+            var data = await this.GetObjectAsync<T>(item.Key);
 
-            await this.Remove(item.key);
+            await this.RemoveAsync(item.Key);
 
             return data;
         }
 
-        public override async Task SetObject(string key, object item, int minutesExpiration = 0)
+        public override async Task SetObjectAsync(string key, object item, int minutesExpiration = 0)
         {
             Console.WriteLine("Set cache:" + key);
 
@@ -67,18 +65,5 @@
                 await this.cache.SetStringAsync(key, JsonConvert.SerializeObject(item));
             }
         }
-    }
-
-    public abstract class CacheBase : ICache
-    {
-        public abstract Task<T> GetObject<T>(string key);
-
-        public abstract Task<T> GetObject<T>(ICacheable item);
-
-        public abstract Task<T> GetAndRemoveObject<T>(ICacheable item);
-
-        public abstract Task Remove(string key);
-
-        public abstract Task SetObject(string key, object item, int minutesExpiration);
     }
 }

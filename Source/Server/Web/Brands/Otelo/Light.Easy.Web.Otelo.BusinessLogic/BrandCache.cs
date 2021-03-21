@@ -14,7 +14,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     public class BrandCache : ICacheable
     {
-        public string key => $"{ContainerContext.Current.Configuration.AppKey}:brandPortfolio";
+        public string Key => $"{ContainerContext.Current.Configuration.AppKey}:brandPortfolio";
 
         private readonly ICache cache;
 
@@ -23,13 +23,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         }
 
         public async Task Init() {
-            var br = await this.cache.GetObject<BrandDTO>(this);
+            var br = await this.cache.GetObjectAsync<BrandDTO>(this);
 
             if (br == null)
             {
                 br = this.LoadEpm();
 
-                await this.cache.SetObject(this.key, br);
+                await this.cache.SetObjectAsyc(this.Key, br);
             }
         }
 

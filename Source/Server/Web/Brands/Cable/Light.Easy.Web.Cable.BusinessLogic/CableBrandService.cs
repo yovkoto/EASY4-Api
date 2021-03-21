@@ -35,7 +35,7 @@
         {
             BrandDTO brand = new BrandDTO() { id = ContainerContext.Current.Configuration.AppKey };
 
-            brand = await this.cache.GetObject<BrandDTO>(brand);
+            brand = await this.cache.GetObjectAsync<BrandDTO>(brand);
 
             if (brand == null)
             {
@@ -43,7 +43,7 @@
 
                 var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { operation = context }));
 
-                await this.cache.SetObject(brand.key, brand);
+                await this.cache.SetObjectAsyc(brand.Key, brand);
             }
 
             return brand;

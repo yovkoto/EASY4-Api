@@ -4,15 +4,19 @@
 
     public interface ICache
     {
-        Task<T> GetObject<T>(string key);
+        Task<T> GetObjectAsync<T>(string key);
 
-        Task<T> GetObject<T>(ICacheable item);
+        Task<T> GetObjectAsync<T>(ICacheable item);
 
-        Task SetObject(string key, object item, int minutesExpiration = 0);
+        Task<T> GetAndRemoveObject<T>(ICacheable item);
+
+        Task SetObjectAsync(string key, object item, int minutesExpiration = 0);
+
+        Task RemoveAsync(string key);
     }
 
     public interface ICacheable
     {
-        string key { get; }
+        string Key { get; }
     }
 }

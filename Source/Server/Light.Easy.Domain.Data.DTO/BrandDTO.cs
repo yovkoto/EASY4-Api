@@ -12,7 +12,7 @@
         [JsonProperty("products")]
         public List<ProductDTO> Products { get; set; } = new List<ProductDTO>();
 
-        public string key {
+        public string Key {
             get {
                 return $"{this.id}:portfolio";
             }
