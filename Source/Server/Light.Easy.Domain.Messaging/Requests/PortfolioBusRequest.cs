@@ -43,7 +43,7 @@
         {
             var b = response as BrandDTO;
 
-            Console.WriteLine("Applying state for " + b.id + " with " + b.Products.Count + " products");
+            Console.WriteLine("Applying state for " + b.id + " with " + b.products.Count + " products");
 
             if (!this.Brands.ContainsKey(b.id))
             {

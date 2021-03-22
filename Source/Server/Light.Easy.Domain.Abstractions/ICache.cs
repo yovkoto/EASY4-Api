@@ -9,6 +9,8 @@
         Task<T> GetObject<T>(ICacheable item);
 
         Task SetObject(string key, object item, int minutesExpiration = 0);
+
+        Task SetObject(ICacheable item, int minutesExpiration = 0);
     }
 
     public interface ICacheable

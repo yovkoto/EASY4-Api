@@ -19,6 +19,21 @@
             491740334081 wxo12345 
         */
 
+        public static Address AddressMyCologne => new Address() {
+            street = "Vogelsanger Str.",
+            nr = "126",
+            zip = "50823",
+            city = "Köln"
+        };
+
+        public static Address AddressMagmaInt => new Address()
+        {
+            street = "Ferdinand-Braun-Platz",
+            nr = "1",
+            zip = "40549",
+            city = "Düsseldorf"
+        };
+
         public static CustomerLogin OteloLoginPrepaid => new CustomerLogin
         {
             username = "491723120289",
@@ -35,13 +50,7 @@
 
         public static CustomerDTO CustomerBnt => new CustomerDTO()
         {
-            address = new Light.Easy.Domain.Shared.Models.Address()
-            {
-                street = "Vogelsanger Str.",
-                nr = "126",
-                zip = "50823",
-                city = "Köln"
-            },
+            address = AddressMyCologne,
             birthday = new DateTime(1976, 12, 21),
             password = "Wxo+12345",
             email = "dummy@avarto.de",
@@ -68,16 +77,45 @@
             }
         };
 
+        public static CustomerDTO CustomerBntInt => new CustomerDTO()
+        {
+            address = AddressMagmaInt,
+            birthday = new DateTime(1976, 12, 21),
+            password = "Wxo+12345",
+            email = "dummy@avarto.de",
+            firstname = "CNE",
+            surname = "Vodafone",
+            consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            {
+                advertising = true,
+                contractTerms = true,
+                shareData = true
+            },
+            payment = new Light.Easy.Domain.Shared.Models.Payment()
+            {
+                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                iban = "DE02700100800030876808",
+                owner = "Jon Bovi"
+            },
+            ident = new Light.Easy.Domain.Shared.Models.Identification()
+            {
+                authority = "Bonn",
+                number = "1234567891",
+                medium = "IDC",
+                nationality = "DEU"
+            }
+        };
+
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
             config = new OrderConfigDTO()
             {
-            msisdn = "491620042009",
-            activationCode = "1111",
+                msisdn = "491620042009",
+                activationCode = "1111",
             },
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             activationDate = DateTime.Now,
             created = DateTime.Now,
-            customer = CustomerBnt,
+            customer = CustomerBntInt,
             selections = 
                    ((Func<Tree<Selection>>)(() =>
                    {

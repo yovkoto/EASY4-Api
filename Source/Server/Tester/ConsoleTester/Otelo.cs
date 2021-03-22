@@ -31,7 +31,7 @@
         }
 
         public override async Task Run() {
-            await this.RunEC();
+            await this.RunD);
         }
 
         public async Task RunD()

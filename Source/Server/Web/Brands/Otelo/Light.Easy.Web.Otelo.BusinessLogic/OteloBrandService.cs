@@ -83,15 +83,27 @@
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            var prodEpm = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
+            PortfolioCache pc = await this.cache.GetObject<PortfolioCache>(PortfolioCache.globalKey);
 
-            var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+            if (pc == null)
+            {
+                pc = new PortfolioCache();
 
-            var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<Tariff>>(new PortfolioRequest(Constants.Otelo.Markets.Debit) { });
+                pc.brand = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
+                var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+
+                var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Constants.Otelo.Markets.Debit) { });
+
+                pc.products = new List<TariffApi>();
+                pc.products.AddRange(prodRemotePUC.data);
+                pc.products.AddRange(prodRemotePUA.data);
+
+                await this.cache.SetObject(pc);
+            }
             //var promotions = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(Constants.Otelo.Markets.Credit, context.principal.VoId) { });
 
-            return prodEpm;
+            return pc.brand;
         }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)

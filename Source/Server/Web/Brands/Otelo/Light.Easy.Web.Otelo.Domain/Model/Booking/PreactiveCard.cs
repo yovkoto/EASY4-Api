@@ -15,9 +15,9 @@
         public EMarket market { get; set; }
 
         [JsonProperty("preactivated_tariff")]
-        public Tariff preactivatedTariff { get; set; }
+        public TariffApi preactivatedTariff { get; set; }
 
         [JsonProperty("activatable_tariffs")]
-        public List<Tariff> activatableTariffs { get; set; }
+        public List<TariffApi> activatableTariffs { get; set; }
     }
 }

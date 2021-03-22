@@ -3,6 +3,7 @@ using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Utils;
+using Light.Easy.Web.Otelo.Domain.Model;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -48,6 +49,26 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ContainerContext.Current.errors.Add(new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Brand.EpmProductsMissing));
 
             return null;
+        }
+    }
+
+    public class PortfolioCache : ICacheable { 
+        public BrandDTO brand { get; set; }
+
+        public List<TariffApi> products { get; set; }
+
+        public static string globalKey {
+            get {
+                return $"{ContainerContext.Current.Configuration.AppKey}:global";
+            }
+        }
+
+        public string key
+        {
+            get
+            {
+                return PortfolioCache.globalKey;
+            }
         }
     }
 }

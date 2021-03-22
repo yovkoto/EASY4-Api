@@ -13,6 +13,10 @@
 
         public string osfKey { get; set; }
 
+        public int? activationFee { get; set; }
+
+        public int? monthlyFee { get; set; }
+
         public IEnumerable<string> excludes { get; set; }
 
         public IEnumerable<OptionDTO> children { get; set; } = new List<OptionDTO>();

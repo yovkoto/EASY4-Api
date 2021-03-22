@@ -63,7 +63,7 @@
                     }
                 }
 
-                res.Products.Add(prod);
+                res.products.Add(prod);
             }
 
             return res;

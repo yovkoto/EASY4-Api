@@ -15,5 +15,11 @@ namespace Light.Easy.Domain.Data.DTO
         public IEnumerable<ProductDTO> bookableProducts { get; set; }
 
         public IEnumerable<DocumentDTO> documents { get; set; }
+
+        /// <summary>
+        /// will hold information what is bookable for existing customer
+        /// for Vf the NBAs
+        /// </summary>
+        public List<CustomerActivityDTO> actions { get; set; }
     }
 }

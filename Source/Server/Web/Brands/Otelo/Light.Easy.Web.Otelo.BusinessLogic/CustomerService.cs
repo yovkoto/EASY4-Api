@@ -126,7 +126,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 creator = "000",
                 created = DateTime.Now,
-                customer = new CustomerDTO() { }
+                customer = new CustomerDTO() { },
             };
 
             Dictionary<string, string> data = input as Dictionary<string, string>;
@@ -137,7 +137,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
                     MappingProfile.MapperInstance.Map(c, res.customer);
                     res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
-                        new ContractDTO()
+                        new ContractDTO() { 
+                            actions = new List<CustomerActivityDTO>()
+                        }
                     };
 
                     MappingProfile.MapperInstance.Map(c.contract, res.customer.contracts[0]);

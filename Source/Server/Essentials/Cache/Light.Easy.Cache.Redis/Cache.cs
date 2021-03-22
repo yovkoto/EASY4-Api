@@ -67,6 +67,10 @@
                 await this.cache.SetStringAsync(key, JsonConvert.SerializeObject(item));
             }
         }
+
+        public override async Task SetObject(ICacheable item, int minutesExpiration = 0) {
+            await this.SetObject(item.key, item, minutesExpiration);
+        }
     }
 
     public abstract class CacheBase : ICache
@@ -80,5 +84,7 @@
         public abstract Task Remove(string key);
 
         public abstract Task SetObject(string key, object item, int minutesExpiration);
+
+        public abstract Task SetObject(ICacheable item, int minutesExpiration);
     }
 }

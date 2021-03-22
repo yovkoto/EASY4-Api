@@ -6,6 +6,7 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
     using System.Linq;
+    using Light.Easy.Domain.Common.Enums;
 
     public enum EFlat
     {
@@ -125,6 +126,43 @@
                 return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
 
             }
+        }
+
+        public bool HasHardware(EBusinessCase bc)
+        {
+            /*
+                ECVVL = 11,
+                ECTW = 12,
+                ECVVLTW = 13,
+                ECSR = 14,
+
+                public enum EBusinessCase {
+                    undefined = 0,
+                    bnt = 1,
+                    vvl = 2,
+                    tw = 4,
+                    vvltw = 8,
+                    login = 16,
+                    subremove = 32
+                }
+             */
+
+
+            if (conditions == null)
+                return false;
+
+            if (bc == EBusinessCase.cancel)
+                return false;
+            else if (bc == EBusinessCase.tw)
+            {
+                return conditions.Where(x => !x.requiresContractRenewal && x.includesHardware).Count() > 0;
+            }
+            else
+            {
+                return conditions.Where(x => x.requiresContractRenewal && x.includesHardware).Count() > 0;
+            }
+
+            return false;
         }
     }
 

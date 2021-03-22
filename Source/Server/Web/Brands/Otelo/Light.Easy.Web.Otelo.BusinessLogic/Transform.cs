@@ -1,7 +1,10 @@
 ﻿using Light.Easy.Booking.Domain;
+using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Services.Mapping;
+using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
+using Light.Easy.Web.Otelo.Domain;
 using Light.Easy.Web.Otelo.Domain.Model.Store;
 using Light.Easy.Web.Otelo.Domain.Utils;
 using System;
@@ -13,7 +16,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     public class Transform
     {
         public void PrepareProcessExistingCustomer(ProcessDTO process, 
-            BrandDTO epmData) {
+            BrandDTO epmData,
+            PortfolioCache portfolio) {
             
 
         }
@@ -69,6 +73,75 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
 
             return config;
+        }
+
+        /// <summary>
+        /// Will convert the MW responses from Bookable Tarifs and Options 
+        /// to Easy3 bookable format VVL/TW
+        /// </summary>
+        /// <param name="bc"></param>
+        /// <param name="products"></param>
+        /// <param name="contract"></param>
+        /// <param name="options"></param>
+        void PrepareProductSubServices(EBusinessCase bc,
+            List<BookableTariff> products,
+            ContractDTO contract,
+            PortfolioCache portfolio)
+        {
+            var a = new CustomerActivityDTO()
+            {
+                type = ECustomerActionType.STD,
+                bc = bc,
+                active = true,
+                possibleFrom = DateTime.Now,
+                purchase = ECustomerActionPurchase.gruen,
+                name = bc.ToString(), // == EBusinessCase.vvl ? Resources.OrderManager.VVL : bc == EBusinessCase.vvltw ? Resources.OrderManager.VVLwithTW : Resources.OrderManager.TW,
+                products = new List<CustomerActionProduct>()
+            };
+
+            foreach (var t in products)
+            {
+                var apiTariff = portfolio.products.Where(x => x.id == t.tariffIdentifier).FirstOrDefault();
+
+                var p = new CustomerActionProduct()
+                {
+                    id = t.tariffIdentifier.ToString(),
+                    bc = bc,
+                    hashw = t.HasHardware(bc),
+                    creditDebitType = ECreditDebitType.postpaid,
+                    subs = new List<ActivationProductSubJson>() { new ActivationProductSubJson() { id = HardwareClasses.SIMONLY } }
+                };
+
+                if (p.hashw)
+                {
+                    p.subs = portfolio.brand.hardware.Where(x => x.id != HardwareClasses.SIMONLY).Select(x => new ActivationProductSubJson()
+                    {
+                        id = x.id,
+                        businessCase = bc
+                    }).ToList();
+                }
+
+                List<TariffOption> lopt = apiTariff == null || apiTariff.options == null ? new List<TariffOption>()
+                    : apiTariff.options.ToList();
+
+                //2020.08.05 sm DONT REMOVE IS FIX but ITS WRONG, shoulb check account
+                //var opt = lopt.Where(x => x.AvailableFor.HasFlag(EAvailability.account)).Select(x => x.tariffoption_id).ToList();
+                var opt = lopt.Select(x => x.id).ToList();
+
+                foreach (var s in p.subs)
+                {
+                    s.services = portfolio.brand.options.Where(x => opt.Contains(x.id)).Select(x => new ActivationProductSubServiceJson()
+                    {
+                        service_id = x.id,
+                        mandatory = 0,
+                        fee = x.activationFee.HasValue ? new Fee(x.activationFee.Value) : new Fee(x.monthlyFee.Value)
+                    }).ToList();
+                }
+
+                a.products.Add(p);
+            }
+
+            contract.actions.Add(a);
         }
     }
 }

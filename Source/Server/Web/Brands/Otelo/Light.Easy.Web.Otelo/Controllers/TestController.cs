@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
 
     [Route("{controller}")]
@@ -7,9 +8,13 @@
     public class TestController : ControllerBase
     {
         [HttpGet]
-        public string Get()
+        public IActionResult Get()
         {
-            return "works";
+            return Ok(new OrderDTO() { 
+                customer = new CustomerDTO() { 
+                    firstname = "stefan"
+                }
+            });
         }
     }
 }

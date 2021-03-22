@@ -21,10 +21,13 @@
         [JsonProperty("name")]
         public string name { get; set; }
 
+        [JsonIgnore]
         public string creator { get; set; }
 
+        [JsonIgnore]
         public DateTime created { get; set; }
 
+        [JsonIgnore]
         public DateTime? changed { get; set; }
 
         public ERequestState state { get; set; }

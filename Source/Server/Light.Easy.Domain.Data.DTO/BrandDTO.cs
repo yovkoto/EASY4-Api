@@ -9,8 +9,14 @@
 
     public class BrandDTO : BaseModel<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable
     {
-        [JsonProperty("products")]
-        public List<ProductDTO> Products { get; set; } = new List<ProductDTO>();
+        public List<ProductDTO> products { get; set; } = new List<ProductDTO>();
+
+        /// <summary>
+        /// all possible hardware for the brand
+        /// </summary>
+        public List<HardwareDTO> hardware { get; set; }
+
+        public List<OptionDTO> options { get; set; }
 
         public string key {
             get {

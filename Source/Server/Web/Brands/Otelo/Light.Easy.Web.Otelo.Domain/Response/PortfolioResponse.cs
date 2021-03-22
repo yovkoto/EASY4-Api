@@ -8,10 +8,10 @@ using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    public class PortfolioResponse : OteloBaseResponse, IApiResponse<IEnumerable<Tariff>>
+    public class PortfolioResponse : OteloBaseResponse, IApiResponse<IEnumerable<TariffApi>>
     {
         [JsonProperty("bookable_tariffs")]
-        public new IEnumerable<Tariff> data { get; set; }
+        public new IEnumerable<TariffApi> data { get; set; }
 
         //public void SetData(IEnumerable<Tariff> data) { this.bookableTariffs = data; }
     }
