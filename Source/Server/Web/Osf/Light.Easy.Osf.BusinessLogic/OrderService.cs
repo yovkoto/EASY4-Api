@@ -209,7 +209,6 @@
                     if (node.value.id != "root" && totalPriceByProduct.ContainsKey(node.value.id))
                     {
                         node.value.prices = totalPriceByProduct[node.value.id];
-                        node.value.description = "123";
                     }
                 }
             }
