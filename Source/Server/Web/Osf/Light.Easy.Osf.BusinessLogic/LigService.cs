@@ -720,8 +720,6 @@
                             type = Easy.Domain.Common.Enums.EDocumentType.contract
                         }
                     });
-
-                    this.cache.
                 }
             }
             catch (Exception ex)

@@ -43,7 +43,7 @@
 
                 var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { operation = context }));
 
-                await this.cache.SetObjectAsyc(brand.Key, brand);
+                await this.cache.SetObjectAsync(brand.Key, brand);
             }
 
             return brand;
@@ -56,7 +56,8 @@
             return adr.data;
         }
 
-        public DocumentDTO ContractSummary(OperationContext context) {
+        public DocumentDTO ContractSummary(OperationContext context)
+        {
             var prod = this.brandApiService.Run<ContractSummaryResponse, ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
 
             return new DocumentDTO();

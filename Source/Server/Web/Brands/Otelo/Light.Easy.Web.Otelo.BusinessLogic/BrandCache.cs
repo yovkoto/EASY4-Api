@@ -18,18 +18,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         private readonly ICache cache;
 
-        public BrandCache(ICache cache) {
+        public BrandCache(ICache cache)
+        {
             this.cache = cache;
         }
 
-        public async Task Init() {
+        public async Task Init()
+        {
             var br = await this.cache.GetObjectAsync<BrandDTO>(this);
 
             if (br == null)
             {
                 br = this.LoadEpm();
 
-                await this.cache.SetObjectAsyc(this.Key, br);
+                await this.cache.SetObjectAsync(this.Key, br);
             }
         }
 

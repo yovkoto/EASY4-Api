@@ -53,7 +53,7 @@
 
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
-            await this.cache.SetObjectAsyc(id, responseObj);
+            await this.cache.SetObjectAsync(id, responseObj);
 
             return responseObj;
         }

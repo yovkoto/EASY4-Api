@@ -213,7 +213,8 @@
                     },
                 },
             };
-            return await this.ligService.SendDocumentMobile(cs);
+
+            return await this.ligService.SendDocumentMobile(cs) != string.Empty;
         }
 
         [HttpPost("[action]")]
