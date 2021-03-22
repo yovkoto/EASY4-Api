@@ -72,8 +72,8 @@
         public PackageTypeId PackageTypeId { get; set; }
 
         [JsonProperty("package_subtype_id")]
-        [JsonConverter(typeof(PackageSubtypeIdConverter))]
-        public PackageSubtypeId PackageSubtypeId { get; set; }
+        // [JsonConverter(typeof(PackageSubtypeIdConverter))]
+        public string PackageSubtypeId { get; set; }
 
         [JsonProperty("vat")]
         [JsonConverter(typeof(VatUnionConverter))]

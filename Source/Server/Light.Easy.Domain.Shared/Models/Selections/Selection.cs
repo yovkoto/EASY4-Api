@@ -5,6 +5,8 @@ namespace Light.Easy.Domain.Shared.Models.Selections
 
     public class Selection : BaseModel<string>
     {
+        public string type { get; set; }
+
         public string description { get; set; }
 
         public List<ResponseSelectionPrices> prices { get; set; } = new List<ResponseSelectionPrices>();

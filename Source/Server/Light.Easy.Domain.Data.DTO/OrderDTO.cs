@@ -136,6 +136,9 @@
                     writer.WritePropertyName(nameof(tree.value.description));
                     writer.WriteValue(tree.value.description);
 
+                    writer.WritePropertyName(nameof(tree.value.type));
+                    writer.WriteValue(tree.value.type);
+
                     writer.WritePropertyName(nameof(tree.value.prices));
                     writer.WriteStartArray();
                     foreach (var item in tree.value.prices)

@@ -59,13 +59,13 @@
                         new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                         { id = "root", name = "root" },
                                 new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                { id = "kip-100", name = "Red Internet & Phone 100 Cable" },
+                                { id = "04G", name = "Red Internet & Phone 100 Cableeee" },
                                     new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                    { id = "homebox", name = "HomeBox Fritz!Box 6490" },
+                                    { id = "H3B", name = "HomeBox Fritz!Box 649000" },
                                         new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                        { id = "option-premium-2mon", name = "HD Premium Cable" }),
+                                        { id = "DV2:BON", name = "HD Premium Cable" }),
                                         new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                        { id = "mobile-euro-flat", name = "Mobile & Euro-Flat" })))),
+                                        { id = "FM2:024", name = "Mobile & Euro-Flatttt" })))),
                 customer = new CustomerDTO()
                 {
                     salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
