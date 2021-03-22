@@ -56,7 +56,8 @@
             return adr.data;
         }
 
-        public DocumentDTO ContractSummary(OperationContext context) {
+        public DocumentDTO ContractSummary(OperationContext context)
+        {
             var prod = this.brandApiService.Run<ContractSummaryResponse, ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
 
             return new DocumentDTO();

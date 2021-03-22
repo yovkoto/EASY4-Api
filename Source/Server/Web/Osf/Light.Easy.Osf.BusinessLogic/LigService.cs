@@ -11,6 +11,10 @@
     using System.Xml.Serialization;
     using System.Xml.XPath;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Light.Easy.Osf.Domain.Settings;
@@ -26,18 +30,20 @@
         private readonly IServiceProvider serviceProvider;
         private readonly ILogger<LigService> logger;
         private readonly IBus bus;
+        private readonly ICache cache;
 
-        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache)
         {
             this.settings = settings.CurrentValue;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
 
             this.serviceProvider = serviceProvider;
             this.logger = logger;
-            this.bus = bus ?? throw new ArgumentNullException(nameof(bus));
+            this.bus = bus;
+            this.cache = cache;
         }
 
-        public async Task<bool> UpdateCustomerReactionStatusServiceAsync(string requestId)
+        public async Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId)
         {
             var sh = new SecurityHeaderType()
             {
@@ -60,10 +66,10 @@
                 requestId = requestId,
             });
 
-            return res.customerReactionStatusResponse.errorCode == null;
+            return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<bool> SendDocumentMobile(cs cs)
+        public async Task<string> SendDocumentMobile(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -105,10 +111,10 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<bool> SendDocumentFixed(cs cs)
+        public async Task<string> SendDocumentFixed(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -244,10 +250,10 @@
             };
              */
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<bool> SendDocumentCable(cs cs)
+        public async Task<string> SendDocumentCable(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -542,10 +548,10 @@
             };
             */
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<bool> SendDocumentTv(cs cs)
+        public async Task<string> SendDocumentTv(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -654,7 +660,7 @@
             };
             */
 
-            return (await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs)) != null;
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
         public async Task<string> SaveDocument(XmlElement xmlElement)
@@ -678,15 +684,14 @@
                 var nsmgr = this.GetAllNamespaces(doc);
 
                 string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
-                string auftragId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
+                string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
 
                 string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
                 string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
-                string docName = auftragId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
+                string docName = contractId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
 
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
-
 
                 var client = this.bus.CreateRequestClient<IBlobFile>();
 
@@ -700,6 +705,22 @@
 
                 var response = await request.GetResponse<IBlobFileSaved<string>>();
                 var savedId = response.Message.Id;
+
+                var orderDto = await this.cache.GetObject<OrderDTO>(contractId);
+                if (orderDto != null)
+                {
+                    await this.bus.Send<IAddDocumentToOrder>(new
+                    {
+                        orderId = orderDto.id,
+                        document = new Document()
+                        {
+                            name = docName,
+                            content = base64Pdf,
+                            contentType = "application/pdf",
+                            type = Easy.Domain.Common.Enums.EDocumentType.contract
+                        }
+                    });
+                }
             }
             catch (Exception ex)
             {
@@ -709,7 +730,7 @@
             return sb.ToString();
         }
 
-        private async Task<SendDocumentResponse1> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        private async Task<string> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             OperationContextScope scope = null;
             try
@@ -773,7 +794,8 @@
                     boId = "0",
                 };
 
-                return client.SendDocumentAsync(sh, am, documentRequest).GetAwaiter().GetResult();
+                var res = await client.SendDocumentAsync(sh, am, documentRequest);
+                return res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
             }
             catch (Exception)
             {

@@ -35,9 +35,14 @@
             var orderModel = context.model as OrderDTO;
             orderModel = await this.UpdateOrder(orderModel); // We load prices and names
 
-            var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel); // TODO NEEDS AUTOMAP CONFIGURATION PROFILE HERE OrderDTO => cs (xml for send docu request to lig)
+            var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel);
 
-            return await this.ligService.SendDocumentCable(cs); // TODO FIX RETURN TYPE HERE GET AUFTRAG ID AND CACHE IN REDIS so we can map it when we recieve docu callback later on
+            string contractId = await this.ligService.SendDocumentCable(cs);
+
+            // save to cache so we can get it when we recieve the document in document callback from LIG
+            await this.cache.SetObjectAsync(contractId, orderModel);
+
+            return true;
         }
 
         public async Task<OrderDTO> UpdateOrder(OrderDTO order)

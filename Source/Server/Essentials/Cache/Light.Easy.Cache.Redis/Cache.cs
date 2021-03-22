@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Cache.Redis
+namespace Light.Easy.Cache.Redis
 {
     using System;
     using System.Threading.Tasks;
@@ -71,20 +71,5 @@
         public override async Task SetObject(ICacheable item, int minutesExpiration = 0) {
             await this.SetObject(item.key, item, minutesExpiration);
         }
-    }
-
-    public abstract class CacheBase : ICache
-    {
-        public abstract Task<T> GetObject<T>(string key);
-
-        public abstract Task<T> GetObject<T>(ICacheable item);
-
-        public abstract Task<T> GetAndRemoveObject<T>(ICacheable item);
-
-        public abstract Task Remove(string key);
-
-        public abstract Task SetObject(string key, object item, int minutesExpiration);
-
-        public abstract Task SetObject(ICacheable item, int minutesExpiration);
     }
 }

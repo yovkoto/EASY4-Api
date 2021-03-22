@@ -11,6 +11,8 @@
         Task SetObject(string key, object item, int minutesExpiration = 0);
 
         Task SetObject(ICacheable item, int minutesExpiration = 0);
+
+        Task<T> GetAndRemoveObject<T>(ICacheable item);
     }
 
     public interface ICacheable

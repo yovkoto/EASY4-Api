@@ -8,7 +8,7 @@
     {
         public OrderDtoProfile()
         {
-            this.CreateMap<OrderDTO, cs>();
+            this.CreateMap<OrderDTO, cs>(); // todo map props
         }
     }
 }
