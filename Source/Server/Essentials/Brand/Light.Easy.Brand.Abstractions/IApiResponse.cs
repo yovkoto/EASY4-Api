@@ -15,4 +15,12 @@
 
         string GetHeaders();
     }
+
+    /// <summary>
+    /// Will be used to apply auto modifications after an api call
+    /// </summary>
+    public interface IApiAfterApply
+    {
+        void ApplyAfter(IApiRequest request);
+    }
 }

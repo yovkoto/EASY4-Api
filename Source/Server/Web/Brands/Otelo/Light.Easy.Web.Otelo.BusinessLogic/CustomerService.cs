@@ -148,8 +148,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked.bookedTariff, new ProductDTO());
                 res.customer.contracts[0].bookedProduct.hardwareContracts = booked.hardwareContracts;
                 if(booked.bookedTariffoptions != null)
-                res.customer.contracts[0].bookedProduct.options = 
-                        booked.bookedTariffoptions.Select(x=> MappingProfile.MapperInstance.Map<OptionDTO>(x));
+                    res.customer.contracts[0].bookedProduct.options = 
+                            booked.bookedTariffoptions.Select(x=> MappingProfile.MapperInstance.Map<OptionDTO>(x));
                 //res.customer.contracts[0].bookedProduct.hardwareContracts = new List<HardwareContractDTO>() {
                 //    new HardwareContractDTO() {
                 //        id = booked.hardwareContracts.Count == 0 ? Domain.HardwareClasses.SIMONLY : booked.hardwareContracts[0].name
@@ -178,6 +178,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 //store it to DB
                 var p = this.bookingService.Auto(res);
+
+                PortfolioCache pc = this.cache.GetObject<PortfolioCache>(PortfolioCache.globalKey).Result;
+                Transform t = new Transform();
+                t.PrepareProcessExistingCustomer(res, pc);
                 }
                 catch (Exception e)
                 {

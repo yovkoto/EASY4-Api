@@ -91,9 +91,9 @@
 
                 pc.brand = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-                var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Constants.Otelo.Markets.Credit) { });
+                var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Easy.Domain.Common.Enums.EMarket.PUC) { });
 
-                var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Constants.Otelo.Markets.Debit) { });
+                var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Easy.Domain.Common.Enums.EMarket.PUA) { });
 
                 pc.products = new List<TariffApi>();
                 pc.products.AddRange(prodRemotePUC.data);

@@ -1,17 +1,28 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Model.Customer;
+using Light.Easy.Web.Otelo.Domain.Request;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace Light.Easy.Web.Otelo.Domain.Response
 {
-    public class PortfolioResponse : OteloBaseResponse, IApiResponse<IEnumerable<TariffApi>>
+    public class PortfolioResponse : OteloBaseResponse, IApiAfterApply, IApiResponse<IEnumerable<TariffApi>>
     {
         [JsonProperty("bookable_tariffs")]
         public new IEnumerable<TariffApi> data { get; set; }
+
+        public void ApplyAfter(IApiRequest request)
+        {
+            if (this.ok)
+            {
+                var market = ((PortfolioRequest)request).market;
+
+                this.data.ToList().ForEach(x => x.market = market);
+            }
+        }
 
         //public void SetData(IEnumerable<Tariff> data) { this.bookableTariffs = data; }
     }

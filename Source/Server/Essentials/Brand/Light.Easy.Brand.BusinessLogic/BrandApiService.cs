@@ -110,6 +110,11 @@
                         response.data = JsonConvert.DeserializeObject<D>(result.Raw);
                     }
 
+                    if (response is IApiAfterApply)
+                    {
+                        ((IApiAfterApply)response).ApplyAfter(request);
+                    }
+
                     if (response.data != null && response.data is IEasyCompatible)
                     {
                         ((IEasyCompatible)response.data).compatibility = request.operation.compatibility;

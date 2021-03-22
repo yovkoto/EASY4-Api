@@ -2,6 +2,7 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Store.Web;
@@ -38,6 +39,21 @@
                 });
 
                 return ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc).Result;
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        [Route("portfolio")]
+        public async Task<ActionResult> GetPortfolio(string market)
+        {
+            return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
+            {
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                });
+
+                return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).Result;
             },
             null, null);
         }

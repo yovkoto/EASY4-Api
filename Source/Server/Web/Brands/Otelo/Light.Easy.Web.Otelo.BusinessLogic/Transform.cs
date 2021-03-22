@@ -15,11 +15,39 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     public class Transform
     {
-        public void PrepareProcessExistingCustomer(ProcessDTO process, 
-            BrandDTO epmData,
-            PortfolioCache portfolio) {
-            
+        public void PrepareProcessExistingCustomer(ProcessDTO process,
+            PortfolioCache pc) {
 
+            var cfg = this.GetConfiguration(process);
+
+            if (cfg.RenewContractPossible)
+            {
+                cfg.RenewContractPossible = false;
+            }
+
+            if (cfg.RenewContractPossible)
+            {
+                PrepareProductSubServices(EBusinessCase.vvl,
+                    cfg.TariffsVVL,
+                    process.customer.contracts[0],
+                    pc);
+            }
+
+            if (cfg.TariffChangePossible)
+            {
+                PrepareProductSubServices(EBusinessCase.tw,
+                    cfg.TariffsTW,
+                    process.customer.contracts[0],
+                    pc);
+            }
+
+            if (cfg.RenewContractWithTariffChangePossible)
+            {
+                PrepareProductSubServices(EBusinessCase.vvltw,
+                    cfg.TariffsVVLTW,
+                    process.customer.contracts[0],
+                    pc);
+            }
         }
 
         ContractConfiguration GetConfiguration(ProcessDTO process)

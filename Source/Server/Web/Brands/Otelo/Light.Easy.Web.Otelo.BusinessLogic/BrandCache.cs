@@ -54,13 +54,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         }
     }
 
-    public class PortfolioCache : ICacheable { 
+    public class PortfolioCache : ICacheable 
+    { 
         public BrandDTO brand { get; set; }
 
         public List<TariffApi> products { get; set; }
 
         public static string globalKey {
-            get {
+            get
+            {
                 return $"{ContainerContext.Current.Configuration.AppKey}:global";
             }
         }

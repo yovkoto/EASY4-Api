@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Brand.Domain;
+using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Security;
 using Light.Easy.Web.Otelo.Domain.Model;
 using System;
@@ -10,8 +11,11 @@ namespace Light.Easy.Web.Otelo.Domain.Request
 {
     public class PortfolioRequest : OteloBaseRequest
     {
-        public PortfolioRequest(string market) {
-            this.url = $"/bookable-products?market={market}&channel={OteloBaseRequest.Channel}";
+        public EMarket market { get; set; }
+
+        public PortfolioRequest(EMarket market) {
+            this.market = market;
+            this.url = $"/bookable-products?market={this.market}&channel={OteloBaseRequest.Channel}";
         }
     }
 
