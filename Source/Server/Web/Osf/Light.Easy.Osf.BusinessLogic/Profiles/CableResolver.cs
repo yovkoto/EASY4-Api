@@ -26,11 +26,35 @@
                 var tariff = new CableContractTypeTariff()
                 {
                     Name = prodVal.name,
-                    // CancellationPeriod = 
+                    TechType = "Dummy" ,// TODO
+                    CancellationPeriod = new RuntimeType() // TODO
+                    {
+                        Amount = "3",
+                        PeriodType = RuntimeTypePeriodType.Month,
+                    },
+                    Bandwidth = new CableProductTypeBandwidth() // TODO
+                    {
+                        Upstream = new BandwidthTypeUpstream()
+                        {
+                            Min = 4200m,
+                            Max = 6000m,
+                            Avg = 5700m,
+                        },
+                        Downstream = new BandwidthTypeDownstream()
+                        {
+                            Min = 70000m,
+                            Max = 100000m,
+                            Avg = 95000m,
+                        },
+                        Unit = BandwidthUnitType.kbits,
+                    },
+
                 };
 
                 foreach (var hardware in hardwares)
                 {
+                    var hardwareVal = hardware.value;
+
                     var options = hardware.children;
                     foreach (var option in options)
                     {
