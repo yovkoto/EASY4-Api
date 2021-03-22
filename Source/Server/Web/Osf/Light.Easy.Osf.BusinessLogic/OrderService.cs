@@ -76,24 +76,20 @@
                         var model = dataModel
                         .ExportCatalogResponse
                         .Products
-                        .Select(x => new
+                        .Select(x => new SelectionRawData
                         {
                             id = x.Sku,
                             priceSliding = x.PriceSliding,
                             priceRepeated = x.PriceRepeated,
                             description = x.AdditionalText,
+                            packageSubtypeId = x.PackageSubtypeId,
+                            displayNameCart = x.DisplayNameCart
                         })
                         .FirstOrDefault(x => x.id == node.value.id);
 
                         if (model != null)
                         {
-                            result.Add(new SelectionRawData
-                            {
-                                id = model.id,
-                                priceSliding = model.priceSliding,
-                                priceRepeated = model.priceRepeated,
-                                description = model.description
-                            });
+                            result.Add(model);
                         }
                     }
                 }
@@ -209,6 +205,11 @@
                     if (node.value.id != "root" && totalPriceByProduct.ContainsKey(node.value.id))
                     {
                         node.value.prices = totalPriceByProduct[node.value.id];
+
+                        var modelWithUpdatedProps = rawData.FirstOrDefault(x => x.id == node.value.id);
+
+                        node.value.type = modelWithUpdatedProps.packageSubtypeId;
+                        node.value.name = modelWithUpdatedProps.displayNameCart;
                     }
                 }
             }
