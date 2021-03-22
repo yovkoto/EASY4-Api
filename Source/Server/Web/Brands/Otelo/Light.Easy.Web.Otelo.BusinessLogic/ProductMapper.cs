@@ -13,7 +13,10 @@ using System.Linq;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    public class Transform
+    /// <summary>
+    /// This class will prepare produts, options etc for booking in the UI
+    /// </summary>
+    public class ProductMapper
     {
         public void PrepareProcessExistingCustomer(ProcessDTO process,
             PortfolioCache pc) {

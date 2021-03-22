@@ -26,7 +26,8 @@
     {
         OteloBrandService brandOtelo;
 
-        public OteloTester() : base("otelo") {
+        public OteloTester() : base("otelo") 
+        {
             this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
         }
 
@@ -121,13 +122,13 @@
 
             string dir = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
 
-            apiCalls.Add("customer", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.customer.json"));
-            apiCalls.Add("booked", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.booked.json"));
-            apiCalls.Add("bookable", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.bookable.json"));
-            apiCalls.Add("consumption", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.consumption.json"));
-            apiCalls.Add("documents", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.documents.json"));
-            apiCalls.Add("consents", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.consents.json"));
-            apiCalls.Add("gdpr", System.IO.File.ReadAllText(dir + "\\temp\\otelo\\ec.puc.gdpr.json"));
+            apiCalls.Add("customer", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.customer.json"));
+            apiCalls.Add("booked", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.booked.json"));
+            apiCalls.Add("bookable", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.bookable.json"));
+            apiCalls.Add("consumption", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.consumption.json"));
+            apiCalls.Add("documents", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.documents.json"));
+            apiCalls.Add("consents", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.consents.json"));
+            apiCalls.Add("gdpr", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.gdpr.json"));
 
             brandOtelo.Test(apiCalls);
         }

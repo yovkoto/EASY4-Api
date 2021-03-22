@@ -19,6 +19,17 @@
             491740334081 wxo12345 
         */
 
+        /*
+            Otelo Postpaid
+            491620041382-491620041399
+            1111
+ 
+            Otelo Prepaid
+            4915110000350-4915110000355
+            491701234588-491701234599
+            1111
+         */
+
         public static Address AddressMyCologne => new Address() {
             street = "Vogelsanger Str.",
             nr = "126",
@@ -54,8 +65,8 @@
             birthday = new DateTime(1976, 12, 21),
             password = "Wxo+12345",
             email = "dummy@avarto.de",
-            firstname = "Jon",
-            surname = "Bovi",
+            firstname = "Fach",
+            surname = "Handel",
             consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 advertising = true,
@@ -66,7 +77,7 @@
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
-                owner = "Jon Bovi"
+                owner = "Fach Handel"
             },
             ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
@@ -95,7 +106,7 @@
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
-                owner = "Jon Bovi"
+                owner = "CNE Vodafone"
             },
             ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
@@ -109,7 +120,7 @@
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
             config = new OrderConfigDTO()
             {
-                msisdn = "491620042009",
+                msisdn = "491620041382",
                 activationCode = "1111",
             },
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
