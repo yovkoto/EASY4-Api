@@ -30,7 +30,7 @@ namespace Light.Easy.Web.Cable.Domain.Model
     {
         public Portfolio portfolio { get; set; }
 
-        public string Key
+        public string key
         {
             get {
                 return $"{ContainerContext.Current.Configuration.AppKey}:portfolio";

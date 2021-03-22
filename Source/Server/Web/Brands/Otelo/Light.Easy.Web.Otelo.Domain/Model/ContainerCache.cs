@@ -14,7 +14,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
     {
         public List<ProductDTO> products { get; set; }
 
-        public string Key {
+        public string key {
             get {
                 return $"{BrandKeys.Otelo}:cache";
             }

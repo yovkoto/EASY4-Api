@@ -25,7 +25,7 @@
 
         public async Task<ResponseCacheModel> FindSession(string id)
         {
-            var value = await this.cache.GetObjectAsync<ResponseCacheModel>(id);
+            var value = await this.cache.GetObject<ResponseCacheModel>(id);
 
             if (value == null)
             {
@@ -53,7 +53,7 @@
 
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
-            await this.cache.SetObjectAsync(id, responseObj);
+            await this.cache.SetObject(id, responseObj);
 
             return responseObj;
         }

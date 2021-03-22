@@ -40,7 +40,7 @@
             string contractId = await this.ligService.SendDocumentCable(cs);
 
             // save to cache so we can get it when we recieve the document in document callback from LIG
-            await this.cache.SetObjectAsync(contractId, orderModel);
+            await this.cache.SetObject(contractId, orderModel);
 
             return true;
         }
