@@ -26,7 +26,7 @@
                 var tariff = new CableContractTypeTariff()
                 {
                     Name = prodVal.name,
-                    TechType = "Dummy" ,// TODO
+                    TechType = "Dummy",// TODO
                     CancellationPeriod = new RuntimeType() // TODO
                     {
                         Amount = "3",
@@ -48,7 +48,6 @@
                         },
                         Unit = BandwidthUnitType.kbits,
                     },
-
                 };
 
                 foreach (var hardware in hardwares)

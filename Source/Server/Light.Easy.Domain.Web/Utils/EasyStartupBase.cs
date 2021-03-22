@@ -47,9 +47,12 @@
         // This method gets called by the runtime. Use this method to add services to the container.
         protected void ConfigureServicesBase(IServiceCollection services,
             IEnumerable<Type> consumers = null,
-            IEnumerable<Type> stateMachines = null)
+            IEnumerable<Type> stateMachines = null,
+            params Type[] profileAssemblyMarkerTypes)
         {
             this.AddCache(services);
+
+            services.AddAutoMapper(profileAssemblyMarkerTypes);
 
             services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 

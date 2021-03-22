@@ -19,7 +19,7 @@
         public void ConfigureServices(IServiceCollection services)
         {
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
-            this.ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddServices();
 

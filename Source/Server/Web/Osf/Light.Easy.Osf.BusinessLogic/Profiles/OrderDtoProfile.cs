@@ -2,14 +2,15 @@
 {
     using AutoMapper;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Osf.Domain.DocumentModels;
+    using Domain.DocumentModels;
 
     public class OrderDtoProfile : Profile
     {
         public OrderDtoProfile()
         {
             this.CreateMap<OrderDTO, cs>()
-                .ForMember(dest => dest.Cable, src => src.MapFrom<CableResolver>());
+                .ForMember(dest => dest.Cable, src => src.MapFrom<CableResolver>())
+                .ReverseMap();
         }
     }
 }
