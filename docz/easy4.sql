@@ -4,203 +4,46 @@ drop database easy4_raw;
 create database easy4_raw;
 */
 
-use easy4_raw;
+-- use easy4_raw;
 
 --CREATE SCHEMA type;
 --CREATE SCHEMA log;
 --CREATE SCHEMA epm;
 --CREATE SCHEMA booking;
 
-drop table epm.OptionMap;
-drop table epm.OptionExclude;
-drop table epm.producthardware;
-drop table epm.product;
-drop table epm.hardware;
-drop table epm.[option];
-drop table epm.brand;
-
-drop table [type].[businesscase] ;
-drop table [type].[activationtype] ;
-
-create table [type].[businesscase]
-(
-	id int primary key,
-	name varchar(max)
-);
-
-insert into [type].[businesscase](id,name) values(1,'bnt');
-insert into [type].[businesscase](id,name) values(2,'vvl');
-insert into [type].[businesscase](id,name) values(3,'tw');
-
-create table [type].activationtype
-(
-	id int primary key,
-	name varchar(max)
-);
-
-insert into [type].activationtype(id,name) values(1,'activation default');
-insert into [type].activationtype(id,name) values(2,'portation default');
-
-create table [type].portationtype
-(
-	id int primary key,
-	name varchar(max)
-);
-
-insert into [type].portationtype(id,name) values(1,'asap');
-insert into [type].portationtype(id,name) values(2,'contract end');
-insert into [type].portationtype(id,name) values(3,'custom');
-insert into [type].portationtype(id,name) values(4,'date');
-
-create table epm.Brand
-(
-	id int identity(1,1) primary key,
-	[key] varchar(31),
-	name varchar(max)
-);
-
-set identity_insert epm.Brand on; 
-insert into epm.Brand(id, [key], name) values(1, 'vf', 'Vodafone');
-insert into epm.Brand(id, [key], name) values(2, 'otelo', 'otelo');
-insert into epm.Brand(id, [key], name) values(3, 'cable', 'Kabel Deutschland');
-insert into epm.Brand(id, [key], name) values(4, 'dsl', 'DSL');
-insert into epm.Brand(id, [key], name) values(5, 'unity', 'Unity media');
-set identity_insert epm.Brand off; 
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'type' )
+    EXEC('CREATE SCHEMA [type]');
+GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'log' )
+    EXEC('CREATE SCHEMA [log]');
+GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'epm' )
+    EXEC('CREATE SCHEMA [epm]');
+GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'booking' )
+    EXEC('CREATE SCHEMA [booking]');
+GO
 
 
-create table epm.Product 
-(
-	id int identity(1,1) primary key,
-	brandId int foreign key references epm.Brand(id),
-	[key] varchar(31),
-	osfKey varchar(31),
-	name varchar(max),
-	activationFee int null,
-	monthlyFee int null,
-);
+if object_id('log.WebRequest') is not null drop table log.WebRequest;
+if object_id('log.Journal') is not null drop table log.Journal;
 
---select * from StoreProduct;
-set identity_insert epm.Product on; 
-insert into epm.Product(id, brandId, [key], name, activationFee) values(1, 1, 't_1', 'Tariff 1', 1999);
-insert into epm.Product(id, brandId, [key], name, activationFee) values(2, 1, 't_2', 'Tariff 2', 2999);
+if object_id('epm.OptionMap') is not null drop table epm.OptionMap;
+if object_id('epm.OptionExclude') is not null drop table epm.OptionExclude;
+if object_id('epm.producthardware') is not null drop table epm.producthardware;
+if object_id('epm.product') is not null drop table epm.product;
+if object_id('epm.hardware') is not null drop table epm.hardware;
+if object_id('epm.option') is not null drop table epm.[option];
+if object_id('epm.brand') is not null drop table epm.brand;
 
-insert into epm.Product(id, brandId, [key], name, activationFee) values(3, 2, '123', 'Otelo Allnet Flat', 1999);
-
-insert into epm.Product(id, brandId, [key], osfKey, name, activationFee) values(4, 3, 'kip100', '6P2:B20', 'Red Internet & Phone 100 Cable', 1999);
-set identity_insert epm.Product off; 
-
-create table epm.Hardware 
-(
-	id int identity(1,1) primary key,
-	brandId int foreign key references storebrand(id),
-	[key] varchar(31),
-	osfKey varchar(31),
-	name varchar(max),
-	activationFee int null,
-	monthlyFee int null
-);
-
---select * from StoreHardware;
-set identity_insert epm.Hardware   on;
-insert into epm.Hardware  (id, brandId, [key], name) values(1, 1, 'h_1', 'Hardware 1');
-insert into epm.Hardware  (id, brandId, [key], name) values(2, 1, 'h_2', 'Hardware 2');
-
-insert into epm.Hardware  (id, brandId, [key], name) values(3, 2, 'iphone', 'Otelo IPhone');
-
-insert into epm.Hardware  (id, brandId, [key], osfKey, name) values(4, 3, 'homebox', 'H3C', 'HomeBox Fritz!Box 6490');
-set identity_insert epm.Hardware   off;
-
-create table epm.[Option] 
-(
-	id int identity(1,1) primary key,
-	brandId int foreign key references storebrand(id),
-	[key] varchar(31),
-	osfKey varchar(31),
-	name varchar(max),
-	activationFee int null,
-	monthlyFee int null
-);
-
-set identity_insert epm.[Option]  on;
-insert into epm.[Option] (id, brandId, [key], name) values(1, 1, 's_1', 'Service 1');
-insert into epm.[Option] (id, brandId, [key], name) values(2, 1, 's_2', 'Service 2');
-insert into epm.[Option] (id, brandId, [key], name) values(3, 1, 's_3', 'Service 3');
-insert into epm.[Option] (id, brandId, [key], name) values(4, 1, 's_4', 'Service 4');
-
-insert into epm.[Option] (id, brandId, [key], name) values(5, 2, 's_4', 'Service 4');
-
-insert into epm.[Option] (id, brandId, [key], osfKey, name) values(6, 3, 'option-premium-2mon', 'DVX:FUT', 'HD Premium Cable');
-insert into epm.[Option] (id, brandId, [key], osfKey, name) values(7, 3, 'mobile-euro-flat', 'FM2:024', 'Mobile & Euro-Flat');
-set identity_insert epm.[Option]  off;
-
-
-create table epm.ProductHardware
-(
-	id int identity(1,1) primary key,
-	productId int foreign key references epm.Product(id),
-	hardwareId int foreign key references epm.Hardware(id)
-);
-
-insert into epm.ProductHardware(productId, hardwareId) values(1,1);
-insert into epm.ProductHardware(productId, hardwareId) values(1,2);
-insert into epm.ProductHardware(productId, hardwareId) values(2,1);
-insert into epm.ProductHardware(productId, hardwareId) values(3,3);
-insert into epm.ProductHardware(productId, hardwareId) values(4,4);
-
-create table epm.OptionMap(
-	id int identity(1,1) primary key,
-	productHardwareId int foreign key references epm.ProductHardware(id),
-
-	businesscaseId int		foreign key references [type].[businesscase](id),
-	activationtypeId int	foreign key references [type].[activationtype](id),
-	
-	mandatory bit null,
-	available bit null,
-
-	optionId int foreign key references epm.[Option](id)
-);
-
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 1);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 2);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 3);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 4);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 2, 1, 1);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(2, 2, 2, 1);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(3, 1, 2, 3);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(3, 1, 2, 4);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(4, 1, 1, 5);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(5, 1, 1, 6);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(5, 1, 1, 7);
-
---sp_rename '[StoreOptionExclude]', 'OptionExclude';
---ALTER SCHEMA store TRANSFER OBJECT::dbo.OptionExclude; 
-
-create table epm.OptionExclude
-(
-	optionId int foreign key references StoreOption(id)	,
-	excludeId int foreign key references StoreOption(id),
-	primary key(optionId, excludeId)
-);
-
-insert into epm.OptionExclude(optionId, excludeId) values(1,3);
-insert into epm.OptionExclude(optionId, excludeId) values(1,4);
-
-
-create table epm.OptionMap(
-	id int identity(1,1) primary key,
-	productHardwareId int foreign key references epm.ProductHardware(id),
-
-	businesscaseId int		foreign key references [type].[businesscase](id),
-	activationtypeId int	foreign key references [type].[activationtype](id),
-	
-	mandatory bit null,
-	available bit null,
-
-	optionId int foreign key references StoreOption(id)
-);
-
-
-/*booking*/
 if object_id('booking.Payment') is not null  drop table booking.Payment;
 if object_id('booking.Mnp') is not null  drop table booking.Mnp;
 if object_id('booking.DeliverySite') is not null  drop table booking.DeliverySite;
@@ -217,6 +60,100 @@ if object_id('booking.Customer') is not null  drop table booking.Customer;
 if object_id('booking.Order') is not null  drop table booking.[Order];
 if object_id('booking.Process') is not null  drop table booking.Process;
 
+
+if object_id('type.businesscase') is not null  drop table [type].[businesscase] ;
+if object_id('type.activationtype') is not null  drop table [type].activationtype ;
+if object_id('type.portationtype') is not null  drop table [type].portationtype;
+
+create table [type].[businesscase]
+(
+	id int primary key,
+	name varchar(max)
+);
+
+create table [type].activationtype
+(
+	id int primary key,
+	name varchar(max)
+);
+
+create table [type].portationtype
+(
+	id int primary key,
+	name varchar(max)
+);
+
+create table epm.Brand
+(
+	id int identity(1,1) primary key,
+	[key] varchar(31),
+	name varchar(max)
+);
+
+create table epm.Product 
+(
+	id int identity(1,1) primary key,
+	brandId int foreign key references epm.Brand(id),
+	[key] varchar(31)			,
+	osfKey varchar(31)			,
+	name varchar(max)			,
+	activationFee int null		,
+	monthlyFee int null			,
+	businessCases int not null	, /* bnt = 1, vvl = 2 etc */
+	creditDebitType int not null	,
+);
+
+create table epm.Hardware 
+(
+	id int identity(1,1) primary key,
+	brandId int foreign key references epm.Brand(id),
+	[key] varchar(31),
+	osfKey varchar(31),
+	name varchar(max),
+	activationFee int null,
+	monthlyFee int null
+);
+
+create table epm.[Option] 
+(
+	id int identity(1,1) primary key,
+	brandId int foreign key references epm.Brand(id),
+	[key] varchar(31),
+	osfKey varchar(31),
+	name varchar(max),
+	activationFee int null,
+	monthlyFee int null
+);
+
+create table epm.ProductHardware
+(
+	id int identity(1,1) primary key,
+	productId int foreign key references epm.Product(id),
+	hardwareId int foreign key references epm.Hardware(id)
+);
+
+create table epm.OptionMap(
+	id int identity(1,1) primary key,
+	productHardwareId int foreign key references epm.ProductHardware(id),
+
+	businesscaseId int		foreign key references [type].[businesscase](id),
+	activationtypeId int	foreign key references [type].[activationtype](id),
+	
+	mandatory bit null,
+	available bit null,
+
+	optionId int foreign key references epm.[Option](id)
+);
+
+create table epm.OptionExclude
+(
+	optionId int foreign key references epm.[option](id)	,
+	excludeId int foreign key references epm.[option](id),
+	primary key(optionId, excludeId)
+);
+
+
+/*booking*/
 create table booking.Process(
 	id uniqueidentifier primary key default newid(),
 	created datetime not null,
@@ -333,19 +270,19 @@ create table booking.Hardware (
 	productId int foreign key references booking.BookableProduct(id),
 );
 
-
 create table booking.BookedProduct (
 	id int identity(1,1) primary key,
 	
 	productId varchar(31),
 	hardwareId	varchar(31) null,
 
-	availableForContractRenewal bit,
-	isCurrent bit,
+	tariffChangePossible bit,
+	changeTariffFlag bit,
+	renewContractFlag bit,
 
 	contractId int foreign key references booking.Contract(id),
 );
-alter table booking.BookableProduct add requiresContractRenewal bit
+
 create table booking.HardwareContract (
 	id int identity(1,1) primary key,
 	
@@ -407,7 +344,6 @@ create table booking.Payment (
 
 
 /*log*/
-
 create table [log].[WebRequest]
 (
 	id int identity(1,1) primary key,
@@ -449,8 +385,87 @@ create table [log].[Journal]
 );
 
 
+
+/*demo data*/
+insert into [type].[businesscase](id,name) values(1,'bnt');
+insert into [type].[businesscase](id,name) values(2,'vvl');
+insert into [type].[businesscase](id,name) values(3,'tw');
+
+insert into [type].activationtype(id,name) values(1,'activation default');
+insert into [type].activationtype(id,name) values(2,'portation default');
+
+insert into [type].portationtype(id,name) values(1,'asap');
+insert into [type].portationtype(id,name) values(2,'contract end');
+insert into [type].portationtype(id,name) values(3,'custom');
+insert into [type].portationtype(id,name) values(4,'date');
+
+
+set identity_insert epm.Brand on; 
+insert into epm.Brand(id, [key], name) values(1, 'vf', 'Vodafone');
+insert into epm.Brand(id, [key], name) values(2, 'otelo', 'otelo');
+insert into epm.Brand(id, [key], name) values(3, 'cable', 'Kabel Deutschland');
+insert into epm.Brand(id, [key], name) values(4, 'dsl', 'DSL');
+insert into epm.Brand(id, [key], name) values(5, 'unity', 'Unity media');
+set identity_insert epm.Brand off; 
+
+
+set identity_insert epm.Product on; 
+insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(1, 1, 't_1', 'Tariff 1', 1999, 1, 3);
+insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(2, 1, 't_2', 'Tariff 2', 2999, 1, 3);
+insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(3, 2, '123', 'Otelo Allnet Flat', 1999, 1, 3);
+insert into epm.Product(id, brandId, [key], osfKey, name, activationFee, creditDebitType, businessCases) values(4, 3, 'kip100', '6P2:B20', 'Red Internet & Phone 100 Cable', 1999, 1, 3);
+set identity_insert epm.Product off; 
+
+
+set identity_insert epm.Hardware   on;
+insert into epm.Hardware  (id, brandId, [key], name) values(1, 1, 'h_1', 'Hardware 1');
+insert into epm.Hardware  (id, brandId, [key], name) values(2, 1, 'h_2', 'Hardware 2');
+insert into epm.Hardware  (id, brandId, [key], name) values(3, 2, 'iphone', 'Otelo IPhone');
+insert into epm.Hardware  (id, brandId, [key], osfKey, name) values(4, 3, 'homebox', 'H3C', 'HomeBox Fritz!Box 6490');
+set identity_insert epm.Hardware   off;
+
+
+set identity_insert epm.[Option]  on;
+insert into epm.[Option] (id, brandId, [key], name) values(1, 1, 's_1', 'Service 1');
+insert into epm.[Option] (id, brandId, [key], name) values(2, 1, 's_2', 'Service 2');
+insert into epm.[Option] (id, brandId, [key], name) values(3, 1, 's_3', 'Service 3');
+insert into epm.[Option] (id, brandId, [key], name) values(4, 1, 's_4', 'Service 4');
+insert into epm.[Option] (id, brandId, [key], name) values(5, 2, 's_4', 'Service 4');
+insert into epm.[Option] (id, brandId, [key], osfKey, name) values(6, 3, 'option-premium-2mon', 'DVX:FUT', 'HD Premium Cable');
+insert into epm.[Option] (id, brandId, [key], osfKey, name) values(7, 3, 'mobile-euro-flat', 'FM2:024', 'Mobile & Euro-Flat');
+set identity_insert epm.[Option]  off;
+
+insert into epm.ProductHardware(productId, hardwareId) values(1,1);
+insert into epm.ProductHardware(productId, hardwareId) values(1,2);
+insert into epm.ProductHardware(productId, hardwareId) values(2,1);
+insert into epm.ProductHardware(productId, hardwareId) values(3,3);
+insert into epm.ProductHardware(productId, hardwareId) values(4,4);
+
+
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 1);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 2);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 3);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 4);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 2, 1, 1);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(2, 2, 2, 1);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(3, 1, 2, 3);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(3, 1, 2, 4);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(4, 1, 1, 5);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(5, 1, 1, 6);
+insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(5, 1, 1, 7);
+
+
+insert into epm.OptionExclude(optionId, excludeId) values(1,3);
+insert into epm.OptionExclude(optionId, excludeId) values(1,4);
+
+
+--raiserror('no more', 20, -1) with log;
+
+
+
+
 /*check*/
-select * from booking.PRocess order by created desc;
+select * from booking.Process order by created desc;
 
 select p.created, p.creator, c.firstname, bp.productId, hc.*
 from booking.Process p
@@ -491,24 +506,21 @@ inner join type.activationtype ac on ac.id = m.activationtypeId;
 
 
 
+alter table [log].[WebRequest] add detailCode int;
+alter table [log].[WebRequest] add method varchar(15);
+alter table [log].[WebRequest] add container varchar(15);
+
+alter table [log].[WebRequest] add requestHeaders varchar(1024);
+
+-- select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
+-- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
 
-alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
-alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
-alter table [easy4_Raw].[log].[WebRequest] add method varchar(15);
-alter table [easy4_Raw].[log].[WebRequest] add container varchar(15);
+select top 10 * from [log].[WebRequest] order by id desc;
+select top 10 * from [log].[WebRequest] where id > 384 order by id desc;
+select top 10 * from [log].[WebRequest] where operationId = '81EAFD4A-CC8F-47C1-B68C-8BA53AA7E5BC' order by id desc;
+select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
+select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
+select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
-alter table [easy4_Raw].[log].[WebRequest] add requestHeaders varchar(1024);
-alter table [easy4_Raw].[log].[WebRequest] add responseHeaders varchar(1024);
-
-select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
-select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
-
-
-select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 384 order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where operationId = '81EAFD4A-CC8F-47C1-B68C-8BA53AA7E5BC' order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id in (187, 191) order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;
-{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}
+--{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}
