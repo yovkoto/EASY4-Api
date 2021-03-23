@@ -104,8 +104,8 @@ services:
     image: easy4-gateway
     container_name: easy4-gateway
     build:
-      context: ./Web/Gateways/Light.Easy.Web.Gateway
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: ./Web/Gateways/Light.Easy.Web.Gateway/Dockerfile
       args:
         - BuildPathSuffix=./Web/Gateways/Light.Easy.Web.Gateway/bin/$buildEnv/netcoreapp3.1
     networks:
@@ -128,8 +128,8 @@ services:
     image: easy4-epm
     container_name: easy4-epm
     build:
-      context: ./Web/Epm/Light.Easy.Web.EPM.Api
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
       args:
         - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/$buildEnv/netcoreapp3.1
     networks:
@@ -153,8 +153,8 @@ services:
     image: easy4-log
     container_name: easy4-log
     build:
-      context: ./Web/Log/Light.Easy.Web.Log
-      dockerfile: ./Dockerfile
+      context: .
+      dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
       args:
         - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/$buildEnv/netcoreapp3.1
     networks:
