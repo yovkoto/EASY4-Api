@@ -18,7 +18,7 @@
 
         public List<OptionDTO> options { get; set; }
 
-        public string key {
+        public string Key {
             get {
                 return $"{this.id}:portfolio";
             }

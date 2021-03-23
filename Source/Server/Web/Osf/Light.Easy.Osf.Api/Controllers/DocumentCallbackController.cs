@@ -18,12 +18,6 @@
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
         }
 
-        [HttpGet]
-        public string Get()
-        {
-            return "ok";
-        }
-
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {

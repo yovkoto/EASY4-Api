@@ -18,7 +18,7 @@ namespace Light.Easy.Cache.Redis
             this.cache = cache;
         }
 
-        public override async Task<T> GetObject<T>(string key)
+        public override async Task<T> GetObjectAsync<T>(string key)
         {
             Console.WriteLine("Get cache:" + key);
 
@@ -32,26 +32,26 @@ namespace Light.Easy.Cache.Redis
             return default;
         }
 
-        public override async Task Remove(string key)
+        public override async Task RemoveAsync(string key)
         {
             await this.cache.RemoveAsync(key);
         }
 
-        public override async Task<T> GetObject<T>(ICacheable item)
+        public override async Task<T> GetObjecAsynct<T>(ICacheable item)
         {
-            return await this.GetObject<T>(item.key);
+            return await this.GetObjectAsync<T>(item.Key);
         }
 
-        public override async Task<T> GetAndRemoveObject<T>(ICacheable item)
+        public override async Task<T> GetAndRemoveObjectAsync<T>(ICacheable item)
         {
-            var data = await this.GetObject<T>(item.key);
+            var data = await this.GetObjectAsync<T>(item.Key);
 
-            await this.Remove(item.key);
+            await this.RemoveAsync(item.Key);
 
             return data;
         }
 
-        public override async Task SetObject(string key, object item, int minutesExpiration = 0)
+        public override async Task SetObjectAsync(string key, object item, int minutesExpiration = 0)
         {
             Console.WriteLine("Set cache:" + key);
 
@@ -68,8 +68,18 @@ namespace Light.Easy.Cache.Redis
             }
         }
 
-        public override async Task SetObject(ICacheable item, int minutesExpiration = 0) {
-            await this.SetObject(item.key, item, minutesExpiration);
+        public override async Task SetObjectAsync(ICacheable item, int minutesExpiration = 0)
+        {
+            await this.SetObjectAsync(item.Key, item, minutesExpiration);
+        }
+
+        public override async Task<T> GetAndRemoveObjectAsync<T>(string key)
+        {
+            var data = await this.GetObjectAsync<T>(key);
+
+            await this.RemoveAsync(key);
+
+            return data;
         }
     }
 }

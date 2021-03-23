@@ -41,7 +41,7 @@
 
             this.customer = context.model as CustomerLogin;
 
-            var token = await this.cache.GetObject<AuthToken>(this);
+            var token = await this.cache.GetObjecAsynct<AuthToken>(this);
 
             if (token == null || !token.isValid)
             {
@@ -54,7 +54,7 @@
                 token.lastUsage = DateTime.Now;
             }
 
-            await this.cache.SetObject(this.key, token, Defaults.DefaultCacheLifetime);
+            await this.cache.SetObjectAsync(this.Key, token, Defaults.DefaultCacheLifetime);
 
             return token;
         }
@@ -113,7 +113,7 @@
             return r;
         }
 
-        public string key
+        public string Key
         {
             get
             {
