@@ -23,150 +23,156 @@ services:
       - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
 
   easy4-storage:
-      image: lightds.azurecr.io/easy4-storage:latest
-      build:
-        context: .
-        dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
-        args:
-          - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1
-      container_name: "easy4-storage"
-      restart: "always"
-      networks:
-        backend:
-      ports:
-        - "5007"
-      labels:
-        kompose.image-pull-policy: Always
-      environment:
-        - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-        - ASPNETCORE_URLS=http://+:5007
-        - Easy__Global__Bus__BrokerType=${BUS_TYPE}
-        - Easy__Global__Bus__Connection__Url=${BUS_URL}
-        - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-        - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-        - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-        - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-        - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
-        - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+    image: easy4-storage:latest
+    build:
+      context: .
+      dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-storage"
+    networks:
+      backend:
+    ports:
+      - "5007"
+    labels:
+      kompose.image-pull-policy: Never
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5007
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
   easy4-osf-load:
-      image: lightds.azurecr.io/easy4-osf-load:latest
-      build:
-        context: ./Docker
-        dockerfile: ./osf-load/Dockerfile
-      container_name: "easy4-osf-load"
-      networks:
-        load:
-      ports:
-        - "443"
-      labels:
-        kompose.service.type: LoadBalancer
-        kompose.image-pull-policy: Always
+    image: easy4-osf-load:latest
+    build:
+      context: ./Docker
+      dockerfile: ./osf-load/Dockerfile
+    container_name: "easy4-osf-load"
+    networks:
+      load:
+    ports:
+      - "443"
+    labels:
+      kompose.service.type: LoadBalancer
+      kompose.image-pull-policy: Never
 
   easy4-osf:
-      image: lightds.azurecr.io/easy4-osf:latest
-      build:
-        context: .
-        dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
-        args:
-          - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1
-      container_name: "easy4-osf"
-      restart: "always"
-      networks:
-        backend:
-      ports:
-        - "5006"
-      labels:
-        kompose.image-pull-policy: Always
-      environment:
-        - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-        - ASPNETCORE_URLS=http://+:5006
-        - Easy__Global__Bus__BrokerType=${BUS_TYPE}
-        - Easy__Global__Bus__Connection__Url=${BUS_URL}
-        - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-        - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-        - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-        - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+    image: easy4-osf:latest
+    build:
+      context: .
+      dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-osf"
+    networks:
+      backend:
+    ports:
+      - "5006"
+    labels:
+      kompose.image-pull-policy: Never
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5006
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-gateway-load:
-      image: lightds.azurecr.io/easy4-gateway-load:latest
-      build:
-        context: ./Docker
-        dockerfile: ./easy4-gateway-load/Dockerfile
-      container_name: "easy4-gateway-load"
-      networks:
-        load:
-      ports:
-        - "443"
-      labels:
-        kompose.service.type: LoadBalancer
-        kompose.image-pull-policy: Always
+    image: easy4-gateway-load:latest
+    build:
+      context: ./Docker
+      dockerfile: ./gateway-load/Dockerfile
+    container_name: "easy4-gateway-load"
+    networks:
+      load:
+    ports:
+      - "443"
+    labels:
+      kompose.service.type: LoadBalancer
+      kompose.image-pull-policy: Never
 
   easy4-gateway:
-      image: lightds.azurecr.io/easy4-gateway
-      container_name: easy4-gateway
-      build:
-        context: ./Web/Gateways/Light.Easy.Web.Gateway
-        dockerfile: ./Dockerfile
-        args:
-          - BuildPathSuffix=./Web/Gateways/Light.Easy.Web.Gateway/bin/$buildEnv/netcoreapp3.1
-      networks:
-        backend:
-      ports:
-        - "5005"
-      labels:
-        kompose.image-pull-policy: Always
-      environment:
-        - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-        - ASPNETCORE_URLS=http://+:5005
-        - Easy__Global__Bus__BrokerType=${BUS_TYPE}
-        - Easy__Global__Bus__Connection__Url=${BUS_URL}
-        - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-        - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-        - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-        - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+    image: easy4-gateway
+    container_name: easy4-gateway
+    build:
+      context: ./Web/Gateways/Light.Easy.Web.Gateway
+      dockerfile: ./Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Gateways/Light.Easy.Web.Gateway/bin/$buildEnv/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5005"
+    labels:
+      kompose.image-pull-policy: Never
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5005
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-epm:
-      image: lightds.azurecr.io/easy4-epm
-      container_name: easy4-epm
-      build:
-        context: ./Web/Epm/Light.Easy.Web.EPM.Api
-        dockerfile: ./Dockerfile
-      networks:
-        backend:
-      ports:
-        - "5001"
-      environment:
-        - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-        - ASPNETCORE_URLS=http://+:5001
-        - Easy__Global__Bus__BrokerType=${BUS_TYPE}
-        - Easy__Global__Bus__Connection__Url=${BUS_URL}
-        - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-        - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-        - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-        - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-        - ConnectionStrings__Epm=${EASY_DB_CON_STR}
+    image: easy4-epm
+    container_name: easy4-epm
+    build:
+      context: ./Web/Epm/Light.Easy.Web.EPM.Api
+      dockerfile: ./Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/$buildEnv/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5001"
+    labels:
+      kompose.image-pull-policy: Never
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5001
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__Epm=${EASY_DB_CON_STR}
 
   easy4-log:
-      image: lightds.azurecr.io/easy4-log
-      container_name: easy4-log
-      build:
-        context: ./Web/Log/Light.Easy.Web.Log
-        dockerfile: ./Dockerfile
-      networks:
-        backend:
-      ports:
-        - "5007"
-      environment:
-        - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-        - ASPNETCORE_URLS=http://+:5007
-        - Easy__Global__Bus__BrokerType=${BUS_TYPE}
-        - Easy__Global__Bus__Connection__Url=${BUS_URL}
-        - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-        - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-        - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-        - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-        - ConnectionStrings__Log=${EASY_DB_CON_STR}
+    image: easy4-log
+    container_name: easy4-log
+    build:
+      context: ./Web/Log/Light.Easy.Web.Log
+      dockerfile: ./Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/$buildEnv/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5007"
+    labels:
+      kompose.image-pull-policy: Never
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5007
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - ConnectionStrings__Log=${EASY_DB_CON_STR}
 
 networks:
   backend:

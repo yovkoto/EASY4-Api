@@ -18,7 +18,6 @@ services:
       args:
         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/$buildEnv/netcoreapp3.1
     container_name: "easy4-storage"
-    restart: "always"
     networks:
       backend:
     ports:
@@ -80,7 +79,7 @@ services:
     image: lightds.azurecr.io/easy4-gateway-load:latest
     build:
       context: ./Docker
-      dockerfile: ./easy4-gateway-load/Dockerfile
+      dockerfile: ./gateway-load/Dockerfile
     container_name: "easy4-gateway-load"
     networks:
       load:
@@ -120,10 +119,14 @@ services:
     build:
       context: ./Web/Epm/Light.Easy.Web.EPM.Api
       dockerfile: ./Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/$buildEnv/netcoreapp3.1
     networks:
       backend:
     ports:
       - "5001"
+    labels:
+      kompose.image-pull-policy: Always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5001
@@ -141,10 +144,14 @@ services:
     build:
       context: ./Web/Log/Light.Easy.Web.Log
       dockerfile: ./Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/$buildEnv/netcoreapp3.1
     networks:
       backend:
     ports:
       - "5007"
+    labels:
+      kompose.image-pull-policy: Always
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
