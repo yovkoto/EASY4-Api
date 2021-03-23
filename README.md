@@ -57,3 +57,52 @@
    3. Apply services to k8s
     
         ```kubectl apply -f minikube.yaml -n easy4```
+
+---
+
+## Start build on Test / Deploy to Azure K8s
+
+```git checkout Test && git rebase Dev && git push && git checkout Dev```
+
+---
+
+## Kubectl commands
+
+List all k8s context`s
+
+```kubectl config get-contexts``` 
+
+Set default context to use with kubectl commands
+
+```kubectl config use-context minikube``` Set default context to use with kubectl commands
+
+Set default namespace for current context:
+
+```kubectl config set-context --current --namespace=easy4```
+
+View running services:
+
+```kubectl get svc -n easy4```
+
+```kubectl describe svc easy4-osf-load -n easy4```
+
+```kubectl get svc easy4-osf-load -n easy4```
+
+View running pods:
+
+```kubectl get pods -n easy4```
+
+View logs for pod:
+
+```kubectl logs --follow easy4-osf-66f6c8986c-kx6jh```
+
+View all in namespace (-n)
+
+```kubectl get pods,services,deployments,jobs -n easy4```
+
+SSH to a pod
+
+```kubectl exec --stdin --tty easy4-osf-load -- /bin/bash```
+
+```kubectl exec --stdin --tty easy4-osf-load-55b5fcd4fd-zrbjg -- /bin/sh```
+
