@@ -63,7 +63,7 @@ services:
         kompose.service.type: LoadBalancer
         kompose.image-pull-policy: Always
 
-    easy4-osf:
+  easy4-osf:
       image: lightds.azurecr.io/easy4-osf:latest
       build:
         context: .
@@ -88,7 +88,7 @@ services:
         - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
         - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-    easy4-gateway-load:
+  easy4-gateway-load:
       image: lightds.azurecr.io/easy4-gateway-load:latest
       build:
         context: ./Docker
@@ -102,7 +102,7 @@ services:
         kompose.service.type: LoadBalancer
         kompose.image-pull-policy: Always
 
-    easy4-gateway:
+  easy4-gateway:
       image: lightds.azurecr.io/easy4-gateway
       container_name: easy4-gateway
       build:
@@ -126,7 +126,7 @@ services:
         - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
         - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-    easy4-epm:
+  easy4-epm:
       image: lightds.azurecr.io/easy4-epm
       container_name: easy4-epm
       build:
@@ -147,7 +147,7 @@ services:
         - Easy__Global__Cache__Connection__Url=${CACHE_URL}
         - ConnectionStrings__Epm=${EASY_DB_CON_STR}
 
-    easy4-log:
+  easy4-log:
       image: lightds.azurecr.io/easy4-log
       container_name: easy4-log
       build:
