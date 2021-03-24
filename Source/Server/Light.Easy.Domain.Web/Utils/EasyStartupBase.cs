@@ -30,6 +30,9 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Domain.Common.Interfaces;
     using System.Reflection;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.IdentityModel.Tokens;
+    using System.Text;
 
     public class EasyStartupBase
     {
@@ -64,6 +67,24 @@
             }
 
             services.AddSingleton<ICache, Cache>();
+
+            services.AddAuthentication().AddJwtBearer(x =>
+            {
+                x.RequireHttpsMetadata = false;
+                x.SaveToken = false;
+                x.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+                    ValidateIssuer = false,
+                    ValidIssuer = "AenderungsDienst.Api",
+                    ValidateAudience = false,
+                };
+            }); // TODO 
+            services.AddAuthorization(options =>
+            {
+                options.DefaultPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+            });
 
             services
                 .AddControllers()
@@ -224,8 +245,11 @@
             }
 
             app.UseExceptionMiddleware();
-            app.UseRouting();
+
+            app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseRouting();
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {
