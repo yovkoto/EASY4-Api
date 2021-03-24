@@ -26,7 +26,7 @@
         }
 
         public async Task RunD()
-        { 
+        {
             OperationContext context = new OperationContext()
             {
                 id = Guid.NewGuid(),

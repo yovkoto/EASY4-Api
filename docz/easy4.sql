@@ -182,6 +182,9 @@ create table booking.[Order](
 
 	activationTypeId int foreign key references [type].[activationtype](id),
 
+	remoteCustomerId		varchar(31),
+	remoteContractId		varchar(31),
+
 	processId uniqueidentifier foreign key references booking.[Process](id)
 );
 
@@ -518,7 +521,7 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 
 select top 10 * from [log].[WebRequest] order by id desc;
 select top 10 * from [log].[WebRequest] where id > 384 order by id desc;
-select top 10 * from [log].[WebRequest] where operationId = '81EAFD4A-CC8F-47C1-B68C-8BA53AA7E5BC' order by id desc;
+select top 10 * from [log].[WebRequest] where operationId = 'A6F55945-0A6D-46D8-9FB6-D076F93F3932' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;

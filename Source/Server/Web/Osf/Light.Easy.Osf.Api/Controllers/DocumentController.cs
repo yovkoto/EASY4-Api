@@ -44,15 +44,22 @@
                                         Feature = new string[] { "4G/LTE Max und 55G,Telefon- und SMS-Flat,EU Roaming inkl." },
                                         MinimumRuntime = new RuntimeType()
                                         {
-                                            Amount = "24", PeriodType = RuntimeTypePeriodType.Month,
+                                            //initial_period
+                                            Amount = "24", 
+                                            PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         CancellationPeriod = new RuntimeType()
                                         {
-                                            Amount = "3", PeriodType = RuntimeTypePeriodType.Month,
+                                            //init_cnl_notice_unit
+                                            Amount = "3", 
+                                            //init_cnl_notice_prd
+                                            PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         AutomaticProlongation = new RuntimeType()
                                         {
-                                            Amount = "12", PeriodType = RuntimeTypePeriodType.Month,
+                                            //additional_period
+                                            Amount = "12", 
+                                            PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         PriceInfo = new PriceInfoType()
                                         {
@@ -60,8 +67,10 @@
                                             {
                                                 new SlidingPriceType() { StartingMonth = "1", MonthlyPriceIncTax = 1199.30m },
                                             },
+                                            //hardcoded 0 maybe VAT
                                             OneTimeTotalIncTax = 0.00m,
                                         },
+                                        /* try without it
                                         Bandwidth = new MobileProductTypeBandwidth()
                                         {
                                             UpstreamMax = 100,
@@ -74,8 +83,10 @@
                                                 Unit = BandwidthUnitType.kbits,
                                             },
                                         },
+                                        */
                                         Option = new MobileProductType[]
                                         {
+                                            /* maybe not needed - */
                                             new MobileProductType()
                                             {
                                                 TechType = "24HATAV19",
@@ -105,7 +116,9 @@
                                                     {
                                                         new SlidingPriceType()
                                                         {
+                                                            //initial_selectable
                                                             StartingMonth = "1",
+                                                            //maf
                                                             MonthlyPriceIncTax = 0.00m,
                                                         },
                                                     },
@@ -133,6 +146,7 @@
                                         },
                                     },
                                 },
+                                // works without it too !!!
                                 Discount = new MobileContractTypeDiscount[]
                                 {
                                     new MobileContractTypeDiscount()
@@ -184,6 +198,9 @@
                                         },
                                     },
                                 },
+                                // works without hardware too
+                                // - only for VVL
+                                // - if BNT not necessary
                                 Hardware = new MobileContractTypeHardware[]
                                 {
                                     new MobileContractTypeHardware()
@@ -238,6 +255,7 @@
                                 Feature = new string[] { "Telefonie Flatrate ins deutsche Festnetz", "Internet Flatrate" },
                                 MinimumRuntime = new RuntimeType()
                                 {
+                                    //initial_period
                                     Amount = "24",
                                     PeriodType = RuntimeTypePeriodType.Month,
                                 },
@@ -294,7 +312,9 @@
                                         },
                                         CancellationPeriod = new RuntimeType()
                                         {
+                                            //init_cnl_notice_unit
                                             Amount = "1",
+                                            //init_cnl_notice_prd
                                             PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         PriceInfo = new PriceInfoType()

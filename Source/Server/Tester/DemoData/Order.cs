@@ -155,7 +155,7 @@
             },
             config = new OrderConfigDTO()
             {
-                msisdn = "49177500489"
+                msisdn = "491775000488"
             },
             customer = CustomerBntInt,
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
