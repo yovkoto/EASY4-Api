@@ -34,11 +34,10 @@
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
             {
-                settings.Description += $" ({System.Environment.MachineName})";
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
                 {
-                    c.SwaggerEndpoint($"/swagger/{settings.Version}/swagger.json", $"{settings.Title} - {settings.Version}");
+                    c.SwaggerEndpoint($"/swagger/{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
                     c.DefaultModelsExpandDepth(-1);
                 });
             }

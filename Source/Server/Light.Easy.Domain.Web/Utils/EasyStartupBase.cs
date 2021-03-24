@@ -33,6 +33,8 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.IdentityModel.Tokens;
     using System.Text;
+    using Microsoft.AspNetCore.Mvc.Authorization;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
 
     public class EasyStartupBase
     {
@@ -68,30 +70,39 @@
 
             services.AddSingleton<ICache, Cache>();
 
-            services.AddAuthentication().AddJwtBearer(x =>
-            {
-                x.RequireHttpsMetadata = false;
-                x.SaveToken = false;
-                x.TokenValidationParameters = new TokenValidationParameters
+            services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(x =>
                 {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
-                    ValidateIssuer = false,
-                    ValidIssuer = "AenderungsDienst.Api",
-                    ValidateAudience = false,
-                };
-            }); // TODO 
+                    x.RequireHttpsMetadata = false;
+                    x.SaveToken = false;
+                    x.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+
+                        // TODO SECURE IT MORE
+                        ValidateIssuer = false,
+                        ValidateAudience = false,
+                        ValidateLifetime = false // else token has no expiration error
+                    };
+                });
+
             services.AddAuthorization(options =>
             {
                 options.DefaultPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
             });
 
             services
-                .AddControllers()
-                .AddNewtonsoftJson(options => {
+                .AddControllers(options =>
+                {
+                    options.Filters.Add(new AuthorizeFilter());
+                })
+                .AddNewtonsoftJson(options =>
+                {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-                 });
+                });
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
