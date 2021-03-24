@@ -34,6 +34,7 @@
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
             {
+                settings.Description += $" ({System.Environment.MachineName})";
                 app.UseSwagger();
                 app.UseSwaggerUI(c =>
                 {
