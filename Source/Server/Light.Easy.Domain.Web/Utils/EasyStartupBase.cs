@@ -238,7 +238,8 @@
                 throw new InvalidOperationException("Invalid broker type in configuration.");
             }
 
-            bus.Start();
+            // bus.Start(); // TODO if problems occure over time remove comment // else remove this entire row as its generating Warning that bus is already started.
+
             Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
             return bus;
         }

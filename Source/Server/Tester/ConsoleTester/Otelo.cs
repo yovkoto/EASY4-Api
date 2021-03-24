@@ -1,26 +1,16 @@
 ﻿namespace ConsoleTester
 {
     using DemoData;
-    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
-    using Light.Easy.Web.Otelo.Domain.Model.Document;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
-    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using System.Linq;
-    using static System.Net.Mime.MediaTypeNames;
 
     public class OteloTester : TesterBase
     {
