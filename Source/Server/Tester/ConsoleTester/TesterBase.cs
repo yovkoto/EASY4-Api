@@ -57,7 +57,7 @@
                     },
                     Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer> 
                     {
-                        new Light.Easy.Domain.Shared.Configuration.EasyContainer() { Key = "epm", Url = "https://localhost:5001" }
+                        new Light.Easy.Domain.Shared.Configuration.EasyContainer() { Key = "epm", Url = "http://localhost:5001" }
                     }
                 },
                 Local = new ContainerConfiguration()
@@ -104,7 +104,7 @@
                 }
             });
 
-            var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine("https://localhost:5005", "configuration/containers") });
+            var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine("http://localhost:5005", "configuration/containers") });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {
