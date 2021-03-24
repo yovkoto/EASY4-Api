@@ -68,7 +68,7 @@
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess.orders[0], //actCheck, //order,
+                model = DemoData.DemoOrder.OteloBntProcess.orders[1], //actCheck, //order,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",

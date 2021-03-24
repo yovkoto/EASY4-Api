@@ -147,12 +147,16 @@
         {
             mnp = new MnpDTO()
             {
+                provider = "ALPH_Alphatel",
+                network = "O2",
                 differentCustomer = false,
+                portingDateType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
             },
             config = new OrderConfigDTO()
             {
                 msisdn = "49177500488"
             },
+            customer = CustomerBntInt,
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
             activationDate = DateTime.Now,
             created = DateTime.Now,
@@ -253,7 +257,8 @@
         {
             orders = new List<OrderDTO>()
                     {
-                        DemoOrder.OteloOrderBnt
+                        DemoOrder.OteloOrderBnt, 
+                        DemoOrder.OteloOrderBntMnp
                     },
             creator = "9999999-004",
             created = DateTime.Now,

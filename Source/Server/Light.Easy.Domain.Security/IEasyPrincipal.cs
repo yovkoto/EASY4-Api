@@ -68,6 +68,24 @@ namespace Light.Easy.Domain.Security
             };
         }
 
+        public static EasyPrincipal GetSystem() {
+
+            return new EasyPrincipal()
+            {
+                identity = new EasyIdentity()
+                {
+                    Name = "sys",
+                },
+                Claims = new List<Claim>() {
+                    new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
+                    new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
+                    new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
+                    new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
+                },
+                Roles = Common.Roles.PortalAdministrator.Split(';').ToList()
+            };
+        }
+
         public static EasyPrincipal FromContext(HttpContext context) {
             var jwt = new JwtSecurityTokenHandler();
 

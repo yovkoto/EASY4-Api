@@ -35,6 +35,7 @@
     using System.Text;
     using Microsoft.AspNetCore.Mvc.Authorization;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Light.Easy.Domain.Security;
 
     public class EasyStartupBase
     {
@@ -290,7 +291,13 @@
 
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
-                    var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey) });
+                    var res = NetHelper.Run(new NetRequest() { 
+                            Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey) ,
+                            Headers = new Dictionary<string, string>() {
+                                { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
+                            }
+                        }
+                    );
 
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {

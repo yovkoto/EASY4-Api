@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Brand.Abstractions;
+using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Web.Otelo.Domain.Model.Base;
 using Light.Easy.Web.Otelo.Domain.Model.Customer;
@@ -9,11 +10,6 @@ using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Mnp
 {
-    public enum EPortingDateType
-    {
-        AS_SOON_AS_POSSIBLE, CONTRACT_END
-    }
-
     public class Portation : Base.Person, IContainsCustomer
     {
         [JsonProperty("porting_msisdn")]
