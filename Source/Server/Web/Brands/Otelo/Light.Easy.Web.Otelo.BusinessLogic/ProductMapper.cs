@@ -5,6 +5,8 @@ using Light.Easy.Domain.Services.Mapping;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Web.Otelo.Domain;
+using Light.Easy.Web.Otelo.Domain.Enums;
+using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Model.Store;
 using Light.Easy.Web.Otelo.Domain.Utils;
 using System;
@@ -18,6 +20,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     /// </summary>
     public class ProductMapper
     {
+        /// <summary>
+        /// Will add the appropriate activities(vvl, tw) to the customer contract
+        /// </summary>
+        /// <param name="process"></param>
+        /// <param name="pc"></param>
         public void PrepareProcessExistingCustomer(ProcessDTO process,
             PortfolioCache pc) {
 
@@ -30,7 +37,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (cfg.RenewContractPossible)
             {
-                PrepareProductSubServices(EBusinessCase.vvl,
+                PrepareProductExistingCustomer(EBusinessCase.vvl,
                     cfg.TariffsVVL,
                     process.customer.contracts[0],
                     pc);
@@ -38,7 +45,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (cfg.TariffChangePossible)
             {
-                PrepareProductSubServices(EBusinessCase.tw,
+                PrepareProductExistingCustomer(EBusinessCase.tw,
                     cfg.TariffsTW,
                     process.customer.contracts[0],
                     pc);
@@ -46,7 +53,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (cfg.RenewContractWithTariffChangePossible)
             {
-                PrepareProductSubServices(EBusinessCase.vvltw,
+                PrepareProductExistingCustomer(EBusinessCase.vvltw,
                     cfg.TariffsVVLTW,
                     process.customer.contracts[0],
                     pc);
@@ -114,7 +121,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <param name="products"></param>
         /// <param name="contract"></param>
         /// <param name="options"></param>
-        void PrepareProductSubServices(EBusinessCase bc,
+        void PrepareProductExistingCustomer(EBusinessCase bc,
             List<BookableTariff> products,
             ContractDTO contract,
             PortfolioCache portfolio)
@@ -132,7 +139,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             foreach (var t in products)
             {
-                var apiTariff = portfolio.products.Where(x => x.id == t.tariffIdentifier).FirstOrDefault();
+                var apiTariff = portfolio.apiProducts.Where(x => x.id == t.tariffIdentifier).FirstOrDefault();
 
                 var p = new CustomerActionProduct()
                 {
@@ -165,7 +172,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         service_id = x.id,
                         mandatory = 0,
-                        fee = x.activationFee.HasValue ? new Fee(x.activationFee.Value) : new Fee(x.monthlyFee.Value)
+                        fee = x.activationFee ?? x.monthlyFee
                     }).ToList();
                 }
 
@@ -173,6 +180,253 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
 
             contract.actions.Add(a);
+        }
+
+        public object PrepareBrand(
+            PortfolioCache portfolio,
+            PromotionCache promotions)
+        {
+            try
+            {
+                //create a new brand which will be filled with posible products, hardware etc
+                var br = new BrandDTO()
+                {
+                    id = portfolio.brand.id,
+                    products = new List<ProductDTO>(),
+                    options = portfolio.brand.options,
+                    hardware = portfolio.brand.hardware
+                };
+
+                //we iterate through the portfolio delivered from EPM
+                foreach (var brandProduct in portfolio.brand.products)
+                {
+                    var currentProduct = new ProductDTO()
+                    {
+                        id = brandProduct.id,
+                        name = brandProduct.name
+                    };
+
+                    //store the BC and reset it
+                    var businessCasesForProduct = brandProduct.businessCases;
+
+                    brandProduct.hardware = new List<HardwareDTO>();
+
+                    //the old Global
+                    var remoteProduct = portfolio.apiProducts.Where(x => x.id == int.Parse(brandProduct.id)).FirstOrDefault();
+
+                    //not configured in epm for anything
+                    if (businessCasesForProduct.Count == 0)
+                    {
+                        brandProduct.bookable = false;
+                    }
+
+                    //local product not found in middleware so disable it
+                    if (remoteProduct == null)
+                    {
+                        currentProduct.bookable = false;
+                    }
+
+                    //if mnp true both cases are available
+                    if (remoteProduct.CanMnp)
+                    {
+                        brandProduct.activationType |= EActivationType.portDefault;
+                    }
+
+                    //MW delivers only bookable products
+                    brandProduct.businessCases.Add(EBusinessCase.bnt);
+
+                    /*
+                    if (remoteProduct.Avaialbility.HasFlag(EAvailability.account))
+                    {
+                        brandProduct.businessCases.Add(EBusinessCase.tw);
+                        brandProduct.businessCases.Add(EBusinessCase.vvl);
+                        brandProduct.businessCases.Add(EBusinessCase.vvltw);
+                    }
+                    */
+
+                    if (remoteProduct.options != null)
+                    {
+                        foreach (var s in remoteProduct.options)
+                        {
+                            var svc = br.options.Where(x => x.id == s.id).FirstOrDefault();
+
+                            if (svc == null)
+                            {
+                                svc = new OptionDTO()
+                                {
+                                    id = s.id,
+                                    type = EServiceType.option,
+                                    name = s.name,
+                                    monthlyFee = new FeeDTO(s.price)
+                                };
+
+                                br.options.Add(svc);
+                            }
+
+                            if (svc.type != EServiceType.option)
+                            {
+                                continue;
+                            }
+
+                            /*
+                            CheckAddService(portfolio, currentProduct, new OptionDTO()
+                            {
+                                id = s.id,
+                                mandatory = false,
+                                businessCase = EBusinessCase.bnt
+                            }, remoteProduct, false);
+                            */
+
+                            var jsvc = br.options.Where(x => x.id == s.id).FirstOrDefault();
+
+                            if (jsvc != null)
+                                jsvc.excludes = s.excludes;
+                        }
+
+                        if (brandProduct.creditDebitType == ECreditDebitType.prepaid)
+                        {
+                            brandProduct.options = remoteProduct.options.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
+                        }
+                    }
+                    else
+                    {
+                        /*
+                        CheckAddService(portfolio,
+                            currentProduct, 
+                            new OptionDTO() { businessCase = EBusinessCase.bnt },
+                            remoteProduct, 
+                            true);
+                        */
+                    }
+
+                    //2019-10-21 sm some dealers do not get any promotions so dictionary is empty
+                    List<Domain.Model.Promotion> proms = promotions.items?.ToList() ?? new List<Domain.Model.Promotion>();
+
+                    if (proms.Count > 0)
+                    {
+                        foreach (var prom in proms)
+                        {
+                            var svcGlob = br.options.Where(x => x.id == prom.id.ToString()).FirstOrDefault();
+
+                            //not assignable to this tariff
+                            if (prom.criteriaTariffIdentifiers == null || !prom.criteriaTariffIdentifiers.Contains(currentProduct.id))
+                            {
+                                continue;
+                            }
+
+                            //not found locally
+                            if (svcGlob == null)
+                            {
+                                continue;
+                            }
+
+                            if (prom.context.HasFlag(EPromotionContext.registerMember))
+                                svcGlob.businessCase |= EBusinessCase.bnt;
+                            if (prom.context.HasFlag(EPromotionContext.renewContract))
+                                svcGlob.businessCase |= EBusinessCase.vvl;
+                            if (prom.context.HasFlag(EPromotionContext.renewContractAndChangeTarif))
+                                svcGlob.businessCase |= EBusinessCase.vvltw;
+                            if (prom.context.HasFlag(EPromotionContext.changeTarif))
+                                svcGlob.businessCase |= EBusinessCase.tw;
+
+                            /*
+                            CheckAddService(portfolio, currentProduct, new OptionDTO()
+                            {
+                                id = prom.id.ToString(),
+                                mandatory = prom.type == EPromotionType.inclusive,
+                                businessCase = svcGlob.businessCase,
+                                activationFee = svcGlob.activationFee
+                            }, remoteProduct, false);
+                            */
+
+                            //svcGlob.tooltip = prom.GetTooltipp();
+                            svcGlob.mandatory = prom.type == EPromotionType.inclusive;
+                        }
+                    }
+
+                    br.products.Add(brandProduct);
+                }
+
+                return br;
+            }
+            catch (Exception e)
+            {
+                throw new Exception("Prepare brand otelo failed", e);
+            }
+        }
+
+        void CheckAddService(
+            PortfolioCache pc,
+            BrandDTO brandOutput,
+            ProductDTO currentProduct,
+            OptionDTO service,
+            TariffApi remoteProduct,
+            bool addWithoutServices)
+        {
+            // if the product has no services at all
+            if (!addWithoutServices)
+            {
+                var brandService = pc.brand.options.Where(x => x.id == service.id).FirstOrDefault();
+
+                if (brandService == null)
+                {
+                    brandOutput.options.Add(service);
+                }
+            }
+
+            var sim = HardwareClasses.items.Where(x => x.id == HardwareClasses.SIMONLY).First();
+
+            foreach (var bc in currentProduct.businessCases.Distinct())
+            {
+                if (!service.businessCase.HasFlag(bc))
+                    continue;
+
+                // in the first iteration the hardware is empty so fill it
+                if (currentProduct.hardware == null)
+                {
+                    currentProduct.hardware = HardwareClasses.items.Select(x => x.ToDTO()).ToList();
+                }
+
+                //simonly added to all BNT tariffs
+                if (bc == EBusinessCase.bnt && !currentProduct.hardware.Select(x => x.id).Contains(HardwareClasses.SIMONLY))
+                {
+                    currentProduct.hardware.Add(sim.ToDTO());
+                }
+
+                foreach (var s in currentProduct.hardware)
+                {
+                    var sub = currentProduct.hardware
+                        .Join(HardwareClasses.items, ss => ss.id, d => d.id, (ss, d) => new { SS = ss, D = d })
+                        .Where(x => x.D.id == s.id && x.SS.businessCase == bc)
+                        .Select(x => x.SS)
+                        .FirstOrDefault();
+
+                    //for WLAN box 
+                    if (addWithoutServices && s.id == sim.id)
+                        continue;
+
+                    if (sub == null)
+                    {
+                        sub = new HardwareDTO()
+                        {
+                            businessCase = bc,
+                            id = HardwareClasses.items.Where(x => x.id == s.id).FirstOrDefault().id,
+                            options = new List<OptionDTO>()
+                        };
+
+                        currentProduct.hardware.Add(sub);
+                    }
+
+                    if (sub.options == null)
+                        sub.options = new List<OptionDTO>();
+
+                    sub.options.Add(new OptionDTO()
+                    {
+                        id = service.id,
+                        mandatory = service.mandatory 
+                    });
+                }
+            }
         }
     }
 }

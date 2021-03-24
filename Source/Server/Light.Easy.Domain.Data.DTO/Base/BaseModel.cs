@@ -12,6 +12,15 @@
         public EasyException error { get; protected set; }
     }
 
+    public class BaseModelBooking<TKey> : BaseModel<TKey>
+    {
+        public TooltipDTO tooltip { get; set; }
+
+        public FeeDTO activationFee { get; set; }
+
+        public FeeDTO monthlyFee { get; set; }
+    }
+
     public abstract class BaseModel<TKey> : BaseModel, IAuditInfo
     {
         [Key]

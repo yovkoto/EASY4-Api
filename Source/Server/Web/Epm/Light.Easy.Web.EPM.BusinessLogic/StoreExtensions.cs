@@ -24,6 +24,7 @@
                         id = product.key,
                         name = product.name,
                         osfKey = product.osfKey,
+                        businessCases = product.BusinessCasesList,
                         hardware = new List<HardwareDTO>()
                     };
 
@@ -48,7 +49,6 @@
                                 name = ph.hardware.name,
                                 businessCase = bc.BusinessCase,
                                 activationType = bc.ActivationType,
-
                             };
 
                             foreach (var om in maps)

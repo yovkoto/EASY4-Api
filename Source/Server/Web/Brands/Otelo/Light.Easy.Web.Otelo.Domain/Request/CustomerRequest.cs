@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
     using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
@@ -125,6 +126,18 @@
             this.url = $"/customers/{login.username}/booked-products?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Get;
             this.authRequired = true;
+        }
+    }
+
+    public class CustomerPromotionsRequest : OteloBaseRequest
+    {
+        string retailerId;
+
+        public CustomerPromotionsRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+            this.retailerId = context.principal.VoId;
+            this.url = $"/customers/{login.username}/bookable-products/available-promotions?market={EMarket.PUC}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
 

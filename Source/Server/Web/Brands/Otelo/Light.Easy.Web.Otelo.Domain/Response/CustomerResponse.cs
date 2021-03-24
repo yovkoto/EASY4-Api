@@ -1,5 +1,6 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Brand.Domain;
+using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Model.Consent;
 using Light.Easy.Web.Otelo.Domain.Model.Customer;
 using Light.Easy.Web.Otelo.Domain.Model.Document;
@@ -47,5 +48,10 @@ namespace Light.Easy.Web.Otelo.Domain.Response
     public class CustomerBookableProductsResponse : OteloBaseResponse, IApiResponse<BookableProducts>
     {
         public new BookableProducts data { get; set; }
+    }
+
+    public class CustomerPromotionsResponse : OteloBaseResponse, IApiResponse<PromotionList>
+    {
+        public new PromotionList data { get; set; }
     }
 }

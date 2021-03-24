@@ -173,6 +173,9 @@
 
     public class AvailabilityRestrictions
     {
+        /// <summary>
+        /// criteria_mnp
+        /// </summary>
         [JsonConverter(typeof(StringEnumConverter))]
         [JsonProperty("criteria_mnp")]
         public EAvailabilityMnp mnp { get; set; }

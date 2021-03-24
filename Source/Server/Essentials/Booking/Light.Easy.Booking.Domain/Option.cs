@@ -17,6 +17,9 @@ namespace Light.Easy.Booking.Domain
 
         public int? bookedProductId { get; set; }
 
+        // will hold the context of otelo.promotion
+        public string context { get; set; }
+
         public virtual Product product { get; set; }
 
         public virtual BookedProduct bookedProduct{ get; set; }

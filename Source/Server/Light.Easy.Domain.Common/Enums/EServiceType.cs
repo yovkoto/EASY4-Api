@@ -3,7 +3,7 @@
     public enum EServiceType
     {
         undefined = 0,
-        service = 1,
+        option = 1,
         promotion = 2
     }
 }

@@ -1,8 +1,11 @@
 ﻿using AutoMapper;
 using Light.Easy.Booking.Domain;
+using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Models.DTO.Booking;
+using Light.Easy.Web.Otelo.Domain;
+using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Model.Customer;
 using Light.Easy.Web.Otelo.Domain.Model.Store;
 using System;
@@ -46,9 +49,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 .ForMember(t => t.id, s => s.MapFrom(d => d.hardwareClass))
                 .ForMember(t => t.name, s => s.MapFrom(d => d.name));
 
-            this.CreateMap<Domain.Model.Store.TariffOption, OptionDTO>();
+            this.CreateMap<TariffOption, OptionDTO>()
+                .ForMember(t => t.type, s => s.MapFrom(d => EServiceType.option));
 
-            this.CreateMap<Domain.Model.Store.Promotion, OptionDTO>()
+            this.CreateMap<Promotion, OptionDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.id));
 
             this.CreateMap<Domain.Model.Consent.Consents, CustomerConsents>();
@@ -56,6 +60,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.CreateMap<Domain.Model.Document.Document, DocumentDTO>();
 
             this.CreateMap<TariffOption, OptionDTO>();
+
+            this.CreateMap<Promotion, OptionDTO>();
+
+            this.CreateMap<HardwareClass, HardwareDTO>()
+                .ForMember(t => t.activationFee, s => s.MapFrom(d => d.fee));
         }
     }
 }

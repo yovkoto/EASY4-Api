@@ -12,6 +12,11 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
 
         [JsonProperty("tariffoption_name")]
         public string name { get; set; }
+
+        public int price { get; set; }
+
+        [JsonProperty("not_bookable_with")]
+        public IEnumerable<string> excludes { get; set; }
     }
 
 }

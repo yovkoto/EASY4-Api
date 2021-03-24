@@ -62,7 +62,7 @@ namespace Light.Easy.Domain.Data.DTO
         public int? mandatory { get; set; }
 
         [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
-        public Fee fee { get; set; }
+        public FeeDTO fee { get; set; }
     }
 
     public class CustomerNba

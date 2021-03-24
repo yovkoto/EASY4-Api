@@ -7,17 +7,17 @@
     using System.Collections.Generic;
     using System.Linq;
 
-    public class OptionDTO : BaseModel<string>, IMapFrom<Option>, IHaveCustomMappings
+    public class OptionDTO : BaseModelBooking<string>, IMapFrom<Option>, IHaveCustomMappings
     {
         public EServiceType type { get; set; }
 
         public string osfKey { get; set; }
 
-        public int? activationFee { get; set; }
-
-        public int? monthlyFee { get; set; }
+        public string context { get; set; }
 
         public IEnumerable<string> excludes { get; set; }
+
+        public EBusinessCase businessCase { get; set; }
 
         public IEnumerable<OptionDTO> children { get; set; } = new List<OptionDTO>();
 

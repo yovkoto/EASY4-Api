@@ -86,7 +86,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                     var bookable = this.brandApiService.Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
                     res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
-                        .Select(x => MappingProfile.MapperInstance.Map(x, new Light.Easy.Domain.Data.DTO.ProductDTO())).ToList();
+                        .Select(x => MappingProfile.MapperInstance.Map(x, new ProductDTO())).ToList();
+
+                    var promotions = this.brandApiService.Run<CustomerPromotionsResponse, PromotionList>(this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
+                    if (promotions.ok)
+                    {
+                        //todo: add other promotions too
+                        this.AppendPromotionsToContract(res.customer.contracts[0], promotions.data.bookable);
+                    }
 
                     var consumption = this.brandApiService.Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
 
@@ -120,6 +127,22 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return res;
         }
 
+        void AppendPromotionsToContract(ContractDTO contract, List<Domain.Model.Promotion> promotions) {
+            foreach (var p in promotions)
+            {
+                foreach (var t in contract.bookableProducts)
+                {
+                    if (t.options == null)
+                        t.options = new List<OptionDTO>();
+
+                    if (p.criteriaTariffIdentifiers.Contains(t.id))
+                    {
+                        t.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
+                    }
+                }
+            }
+        }
+
         public async Task<ProcessDTO> Test(object input)
         {
             ProcessDTO res = new ProcessDTO()
@@ -149,7 +172,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 res.customer.contracts[0].bookedProduct.hardwareContracts = booked.hardwareContracts;
                 if(booked.bookedTariffoptions != null)
                     res.customer.contracts[0].bookedProduct.options = 
-                            booked.bookedTariffoptions.Select(x=> MappingProfile.MapperInstance.Map<OptionDTO>(x));
+                            booked.bookedTariffoptions.Select(x=> MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
                 //res.customer.contracts[0].bookedProduct.hardwareContracts = new List<HardwareContractDTO>() {
                 //    new HardwareContractDTO() {
                 //        id = booked.hardwareContracts.Count == 0 ? Domain.HardwareClasses.SIMONLY : booked.hardwareContracts[0].name
@@ -180,7 +203,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 var p = this.bookingService.Auto(res);
 
                 PortfolioCache pc = this.cache.GetObject<PortfolioCache>(PortfolioCache.globalKey).Result;
-                Transform t = new Transform();
+                ProductMapper t = new ProductMapper();
                 t.PrepareProcessExistingCustomer(res, pc);
                 }
                 catch (Exception e)

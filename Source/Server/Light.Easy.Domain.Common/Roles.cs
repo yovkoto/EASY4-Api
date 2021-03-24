@@ -1,0 +1,37 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Light.Easy.Domain.Common
+{
+    public static class Roles
+    {
+        public const string Hotline = "Hotline";
+        public const string BackOffice = "Backoffice";
+        public const string ShopAdministrator = "ShopAdministrator";
+        public const string PortalAdministrator = "PortalAdministrator";
+        public const string ShopManager = "XTND_ShopManager";
+        public const string ShopEmployee = "ShopEmployee";
+        public const string OrderManager = "Auftragsmanager";
+        public const string CancellationManager = "Stornofreigabe";
+        public const string UserManager = "XTND_Nutzerverwaltung";
+        public const string ProductOrder = "XTND_Produktbestellung";
+
+        public const string AllAfterLogin = "AllAfterLogin";
+        public const string All = "All";
+        public const string E3User = "E3_User";
+        public const string VBtool = "VBtool";
+
+        public static class Positions
+        {
+            public const string Hl = Roles.Hotline;
+            public const string Hal = "Hauptabteilungsleiter";
+            public const string Kam = "KeyAccountManager";
+            public const string Bo = Roles.BackOffice;
+            public const string Vl = "Vertriebsleiter";
+            public const string Vb = "Vertriebsbeauftragter";
+            public const string Nl = "Niederlassungsleiter";
+            public const string Ns = "Niederlassungssupport";
+        }
+    }
+}

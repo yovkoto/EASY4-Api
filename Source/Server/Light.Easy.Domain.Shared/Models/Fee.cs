@@ -4,14 +4,14 @@
     using Light.Easy.Domain.Shared;
     using Newtonsoft.Json;
 
-    public class Fee
-    {
-        public int price { get; set; } 
+    //public class Fee
+    //{
+    //    public int price { get; set; } 
 
-        [JsonProperty("unit")]
-        public string unit { get; set; } = Constants.Units.CurrencyUnit;
+    //    [JsonProperty("unit")]
+    //    public string unit { get; set; } = Constants.Units.CurrencyUnit;
 
-        public Fee(int value) =>
-            this.price = value;
-    }
+    //    public Fee(int value) =>
+    //        this.price = value;
+    //}
 }

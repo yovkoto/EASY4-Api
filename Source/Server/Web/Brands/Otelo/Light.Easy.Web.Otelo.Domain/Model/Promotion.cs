@@ -1,7 +1,9 @@
 ﻿using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Models.Base;
+using Light.Easy.Web.Otelo.Domain.Enums;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,14 +13,18 @@ namespace Light.Easy.Web.Otelo.Domain.Model
     public class Promotion
     {
         [JsonProperty("promotion_id")]
-        public int promotionId { get; set; }
+        public int id { get; set; }
 
         public string name { get; set; }
 
         /// <summary>
         /// e.g. registerMemeber
         /// </summary>
-        public string context { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EPromotionContext context { get; set; }
+
+        [JsonIgnore]
+        public EPromotionType type { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]
         public IEnumerable<string> criteriaTariffIdentifiers { get; set; }
@@ -33,10 +39,35 @@ namespace Light.Easy.Web.Otelo.Domain.Model
     public class PromotionList : OperationResponse, IContainsError, IEasyCompatible
     {
         [JsonProperty("bookable_promotions")]
-        public List<Promotion> data { get; set; }
+        public List<Promotion> bookable { get; set; }
 
-        public object GetData() {
-            return this.data;
+        [JsonProperty("inclusive_promotions")]
+        public List<Promotion> inclusive { get; set; }
+
+        [JsonProperty("implicit_promotions")]
+        public List<Promotion> implicito { get; set; }
+
+        public object GetData()
+        {
+            var res = new List<Promotion>();
+
+            if (this.bookable != null)
+            {
+                this.bookable.ForEach(x => x.type = EPromotionType.bookable);
+                res.AddRange(bookable);
+            }
+            if (this.inclusive != null)
+            {
+                this.inclusive.ForEach(x => x.type = EPromotionType.inclusive);
+                res.AddRange(inclusive);
+            }
+            if (this.implicito != null)
+            {
+                this.implicito.ForEach(x => x.type = EPromotionType.implicito);
+                res.AddRange(implicito);
+            }
+
+            return res;
         }
     }
 }

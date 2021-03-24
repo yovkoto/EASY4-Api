@@ -34,9 +34,9 @@ namespace Light.Easy.Domain.Security
 
             var tokenHandler = new JwtSecurityTokenHandler();
 
-            var securityKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey));
 
-            var credentials = new Microsoft.IdentityModel.Tokens.SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
 
             var header = new JwtHeader(credentials);
 
@@ -58,7 +58,7 @@ namespace Light.Easy.Domain.Security
                 identity = new EasyIdentity() { 
                     Name = username,
                 },
-                Claims = new List<Claim>() { 
+                Claims = new List<Claim>() {
                     new Claim(EasyClaimTypes.Dealer.RetailerName, "lightds"),
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
@@ -140,7 +140,8 @@ namespace Light.Easy.Domain.Security
             return res;
         }
 
-        string GetClaimValue(string key) {
+        string GetClaimValue(string key)
+        {
             if (this.Claims != null)
             {
                 var c = this.Claims.Where(c => c.Type == key).FirstOrDefault();

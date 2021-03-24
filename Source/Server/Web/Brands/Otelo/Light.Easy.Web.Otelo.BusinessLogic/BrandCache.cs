@@ -1,13 +1,17 @@
-﻿using Light.Easy.Domain.Abstractions;
+﻿using Light.Easy.Brand.Abstractions;
+using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Security;
+using Light.Easy.Domain.Services.Mapping;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Web.Otelo.Domain.Model;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
 
@@ -54,11 +58,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         }
     }
 
-    public class PortfolioCache : ICacheable 
-    { 
+    public class PortfolioCache : ICacheable
+    {
         public BrandDTO brand { get; set; }
 
-        public List<TariffApi> products { get; set; }
+        public List<TariffApi> apiProducts { get; set; }
 
         public static string globalKey {
             get
@@ -73,6 +77,58 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 return PortfolioCache.globalKey;
             }
+        }
+    }
+
+    public class PromotionCache : ICacheable {
+        public IEnumerable<Promotion> items { get; set; }
+
+        private readonly EasyPrincipal principal;
+        private readonly ICache cache;
+        private readonly IBrandApiService apiService;
+
+        public PromotionCache(
+            IBrandApiService apiService,
+            ICache cache,
+            EasyPrincipal principal) {
+            this.principal = principal;
+            this.cache = cache;
+            this.apiService = apiService;
+        }
+
+        public string key {
+            get {
+                return $"{ContainerContext.Current.Configuration.AppKey}:delaer:promotion#{this.principal.VoId}";
+            }
+        }
+
+        public IEnumerable<OptionDTO> AsOptions()
+        {
+            return this.items == null ? new List<OptionDTO>() : this.items.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
+        }
+
+        public async Task<IEnumerable<Promotion>> Get() {
+            var data = await this.cache.GetObject<PromotionCache>(this);
+
+            if (data == null)
+            {
+                var api = await ((OteloBrandService)this.apiService).GetPromotionsAsync(new OperationContext()
+                {
+                    principal = this.principal,
+                    model = new Portfolio() { 
+                        market = EMarket.PUC
+                    }
+                });
+
+                if (api.error == null)
+                {
+                    data.items = (List<Promotion>)api.GetData();
+
+                    await this.cache.SetObject(this, Defaults.DefaultCacheLifetime);
+                }
+            }
+
+            return data.items;
         }
     }
 }

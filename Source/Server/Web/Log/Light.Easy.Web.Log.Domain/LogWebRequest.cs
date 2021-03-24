@@ -6,7 +6,8 @@
     [Table("WebRequest", Schema = LogEntityBase.DefaultSchema)]
     public class LogWebRequest : LogEntityBase
     {
-        public LogWebRequest() {
+        public LogWebRequest()
+        {
             this.started = DateTime.Now;
             this.changed = DateTime.Now;
         }

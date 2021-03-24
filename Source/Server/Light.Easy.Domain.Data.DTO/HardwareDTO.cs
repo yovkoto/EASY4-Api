@@ -8,7 +8,7 @@
     using Newtonsoft.Json.Converters;
     using System;
 
-    public class HardwareDTO : BaseModel<string>, IMapFrom<Hardware>
+    public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>
     {
         public string osfKey { get; set; }
 

@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Domain.Data
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System;
+    using System.Linq;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
@@ -13,24 +16,41 @@
 
         public int brandId { get; set; }
 
+        public int businessCases { get; set; }
+
+        public int creditDebitType { get; set; }
+
         public virtual Brand brand { get; set; }
 
         public ICollection<ProductHardware> productHardware { get; set; }
 
+        [NotMapped]
+        [JsonIgnore]
+        public List<EBusinessCase> BusinessCasesList {
+            get {
+                return Enum.GetValues(typeof(EBusinessCase))
+                            .Cast<EBusinessCase>()
+                            .ToList();
+            }
+        }
+
         [JsonIgnore]
         public int? ActivationFee { get; set; }
 
+        //todo: move objects to EPM.Domain
+        /*
         [NotMapped]
-        public Fee ActivationPrice
+        public FeeDTO ActivationPrice
         {
             get
             {
-                return new Fee(this.ActivationFee ?? 0);
+                return new FeeDTO(this.ActivationFee ?? 0);
             }
             set
             {
                 this.ActivationFee = value.price;
             }
         }
+        */
     }
 }

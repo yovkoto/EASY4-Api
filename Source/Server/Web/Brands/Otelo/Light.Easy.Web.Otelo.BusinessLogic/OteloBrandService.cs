@@ -71,14 +71,16 @@
 
         public async Task<PromotionList> GetPromotionsAsync(OperationContext context)
         {
-            PromotionList res = new PromotionList();
+            //PromotionList res = new PromotionList();
 
-            await Task.Run(() =>
-            {
-                res = ((PortfolioService)this.portfolioService).GetPromotions(context);
-            });
+            var res = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
 
-            return res;
+            //await Task.Run(() =>
+            //{
+            //    res = ((PortfolioService)this.portfolioService).GetPromotions(context);
+            //});
+
+            return res.data;
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -95,9 +97,9 @@
 
                 var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Easy.Domain.Common.Enums.EMarket.PUA) { });
 
-                pc.products = new List<TariffApi>();
-                pc.products.AddRange(prodRemotePUC.data);
-                pc.products.AddRange(prodRemotePUA.data);
+                pc.apiProducts = new List<TariffApi>();
+                pc.apiProducts.AddRange(prodRemotePUC.data);
+                pc.apiProducts.AddRange(prodRemotePUA.data);
 
                 await this.cache.SetObject(pc);
             }

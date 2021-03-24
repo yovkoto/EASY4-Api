@@ -1,99 +1,1303 @@
-﻿{
-  "booked_tariff": {
-    "base_tariff_id": "102838211",
-    "base_tariff_name": "otelo Allnet-Flat Go",
-    "basic_fee": 1499,
-    "phone_flat": 5,
-    "sms_flat": 5,
-    "contract_period": 24,
-    "runtime": {
-      "amount": 24,
-      "unit": 3
-    },
-    "hardware_classes": null,
+﻿[
+  {
+    "tariff_identifier": 1,
+    "base_tariff_id": "8646118",
+    "name": "otelo Internet-Flat Maxi 24 Mon",
+    "sms_flat": "none",
+    "phone_flat": "none",
+    "connection_fee": 3999,
+    "basic_fee": 1999,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": false,
+    "single_payment_fee": 0,
     "articles": null,
-    "tariffOptions": null,
-    "availability_restrictions": null,
-    "available_for_contract_renewal": false,
-    "availability": null,
-    "bookable_tariffoptions": null,
-    "tariff_identifier": 55,
-    "name": "Allnet-Flat Go",
-    "promo_code": null,
-    "promotions": null,
-    "tariffoptions": null,
-    "article": null,
-    "hardware_info": null
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
   },
-  "pending_tariff": null,
-  "hardware_contracts": [
-    {
-      "name": "iPhone 12 Mini 64 GB Weiß",
-      "imei": null,
-      "basicFee": null,
-      "status_key": "CAN",
-      "contract_start_date": "2020-12-03",
-      "termination_date": "2020-12-03",
-      "Termination": "2020-12-03T00:00:00",
-      "ContractStart": "2020-12-03T00:00:00"
-    },
-    {
-      "name": "Huawei P Smart 2021 128GB DS Crush Green",
-      "imei": null,
-      "basicFee": null,
-      "status_key": "CAN",
-      "contract_start_date": "2020-11-19",
-      "termination_date": "2020-11-19",
-      "Termination": "2020-11-19T00:00:00",
-      "ContractStart": "2020-11-19T00:00:00"
-    },
-    {
-      "name": "Samsung Galaxy A51 Prism Crush White",
-      "imei": null,
-      "basicFee": null,
-      "status_key": "CAN",
-      "contract_start_date": "2020-12-05",
-      "termination_date": "2020-12-05",
-      "Termination": "2020-12-05T00:00:00",
-      "ContractStart": "2020-12-05T00:00:00"
-    },
-    {
-      "name": "Samsung Galaxy A71 Prism Crush Black",
-      "imei": null,
-      "basicFee": null,
-      "status_key": "CAN",
-      "contract_start_date": "2020-04-09",
-      "termination_date": "2020-04-09",
-      "Termination": "2020-04-09T00:00:00",
-      "ContractStart": "2020-04-09T00:00:00"
-    },
-    {
-      "name": "Xiaomi Redmi Note 9 Pro",
-      "imei": null,
-      "basicFee": null,
-      "status_key": "CAN",
-      "contract_start_date": "2020-07-10",
-      "termination_date": "2020-07-10",
-      "Termination": "2020-07-10T00:00:00",
-      "ContractStart": "2020-07-10T00:00:00"
-    },
-    {
-      "name": "Xiaomi Redmi Note 9 Pro",
-      "imei": null,
-      "basicFee": null,
-      "status_key": "CAN",
-      "contract_start_date": "2020-07-10",
-      "termination_date": "2020-07-10",
-      "Termination": "2020-07-10T00:00:00",
-      "ContractStart": "2020-07-10T00:00:00"
-    }
-  ],
-  "booked_tariffoptions": [],
-  "status_info": null,
-  "active_promotions": [
-    {
-      "promotion_id": 9010,
-      "promotion_name": "PARTIALLYBOOKED"
-    }
-  ]
-}
+  {
+    "tariff_identifier": 2,
+    "base_tariff_id": "10519502",
+    "name": "otelo Internet-Flat 24 Mon",
+    "sms_flat": "none",
+    "phone_flat": "none",
+    "connection_fee": 3999,
+    "basic_fee": 999,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": false,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030531",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 999,
+        "not_bookable_with": [ "3030631", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 999,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 3,
+    "base_tariff_id": "115896730",
+    "name": "otelo Allnet-Flat Classic",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1999,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 4,
+    "base_tariff_id": "115896731",
+    "name": "otelo Allnet-Flat Comfort",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2499,
+    "requires_postident": true,
+    "availability": [ "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 5,
+    "base_tariff_id": "115896732",
+    "name": "otelo Allnet-Flat Max",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2999,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 21,
+    "base_tariff_id": "9817706",
+    "name": "otelo Basic 24 Mon",
+    "sms_flat": "none",
+    "phone_flat": "none",
+    "connection_fee": 3999,
+    "basic_fee": 999,
+    "requires_postident": true,
+    "availability": [ "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030531",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 999,
+        "not_bookable_with": [ "3030631", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 999,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 37,
+    "base_tariff_id": "115896730",
+    "name": "Allnet-Flat Classic Young",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1999,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 55,
+    "base_tariff_id": "125149830",
+    "name": "otelo Allnet-Flat Go",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1499,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 75,
+    "base_tariff_id": "125149830",
+    "name": "Allnet-Flat Go Young",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1499,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 76,
+    "base_tariff_id": "115896731",
+    "name": "Allnet-Flat Comfort Young",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2499,
+    "requires_postident": true,
+    "availability": [ "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 77,
+    "base_tariff_id": "115896732",
+    "name": "Allnet-Flat Max Young",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2999,
+    "requires_postident": true,
+    "availability": [ "presales", "account" ],
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": [
+      {
+        "name": "HW-I-V-SUB15-1",
+        "sub": 1500
+      },
+      {
+        "name": "HW-I-V-SUB10-1",
+        "sub": 1000
+      },
+      {
+        "name": "HW-I-V-SUB0-1",
+        "sub": 0
+      },
+      {
+        "name": "HW-I-V-SUB5-1",
+        "sub": 500
+      },
+      {
+        "name": "HW-I-V-SUB250C-1",
+        "sub": 300
+      },
+      {
+        "name": "HW-I-V-SUB20-1",
+        "sub": 2000
+      }
+    ],
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 79,
+    "base_tariff_id": "130293330",
+    "name": "allmobil Flat M",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1999,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 80,
+    "base_tariff_id": "130293331",
+    "name": "allmobil Flat L",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2499,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 81,
+    "base_tariff_id": "130293332",
+    "name": "allmobil Flat XL",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2999,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": true,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 105,
+    "base_tariff_id": "9817706",
+    "name": "otelo Basic (EL)",
+    "sms_flat": "none",
+    "phone_flat": "none",
+    "connection_fee": 3999,
+    "basic_fee": 999,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": false,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030531",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 999,
+        "not_bookable_with": [ "3030631", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 999,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 106,
+    "base_tariff_id": "125149830",
+    "name": "otelo Go (EL)",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1499,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": false,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 107,
+    "base_tariff_id": "115896730",
+    "name": "otelo Classic (EL)",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 1999,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": false,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  },
+  {
+    "tariff_identifier": 108,
+    "base_tariff_id": "115896732",
+    "name": "otelo Max (EL)",
+    "sms_flat": "all",
+    "phone_flat": "all",
+    "connection_fee": 3999,
+    "basic_fee": 2999,
+    "requires_postident": true,
+    "availability": null,
+    "available_for_mnp": false,
+    "single_payment_fee": 0,
+    "articles": null,
+    "hardware_classes": null,
+    "bookable_tariffoptions": [
+      {
+        "tariffoption_id": "3030731",
+        "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030631" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3030631",
+        "tariffoption_name": "otelo 1 GB Upgrade Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 1,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3030531", "3030731" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031631",
+        "tariffoption_name": "LTE 50 Option",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 500,
+        "not_bookable_with": [ "3031431", "3031531", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 500,
+        "availability": [ "presales" ]
+      },
+      {
+        "tariffoption_id": "3031431",
+        "tariffoption_name": "LTE 50 Option 24 Mon",
+        "automatic_extension": true,
+        "sms_flat": "none",
+        "phone_flat": "none",
+        "duration": {
+          "amount": 24,
+          "unit": "month"
+        },
+        "price": 199,
+        "not_bookable_with": [ "3031531", "3031631", "ID471" ],
+        "requires_contract_summary": null,
+        "basic_fee": 199,
+        "availability": [ "presales" ]
+      }
+    ]
+  }
+]
