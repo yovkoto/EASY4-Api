@@ -25,8 +25,6 @@ namespace Light.Easy.Web.Dsl
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseHttpsRedirection();
-
             app.UseRouting();
 
             app.UseAuthorization();
