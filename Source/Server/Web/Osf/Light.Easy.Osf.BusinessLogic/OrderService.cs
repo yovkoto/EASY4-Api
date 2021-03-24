@@ -35,12 +35,12 @@
             var orderModel = context.model as OrderDTO;
             orderModel = await this.UpdateOrder(orderModel); // We load prices and names
 
-            var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel);
+            var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel); // map to lig document request model
 
-            string contractId = await this.ligService.SendDocumentCable(cs);
+            string contractId = await this.ligService.SendDocumentCable(cs); // TODO SUPPORT ALL TYPES NOT ONLY CABLE HERE
 
-            // save to cache so we can get it when we recieve the document in document callback from LIG
-            await this.cache.SetObject(contractId, orderModel);
+            // save to cache so we can get it when we recieve the document in document-callback from LIG
+            await this.cache.SetObjectAsync(contractId, orderModel);
 
             return true;
         }

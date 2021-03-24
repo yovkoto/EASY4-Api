@@ -36,8 +36,6 @@ namespace Light.Easy.Web.Unity
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseHttpsRedirection();
-
             app.UseRouting();
 
             app.UseAuthorization();

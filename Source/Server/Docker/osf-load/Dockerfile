@@ -1,3 +1,5 @@
 FROM nginx:alpine
 
-COPY . /etc/nginx/
+COPY ./certs /etc/nginx
+
+COPY ./osf-load /etc/nginx/

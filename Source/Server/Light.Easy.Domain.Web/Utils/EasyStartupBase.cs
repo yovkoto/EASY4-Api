@@ -30,6 +30,11 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Domain.Common.Interfaces;
     using System.Reflection;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.IdentityModel.Tokens;
+    using System.Text;
+    using Microsoft.AspNetCore.Mvc.Authorization;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
 
     public class EasyStartupBase
     {
@@ -47,9 +52,12 @@
         // This method gets called by the runtime. Use this method to add services to the container.
         protected void ConfigureServicesBase(IServiceCollection services,
             IEnumerable<Type> consumers = null,
-            IEnumerable<Type> stateMachines = null)
+            IEnumerable<Type> stateMachines = null,
+            params Type[] profileAssemblyMarkerTypes)
         {
             this.AddCache(services);
+
+            services.AddAutoMapper(profileAssemblyMarkerTypes);
 
             services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
@@ -63,11 +71,38 @@
             services.AddSingleton<ICache, Cache>();
 
             services
-                .AddControllers()
-                .AddNewtonsoftJson(options => {
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(x =>
+                {
+                    x.RequireHttpsMetadata = false;
+                    x.SaveToken = false;
+                    x.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuerSigningKey = true,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+
+                        // TODO SECURE IT MORE
+                        ValidateIssuer = false,
+                        ValidateAudience = false,
+                        ValidateLifetime = false // else token has no expiration error
+                    };
+                });
+
+            services.AddAuthorization(options =>
+            {
+                options.DefaultPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+            });
+
+            services
+                .AddControllers(options =>
+                {
+                    options.Filters.Add(new AuthorizeFilter());
+                })
+                .AddNewtonsoftJson(options =>
+                {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-                 });
+                });
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
@@ -221,9 +256,11 @@
             }
 
             app.UseExceptionMiddleware();
-            app.UseHttpsRedirection();
-            app.UseRouting();
+
+            app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseRouting();
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {

@@ -3,8 +3,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "https://localhost:5004",
-      "sslPort": 5004
+      "applicationUrl": "http://localhost:5004"
     }
   },
   "$schema": "http://json.schemastore.org/launchsettings.json",
@@ -14,7 +13,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
-      "applicationUrl": "https://localhost:5004"
+      "applicationUrl": "http://localhost:5004"
     },
     //"IIS Express": {
     //  "commandName": "IISExpress",
@@ -27,8 +26,7 @@
     "Docker": {
       "commandName": "Docker",
       "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/main",
-      "publishAllPorts": true,
-      "useSSL": true
+      "publishAllPorts": true
     }
   }
 }

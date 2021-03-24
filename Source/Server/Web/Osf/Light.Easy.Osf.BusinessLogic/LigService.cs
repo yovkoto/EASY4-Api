@@ -431,12 +431,12 @@
                 var nav = xmlElement.CreateNavigator();
                 var nsmgr = this.GetAllNamespaces(doc);
 
-                string xPathPrefixOutput = "/env:Body/ns5:sendDocumentOmCallbackRequest/ns5:BestaetigeVersandEvent/ns3:bestaetigeVersandOutput";
-                string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/ns3:auftragId", nsmgr).Value;
+                string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
+                string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
-                string xPathPrefixDocument = xPathPrefixOutput + "/ns3:ausgabeDokumente/ns4:dokument";
-                string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/ns4:inhaltBase64", nsmgr).Value;
-                string docName = contractId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/ns4:name", nsmgr).Value;
+                string xPathPrefixDocument = xPathPrefixOutput + "/*[local-name() = 'ausgabeDokumente']/*[local-name() = 'dokument']";
+                string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'inhaltBase64']", nsmgr).Value;
+                string docName = contractId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'name']", nsmgr).Value;
 
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
@@ -454,7 +454,7 @@
                 var response = await request.GetResponse<IBlobFileSaved<string>>();
                 var savedId = response.Message.Id;
 
-                var orderDto = await this.cache.GetObject<OrderDTO>(contractId);
+                var orderDto = await this.cache.GetAndRemoveObjectAsync<OrderDTO>(contractId);
                 if (orderDto != null)
                 {
                     await this.bus.Send<IAddDocumentToOrder>(new

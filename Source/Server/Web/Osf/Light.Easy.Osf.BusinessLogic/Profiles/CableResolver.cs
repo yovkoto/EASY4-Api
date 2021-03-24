@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
 {
     using AutoMapper;
+    using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using System.Collections.Generic;
+    using System.Linq;
 
     public class CableResolver : IValueResolver<OrderDTO, cs, CableContractType[]>
     {
@@ -15,6 +18,8 @@
                 Tariff = new CableContractTypeTariff[source.selections.children.Count]
             }; // one contract per order
 
+            List<Selection> allHardware = new List<Selection>();
+
             // first element is root -> root.Children is the products selected (tariff)
             for (int i = 0; i < source.selections.children.Count; i++)
             {
@@ -26,7 +31,7 @@
                 var tariff = new CableContractTypeTariff()
                 {
                     Name = prodVal.name,
-                    TechType = "Dummy" ,// TODO
+                    TechType = "Dummy",// TODO
                     CancellationPeriod = new RuntimeType() // TODO
                     {
                         Amount = "3",
@@ -48,21 +53,75 @@
                         },
                         Unit = BandwidthUnitType.kbits,
                     },
-
+                    MinimumRuntime = new RuntimeType() // TODO
+                    {
+                        Amount = "24",
+                        PeriodType = RuntimeTypePeriodType.Month,
+                    },
                 };
 
+                List<Selection> opts = new List<Selection>();
                 foreach (var hardware in hardwares)
                 {
                     var hardwareVal = hardware.value;
+                    allHardware.Add(hardwareVal);
 
                     var options = hardware.children;
                     foreach (var option in options)
                     {
                         var optVal = option.value;
+                        opts.Add(optVal);
                     }
                 }
 
+                tariff.Feature = opts.Select(x => x.name).ToArray();
+
+                tariff.Option = new CableProductType[opts.Count];
+
+                for (int optIdx = 0; optIdx < opts.Count; optIdx++)
+                {
+                    var opt = opts[optIdx];
+                    tariff.Option[optIdx] = new CableProductType()
+                    {
+                        TechType = "Dummy",
+                        Name = opt.name,
+                        Feature = new string[] { opt.name },
+                        MinimumRuntime = new RuntimeType() // TODO
+                        {
+                            Amount = "0",
+                            PeriodType = RuntimeTypePeriodType.Month,
+                        },
+                        CancellationPeriod = new RuntimeType() // TODO
+                        {
+                            Amount = "1",
+                            PeriodType = RuntimeTypePeriodType.Month,
+                        },
+                        PriceInfo = new PriceInfoType() // TODO
+                        {
+                            SlidingPrice = new SlidingPriceType[]
+                                            {
+                                                new SlidingPriceType()
+                                                {
+                                                    StartingMonth = "1",
+                                                    MonthlyPriceIncTax = 0.00m,
+                                                },
+                                            },
+                            OneTimeTotalIncTax = 0.00m, // TODO
+                        },
+                    };
+                }
+
                 cableContractType.Tariff[i] = tariff;
+            }
+
+            if (allHardware.Count > 0)
+            {
+                cableContractType.Hardware = allHardware
+                    .Select(x => new MobileContractTypeHardware()
+                    {
+                        Name = x.name
+                    })
+                    .ToArray();
             }
 
             return new CableContractType[] { cableContractType };

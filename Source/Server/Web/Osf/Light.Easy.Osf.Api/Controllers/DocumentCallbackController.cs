@@ -5,8 +5,10 @@
     using System.Threading.Tasks;
     using System.Xml;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
+    [AllowAnonymous]
     [ApiController]
     [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase
@@ -16,12 +18,6 @@
         public DocumentCallbackController(ILigService ligService)
         {
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
-        }
-
-        [HttpGet]
-        public string Get()
-        {
-            return "ok";
         }
 
         [HttpPost]

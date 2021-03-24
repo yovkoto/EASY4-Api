@@ -85,7 +85,7 @@
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            PortfolioCache pc = await this.cache.GetObject<PortfolioCache>(PortfolioCache.globalKey);
+            PortfolioCache pc = await this.cache.GetObjectAsync<PortfolioCache>(PortfolioCache.globalKey);
 
             if (pc == null)
             {
@@ -101,7 +101,7 @@
                 pc.apiProducts.AddRange(prodRemotePUC.data);
                 pc.apiProducts.AddRange(prodRemotePUA.data);
 
-                await this.cache.SetObject(pc);
+                await this.cache.SetObjectAsync(pc);
             }
             //var promotions = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(Constants.Otelo.Markets.Credit, context.principal.VoId) { });
 

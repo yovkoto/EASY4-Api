@@ -4,12 +4,34 @@ drop database easy4_raw;
 create database easy4_raw;
 */
 
-use easy4_raw;
+-- use easy4_raw;
 
 --CREATE SCHEMA type;
 --CREATE SCHEMA log;
 --CREATE SCHEMA epm;
 --CREATE SCHEMA booking;
+
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'type' )
+    EXEC('CREATE SCHEMA [type]');
+GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'log' )
+    EXEC('CREATE SCHEMA [log]');
+GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'epm' )
+    EXEC('CREATE SCHEMA [epm]');
+GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'booking' )
+    EXEC('CREATE SCHEMA [booking]');
+GO
+
 
 if object_id('log.WebRequest') is not null drop table log.WebRequest;
 if object_id('log.Journal') is not null drop table log.Journal;
@@ -102,8 +124,6 @@ create table epm.[Option]
 	activationFee int null,
 	monthlyFee int null
 );
-
-
 
 create table epm.ProductHardware
 (
@@ -279,8 +299,6 @@ create table booking.[Option] (
 	
 	optionId varchar(31),
 
-	context varchar(31) ,
-
 	productId			int null foreign key references booking.[Product](id),
 	bookableProductId	int null foreign key references booking.BookableProduct(id),
 	bookedProductId		int null foreign key references booking.BookedProduct(id),
@@ -441,7 +459,7 @@ insert into epm.OptionExclude(optionId, excludeId) values(1,3);
 insert into epm.OptionExclude(optionId, excludeId) values(1,4);
 
 
-raiserror('no more', 20, -1) with log;
+--raiserror('no more', 20, -1) with log;
 
 
 
@@ -466,18 +484,8 @@ left outer join booking.BookableCondition bc on bc.productId = bp.id
 left join booking.Hardware h on h.productId = bp.id 
 where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
 
-select p.created, p.creator, c.firstname, bp.productId, o.*
-from booking.Process p
-inner join booking.Customer c on c.processId = p.id
-inner join booking.Contract cc on cc.customerId = c.id 
-inner join booking.BookableProduct bp on bp.contractId = cc.id 
-inner join booking.[Option] o on o.bookableProductId = bp.id
-where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
-
 select * from booking.HardwareContract;
 select * from booking.BookableProduct;
-
-select * from booking.
 
 select 
 	b.name as brand,
@@ -498,24 +506,21 @@ inner join type.activationtype ac on ac.id = m.activationtypeId;
 
 
 
+alter table [log].[WebRequest] add detailCode int;
+alter table [log].[WebRequest] add method varchar(15);
+alter table [log].[WebRequest] add container varchar(15);
+
+alter table [log].[WebRequest] add requestHeaders varchar(1024);
+
+-- select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
+-- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
 
-alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
-alter table [easy4_Raw].[log].[WebRequest] add detailCode int;
-alter table [easy4_Raw].[log].[WebRequest] add method varchar(15);
-alter table [easy4_Raw].[log].[WebRequest] add container varchar(15);
+select top 10 * from [log].[WebRequest] order by id desc;
+select top 10 * from [log].[WebRequest] where id > 384 order by id desc;
+select top 10 * from [log].[WebRequest] where operationId = '81EAFD4A-CC8F-47C1-B68C-8BA53AA7E5BC' order by id desc;
+select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
+select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
+select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
-alter table [easy4_Raw].[log].[WebRequest] add requestHeaders varchar(1024);
-alter table [easy4_Raw].[log].[WebRequest] add responseHeaders varchar(1024);
-
-select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
-select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
-
-
-select top 10 * from [easy4_Raw].[log].[WebRequest] order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 384 order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where operationId = '507FF1E1-8E58-45D3-AFE8-9C4AE16EBDCA' order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id in (187, 191) order by id desc;
-select top 10 * from [easy4_Raw].[log].[WebRequest] where id > 45 and id < 49 order by id desc;
-{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}
+--{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}

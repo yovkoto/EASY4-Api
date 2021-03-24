@@ -8,6 +8,7 @@
     [ApiController]
     public class RouterController : ApiController
     {
+        [HttpPost]
         public IActionResult Post(OperationContext operation)
         {
             var pr = EasyPrincipal.FromContext(Request.HttpContext);

@@ -202,7 +202,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 //store it to DB
                 var p = this.bookingService.Auto(res);
 
-                PortfolioCache pc = this.cache.GetObject<PortfolioCache>(PortfolioCache.globalKey).Result;
+                PortfolioCache pc = this.cache.GetObjectAsync<PortfolioCache>(PortfolioCache.globalKey).Result;
                 ProductMapper t = new ProductMapper();
                 t.PrepareProcessExistingCustomer(res, pc);
                 }

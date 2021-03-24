@@ -5,18 +5,18 @@
 
     public abstract class CacheBase : ICache
     {
-        public abstract Task<T> GetObject<T>(string key);
+        public abstract Task<T> GetObjectAsync<T>(string key);
 
-        public abstract Task<T> GetObject<T>(ICacheable item);
+        public abstract Task<T> GetObjecAsynct<T>(ICacheable item);
 
-        public abstract Task<T> GetAndRemoveObject<T>(ICacheable item);
+        public abstract Task SetObjectAsync(string key, object item, int minutesExpiration);
 
-        public abstract Task Remove(string key);
+        public abstract Task SetObjectAsync(ICacheable item, int minutesExpiration);
 
-        public abstract Task SetObject(string key, object item, int minutesExpiration);
+        public abstract Task RemoveAsync(string key);
 
-        //public abstract Task<T> SetObject<T>(ICacheable item);
+        public abstract Task<T> GetAndRemoveObjectAsync<T>(string key);
 
-        public abstract Task SetObject(ICacheable item, int minutesExpiration);
+        public abstract Task<T> GetAndRemoveObjectAsync<T>(ICacheable item);
     }
 }
