@@ -1,5 +1,12 @@
 ﻿namespace ConsoleTester
 {
+    using ConsoleTester.Tests;
+    using MassTransit;
+    using MassTransit.Azure.ServiceBus.Core.Configurators;
+    using MassTransit.MessageData;
+    using Microsoft.Azure.ServiceBus.Primitives;
+    using Microsoft.Extensions.Hosting;
+    using Microsoft.Identity.Client;
     using Newtonsoft.Json;
     using StackExchange.Redis;
     using System;
@@ -7,8 +14,9 @@
 
     class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
+            using Microsoft.Extensions.Hosting.IHost host = CreateHostBuilder(args).Build();
             JsonConvert.DefaultSettings = () => new JsonSerializerSettings
             {
                 //Formatting = Formatting.Indented,
@@ -27,29 +35,92 @@
 
             var con = ConnectionMultiplexer.Connect(options);
 
-            MainAsync(args).Wait();
-        }
+            host.RunAsync();
 
-        private static async Task MainAsync(string[] args)
-        {
             while (true)
             {
                 Console.WriteLine("Press enter to step in");
-                var s = Console.ReadLine();
+                try
+                {
+                    var s = Console.ReadLine();
 
-                if (s == "c")
-                {
-                    new CableTester().Run();
+                    if (s == "c")
+                    {
+                        await new CableTester().Run();
+                    }
+                    else if (s == "o")
+                    {
+                        await new OteloTester().Run();
+                    }
+                    else if (s == "b")
+                    {
+                        await new BookingTester().Run();
+                    }
+                    else if (s == "log")
+                    {
+                        await new WebLogTester().Run(host.Services);
+                    }
                 }
-                else if (s == "o")
+                catch (Exception ex)
                 {
-                    new OteloTester().Run();
-                }
-                else if (s == "b")
-                {
-                    new BookingTester().Run();
+                    Console.WriteLine(ex);
                 }
             }
         }
+
+        static IHostBuilder CreateHostBuilder(string[] args) =>
+          Host.CreateDefaultBuilder(args)
+              .ConfigureServices((context, services) =>
+              {
+                  services
+                          .AddMassTransit(mt =>
+                          {
+                              mt.AddBus(context =>
+                              {
+                                  IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+                                  IBusControl bus = null;
+
+                                  bus = Bus.Factory.CreateUsingAzureServiceBus(cfg =>
+                                  {
+                                      cfg.UseMessageData(messageDataRepository);
+
+                                      AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+                                      {
+                                          IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create("94a82307-893d-4464-93d5-6d6734c92c1b")
+                                                          .WithAuthority(authority)
+                                                          .WithClientSecret("I.yi9KVOLm.b78CE22.aEH0SE3iM4~kxCs")
+                                                          .Build();
+
+                                          var serviceBusAudience = new Uri("https://servicebus.azure.net");
+
+                                          var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
+
+                                          return authResult.AccessToken;
+                                      };
+
+                                      var settings = new HostSettings
+                                      {
+                                          ServiceUri = new Uri("sb://easy4-test.servicebus.windows.net"),
+                                          TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/47268b01-9439-4202-a7c9-7978674507ec")
+                                      };
+
+                                      cfg.Host(settings);
+
+                                      // cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
+                                      // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+
+                                      cfg.UseHealthCheck(context);
+
+                                      cfg.UseDelayedExchangeMessageScheduler();
+                                      cfg.UseInMemoryOutbox();
+                                      cfg.ConfigureEndpoints(context);
+                                  });
+
+                                  return bus;
+                              });
+                          });
+
+                  services.AddMassTransitHostedService();
+              });
     }
 }
