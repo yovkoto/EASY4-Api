@@ -224,7 +224,6 @@
             }
 
             app.UseExceptionMiddleware();
-            app.UseHttpsRedirection();
             app.UseRouting();
             app.UseAuthorization();
 
