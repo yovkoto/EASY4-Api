@@ -74,7 +74,7 @@
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.preactive,
+                orderType = EOrderType.mnp, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 login = new CustomerLogin()
                 {
@@ -87,7 +87,7 @@
 
             context.model = new OrderConfirm()
             {
-                orderType = EOrderType.preactive,
+                orderType = EOrderType.mnp, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 msisdn = DemoOrder.OteloBntProcess.orders[0].config.msisdn,
 

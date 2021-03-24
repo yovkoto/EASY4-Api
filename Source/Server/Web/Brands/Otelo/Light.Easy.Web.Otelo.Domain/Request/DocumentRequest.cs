@@ -13,6 +13,8 @@
 
             if(data.orderType == EOrderType.preactive)
                 this.url = $"/preactive-card/{data.login.username}/activation/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
+            else if (data.orderType == EOrderType.mnp)
+                this.url = $"/product-order-mnp/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 
             this.model = data;
             this.method = System.Net.Http.HttpMethod.Get;

@@ -150,11 +150,12 @@
                 provider = "ALPH_Alphatel",
                 network = "O2",
                 differentCustomer = false,
+                customer = CustomerBntInt,
                 portingDateType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
             },
             config = new OrderConfigDTO()
             {
-                msisdn = "49177500488"
+                msisdn = "49177500489"
             },
             customer = CustomerBntInt,
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,

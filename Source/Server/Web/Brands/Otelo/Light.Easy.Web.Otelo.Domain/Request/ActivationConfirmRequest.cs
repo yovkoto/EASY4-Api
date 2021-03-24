@@ -8,7 +8,11 @@
         public ActivationConfirmRequest(OperationContext context) : base(context)
         {
             var data = this.operation.model as OrderConfirm;
-            this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+
+            if(data.orderType == EOrderType.mnp)
+                this.url = $"/product-order-mnp/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+            else 
+                this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Post;
             this.model = data;
         }

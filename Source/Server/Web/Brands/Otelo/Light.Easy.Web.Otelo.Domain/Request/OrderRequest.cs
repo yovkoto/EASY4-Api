@@ -77,18 +77,26 @@
                     //todo: take the market from tariffid
                     market = Easy.Domain.Common.Enums.EMarket.PUC
                 },
-                mnp = new Model.Mnp.Portation() { 
-                    portingDateType = data.mnp.portingDateType,
-                    msisdn = data.config.msisdn,
-                    network = data.mnp.network,
-                    provider = data.mnp.provider
-                },
                 bill = new Model.Billing.Bill()
                 {
                     type = Model.Billing.EBillType.COMPLETE,
                     subscriptionType = Model.Billing.EBillSubscriptionType.MONTHLY
                 }
             };
+
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+            {
+                order.mnp = new Model.Mnp.Portation()
+                {
+                    portingDateType = data.mnp.portingDateType,
+                    msisdn = data.config.msisdn,
+                    network = data.mnp.network,
+                    provider = data.mnp.provider,
+                    firstname = data.customer.firstname,
+                    surname = data.customer.surname,
+                    birthDate = data.customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                };    
+            }
 
             return order;
         }
