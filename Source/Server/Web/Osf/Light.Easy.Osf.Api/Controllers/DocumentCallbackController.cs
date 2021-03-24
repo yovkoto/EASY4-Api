@@ -5,8 +5,10 @@
     using System.Threading.Tasks;
     using System.Xml;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
 
+    [AllowAnonymous]
     [ApiController]
     [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase
