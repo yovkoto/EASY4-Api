@@ -29,7 +29,7 @@
         [Route("{action}")]
         public async Task<ActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAutoAsync<ProcessDTO, object>(() =>
+            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, object>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -44,7 +44,7 @@
         [Route("promotions")]
         public async Task<ActionResult> GetPromotions(string market, string retailer)
         {
-            return await EasyWrapper<PromotionList>.RunAutoAsync<PromotionList, object>(() =>
+            return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
             {
                 return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {

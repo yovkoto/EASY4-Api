@@ -28,7 +28,7 @@
         [Route("consents")]
         public async Task<ActionResult> GetConsents(string market)
         {
-            return await EasyWrapper<Consents>.RunAutoAsync<Consents, object>(() =>
+            return await EasyWrapper<Consents>.RunAuto<Consents, object>(() =>
             {
                 return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
             },

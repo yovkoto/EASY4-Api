@@ -1,16 +1,17 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Services.Mapping;
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Linq;
 
-    public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>
+    public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError
     {
         public string osfKey { get; set; }
 
-        public List<EBusinessCase> businessCases { get; set; }
+        public EBusinessCase businessCases { get; set; }
 
         public ECreditDebitType creditDebitType { get; set; }
 
@@ -22,6 +23,8 @@
         public List<HardwareContractDTO> hardwareContracts { get; set; }
 
         public List<OptionDTO> options { get; set; }
+
+        public List<PropertyDTO> properties { get; set; }
 
         public bool isCurrent { get; set; }
 

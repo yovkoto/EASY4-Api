@@ -6,17 +6,36 @@
 
     public class EasyException : Exception
     {
-        public object Item { get; set; }
+        public object item { get; set; }
 
-        public string ErrorCode { get; set; }
+        public string errorCode { get; set; }
+
+        public System.Net.HttpStatusCode httpStatus { get; set; }
 
         public new object InnerException { get; set; }
 
         public ApiError apiError { get; set; }
 
+        public ApiError GetError() {
+            if (this.apiError != null)
+                return this.apiError;
+            else
+            {
+                return new ApiError()
+                {
+                    status = (int) (httpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : httpStatus),
+                    title = this.Message,
+                    detail = new ApiErrorDetail() 
+                    { 
+                        code = this.errorCode
+                    }
+                };
+            }
+        }
+
         public EasyException(Exception err)
         {
-            this.ErrorCode = ErrorCodes.Internal.UnknownError;
+            this.errorCode = ErrorCodes.Internal.UnknownError;
 
             this.InnerException = err;
         }
@@ -32,12 +51,26 @@
 
         public EasyException(string code)
         {
-            this.ErrorCode = code;
+            this.errorCode = code;
+        }
+
+        public EasyException(string code, string message) : base(message)
+        {
+            this.errorCode = code;
+        }
+
+        public EasyException(System.Net.HttpStatusCode httpStatus, 
+            string code,
+            string message) : this(code, message)
+        {
+            this.httpStatus = httpStatus;
+
+            this.errorCode = code;
         }
 
         public EasyException(string code, object item) : this(code)
         {
-            this.Item = item;
+            this.item = item;
         }
 
         public EasyException(string code, EasyException exception) : this(code)

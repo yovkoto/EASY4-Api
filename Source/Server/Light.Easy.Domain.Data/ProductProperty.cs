@@ -16,7 +16,7 @@ namespace Light.Easy.Domain.Data
 
         public string value { get; set; }
 
-        public virtual ProductProperty property { get; set; }
+        public virtual PropertyType property { get; set; }
 
         public virtual Product product { get; set; }
     }

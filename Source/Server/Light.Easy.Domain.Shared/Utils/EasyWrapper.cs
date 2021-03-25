@@ -17,6 +17,7 @@
     }
 
     public class EasyWrapper<T>
+        where T : new()
     {
         public T data { get; set; }
 
@@ -58,14 +59,11 @@
             var wrap = new EasyWrapper<T>
             {
                 data = default
-                //Status = EStatus.failed
             };
 
             try
             {
                 wrap.data = runnable.Invoke();
-
-                //wrap.Status = EStatus.ok;
             }
             catch (EasyException aex)
             {
@@ -79,6 +77,40 @@
             if (e != null)
             {
                 ((IContainsError)wrap).AppendError(e);
+            }
+
+            return wrap.data;
+        }
+
+        public static async Task<T> RunInnerAsync<V>(Func<Task<T>> runnable, V model)
+        {
+            EasyException e = null;
+
+            var wrap = new EasyWrapper<T>
+            {
+                data = default
+            };
+
+            try
+            {
+                wrap.data = await runnable.Invoke();
+            }
+            catch (EasyException aex)
+            {
+                e = aex;
+            }
+            catch (Exception ex)
+            {
+                e = new EasyException(ex);
+            }
+
+            if (e != null)
+            {
+                if (wrap.data == null)
+                {
+                    wrap.data = new T();
+                }
+                ((IContainsError)wrap.data).AppendError(e);
             }
 
             return wrap.data;
@@ -111,7 +143,7 @@
             }
             else
             {
-                output = e.error;
+                output = e.error.GetError();
             }
 
             return new ContentResult()
@@ -122,7 +154,7 @@
             };
         }
 
-        public static async Task<ContentResult> RunAutoAsync<S, V>(
+        public static async Task<ContentResult> RunAuto<S, V>(
             Func<S> runnable,
             V model,
             Action<S> completer,
@@ -137,6 +169,22 @@
 
                 completer?.Invoke(rapi);
             });
+
+            return EasyWrapper<S>.GetResult(rapi);
+        }
+
+        public static async Task<ContentResult> RunAutoAsync<S, V>(
+            Func<Task<S>> runnable,
+            V model,
+            Action<S> completer,
+            string compatibility = null)
+            where S : new()
+        {
+            //var rapi = new S();
+
+            var rapi = await EasyWrapper<S>.RunInnerAsync(runnable, model);
+
+            completer?.Invoke(rapi);
 
             return EasyWrapper<S>.GetResult(rapi);
         }

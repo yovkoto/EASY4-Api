@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data;
     using Microsoft.EntityFrameworkCore;
     using System;
+    using System.Linq;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -32,7 +33,12 @@
 
         public async Task<Product> GetByKey(string key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.key == key);
+            return await this.mainRepository.Query()
+                .Where(x => x.key == key)
+                .Include(x => x.properties)
+                    .ThenInclude(z => z.property)
+                .Include(x => x.brand)
+                .FirstOrDefaultAsync();
         }
     }
 }

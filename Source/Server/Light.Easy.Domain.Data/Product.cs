@@ -26,15 +26,15 @@
 
         public ICollection<ProductProperty> properties { get; set; }
 
-        [NotMapped]
-        [JsonIgnore]
-        public List<EBusinessCase> BusinessCasesList {
-            get {
-                return Enum.GetValues(typeof(EBusinessCase))
-                            .Cast<EBusinessCase>()
-                            .ToList();
-            }
-        }
+        //[NotMapped]
+        //[JsonIgnore]
+        //public List<EBusinessCase> BusinessCasesList {
+        //    get {
+        //        return Enum.GetValues(typeof(EBusinessCase))
+        //                    .Cast<EBusinessCase>()
+        //                    .ToList();
+        //    }
+        //}
 
         [JsonIgnore]
         public int? ActivationFee { get; set; }

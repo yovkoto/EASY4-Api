@@ -4,6 +4,8 @@
     using Light.Easy.Domain.Data.DTO;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Common.Enums;
 
     public static class StoreExtensions
     {
@@ -24,7 +26,7 @@
                         id = product.key,
                         name = product.name,
                         osfKey = product.osfKey,
-                        businessCases = product.BusinessCasesList,
+                        businessCases = (EBusinessCase) product.businessCases,
                         hardware = new List<HardwareDTO>()
                     };
 

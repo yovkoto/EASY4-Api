@@ -14,7 +14,7 @@
         [Route("{action}")]
         public async Task<ActionResult> Portfolio()
         {
-            return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
+            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
                 return this.RequestPortfolio();
             },

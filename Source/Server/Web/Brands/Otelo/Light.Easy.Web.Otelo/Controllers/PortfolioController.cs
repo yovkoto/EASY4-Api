@@ -28,7 +28,7 @@
         [Route("bookable-products")]
         public async Task<ActionResult> GetBookableProducts(string market)
         {
-            return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, object>(() =>
+            return await EasyWrapper<BookableProducts>.RunAuto<BookableProducts, object>(() =>
             {
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
@@ -47,7 +47,7 @@
         [Route("portfolio")]
         public async Task<ActionResult> GetPortfolio(string market)
         {
-            return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
+            return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
@@ -62,7 +62,7 @@
         [Route("promotions")]
         public async Task<ActionResult> GetPromotions(string market, string retailer)
         {
-            return await EasyWrapper<PromotionList>.RunAutoAsync<PromotionList, object>(() =>
+            return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
             {
                 return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {

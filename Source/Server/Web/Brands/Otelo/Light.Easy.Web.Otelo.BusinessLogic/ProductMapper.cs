@@ -12,6 +12,7 @@ using Light.Easy.Web.Otelo.Domain.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Light.Easy.Domain.Common.Utils;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
@@ -215,7 +216,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var remoteProduct = portfolio.apiProducts.Where(x => x.id == int.Parse(brandProduct.id)).FirstOrDefault();
 
                     //not configured in epm for anything
-                    if (businessCasesForProduct.Count == 0)
+                    if (businessCasesForProduct == EBusinessCase.undefined)
                     {
                         brandProduct.bookable = false;
                     }
@@ -233,7 +234,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     }
 
                     //MW delivers only bookable products
-                    brandProduct.businessCases.Add(EBusinessCase.bnt);
+                    brandProduct.businessCases |= EBusinessCase.bnt;
 
                     /*
                     if (remoteProduct.Avaialbility.HasFlag(EAvailability.account))
@@ -376,7 +377,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var sim = HardwareClasses.items.Where(x => x.id == HardwareClasses.SIMONLY).First();
 
-            foreach (var bc in currentProduct.businessCases.Distinct())
+            foreach (var bc in currentProduct.businessCases.ToList<EBusinessCase>())
             {
                 if (!service.businessCase.HasFlag(bc))
                     continue;

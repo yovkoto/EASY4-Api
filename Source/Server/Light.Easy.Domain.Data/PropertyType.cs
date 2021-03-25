@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Light.Easy.Domain.Data
 {
-    [Table("Product", Schema = Brand.Schema)]
+    [Table("PropertyType", Schema = Brand.Schema)]
     public class PropertyType : BaseEntity<int>
     {
         public int? parentId { get; set; }

@@ -70,6 +70,8 @@ namespace Light.Easy.Domain.Common
                 public static string InsertFailed = "2x0000002";
                 public static string UpdateFailed = "2x0000003";
                 public static string DeleteFailed = "2x0000004";
+                public static string NotFound = "2x0000005";
+                public static string DataMissmatch = "2x0000006";
             }
         }
 
