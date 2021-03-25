@@ -7,9 +7,9 @@
     [Route("[controller]")]
     public class EasyBaseController : ControllerBase
     {
-        private IMapper mapper;
+        // private IMapper mapper;
 
-        //protected IMapper Mapper => this.mapper ??= this.HttpContext.RequestServices.GetService<IMapper>();
+        // protected IMapper Mapper => this.mapper ??= this.HttpContext.RequestServices.GetService<IMapper>();
 
         public const string PathSeparator = "/";
 
