@@ -3,6 +3,11 @@ version: "3.2"
 services:
   redis:
     image: redis:latest
+    healthcheck:
+      test: ["CMD", "redis-cli","ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     container_name: "redis"
     networks:
       backend:
@@ -12,7 +17,13 @@ services:
 
   rabbit:
     image: masstransit/rabbitmq:latest
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 30s
+      retries: 3
     container_name: "rabbit"
+    hostname: "rabbit"
     networks:
       backend:
     ports:
@@ -21,6 +32,68 @@ services:
     environment:
       - RABBITMQ_DEFAULT_USER=${BUS_USER}
       - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:$ELASTIC_VERSION
+    container_name: elasticsearch
+    hostname: elasticsearch
+    environment:
+      - node.name=elasticsearch
+      #- discovery.seed_hosts=es02
+      - cluster.name=easy4-elastic-cluster
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - bootstrap.memory_lock=true
+      - discovery.type=single-node
+      - ELASTIC_PASSWORD=$ELASTIC_PASSWORD
+      - xpack.security.enabled=$ELASTIC_SECURITY
+    ports:
+      - "9200"
+      - "9300"
+    networks:
+      - elknetwork
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:$ELASTIC_VERSION
+    healthcheck:
+       test: curl -f http://localhost:5601
+    container_name: kibana
+    hostname: kibana
+    environment:
+      - ELASTICSEARCH_USERNAME=$ELASTIC_USERNAME
+      - ELASTICSEARCH_PASSWORD=$ELASTIC_PASSWORD
+    ports:
+      - "5601"
+    links:
+      - elasticsearch:elasticsearch
+    labels:
+      kompose.service.type: LoadBalancer
+    networks: 
+      - elknetwork
+    
+  logstash:
+    image: easy4-logstash:latest
+    build:
+      context: ./Docker/logstash
+      dockerfile: ./Dockerfile
+      args:
+        ELASTIC_VERSION: $ELASTIC_VERSION
+    container_name: logstash
+    hostname: logstash
+    environment:
+      - ELASTICSEARCH_USERNAME=$ELASTIC_USERNAME
+      - ELASTICSEARCH_PASSWORD=$ELASTIC_PASSWORD
+     # - LS_JAVA_OPTS="-Xmx256m -Xms256m" #Not working Error: Could not find or load main class "-Xmx256m
+    ports:
+      - "5044"
+      - "5045"
+      - "9600"
+      - "8089"
+    links:
+      - elasticsearch:elasticsearch
+    labels:
+      kompose.image-pull-policy: Never
+    networks:
+      - elknetwork
 
   easy4-storage:
     image: easy4-storage:latest
@@ -41,15 +114,16 @@ services:
       - ASPNETCORE_URLS=http://+:5007
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
   easy4-osf-load:
     image: easy4-osf-load:latest
+    healthcheck:
+       test: curl -f https://localhost
     build:
       context: ./Docker
       dockerfile: ./osf-load/Dockerfile
@@ -64,6 +138,11 @@ services:
 
   easy4-osf:
     image: easy4-osf:latest
+    healthcheck:
+      test: curl -f http://localhost:5006/swagger
+      interval: 30s
+      timeout: 10s
+      retries: 3
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -81,13 +160,14 @@ services:
       - ASPNETCORE_URLS=http://+:5006
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-gateway-load:
     image: easy4-gateway-load:latest
+    healthcheck:
+       test: curl -f https://localhost
     build:
       context: ./Docker
       dockerfile: ./gateway-load/Dockerfile
@@ -103,6 +183,8 @@ services:
   easy4-gateway:
     image: easy4-gateway
     container_name: easy4-gateway
+    healthcheck:
+       test: curl -f http://localhost:5005
     build:
       context: .
       dockerfile: ./Web/Gateways/Light.Easy.Web.Gateway/Dockerfile
@@ -119,13 +201,14 @@ services:
       - ASPNETCORE_URLS=http://+:5005
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-epm:
     image: easy4-epm
+    healthcheck:
+       test: curl -f http://localhost:5001
     container_name: easy4-epm
     build:
       context: .
@@ -143,14 +226,15 @@ services:
       - ASPNETCORE_URLS=http://+:5001
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - ConnectionStrings__Epm=${EASY_DB_CON_STR}
 
   easy4-log:
     image: easy4-log
+    healthcheck:
+       test: curl -f http://localhost:5007
     container_name: easy4-log
     build:
       context: .
@@ -168,9 +252,8 @@ services:
       - ASPNETCORE_URLS=http://+:5007
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
-      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - ConnectionStrings__Log=${EASY_DB_CON_STR}
 
@@ -179,3 +262,6 @@ networks:
     driver: bridge
   load:
     driver: bridge
+  elknetwork:
+    driver: bridge
+
