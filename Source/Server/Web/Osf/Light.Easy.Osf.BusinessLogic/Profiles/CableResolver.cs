@@ -6,6 +6,8 @@
     using Light.Easy.Osf.Domain.DocumentModels;
     using System.Collections.Generic;
     using System.Linq;
+    using PriceInfoType = Domain.DocumentModels.PriceInfoType;
+    using SlidingPriceType = Domain.DocumentModels.SlidingPriceType;
 
     public class CableResolver : IValueResolver<OrderDTO, cs, CableContractType[]>
     {

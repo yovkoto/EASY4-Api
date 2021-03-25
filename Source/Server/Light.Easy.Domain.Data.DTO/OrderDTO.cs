@@ -27,7 +27,7 @@
         /// </summary>
         public string catId { get; set; }
 
-        public List<ResponseSelectionPrices> totalPrices { get; set; }
+        public PriceInfoType totalPrices { get; set; }
 
         /// <summary>
         /// Represents the basket in the UI
@@ -140,17 +140,50 @@
                     writer.WriteValue(tree.value.type);
 
                     writer.WritePropertyName(nameof(tree.value.prices));
-                    writer.WriteStartArray();
-                    foreach (var item in tree.value.prices)
+                    writer.WriteStartObject();
                     {
+                        writer.WritePropertyName(nameof(tree.value.prices.SlidingPrice));
                         writer.WriteStartObject();
-                        writer.WritePropertyName(nameof(item.Months));
-                        writer.WriteValue(item.Months);
-                        writer.WritePropertyName(nameof(item.Prices));
-                        writer.WriteValue(item.Prices);
+                        {
+                            writer.WritePropertyName(nameof(tree.value.prices.OneTimeTotalNoTax));
+                            writer.WriteValue(tree.value.prices.OneTimeTotalNoTax);
+
+                            writer.WritePropertyName(nameof(tree.value.prices.OneTimeTotalNoTaxSpecified));
+                            writer.WriteValue(tree.value.prices.OneTimeTotalNoTaxSpecified);
+
+                            writer.WritePropertyName(nameof(tree.value.prices.OneTimeTotalIncTax));
+                            writer.WriteValue(tree.value.prices.OneTimeTotalIncTax);
+
+                            writer.WritePropertyName(nameof(tree.value.prices.SlidingPrice));
+                            writer.WriteStartArray();
+                            {
+                                foreach (var item in tree.value.prices.SlidingPrice)
+                                {
+                                    writer.WriteStartObject();
+                                    {
+                                        writer.WritePropertyName(nameof(item.StartingMonth));
+                                        writer.WriteValue(item.StartingMonth);
+
+                                        writer.WritePropertyName(nameof(item.EndMonth));
+                                        writer.WriteValue(item.EndMonth);
+
+                                        writer.WritePropertyName(nameof(item.MonthlyPriceNoTax));
+                                        writer.WriteValue(item.MonthlyPriceNoTax);
+
+                                        writer.WritePropertyName(nameof(item.MonthlyPriceNoTaxSpecified));
+                                        writer.WriteValue(item.MonthlyPriceNoTaxSpecified);
+
+                                        writer.WritePropertyName(nameof(item.MonthlyPriceIncTax));
+                                        writer.WriteValue(item.MonthlyPriceIncTax);
+                                    }
+                                    writer.WriteEndObject();
+                                }
+                            }
+                            writer.WriteEndArray();
+                        }
                         writer.WriteEndObject();
                     }
-                    writer.WriteEndArray();
+                    writer.WriteEndObject();
 
                 }
 

@@ -1327,7 +1327,7 @@
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class PriceInfoType // tuk
+    public partial class PriceInfoType
     {
 
         private SlidingPriceType[] slidingPriceField;
