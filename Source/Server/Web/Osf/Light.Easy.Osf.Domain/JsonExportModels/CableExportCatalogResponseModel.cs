@@ -90,7 +90,7 @@
         public double? Maf { get; set; }
 
         [JsonProperty("price", NullValueHandling = NullValueHandling.Ignore)]
-        public double? Price { get; set; }
+        public decimal? Price { get; set; }
 
         [JsonProperty("initial_selectable", NullValueHandling = NullValueHandling.Ignore)]
         public long? InitialSelectable { get; set; }
@@ -130,8 +130,8 @@
         public bool SimOnly { get; set; }
 
         [JsonProperty("channel")]
-        [JsonConverter(typeof(ChannelConverter))]
-        public Channel Channel { get; set; }
+        // [JsonConverter(typeof(ChannelConverter))]
+        public string Channel { get; set; }
 
         [JsonProperty("available_stock_ind")]
         public bool AvailableStockInd { get; set; }

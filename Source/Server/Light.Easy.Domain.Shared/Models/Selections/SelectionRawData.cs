@@ -15,5 +15,7 @@ namespace Light.Easy.Domain.Shared.Models.Selections
         public string type { get; set; }
 
         public string displayNameCart { get; set; }
+
+        public decimal? price { get; set; }
     }
 }
