@@ -73,7 +73,7 @@ services:
     links:
       - elasticsearch:elasticsearch
     labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: Always
     networks:
       - elknetwork
 
