@@ -3,12 +3,79 @@ version: "3.2"
 services:
   redis:
     image: redis:latest
+    healthcheck:
+      test: ["CMD", "redis-cli","ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
     container_name: "redis"
     networks:
       backend:
     ports:
       - "6379"
     command: ["redis-server", "--requirepass ${REDIS_PASS}"]
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:$ELASTIC_VERSION
+    container_name: elasticsearch
+    hostname: elasticsearch
+    environment:
+      - node.name=elasticsearch
+      #- discovery.seed_hosts=es02
+      - cluster.name=easy4-elastic-cluster
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - bootstrap.memory_lock=true
+      - discovery.type=single-node
+      - ELASTIC_PASSWORD=$ELASTIC_PASSWORD
+      - xpack.security.enabled=$ELASTIC_SECURITY
+    ports:
+      - "9200"
+      - "9300"
+    networks:
+      - elknetwork
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:$ELASTIC_VERSION
+    healthcheck:
+       test: curl -f http://localhost:5601
+    container_name: kibana
+    hostname: kibana
+    environment:
+      - ELASTICSEARCH_USERNAME=$ELASTIC_USERNAME
+      - ELASTICSEARCH_PASSWORD=$ELASTIC_PASSWORD
+    ports:
+      - "5601"
+    links:
+      - elasticsearch:elasticsearch
+    labels:
+      kompose.service.type: LoadBalancer
+    networks: 
+      - elknetwork
+    
+  logstash:
+    image: lightds.azurecr.io/easy4-logstash:latest
+    build:
+      context: ./Docker/logstash
+      dockerfile: ./Dockerfile
+      args:
+        ELASTIC_VERSION: $ELASTIC_VERSION
+    container_name: logstash
+    hostname: logstash
+    environment:
+      - ELASTICSEARCH_USERNAME=$ELASTIC_USERNAME
+      - ELASTICSEARCH_PASSWORD=$ELASTIC_PASSWORD
+     # - LS_JAVA_OPTS="-Xmx256m -Xms256m" #Not working Error: Could not find or load main class "-Xmx256m
+    ports:
+      - "5044"
+      - "5045"
+      - "9600"
+      - "8089"
+    links:
+      - elasticsearch:elasticsearch
+    labels:
+      kompose.image-pull-policy: Never
+    networks:
+      - elknetwork
 
   easy4-storage:
     image: lightds.azurecr.io/easy4-storage:latest
@@ -52,6 +119,14 @@ services:
 
   easy4-osf:
     image: lightds.azurecr.io/easy4-osf:latest
+    healthcheck:
+      test: curl -f http://localhost:5006/swagger
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      redis:
+        condition: service_healthy
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -167,4 +242,6 @@ networks:
   backend:
     driver: bridge
   load:
+    driver: bridge
+  elknetwork:
     driver: bridge
