@@ -127,6 +127,8 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      kibana:
+        condition: service_healthy
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
