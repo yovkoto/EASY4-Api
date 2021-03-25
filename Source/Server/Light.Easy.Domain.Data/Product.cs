@@ -24,6 +24,8 @@
 
         public ICollection<ProductHardware> productHardware { get; set; }
 
+        public ICollection<ProductProperty> properties { get; set; }
+
         [NotMapped]
         [JsonIgnore]
         public List<EBusinessCase> BusinessCasesList {

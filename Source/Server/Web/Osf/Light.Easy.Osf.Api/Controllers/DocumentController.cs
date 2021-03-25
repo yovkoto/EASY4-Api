@@ -86,7 +86,7 @@
                                         */
                                         Option = new MobileProductType[]
                                         {
-                                            /* maybe not needed - */
+                                            /* maybe not needed */
                                             new MobileProductType()
                                             {
                                                 TechType = "24HATAV19",

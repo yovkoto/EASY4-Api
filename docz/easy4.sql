@@ -36,6 +36,8 @@ GO
 if object_id('log.WebRequest') is not null drop table log.WebRequest;
 if object_id('log.Journal') is not null drop table log.Journal;
 
+if object_id('epm.ProductProperty') is not null drop table epm.ProductProperty;
+if object_id('epm.PropertyType') is not null drop table epm.PropertyType;
 if object_id('epm.OptionMap') is not null drop table epm.OptionMap;
 if object_id('epm.OptionExclude') is not null drop table epm.OptionExclude;
 if object_id('epm.producthardware') is not null drop table epm.producthardware;
@@ -152,6 +154,24 @@ create table epm.OptionExclude
 	primary key(optionId, excludeId)
 );
 
+create table epm.PropertyType
+(
+	id int identity(1,1) primary key,
+
+	parentId int null,
+
+	name varchar(63)
+);
+
+create table epm.ProductProperty
+(
+	id int identity(1,1) primary key,
+
+	value varchar(max),
+
+	proertyId int not null foreign key references epm.PropertyType(id),
+	productId int not null foreign key references epm.Product(id)
+);
 
 /*booking*/
 create table booking.Process(

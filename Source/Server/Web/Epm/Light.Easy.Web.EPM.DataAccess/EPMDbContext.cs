@@ -48,6 +48,9 @@
             modelBuilder.Entity<Product>()
                 .HasMany(x => x.productHardware);
 
+            modelBuilder.Entity<Product>()
+                .HasMany(x => x.properties);
+
             modelBuilder.Entity<Hardware>()
                 .HasOne(x => x.brand)
                 .WithMany(x => x.hardware)
@@ -65,6 +68,17 @@
 
             modelBuilder.Entity<ProductHardware>()
                 .HasMany(x => x.optionMaps);
+
+            modelBuilder.Entity<ProductProperty>()
+                .HasOne(x => x.product)
+                .WithMany(x => x.properties)
+                .HasForeignKey(x => x.productId);
+
+            modelBuilder.Entity<ProductProperty>()
+                .HasOne(x => x.product);
+
+            modelBuilder.Entity<ProductProperty>()
+                .HasOne(x => x.property);
         }
     }
 }
