@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Interfaces
+﻿namespace Light.Easy.Domain.Common.Interfaces
 {
+    using System;
+
     public interface IHasPerson
     {
         int salutationId { get; set; }

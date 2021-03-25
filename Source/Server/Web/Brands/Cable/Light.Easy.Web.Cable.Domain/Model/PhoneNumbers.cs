@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-
-namespace Light.Easy.Web.Cable.Domain.Model
+﻿namespace Light.Easy.Web.Cable.Domain.Model
 {
+    using System.Collections.Generic;
+
     public class PhoneNumbers
     {
         public PhoneNumber privatePhoneNumber { get; set; }

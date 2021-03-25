@@ -58,7 +58,8 @@
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context) {
+        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
+        {
             BookableProducts res = new BookableProducts();
 
             await Task.Run(() =>
@@ -73,7 +74,7 @@
         {
             //PromotionList res = new PromotionList();
 
-            var res = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
+            var res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
 
             //await Task.Run(() =>
             //{
@@ -155,7 +156,8 @@
             return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
         }
 
-        public void Test(object someData) {
+        public void Test(object someData)
+        {
 #if !DEBUG
             return;
 #else 

@@ -1,19 +1,19 @@
-﻿using AutoMapper;
-using Light.Easy.Booking.Domain;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Web.Otelo.Domain;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Light.Easy.Web.Otelo.Domain.Model.Customer;
-using Light.Easy.Web.Otelo.Domain.Model.Store;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using AutoMapper;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()

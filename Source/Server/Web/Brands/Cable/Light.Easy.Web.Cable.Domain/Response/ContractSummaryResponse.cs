@@ -8,7 +8,6 @@
 
     public class ContractSummaryResponse : CableBaseResponse, IApiResponse<ContractSummary>
     {
-        public ContractSummary data { get; set; }
-
+        ContractSummary IApiResponse<ContractSummary>.data { get; set; }
     }
 }

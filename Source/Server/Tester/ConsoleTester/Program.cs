@@ -35,7 +35,7 @@
 
             var con = ConnectionMultiplexer.Connect(options);
 
-            host.RunAsync();
+            await host.RunAsync();
 
             while (true)
             {

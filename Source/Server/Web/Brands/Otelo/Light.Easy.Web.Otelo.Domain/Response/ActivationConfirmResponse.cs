@@ -5,6 +5,6 @@
 
     public class ActivationConfirmResponse : OteloBaseResponse, IApiResponse<OrderConfirmed>
     {
-        public OrderConfirmed data { get; set; }
+        public new OrderConfirmed data { get; set; }
     }
 }

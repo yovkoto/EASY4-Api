@@ -193,6 +193,6 @@
 
     public class AuthTokenResponse : OteloBaseResponse, IApiResponse<TokenData>
     {
-        public TokenData data { get; set; }
+        TokenData IApiResponse<TokenData>.data { get; set; }
     }
 }

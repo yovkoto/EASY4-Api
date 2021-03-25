@@ -16,12 +16,13 @@
     {
         OteloBrandService brandOtelo;
 
-        public OteloTester() : base("otelo") 
+        public OteloTester() : base("otelo")
         {
             this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
         }
 
-        public override async Task Run() {
+        public override async Task Run()
+        {
             await this.RunD();
         }
 
@@ -106,7 +107,7 @@
             //brandOtelo.Order(context);
         }
 
-        public async Task RunEC()
+        public void RunEC()
         {
             Dictionary<string, string> apiCalls = new Dictionary<string, string>();
 

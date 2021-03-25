@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json.Serialization;
-
-namespace Light.Easy.Web.Cable.Domain.Model
+﻿namespace Light.Easy.Web.Cable.Domain.Model
 {
+    using System.Text.Json.Serialization;
+
     public enum EPriceType
     {
         undefined = 0,
@@ -26,8 +23,10 @@ namespace Light.Easy.Web.Cable.Domain.Model
         {
             get
             {
-                if (billingFrequency == EPriceType.MONTHLY.ToString()) return EPriceType.MONTHLY;
-                if (billingFrequency == EPriceType.ONCE.ToString()) return EPriceType.ONCE;
+                if (billingFrequency == EPriceType.MONTHLY.ToString())
+                    return EPriceType.MONTHLY;
+                if (billingFrequency == EPriceType.ONCE.ToString())
+                    return EPriceType.ONCE;
 
                 return EPriceType.undefined;
             }

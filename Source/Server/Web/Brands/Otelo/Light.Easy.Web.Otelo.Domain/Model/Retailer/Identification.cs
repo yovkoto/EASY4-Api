@@ -14,6 +14,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Retailer
         public string idCardSignatureDate { get; set; }
 
         [JsonProperty("ident_person")]
-        public string identPerson { get; set; }
+        public new string identPerson { get; set; }
     }
 }

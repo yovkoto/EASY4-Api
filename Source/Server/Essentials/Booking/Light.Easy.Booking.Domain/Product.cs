@@ -96,9 +96,10 @@ namespace Light.Easy.Booking.Domain
         public virtual ICollection<Hardware> bookableHardware { get; set; }
 
         [NotMapped]
-        public EBusinessCase businessCases {
+        public EBusinessCase businessCases
+        {
             get { return (EBusinessCase)this.businessCasesId; }
-            set { this.businessCasesId = (int) value; }
+            set { this.businessCasesId = (int)value; }
         }
     }
 

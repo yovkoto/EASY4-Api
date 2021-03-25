@@ -8,15 +8,10 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Store.Consumers.Listener;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Linq;
     using System.Threading.Tasks;
 
     public class BookingController : EasyBaseController
@@ -36,7 +31,8 @@
 
         [HttpGet]
         [Route("{action}")]
-        public async Task<OperationResponse> Start() {
+        public Task<OperationResponse> Start()
+        {
             var o = DemoOrder.OteloBntProcess;
             var oo = this.mapper.Map<Process>(o);
             this.bookingService.Auto(o);
@@ -62,7 +58,8 @@
         }
 
         [HttpPost]
-        public async Task<OrderDTO> AddDocument(OperationContext context) {
+        public OrderDTO AddDocument(OperationContext context)
+        {
             return this.bookingService.AddDocumentToOrder(context.model as IAddDocumentToOrder);
         }
     }

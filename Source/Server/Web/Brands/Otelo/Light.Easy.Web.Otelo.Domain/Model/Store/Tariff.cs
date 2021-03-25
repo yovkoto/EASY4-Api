@@ -87,7 +87,7 @@
         public bool renewContractFlag { get; set; }
     }
 
-    public class BookableTariff : Tariff 
+    public class BookableTariff : Tariff
     {
         [JsonProperty(PropertyName = "is_current_tariff")]
         public bool isCurrent { get; set; }
@@ -161,8 +161,6 @@
             {
                 return conditions.Where(x => x.requiresContractRenewal && x.includesHardware).Count() > 0;
             }
-
-            return false;
         }
     }
 

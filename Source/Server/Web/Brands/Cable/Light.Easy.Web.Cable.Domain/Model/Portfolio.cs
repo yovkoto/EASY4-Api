@@ -1,11 +1,11 @@
-﻿using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Shared.Context;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Cable.Domain.Model
+﻿namespace Light.Easy.Web.Cable.Domain.Model
 {
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Shared.Context;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public class PortfolioProperty
     {
         public string name { get; set; }
@@ -32,7 +32,8 @@ namespace Light.Easy.Web.Cable.Domain.Model
 
         public string Key
         {
-            get {
+            get
+            {
                 return $"{ContainerContext.Current.Configuration.AppKey}:portfolio";
             }
         }
@@ -46,7 +47,7 @@ namespace Light.Easy.Web.Cable.Domain.Model
     }
 
     public class Selection
-    { 
+    {
         public List<Element> portfolio { get; set; }
     }
 }

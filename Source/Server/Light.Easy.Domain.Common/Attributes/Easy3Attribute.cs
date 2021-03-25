@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Attributes
+﻿namespace Light.Easy.Domain.Common.Attributes
 {
+    using System;
+
     /// <summary>
     /// Dummy attribute to mark field and classes used just for easy3 comaptibilty
     /// </summary>

@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using System;
+    using System.Collections.Generic;
+
     public class ContractDTO
     {
         public string contractId { get; set; }

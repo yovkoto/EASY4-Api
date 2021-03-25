@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
-
-namespace Light.Easy.Domain.Common
+﻿namespace Light.Easy.Domain.Common
 {
+    using System.Collections.Generic;
+
     public static class Constants
     {
-        public static class SalutationDe {
+        public static class SalutationDe
+        {
             public static string Mr = "Herr";
             public static string Mrs = "Frau";
         }
@@ -81,9 +82,10 @@ namespace Light.Easy.Domain.Common
             public const string Dsl = "dsl";
             public const string Unity = "unity";
 
-            public static List<string> All 
+            public static List<string> All
             {
-                get {
+                get
+                {
                     return new List<string>()
                     {
                         BrandKeys.Vodafone, BrandKeys.Otelo, BrandKeys.Cable, BrandKeys.Dsl, BrandKeys.Unity
@@ -126,7 +128,8 @@ namespace Light.Easy.Domain.Common
             public static string ApplicationPdf = "application/pdf";
         }
 
-        public static class HttpHeaders {
+        public static class HttpHeaders
+        {
             public static string Authorization = "Authorization";
 
             public static string XTransaction = "X-Transaction-ID";
@@ -134,7 +137,8 @@ namespace Light.Easy.Domain.Common
 
         public static class Otelo
         {
-            public static class Markets {
+            public static class Markets
+            {
                 public static string Credit = "PUC";
                 public static string Debit = "PUA";
             }

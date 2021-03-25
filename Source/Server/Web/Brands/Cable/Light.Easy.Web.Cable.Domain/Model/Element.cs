@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Linq;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Shared.Utils;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Web.Cable.Domain.Model
+﻿namespace Light.Easy.Web.Cable.Domain.Model
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Utils;
+    using Newtonsoft.Json;
+
     public enum EElementType
     {
         undefined = 0,
@@ -89,8 +87,10 @@ namespace Light.Easy.Web.Cable.Domain.Model
             {
                 string tm = this.SheetTm;
 
-                if (tm == EElementType.Devices.ToString()) return EElementType.Devices;
-                if (tm == EElementType.Optionen.ToString()) return EElementType.Optionen;
+                if (tm == EElementType.Devices.ToString())
+                    return EElementType.Devices;
+                if (tm == EElementType.Optionen.ToString())
+                    return EElementType.Optionen;
 
                 return EElementType.undefined;
             }

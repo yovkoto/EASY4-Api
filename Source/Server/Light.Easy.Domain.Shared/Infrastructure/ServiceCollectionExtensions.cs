@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Domain.Infrastructure
 {
-    using AutoMapper;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Infrastructure;
-    using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;

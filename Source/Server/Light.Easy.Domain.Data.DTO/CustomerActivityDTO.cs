@@ -21,8 +21,6 @@ namespace Light.Easy.Domain.Data.DTO
 
         public EBusinessCase bc { get; set; }
 
-        public EActivationType at { get; set; }
-
         public List<CustomerActionProduct> products { get; set; }
     }
 

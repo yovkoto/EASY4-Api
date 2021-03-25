@@ -1,12 +1,12 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Booking.Domain
+﻿namespace Light.Easy.Booking.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Text;
+
     [Table("Step", Schema = EntityBase.DefaultSchema)]
     public class Step : BaseEntityChanged<int>
     {
@@ -19,7 +19,8 @@ namespace Light.Easy.Booking.Domain
         public virtual Order order { get; set; }
 
         [NotMapped]
-        public ERequestState Status {
+        public ERequestState Status
+        {
             get { return (ERequestState)this.statusId; }
             set { this.statusId = (int)value; }
         }
