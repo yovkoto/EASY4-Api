@@ -36,8 +36,6 @@ services:
 
   kibana:
     image: docker.elastic.co/kibana/kibana:$ELASTIC_VERSION
-    healthcheck:
-       test: curl -f http://localhost:5601
     container_name: kibana
     hostname: kibana
     environment:
@@ -119,11 +117,6 @@ services:
 
   easy4-osf:
     image: lightds.azurecr.io/easy4-osf:latest
-    healthcheck:
-      test: curl -f http://localhost:5006/swagger
-      interval: 30s
-      timeout: 10s
-      retries: 3
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile

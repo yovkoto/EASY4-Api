@@ -54,8 +54,6 @@ services:
 
   kibana:
     image: docker.elastic.co/kibana/kibana:$ELASTIC_VERSION
-    healthcheck:
-       test: curl -f http://localhost:5601
     container_name: kibana
     hostname: kibana
     environment:
@@ -122,8 +120,6 @@ services:
 
   easy4-osf-load:
     image: easy4-osf-load:latest
-    healthcheck:
-       test: curl -f https://localhost
     build:
       context: ./Docker
       dockerfile: ./osf-load/Dockerfile
@@ -138,11 +134,6 @@ services:
 
   easy4-osf:
     image: easy4-osf:latest
-    healthcheck:
-      test: curl -f http://localhost:5006/swagger
-      interval: 30s
-      timeout: 10s
-      retries: 3
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -166,8 +157,6 @@ services:
 
   easy4-gateway-load:
     image: easy4-gateway-load:latest
-    healthcheck:
-       test: curl -f https://localhost
     build:
       context: ./Docker
       dockerfile: ./gateway-load/Dockerfile
@@ -183,8 +172,6 @@ services:
   easy4-gateway:
     image: easy4-gateway
     container_name: easy4-gateway
-    healthcheck:
-       test: curl -f http://localhost:5005
     build:
       context: .
       dockerfile: ./Web/Gateways/Light.Easy.Web.Gateway/Dockerfile
@@ -207,8 +194,6 @@ services:
 
   easy4-epm:
     image: easy4-epm
-    healthcheck:
-       test: curl -f http://localhost:5001
     container_name: easy4-epm
     build:
       context: .
@@ -233,8 +218,6 @@ services:
 
   easy4-log:
     image: easy4-log
-    healthcheck:
-       test: curl -f http://localhost:5007
     container_name: easy4-log
     build:
       context: .
