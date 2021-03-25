@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.State
 {
-    using Automatonymous;
-    using System;
-    using System.Collections.Generic;
-
     //public class BusRequest : SagaStateMachineInstance
     //{
     //    public int CurrentState { get; set; }

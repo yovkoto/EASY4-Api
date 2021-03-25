@@ -1,12 +1,10 @@
-﻿using Light.Easy.Booking.Domain;
-using Light.Easy.Domain.DataAccess;
-using Microsoft.Extensions.Configuration;
-using Microsoft.EntityFrameworkCore;
-using Light.Easy.Domain.Data;
-using Light.Easy.Domain.Data.Context;
-
-namespace Light.Easy.Web.Log.DataAccess
+﻿namespace Light.Easy.Web.Log.DataAccess
 {
+    using Light.Easy.Booking.Domain;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.EntityFrameworkCore;
+    using Light.Easy.Domain.Data.Context;
+
     public class BookingDbContext : EasyDbContext
     {
         public const string ContextKey = "booking";
@@ -74,7 +72,7 @@ namespace Light.Easy.Web.Log.DataAccess
             modelBuilder.Entity<Payment>()
                 .HasOne(x => x.customer)
                 .WithOne(x => x.payment)
-                .HasForeignKey<Payment>(x=>x.customerId);
+                .HasForeignKey<Payment>(x => x.customerId);
 
             modelBuilder.Entity<Contract>()
                 .Property(x => x.id)
@@ -168,7 +166,7 @@ namespace Light.Easy.Web.Log.DataAccess
 
             modelBuilder.Entity<Mnp>()
                 .HasOne(x => x.order)
-                .WithOne(x=>x.mnp)
+                .WithOne(x => x.mnp)
                 .HasForeignKey<Mnp>(x => x.orderId);
 
             modelBuilder.Entity<Mnp>()

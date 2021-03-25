@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
     using System.Linq;
@@ -28,8 +27,10 @@
 
         [NotMapped]
         [JsonIgnore]
-        public List<EBusinessCase> BusinessCasesList {
-            get {
+        public List<EBusinessCase> BusinessCasesList
+        {
+            get
+            {
                 return Enum.GetValues(typeof(EBusinessCase))
                             .Cast<EBusinessCase>()
                             .ToList();

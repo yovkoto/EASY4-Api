@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Web.Otelo.Domain.Model.Validation;
     using Light.Easy.Web.Otelo.Domain.Response;
 

@@ -1,14 +1,10 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Web.Otelo.Domain.Model.Base;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Customer
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Web.Otelo.Domain.Model.Base;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+
     public class Customer : Base.Person
     {
         [JsonProperty("contact_number")]

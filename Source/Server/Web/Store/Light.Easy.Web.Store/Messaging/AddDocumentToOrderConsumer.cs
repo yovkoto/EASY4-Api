@@ -1,19 +1,16 @@
-﻿using Light.Easy.Booking.DataAccess.Abstractions;
-using Light.Easy.Domain.Messaging.Abstractions;
-using MassTransit;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Web.Store.Messaging
+﻿namespace Light.Easy.Web.Store.Messaging
 {
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using MassTransit;
+    using System.Threading.Tasks;
+
     public class AddDocumentToOrderConsumer : IConsumer<IAddDocumentToOrder>
     {
         private readonly IBus bus;
         private readonly IBookingService bookingService;
 
-        public AddDocumentToOrderConsumer(IBus bus, 
+        public AddDocumentToOrderConsumer(IBus bus,
             IBookingService bookingService)
         {
             this.bus = bus;

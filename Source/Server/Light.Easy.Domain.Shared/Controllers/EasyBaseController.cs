@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc
 {
-    using AutoMapper;
-    using Light.Easy.Domain.Shared.Controllers;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.DependencyInjection;
-
     //[ApiController]
     //[Route("[controller]")]
     //public class EasyBaseController : ApiController

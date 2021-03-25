@@ -1,30 +1,25 @@
-﻿using AutoMapper;
-using Light.Easy.Booking.DataAccess.Abstractions;
-using Light.Easy.Brand.Abstractions;
-using Light.Easy.Brand.Domain;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Services.Mapping;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Store.Web;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Light.Easy.Web.Otelo.Domain.Request;
-using Light.Easy.Web.Otelo.Domain.Response;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Linq;
-using System.Threading.Tasks;
-using static Light.Easy.Domain.Common.Constants;
-using Newtonsoft.Json;
-using Light.Easy.Web.Otelo.Domain.Model.Store;
-using Light.Easy.Booking.Domain;
-using Light.Easy.Web.Otelo.Domain.Model.Consent;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+    using Newtonsoft.Json;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+
     internal class CustomerService : BaseService, ICustomerService
     {
         readonly IBrandApiService brandApiService;

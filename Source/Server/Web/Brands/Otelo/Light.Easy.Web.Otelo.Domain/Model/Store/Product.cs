@@ -1,11 +1,10 @@
-﻿using Light.Easy.Web.Otelo.Domain.Model.Booking;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+
     public class Product
     {
         [JsonProperty("tariff_identifier")]

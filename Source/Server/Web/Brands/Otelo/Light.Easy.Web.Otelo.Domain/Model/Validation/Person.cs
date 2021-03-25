@@ -1,13 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Validation
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Validation
 {
-    public enum EPersonTypeValidation {
+    using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+
+    public enum EPersonTypeValidation
+    {
         DELIVERY, BILLING
     }
 

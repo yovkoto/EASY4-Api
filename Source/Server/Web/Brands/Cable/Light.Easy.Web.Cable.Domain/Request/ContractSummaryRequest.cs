@@ -3,9 +3,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Cable.Domain.Model;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
 
     public class ContractSummaryRequest : CableBaseRequest
@@ -19,7 +16,8 @@
             this.url = $"/contractsummary";
         }
 
-        Order FromDTO(OrderDTO input) {
+        Order FromDTO(OrderDTO input)
+        {
             Order tmp = input.supportData as Order;
 
             return tmp;

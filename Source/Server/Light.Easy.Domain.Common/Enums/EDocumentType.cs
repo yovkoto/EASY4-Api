@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Enums
+﻿namespace Light.Easy.Domain.Common.Enums
 {
     /// <summary>
     /// from otelo

@@ -2,9 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Shared.Context;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
 
     public class PortfolioProperty
     {

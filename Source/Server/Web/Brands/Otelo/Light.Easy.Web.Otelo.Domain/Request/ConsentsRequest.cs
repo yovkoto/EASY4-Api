@@ -1,10 +1,7 @@
-﻿using Light.Easy.Domain.Security;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Security;
+
     public class ConsentsRequest : OteloBaseRequest
     {
         public ConsentsRequest(OperationContext operation) : base(operation)

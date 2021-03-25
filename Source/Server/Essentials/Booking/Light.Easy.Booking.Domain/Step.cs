@@ -2,10 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
-    using System;
-    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
-    using System.Text;
 
     [Table("Step", Schema = EntityBase.DefaultSchema)]
     public class Step : BaseEntityChanged<int>

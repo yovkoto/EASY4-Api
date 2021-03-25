@@ -1,13 +1,8 @@
-﻿using Light.Easy.Booking.Domain;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Linq;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Web.Otelo.Domain.Model.Store;
-
-namespace Light.Easy.Web.Otelo.Domain.Utils
+﻿namespace Light.Easy.Web.Otelo.Domain.Utils
 {
+    using System.Collections.Generic;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
+
     public enum ETariffProcess
     {
         ECVVL = 11,

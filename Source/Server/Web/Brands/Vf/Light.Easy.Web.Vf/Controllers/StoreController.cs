@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Web.Vf.Controllers
 {
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Configuration;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Store.Web;
     using Microsoft.AspNetCore.Mvc;

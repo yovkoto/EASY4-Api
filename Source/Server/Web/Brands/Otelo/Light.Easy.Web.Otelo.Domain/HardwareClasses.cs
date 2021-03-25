@@ -1,14 +1,10 @@
-﻿using Light.Easy.Domain.Data;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Services.Mapping;
-using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Domain.Shared.Models.Base;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain
+﻿namespace Light.Easy.Web.Otelo.Domain
 {
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models.Base;
+    using System.Collections.Generic;
+
     public class HardwareClasses
     {
         public const string SIMONLY = "SIM";
@@ -24,14 +20,16 @@ namespace Light.Easy.Web.Otelo.Domain
         };
     }
 
-    public class HardwareClass : BaseModel<string> {
+    public class HardwareClass : BaseModel<string>
+    {
         public FeeDTO fee { get; set; }
 
         public int iid { get; set; }
 
         public int priority { get; set; }
 
-        public HardwareDTO ToDTO() {
+        public HardwareDTO ToDTO()
+        {
             return MappingProfile.MapperInstance.Map<HardwareDTO>(this);
         }
     }

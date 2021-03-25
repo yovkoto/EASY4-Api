@@ -1,20 +1,21 @@
-﻿using Light.Easy.Booking.Domain;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Services.Mapping;
-using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Web.Otelo.Domain;
-using Light.Easy.Web.Otelo.Domain.Enums;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Light.Easy.Web.Otelo.Domain.Model.Store;
-using Light.Easy.Web.Otelo.Domain.Utils;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿
+
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain;
+    using Light.Easy.Web.Otelo.Domain.Enums;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
+    using Light.Easy.Web.Otelo.Domain.Utils;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
     /// <summary>
     /// This class will prepare produts, options etc for booking in the UI
     /// </summary>
@@ -26,7 +27,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <param name="process"></param>
         /// <param name="pc"></param>
         public void PrepareProcessExistingCustomer(ProcessDTO process,
-            PortfolioCache pc) {
+            PortfolioCache pc)
+        {
 
             var cfg = this.GetConfiguration(process);
 
@@ -69,7 +71,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             ContractConfiguration config = new ContractConfiguration()
             {
                 //compatibility so set VVLTarif to current Tariff
-                targetVvlTariff = contract.bookedProduct.id 
+                targetVvlTariff = contract.bookedProduct.id
             };
 
             if (bookable != null && bookable.Count() > 0)
@@ -93,7 +95,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.RenewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
 
                 config.TariffsTW = bookable
-                    .Where(x => x.DoesNotRequiresContractRenewal && !x.isCurrent) 
+                    .Where(x => x.DoesNotRequiresContractRenewal && !x.isCurrent)
                     // todo: +nils && !x.IsCurrentBaseTariff) - not delivered by api
                     .ToList();
 
@@ -423,7 +425,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     sub.options.Add(new OptionDTO()
                     {
                         id = service.id,
-                        mandatory = service.mandatory 
+                        mandatory = service.mandatory
                     });
                 }
             }

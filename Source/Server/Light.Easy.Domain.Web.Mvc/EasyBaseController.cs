@@ -2,7 +2,6 @@
 {
     using AutoMapper;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.DependencyInjection;
 
     [ApiController]
     [Route("[controller]")]

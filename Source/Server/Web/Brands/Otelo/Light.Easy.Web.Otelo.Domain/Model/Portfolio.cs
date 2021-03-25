@@ -1,10 +1,7 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model
+﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using Light.Easy.Domain.Common.Enums;
+
     public class Portfolio
     {
         public EMarket market { get; set; }

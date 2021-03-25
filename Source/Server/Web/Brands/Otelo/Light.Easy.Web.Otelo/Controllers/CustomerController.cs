@@ -9,7 +9,6 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Mvc;
     using System;
     using System.Threading.Tasks;

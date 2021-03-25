@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using System;
-
     public class OrderBilling
     {
         public PersonAddress billingAddress { get; set; }

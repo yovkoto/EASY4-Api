@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using System.Collections.Generic;
@@ -44,7 +43,8 @@
         [JsonProperty("bookable_tariffs")]
         public IEnumerable<BookableTariff> tariffs { get; set; }
 
-        public object GetData() {
+        public object GetData()
+        {
             foreach (var t in this.tariffs)
             {
                 t.availability = new List<string>();

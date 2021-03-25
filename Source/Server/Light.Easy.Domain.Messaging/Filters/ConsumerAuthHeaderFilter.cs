@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using GreenPipes;
     using MassTransit;
     using System.Threading.Tasks;

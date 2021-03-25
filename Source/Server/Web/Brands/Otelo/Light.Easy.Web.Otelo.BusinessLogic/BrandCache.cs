@@ -1,22 +1,21 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Services.Mapping;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class BrandCache : ICacheable
     {
         public string Key => $"{ContainerContext.Current.Configuration.AppKey}:brandPortfolio";
@@ -64,7 +63,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public List<TariffApi> apiProducts { get; set; }
 
-        public static string globalKey {
+        public static string globalKey
+        {
             get
             {
                 return $"{ContainerContext.Current.Configuration.AppKey}:global";
@@ -80,7 +80,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         }
     }
 
-    public class PromotionCache : ICacheable {
+    public class PromotionCache : ICacheable
+    {
         public IEnumerable<Promotion> items { get; set; }
 
         private readonly EasyPrincipal principal;
@@ -90,14 +91,17 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public PromotionCache(
             IBrandApiService apiService,
             ICache cache,
-            EasyPrincipal principal) {
+            EasyPrincipal principal)
+        {
             this.principal = principal;
             this.cache = cache;
             this.apiService = apiService;
         }
 
-        public string Key {
-            get {
+        public string Key
+        {
+            get
+            {
                 return $"{ContainerContext.Current.Configuration.AppKey}:delaer:promotion#{this.principal.VoId}";
             }
         }
@@ -107,7 +111,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return this.items == null ? new List<OptionDTO>() : this.items.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
         }
 
-        public async Task<IEnumerable<Promotion>> Get() {
+        public async Task<IEnumerable<Promotion>> Get()
+        {
             var data = await this.cache.GetObjectAsync<PromotionCache>(this.Key);
 
             if (data == null)
@@ -115,7 +120,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 var api = await ((OteloBrandService)this.apiService).GetPromotionsAsync(new OperationContext()
                 {
                     principal = this.principal,
-                    model = new Portfolio() { 
+                    model = new Portfolio()
+                    {
                         market = EMarket.PUC
                     }
                 });

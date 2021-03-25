@@ -2,9 +2,6 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Error;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class MessageBase
     {

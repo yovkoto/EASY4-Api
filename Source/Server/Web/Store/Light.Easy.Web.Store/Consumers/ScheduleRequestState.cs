@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
-    using Automatonymous;
-    using Light.Easy.Domain.Messaging.Requests.Brand;
-    using MassTransit;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using System;
-
     //public class ScheduleRequestState : // TODO check do you need to rename
     //    MassTransitStateMachine<ScheduleRequest>  
     //{

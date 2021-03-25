@@ -1,12 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Web.Otelo.Domain.Model.Store;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace Light.Easy.Web.Otelo.Domain.Model
+﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+
     public class TariffApi
     {
         [JsonProperty("tariff_identifier")]
@@ -28,8 +27,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("tariffoptions")]
         public List<TariffOption> options { get; set; }
 
-        public bool CanMnp { 
-            get {
+        public bool CanMnp
+        {
+            get
+            {
                 if (this.availabilityRestrictions == null)
                     return true;
                 else

@@ -1,12 +1,9 @@
-﻿using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Context;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+
     public class ValidateAddressRequest : OteloBaseRequest
     {
         public ValidateAddressRequest(OperationContext context) : base(context)

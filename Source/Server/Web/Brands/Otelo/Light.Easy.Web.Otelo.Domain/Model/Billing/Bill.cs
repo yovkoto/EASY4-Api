@@ -1,11 +1,8 @@
-﻿using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Billing
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Billing
 {
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+
     public enum EBillType
     {
         NO, COMPLETE, SHORTENED

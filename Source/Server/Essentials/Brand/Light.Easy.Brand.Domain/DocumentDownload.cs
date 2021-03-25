@@ -1,10 +1,7 @@
-﻿using Light.Easy.Domain.Shared.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Brand.Domain
+﻿namespace Light.Easy.Brand.Domain
 {
+    using Light.Easy.Domain.Shared.Models;
+
     public class DocumentDownload : Easy.Domain.Shared.Models.Document
     {
         /// <summary>

@@ -10,15 +10,12 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Domain.Infrastructure;
     using Microsoft.EntityFrameworkCore;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Booking.BusinessLogic;
-
-    using System.Reflection;
 
     public class Startup : EasyStartupBase
     {

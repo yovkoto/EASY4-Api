@@ -8,11 +8,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class AutoMapperProfile : Profile
     {

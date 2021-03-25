@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Data
 {
     using Light.Easy.Domain.Data.Base;
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 

@@ -1,15 +1,14 @@
-﻿using Light.Easy.Booking.DataAccess.Abstractions;
-using Light.Easy.Booking.Domain;
-using Light.Easy.Domain.DataAccess;
-using Light.Easy.Web.Log.DataAccess;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-
-namespace Light.Easy.Booking.DataAccess
+﻿namespace Light.Easy.Booking.DataAccess
 {
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Web.Log.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, Guid, BookingDbContext>, IOrderRepository
     {
         private readonly BookingDbContext dbContext;
@@ -42,7 +41,8 @@ namespace Light.Easy.Booking.DataAccess
                 .FirstOrDefault();
         }
 
-        public Order AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document) {
+        public Order AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document)
+        {
             var order = this.GetEntity(orderId);
 
             if (order != null)

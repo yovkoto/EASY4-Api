@@ -1,8 +1,5 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Schedule
 {
-    using Automatonymous;
-    using System;
-
     //public class ScheduleRequest :
     //    SagaStateMachineInstance
     //{

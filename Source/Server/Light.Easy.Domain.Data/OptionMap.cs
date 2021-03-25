@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Common.Enums;
-    using Newtonsoft.Json;
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("OptionMap", Schema = Brand.Schema)]

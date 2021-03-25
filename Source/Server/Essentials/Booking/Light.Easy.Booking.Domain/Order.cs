@@ -1,12 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Booking.Domain
+﻿namespace Light.Easy.Booking.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("Order", Schema = EntityBase.DefaultSchema)]
     public class Order : BaseEntityCreatedChanged<Guid>
     {
@@ -39,9 +38,10 @@ namespace Light.Easy.Booking.Domain
         public virtual ICollection<Document> documents { get; set; }
 
         [NotMapped]
-        public EActivationType ActivationType {
+        public EActivationType ActivationType
+        {
             get { return (EActivationType)this.activationTypeId; }
-            set { this.activationTypeId = (int) value; }
+            set { this.activationTypeId = (int)value; }
         }
     }
 }

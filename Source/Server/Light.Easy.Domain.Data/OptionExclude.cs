@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Data
 {
-    using Newtonsoft.Json;
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("OptionExclude", Schema = Brand.Schema)]

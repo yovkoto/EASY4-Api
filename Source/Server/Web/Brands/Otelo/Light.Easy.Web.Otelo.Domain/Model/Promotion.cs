@@ -1,15 +1,12 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Models.Base;
-using Light.Easy.Web.Otelo.Domain.Enums;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model
+﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.Domain.Enums;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
+
     public class Promotion
     {
         [JsonProperty("promotion_id")]

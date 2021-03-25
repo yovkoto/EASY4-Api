@@ -1,16 +1,12 @@
-﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿
+
+namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System;
     using System.Collections.Generic;
-    using System.Security.Cryptography;
-    using System.Text;
     using System.Threading.Tasks;
-    using AutoMapper;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
@@ -23,7 +19,6 @@
     using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
-    using Newtonsoft.Json;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
