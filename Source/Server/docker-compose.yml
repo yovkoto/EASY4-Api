@@ -75,14 +75,11 @@ services:
       dockerfile: ./Dockerfile
       args:
         ELASTIC_VERSION: $ELASTIC_VERSION
+        ELASTICSEARCH_USERNAME: $ELASTIC_USERNAME
+        ELASTICSEARCH_PASSWORD: $ELASTIC_PASSWORD        
     container_name: logstash
     hostname: logstash
-    environment:
-      - ELASTICSEARCH_USERNAME=$ELASTIC_USERNAME
-      - ELASTICSEARCH_PASSWORD=$ELASTIC_PASSWORD
-     # - LS_JAVA_OPTS="-Xmx256m -Xms256m" #Not working Error: Could not find or load main class "-Xmx256m
     ports:
-      - "5044"
       - "5045"
       - "9600"
       - "8089"
