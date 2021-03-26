@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Xml.Serialization;
-
-namespace Light.Easy.Domain.Shared
+﻿namespace Light.Easy.Domain.Shared
 {
 
     //public static class Constants

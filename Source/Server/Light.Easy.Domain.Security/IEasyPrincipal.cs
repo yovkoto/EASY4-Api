@@ -1,17 +1,17 @@
-﻿using Light.Easy.Domain.Common;
-using Microsoft.AspNetCore.Http;
-using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Security.Principal;
-using System.Text;
-using System.Linq;
-using System.Text.Json.Serialization;
-
-namespace Light.Easy.Domain.Security
+﻿namespace Light.Easy.Domain.Security
 {
+    using Light.Easy.Domain.Common;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.IdentityModel.Tokens;
+    using System;
+    using System.Collections.Generic;
+    using System.IdentityModel.Tokens.Jwt;
+    using System.Security.Claims;
+    using System.Security.Principal;
+    using System.Text;
+    using System.Linq;
+    using System.Text.Json.Serialization;
+
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
         EasyIdentity identity;
@@ -27,8 +27,15 @@ namespace Light.Easy.Domain.Security
             return this.Roles != null && this.Roles.Contains(role);
         }
 
+<<<<<<< HEAD
         public static string GetToken(object input) {
             if (input == null) throw new ArgumentNullException();
+=======
+        public static string GetToken(object input)
+        {
+            if (input == null)
+                throw new ArgumentNullException();
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
 
             var principal = input as EasyPrincipal;
 
@@ -50,12 +57,15 @@ namespace Light.Easy.Domain.Security
             return handler.WriteToken(secToken);
         }
 
-        public static EasyPrincipal ForDemo(string username = null) {
-            if (username == null) username = "99999999-004";
+        public static EasyPrincipal ForDemo(string username = null)
+        {
+            if (username == null)
+                username = "99999999-004";
 
             return new EasyPrincipal()
             {
-                identity = new EasyIdentity() { 
+                identity = new EasyIdentity()
+                {
                     Name = username,
                 },
                 Claims = new List<Claim>() {
@@ -68,7 +78,8 @@ namespace Light.Easy.Domain.Security
             };
         }
 
-        public static EasyPrincipal GetSystem() {
+        public static EasyPrincipal GetSystem()
+        {
 
             return new EasyPrincipal()
             {
@@ -86,7 +97,8 @@ namespace Light.Easy.Domain.Security
             };
         }
 
-        public static EasyPrincipal FromContext(HttpContext context) {
+        public static EasyPrincipal FromContext(HttpContext context)
+        {
             var jwt = new JwtSecurityTokenHandler();
 
             EasyPrincipal p = new EasyPrincipal()
@@ -134,8 +146,10 @@ namespace Light.Easy.Domain.Security
             return p;
         }
 
-        public static EasyPrincipal Test(string name) {
-            var p = new EasyPrincipal() { 
+        public static EasyPrincipal Test(string name)
+        {
+            var p = new EasyPrincipal()
+            {
                 Roles = "user".Split(';').ToList()
             };
 
@@ -147,12 +161,13 @@ namespace Light.Easy.Domain.Security
             return p;
         }
 
-        public IEnumerable<Claim> GetClaims() {
+        public IEnumerable<Claim> GetClaims()
+        {
             List<Claim> res = new List<Claim>();
 
             res.Add(new Claim(ClaimTypes.Name, this.identity.Name));
 
-            foreach(var r in this.Roles)
+            foreach (var r in this.Roles)
                 res.Add(new Claim(ClaimTypes.Role, r));
 
             return res;
@@ -170,7 +185,8 @@ namespace Light.Easy.Domain.Security
             return null;
         }
 
-        public string RetailerName {
+        public string RetailerName
+        {
             get
             {
                 return this.GetClaimValue(EasyClaimTypes.Dealer.RetailerName);

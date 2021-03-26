@@ -8,7 +8,6 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using System;
-    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModel<Guid>

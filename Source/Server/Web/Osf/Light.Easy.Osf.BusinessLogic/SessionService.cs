@@ -27,12 +27,11 @@
         {
             var value = await this.cache.GetObjectAsync<ResponseCacheModel>(id);
 
-            if (value == null)
+            return value switch
             {
-                value = await this.SetSession(id);
-            }
-
-            return value;
+                null => await this.SetSession(id),
+                _ => value
+            };
         }
 
         public async Task<ResponseCacheModel> SetSession(string id)

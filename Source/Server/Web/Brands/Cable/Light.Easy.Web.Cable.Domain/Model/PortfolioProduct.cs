@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Web.Cable.Domain.Model
 {
-    using System;
     using System.Collections.Generic;
-    using System.Text;
     using Newtonsoft.Json;
 
     public class PortfolioProduct

@@ -131,7 +131,7 @@
                     value = rawTotalSliding[i + 1];
                 }
 
-                RawSlidingPriceType priceType = new RawSlidingPriceType();
+                var priceType = new RawSlidingPriceType();
 
                 var valueSliding = prices.SlidingPrice
                     .FirstOrDefault(x => x.StartingMonth == value.StartingMonth);
@@ -207,7 +207,7 @@
 
         private void UpdateDFS(Tree<Selection> selections, IDictionary<string, RawPriceInfoType> data, IList<SelectionRawData> rawData)
         {
-            Dictionary<string, PriceInfoType> tempData = new Dictionary<string, PriceInfoType>();
+            var tempData = new Dictionary<string, PriceInfoType>();
             foreach (var key in data.Keys)
             {
                 var value = new PriceInfoType
@@ -374,26 +374,25 @@
         }
 
         private List<SlidingPriceType> MapToSlidingPrice(IList<RawSlidingPriceType> data)
-        => data.Select(x =>
-               {
-                   return new SlidingPriceType
-                   {
-                       EndMonth = ConvertMonth(x.EndMonth),
-                       StartingMonth = ConvertMonth(x.StartingMonth),
-                       MonthlyPriceIncTax = x.MonthlyPriceIncTax,
-                       MonthlyPriceNoTax = x.MonthlyPriceNoTax,
-                       MonthlyPriceNoTaxSpecified = x.MonthlyPriceNoTaxSpecified,
-                   };
+            => data
+                .Select(x =>
+                {
+                    return new SlidingPriceType
+                    {
+                        EndMonth = ConvertMonth(x.EndMonth),
+                        StartingMonth = ConvertMonth(x.StartingMonth),
+                        MonthlyPriceIncTax = x.MonthlyPriceIncTax,
+                        MonthlyPriceNoTax = x.MonthlyPriceNoTax,
+                        MonthlyPriceNoTaxSpecified = x.MonthlyPriceNoTaxSpecified,
+                    };
 
-                   string ConvertMonth(Month month)
-                   {
-                       return month switch
-                       {
-                           Month.notSet => null,
-                           _ => ((int)month).ToString(),
-                       };
-                   }
-               })
-               .ToList();
+                    string ConvertMonth(Month month)
+                            => month switch
+                            {
+                                Month.notSet => null,
+                                _ => ((int)month).ToString(),
+                            };
+                })
+                .ToList();
     }
 }

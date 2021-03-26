@@ -152,8 +152,6 @@
             {
                 return conditions.Where(x => x.requiresContractRenewal && x.includesHardware).Count() > 0;
             }
-
-            return false;
         }
     }
 

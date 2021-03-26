@@ -1,15 +1,11 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Brand.Domain;
-using Light.Easy.Web.Otelo.Domain.Model;
-using Light.Easy.Web.Otelo.Domain.Model.Consent;
-using Light.Easy.Web.Otelo.Domain.Model.Customer;
-using Light.Easy.Web.Otelo.Domain.Model.Document;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Response
+﻿namespace Light.Easy.Web.Otelo.Domain.Response
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Document;
+
     public class CustomerResponse : OteloBaseResponse, IApiResponse<Model.Customer.Customer>
     {
         public new Model.Customer.Customer data { get; set; }

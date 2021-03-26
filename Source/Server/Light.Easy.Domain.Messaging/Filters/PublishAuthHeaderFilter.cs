@@ -3,10 +3,6 @@
     using GreenPipes;
     using Light.Easy.Domain.Common;
     using MassTransit;
-    using Microsoft.AspNetCore.Http;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Linq;
     using System.Threading.Tasks;
 

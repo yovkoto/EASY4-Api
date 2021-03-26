@@ -16,8 +16,8 @@
         private readonly IStoreWebService storeWebService;
         private readonly IBrandContainerService brandService;
 
-        public PortfolioRequestConsumer(IBus bus, 
-            IStoreWebService storeWebService, 
+        public PortfolioRequestConsumer(IBus bus,
+            IStoreWebService storeWebService,
             IBrandContainerService brandService)
         {
             this.bus = bus;
@@ -33,7 +33,7 @@
 
                 this.ListenerId = context.Message.ListenerId;
 
-                Console.WriteLine("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name +")" + context.Message.ListenerId);
+                Console.WriteLine("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
 
                 // respond to initiator
                 this.bus.Publish<IPortfolioRequestAccepted>(new
@@ -49,7 +49,7 @@
                 }).Wait();
 
                 return res;
-                
+
             });
 
             //wrap.data.id = ContainerContext.Current.Configuration.AppKey;
@@ -57,7 +57,8 @@
             await this.Respond(wrap);
         }
 
-        public async Task Respond(BrandDTO data) {
+        public async Task Respond(BrandDTO data)
+        {
             await this.bus.Publish<IPortfolioResponse>(new
             {
                 RequestId = ContainerContext.Current.Configuration.AppKey,

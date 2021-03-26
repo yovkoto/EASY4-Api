@@ -1,16 +1,15 @@
-﻿using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Customer
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
-    public enum EIdCardMedium {
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+
+    public enum EIdCardMedium
+    {
         IDC, EID, PSP, DRL, OTH, TPP, TIC, ERP
     }
 
-    public enum EIdCardType {
+    public enum EIdCardType
+    {
         DE_IDENTIFICATION_CARD, EU_IDENTIFICATION_CARD, PASSPORT, DRIVER_LICENSE, OTHER, TEMPORARY_PASSPORT, TEMPORARY_IDENTIFICATION_CARD, ELECTRONIC_RESIDENCE_PERMIT
     }
 

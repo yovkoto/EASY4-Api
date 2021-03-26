@@ -27,9 +27,10 @@
     public class OperationContextTyped<T> : OperationContext
         where T : class, new()
     {
-        public virtual T model { get; set; }
+        public new virtual T model { get; set; }
 
-        public OperationContext Unwrap() {
+        public OperationContext Unwrap()
+        {
             var o = this as OperationContext;
             o.model = this.model as T;
             return o;
@@ -57,7 +58,8 @@
         /// </summary>
         public string compatibility { get; private set; }
 
-        public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null) {
+        public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
+        {
             OperationContext ctx = new OperationContext();
 
             //ctx.principal = EasyPrincipal.FromContext(httpContext);
@@ -102,7 +104,7 @@
 
         public ApiError apiError { get; set; }
 
-        public string compatibility { get;set; }
+        public string compatibility { get; set; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported

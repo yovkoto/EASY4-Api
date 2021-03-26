@@ -1,10 +1,7 @@
 ﻿namespace Light.Easy.Domain.Messaging
 {
-    using Light.Easy.Domain.Security;
     using System;
-    using System.Collections.Generic;
     using System.Security.Principal;
-    using System.Text;
 
     public class EasyMicroserviceOperation
     {

@@ -24,6 +24,12 @@
         }
 
         [HttpGet("[action]")]
+        public string Test()
+        {
+            return "ok";
+        }
+
+        [HttpGet("[action]")]
         public async Task<string> SendTestMobile()
         {
             var cs = new cs()

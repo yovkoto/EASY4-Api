@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
@@ -11,7 +12,17 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace Light.Easy.Web.Otelo.Domain.Model
+=======
+﻿namespace Light.Easy.Web.Otelo.Domain.Model
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.Domain.Enums;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
+
     public class Promotion
     {
         [JsonProperty("promotion_id")]

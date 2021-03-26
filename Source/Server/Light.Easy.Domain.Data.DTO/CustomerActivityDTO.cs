@@ -1,12 +1,10 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Shared.Models;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+
     public class CustomerActivityDTO : CustomerNba
     {
         public string name { get; set; }
@@ -21,7 +19,11 @@ namespace Light.Easy.Domain.Data.DTO
 
         public EBusinessCase bc { get; set; }
 
+<<<<<<< HEAD
         public List<ProductDTO> products { get; set; }
+=======
+        public List<CustomerActionProduct> products { get; set; }
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
     }
 
     //public class CustomerActionProduct

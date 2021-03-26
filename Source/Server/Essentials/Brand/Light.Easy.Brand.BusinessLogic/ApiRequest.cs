@@ -13,23 +13,27 @@
 
     public class ApiRequest : IApiRequest
     {
-        public ApiRequest() {
+        public ApiRequest()
+        {
             this.headers = new Dictionary<string, string>()
             {
                 { Constants.HttpHeaders.XTransaction, this.requestId.ToString() }
             };
         }
 
-        public ApiRequest(OperationContext context) : this() {
+        public ApiRequest(OperationContext context) : this()
+        {
             this.operation = context;
 
             this.compatibility = context.compatibility;
         }
 
-        public string GetHeaders() {
-            if (this.headers == null) return null;
+        public string GetHeaders()
+        {
+            if (this.headers == null)
+                return null;
 
-            return string.Join( Defaults.DefaultListSeparator, this.headers.Select(x => $"{x.Key}={x.Value}").ToList());
+            return string.Join(Defaults.DefaultListSeparator, this.headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
 
         public string url { get; set; }

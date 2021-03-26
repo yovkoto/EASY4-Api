@@ -3,13 +3,9 @@
     using Light.Easy.Domain.Messaging;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Store.Consumers.Listener;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Linq;
     using System.Threading.Tasks;
 
     public class PortfolioController : EasyBaseController
@@ -29,7 +25,7 @@
             return Ok(r);
         }
 
-        async Task RequestPortfolio() 
+        async Task RequestPortfolio()
         {
             await this.publisher.Publish<IPortfolioRequest>(new
             {

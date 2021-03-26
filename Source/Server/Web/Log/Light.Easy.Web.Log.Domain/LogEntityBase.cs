@@ -1,10 +1,7 @@
-﻿using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Log.Domain
+﻿namespace Light.Easy.Web.Log.Domain
 {
+    using Light.Easy.Domain.Data.Base;
+
     public class LogEntityBase : BaseEntity<int>
     {
         public const string DefaultSchema = "log";

@@ -1,12 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Booking.Domain
+﻿namespace Light.Easy.Booking.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using System;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     public class BookingProductBase : BaseEntity<int>
     {
         public string productId { get; set; }
@@ -96,9 +95,10 @@ namespace Light.Easy.Booking.Domain
         public virtual ICollection<Hardware> bookableHardware { get; set; }
 
         [NotMapped]
-        public EBusinessCase businessCases {
+        public EBusinessCase businessCases
+        {
             get { return (EBusinessCase)this.businessCasesId; }
-            set { this.businessCasesId = (int) value; }
+            set { this.businessCasesId = (int)value; }
         }
     }
 

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Model.Customer;
@@ -29,6 +30,19 @@ namespace Light.Easy.Web.Otelo.Domain.Response
     //}
 
     public class BookableProductsResponse : OteloBaseResponse, IApiResponse<BookableProducts>, IApiAfterApply
+=======
+﻿namespace Light.Easy.Web.Otelo.Domain.Response
+{
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+
+    public class PortfolioResponse : OteloBaseResponse, IApiAfterApply, IApiResponse<IEnumerable<TariffApi>>
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
     {
         public new BookableProducts data { get; set; }
 

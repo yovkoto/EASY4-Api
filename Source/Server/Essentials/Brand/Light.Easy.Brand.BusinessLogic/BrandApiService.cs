@@ -64,7 +64,8 @@
             }
             //
 
-            this.bus.Publish<LogWebRequest>(log, x => {
+            this.bus.Publish<LogWebRequest>(log, x =>
+            {
                 x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.operation.principal));
             });
 
@@ -133,7 +134,8 @@
                     }
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 Console.WriteLine(ex);
             }
 

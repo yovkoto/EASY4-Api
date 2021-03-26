@@ -1,16 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Web.Cable.Domain.Model
+﻿namespace Light.Easy.Web.Cable.Domain.Model
 {
     public class OrderBase
     {
         public Order order { get; set; }
     }
 
-    public class Order 
+    public class Order
     {
         public OrderCable cable { get; set; }
 

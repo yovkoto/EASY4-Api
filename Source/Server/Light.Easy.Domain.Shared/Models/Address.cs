@@ -1,7 +1,7 @@
-﻿using Light.Easy.Domain.Shared.Models.Base;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Shared.Models.Base;
+
     public class Address : BaseModel<string>
     {
         public string street { get; set; }

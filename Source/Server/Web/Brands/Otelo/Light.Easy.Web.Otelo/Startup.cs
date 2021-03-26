@@ -19,16 +19,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.EntityFrameworkCore;
     using System;
-    using System.Linq;
     using System.Collections.Generic;
-    using System.Reflection;
-    using AutoMapper;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Shared.Context;
-    using static Light.Easy.Domain.Common.Constants;
-    using Newtonsoft.Json;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Common;
     using System.Threading.Tasks;
 
     public class Startup : EasyStartupBase
@@ -67,12 +58,21 @@
 
             services.AddWebServices(this.configuration);
 
+<<<<<<< HEAD
             //Task.Run(async () =>
             //{
             //    var sp = services.BuildServiceProvider();
             //    var service = (ICache) sp.GetService(typeof(ICache));
             //    await (new BrandCache(service)).Init();
             //}).Wait();
+=======
+            Task.Run(async () =>
+            {
+                var sp = services.BuildServiceProvider();
+                var service = (ICache)sp.GetService(typeof(ICache));
+                await (new BrandCache(service)).Init();
+            }).Wait();
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
         }
     }
 }

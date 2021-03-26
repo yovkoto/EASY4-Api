@@ -5,7 +5,6 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Messaging.Requests.Brand;
-    using Light.Easy.Web.Store.Consumers.Schedule;
     using MassTransit;
     using Newtonsoft.Json;
     using System;
@@ -117,7 +116,7 @@
                 callback => callback.Then(context =>
                 {
                     var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
-                    
+
                     Console.WriteLine(serObj);
                 })
                 .Finalize());

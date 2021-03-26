@@ -4,18 +4,10 @@
     using DemoData;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.Messaging;
-    using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Store.Consumers.Listener;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Linq;
     using System.Threading.Tasks;
 
     public class CustomerController : EasyBaseController
@@ -35,7 +27,8 @@
 
         [HttpGet]
         [Route("{action}")]
-        public async Task<OperationResponse> Login() {
+        public Task<OperationResponse> Login()
+        {
             var o = DemoOrder.OteloBntProcess;
             var oo = this.mapper.Map<Process>(o);
             this.bookingService.Auto(o);

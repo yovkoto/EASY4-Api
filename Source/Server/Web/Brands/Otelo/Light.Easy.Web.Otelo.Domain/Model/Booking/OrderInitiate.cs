@@ -1,10 +1,7 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Booking
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
+    using Newtonsoft.Json;
+
     public class OrderInitiate : Order
     {
     }
@@ -12,7 +9,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Booking
     /// <summary>
     /// response data for <see cref="OrderInitiate"></see>
     /// </summary>
-    public class OrderInitiated { 
+    public class OrderInitiated
+    {
         [JsonProperty("process_id")]
         public string processId { get; set; }
 

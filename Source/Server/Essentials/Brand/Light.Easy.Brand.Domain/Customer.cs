@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-
-namespace Light.Easy.Brand.Domain
+﻿namespace Light.Easy.Brand.Domain
 {
+    using System.Collections.Generic;
+
     public class Customer
     {
         public string firstname { get; set; }

@@ -3,11 +3,9 @@
     using System;
     using System.Linq;
     using System.Net.Http;
-    using System.Security.Principal;
     using System.Threading.Tasks;
     using System.Web;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
@@ -193,6 +191,6 @@
 
     public class AuthTokenResponse : OteloBaseResponse, IApiResponse<TokenData>
     {
-        public TokenData data { get; set; }
+        TokenData IApiResponse<TokenData>.data { get; set; }
     }
 }

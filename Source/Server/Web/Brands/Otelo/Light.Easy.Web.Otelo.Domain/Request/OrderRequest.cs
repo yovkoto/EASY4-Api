@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
-    using System.Collections.Generic;
+    using Light.Easy.Domain.Security;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -95,7 +94,7 @@
                     firstname = data.customer.firstname,
                     surname = data.customer.surname,
                     birthDate = data.customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso)
-                };    
+                };
             }
 
             return order;

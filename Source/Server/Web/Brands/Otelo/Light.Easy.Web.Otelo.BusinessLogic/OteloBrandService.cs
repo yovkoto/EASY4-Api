@@ -1,16 +1,17 @@
-﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿
+
+namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System;
     using System.Collections.Generic;
+<<<<<<< HEAD
     using System.Security.Cryptography;
     using System.Linq;
+=======
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
     using System.Threading.Tasks;
-    using AutoMapper;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -25,7 +26,6 @@
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
-    using Newtonsoft.Json;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -60,7 +60,8 @@
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context) {
+        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
+        {
             BookableProducts res = new BookableProducts();
 
             await Task.Run(() =>
@@ -75,7 +76,7 @@
         {
             //PromotionList res = new PromotionList();
 
-            var res = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
+            var res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
 
             //await Task.Run(() =>
             //{
@@ -143,7 +144,8 @@
             return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
         }
 
-        public void Test(object someData) {
+        public void Test(object someData)
+        {
 #if !DEBUG
             return;
 #else 

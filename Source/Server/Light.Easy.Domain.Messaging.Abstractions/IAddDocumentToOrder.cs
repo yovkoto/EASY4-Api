@@ -1,10 +1,8 @@
-﻿using Light.Easy.Domain.Shared.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.Abstractions
+﻿namespace Light.Easy.Domain.Messaging.Abstractions
 {
+    using Light.Easy.Domain.Shared.Models;
+    using System;
+
     public interface IAddDocumentToOrder
     {
         public Guid orderId { get; set; }

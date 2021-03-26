@@ -1,12 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using Light.Easy.Brand.Domain;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
-    using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class CustomerRequest : OteloBaseRequest
@@ -84,7 +82,7 @@
             CustomerLogin login = this.operation.model as CustomerLogin;
 
             //if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
-                this.url = $"/customers/{login.username}/documents?channel={OteloBaseRequest.Channel}";
+            this.url = $"/customers/{login.username}/documents?channel={OteloBaseRequest.Channel}";
             //else
             //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
 
@@ -142,7 +140,8 @@
         }
     }
 
-    public class CustomerBookableProductsRequest : OteloBaseRequest {
+    public class CustomerBookableProductsRequest : OteloBaseRequest
+    {
         public CustomerBookableProductsRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
@@ -180,7 +179,8 @@
     /// <summary>
     /// Model to accomplish the Docuemtns request, after successfull TW/VVL. Data model is <see cref="OrderConfirm"/>
     /// </summary>
-    public class CustomerOrderTariffDocuments : OteloBaseRequest {
+    public class CustomerOrderTariffDocuments : OteloBaseRequest
+    {
         public CustomerOrderTariffDocuments(OperationContext context) : base(context)
         {
             var data = this.operation.model as OrderConfirm;
@@ -193,7 +193,8 @@
     /// <summary>
     /// Model to finalize an successfull TW/VVL. Data model is <see cref="OrderConfirm"/>
     /// </summary>
-    public class CustomerOrderTariffConfirm : OteloBaseRequest {
+    public class CustomerOrderTariffConfirm : OteloBaseRequest
+    {
         public CustomerOrderTariffConfirm(OperationContext context) : base(context)
         {
             var data = this.operation.model as OrderConfirm;

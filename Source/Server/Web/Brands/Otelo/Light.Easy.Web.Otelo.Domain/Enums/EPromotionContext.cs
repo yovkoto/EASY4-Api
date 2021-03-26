@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace Light.Easy.Web.Otelo.Domain.Enums
 {
     public enum EPromotionContext
@@ -10,7 +7,7 @@ namespace Light.Easy.Web.Otelo.Domain.Enums
     }
 
     public enum EPromotionType
-    { 
+    {
         bookable, implicito, inclusive
     }
 }

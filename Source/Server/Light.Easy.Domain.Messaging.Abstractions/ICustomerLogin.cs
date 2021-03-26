@@ -1,10 +1,7 @@
-﻿using Light.Easy.Domain.Security;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.Abstractions
+﻿namespace Light.Easy.Domain.Messaging.Abstractions
 {
+    using Light.Easy.Domain.Security;
+
     public interface ICustomerLoginRequest
     {
         OperationContext context { get; set; }

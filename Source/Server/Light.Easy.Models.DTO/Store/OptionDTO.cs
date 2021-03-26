@@ -31,11 +31,7 @@
         public void CreateMappings(IProfileExpression configuration)
             => configuration
                     .CreateMap<Option, OptionDTO>()
-<<<<<<< HEAD:Source/Server/Light.Easy.Domain.Data.DTO/OptionDTO.cs
-                    .ForMember(x => x.Excludes,
-=======
                     .ForMember(x => x.Excludes, 
->>>>>>> sample-saga:Source/Server/Light.Easy.Models.DTO/Store/OptionDTO.cs
                                 y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
 }

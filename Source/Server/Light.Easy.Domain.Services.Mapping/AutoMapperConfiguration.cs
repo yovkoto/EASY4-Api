@@ -1,9 +1,4 @@
-﻿using AutoMapper;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Services.Mapping
+﻿namespace Light.Easy.Domain.Services.Mapping
 {
     public static class AutoMapperConfiguration
     {

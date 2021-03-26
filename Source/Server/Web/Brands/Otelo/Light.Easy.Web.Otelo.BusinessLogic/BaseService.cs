@@ -1,12 +1,9 @@
-﻿using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Common;
-using Light.Easy.Web.Otelo.Domain.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Web.Otelo.Domain.Model;
+
     public class BaseService
     {
         protected IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)

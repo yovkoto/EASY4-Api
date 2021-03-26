@@ -3,7 +3,6 @@ namespace Light.Easy.Web.EPM.Api
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
-    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.EPM.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
@@ -12,7 +11,6 @@ namespace Light.Easy.Web.EPM.Api
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
     using System;
     using System.Collections.Generic;
     using System.Reflection;
@@ -30,7 +28,8 @@ namespace Light.Easy.Web.EPM.Api
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new List<Type> {
+            this.ConfigureServicesBase(services, new List<Type>
+            {
             });
 
             services

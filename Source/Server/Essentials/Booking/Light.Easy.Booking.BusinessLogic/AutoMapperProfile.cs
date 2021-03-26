@@ -1,13 +1,11 @@
-﻿using AutoMapper;
-using Light.Easy.Booking.Domain;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Models.DTO.Booking;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
-namespace Light.Easy.Booking.BusinessLogic
+﻿namespace Light.Easy.Booking.BusinessLogic
 {
+    using AutoMapper;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Models.DTO.Booking;
+    using System.Linq;
+
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
@@ -31,7 +29,7 @@ namespace Light.Easy.Booking.BusinessLogic
             this.CreateMap<ProductDTO, BookableProduct>()
                 .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].id))
                 .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
-                .ForMember(t => t.bookableHardware, s => s.MapFrom(d => d.hardware == null ? null : d.hardware.Select(x => new Hardware() { hardwareId = x.id })) )
+                .ForMember(t => t.bookableHardware, s => s.MapFrom(d => d.hardware == null ? null : d.hardware.Select(x => new Hardware() { hardwareId = x.id })))
                 .ForMember(t => t.id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookedProduct>()

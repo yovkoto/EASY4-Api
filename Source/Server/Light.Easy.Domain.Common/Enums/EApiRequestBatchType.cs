@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Enums
+﻿namespace Light.Easy.Domain.Common.Enums
 {
     /// <summary>
     /// represents what will happen to a batch if a single request fails

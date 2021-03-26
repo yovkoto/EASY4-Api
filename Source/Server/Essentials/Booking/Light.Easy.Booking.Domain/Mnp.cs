@@ -1,13 +1,11 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-using System.Text.Json.Serialization;
-
-namespace Light.Easy.Booking.Domain
+﻿namespace Light.Easy.Booking.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Text.Json.Serialization;
+
     [Table("Mnp", Schema = EntityBase.DefaultSchema)]
     public class Mnp : BaseEntity<int>
     {

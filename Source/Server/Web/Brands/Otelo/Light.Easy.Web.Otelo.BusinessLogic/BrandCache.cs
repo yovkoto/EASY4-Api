@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common;
@@ -68,6 +69,27 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     //}
 
     public class DealerCache : ICacheable
+=======
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+{
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+
+    public class BrandCache : ICacheable
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
     {
         public BrandDTO epmPortfolio { get; set; }
 
@@ -111,6 +133,24 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.Refresh();
             }
             else
+<<<<<<< HEAD
+=======
+                ContainerContext.Current.errors.Add(new Easy.Domain.Shared.Error.EasyException(Constants.ErrorCodes.Brand.EpmProductsMissing));
+
+            return null;
+        }
+    }
+
+    public class PortfolioCache : ICacheable
+    {
+        public BrandDTO brand { get; set; }
+
+        public List<TariffApi> apiProducts { get; set; }
+
+        public static string globalKey
+        {
+            get
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
             {
                 this.tariffs = pc.Result.tariffs;
                 this.promotions = pc.Result.promotions;
@@ -127,13 +167,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 principal = this.principal
             };
 
+<<<<<<< HEAD
             context.model = new Portfolio() { market = Easy.Domain.Common.Enums.EMarket.PUC };
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             var promPUC = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
+=======
+    public class PromotionCache : ICacheable
+    {
+        public IEnumerable<Promotion> items { get; set; }
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
 
             context.model = new Portfolio() { market = Easy.Domain.Common.Enums.EMarket.PUA };
             var prodRemotePUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
 
+<<<<<<< HEAD
             this.tariffs = new List<ProductDTO>();
 
             if (prodRemotePUC.ok)
@@ -155,6 +202,24 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.ProcessProduct(brand, t);
 
             return brand;
+=======
+        public PromotionCache(
+            IBrandApiService apiService,
+            ICache cache,
+            EasyPrincipal principal)
+        {
+            this.principal = principal;
+            this.cache = cache;
+            this.apiService = apiService;
+        }
+
+        public string Key
+        {
+            get
+            {
+                return $"{ContainerContext.Current.Configuration.AppKey}:delaer:promotion#{this.principal.VoId}";
+            }
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
         }
 
         public async Task<BrandDTO> GetBrandCustomer(ContractDTO contract, 
@@ -177,10 +242,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
+<<<<<<< HEAD
         void ProcessProduct(BrandDTO brand,
             ProductDTO tariff)
         {
             var epm = this.epmPortfolio.products.Where(x => x.id == tariff.id).FirstOrDefault();
+=======
+        public async Task<IEnumerable<Promotion>> Get()
+        {
+            var data = await this.cache.GetObjectAsync<PromotionCache>(this.Key);
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
 
             // if not in epm stop
             if (epm != null)
@@ -198,6 +269,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 // current bc is not present in the possible bc's 
                 if ((prod.businessCases & tariff.businessCases) != tariff.businessCases)
                 {
+<<<<<<< HEAD
                     prod.businessCases |= tariff.businessCases;
                 }
 
@@ -216,6 +288,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         id = HardwareClasses.SIMONLY
                     });
                 }
+=======
+                    principal = this.principal,
+                    model = new Portfolio()
+                    {
+                        market = EMarket.PUC
+                    }
+                });
+>>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
 
                 foreach (var h in tariff.hardware)
                 {

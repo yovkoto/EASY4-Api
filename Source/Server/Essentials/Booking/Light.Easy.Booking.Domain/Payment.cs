@@ -1,13 +1,10 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-using System.Text.Json.Serialization;
-
-namespace Light.Easy.Booking.Domain
+﻿namespace Light.Easy.Booking.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Text.Json.Serialization;
+
     [Table("Payment", Schema = EntityBase.DefaultSchema)]
     public class Payment : BaseEntity<int>
     {
@@ -23,7 +20,8 @@ namespace Light.Easy.Booking.Domain
 
         [NotMapped]
         [JsonIgnore]
-        public EPaymentType Type {
+        public EPaymentType Type
+        {
             get { return (EPaymentType)this.typeId; }
             set { this.typeId = (int)value; }
         }

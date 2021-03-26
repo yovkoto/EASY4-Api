@@ -1,8 +1,8 @@
-﻿using Newtonsoft.Json;
-using System.Collections.Generic;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+
     /// <summary>
     /// This class represents what type of advertisment a customer is accepting
     /// </summary>

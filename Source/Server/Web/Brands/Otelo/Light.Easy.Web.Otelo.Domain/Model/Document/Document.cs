@@ -1,15 +1,14 @@
-﻿using Light.Easy.Brand.Domain;
-using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using Light.Easy.Web.Otelo.Domain.Model.Booking;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System.Collections.Generic;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Document
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Document
 {
+    using Light.Easy.Brand.Domain;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
+
     public class Document : DocumentDownload
     {
         [JsonProperty("document_identifier")]
@@ -17,7 +16,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Document
 
         [JsonProperty("document_type")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EDocumentType type { get; set; }
+        public new EDocumentType type { get; set; }
 
         /// <summary>
         /// Contains base64 data
@@ -25,7 +24,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Document
         public string document { get; set; }
 
         [JsonProperty("content_type")]
-        public string contentType { get; set; }
+        public new string contentType { get; set; }
 
         public EOrderType orderType { get; set; }
 

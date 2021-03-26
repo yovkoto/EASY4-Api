@@ -5,11 +5,9 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Linq;
     using MassTransit;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Messaging.Delivery;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;

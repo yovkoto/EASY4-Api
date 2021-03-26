@@ -1,10 +1,7 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Retailer
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Retailer
 {
+    using Newtonsoft.Json;
+
     public class Identification : Customer.Identification
     {
         [JsonProperty("id_card_valid_to")]
@@ -14,6 +11,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Retailer
         public string idCardSignatureDate { get; set; }
 
         [JsonProperty("ident_person")]
-        public string identPerson { get; set; }
+        public new string identPerson { get; set; }
     }
 }
