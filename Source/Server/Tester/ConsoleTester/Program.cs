@@ -1,6 +1,7 @@
 ﻿namespace ConsoleTester
 {
     using ConsoleTester.Tests;
+    using Light.Easy.Domain.Security;
     using MassTransit;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using MassTransit.MessageData;
@@ -35,7 +36,7 @@
 
             var con = ConnectionMultiplexer.Connect(options);
 
-            await host.RunAsync();
+            host.RunAsync(); // don't await it here
 
             while (true)
             {
@@ -60,12 +61,17 @@
                     {
                         await new WebLogTester().Run(host.Services);
                     }
+                    else if (s == "token")
+                    {
+                        Console.WriteLine(EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+                    }
                 }
                 catch (Exception ex)
                 {
                     Console.WriteLine(ex);
                 }
             }
+
         }
 
         static IHostBuilder CreateHostBuilder(string[] args) =>
