@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic;
-
-    public class InstalledBaseRequestModel : ApiRequest, IApiRequest
+    public class InstalledBaseRequestModel
     {
         public string Id { get; set; }
 
