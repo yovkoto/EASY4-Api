@@ -35,7 +35,7 @@
         {
             BrandDTO brand = new BrandDTO() { id = ContainerContext.Current.Configuration.AppKey };
 
-            brand = await this.cache.GetObjecAsynct<BrandDTO>(brand);
+            brand = await this.cache.GetObjectAsync<BrandDTO>(brand);
 
             if (brand == null)
             {

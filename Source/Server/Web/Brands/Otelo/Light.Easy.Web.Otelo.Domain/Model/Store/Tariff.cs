@@ -27,9 +27,6 @@
 
     public class Tariff : Store.Product
     {
-        [JsonProperty("base_tariff_id")]
-        public string baseTariffId { get; set; }
-
         [JsonProperty("base_tariff_name")]
         public string baseTariffName { get; set; }
 
@@ -49,16 +46,7 @@
 
         public Base.Runtime runtime { get; set; }
 
-        [JsonProperty("hardware_classes")]
-        public List<Store.Hardware> hardwareClasses { get; set; }
-
         public List<Store.Article> articles { get; set; }
-
-        [JsonProperty("tariffoptions")]
-        public List<TariffOption> options { get; set; }
-
-        [JsonProperty("availability_restrictions")]
-        public AvailabilityRestrictions availabilityRestrictions { get; set; }
 
         //[JsonProperty("available_for_contract_renewal")]
         //public bool availableForContractRenewal { get; set; }
@@ -87,7 +75,7 @@
         public bool renewContractFlag { get; set; }
     }
 
-    public class BookableTariff : Tariff 
+    public class BookableTariff : Tariff
     {
         [JsonProperty(PropertyName = "is_current_tariff")]
         public bool isCurrent { get; set; }
@@ -97,6 +85,9 @@
 
         [JsonProperty(PropertyName = "available_conditions")]
         public List<BookableConditionDTO> conditions { get; set; }
+
+        [JsonIgnore]
+        public EBusinessCase businessCase { get; set; }
 
         [JsonIgnore]
         public bool RequiresContractRenewal

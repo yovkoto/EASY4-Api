@@ -7,13 +7,15 @@
     {
         public abstract Task<T> GetObjectAsync<T>(string key);
 
-        public abstract Task<T> GetObjecAsynct<T>(ICacheable item);
+        public abstract Task<T> GetObjectAsync<T>(ICacheable item);
 
         public abstract Task SetObjectAsync(string key, object item, int minutesExpiration);
 
         public abstract Task SetObjectAsync(ICacheable item, int minutesExpiration);
 
         public abstract Task RemoveAsync(string key);
+
+        public abstract Task Refresh(string key);
 
         public abstract Task<T> GetAndRemoveObjectAsync<T>(string key);
 

@@ -74,16 +74,5 @@
             },
             null, null);
         }
-
-        //[HttpGet]
-        //[Route("{action}")]
-        //public async Task<ActionResult> Portfolio()
-        //{
-        //    return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
-        //    {
-        //        return this.RequestPortfolio();
-        //    },
-        //    null, null);
-        //}
     }
 }

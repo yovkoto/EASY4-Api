@@ -169,7 +169,7 @@ create table epm.ProductProperty
 
 	value varchar(max),
 
-	proertyId int not null foreign key references epm.PropertyType(id),
+	propertyId int not null foreign key references epm.PropertyType(id),
 	productId int not null foreign key references epm.Product(id)
 );
 
@@ -232,6 +232,7 @@ create table booking.Contract (
 	id int identity(1,1) primary key,
 	
 	contractId varchar(31),
+	msisdn     varchar(31),
 	created	datetime null,
 
 	customerId int foreign key references booking.Customer(id),
@@ -322,6 +323,8 @@ create table booking.[Option] (
 	
 	optionId varchar(31),
 
+	promotionType int,
+
 	productId			int null foreign key references booking.[Product](id),
 	bookableProductId	int null foreign key references booking.BookableProduct(id),
 	bookedProductId		int null foreign key references booking.BookedProduct(id),
@@ -410,6 +413,24 @@ create table [log].[Journal]
 
 
 /*demo data*/
+set identity_insert epm.PropertyType on;
+insert into epm.PropertyType(id, parentId, name) values(1, null, 'Brands');
+insert into epm.PropertyType(id, parentId, name) values(100, 1, 'vf');
+insert into epm.PropertyType(id, parentId, name) values(101, 100, 'products');
+
+insert into epm.PropertyType(id, parentId, name) values(200, 1, 'otelo');
+insert into epm.PropertyType(id, parentId, name) values(201, 200, 'products');
+
+insert into epm.PropertyType(id, parentId, name) values(300, 1, 'cable');
+insert into epm.PropertyType(id, parentId, name) values(301, 300, 'products');
+
+insert into epm.PropertyType(id, parentId, name) values(400, 1, 'dsl');
+insert into epm.PropertyType(id, parentId, name) values(401, 400, 'products');
+
+insert into epm.PropertyType(id, parentId, name) values(500, 1, 'unity');
+insert into epm.PropertyType(id, parentId, name) values(501, 500, 'products');
+set identity_insert epm.PropertyType off;
+
 insert into [type].[businesscase](id,name) values(1,'bnt');
 insert into [type].[businesscase](id,name) values(2,'vvl');
 insert into [type].[businesscase](id,name) values(3,'tw');

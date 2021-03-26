@@ -17,7 +17,7 @@ namespace Light.Easy.Web.EPM.BusinessLogic
                 .ForMember(t => t.value, s => s.MapFrom(d => d.value));
 
             this.CreateMap<int, FeeDTO>()
-                .ForMember(t => t.Price, s => s.MapFrom(d => d));
+                .ForMember(t => t.price, s => s.MapFrom(d => d));
         }
     }
 }

@@ -38,7 +38,7 @@
 
         public string method { get; set; }
 
-        public int detailCode { get; set; }
+        public string detailCode { get; set; }
 
         public string url { get; set; }
     }

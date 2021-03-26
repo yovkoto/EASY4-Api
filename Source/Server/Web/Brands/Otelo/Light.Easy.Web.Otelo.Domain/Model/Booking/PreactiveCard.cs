@@ -3,6 +3,7 @@
     using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
@@ -15,9 +16,9 @@
         public EMarket market { get; set; }
 
         [JsonProperty("preactivated_tariff")]
-        public TariffApi preactivatedTariff { get; set; }
+        public Product preactivatedTariff { get; set; }
 
         [JsonProperty("activatable_tariffs")]
-        public List<TariffApi> activatableTariffs { get; set; }
+        public List<Product> activatableTariffs { get; set; }
     }
 }

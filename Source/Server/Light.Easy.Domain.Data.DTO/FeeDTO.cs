@@ -6,15 +6,13 @@
 
     public class FeeDTO
     {
-        [JsonProperty("price")]
-        public int Price { get; set; } 
+        public int price { get; set; }
 
-        [JsonProperty("unit")]
-        public string Unit { get; set; } = Constants.Units.CurrencyUnit;
+        public string unit { get; set; } = Constants.Units.CurrencyUnit;
 
         public FeeDTO() { }
 
         public FeeDTO(int value) =>
-            this.Price = value;
+            this.price = value;
     }
 }

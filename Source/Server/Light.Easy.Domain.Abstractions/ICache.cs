@@ -6,7 +6,7 @@
     {
         Task<T> GetObjectAsync<T>(string key);
 
-        Task<T> GetObjecAsynct<T>(ICacheable item);
+        Task<T> GetObjectAsync<T>(ICacheable item);
 
         Task SetObjectAsync(string key, object item, int minutesExpiration = 0);
 
@@ -17,6 +17,8 @@
         Task<T> GetAndRemoveObjectAsync<T>(string key);
 
         Task RemoveAsync(string key);
+
+        Task Refresh(string key);
     }
 
     public interface ICacheable

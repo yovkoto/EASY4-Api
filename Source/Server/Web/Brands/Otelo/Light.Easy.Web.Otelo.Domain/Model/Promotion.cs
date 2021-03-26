@@ -1,12 +1,14 @@
 ﻿using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
+using Light.Easy.Domain.Services.Mapping;
 using Light.Easy.Domain.Shared.Models.Base;
 using Light.Easy.Web.Otelo.Domain.Enums;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace Light.Easy.Web.Otelo.Domain.Model
 {
@@ -24,7 +26,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         public EPromotionContext context { get; set; }
 
         [JsonIgnore]
-        public EPromotionType type { get; set; }
+        public EPromotionType promotionType { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]
         public IEnumerable<string> criteriaTariffIdentifiers { get; set; }
@@ -53,17 +55,17 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 
             if (this.bookable != null)
             {
-                this.bookable.ForEach(x => x.type = EPromotionType.bookable);
+                this.bookable.ForEach(x => x.promotionType = EPromotionType.bookable);
                 res.AddRange(bookable);
             }
             if (this.inclusive != null)
             {
-                this.inclusive.ForEach(x => x.type = EPromotionType.inclusive);
+                this.inclusive.ForEach(x => x.promotionType = EPromotionType.inclusive);
                 res.AddRange(inclusive);
             }
             if (this.implicito != null)
             {
-                this.implicito.ForEach(x => x.type = EPromotionType.implicito);
+                this.implicito.ForEach(x => x.promotionType = EPromotionType.implicito);
                 res.AddRange(implicito);
             }
 

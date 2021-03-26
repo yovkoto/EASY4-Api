@@ -27,14 +27,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.CreateMap<Domain.Model.Base.Payment, Easy.Domain.Shared.Models.Payment>();
 
             this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.tariffIdentifier.ToString()));
+                .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()));
 
             this.CreateMap<ProductDTO, Domain.Model.Customer.BookedProduct>();
-            this.CreateMap<ProductDTO, BookableProduct>();
+            //this.CreateMap<ProductDTO, BookableProduct>();
             this.CreateMap<ProductDTO, BookableTariff>()
-                .ForMember(t => t.tariffIdentifier, s => s.MapFrom(d => int.Parse(d.id)));
+                .ForMember(t => t.id, s => s.MapFrom(d => int.Parse(d.id)));
             this.CreateMap<ProductDTO, BookedTariff>()
-                .ForMember(t => t.tariffIdentifier, s => s.MapFrom(d => int.Parse(d.id)));
+                .ForMember(t => t.id, s => s.MapFrom(d => int.Parse(d.id)));
 
             this.CreateMap<BookableProduct, ProductDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()));
@@ -42,7 +42,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.CreateMap<OptionDTO, TariffOption>();
 
             this.CreateMap<BookableTariff, ProductDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.tariffIdentifier.ToString()))
+                .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()))
                 .ForMember(t => t.hardware, s => s.MapFrom(d => d.hardwareClasses));
 
             this.CreateMap<Domain.Model.Store.Hardware, HardwareDTO>()
@@ -65,6 +65,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             this.CreateMap<HardwareClass, HardwareDTO>()
                 .ForMember(t => t.activationFee, s => s.MapFrom(d => d.fee));
+
+            this.CreateMap<int, FeeDTO>()
+                .ForMember(t => t.price, s => s.MapFrom(d => d));
         }
     }
 }

@@ -25,7 +25,7 @@
             {
                 product = new Model.Store.Product()
                 {
-                    tariffIdentifier = int.Parse(data.selections.children[0].value.id),
+                    id = int.Parse(data.selections.children[0].value.id),
                     //promotions = new List<Model.Store.Promotion>() { 
                     //    //todo: replace with real mapping
                     //    new Model.Store.Promotion() { id = int.Parse(data.selections.children[0].children[0].value.id) }

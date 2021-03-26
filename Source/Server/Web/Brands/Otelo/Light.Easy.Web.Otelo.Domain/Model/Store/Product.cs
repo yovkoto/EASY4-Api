@@ -1,37 +1,50 @@
-﻿using Light.Easy.Web.Otelo.Domain.Model.Booking;
+﻿using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Web.Otelo.Domain.Model.Booking;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
     public class Product
     {
         [JsonProperty("tariff_identifier")]
-        public int tariffIdentifier { get; set; }
+        public int id { get; set; }
+
+        [JsonProperty("base_tariff_id")]
+        public string baseTariffId { get; set; }
 
         public string name { get; set; }
 
-        [JsonProperty("promo_code")]
-        public string promoCode { get; set; }
-
-        public IEnumerable<Promotion> promotions { get; set; }
-
-        public IEnumerable<TariffOption> tariffoptions { get; set; }
+        public EMarket market { get; set; }
 
         public Article article { get; set; }
 
         [JsonProperty("hardware_info")]
         public Hardware hardwareInfo { get; set; }
 
-        //[JsonProperty("is)current")]
-        //public bool isCurrent { get; set; }
+        [JsonProperty("hardware_classes")]
+        public List<Hardware> hardwareClasses { get; set; }
 
-        //[JsonProperty("available_for_contract_renewal")]
-        //public bool availableForContractRenewal { get; set; }
+        [JsonProperty("availability_restrictions")]
+        public AvailabilityRestrictions availabilityRestrictions { get; set; }
 
-        //[JsonProperty("requires_contract_renewal")]
-        //public bool requiresContractRenewal { get; set; }
+        [JsonProperty("tariffoptions")]
+        public List<TariffOption> options { get; set; }
+
+        [JsonIgnore]
+        public bool CanMnp
+        {
+            get
+            {
+                if (this.availabilityRestrictions == null)
+                    return true;
+                else
+                {
+                    return this.availabilityRestrictions.mnp == EAvailabilityMnp.MNP;
+                }
+            }
+        }
     }
 }

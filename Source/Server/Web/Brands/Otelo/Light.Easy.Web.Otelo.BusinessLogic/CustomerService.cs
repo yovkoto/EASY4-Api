@@ -32,6 +32,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         readonly IBookingService bookingService;
         readonly ICache cache;
         readonly AuthTokenRepository tokenRepository;
+        readonly DealerCache dealerCache;
 
         public CustomerService(
                 IBrandApiService brandApiService,
@@ -45,6 +46,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache = cache;
             this.bookingService = bookingService;
             this.tokenRepository = tokenRepository;
+
+            this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
         public async Task<ProcessDTO> LoginAsync(OperationContext operation) {
@@ -154,20 +157,19 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             Dictionary<string, string> data = input as Dictionary<string, string>;
 
+            try
+            {
+                var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
+                MappingProfile.MapperInstance.Map(c, res.customer);
+                res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
+                    new ContractDTO() { 
+                        actions = new List<CustomerActivityDTO>()
+                    }
+                };
 
-                try
-                {
-                    var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
-                    MappingProfile.MapperInstance.Map(c, res.customer);
-                    res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
-                        new ContractDTO() { 
-                            actions = new List<CustomerActivityDTO>()
-                        }
-                    };
+                MappingProfile.MapperInstance.Map(c.contract, res.customer.contracts[0]);
 
-                    MappingProfile.MapperInstance.Map(c.contract, res.customer.contracts[0]);
-
-                    var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
+                var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
                 res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked.bookedTariff, new ProductDTO());
                 res.customer.contracts[0].bookedProduct.hardwareContracts = booked.hardwareContracts;
                 if(booked.bookedTariffoptions != null)
@@ -183,33 +185,35 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.tariffs)
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
-                    var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
+                var prom = (List<Promotion>) JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
+
+                var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 
                 var documents = JsonConvert.DeserializeObject<Domain.Model.Document.DocumentList>(data["documents"]);
                 if (documents.error == null)
-                    {
-                        res.customer.documents = new List<DocumentDTO>();
+                {
+                    res.customer.documents = new List<DocumentDTO>();
 
-                        documents.documents.ForEach(x => res.customer.documents.Add(MappingProfile.MapperInstance.Map(x, new DocumentDTO())));
-                    }
+                    documents.documents.ForEach(x => res.customer.documents.Add(MappingProfile.MapperInstance.Map(x, new DocumentDTO())));
+                }
 
-                    var consents = JsonConvert.DeserializeObject<Consents>(data["consents"]);
+                var consents = JsonConvert.DeserializeObject<Consents>(data["consents"]);
                 if (consents.error == null)
-                        MappingProfile.MapperInstance.Map(consents, res.customer.consents);
+                    MappingProfile.MapperInstance.Map(consents, res.customer.consents);
 
-                    var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
+                var gdpr = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["gdpr"]);
 
                 //store it to DB
                 var p = this.bookingService.Auto(res);
 
-                PortfolioCache pc = this.cache.GetObjectAsync<PortfolioCache>(PortfolioCache.globalKey).Result;
-                ProductMapper t = new ProductMapper();
-                t.PrepareProcessExistingCustomer(res, pc);
-                }
-                catch (Exception e)
-                {
-                    throw new EasyException(ErrorCodes.Database.InsertFailed, e);
-                }
+                //DealerCache pc = this.cache.GetObjectAsync<DealerCache>(DealerCache.globalKey).Result;
+                //ProductMapper t = new ProductMapper();
+                this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Database.InsertFailed, e);
+            }
 
             return res;
         }

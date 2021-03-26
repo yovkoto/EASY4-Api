@@ -11,6 +11,8 @@ namespace Light.Easy.Booking.Domain
     {
         public string optionId { get; set; }
 
+        public int promotionType { get; set; }
+
         public int? productId { get; set; }
 
         public int? bookableProductId { get; set; }

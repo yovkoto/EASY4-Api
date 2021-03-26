@@ -41,7 +41,7 @@
 
             this.customer = context.model as CustomerLogin;
 
-            var token = await this.cache.GetObjecAsynct<AuthToken>(this);
+            var token = await this.cache.GetObjectAsync<AuthToken>(this);
 
             if (token == null || !token.isValid)
             {

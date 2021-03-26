@@ -67,12 +67,12 @@
 
             services.AddWebServices(this.configuration);
 
-            Task.Run(async () =>
-            {
-                var sp = services.BuildServiceProvider();
-                var service = (ICache) sp.GetService(typeof(ICache));
-                await (new BrandCache(service)).Init();
-            }).Wait();
+            //Task.Run(async () =>
+            //{
+            //    var sp = services.BuildServiceProvider();
+            //    var service = (ICache) sp.GetService(typeof(ICache));
+            //    await (new BrandCache(service)).Init();
+            //}).Wait();
         }
     }
 }

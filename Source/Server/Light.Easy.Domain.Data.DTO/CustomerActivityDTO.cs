@@ -21,49 +21,47 @@ namespace Light.Easy.Domain.Data.DTO
 
         public EBusinessCase bc { get; set; }
 
-        public EActivationType at { get; set; }
-
-        public List<CustomerActionProduct> products { get; set; }
+        public List<ProductDTO> products { get; set; }
     }
 
-    public class CustomerActionProduct
-    {
-        public EBusinessCase bc { get; set; }
+    //public class CustomerActionProduct
+    //{
+    //    public EBusinessCase bc { get; set; }
 
-        public ECreditDebitType creditDebitType { get; set; }
+    //    public ECreditDebitType creditDebitType { get; set; }
 
-        public bool hashw { get; set; }
+    //    public bool hashw { get; set; }
 
-        public string id { get; set; }
+    //    public string id { get; set; }
 
-        public List<ActivationProductSubJson> subs { get; set; }
-    }
+    //    public List<ActivationProductSubJson> subs { get; set; }
+    //}
 
-    public class ActivationProductSubJson
-    {
-        public string id { get; set; }
+    //public class ActivationProductSubJson
+    //{
+    //    public string id { get; set; }
 
-        [JsonProperty(PropertyName = "b")]
-        public EBusinessCase businessCase { get; set; }
+    //    [JsonProperty(PropertyName = "b")]
+    //    public EBusinessCase businessCase { get; set; }
 
-        [JsonProperty(PropertyName = "u")]
-        public int ultracard { get; set; }
+    //    [JsonProperty(PropertyName = "u")]
+    //    public int ultracard { get; set; }
 
-        [JsonProperty(PropertyName = "sl")]
-        public List<ActivationProductSubServiceJson> services { get; set; }
-    }
+    //    [JsonProperty(PropertyName = "sl")]
+    //    public List<ActivationProductSubServiceJson> services { get; set; }
+    //}
 
-    public class ActivationProductSubServiceJson
-    {
-        [JsonProperty(PropertyName = "id")]
-        public string service_id { get; set; }
+    //public class ActivationProductSubServiceJson
+    //{
+    //    [JsonProperty(PropertyName = "id")]
+    //    public string service_id { get; set; }
 
-        [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
-        public int? mandatory { get; set; }
+    //    [JsonProperty(PropertyName = "m", NullValueHandling = NullValueHandling.Ignore)]
+    //    public int? mandatory { get; set; }
 
-        [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
-        public FeeDTO fee { get; set; }
-    }
+    //    [JsonProperty(PropertyName = "f", NullValueHandling = NullValueHandling.Ignore)]
+    //    public FeeDTO fee { get; set; }
+    //}
 
     public class CustomerNba
     {

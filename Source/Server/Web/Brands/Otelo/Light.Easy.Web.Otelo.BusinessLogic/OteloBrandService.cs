@@ -3,7 +3,7 @@
     using System;
     using System.Collections.Generic;
     using System.Security.Cryptography;
-    using System.Text;
+    using System.Linq;
     using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -13,6 +13,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
@@ -21,6 +22,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Document;
+    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
@@ -85,27 +87,13 @@
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            PortfolioCache pc = await this.cache.GetObjectAsync<PortfolioCache>(PortfolioCache.globalKey);
+            DealerCache pc = new DealerCache(this.brandApiService, 
+                this.storeWebService, 
+                this.cache);
 
-            if (pc == null)
-            {
-                pc = new PortfolioCache();
+            pc.Init(context.principal);
 
-                pc.brand = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
-
-                var prodRemotePUC = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Easy.Domain.Common.Enums.EMarket.PUC) { });
-
-                var prodRemotePUA = this.brandApiService.Run<PortfolioResponse, IEnumerable<TariffApi>>(new PortfolioRequest(Easy.Domain.Common.Enums.EMarket.PUA) { });
-
-                pc.apiProducts = new List<TariffApi>();
-                pc.apiProducts.AddRange(prodRemotePUC.data);
-                pc.apiProducts.AddRange(prodRemotePUA.data);
-
-                await this.cache.SetObjectAsync(pc);
-            }
-            //var promotions = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(Constants.Otelo.Markets.Credit, context.principal.VoId) { });
-
-            return pc.brand;
+            return pc.GetBrand();
         }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)

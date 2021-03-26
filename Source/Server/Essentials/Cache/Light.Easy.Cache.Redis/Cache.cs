@@ -37,7 +37,12 @@ namespace Light.Easy.Cache.Redis
             await this.cache.RemoveAsync(key);
         }
 
-        public override async Task<T> GetObjecAsynct<T>(ICacheable item)
+        public override async Task Refresh(string key)
+        {
+            await this.cache.RefreshAsync(key);
+        }
+
+        public override async Task<T> GetObjectAsync<T>(ICacheable item)
         {
             return await this.GetObjectAsync<T>(item.Key);
         }

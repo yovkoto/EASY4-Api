@@ -18,6 +18,11 @@
         public List<HardwareDTO> hardware { get; set; }
 
         /// <summary>
+        /// used for custoemr activites
+        /// </summary>
+        public bool hashw { get; set; }
+
+        /// <summary>
         /// Contains a list with hardware contracts for the customer after login
         /// </summary>
         public List<HardwareContractDTO> hardwareContracts { get; set; }
@@ -73,7 +78,6 @@
 
             }
         }
-
     }
 
     /// <summary>

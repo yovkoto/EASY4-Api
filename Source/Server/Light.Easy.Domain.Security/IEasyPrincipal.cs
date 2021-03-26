@@ -26,7 +26,7 @@ namespace Light.Easy.Domain.Security
         {
             return this.Roles != null && this.Roles.Contains(role);
         }
-        
+
         public static string GetToken(object input) {
             if (input == null) throw new ArgumentNullException();
 

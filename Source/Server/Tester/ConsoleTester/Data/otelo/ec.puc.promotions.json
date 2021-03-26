@@ -1,0 +1,453 @@
+﻿{
+  "bookable_promotions": [
+    {
+      "promotion_id": 998176,
+      "name": "ID817-6_otelo_Fantarif_S04_VVLTW_Promo_TVO",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [ "*SUB10*" ],
+      "criteria_hardware_sub_level": [],
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "998176_DefaultIncentive",
+          "title": "Ihr Schalke 04 Vorteil",
+          "description": "Sie erhalten mit Ihrem Schalke Vorteil einen Rabatt in Höhe von 10,95 € auf die monatliche Grundgebühr und monatlich 1 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 998171,
+      "name": "ID817-14_otelo_Post_Schalke_VVL_Promo_TVO",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [ "*SUB10*" ],
+      "criteria_hardware_sub_level": [],
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "998171_DefaultIncentive",
+          "title": "Ihr Schalke 04 Vorteil",
+          "description": "Sie erhalten mit Ihrem Schalke Vorteil einen Rabatt in Höhe von 10,95 € auf die monatliche Grundgebühr und monatlich 1 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 996053,
+      "name": "ID605-3_Eintracht_Frankfurt_Promo_VVLTW",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [ "*SUB10*" ],
+      "criteria_hardware_sub_level": [],
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "996053_DefaultIncentive",
+          "title": "Ihr Eintracht Vorteil",
+          "description": "Sie erhalten mit Ihrem Eintracht Vorteil einen Rabatt in Höhe von 11 € auf die monatliche Grundgebühr und monatlich 1 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 996055,
+      "name": "ID605-5_Eintracht_Frankfurt_Promo_VVL",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [ "*SUB10*" ],
+      "criteria_hardware_sub_level": [],
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "996055_DefaultIncentive",
+          "title": "Ihr Eintracht Vorteil",
+          "description": "Sie erhalten mit Ihrem Eintracht Vorteil einen Rabatt in Höhe von 11 € auf die monatliche Grundgebühr und monatlich 1 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    }
+  ],
+  "inclusive_promotions": [
+    {
+      "promotion_id": 998371,
+      "name": "ID837-16_1GB_Comfort_FH_VVLTW",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "4", "76" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 1,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "998371_DefaultIncentive",
+          "title": "1 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 1 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 998372,
+      "name": "ID837-20_5GB_Classic_FH_VVLTW",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3", "37" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 5,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "998372_DefaultIncentive",
+          "title": "5 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 5 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 998372,
+      "name": "ID837-23_5GB_Classic_FH_TW",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "changeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3", "37" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 5,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "998372_DefaultIncentive",
+          "title": "5 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 5 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 999663,
+      "name": "ID966-3_20_GB_Max_FH_VVL",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "5", "77" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 12,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "999663_DefaultIncentive",
+          "title": "12 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 12 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 999664,
+      "name": "ID966-4_20_GB_Max_FH_VVLTW",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "5", "77" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 12,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "999664_DefaultIncentive",
+          "title": "12 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 12 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 999665,
+      "name": "ID966-5_20_GB_Max_FH_TW",
+      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
+      "context": "changeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "5", "77" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 12,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "999665_DefaultIncentive",
+          "title": "12 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 12 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 5508,
+      "name": "ID837-1_5GB_Classic_FH_VVL",
+      "description": "",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "3", "37" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 5,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "5508_DefaultIncentive",
+          "title": "5 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 5 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 5511,
+      "name": "ID837-4_1GB_Comfort_FH_VVL",
+      "description": "",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "4", "76" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 1,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "5511_DefaultIncentive",
+          "title": "1 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 1 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 8753,
+      "name": "ID997-2_Max_CyberWeek_FH_20GB_VVL",
+      "description": "",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "5", "77" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 20,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "8753_DefaultIncentive",
+          "title": "20 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 20 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 8754,
+      "name": "ID997-3_Max_CyberWeek_FH_20GB_VVLTW",
+      "description": "",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "5", "77" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 20,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "8754_DefaultIncentive",
+          "title": "20 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 20 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 8755,
+      "name": "ID997-4_Max_CyberWeek_FH_20GB_TW",
+      "description": "",
+      "context": "changeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "5", "77" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 20,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "8755_DefaultIncentive",
+          "title": "20 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 20 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 9027,
+      "name": "ID853-16_2GB_Go_FH_VVL",
+      "description": "",
+      "context": "renewContract",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "55", "75" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 2,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "9027_DefaultIncentive",
+          "title": "2 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 2 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 9028,
+      "name": "ID853-17_2GB_Go_FH_VVLTW",
+      "description": "",
+      "context": "renewContractAndChangeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "55", "75" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 2,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "9028_DefaultIncentive",
+          "title": "2 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 2 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    },
+    {
+      "promotion_id": 9029,
+      "name": "ID853-18_2GB_Go_FH_TW",
+      "description": "",
+      "context": "changeTarif",
+      "required_parameters": [],
+      "criteria_tariff_identifiers": [ "55", "75" ],
+      "criteria_product_ids": [],
+      "criteria_tariff_option_ids": [],
+      "criteria_article_numbers": [],
+      "criteria_hardware_classes": [],
+      "criteria_hardware_sub_level": [],
+      "inclusive_volume": 2,
+      "frontend_context": null,
+      "incentives": [
+        {
+          "type": "other",
+          "id": "9029_DefaultIncentive",
+          "title": "2 GB zusätzliches Datenvolumen",
+          "description": "Sie erhalten monatlich 2 GB zusätzliches Datenvolumen.",
+          "kind": null
+        }
+      ],
+      "not_bookable_with": []
+    }
+  ],
+  "implicit_promotions": []
+}
