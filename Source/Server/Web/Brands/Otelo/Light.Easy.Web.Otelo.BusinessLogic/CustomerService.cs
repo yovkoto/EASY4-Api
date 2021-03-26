@@ -164,19 +164,6 @@
                     }
                 };
 
-<<<<<<< HEAD
-=======
-            try
-            {
-                var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
-                MappingProfile.MapperInstance.Map(c, res.customer);
-                res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
-                        new ContractDTO() {
-                            actions = new List<CustomerActivityDTO>()
-                        }
-                    };
-
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
                 MappingProfile.MapperInstance.Map(c.contract, res.customer.contracts[0]);
 
                 var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
@@ -185,21 +172,13 @@
                 if (booked.bookedTariffoptions != null)
                     res.customer.contracts[0].bookedProduct.options =
                             booked.bookedTariffoptions.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
-                //res.customer.contracts[0].bookedProduct.hardwareContracts = new List<HardwareContractDTO>() {
-                //    new HardwareContractDTO() {
-                //        id = booked.hardwareContracts.Count == 0 ? Domain.HardwareClasses.SIMONLY : booked.hardwareContracts[0].name
-                //    }
-                //};
 
                 var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
                 res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.tariffs)
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
-<<<<<<< HEAD
                 var prom = (List<Promotion>) JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
 
-=======
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
                 var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 
                 var documents = JsonConvert.DeserializeObject<Domain.Model.Document.DocumentList>(data["documents"]);
@@ -219,15 +198,7 @@
                 //store it to DB
                 var p = this.bookingService.Auto(res);
 
-<<<<<<< HEAD
-                //DealerCache pc = this.cache.GetObjectAsync<DealerCache>(DealerCache.globalKey).Result;
-                //ProductMapper t = new ProductMapper();
                 this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
-=======
-                PortfolioCache pc = this.cache.GetObjectAsync<PortfolioCache>(PortfolioCache.globalKey).Result;
-                ProductMapper t = new ProductMapper();
-                t.PrepareProcessExistingCustomer(res, pc);
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
             }
             catch (Exception e)
             {

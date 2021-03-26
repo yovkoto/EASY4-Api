@@ -21,14 +21,8 @@
             this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
         }
 
-<<<<<<< HEAD
         public override async Task Run() {
-            await this.RunEC();
-=======
-        public override async Task Run()
-        {
-            await this.RunD();
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
+            this.RunEC();
         }
 
         public async Task RunD()

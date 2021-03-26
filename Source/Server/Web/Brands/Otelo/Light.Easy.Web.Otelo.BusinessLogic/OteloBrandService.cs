@@ -3,11 +3,8 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using System.Collections.Generic;
-<<<<<<< HEAD
     using System.Security.Cryptography;
     using System.Linq;
-=======
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;

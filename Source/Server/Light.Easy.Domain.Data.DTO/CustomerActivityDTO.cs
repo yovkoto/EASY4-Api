@@ -19,11 +19,7 @@
 
         public EBusinessCase bc { get; set; }
 
-<<<<<<< HEAD
         public List<ProductDTO> products { get; set; }
-=======
-        public List<CustomerActionProduct> products { get; set; }
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
     }
 
     //public class CustomerActionProduct

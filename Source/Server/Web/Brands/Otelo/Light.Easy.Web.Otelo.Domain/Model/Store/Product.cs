@@ -1,18 +1,8 @@
-<<<<<<< HEAD
-﻿using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Web.Otelo.Domain.Model.Booking;
-using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-=======
-﻿
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
-
 namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
     using Newtonsoft.Json;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Enums;
 
     public class Product
     {

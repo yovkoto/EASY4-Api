@@ -27,15 +27,8 @@
             return this.Roles != null && this.Roles.Contains(role);
         }
 
-<<<<<<< HEAD
         public static string GetToken(object input) {
             if (input == null) throw new ArgumentNullException();
-=======
-        public static string GetToken(object input)
-        {
-            if (input == null)
-                throw new ArgumentNullException();
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
 
             var principal = input as EasyPrincipal;
 

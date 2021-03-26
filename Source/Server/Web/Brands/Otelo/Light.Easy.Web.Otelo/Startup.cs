@@ -57,22 +57,6 @@
             services.AddSingleton<ICache, Cache>();
 
             services.AddWebServices(this.configuration);
-
-<<<<<<< HEAD
-            //Task.Run(async () =>
-            //{
-            //    var sp = services.BuildServiceProvider();
-            //    var service = (ICache) sp.GetService(typeof(ICache));
-            //    await (new BrandCache(service)).Init();
-            //}).Wait();
-=======
-            Task.Run(async () =>
-            {
-                var sp = services.BuildServiceProvider();
-                var service = (ICache)sp.GetService(typeof(ICache));
-                await (new BrandCache(service)).Init();
-            }).Wait();
->>>>>>> 26f294362ef0d35a8b5a2980a4043e6f2d4ee2d6
         }
     }
 }
