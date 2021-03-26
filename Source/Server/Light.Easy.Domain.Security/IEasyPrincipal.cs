@@ -50,7 +50,7 @@
             return handler.WriteToken(secToken);
         }
 
-        public static EasyPrincipal ForDemo(string username = null)
+        public static EasyPrincipal ForDemo(string username = null, List<string> roles = null)
         {
             if (username == null)
                 username = "99999999-004";
@@ -67,7 +67,7 @@
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
                 },
-                Roles = "user".Split(';').ToList()
+                Roles = roles ?? "user".Split(';').ToList()
             };
         }
 

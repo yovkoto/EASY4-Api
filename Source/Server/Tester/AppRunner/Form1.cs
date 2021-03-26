@@ -55,10 +55,10 @@ namespace AppRunner
                             current.BackColor = Color.Blue;
                             current.Text = "stop " + current.Tag.ToString().Replace("msapp:", "");
                             Process process = new Process();
-                            // Configure the process using the StartInfo properties.
-                            process.StartInfo.FileName = config;
-                            process.StartInfo.Arguments = "-n";
-                            process.StartInfo.WorkingDirectory = System.IO.Path.GetDirectoryName(config);
+                            var sa = config.Split(';');
+                            process.StartInfo.FileName = sa[0];
+                            process.StartInfo.Arguments = "-n"  + (sa.Length == 0 ? "" : " --urls=" + sa[1]);
+                            process.StartInfo.WorkingDirectory = System.IO.Path.GetDirectoryName(sa[0]);
                             process.StartInfo.WindowStyle = ProcessWindowStyle.Normal;
                             process.Start();
 
@@ -88,6 +88,11 @@ namespace AppRunner
         }
 
         private void appWrapper1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button1_Click(object sender, EventArgs e)
         {
 
         }
