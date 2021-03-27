@@ -13,7 +13,7 @@
 
         public ProductDTO bookedProduct { get; set; }
 
-        public IEnumerable<ProductDTO> bookableProducts { get; set; }
+        public List<ProductDTO> bookableProducts { get; set; }
 
         public IEnumerable<DocumentDTO> documents { get; set; }
 

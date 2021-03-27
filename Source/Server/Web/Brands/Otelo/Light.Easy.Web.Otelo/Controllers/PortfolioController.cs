@@ -44,8 +44,8 @@
         }
 
         [HttpGet]
-        [Route("portfolio")]
-        public async Task<ActionResult> GetPortfolio(string market)
+        //[Route("portfolio")]
+        public async Task<ActionResult> Get()
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {

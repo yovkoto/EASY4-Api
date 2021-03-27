@@ -39,11 +39,26 @@
         /// </summary>
         public bool bookable { get; set; }
 
+        // can be used for mnp
+        public bool mnp { get; set; }
+
         /// <summary>
         /// For otelo 
         /// for which activationtypes is the product bookable
         /// </summary>
         public EActivationType activationType { get; set; }
+
+        [JsonIgnore]
+        public List<string> HardwareIds
+        {
+            get
+            {
+                if (this.hardware == null)
+                    return new List<string>();
+
+                return this.hardware.Select(x => x.id).ToList();
+            }
+        }
 
         [JsonIgnore]
         public bool IsCurrent { get; set; }

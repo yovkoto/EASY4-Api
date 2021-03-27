@@ -76,7 +76,10 @@
 
             if (e != null)
             {
-                ((IContainsError)wrap).AppendError(e);
+                if (wrap.data == null)
+                    wrap.data = new T();
+
+                ((IContainsError)wrap.data).AppendError(e);
             }
 
             return wrap.data;

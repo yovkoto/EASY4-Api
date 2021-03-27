@@ -2,6 +2,8 @@
 {
     using System;
     using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
 
     public class CustomerLogin
     {
@@ -14,6 +16,7 @@
 
         public DateTime? birthday { get; set; }
 
+        [JsonConverter(typeof(StringEnumConverter))]
         public ECustomerLoginType type { get; set; }
 
         public string customerId { get; set; }

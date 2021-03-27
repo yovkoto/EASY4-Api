@@ -11,6 +11,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Microsoft.AspNetCore.Mvc;
     using System;
+    using Serilog;
     using System.Threading.Tasks;
 
     [ApiController]
@@ -18,10 +19,12 @@
     public class CustomerController : WebStoreController
     {
         IBrandContainerService brandService;
+        //ICustomerService customerService;
 
         public CustomerController(IBrandContainerService brandService)
         {
             this.brandService = brandService;
+            //this.customerService = customerService;
         }
 
         [HttpPost]
@@ -32,7 +35,7 @@
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 
-                Console.WriteLine($"login for: {context.model.username}");
+                Log.Logger.Information($"login for: {context.model.username}");
 
                 return ((OteloBrandService)this.brandService).Login(context.Unwrap()).Result;
             },

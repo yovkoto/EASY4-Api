@@ -26,6 +26,8 @@
             this.ConfigureServicesBase(services);
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
+
+            Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");
         }
     }
 }

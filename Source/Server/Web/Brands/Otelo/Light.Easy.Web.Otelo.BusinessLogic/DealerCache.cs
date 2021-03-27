@@ -76,6 +76,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.epmPortfolio = pc.epmPortfolio;
                 this.tariffs = pc.tariffs;
                 this.promotions = pc.promotions;
+
+                this.cache.Refresh(this.Key);
             }
         }
 
@@ -92,17 +94,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             var promPUC = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
 
-
             context.model = new Portfolio() { market = Easy.Domain.Common.Enums.EMarket.PUA };
             var prodRemotePUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
 
             this.tariffs = new List<ProductDTO>();
 
             if (prodRemotePUC.ok)
-                this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.data.tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
 
             if (prodRemotePUA.ok)
-                this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.data.tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
 
             if (promPUC.ok)
                 this.promotions = promPUC.data;
@@ -110,87 +111,125 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache.SetObjectAsync(this).Wait();
         }
 
-        public BrandDTO GetBrand() {
-            BrandDTO brand = new BrandDTO();
+        void AddTariffsToBookable(EMarket market, 
+            List<ProductDTO> target,
+            IEnumerable<BookableTariff> tariffs) {
+            var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
-            foreach (var t in this.tariffs)
-                this.ProcessProduct(brand, t);
-
-            return brand;
-        }
-
-        public async Task<BrandDTO> GetBrandCustomer(ContractDTO contract, 
-            List<Promotion> promotions)
-        {
-            BrandDTO brand = await this.cache.GetObjectAsync<BrandDTO>(this.GetKeyCustomer(contract.msisdn));
-
-            if (brand != null)
-                return brand;
-
-            if (contract != null)
-                foreach (var t in contract.bookableProducts)
-                    this.ProcessProduct(brand, t);
-
-            foreach (var p in promotions)
-                this.ProcessPromotion(brand, p);
-
-            await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.msisdn), brand);
-
-            return brand;
-        }
-
-        void ProcessProduct(BrandDTO brand,
-            ProductDTO tariff)
-        {
-            var epm = this.epmPortfolio.products.Where(x => x.id == tariff.id).FirstOrDefault();
-
-            if (epm != null)
+            data.ForEach(x =>
             {
-                var prod = brand.products.Where(x => x.id == tariff.id).FirstOrDefault();
+                x.creditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+            });
 
-                // product is not added, so create a new one
-                if (prod == null)
+            target.AddRange(data);
+        }
+
+        /// <summary>
+        /// will create a new brand object with all bookable options and tariff-hw
+        /// </summary>
+        /// <returns></returns>
+        public BrandDTO GetBrand() {
+            BrandDTO brand = new BrandDTO()
+            {
+                id = ContainerContext.Current.Configuration.AppKey,
+                options = this.epmPortfolio.options,
+                hardware = this.epmPortfolio.hardware,
+                products = this.epmPortfolio.products,
+                bookableProducts = new List<ProductDTO>()
+            };
+
+            this.PrepareNewCustomerProducts(brand, this.tariffs);
+
+            return brand;
+        }
+
+        //public async Task<BrandDTO> GetBrandCustomer(ContractDTO contract,
+        //    List<Promotion> promotions)
+        //{
+        //    BrandDTO brand = await this.cache.GetObjectAsync<BrandDTO>(this.GetKeyCustomer(contract.msisdn));
+
+        //    if (brand != null)
+        //        return brand;
+
+        //    if (contract != null)
+        //        foreach (var t in contract.bookableProducts)
+        //            this.ProcessNewCustomerProduct(brand, t);
+
+        //    foreach (var p in promotions)
+        //        this.ProcessPromotion(brand, p);
+
+        //    await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.msisdn), brand);
+
+        //    return brand;
+        //}
+
+        void PrepareNewCustomerProducts(BrandDTO brand,
+            List<ProductDTO> tariffs)
+        {
+            foreach (var t in tariffs)
+            {
+                var epm = this.epmPortfolio.products.Where(x => x.id == t.id).FirstOrDefault();
+
+                if (epm != null)
                 {
-                    prod = new ProductDTO() { id = tariff.id };
+                    var hardware = t.hardware;
 
-                    brand.products.Add(prod);
-                }
+                    if (hardware == null)
+                        hardware = new List<HardwareDTO>();
 
-                // current bc is not present in the possible bc's 
-                if ((prod.businessCases & tariff.businessCases) != tariff.businessCases)
-                {
-                    prod.businessCases |= tariff.businessCases;
-                }
-
-                var hardware = tariff.hardware;
-
-                if (hardware == null)
-                    hardware = new List<HardwareDTO>();
-
-                // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
-                if (    tariff.creditDebitType == ECreditDebitType.postpaid 
-                    &&  tariff.businessCases == EBusinessCase.bnt 
-                    &&  tariff.hardware.Select(x => x.id == HardwareClasses.SIMONLY) == null)
-                {
-                    tariff.hardware.Add(new HardwareDTO()
+                    // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
+                    if (epm.creditDebitType == ECreditDebitType.postpaid
+                        && epm.businessCases == EBusinessCase.bnt
+                        && epm.hardware.Select(x => x.id == HardwareClasses.SIMONLY) == null)
                     {
-                        id = HardwareClasses.SIMONLY
-                    });
-                }
+                        hardware.Add(new HardwareDTO()
+                        {
+                            id = HardwareClasses.SIMONLY
+                        });
+                    }
 
-                foreach (var h in tariff.hardware)
-                {
-                    foreach (var o in tariff.options)
-                        h.options.Add(o);
+                    // iterate through hardware
+                    foreach (var h in hardware)
+                    {
+                        var prod = brand.bookableProducts.Where(x => x.id == t.id && x.HardwareIds.Contains(h.id)).FirstOrDefault();
 
-                    prod.hardware.Add(h);
+                        // product is not added, so create a new one
+                        if (prod == null)
+                        {
+                            prod = new ProductDTO()
+                            {
+                                id = t.id,
+                                bookable = true,
+                                creditDebitType = t.creditDebitType,
+                                businessCases = EBusinessCase.bnt,
+                                activationType = EActivationType.actDefault,
+                                activationFee = t.activationFee,
+                                monthlyFee = t.monthlyFee,
+                                hardware = new List<HardwareDTO>() { h }
+                            };
+
+                            // is suitable for portation 
+                            if (t.mnp)
+                                prod.activationType |= EActivationType.portDefault;
+
+                            brand.products.Add(prod);
+                        }
+
+                        // not given for booking of any kind in epm so 
+                        if (epm.businessCases == EBusinessCase.undefined)
+                        {
+                            prod.bookable = false;
+                        }
+                        else
+                        {
+                            // add optios for this prod-hw
+                            prod.options = t.options;
+                        }
+
+                        brand.bookableProducts.Add(prod);
+                    }
                 }
             }
-        }
-
-        void ProcessPromotion(BrandDTO brand,
-            Promotion promotion) { 
-            
         }
 
         /// <summary>
@@ -255,7 +294,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public void PrepareCustomerProducts(ContractDTO contract, List<Promotion> promotions) {
+        public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract, List<Promotion> promotions) {
+            ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.msisdn));
+            if(c != null)
+                return c;
+
             var cfg = this.GetConfiguration(contract);
 
             List<ProductDTO> products = new List<ProductDTO>();
@@ -269,6 +312,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         id = t.id.ToString(),
                         businessCases = t.businessCase,
+                        creditDebitType = ECreditDebitType.postpaid,
                         activationType = EActivationType.existingCustomer,
                         hardware = new List<HardwareDTO>() { 
                             new HardwareDTO() { 
@@ -282,13 +326,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 };
             }
 
+            //override them for 
             contract.bookableProducts = products;
 
-            this.AddPromotionsToBookable(contract, promotions);
+            this.AddPromotionsToBookable(contract.bookableProducts, promotions);
+
+            await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.msisdn), contract);
+
+            return contract;
         }
 
         void AddPromotionsToBookable(
-            ContractDTO contract,
+            List<ProductDTO> bookableProducts,
             List<Promotion> promotions)
         {
             if (promotions == null)
@@ -308,7 +357,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 */
                 System.Diagnostics.Trace.WriteLine("promo" + p.id);
                 // if null then for all
-                var criteriaTariffs = p.criteriaTariffIdentifiers ?? contract.bookableProducts.Select(x => x.id).ToList();
+                var criteriaTariffs = p.criteriaTariffIdentifiers ?? bookableProducts.Select(x => x.id).ToList();
 
                 foreach (var c in criteriaTariffs)
                 {
@@ -325,7 +374,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
 
                         //find the product+hw from the bookable list
-                        var pbra = contract.bookableProducts.Where(x => x.id == c 
+                        var pbra = bookableProducts.Where(x => x.id == c 
                             && x.hardware != null
                             && x.hardware.Count > 0
                             && x.hardware[0].id == hardwareId
@@ -343,5 +392,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
             }
         }
+    }
+
+    public class CustomerCache : ICacheable
+    {
+        private readonly string key;
+
+
+
+        public CustomerCache(string key) {
+            this.key = key;
+        }
+
+        public string Key { get { return key; } }
     }
 }

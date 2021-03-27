@@ -63,7 +63,6 @@
 
             var token = await this.tokenRepository.Get(operation);
 
-
             var customer = this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new CustomerRequest(operation), token));
 
             if (customer.error == null)
@@ -79,22 +78,27 @@
 
                     var booked = this.brandApiService.Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
                     res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked.data.bookedTariff, new ProductDTO());
-                    res.customer.contracts[0].bookedProduct.hardware = new List<HardwareDTO>() {
-                        new HardwareDTO() {
-                            id= booked.data.hardwareContracts.Count == 0 ? Light.Easy.Web.Otelo.Domain.HardwareClasses.items[0].id : booked.data.hardwareContracts[0].name
-                        }
-                    };
+                    res.customer.contracts[0].bookedProduct.hardwareContracts = booked.data.hardwareContracts;
+                    if (booked.data.bookedTariffoptions != null)
+                        res.customer.contracts[0].bookedProduct.options =
+                                booked.data.bookedTariffoptions.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
 
                     var bookable = this.brandApiService.Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
-                    res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
-                        .Select(x => MappingProfile.MapperInstance.Map(x, new ProductDTO())).ToList();
+                    res.customer.contracts[0].bookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
+                            .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
                     var promotions = this.brandApiService.Run<CustomerPromotionsResponse, PromotionList>(this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
                     if (promotions.ok)
                     {
-                        //todo: add other promotions too
-                        this.AppendPromotionsToContract(res.customer.contracts[0], promotions.data.bookable);
+                        this.dealerCache.Init(operation.principal);
+
+                        await this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], (List<Promotion>)promotions.data.GetData());
                     }
+
+                    //if (promotions.ok)
+                    //{
+                    //    this.AppendPromotionsToContract(res.customer.contracts[0], promotions.data.bookable);
+                    //}
 
                     var consumption = this.brandApiService.Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
 
@@ -128,22 +132,22 @@
             return res;
         }
 
-        void AppendPromotionsToContract(ContractDTO contract, List<Domain.Model.Promotion> promotions)
-        {
-            foreach (var p in promotions)
-            {
-                foreach (var t in contract.bookableProducts)
-                {
-                    if (t.options == null)
-                        t.options = new List<OptionDTO>();
+        //void AppendPromotionsToContract(ContractDTO contract, List<Domain.Model.Promotion> promotions)
+        //{
+        //    foreach (var p in promotions)
+        //    {
+        //        foreach (var t in contract.bookableProducts)
+        //        {
+        //            if (t.options == null)
+        //                t.options = new List<OptionDTO>();
 
-                    if (p.criteriaTariffIdentifiers.Contains(t.id))
-                    {
-                        t.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
-                    }
-                }
-            }
-        }
+        //            if (p.criteriaTariffIdentifiers.Contains(t.id))
+        //            {
+        //                t.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
+        //            }
+        //        }
+        //    }
+        //}
 
         public ProcessDTO Test(object input)
         {
@@ -182,7 +186,7 @@
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
                 var prom = (List<Promotion>) JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
-                this.dealerCache.PrepareCustomerProducts(res.customer.contracts[0], prom);
+                this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], prom);
 
                 var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 
@@ -203,7 +207,7 @@
                 //store it to DB
                 var p = this.bookingService.Auto(res);
 
-                this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
+                //this.dealerCache.GetBrandCustomer(p.customer.contracts[0], prom);
             }
             catch (Exception e)
             {

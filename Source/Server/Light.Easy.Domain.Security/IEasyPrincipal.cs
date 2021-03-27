@@ -102,7 +102,7 @@
 
             if (context.Request.Headers.ContainsKey(Constants.Security.Token))
             {
-                return FromToken(context.Request.Headers[Constants.Security.Token]);
+                return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
             }
 
             return p;

@@ -467,7 +467,7 @@ inner join epm.[option] ot on ot.[key] = os.l_key collate database_Default
 inner join epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
 where ps.brand_id = 2;
 	
-select p.[key], h.[key], o.[key]
+select p.[key], h.[key], o.[key], o.[type], ph.businessCases, ph.activationType
 from epm.product p 
 inner join epm.producthardware ph on ph.productId = p.id 
 inner join epm.hardware h on h.id = ph.hardwareid
@@ -475,10 +475,34 @@ inner join epm.optionmap om on om.productHardwareId = ph.id
 inner join epm.[option] o on o.id = om.optionId
 where p.brandid  = 2;
 
-select * from otelo_Raw..epm_act_service where brand_id = 2;
+
+select * from epm.optionmap 
+select * from epm.[option] where brandId = 2 and type = 2;
+select * from otelo_Raw..epm_act_service where brand_id = 2 and type_id = 2;
+select * from otelo_Raw..epm_act_product_sub_service where service_id in (select l_id from otelo_Raw..epm_act_service where brand_id = 2 and type_id = 2);
 
 
+/* customer procvess */
+declare @id uniqueidentifier = '693de8b5-db7e-43dd-4cba-08d8f11f699f';
+select p.created, c.firstname, pr.name, o.optionId
+from booking.process p
+inner join booking.customer c on c.processId = p.id
+inner join booking.Contract cc on cc.customerId = c.id
+inner join booking.BookedProduct as bp on bp.contractId = cc.id
+left join booking.[Option] o on o.bookedProductId = bp.id
+inner join epm.product as pr on pr.[key] = bp.productId
+where p.id = @id;
 
+select p.created, c.firstname, pr.name, bp.businessCasesId, bp.hardwareId, o.optionId, o.promotionContext, o.promotionType
+from booking.process p
+inner join booking.customer c on c.processId = p.id
+inner join booking.Contract cc on cc.customerId = c.id
+inner join booking.BookableProduct as bp on bp.contractId = cc.id
+left join booking.[Option] o on o.bookableProductId = bp.id
+inner join epm.product as pr on pr.[key] = bp.productId
+where p.id = @id;
+
+select * from booking.[option] order by id desc;
 
 /*demo data*/
 set identity_insert epm.PropertyType on;

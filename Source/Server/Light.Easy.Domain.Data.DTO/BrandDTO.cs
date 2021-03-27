@@ -10,6 +10,8 @@
     {
         public List<ProductDTO> products { get; set; } = new List<ProductDTO>();
 
+        public List<ProductDTO> bookableProducts { get; set; } = new List<ProductDTO>();
+
         /// <summary>
         /// all possible hardware for the brand
         /// </summary>
