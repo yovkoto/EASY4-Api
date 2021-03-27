@@ -6,6 +6,7 @@
     using System.Linq;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Services.Mapping;
 
     public static class StoreExtensions
     {
@@ -14,7 +15,9 @@
             var res = new BrandDTO
             {
                 id = brand.key,
-                name = brand.name
+                name = brand.name,
+                options = brand.options == null ? new List<OptionDTO>() : brand.options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
+                hardware = brand.hardware == null ? new List<HardwareDTO>() : brand.hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
             };
 
             foreach (var product in brand.products)

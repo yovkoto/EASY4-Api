@@ -5,7 +5,7 @@
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("ProductHardware", Schema = Brand.Schema)]
-    public class ProductHardware : BaseEntity<int>
+    public class ProductHardware : BusinesscaseActivationBase
     {
         public int productId { get; set; }
 

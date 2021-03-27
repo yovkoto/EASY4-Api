@@ -45,6 +45,7 @@
 
             this.CreateMap<OptionDTO, Option>()
                 .ForMember(t => t.optionId, s => s.MapFrom(d => d.id))
+                .ForMember(t => t.promotionContext, s => s.MapFrom(d => d.context))
                 .ForMember(t => t.id, s => s.Ignore());
 
             this.CreateMap<MnpDTO, Mnp>();

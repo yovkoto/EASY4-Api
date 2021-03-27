@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.Otelo.Domain.Model
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -10,8 +11,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model
     using Newtonsoft.Json.Converters;
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Linq;
 
+    [DebuggerDisplay("ID {id} for {context} with tariff {DebuggerInfo}")]
     public class Promotion
     {
         [JsonProperty("promotion_id")]
@@ -31,11 +34,37 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("criteria_tariff_identifiers")]
         public IEnumerable<string> criteriaTariffIdentifiers { get; set; }
 
+        [JsonIgnore]
+        public string DebuggerInfo { 
+            get {
+                return string.Join(";", (this.criteriaTariffIdentifiers ?? new List<string>()));
+            }
+        }
+
+        [JsonIgnore]
+        public EBusinessCase BusinessCaseFromContext {
+            get {
+                if (this.context == EPromotionContext.changeTarif)
+                    return EBusinessCase.tw;
+                else if (this.context == EPromotionContext.renewContract)
+                    return EBusinessCase.vvl;
+                if (this.context == EPromotionContext.renewContractAndChangeTarif)
+                    return EBusinessCase.vvltw;
+                if (this.context == EPromotionContext.registerMember)
+                    return EBusinessCase.bnt;
+
+                return EBusinessCase.undefined;
+            }
+        }
+
         [JsonProperty("criteria_tariff_option_ids")]
         public IEnumerable<string> criteriaTariffOptions { get; set; }
 
         [JsonProperty("criteria_hardware_classes")]
         public IEnumerable<string> criteriaHardware { get; set; }
+
+        [JsonProperty("not_bookable_with")]
+        public IEnumerable<int> notBookableWith { get; set; }
     }
 
     public class PromotionList : OperationResponse, IContainsError, IEasyCompatible

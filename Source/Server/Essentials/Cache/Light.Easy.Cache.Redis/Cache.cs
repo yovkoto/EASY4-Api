@@ -32,6 +32,20 @@ namespace Light.Easy.Cache.Redis
             return default;
         }
 
+        public override T GetObject<T>(string key)
+        {
+            Console.WriteLine("Get cache:" + key);
+
+            var value = this.cache.GetString(key);
+
+            if (value != default)
+            {
+                return JsonConvert.DeserializeObject<T>(value);
+            }
+
+            return default;
+        }
+
         public override async Task RemoveAsync(string key)
         {
             await this.cache.RemoveAsync(key);

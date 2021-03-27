@@ -22,7 +22,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         public Hardware hardwareInfo { get; set; }
 
         [JsonProperty("hardware_classes")]
-        public List<Hardware> hardwareClasses { get; set; }
+        public List<Hardware> hardware { get; set; }
 
         [JsonProperty("availability_restrictions")]
         public AvailabilityRestrictions availabilityRestrictions { get; set; }

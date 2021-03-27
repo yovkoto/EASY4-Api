@@ -101,7 +101,7 @@ create table epm.Product
 	name varchar(max)			,
 	activationFee int null		,
 	monthlyFee int null			,
-	businessCases int not null	, /* bnt = 1, vvl = 2 etc */
+	businessCases int not null	, /* bnt = 1, vvl = 2 etc */ /*notneeded*/
 	creditDebitType int not null	,
 );
 
@@ -120,6 +120,7 @@ create table epm.[Option]
 (
 	id int identity(1,1) primary key,
 	brandId int foreign key references epm.Brand(id),
+	[type] int not null, /*1 option, 2 promotion*/
 	[key] varchar(31),
 	osfKey varchar(31),
 	name varchar(max),
@@ -130,8 +131,11 @@ create table epm.[Option]
 create table epm.ProductHardware
 (
 	id int identity(1,1) primary key,
-	productId int foreign key references epm.Product(id),
-	hardwareId int foreign key references epm.Hardware(id)
+	productId int foreign key references epm.Product(id)	,
+	hardwareId int foreign key references epm.Hardware(id)	,
+
+	businessCases int not null	, /* bnt = 1, vvl = 2 etc */
+	activationType int not null
 );
 
 create table epm.OptionMap(
@@ -172,6 +176,8 @@ create table epm.ProductProperty
 	propertyId int not null foreign key references epm.PropertyType(id),
 	productId int not null foreign key references epm.Product(id)
 );
+
+
 
 /*booking*/
 create table booking.Process(
@@ -323,7 +329,8 @@ create table booking.[Option] (
 	
 	optionId varchar(31),
 
-	promotionType int,
+	promotionType		int,
+	promotionContext	varchar(31),
 
 	productId			int null foreign key references booking.[Product](id),
 	bookableProductId	int null foreign key references booking.BookableProduct(id),
@@ -409,6 +416,67 @@ create table [log].[Journal]
 
 	message varchar(max)
 );
+
+
+
+
+/*transfer*/
+DELETE o
+FROM epm.[OptionMap] o
+INNER JOIN epm.productHardware ph on ph.id = o.productHardwareId
+INNER JOIN epm.Product p on p.id = ph.productId
+where p.brandId = 2;
+
+delete from epm.[ProductHardware] where productId in (select id from epm.product where brandId  = 2);
+delete from epm.[hardware] where brandId  = 2;
+delete from epm.[option] where brandId  = 2;
+delete from epm.product where brandId  = 2;
+
+insert into epm.product ([key], name, monthlyFee, activationFee, brandId  ) 
+select l_key, name, monthly_fee, activation_fee, 2 from otelo_Raw..epm_act_product where brand_id = 2;
+
+insert into epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
+select l_key, name, monthly_fee, activation_fee, 2 from otelo_Raw..epm_Act_sub where brand_id = 2;
+
+insert into epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
+select l_key, name, monthly_fee, activation_fee, 2, type_id from otelo_Raw..epm_act_service where brand_id = 2;
+
+insert into epm.producthardware(productId, hardwareId, activationType, businessCases) 
+select 
+	pt.id,
+	st.id,
+	s.activationtype_id,
+	s.businesscase_id
+from otelo_Raw..epm_act_product_sub s 
+inner join otelo_Raw..epm_act_product ps on ps.l_id = s.product_id 
+inner join otelo_Raw..epm_act_sub ss on ss.l_id = s.sub_id
+inner join epm.product pt on pt.[key] = ps.l_key collate database_Default
+inner join epm.Hardware st on st.[key] = ss.l_key collate database_Default
+where ps.brand_id = 2;
+
+insert into epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
+select h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
+from otelo_Raw..epm_act_product_sub_service as pss
+inner join otelo_Raw..epm_act_product_sub x on x.l_id = pss.product_sub_id
+inner join otelo_Raw..epm_act_product ps on ps.l_id = x.product_id 
+inner join otelo_Raw..epm_act_sub ss on ss.l_id = x.sub_id
+inner join otelo_Raw..epm_act_service os on os.l_id = pss.service_id
+inner join epm.product pt on pt.[key] = ps.l_key collate database_Default
+inner join epm.Hardware st on st.[key] = ss.l_key collate database_Default
+inner join epm.[option] ot on ot.[key] = os.l_key collate database_Default
+inner join epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
+where ps.brand_id = 2;
+	
+select p.[key], h.[key], o.[key]
+from epm.product p 
+inner join epm.producthardware ph on ph.productId = p.id 
+inner join epm.hardware h on h.id = ph.hardwareid
+inner join epm.optionmap om on om.productHardwareId = ph.id 
+inner join epm.[option] o on o.id = om.optionId
+where p.brandid  = 2;
+
+select * from otelo_Raw..epm_act_service where brand_id = 2;
+
 
 
 

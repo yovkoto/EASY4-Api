@@ -12,6 +12,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using Serilog;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -19,6 +20,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using Newtonsoft.Json;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain;
 
     internal class CustomerService : BaseService, ICustomerService
     {
@@ -156,6 +158,8 @@
 
             try
             {
+                this.dealerCache.Init(EasyPrincipal.ForDemo());
+
                 var c = JsonConvert.DeserializeObject<Domain.Model.Customer.Customer>(data["customer"]);
                 MappingProfile.MapperInstance.Map(c, res.customer);
                 res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
@@ -174,10 +178,11 @@
                             booked.bookedTariffoptions.Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
 
                 var bookable = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["bookable"]);
-                res.customer.contracts[0].bookableProducts = ((List<Light.Easy.Web.Otelo.Domain.Model.Store.BookableTariff>)bookable.tariffs)
+                res.customer.contracts[0].bookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.tariffs)
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
                 var prom = (List<Promotion>) JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
+                this.dealerCache.PrepareCustomerProducts(res.customer.contracts[0], prom);
 
                 var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 

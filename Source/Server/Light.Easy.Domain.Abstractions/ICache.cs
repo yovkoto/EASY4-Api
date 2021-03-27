@@ -4,6 +4,8 @@
 
     public interface ICache
     {
+        T GetObject<T>(string key);
+
         Task<T> GetObjectAsync<T>(string key);
 
         Task<T> GetObjectAsync<T>(ICacheable item);

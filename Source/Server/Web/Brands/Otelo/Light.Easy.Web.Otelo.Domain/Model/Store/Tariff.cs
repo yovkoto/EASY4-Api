@@ -48,9 +48,6 @@
 
         public List<Store.Article> articles { get; set; }
 
-        //[JsonProperty("available_for_contract_renewal")]
-        //public bool availableForContractRenewal { get; set; }
-
         [Easy3]
         public List<string> availability { get; set; }
 

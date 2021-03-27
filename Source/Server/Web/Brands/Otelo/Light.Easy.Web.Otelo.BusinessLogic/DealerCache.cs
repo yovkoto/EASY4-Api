@@ -21,6 +21,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Utils;
     using Newtonsoft.Json;
     using System;
+    using Serilog;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -64,7 +65,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public void Init(EasyPrincipal principal) {
             this.principal = principal;
 
-            var pc = this.cache.GetObjectAsync<DealerCache>(this.Key);
+            var pc = this.cache.GetObject<DealerCache>(this.Key);
 
             if (pc == null)
             {
@@ -72,9 +73,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
             else
             {
-                this.epmPortfolio = pc.Result.epmPortfolio;
-                this.tariffs = pc.Result.tariffs;
-                this.promotions = pc.Result.promotions;
+                this.epmPortfolio = pc.epmPortfolio;
+                this.tariffs = pc.tariffs;
+                this.promotions = pc.promotions;
             }
         }
 
@@ -189,7 +190,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         void ProcessPromotion(BrandDTO brand,
             Promotion promotion) { 
-        
+            
         }
 
         /// <summary>
@@ -210,11 +211,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (bookable != null && bookable.Count() > 0)
             {
+                /*
                 config.TariffsSR = bookable
                     .Where(x => x.RequiresContractRenewal && x.isCurrent && !x.IncludesHardware)
                     .ToList();
 
                 config.RemoveSubPossible = config.TariffsSR.Count > 0;
+                */
 
                 config.TariffsVVL = bookable
                     .Where(x => x.RequiresContractRenewal && x.isCurrent)
@@ -226,7 +229,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVLTW = bookable
                     .Where(x => x.RequiresContractRenewal && !x.isCurrent)
                     .ToList();
-                config.TariffsVVL.ForEach(x => x.businessCase = EBusinessCase.vvltw);
+                config.TariffsVVLTW.ForEach(x => x.businessCase = EBusinessCase.vvltw);
 
                 config.RenewContractWithTariffChangePossible = config.TariffsVVLTW.Count > 0;
 
@@ -234,7 +237,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     .Where(x => x.DoesNotRequiresContractRenewal && !x.isCurrent)
                     // todo: +nils && !x.IsCurrentBaseTariff) - not delivered by api
                     .ToList();
-                config.TariffsVVL.ForEach(x => x.businessCase = EBusinessCase.tw);
+                config.TariffsTW.ForEach(x => x.businessCase = EBusinessCase.tw);
 
                 config.TariffChangePossible = config.TariffsTW.Count > 0;
             }
@@ -250,6 +253,95 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
 
             return config;
+        }
+
+        public void PrepareCustomerProducts(ContractDTO contract, List<Promotion> promotions) {
+            var cfg = this.GetConfiguration(contract);
+
+            List<ProductDTO> products = new List<ProductDTO>();
+
+            // create a mapping prod-hw with the options linked for each buinesscase
+            foreach (var t in cfg.TariffsAll)
+            {
+                foreach (var h in t.hardware)
+                {
+                    ProductDTO p = new ProductDTO()
+                    {
+                        id = t.id.ToString(),
+                        businessCases = t.businessCase,
+                        activationType = EActivationType.existingCustomer,
+                        hardware = new List<HardwareDTO>() { 
+                            new HardwareDTO() { 
+                                id = h.hardwareClass
+                            }
+                        },
+                        options = t.options.Select(y => MappingProfile.MapperInstance.Map<OptionDTO>(y)).ToList()
+                    };
+
+                    products.Add(p);
+                };
+            }
+
+            contract.bookableProducts = products;
+
+            this.AddPromotionsToBookable(contract, promotions);
+        }
+
+        void AddPromotionsToBookable(
+            ContractDTO contract,
+            List<Promotion> promotions)
+        {
+            if (promotions == null)
+                return;
+
+            foreach (var p in promotions)
+            {
+                var pepm = this.epmPortfolio.options
+                    .Where(x => x.type == Easy.Domain.Common.Enums.EServiceType.promotion && x.id == p.id.ToString()).FirstOrDefault();
+
+                /*
+                if (pepm == null)
+                {
+                    Log.Logger.Warning($"Promotion {p.id} not in epm");
+                    continue;
+                }
+                */
+                System.Diagnostics.Trace.WriteLine("promo" + p.id);
+                // if null then for all
+                var criteriaTariffs = p.criteriaTariffIdentifiers ?? contract.bookableProducts.Select(x => x.id).ToList();
+
+                foreach (var c in criteriaTariffs)
+                {
+                    // if null then for all
+                    var criteriaHardware = p.criteriaHardware == null || p.criteriaHardware.Count() == 0 ? 
+                        HardwareClasses.items.Select(x => x.id).ToList() : p.criteriaHardware;
+
+                    foreach (var h in criteriaHardware)
+                    {
+                        string hardwareId = h;
+
+                        //todo: remove later --- tempfix
+                        if (hardwareId.StartsWith("*"))
+                            hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
+
+                        //find the product+hw from the bookable list
+                        var pbra = contract.bookableProducts.Where(x => x.id == c 
+                            && x.hardware != null
+                            && x.hardware.Count > 0
+                            && x.hardware[0].id == hardwareId
+                            && x.businessCases == p.BusinessCaseFromContext).FirstOrDefault();
+
+                        if (pbra == null)
+                        {
+                            Log.Logger.Warning($"Promotion {p.id} bookable for product not delivered {c}");
+                            continue;
+                        }
+
+                        pbra.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
+                        //hardware.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
+                    }
+                }
+            }
         }
     }
 }

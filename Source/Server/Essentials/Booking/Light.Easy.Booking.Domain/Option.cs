@@ -10,6 +10,8 @@
 
         public int promotionType { get; set; }
 
+        public string promotionContext { get; set; }
+
         public int? productId { get; set; }
 
         public int? bookableProductId { get; set; }
