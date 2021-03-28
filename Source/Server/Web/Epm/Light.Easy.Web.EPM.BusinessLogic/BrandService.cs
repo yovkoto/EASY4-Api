@@ -37,8 +37,8 @@
             return await this.mainRepository.Query()
                 .Where(x => x.key == key)
                 .Include(x => x.products)
-                    .ThenInclude(z => z.productHardware)
-                    .ThenInclude(y => y.optionMaps)
+                    //.ThenInclude(z => z.productHardware)
+                    //.ThenInclude(y => y.optionMaps)
                 .Include(x => x.options)
                 .Include(x => x.hardware)
                 .FirstOrDefaultAsync();

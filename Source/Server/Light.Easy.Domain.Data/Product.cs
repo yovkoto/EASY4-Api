@@ -25,6 +25,12 @@
 
         public ICollection<ProductProperty> properties { get; set; }
 
+        [JsonIgnore]
+        [NotMapped]
+        public ECreditDebitType CreditDebit {
+            get { return (ECreditDebitType)this.creditDebitType; }
+            set { this.creditDebitType = (int)value; }
+        }
 
         [JsonIgnore]
         public int? ActivationFee { get; set; }

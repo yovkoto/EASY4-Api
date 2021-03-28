@@ -10,16 +10,23 @@
 
     public static class StoreExtensions
     {
+        /// <summary>
+        /// will return the brand with its products, hw and options. but no mappings
+        /// </summary>
+        /// <param name="brand"></param>
+        /// <returns></returns>
         public static BrandDTO ToDTO(this Brand brand)
         {
             var res = new BrandDTO
             {
                 id = brand.key,
                 name = brand.name,
+                products = brand.products == null ? new List<ProductDTO>() : brand.products.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList(),
                 options = brand.options == null ? new List<OptionDTO>() : brand.options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
                 hardware = brand.hardware == null ? new List<HardwareDTO>() : brand.hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
             };
 
+            /*
             foreach (var product in brand.products)
             {
                 try
@@ -29,10 +36,12 @@
                         id = product.key,
                         name = product.name,
                         osfKey = product.osfKey,
+                        creditDebitType = product.CreditDebit,
                         businessCases = (EBusinessCase) product.businessCases,
                         hardware = new List<HardwareDTO>()
                     };
 
+                    
                     foreach (var ph in product.productHardware)
                     {
                         var businessCases = ph
@@ -77,6 +86,7 @@
                     System.Console.WriteLine(e);
                 }
             }
+            */
 
             return res;
         }
