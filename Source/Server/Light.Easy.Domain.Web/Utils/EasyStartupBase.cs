@@ -36,6 +36,8 @@
     using Microsoft.AspNetCore.Mvc.Authorization;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Light.Easy.Domain.Security;
+    using StackExchange.Redis.Extensions.Newtonsoft;
+    using StackExchange.Redis.Extensions.Core.Configuration;
 
     public class EasyStartupBase
     {
@@ -142,12 +144,31 @@
         {
             Log.Logger.Information($"Confiugure cache for: {ContainerContext.Current.Configuration.AppKey}");
 
-            services.AddStackExchangeRedisCache(options =>
+            services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
-                options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-                options.ConfigurationOptions.AbortOnConnectFail = true;
-                options.ConfigurationOptions.SyncTimeout = 3000;
+                var hosts = ContainerContext.Current.Configuration.Global.Cache.Connection.Url.Split(':');
+                return new RedisConfiguration
+                {
+                    Password = ContainerContext.Current.Configuration.Global.Cache.Connection.Password,
+                    Hosts = new RedisHost[]
+                    {
+                        new RedisHost
+                        {
+                            Host = hosts[0],
+                            Port = int.Parse(hosts[1])
+                        }
+                    },
+                    AbortOnConnectFail = true,
+                    SyncTimeout = 3000,
+                };
             });
+
+            // services.AddStackExchangeRedisCache(options =>
+            // {
+            //     options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+            //     options.ConfigurationOptions.AbortOnConnectFail = true;
+            //     options.ConfigurationOptions.SyncTimeout = 3000;
+            // });
 
             services.AddSingleton<ICache, Cache>();
         }
@@ -292,12 +313,13 @@
 
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
-                    var res = NetHelper.Run(new NetRequest() { 
-                            Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey) ,
-                            Headers = new Dictionary<string, string>() {
+                    var res = NetHelper.Run(new NetRequest()
+                    {
+                        Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey),
+                        Headers = new Dictionary<string, string>() {
                                 { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                             }
-                        }
+                    }
                     );
 
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)

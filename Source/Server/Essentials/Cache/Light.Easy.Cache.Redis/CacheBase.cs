@@ -17,7 +17,7 @@
 
         public abstract Task RemoveAsync(string key);
 
-        public abstract Task Refresh(string key);
+        public abstract Task Refresh(string key, int minutesExpiration = 0);
 
         public abstract Task<T> GetAndRemoveObjectAsync<T>(string key);
 

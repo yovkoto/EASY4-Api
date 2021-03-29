@@ -9,7 +9,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Cable.BusinessLogic;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Newtonsoft.Json;
     using StackExchange.Redis;
 
@@ -19,18 +18,18 @@
 
         public override async Task Run()
         {
-            var cache = new Cache(new RedisCache(new RedisCacheOptions()
-            {
-                ConfigurationOptions = new ConfigurationOptions()
-                {
-                    AbortOnConnectFail = false,
-                    SyncTimeout = 3000,
-                    EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-                }
-            }
-            ));
+            // var cache = new Cache(new RedisCache(new RedisCacheOptions()
+            // {
+            //     ConfigurationOptions = new ConfigurationOptions()
+            //     {
+            //         AbortOnConnectFail = false,
+            //         SyncTimeout = 3000,
+            //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
+            //     }
+            // }
+            // ));
 
-            CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), cache);
+            CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), default);
 
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "temp\\cable.contractSummary.json"));
             Light.Easy.Web.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Web.Cable.Domain.Model.OrderBase>(s);

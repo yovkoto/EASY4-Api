@@ -19,7 +19,6 @@
     using AutoMapper.Configuration;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Light.Easy.Cache.Redis;
     using StackExchange.Redis;
 
@@ -40,7 +39,7 @@
             ContainerContext.Current = new ContainerContext(new Light.Easy.Domain.Shared.Configuration.EasyConfiguration()
             {
                 AppKey = key,
-                Properties = new Dictionary<string, string>() 
+                Properties = new Dictionary<string, string>()
                 {
                     { Constants.ConfigurationProperties.DefaultFirstname, "Jon" },
                     { Constants.ConfigurationProperties.DefaultSurname, "Bovi" },
@@ -55,7 +54,7 @@
                             Url = "localhost:6379"
                         }
                     },
-                    Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer> 
+                    Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer>
                     {
                         new Light.Easy.Domain.Shared.Configuration.EasyContainer() { Key = "epm", Url = "http://localhost:5001" }
                     }
@@ -139,13 +138,13 @@
 
             this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 
-            this.cache = new Cache(new RedisCache(new RedisCacheOptions() {
-                ConfigurationOptions = new ConfigurationOptions()
-                {
-                    AbortOnConnectFail = false,
-                    SyncTimeout = 3000,
-                    EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-                }}));
+            // this.cache = new Cache(new RedisCache(new RedisCacheOptions() {
+            //     ConfigurationOptions = new ConfigurationOptions()
+            //     {
+            //         AbortOnConnectFail = false,
+            //         SyncTimeout = 3000,
+            //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
+            //     }}));
 
             this.user = EasyPrincipal.ForDemo();
         }
