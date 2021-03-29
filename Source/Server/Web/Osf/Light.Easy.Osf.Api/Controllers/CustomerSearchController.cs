@@ -10,7 +10,12 @@
     public class CustomerSearchController : ControllerBase
     {
         private const string PathSeparator = "/";
-        private const string Legacy = "Legacy";
+        private const string Legacy = nameof(Legacy);
+
+
+        private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);
+        private const string GetSearchUrl = nameof(Search);
+
 
         private readonly ICustomerSearchService service;
 
@@ -19,14 +24,12 @@
             this.service = service;
         }
 
-        [HttpGet(nameof(Search))]
+        [HttpGet(GetSearchUrl)] // /api/customersearch/search?
         public async Task<object> Search([FromQuery] CustomerRequestModel model)
-            => await this.service.GetCustomer(model);
+            => await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
 
-        [HttpGet(nameof(Search) + PathSeparator + Legacy + PathSeparator + nameof(Mobile))]
+        [HttpGet(GetLegacyMobileUrl)] // /api/customersearch/search/legacy/mobile?
         public async Task<object> Mobile([FromQuery] CustomerRequestModel model)
-        {
-            return await Task.FromResult(model);
-        }
+            => await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
     }
 }
