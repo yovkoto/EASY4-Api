@@ -12,13 +12,17 @@
         public EasyException error { get; protected set; }
     }
 
-    public class BaseModelBooking<TKey> : BaseModel<TKey>
+    public class BaseModelBooking<TKey> : BaseModelContext<TKey>
     {
         public TooltipDTO tooltip { get; set; }
 
         public FeeDTO activationFee { get; set; }
 
         public FeeDTO monthlyFee { get; set; }
+    }
+
+    public class BaseModelContext<TKey> : BaseModel<TKey> { 
+        public object context { get; set; }
     }
 
     public abstract class BaseModel<TKey> : BaseModel, IAuditInfo

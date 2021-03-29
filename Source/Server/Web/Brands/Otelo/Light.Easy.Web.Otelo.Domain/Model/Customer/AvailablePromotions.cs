@@ -5,7 +5,7 @@
     using Newtonsoft.Json;
     using System.Collections.Generic;
 
-    public class AvailablePromotions : BaseModel<object>, IContainsError
+    public class AvailablePromotions : BaseModelContext<object>, IContainsError
     {
         [JsonProperty("bookable_promotions")]
         public List<Promotion> boockablePromotions { get; set; }

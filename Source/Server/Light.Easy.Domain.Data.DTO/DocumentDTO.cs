@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Common.Enums;
 
-    public class DocumentDTO : BaseModel<string>, IContainsError
+    public class DocumentDTO : BaseModelContext<string>, IContainsError
     {
 
         public EDocumentType type { get; set; }

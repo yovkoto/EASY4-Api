@@ -5,7 +5,7 @@
     using System;
     using System.Collections.Generic;
 
-    public class ProcessDTO : BaseModel<Guid>, IContainsError
+    public class ProcessDTO : BaseModelContext<Guid>, IContainsError
     {
 
         public Guid operationId { get; set; }

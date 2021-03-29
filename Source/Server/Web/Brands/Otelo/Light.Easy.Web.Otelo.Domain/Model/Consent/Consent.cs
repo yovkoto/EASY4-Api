@@ -24,7 +24,7 @@
         public string contractTermsVersion { get; set; }
     }
 
-    public class Consents : BaseModel<object>, IContainsError
+    public class Consents : BaseModelContext<object>, IContainsError
     {
         [JsonProperty(PropertyName = "contract_terms_version")]
         public string contractTermVersion { get; set; }

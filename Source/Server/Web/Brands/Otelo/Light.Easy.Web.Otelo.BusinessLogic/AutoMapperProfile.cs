@@ -25,6 +25,8 @@
             this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()));
 
+            this.CreateMap<Otelo.Domain.Model.Customer.Consumption, ConsumptionDTO>();
+
             this.CreateMap<ProductDTO, Domain.Model.Customer.BookedProduct>();
 
             this.CreateMap<ProductDTO, BookableTariff>()

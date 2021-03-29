@@ -98,7 +98,9 @@
 
     public class OperationResponse : IContainsError
     {
-        public object model { get; set; }
+        public object data { get; set; }
+
+        public object context { get; set; }
 
         public EasyException error { get; set; }
 

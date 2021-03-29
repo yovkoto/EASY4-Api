@@ -11,7 +11,7 @@
         public string region { get; set; }
     }
 
-    public class ServiceAddresses : BaseModel<string>, IContainsError
+    public class ServiceAddresses : BaseModelContext<string>, IContainsError
     {
         public List<Address> serviceAddresses { get; set; }
     }

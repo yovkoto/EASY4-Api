@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
@@ -38,9 +39,10 @@
             return rapi;
         }
 
-        public static async Task<TResult> RunAsync<TResult, TTModel>(Func<TResult> runnable,
-            TTModel model)
+        public static async Task<TResult> RunAsync<TResult, TModel>(Func<TResult> runnable,
+            TModel model)
             where TResult : new()
+            where TModel : class
         {
             var rapi = new TResult();
 
@@ -53,6 +55,7 @@
         }
 
         public static T RunInner<V>(Func<T> runnable, V model)
+            where V : class
         {
             EasyException e = null;
 
@@ -72,6 +75,17 @@
             catch (Exception ex)
             {
                 e = new EasyException(ex);
+            }
+
+            if (model != null)
+            {
+                if (wrap.data == null)
+                    wrap.data = new T();
+
+                ((IContainsError)wrap.data).context = new OperationContext()
+                {
+                    id = ((OperationContext)(object)model).id
+                };
             }
 
             if (e != null)
@@ -163,6 +177,7 @@
             Action<S> completer,
             string compatibility = null)
             where S : new()
+            where V : class
         {
             var rapi = new S();
 

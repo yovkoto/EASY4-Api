@@ -95,12 +95,10 @@
                         await this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], (List<Promotion>)promotions.data.GetData());
                     }
 
-                    //if (promotions.ok)
-                    //{
-                    //    this.AppendPromotionsToContract(res.customer.contracts[0], promotions.data.bookable);
-                    //}
-
                     var consumption = this.brandApiService.Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
+                    if (consumption.error == null)
+                        res.customer.contracts[0].consumption = MappingProfile.MapperInstance.Map <ConsumptionDTO>(consumption.data);
+
 
                     var documents = this.brandApiService.Run<CustomerDocumentsResponse, Domain.Model.Document.DocumentList>(this.PrepareRequest(new CustomerDocumentsGetRequest(operation), token));
                     if (documents.error == null)

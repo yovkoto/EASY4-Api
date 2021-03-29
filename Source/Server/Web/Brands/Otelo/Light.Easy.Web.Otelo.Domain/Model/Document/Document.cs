@@ -31,7 +31,7 @@
         public string processId { get; set; }
     }
 
-    public class DocumentList : BaseModel<string>, IContainsError
+    public class DocumentList : BaseModelContext<string>, IContainsError
     {
         public List<Document> documents { get; set; }
     }

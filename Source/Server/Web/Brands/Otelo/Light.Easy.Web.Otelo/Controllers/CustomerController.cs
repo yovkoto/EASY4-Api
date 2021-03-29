@@ -31,7 +31,7 @@
         [Route("{action}")]
         public async Task<ActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, object>(() =>
+            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -39,7 +39,8 @@
 
                 return ((OteloBrandService)this.brandService).Login(context.Unwrap()).Result;
             },
-            null, null);
+            context, 
+            null);
         }
 
         [HttpGet]

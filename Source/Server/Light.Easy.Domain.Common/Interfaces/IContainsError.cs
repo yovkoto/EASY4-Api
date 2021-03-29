@@ -7,6 +7,8 @@
     {
         EasyException error { get; }
 
+        object context { get; set; }
+
         void AppendError(EasyException error);
     }
 
@@ -18,6 +20,7 @@
     public interface IEasyCompatible
     {
         string compatibility { get; set; }
+
         object GetData();
     }
 }

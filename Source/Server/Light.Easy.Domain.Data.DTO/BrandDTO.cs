@@ -6,7 +6,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using System.Collections.Generic;
 
-    public class BrandDTO : BaseModel<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable
+    public class BrandDTO : BaseModelContext<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable
     {
         public List<ProductDTO> products { get; set; } = new List<ProductDTO>();
 

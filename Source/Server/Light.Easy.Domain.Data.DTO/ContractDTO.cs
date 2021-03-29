@@ -17,6 +17,8 @@
 
         public IEnumerable<DocumentDTO> documents { get; set; }
 
+        public ConsumptionDTO consumption { get; set; }
+
         /// <summary>
         /// will hold information what is bookable for existing customer
         /// for Vf the NBAs
