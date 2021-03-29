@@ -5,8 +5,8 @@
 
     public interface ICustomerSearchService
     {
-        Task<object> GetCustomer(CustomerRequestModel param);
+        Task<object> GetCustomers(CustomerRequestModel model, string sharedUrl);
 
-        Task<object> GetLegacyMobile(CustomerRequestModel param);
+        Task<object> GetLegacyMobile(CustomerRequestModel model);
     }
 }

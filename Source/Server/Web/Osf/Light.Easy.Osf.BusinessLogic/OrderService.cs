@@ -250,7 +250,7 @@
             {
                 var priceInfoType = new RawPriceInfoType
                 {
-                    OneTimeTotalIncTax = orderValue.price.HasValue ? (decimal)orderValue.price.Value : 0
+                    OneTimeTotalIncTax = orderValue.price.HasValue ? orderValue.price.Value : 0
                 };
 
                 fixedPriceByProduct.Add(orderValue.id, priceInfoType);

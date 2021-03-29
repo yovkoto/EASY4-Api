@@ -26,12 +26,13 @@
             this.httpHelperService = httpHelperService;
         }
 
-        public async Task<object> GetCustomer(CustomerRequestModel model)
+        public async Task<object> GetCustomers(CustomerRequestModel model, string sharedUrl)
         {
             var token = await this.service.FindSession(model.Id);
             this.settings.CustomerSearch.Headers[Constants.HttpHeaders.Authorization] += token.Token;
 
-            var url = $"{this.settings.InstalledBase.Url}{await this.httpHelperService.GenerateQueryParameters(model)}";
+            var url = $"{this.settings.CustomerSearch.Url}{sharedUrl}{await this.httpHelperService.GenerateQueryParameters(model)}";
+
 
             var res = NetHelper.Run(new NetRequest
             {
