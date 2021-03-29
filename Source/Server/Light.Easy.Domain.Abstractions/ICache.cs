@@ -20,7 +20,7 @@
 
         Task RemoveAsync(string key);
 
-        Task Refresh(string key);
+        Task Refresh(string key, int minutesExpiration = 0);
     }
 
     public interface ICacheable
