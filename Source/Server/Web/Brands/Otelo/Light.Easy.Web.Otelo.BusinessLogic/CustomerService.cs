@@ -95,6 +95,10 @@
                         await this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], (List<Promotion>)promotions.data.GetData());
                     }
 
+                    var payment = this.brandApiService.Run<CustomerPaymentResponse, Domain.Model.Customer.Payment>(this.PrepareRequest(new CustomerPaymentRequest(operation), token));
+                    if (payment.ok)
+                        res.customer.payment = payment.data.ToDTO();
+
                     var consumption = this.brandApiService.Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
                     if (consumption.error == null)
                         res.customer.contracts[0].consumption = MappingProfile.MapperInstance.Map <ConsumptionDTO>(consumption.data);
@@ -185,6 +189,10 @@
 
                 var prom = (List<Promotion>) JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
                 this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], prom);
+
+                var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
+                if (payment != null)
+                    res.customer.payment = payment.ToDTO();
 
                 var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 

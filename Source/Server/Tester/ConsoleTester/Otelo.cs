@@ -23,6 +23,7 @@
 
         public override async Task Run() {
             this.RunEC();
+            this.RunD();
         }
 
         public async Task RunD()
@@ -120,6 +121,7 @@
             apiCalls.Add("consents", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.consents.json"));
             apiCalls.Add("gdpr", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.gdpr.json"));
             apiCalls.Add("promotions", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.promotions.json"));
+            apiCalls.Add("payment", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.payment.json"));
 
             brandOtelo.Test(apiCalls);
         }

@@ -1,0 +1,56 @@
+﻿{
+  "entries": [
+    {
+      "name": "Anrede",
+      "value": "Herr"
+    },
+    {
+      "name": "Vorname",
+      "value": "CNE"
+    },
+    {
+      "name": "Nachname",
+      "value": "Vodafone"
+    },
+    {
+      "name": "Geburtsdatum",
+      "value": "1994-02-14"
+    },
+    {
+      "name": "Straße",
+      "value": "Ferdinand-Braun-Platz"
+    },
+    {
+      "name": "Hausnummer",
+      "value": "2"
+    },
+    {
+      "name": "PLZ",
+      "value": "40549"
+    },
+    {
+      "name": "Ort",
+      "value": "Düsseldorf"
+    },
+    {
+      "name": "E-Mail",
+      "value": "oanamaria.urescu@vodafone.com"
+    },
+    {
+      "name": "MSISDN",
+      "value": "491723688338"
+    },
+    {
+      "name": "IBAN",
+      "value": "*******************051"
+    },
+    {
+      "name": "SEPA-Kontoinhaber",
+      "value": "Vodafone"
+    },
+    {
+      "name": "Zahlart",
+      "value": "Lastschrift"
+    }
+  ]
+}
