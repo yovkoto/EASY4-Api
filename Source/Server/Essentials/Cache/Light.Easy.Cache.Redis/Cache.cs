@@ -11,7 +11,7 @@ namespace Light.Easy.Cache.Redis
         private readonly IRedisDatabase cache;
 
         public Cache(IRedisCacheClient cache)
-        => this.cache = cache.GetDbFromConfiguration();
+            => this.cache = cache.GetDbFromConfiguration();
 
         public override async Task<T> GetObjectAsync<T>(string key)
             => await this.cache.GetAsync<T>(key);
@@ -59,10 +59,11 @@ namespace Light.Easy.Cache.Redis
 
         public override T GetObject<T>(string key) => throw new NotImplementedException();
 
-        public override async Task Clear(string pattern) {
-            var all = await this.cache.SearchKeysAsync(pattern);
-            foreach (var a in all)
-                this.cache.RemoveAsync(a);
+        public override async Task Clear(string pattern)
+        {
+            var allkeys = await this.cache.SearchKeysAsync(pattern);
+
+            await this.cache.RemoveAllAsync(allkeys);
         }
     }
 }
