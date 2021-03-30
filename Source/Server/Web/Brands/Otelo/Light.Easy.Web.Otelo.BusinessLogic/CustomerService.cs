@@ -70,7 +70,7 @@
                 try
                 {
                     MappingProfile.MapperInstance.Map(customer.data, res.customer);
-                    res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
+                    res.customer.contracts = new List<ContractDTO>() {
                         new ContractDTO()
                     };
 
@@ -87,13 +87,23 @@
                     res.customer.contracts[0].bookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
                             .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
+                    if (res.customer.market == Easy.Domain.Common.Enums.EMarket.PUA)
+                    {
+                        res.customer.contracts[0].bookableOptions = ((List<Domain.Model.Store.TariffOption>)bookable.data.options)
+                            .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
+                    }
+
                     var promotions = this.brandApiService.Run<CustomerPromotionsResponse, PromotionList>(this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
                     if (promotions.ok)
                     {
-                        this.dealerCache.Init(operation.principal);
+                        this.dealerCache.Init(operation.principal).Wait();
 
                         await this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], (List<Promotion>)promotions.data.GetData());
                     }
+
+                    var payment = this.brandApiService.Run<CustomerPaymentResponse, Domain.Model.Customer.Payment>(this.PrepareRequest(new CustomerPaymentRequest(operation), token));
+                    if (payment.ok)
+                        res.customer.payment = payment.data.ToDTO();
 
                     var consumption = this.brandApiService.Run<CustomerConsumptionResponse, Domain.Model.Customer.Consumption>(this.PrepareRequest(new CustomerConsumptionRequest(operation), token));
                     if (consumption.error == null)
@@ -185,6 +195,10 @@
 
                 var prom = (List<Promotion>) JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
                 this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], prom);
+
+                var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
+                if (payment != null)
+                    res.customer.payment = payment.ToDTO();
 
                 var consumption = JsonConvert.DeserializeObject<Domain.Model.Customer.BookableProducts>(data["consumption"]);
 

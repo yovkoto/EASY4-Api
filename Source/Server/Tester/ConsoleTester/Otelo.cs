@@ -23,9 +23,14 @@
 
         public override async Task Run() {
             this.RunEC();
+            //this.RunBNT();
         }
 
-        public async Task RunD()
+        public async Task RunC() {
+        
+        }
+
+        public async Task RunBNT()
         {
             OperationContext context = new OperationContext()
             {
@@ -120,6 +125,7 @@
             apiCalls.Add("consents", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.consents.json"));
             apiCalls.Add("gdpr", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.gdpr.json"));
             apiCalls.Add("promotions", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.promotions.json"));
+            apiCalls.Add("payment", System.IO.File.ReadAllText(dir + "\\data\\otelo\\ec.puc.payment.json"));
 
             brandOtelo.Test(apiCalls);
         }

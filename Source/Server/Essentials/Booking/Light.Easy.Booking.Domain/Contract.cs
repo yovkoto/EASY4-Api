@@ -14,6 +14,8 @@
 
         public DateTime? created { get; set; }
 
+        public DateTime? contractStartDate { get; set; }
+
         [NotMapped]
         public string model { get; set; }
 

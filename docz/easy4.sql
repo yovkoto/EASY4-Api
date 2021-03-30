@@ -216,7 +216,10 @@ create table booking.[Order](
 
 create table booking.Customer(
 	id int identity(1,1) primary key,
+	created datetime default getdate(),
 	
+	customerId varchar(31),
+
 	salutationId int,
 	birthday datetime null,
 	firstname varchar(31),
@@ -240,6 +243,8 @@ create table booking.Contract (
 	contractId varchar(31),
 	msisdn     varchar(31),
 	created	datetime null,
+
+	contractStartDate datetime null,
 
 	customerId int foreign key references booking.Customer(id),
 );
@@ -432,8 +437,10 @@ delete from epm.[hardware] where brandId  = 2;
 delete from epm.[option] where brandId  = 2;
 delete from epm.product where brandId  = 2;
 
-insert into epm.product ([key], name, monthlyFee, activationFee, brandId  ) 
-select l_key, name, monthly_fee, activation_fee, 2 from otelo_Raw..epm_act_product where brand_id = 2;
+select newid();
+update epm.product set creditDebitType = 2 where id in (78,79,80,81,82);
+insert into epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType  ) 
+select l_key, name, monthly_fee, activation_fee, 2, CreditDebit_id from otelo_Raw..epm_act_product where brand_id = 2;
 
 insert into epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
 select l_key, name, monthly_fee, activation_fee, 2 from otelo_Raw..epm_Act_sub where brand_id = 2;
@@ -466,7 +473,8 @@ inner join epm.Hardware st on st.[key] = ss.l_key collate database_Default
 inner join epm.[option] ot on ot.[key] = os.l_key collate database_Default
 inner join epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
 where ps.brand_id = 2;
-	
+
+
 select p.[key], h.[key], o.[key], o.[type], ph.businessCases, ph.activationType
 from epm.product p 
 inner join epm.producthardware ph on ph.productId = p.id 
@@ -483,7 +491,7 @@ select * from otelo_Raw..epm_act_product_sub_service where service_id in (select
 
 
 /* customer procvess */
-declare @id uniqueidentifier = '693de8b5-db7e-43dd-4cba-08d8f11f699f';
+declare @id uniqueidentifier = '31cb443e-68b1-4ea0-1570-08d8f144820c';
 select p.created, c.firstname, pr.name, o.optionId
 from booking.process p
 inner join booking.customer c on c.processId = p.id
@@ -652,7 +660,7 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 -- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
 
-select top 10 * from [log].[WebRequest] order by id desc;
+select top 100 * from [log].[WebRequest] order by id desc;
 select top 10 * from [log].[WebRequest] where id > 384 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = 'A6F55945-0A6D-46D8-9FB6-D076F93F3932' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;

@@ -12,6 +12,8 @@
     {
         public Guid processId { get; set; }
 
+        public string customerId { get; set; }
+
         public virtual Process process { get; set; }
 
         public virtual Payment payment { get; set; }

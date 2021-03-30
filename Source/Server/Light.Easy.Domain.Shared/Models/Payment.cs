@@ -14,5 +14,10 @@
         public string iban { get; set; }
 
         public string owner { get; set; }
+
+        // for cc
+        public string provider { get; set; }
+
+        public string shortenedNumber { get; set; }
     }
 }

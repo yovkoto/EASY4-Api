@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
+    using System.Text.Json.Serialization;
 
     public enum EJournalType
     {
@@ -24,8 +26,18 @@
 
         public string username { get; set; }
 
-        public EJournalType type { get; set; }
-
         public string text { get; set; }
+
+        public int status { get; set; }
+
+        public int type { get; set; }
+
+        [NotMapped]
+        [JsonIgnore]
+        public ERequestState Status { get { return (ERequestState)this.status; } set { this.status = (int)value; } }
+
+        [NotMapped]
+        [JsonIgnore]
+        public EJournalType Type { get { return (EJournalType)this.type; } set { this.status = (int)value; } }
     }
 }

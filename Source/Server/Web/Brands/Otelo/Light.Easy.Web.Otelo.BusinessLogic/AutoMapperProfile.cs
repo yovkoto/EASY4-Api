@@ -14,7 +14,8 @@
     {
         public AutoMapperProfile()
         {
-            this.CreateMap<Domain.Model.Customer.Customer, CustomerDTO>();
+            this.CreateMap<Domain.Model.Customer.Customer, CustomerDTO>()
+                .ForMember(t => t.market, s => s.MapFrom(d => d.context.market));
 
             this.CreateMap<Domain.Model.Customer.Contract, ContractDTO>();
 

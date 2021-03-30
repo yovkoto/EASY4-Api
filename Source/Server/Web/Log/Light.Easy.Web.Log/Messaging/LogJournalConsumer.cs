@@ -1,9 +1,14 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public class LogJournalConsumer : IConsumer<LogJournal>
@@ -23,7 +28,29 @@
 
             this.repository.Add(context.Message);
 
+            try
+            {
+                var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3);
+
+                var res = NetHelper.Run(new NetRequest()
+                    {
+                        Url = NetPath.Combine(container.Url, "e4/journal/add"),
+                        Method = System.Net.Http.HttpMethod.Post,
+                        Data = context.Message,
+                        Headers = new Dictionary<string, string>() {
+                            { Constants.Security.Authorization, FromConsumerContext(context) }
+                    }
+                });
+            }
+            catch 
+            { }
+
             return null;
+        }
+
+        public static string FromConsumerContext(ConsumeContext context)
+        {
+            return context.Headers.Get<string>(Constants.Security.Token);
         }
     }
 }

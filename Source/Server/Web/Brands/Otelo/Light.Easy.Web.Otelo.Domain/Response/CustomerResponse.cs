@@ -50,4 +50,9 @@
     {
         public new PromotionList data { get; set; }
     }
+
+    public class CustomerPaymentResponse : OteloBaseResponse, IApiResponse<Payment>
+    {
+        public new Payment data { get; set; }
+    }
 }

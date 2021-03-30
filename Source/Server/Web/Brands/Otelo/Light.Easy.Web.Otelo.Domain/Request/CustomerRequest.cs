@@ -127,6 +127,19 @@
         }
     }
 
+    public class CustomerPaymentRequest : OteloBaseRequest
+    {
+        string retailerId;
+
+        public CustomerPaymentRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+            this.retailerId = context.principal.VoId;
+            this.authRequired = true;
+            this.url = $"/customers/{login.username}/payment?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+        }
+    }
+
     public class CustomerPromotionsRequest : OteloBaseRequest
     {
         string retailerId;
