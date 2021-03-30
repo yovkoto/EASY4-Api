@@ -13,6 +13,8 @@
 
         public DateTime? contractStartDate { get; set; }
 
+        public string contractPeriod { get; set; }
+
         public ProductDTO bookedProduct { get; set; }
 
         public List<ProductDTO> bookableProducts { get; set; }

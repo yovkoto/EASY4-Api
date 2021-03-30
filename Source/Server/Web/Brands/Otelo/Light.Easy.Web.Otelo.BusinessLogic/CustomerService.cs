@@ -21,6 +21,7 @@
     using Newtonsoft.Json;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain;
+    using Light.Easy.Domain.Common;
 
     internal class CustomerService : BaseService, ICustomerService
     {
@@ -78,6 +79,8 @@
 
                     var booked = this.brandApiService.Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
                     res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked.data.bookedTariff, new ProductDTO());
+                    res.customer.contracts[0].contractStartDate = DateTime.Parse(booked.data.bookedTariff.contractStartDate, Defaults.DefaultDateFormatIso);
+                    res.customer.contracts[0].contractPeriod = booked.data.bookedTariff.contractPeriod.ToString() + "m";
                     res.customer.contracts[0].bookedProduct.hardwareContracts = booked.data.hardwareContracts;
                     if (booked.data.bookedTariffoptions != null)
                         res.customer.contracts[0].bookedProduct.options =
