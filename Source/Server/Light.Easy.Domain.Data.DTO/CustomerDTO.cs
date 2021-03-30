@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using System.Collections.Generic;
@@ -11,6 +12,10 @@
         public string email2 { get; set; }
 
         public string password { get; set; }
+
+        public string customerId { get; set; }
+
+        public EMarket market { get; set; }
 
         /// <summary>
         /// used for: otelo

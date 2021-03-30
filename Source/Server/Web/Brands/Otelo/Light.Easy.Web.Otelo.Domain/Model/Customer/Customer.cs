@@ -35,6 +35,14 @@
     {
         [JsonConverter(typeof(StringEnumConverter))]
         public EMarket market { get; set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EBrandOtelo brand { get; set; }
+    }
+
+    public enum EBrandOtelo
+    {
+        OTELO, BILD, LIDL, FYVE, SMILE, PRO7, EDEKA, ROSSMANN, MOBI, PHONEHOUSE, KABEL, PUREMOBILE, SIMON
     }
 
     public enum EContractStatus

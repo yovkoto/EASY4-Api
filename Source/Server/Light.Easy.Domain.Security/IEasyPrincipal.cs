@@ -160,8 +160,10 @@
 
             res.Add(new Claim(ClaimTypes.Name, this.identity.Name));
 
-            foreach (var r in this.Roles)
-                res.Add(new Claim(ClaimTypes.Role, r));
+            foreach (var c in this.Claims)
+                res.Add(c);
+            //foreach (var r in this.Roles)
+            //    res.Add(new Claim(ClaimTypes.Role, r));
 
             return res;
         }

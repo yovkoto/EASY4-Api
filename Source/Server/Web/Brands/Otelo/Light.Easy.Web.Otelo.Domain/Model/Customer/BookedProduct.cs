@@ -43,6 +43,9 @@
         [JsonProperty("bookable_tariffs")]
         public IEnumerable<BookableTariff> tariffs { get; set; }
 
+        [JsonProperty("bookable_tariffoptions")]
+        public IEnumerable<TariffOption> options { get; set; }
+
         public object GetData()
         {
             foreach (var t in this.tariffs)

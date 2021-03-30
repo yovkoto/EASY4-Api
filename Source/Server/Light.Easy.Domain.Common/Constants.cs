@@ -112,6 +112,9 @@
             public static string Gateway => "gateway";
             public static string Log => "log";
             public static string TesterMvc => "testerMvc";
+
+
+            public static string Easy3 => "easy3";
         }
 
         public static class InterfaceKeys

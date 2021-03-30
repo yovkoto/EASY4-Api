@@ -62,10 +62,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
         }
 
-        public void Init(EasyPrincipal principal) {
+        public async Task Init(EasyPrincipal principal) {
             this.principal = principal;
 
-            var pc = this.cache.GetObject<DealerCache>(this.Key);
+            bool b = false;
+            if(b)
+                this.cache.Clear("*");
+
+            var pc = await this.cache.GetObjectAsync<DealerCache>(this.Key);
 
             if (pc == null)
             {
@@ -77,7 +81,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.tariffs = pc.tariffs;
                 this.promotions = pc.promotions;
 
-                this.cache.Refresh(this.Key);
+                await this.cache.Refresh(this.Key);
             }
         }
 

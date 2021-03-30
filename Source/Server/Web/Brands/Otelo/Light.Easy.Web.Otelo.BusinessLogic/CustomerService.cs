@@ -70,7 +70,7 @@
                 try
                 {
                     MappingProfile.MapperInstance.Map(customer.data, res.customer);
-                    res.customer.contracts = new List<Light.Easy.Domain.Data.DTO.ContractDTO>() {
+                    res.customer.contracts = new List<ContractDTO>() {
                         new ContractDTO()
                     };
 
@@ -87,10 +87,16 @@
                     res.customer.contracts[0].bookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
                             .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
+                    if (res.customer.market == Easy.Domain.Common.Enums.EMarket.PUA)
+                    {
+                        res.customer.contracts[0].bookableOptions = ((List<Domain.Model.Store.TariffOption>)bookable.data.options)
+                            .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList();
+                    }
+
                     var promotions = this.brandApiService.Run<CustomerPromotionsResponse, PromotionList>(this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
                     if (promotions.ok)
                     {
-                        this.dealerCache.Init(operation.principal);
+                        this.dealerCache.Init(operation.principal).Wait();
 
                         await this.dealerCache.GetPortfolioForCustomer(res.customer.contracts[0], (List<Promotion>)promotions.data.GetData());
                     }

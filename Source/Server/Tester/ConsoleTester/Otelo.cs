@@ -23,10 +23,14 @@
 
         public override async Task Run() {
             this.RunEC();
-            this.RunD();
+            //this.RunBNT();
         }
 
-        public async Task RunD()
+        public async Task RunC() {
+        
+        }
+
+        public async Task RunBNT()
         {
             OperationContext context = new OperationContext()
             {

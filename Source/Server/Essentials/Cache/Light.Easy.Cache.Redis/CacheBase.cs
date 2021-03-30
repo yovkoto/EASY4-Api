@@ -17,10 +17,14 @@
 
         public abstract Task RemoveAsync(string key);
 
+        //public abstract Task Remove(string key);
+
         public abstract Task Refresh(string key, int minutesExpiration = 0);
 
         public abstract Task<T> GetAndRemoveObjectAsync<T>(string key);
 
         public abstract Task<T> GetAndRemoveObjectAsync<T>(ICacheable item);
+
+        public abstract Task Clear(string pattern);
     }
 }
