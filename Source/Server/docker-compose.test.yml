@@ -9,6 +9,8 @@ services:
       timeout: 10s
       retries: 3
     container_name: "redis"
+    labels:
+      co.elastic.logs/json.keys_under_root: 'true'
     networks:
       backend:
     ports:
@@ -29,6 +31,7 @@ services:
       - "5007"
     labels:
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
@@ -54,6 +57,7 @@ services:
     labels:
       kompose.service.type: LoadBalancer
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-osf:
     image: lightds.azurecr.io/easy4-osf:latest
@@ -70,6 +74,7 @@ services:
       - "5006"
     labels:
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5006
@@ -93,6 +98,7 @@ services:
     labels:
       kompose.service.type: LoadBalancer
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-gateway:
     image: lightds.azurecr.io/easy4-gateway
@@ -108,6 +114,7 @@ services:
       - "5005"
     labels:
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5005
@@ -132,6 +139,7 @@ services:
       - "5001"
     labels:
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5001
@@ -157,6 +165,7 @@ services:
       - "5007"
     labels:
       kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
