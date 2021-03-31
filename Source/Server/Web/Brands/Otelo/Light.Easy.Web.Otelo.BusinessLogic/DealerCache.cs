@@ -2,15 +2,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model;
@@ -19,13 +16,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Light.Easy.Web.Otelo.Domain.Utils;
-    using Newtonsoft.Json;
-    using System;
     using Serilog;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class DealerCache : ICacheable
     {
@@ -58,16 +52,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
         }
 
-        private string GetKeyCustomer(string msisdn) {
+        private string GetKeyCustomer(string msisdn)
+        {
             return $"{ContainerContext.Current.Configuration.AppKey}:dealer:customer#{this.principal.VoId}:{MsisdnHelper.ToGermanMsisdn(msisdn)}";
         }
 
-        public async Task Init(EasyPrincipal principal) {
+        public async Task Init(EasyPrincipal principal)
+        {
             this.principal = principal;
 
             bool b = false;
-            if(b)
-                this.cache.Clear("*");
+            if (b)
+            {
+                await this.cache.Clear("*");
+            }
 
             var pc = await this.cache.GetObjectAsync<DealerCache>(this.Key);
 
@@ -89,7 +87,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             this.epmPortfolio = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-            OperationContext context = new OperationContext() 
+            OperationContext context = new OperationContext()
             {
                 principal = this.principal
             };
@@ -115,9 +113,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.cache.SetObjectAsync(this).Wait();
         }
 
-        void AddTariffsToBookable(EMarket market, 
+        void AddTariffsToBookable(EMarket market,
             List<ProductDTO> target,
-            IEnumerable<BookableTariff> tariffs) {
+            IEnumerable<BookableTariff> tariffs)
+        {
             var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
             data.ForEach(x =>
@@ -132,7 +131,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// will create a new brand object with all bookable options and tariff-hw
         /// </summary>
         /// <returns></returns>
-        public BrandDTO GetBrand() {
+        public BrandDTO GetBrand()
+        {
             BrandDTO brand = new BrandDTO()
             {
                 id = ContainerContext.Current.Configuration.AppKey,
@@ -265,6 +265,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 config.TariffsVVL = bookable
                     .Where(x => x.RequiresContractRenewal && x.isCurrent)
                     .ToList();
+
                 config.TariffsVVL.ForEach(x => x.businessCase = EBusinessCase.vvl);
 
                 config.RenewContractPossible = config.TariffsVVL.Count > 0;
@@ -298,9 +299,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract, List<Promotion> promotions) {
+        public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract, List<Promotion> promotions)
+        {
             ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.msisdn));
-            if(c != null)
+            if (c != null)
                 return c;
 
             var cfg = this.GetConfiguration(contract);
@@ -318,8 +320,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         businessCases = t.businessCase,
                         creditDebitType = ECreditDebitType.postpaid,
                         activationType = EActivationType.existingCustomer,
-                        hardware = new List<HardwareDTO>() { 
-                            new HardwareDTO() { 
+                        hardware = new List<HardwareDTO>() {
+                            new HardwareDTO() {
                                 id = h.hardwareClass
                             }
                         },
@@ -366,7 +368,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 foreach (var c in criteriaTariffs)
                 {
                     // if null then for all
-                    var criteriaHardware = p.criteriaHardware == null || p.criteriaHardware.Count() == 0 ? 
+                    var criteriaHardware = p.criteriaHardware == null || p.criteriaHardware.Count() == 0 ?
                         HardwareClasses.items.Select(x => x.id).ToList() : p.criteriaHardware;
 
                     foreach (var h in criteriaHardware)
@@ -378,7 +380,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
 
                         //find the product+hw from the bookable list
-                        var pbra = bookableProducts.Where(x => x.id == c 
+                        var pbra = bookableProducts.Where(x => x.id == c
                             && x.hardware != null
                             && x.hardware.Count > 0
                             && x.hardware[0].id == hardwareId
@@ -404,7 +406,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
 
 
-        public CustomerCache(string key) {
+        public CustomerCache(string key)
+        {
             this.key = key;
         }
 

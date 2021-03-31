@@ -100,14 +100,14 @@
                             this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
 
                     contract.bookableProducts =
-                        ((List<Domain.Model.Store.BookableTariff>)bookable.data.tariffs)
+                        bookable.data.tariffs
                             .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                             .ToList();
 
                     if (res.customer.market == EMarket.PUA)
                     {
                         contract.bookableOptions =
-                            ((List<Domain.Model.Store.TariffOption>)bookable.data.options)
+                            bookable.data.options
                                 .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                                 .ToList();
                     }
