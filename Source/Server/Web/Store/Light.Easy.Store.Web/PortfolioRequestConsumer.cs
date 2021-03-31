@@ -40,13 +40,13 @@
                 {
                     RequestId = ContainerContext.Current.Configuration.AppKey,
                     ListenerId = context.Message.ListenerId
-                }).Wait();
+                }).GetAwaiter().GetResult();
 
                 BrandDTO res = null;
                 Task.Run(async () =>
                 {
                     return await this.brandService.GetPortfolioAsync(context.Message.operation);
-                }).Wait();
+                });
 
                 return res;
 

@@ -27,8 +27,7 @@
             //this.customerService = customerService;
         }
 
-        [HttpPost]
-        [Route("{action}")]
+        [HttpPost("{action}")]
         public async Task<ActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
             return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
@@ -37,9 +36,9 @@
 
                 Log.Logger.Information($"login for: {context.model.username}");
 
-                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).Result;
+                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context, 
+            context,
             null);
         }
 
@@ -55,7 +54,7 @@
                     {
                         market = (EMarket)Enum.Parse(typeof(EMarket), market)
                     };
-                })).Result;
+                })).GetAwaiter().GetResult();
             },
             null, null);
         }

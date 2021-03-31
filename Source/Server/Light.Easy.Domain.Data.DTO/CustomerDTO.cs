@@ -27,7 +27,7 @@
         /// </summary>
         public string securityAnswer { get; set; }
 
-        public List<ContractDTO> contracts { get; set; }
+        public List<ContractDTO> contracts { get; set; } = new List<ContractDTO>();
 
         public Address address { get; set; }
 
@@ -53,7 +53,7 @@
         /// </summary>
         public CustomerConsents consents { get; set; }
 
-        public List<DocumentDTO> documents { get; set; }
+        public List<DocumentDTO> documents { get; set; } = new List<DocumentDTO>();
 
         public Tel mobilePhone { get; set; }
 

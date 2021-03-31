@@ -41,7 +41,7 @@
 
             var token = await this.cache.GetObjectAsync<AuthToken>(this);
 
-            if (token == null || !token.isValid)
+            if (token == null) // || !token.isValid)
             {
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 

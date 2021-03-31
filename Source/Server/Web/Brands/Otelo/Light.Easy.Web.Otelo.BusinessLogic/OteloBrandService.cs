@@ -1,18 +1,11 @@
-﻿
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using System.Collections.Generic;
-    using System.Security.Cryptography;
-    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.Domain.Model;
@@ -20,7 +13,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Document;
-    using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
 
@@ -85,11 +77,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            DealerCache pc = new DealerCache(this.brandApiService, 
-                this.storeWebService, 
+            DealerCache pc = new DealerCache(this.brandApiService,
+                this.storeWebService,
                 this.cache);
 
-            pc.Init(context.principal);
+            await pc.Init(context.principal);
 
             return pc.GetBrand();
         }

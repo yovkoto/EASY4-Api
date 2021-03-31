@@ -38,7 +38,7 @@
                     };
                 });
 
-                return ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc).Result;
+                return ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc).GetAwaiter().GetResult();
             },
             null, null);
         }
@@ -53,7 +53,7 @@
                 {
                 });
 
-                return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).Result;
+                return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
             },
             null, null);
         }
@@ -70,7 +70,7 @@
                     {
                         market = (EMarket)Enum.Parse(typeof(EMarket), market)
                     };
-                })).Result;
+                })).GetAwaiter().GetResult();
             },
             null, null);
         }

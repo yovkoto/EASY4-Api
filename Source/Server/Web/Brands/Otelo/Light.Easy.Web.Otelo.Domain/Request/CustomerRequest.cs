@@ -6,6 +6,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
+    using System.Net.Http;
 
     public class CustomerRequest : OteloBaseRequest
     {
@@ -13,8 +14,7 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -33,8 +33,7 @@
             CustomerLogin login = this.operation.model as CustomerLogin;
 
             this.url = $"/customers/{login.username}/gdpr_data?channel={OteloBaseRequest.Channel}";
-            this.method = update ? System.Net.Http.HttpMethod.Post : System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = update ? HttpMethod.Post : HttpMethod.Get;
 
             if (update)
             {
@@ -71,18 +70,15 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
 
+            this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
             if (update)
             {
-                this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
-                this.method = System.Net.Http.HttpMethod.Patch;
+                this.method = HttpMethod.Patch;
             }
             else
             {
-                this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
-                this.method = System.Net.Http.HttpMethod.Get;
+                this.method = HttpMethod.Get;
             }
-
-            this.authRequired = true;
         }
     }
 
@@ -92,8 +88,7 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/consumption/summary?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -108,8 +103,7 @@
             //else
             //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
 
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -121,8 +115,27 @@
 
             this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
 
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
+        }
+    }
+
+    public class CustomerContractDismissalRequest : OteloBaseRequest
+    {
+        public CustomerContractDismissalRequest(OperationContext context) : base(context)
+        {
+            var data = this.operation.model as OrderConfirm;
+            this.url = $"/customers/{data.msisdn}/contract-dismissal";
+            this.method = HttpMethod.Get;
+        }
+    }
+    
+    public class CustomerContractTerminationRequest : OteloBaseRequest
+    {
+        public CustomerContractTerminationRequest(OperationContext context) : base(context)
+        {
+            var data = this.operation.model as OrderConfirm;
+            this.url = $"/customers/{data.msisdn}/contract-termination";
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -132,9 +145,8 @@
         {
             Portation data = this.operation.model as Portation;
             this.url = $"/customers/{data.login.username}/belated-porting?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.method = HttpMethod.Post;
             this.model = data;
-            this.authRequired = true;
         }
     }
 
@@ -144,8 +156,7 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/booked-products?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -157,7 +168,6 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.retailerId = context.principal.VoId;
-            this.authRequired = true;
             this.url = $"/customers/{login.username}/payment?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
@@ -170,7 +180,6 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.retailerId = context.principal.VoId;
-            this.authRequired = true;
             this.url = $"/customers/{login.username}/bookable-products/available-promotions?market={EMarket.PUC}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
@@ -181,8 +190,7 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/bookable_products?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -192,8 +200,7 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/bookable-products/available-promotions?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -206,8 +213,7 @@
         {
             var data = this.operation.model as OrderDTO;
             this.url = $"/customers/{data.customer.login.username}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.authRequired = true;
+            this.method = HttpMethod.Put;
         }
     }
 
@@ -220,8 +226,7 @@
         {
             var data = this.operation.model as OrderConfirm;
             this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/documents/initiate?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -234,8 +239,7 @@
         {
             var data = this.operation.model as OrderConfirm;
             this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.authRequired = true;
+            this.method = HttpMethod.Post;
             this.model = data;
         }
     }
@@ -249,8 +253,7 @@
         {
             var data = this.operation.model as OrderDTO;
             this.url = $"/customers/{data.customer.login.username}/booked-products/tariffoptions/initiate?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.authRequired = true;
+            this.method = HttpMethod.Put;
         }
     }
 
@@ -263,8 +266,7 @@
         {
             var data = this.operation.model as OrderConfirm;
             this.url = $"/customers/{data.msisdn}/booked-products/tariff/tariffoptions/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.method = HttpMethod.Get;
         }
     }
 
@@ -277,8 +279,7 @@
         {
             var data = this.operation.model as OrderConfirm;
             this.url = $"/customers/{data.msisdn}/booked-products/tariff/tariffoptions/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.authRequired = true;
+            this.method = HttpMethod.Post;
             this.model = data;
         }
     }
