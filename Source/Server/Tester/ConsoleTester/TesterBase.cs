@@ -19,6 +19,7 @@
     using AutoMapper.Configuration;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Light.Easy.Cache.Redis;
     using StackExchange.Redis;
 
@@ -28,7 +29,7 @@
 
         protected BookingService bookingService;
         protected IMapper mapper;
-        protected ICache cache;
+        protected Light.Easy.Domain.Abstractions.ICache cache;
         protected EasyPrincipal user;
         protected Microsoft.Extensions.Configuration.IConfiguration configuration;
 
@@ -138,13 +139,16 @@
 
             this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 
-            // this.cache = new Cache(new RedisCache(new RedisCacheOptions() {
-            //     ConfigurationOptions = new ConfigurationOptions()
-            //     {
-            //         AbortOnConnectFail = false,
-            //         SyncTimeout = 3000,
-            //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-            //     }}));
+
+            this.cache = new ConsoleCache(new RedisCache(new RedisCacheOptions()
+            {
+                ConfigurationOptions = new ConfigurationOptions()
+                {
+                    AbortOnConnectFail = false,
+                    SyncTimeout = 3000,
+                    EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
+                }
+            }));
 
             this.user = EasyPrincipal.ForDemo();
         }

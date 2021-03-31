@@ -110,7 +110,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             if (promPUC.ok)
                 this.promotions = promPUC.data;
 
-            this.cache.SetObjectAsync(this).Wait();
+            this.cache.SetObjectAsync(this).GetAwaiter().GetResult();
         }
 
         void AddTariffsToBookable(EMarket market,
