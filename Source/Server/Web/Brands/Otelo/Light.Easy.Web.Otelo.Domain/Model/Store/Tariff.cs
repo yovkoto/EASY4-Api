@@ -41,6 +41,9 @@
         [JsonConverter(typeof(StringEnumConverter))]
         public EFlat smsFlat { get; set; }
 
+        [JsonProperty("contract_start_date")]
+        public string contractStartDate { get; set; }
+
         [JsonProperty("contract_period")]
         public int contractPeriod { get; set; }
 

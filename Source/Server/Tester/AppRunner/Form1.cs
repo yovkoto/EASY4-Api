@@ -56,7 +56,13 @@ namespace AppRunner
                             current.Text = "stop " + current.Tag.ToString().Replace("msapp:", "");
                             Process process = new Process();
                             var sa = config.Split(';');
-                            process.StartInfo.FileName = sa[0];
+
+
+                            var exeFile = System.IO.Path.Combine(System.IO.Path.GetFullPath(System.IO.Path.GetDirectoryName(sa[0])),
+                                System.IO.Path.GetFileName(sa[0]));
+
+
+                            process.StartInfo.FileName = exeFile;
                             process.StartInfo.Arguments = "-n"  + (sa.Length == 0 ? "" : " --urls=" + sa[1]);
                             process.StartInfo.WorkingDirectory = System.IO.Path.GetDirectoryName(sa[0]);
                             process.StartInfo.WindowStyle = ProcessWindowStyle.Normal;

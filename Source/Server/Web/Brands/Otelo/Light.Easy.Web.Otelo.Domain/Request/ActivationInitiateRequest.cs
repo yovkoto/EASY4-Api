@@ -17,12 +17,18 @@
 
             this.url = $"/preactive-card/{data.config.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
 
+            this.method = System.Net.Http.HttpMethod.Post;
+
             if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
-                this.url =  $"/product-order-mnp/initiate?channel={OteloBaseRequest.Channel}";
+                this.url = $"/product-order-mnp/initiate?channel={OteloBaseRequest.Channel}";
             }
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
+            {
+                this.url = $"/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
 
-            this.method = System.Net.Http.HttpMethod.Post;
+                this.method = System.Net.Http.HttpMethod.Put;
+            }
         }
     }
 }

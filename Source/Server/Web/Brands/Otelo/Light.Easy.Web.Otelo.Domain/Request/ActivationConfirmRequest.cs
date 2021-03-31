@@ -9,10 +9,19 @@
         {
             var data = this.operation.model as OrderConfirm;
 
-            if(data.orderType == EOrderType.mnp)
+            if (data.orderType == EOrderType.mnp)
+            {
                 this.url = $"/product-order-mnp/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
-            else 
+            }
+            else if (data.orderType == EOrderType.updateContract)
+            {
+                this.url = $"/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+            }
+            else
+            {
                 this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+            }
+
             this.method = System.Net.Http.HttpMethod.Post;
             this.model = data;
         }

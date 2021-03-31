@@ -137,6 +137,8 @@
         {
             public static string Authorization = "Authorization";
 
+            public static string ReadHeaderCrashed = "InvalidHeader";
+
             public static string XTransaction = "X-Transaction-ID";
         }
 

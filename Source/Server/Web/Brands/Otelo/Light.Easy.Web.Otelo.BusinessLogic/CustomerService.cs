@@ -19,6 +19,7 @@
     using static Light.Easy.Domain.Common.Constants;
     using Newtonsoft.Json;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using System.Globalization;
     using Light.Easy.Domain.Common.Enums;
 
     internal class CustomerService : BaseService, ICustomerService
@@ -82,6 +83,8 @@
                     contract.bookedProduct = MappingProfile.MapperInstance
                         .Map(booked.data.bookedTariff, new ProductDTO());
 
+                    contract.contractStartDate = DateTime.Parse(booked.data.bookedTariff.contractStartDate, CultureInfo.InvariantCulture);
+                    contract.contractPeriod = booked.data.bookedTariff.contractPeriod.ToString() + "m";
                     contract.bookedProduct.hardwareContracts = booked.data.hardwareContracts;
 
                     if (booked.data.bookedTariffoptions != null)

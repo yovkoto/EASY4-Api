@@ -121,9 +121,15 @@
                 res.Raw = ex.ToString();
             }
 
-            if(response != null)
-                foreach (var k in response.Headers.AllKeys)
-                    res.Headers.Add(k, response.Headers[k]);
+            try
+            {
+                if (response != null)
+                    foreach (var k in response.Headers.AllKeys)
+                        res.Headers.Add(k, response.Headers[k]);
+            }
+            catch(Exception e) {
+                res.Headers.Add(Constants.HttpHeaders.ReadHeaderCrashed, e.Message);
+            }
 
             return res;
         }
