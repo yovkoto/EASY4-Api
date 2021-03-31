@@ -52,11 +52,51 @@
             type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-        public static CustomerLogin OteloLoginPostpaid => new CustomerLogin
+        public static CustomerLogin OteloLoginPostpaid1 => new CustomerLogin
         {
             username = "491723688338",
             password = "wxo12345",
             type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+        };
+
+        public static CustomerLogin OteloLoginPostpaid2 => new CustomerLogin
+        {
+            username = "491723120289",
+            password = "wxo12345",
+            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+        };
+
+        public static CustomerDTO CustomerExisting => new CustomerDTO()
+        {
+            address = AddressMyCologne,
+            birthday = new DateTime(1976, 12, 21),
+            password = "Wxo+12345",
+            email = "dummy@avarto.de",
+            firstname = "Fach",
+            surname = "Handel",
+            consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            {
+                advertising = true,
+                contractTerms = true,
+                shareData = true
+            },
+            payment = new Light.Easy.Domain.Shared.Models.Payment()
+            {
+                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                iban = "DE02700100800030876808",
+                owner = "Fach Handel"
+            },
+            ident = new Light.Easy.Domain.Shared.Models.Identification()
+            {
+                authority = "Bonn",
+                number = "1234567891",
+                medium = "IDC",
+                nationality = "DEU"
+            }
+        };
+
+        public static ContractDTO ContractExistingPostpaid => new ContractDTO() { 
+            msisdn = "491723120289"
         };
 
         public static CustomerDTO CustomerBnt => new CustomerDTO()
@@ -115,6 +155,29 @@
                 medium = "IDC",
                 nationality = "DEU"
             }
+        };
+
+        public static OrderDTO OteloOrderTariffChange => new OrderDTO()
+        {
+            activationType = Light.Easy.Domain.Common.Enums.EActivationType.existingCustomer,
+            activationDate = DateTime.Now,
+            created = DateTime.Now,
+            selections =
+           ((Func<Tree<Selection>>)(() =>
+           {
+               var root = new Tree<Selection>(new Selection());
+               {
+                   var node0 = root.AddChild(new Selection
+                   { id = "5" });
+                   {
+                       var node1 = node0.AddChild(new Selection
+                       { id = HardwareClasses.items[0].id });
+
+                       node1.AddChild(new Selection() { id = "3030631" });
+                   }
+               }
+               return root;
+           }))()
         };
 
         public static OrderDTO OteloOrderBnt => new OrderDTO() {

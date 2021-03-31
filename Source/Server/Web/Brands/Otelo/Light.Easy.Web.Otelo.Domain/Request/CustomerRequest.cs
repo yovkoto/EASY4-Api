@@ -43,6 +43,28 @@
         }
     }
 
+    public class CustomerEmailConfirmationRequest : OteloBaseRequest
+    {
+        /// <summary>
+        /// Will get or update the EmailValidation
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="update">If true an update will be exec uted</param>
+        public CustomerEmailConfirmationRequest(OperationContext context, bool update) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+
+            this.url = $"/customers/{login.username}/gdpr_data?channel={OteloBaseRequest.Channel}";
+            this.method = update ? System.Net.Http.HttpMethod.Post : System.Net.Http.HttpMethod.Get;
+            this.authRequired = true;
+
+            if (update)
+            {
+                this.model = new { password = login.password };
+            }
+        }
+    }
+
     public class CustomerConsentsRequest : CustomerRequest
     {
         public CustomerConsentsRequest(OperationContext context, bool update) : base(context)

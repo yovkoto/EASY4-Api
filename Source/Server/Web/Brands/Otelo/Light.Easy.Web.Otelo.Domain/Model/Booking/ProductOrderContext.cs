@@ -18,6 +18,17 @@
         [JsonProperty("retailer_id")]
         public string retailerId { get; set; }
 
+        [JsonProperty("publisher_id")]
+        public string publisherId { get; set; }
+
+        [JsonProperty("campaing_id")]
+        public string campaignId { get; set; }
+
+        public string gan { get; set; }
+
+        [JsonProperty("nba_offer_identifier")]
+        public string nbaOffer { get; set; }
+
         [JsonConverter(typeof(StringEnumConverter))]
         public EMarket market { get; set; }
     }

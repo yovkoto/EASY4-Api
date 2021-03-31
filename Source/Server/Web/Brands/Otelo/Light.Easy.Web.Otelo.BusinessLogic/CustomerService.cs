@@ -22,6 +22,8 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Domain.Common;
+    using System.Globalization;
+    using Light.Easy.Domain.Shared.Models;
 
     internal class CustomerService : BaseService, ICustomerService
     {
@@ -79,7 +81,7 @@
 
                     var booked = this.brandApiService.Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
                     res.customer.contracts[0].bookedProduct = MappingProfile.MapperInstance.Map(booked.data.bookedTariff, new ProductDTO());
-                    res.customer.contracts[0].contractStartDate = DateTime.Parse(booked.data.bookedTariff.contractStartDate, Defaults.DefaultDateFormatIso);
+                    res.customer.contracts[0].contractStartDate = DateTime.ParseExact(booked.data.bookedTariff.contractStartDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
                     res.customer.contracts[0].contractPeriod = booked.data.bookedTariff.contractPeriod.ToString() + "m";
                     res.customer.contracts[0].bookedProduct.hardwareContracts = booked.data.hardwareContracts;
                     if (booked.data.bookedTariffoptions != null)
@@ -142,6 +144,14 @@
 
             return res;
         }
+
+        //public async Task<ProcessDTO> ExecuteOrder(OperationContext operation) {
+        //    // todo: dummy login 
+        //    var data = operation.model as OrderDTO;
+        //    var token = await this.tokenRepository.Get(operation.Clone(new CustomerLogin() { 
+        //        username = data.config.msisdn
+        //    }));
+        //}
 
         //void AppendPromotionsToContract(ContractDTO contract, List<Domain.Model.Promotion> promotions)
         //{

@@ -16,59 +16,14 @@
 
     [ApiController]
     [Route("{controller}")]
-    public class CustomerController : WebStoreController
+    public class CancellationController : WebStoreController
     {
         IBrandContainerService brandService;
         //ICustomerService customerService;
 
-        public CustomerController(IBrandContainerService brandService)
+        public CancellationController(IBrandContainerService brandService)
         {
             this.brandService = brandService;
-            //this.customerService = customerService;
         }
-
-        [HttpPost]
-        [Route("{action}")]
-        public async Task<ActionResult> Login(OperationContextTyped<CustomerLogin> context)
-        {
-            return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
-            {
-                context.principal = EasyPrincipal.FromContext(HttpContext);
-
-                Log.Logger.Information($"login for: {context.model.username}");
-
-                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).Result;
-            },
-            context, 
-            null);
-        }
-
-        [HttpGet]
-        [Route("promotions")]
-        public async Task<ActionResult> GetPromotions(string market, string retailer)
-        {
-            return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
-            {
-                return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    c.model = new Portfolio()
-                    {
-                        market = (EMarket)Enum.Parse(typeof(EMarket), market)
-                    };
-                })).Result;
-            },
-            null, null);
-        }
-
-        //[HttpGet]
-        //[Route("{action}")]
-        //public async Task<ActionResult> Portfolio()
-        //{
-        //    return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
-        //    {
-        //        return this.RequestPortfolio();
-        //    },
-        //    null, null);
-        //}
     }
 }

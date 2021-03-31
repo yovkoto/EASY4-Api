@@ -6,12 +6,20 @@ namespace Light.Easy.Cache.Redis
     using Light.Easy.Domain.Common;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
+
+    using Light.Easy.Domain.Shared.Context;
+    using Microsoft.Extensions.Caching.Distributed;
+    using Newtonsoft.Json;
+
     public class Cache : CacheBase
     {
         private readonly IRedisDatabase cache;
 
         public Cache(IRedisCacheClient cache)
-        => this.cache = cache.GetDbFromConfiguration();
+            => this.cache = cache.GetDbFromConfiguration();
+
+        public Cache(IRedisDatabase db, bool dummy)
+            => this.cache = db;
 
         public override async Task<T> GetObjectAsync<T>(string key)
             => await this.cache.GetAsync<T>(key);

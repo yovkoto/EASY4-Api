@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
 
     public class ActivationInitiateRequest : OrderRequest
@@ -10,23 +11,31 @@
         {
             var data = this.operation.model as OrderDTO;
 
-            ((Order)this.model).preactiveAuthentication = new ActivationCheckRemote()
-            {
-                code = data.config.activationCode
-            };
-
-            this.url = $"/preactive-card/{data.config.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
-
             this.method = System.Net.Http.HttpMethod.Post;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.actDefault)
+            {
+                ((Order)this.model).preactiveAuthentication = new ActivationCheckRemote()
+                {
+                    code = data.config.activationCode
+                };
+
+                this.url = $"/preactive-card/{data.config.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
+
+            }
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
                 this.url = $"/product-order-mnp/initiate?channel={OteloBaseRequest.Channel}";
             }
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+            {
+                this.url = $"/customers/{data.config.msisdn}/belated-porting/initiate?channel={OteloBaseRequest.Channel}";
+                this.authRequired = true;
+            }
             else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
             {
-                this.url = $"/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
-
+                this.url = $"/customers/{data.config.msisdn}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
+                this.authRequired = true;
                 this.method = System.Net.Http.HttpMethod.Put;
             }
         }

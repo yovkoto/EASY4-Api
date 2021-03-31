@@ -32,6 +32,8 @@
     using Microsoft.AspNetCore.Mvc.Authorization;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Light.Easy.Domain.Security;
+    using StackExchange.Redis;
+    using StackExchange.Redis.Extensions.Core;
     using StackExchange.Redis.Extensions.Newtonsoft;
     using StackExchange.Redis.Extensions.Core.Configuration;
 
@@ -67,7 +69,7 @@
                     stateMachines);
             }
 
-            services.AddSingleton<ICache, Cache>();
+            //services.AddSingleton<ICache, Cache>();
 
             services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -159,12 +161,12 @@
                 };
             });
 
-            // services.AddStackExchangeRedisCache(options =>
-            // {
-            //     options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-            //     options.ConfigurationOptions.AbortOnConnectFail = true;
-            //     options.ConfigurationOptions.SyncTimeout = 3000;
-            // });
+            //services.AddStackExchangeRedisCache(options =>
+            //{
+            //    options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+            //    options.ConfigurationOptions.AbortOnConnectFail = true;
+            //    options.ConfigurationOptions.SyncTimeout = 3000;
+            //});
 
             services.AddSingleton<ICache, Cache>();
         }

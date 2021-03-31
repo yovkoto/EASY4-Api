@@ -58,6 +58,17 @@
         /// </summary>
         public string compatibility { get; private set; }
 
+        public OperationContext Clone(object newModel) => new OperationContext()
+        {
+            id = this.id,
+            parentId = this.parentId,
+            principal = this.principal,
+            compatibility = this.compatibility,
+            reaction = this.reaction,
+            data = this.data,
+            model = newModel
+        };
+
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext();

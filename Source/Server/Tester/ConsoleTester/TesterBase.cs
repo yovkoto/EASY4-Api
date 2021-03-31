@@ -21,6 +21,12 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Cache.Redis;
     using StackExchange.Redis;
+    using StackExchange.Redis.Extensions.Core.Implementations;
+    using Microsoft.Extensions.Caching.StackExchangeRedis;
+    using StackExchange.Redis.Extensions.Core.Abstractions;
+    using StackExchange.Redis.Extensions.Newtonsoft;
+    using Microsoft.Extensions.DependencyInjection;
+    using StackExchange.Redis.Extensions.Core.Configuration;
 
     public abstract class TesterBase
     {
@@ -103,7 +109,12 @@
                 }
             });
 
-            var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine("http://localhost:5005", "configuration/containers") });
+            var res = NetHelper.Run(new NetRequest() { 
+                Url = NetPath.Combine("http://localhost:5005", "configuration/containers/test"),
+                Headers = new Dictionary<string, string>() {
+                    { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
+                }
+            });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {
@@ -138,13 +149,38 @@
 
             this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 
-            // this.cache = new Cache(new RedisCache(new RedisCacheOptions() {
-            //     ConfigurationOptions = new ConfigurationOptions()
-            //     {
-            //         AbortOnConnectFail = false,
-            //         SyncTimeout = 3000,
-            //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-            //     }}));
+            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+
+            services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
+            {
+                var hosts = ContainerContext.Current.Configuration.Global.Cache.Connection.Url.Split(':');
+                return new RedisConfiguration
+                {
+                    Password = ContainerContext.Current.Configuration.Global.Cache.Connection.Password,
+                    Hosts = new RedisHost[]
+                    {
+                        new RedisHost
+                        {
+                            Host = hosts[0],
+                            Port = int.Parse(hosts[1])
+                        }
+                    },
+                    AbortOnConnectFail = true,
+                    SyncTimeout = 3000,
+                };
+            });
+
+            this.cache = new Cache(services.BuildServiceProvider().GetService<IRedisDatabase>(), true);
+
+            //this.cache = new Cache(new RedisCache(new RedisCacheOptions()
+            //{
+            //    ConfigurationOptions = new ConfigurationOptions()
+            //    {
+            //        AbortOnConnectFail = false,
+            //        SyncTimeout = 3000,
+            //        EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
+            //    }
+            //}));
 
             this.user = EasyPrincipal.ForDemo();
         }

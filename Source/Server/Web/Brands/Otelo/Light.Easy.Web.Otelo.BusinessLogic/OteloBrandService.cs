@@ -99,10 +99,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.GetCustomerAsync(operation);
         }
 
-        public void Order(OperationContext operation)
-        {
-            this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new OrderRequest(operation)));
-        }
+        //public void Order(OperationContext operation)
+        //{
+        //    this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new OrderRequest(operation)));
+        //}
 
         public void ActivationCheck(OperationContext operation)
         {
@@ -111,7 +111,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
         {
-            return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(new ActivationInitiateRequest(operation)));
+            var data = operation.model as OrderDTO;
+
+            AuthToken token = null;
+
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
+            {
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.config.msisdn }));
+                t.Wait();
+                token = t.Result;
+            }
+
+            return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(new ActivationInitiateRequest(operation), token));
         }
 
         public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)

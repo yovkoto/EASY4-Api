@@ -57,24 +57,6 @@
             return token;
         }
 
-        //public async Task<AuthToken> Get(IPrincipal principal,
-        //    CustomerLogin customer)
-        //{
-        //    this.principal = (EasyPrincipal)principal;
-        //    this.customer = customer;
-
-        //    var token = await this.cache.GetObject<AuthToken>(this);
-
-        //    if (token == null)
-        //    {
-        //        var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(customer));
-        //        token = new AuthToken() { token = res.data };
-        //        await this.cache.SetObject(this.Key, token);
-        //    }
-
-        //    return token;
-        //}
-
         AuthTokenRequest GetRequest(OperationContext context)
         {
             AuthTokenRequest r = new AuthTokenRequest() { operation = context };
@@ -100,14 +82,6 @@
                 //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
                 //    "&void=" + this.principal.VoId
             : null;
-            //"client_id=" + config.clientId +
-            //    "&client_secret=" + config.clientSecret +
-            //    "&grant_type=password" +
-            //    "&username=" + customer.username +
-            //    "&birthdate=" + customer.birthday.ToString(Defaults.DefaultDateFormatIso) +
-            //    "&retailer_name=" + HttpUtility.UrlEncode(this.principal.RetailerName) +
-            //    "&void=" + this.principal.VoId;
-
             return r;
         }
 
