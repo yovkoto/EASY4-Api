@@ -37,9 +37,9 @@
 
                 Log.Logger.Information($"login for: {context.model.username}");
 
-                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).Result;
+                return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
             },
-            context, 
+            context,
             null);
         }
 
@@ -55,7 +55,7 @@
                     {
                         market = (EMarket)Enum.Parse(typeof(EMarket), market)
                     };
-                })).Result;
+                })).GetAwaiter().GetResult();
             },
             null, null);
         }
