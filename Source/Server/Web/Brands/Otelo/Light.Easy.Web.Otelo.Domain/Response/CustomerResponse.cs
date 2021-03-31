@@ -21,6 +21,11 @@
         public new Consents data { get; set; }
     }
 
+    public class CustomerEmailConfirmationResponse : OteloBaseResponse, IApiResponse<EmailConfirmation>
+    {
+        public new EmailConfirmation data { get; set; }
+    }
+
     public class CustomerGdprGetResponse : OteloBaseResponse, IApiResponse<Gdpr>
     {
         public new Gdpr data { get; set; }
