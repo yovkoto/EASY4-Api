@@ -35,15 +35,19 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         public IEnumerable<string> criteriaTariffIdentifiers { get; set; }
 
         [JsonIgnore]
-        public string DebuggerInfo { 
-            get {
+        public string DebuggerInfo
+        {
+            get
+            {
                 return string.Join(";", (this.criteriaTariffIdentifiers ?? new List<string>()));
             }
         }
 
         [JsonIgnore]
-        public EBusinessCase BusinessCaseFromContext {
-            get {
+        public EBusinessCase BusinessCaseFromContext
+        {
+            get
+            {
                 if (this.context == EPromotionContext.changeTarif)
                     return EBusinessCase.tw;
                 else if (this.context == EPromotionContext.renewContract)
