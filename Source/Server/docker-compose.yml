@@ -86,10 +86,9 @@ services:
       - "5006"
     labels:
       kompose.image-pull-policy: Never
-      # co.elastic.logs/multiline.pattern: '^\['
-      # co.elastic.logs/multiline.negate: 'true'
-      # co.elastic.logs/multiline.match: after
-
+      co.elastic.logs/json.keys_under_root: 'true'
+      #co.elastic.logs/json.add_error_key: 'true'
+      #co.elastic.logs/json.message_key: log
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5006
