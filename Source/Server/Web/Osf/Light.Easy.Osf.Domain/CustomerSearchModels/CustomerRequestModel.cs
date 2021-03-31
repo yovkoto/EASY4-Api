@@ -1,29 +1,32 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
-    public class CustomerRequestModel
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+
+    public class CustomerRequestModel : IOsfRequestModel
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public string CorrelationId { get; set; }
+        public string correlationId { get; set; }
 
-        public string Originator { get; set; }
+        public string originator { get; set; }
 
-        public string PhoneNumber { get; set; }
+        public string phoneNumber { get; set; }
 
-        public string GivenName { get; set; }
+        public string givenName { get; set; }
 
-        public string FamilyName { get; set; }
+        public string familyName { get; set; }
 
-        public string BirthDate { get; set; }
+        public string birthDate { get; set; }
 
-        public string Street { get; set; }
+        public string street { get; set; }
 
-        public string PostalCode { get; set; }
+        public string postalCode { get; set; }
 
-        public string City { get; set; }
+        public string city { get; set; }
 
-        public string Street1 { get; set; }
+        public string street1 { get; set; }
 
-        public string Street2 { get; set; }
+        public string street2 { get; set; }
+
     }
 }

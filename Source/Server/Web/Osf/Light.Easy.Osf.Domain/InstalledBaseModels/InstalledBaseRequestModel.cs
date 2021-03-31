@@ -1,13 +1,15 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
-    public class InstalledBaseRequestModel
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+
+    public class InstalledBaseRequestModel : IOsfRequestModel
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public string Originator { get; set; }
+        public string originator { get; set; }
 
-        public string CorrelationId { get; set; }
+        public string correlationId { get; set; }
 
-        public string OsfCustomerId { get; set; }
+        public string osfCustomerId { get; set; }
     }
 }

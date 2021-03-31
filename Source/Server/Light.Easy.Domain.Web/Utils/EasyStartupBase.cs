@@ -18,7 +18,6 @@
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Newtonsoft.Json;
-    using StackExchange.Redis;
     using Light.Easy.Domain.Web.Extensions;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
     using Serilog;
@@ -26,9 +25,6 @@
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using Microsoft.Azure.ServiceBus.Primitives;
     using Microsoft.Identity.Client;
-    using AutoMapper;
-    using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Domain.Common.Interfaces;
     using System.Reflection;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.IdentityModel.Tokens;

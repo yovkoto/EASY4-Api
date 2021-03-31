@@ -5,86 +5,86 @@
 
     public class InstalledBaseResponseModel
     {
-        public Customer Customer { get; set; }
+        public Customer customer { get; set; }
 
-        public IEnumerable<ProductInventory> ProductInventory { get; set; }
+        public IEnumerable<ProductInventory> productInventory { get; set; }
     }
 
     public class ProductInventory
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public string PartyId { get; set; }
+        public string partyId { get; set; }
 
-        public string ProductLineCategory { get; set; }
+        public string productLineCategory { get; set; }
 
-        public IEnumerable<Product> Products { get; set; }
+        public IEnumerable<Product> products { get; set; }
     }
 
     public class Product
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public string Name { get; set; }
+        public string name { get; set; }
 
-        public string Description { get; set; }
+        public string description { get; set; }
 
-        public string Category { get; set; }
+        public string category { get; set; }
 
-        public string BillingFrequency { get; set; }
+        public string billingFrequency { get; set; }
 
-        public string NonStandardRate { get; set; }
+        public string nonStandardRate { get; set; }
 
-        public string StartDate { get; set; }
+        public string startDate { get; set; }
 
-        public ProductOffering ProductOffering { get; set; }
+        public ProductOffering productOffering { get; set; }
     }
 
     public class ProductOffering
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public string Name { get; set; }
+        public string name { get; set; }
 
-        public string Category { get; set; }
+        public string category { get; set; }
 
-        public string AttributeSet { get; set; }
+        public string attributeSet { get; set; }
 
-        public string PackageTypeId { get; set; }
+        public string packageTypeId { get; set; }
 
-        public int Vat { get; set; }
+        public int vat { get; set; }
 
-        public string Stack { get; set; }
+        public string stack { get; set; }
 
-        public string Status { get; set; }
+        public string status { get; set; }
 
-        public IEnumerable<Characteristic> Characteristic { get; set; }
+        public IEnumerable<Characteristic> characteristic { get; set; }
     }
 
     public class Characteristic
     {
-        public string Name { get; set; }
+        public string name { get; set; }
 
-        public string Value { get; set; }
+        public string value { get; set; }
     }
 
     public class Customer
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public IEnumerable<Account> Account { get; set; }
+        public IEnumerable<Account> account { get; set; }
 
-        public IEnumerable<EngagedParty> EngagedParty { get; set; }
+        public IEnumerable<EngagedParty> engagedParty { get; set; }
     }
 
     public class Account
     {
-        public string Id { get; set; }
+        public string id { get; set; }
 
-        public string Name { get; set; }
+        public string name { get; set; }
 
-        public string AccountType { get; set; }
+        public string accountType { get; set; }
 
-        public string State { get; set; }
+        public string state { get; set; }
     }
 }
