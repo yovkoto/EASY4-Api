@@ -44,7 +44,11 @@
             Console.WriteLine("epm get:" + brand);
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
-                return this.brandService.GetByKey(brand).Result.ToDTO();
+                return this.brandService
+                    .GetByKey(brand)
+                    .GetAwaiter()
+                    .GetResult()
+                    .ToDTO();
             },
             null, null);
             //return this.Ok((await this.brandService.GetByKey(brand)).ToDTO());

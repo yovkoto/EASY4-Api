@@ -27,8 +27,7 @@
             //this.customerService = customerService;
         }
 
-        [HttpPost]
-        [Route("{action}")]
+        [HttpPost("{action}")]
         public async Task<ActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
             return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
