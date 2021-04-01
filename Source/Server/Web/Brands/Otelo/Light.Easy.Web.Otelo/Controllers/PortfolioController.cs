@@ -59,6 +59,21 @@
         }
 
         [HttpGet]
+        [Route("mnp-providers")]
+        public async Task<ActionResult> MnpProviders()
+        {
+            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
+            {
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                });
+
+                return ((OteloBrandService)this.brandService).GetMnpProviders(oc).GetAwaiter().GetResult();
+            },
+            null, null);
+        }
+
+        [HttpGet]
         [Route("promotions")]
         public async Task<ActionResult> GetPromotions(string market, string retailer)
         {

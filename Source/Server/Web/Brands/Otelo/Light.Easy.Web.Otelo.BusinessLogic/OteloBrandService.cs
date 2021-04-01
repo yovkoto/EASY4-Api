@@ -86,6 +86,14 @@
             return pc.GetBrand();
         }
 
+        public async Task<MnpProviderDTO> GetMnpProviders(OperationContext context)
+        {
+            var res = await Task.Run(() => this.brandApiService.Run<MnpProvidersResponse, MnpProviders>(new MnpProvidersRequest(context)));
+
+            return res.data.ToDTO();
+        }
+
+
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
             return await this.customerService.GetCustomerAsync(operation);
