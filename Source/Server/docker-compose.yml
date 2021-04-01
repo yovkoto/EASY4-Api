@@ -33,64 +33,6 @@ services:
       - RABBITMQ_DEFAULT_USER=${BUS_USER}
       - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
 
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:$ELASTIC_VERSION
-    container_name: elasticsearch
-    hostname: elasticsearch
-    environment:
-      - node.name=elasticsearch
-      #- discovery.seed_hosts=es02
-      - cluster.name=easy4-elastic-cluster
-      - "ES_JAVA_OPTS=-Xms100m -Xmx100m"
-      - bootstrap.memory_lock=true
-      - discovery.type=single-node
-      - ELASTIC_PASSWORD=$ELASTIC_PASSWORD
-      - xpack.security.enabled=$ELASTIC_SECURITY
-    ports:
-      - "9200"
-      - "9300"
-    networks:
-      - elknetwork
-
-  kibana:
-    image: docker.elastic.co/kibana/kibana:$ELASTIC_VERSION
-    container_name: kibana
-    hostname: kibana
-    environment:
-      - ELASTICSEARCH_USERNAME=$ELASTIC_USERNAME
-      - ELASTICSEARCH_PASSWORD=$ELASTIC_PASSWORD
-      - "ES_JAVA_OPTS=-Xms100m -Xmx100m"
-    ports:
-      - "5601"
-    links:
-      - elasticsearch:elasticsearch
-    labels:
-      kompose.service.type: LoadBalancer
-    networks: 
-      - elknetwork
-    
-  logstash:
-    image: easy4-logstash:latest
-    build:
-      context: ./Docker/logstash
-      dockerfile: ./Dockerfile
-      args:
-        ELASTIC_VERSION: $ELASTIC_VERSION
-        ELASTICSEARCH_USERNAME: $ELASTIC_USERNAME
-        ELASTICSEARCH_PASSWORD: $ELASTIC_PASSWORD        
-    container_name: logstash
-    hostname: logstash
-    ports:
-      - "5045"
-      - "9600"
-      - "8089"
-    links:
-      - elasticsearch:elasticsearch
-    labels:
-      kompose.image-pull-policy: Never
-    networks:
-      - elknetwork
-
   easy4-storage:
     image: easy4-storage:latest
     build:
@@ -105,6 +47,7 @@ services:
       - "5007"
     labels:
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
@@ -129,6 +72,7 @@ services:
     labels:
       kompose.service.type: LoadBalancer
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-osf:
     image: easy4-osf:latest
@@ -144,6 +88,7 @@ services:
       - "5006"
     labels:
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5006
@@ -166,6 +111,7 @@ services:
     labels:
       kompose.service.type: LoadBalancer
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-gateway:
     image: easy4-gateway
@@ -181,6 +127,7 @@ services:
       - "5005"
     labels:
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5005
@@ -204,6 +151,7 @@ services:
       - "5001"
     labels:
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5001
@@ -228,6 +176,7 @@ services:
       - "5007"
     labels:
       kompose.image-pull-policy: Never
+      co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
@@ -242,7 +191,5 @@ networks:
   backend:
     driver: bridge
   load:
-    driver: bridge
-  elknetwork:
     driver: bridge
 

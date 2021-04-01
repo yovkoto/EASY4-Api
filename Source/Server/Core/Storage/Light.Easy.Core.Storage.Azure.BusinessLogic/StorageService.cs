@@ -5,6 +5,7 @@
     using global::Azure.Storage.Blobs.Models;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
     using System.IO;
@@ -13,10 +14,12 @@
     public class StorageService : IStorageService
     {
         private readonly BlobStorageSettings settings;
+        private readonly ILogger logger;
 
-        public StorageService(IOptionsMonitor<BlobStorageSettings> options)
+        public StorageService(IOptionsMonitor<BlobStorageSettings> options, ILogger<StorageService> logger)
         {
-            this.settings = options.CurrentValue ?? throw new ArgumentNullException(nameof(options));
+            this.settings = options.CurrentValue;
+            this.logger = logger;
         }
 
         public async Task<Stream> GetByName(string blobName, string containerName)
@@ -35,6 +38,8 @@
                 await this.CreateBlobContainerClient(containerName)
                     .GetBlobClient(blobName)
                     .UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
+
+                this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
 
                 return true;
             }
