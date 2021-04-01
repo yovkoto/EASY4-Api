@@ -31,5 +31,10 @@
 
         [JsonConverter(typeof(StringEnumConverter))]
         public EMarket market { get; set; }
+
+        public ProductOrderContext ShallowCopy()
+        {
+            return (ProductOrderContext) this.MemberwiseClone();
+        }
     }
 }

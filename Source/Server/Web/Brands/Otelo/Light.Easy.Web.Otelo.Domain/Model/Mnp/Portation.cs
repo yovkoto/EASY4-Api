@@ -19,6 +19,9 @@
         [JsonProperty("porting_date_type")]
         public EPortingDateType portingDateType { get; set; }
 
+        [JsonProperty("porting_consent")]
+        public bool portingConsent { get; set; }
+
         public CustomerLogin login { get; set; }
     }
 }

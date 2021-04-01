@@ -41,6 +41,9 @@
         [JsonProperty("order_context")]
         public ProductOrderContext orderContext { get; set; }
 
+        [JsonProperty("product_order_context")]
+        public ProductOrderContext productOrderContext { get; set; }
+
         [JsonProperty("mobile_number_portability")]
         public Portation mnp { get; set; }
 

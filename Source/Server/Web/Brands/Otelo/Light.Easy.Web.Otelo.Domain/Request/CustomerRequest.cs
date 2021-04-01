@@ -128,7 +128,7 @@
             this.method = HttpMethod.Get;
         }
     }
-    
+
     public class CustomerContractTerminationRequest : OteloBaseRequest
     {
         public CustomerContractTerminationRequest(OperationContext context) : base(context)
@@ -157,6 +157,18 @@
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/booked-products?channel={OteloBaseRequest.Channel}";
             this.method = HttpMethod.Get;
+        }
+    }
+
+    public class CustomerOptionsRequest : OteloBaseRequest
+    {
+        string retailerId;
+
+        public CustomerOptionsRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+            this.retailerId = context.principal.VoId;
+            this.url = $"/customers/{login.username}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
 

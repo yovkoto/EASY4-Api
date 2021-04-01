@@ -73,7 +73,8 @@
                 birthday = new DateTime(1980,12,21)
             },
             provider = "D1",
-            network = "CELL_Cellway"
+            network = "CELL_Cellway",
+            portingConsent = true
         };
 
         public static CustomerDTO CustomerExisting => new CustomerDTO()

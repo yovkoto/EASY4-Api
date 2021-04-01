@@ -5,6 +5,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Model.Document;
+    using System.Collections.Generic;
 
     public class CustomerResponse : OteloBaseResponse, IApiResponse<Model.Customer.Customer>
     {
@@ -34,6 +35,11 @@
     public class CustomerDocumentsResponse : OteloBaseResponse, IApiResponse<DocumentList>
     {
         public new DocumentList data { get; set; }
+    }
+
+    public class CustomerOptionsResponse : OteloBaseResponse, IApiResponse<List<Model.Store.TariffOption>>
+    {
+        public new List<Model.Store.TariffOption> data { get; set; }
     }
 
     public class CustomerAvailablePromotionsResponse : OteloBaseResponse, IApiResponse<Model.Customer.AvailablePromotions>

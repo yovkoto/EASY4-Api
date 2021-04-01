@@ -29,7 +29,7 @@
                     //    //todo: replace with real mapping
                     //    new Model.Store.Promotion() { id = int.Parse(data.selections.children[0].children[0].value.id) }
                     //},
-                    hardwareInfo = new Model.Store.Hardware()
+                    hardwareInfo = data.selections.children[0].children[0].value.id == HardwareClasses.SIMONLY ? null : new Model.Store.Hardware()
                     {
                         hardwareClass = data.selections.children[0].children[0].value.id
                     }
@@ -92,10 +92,22 @@
                     msisdn = data.config.msisdn,
                     network = data.mnp.network,
                     provider = data.mnp.provider,
+                    portingConsent = data.mnp.portingConsent,
                     firstname = data.customer.firstname,
                     surname = data.customer.surname,
                     birthDate = data.customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
+
+                if (data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+                {
+                    order.productOrderContext = order.orderContext.ShallowCopy();
+                    order.orderContext = null;
+                    order.payment = null;
+                    order.identification = null;
+                    order.bill = null;
+                    order.customer = null;
+                    order.consent = null;
+                }
             }
 
             return order;

@@ -16,6 +16,8 @@
 
         public string toBePorted { get; set; }
 
+        public bool portingConsent { get; set; }
+
         public EPortationType type { get; set; }
     }
 }
