@@ -660,7 +660,7 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 -- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
 
-select top 100 * from [log].[WebRequest] order by id desc;
+select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 384 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = 'A6F55945-0A6D-46D8-9FB6-D076F93F3932' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;

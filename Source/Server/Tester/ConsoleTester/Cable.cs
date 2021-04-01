@@ -18,17 +18,6 @@
 
         public override async Task Run()
         {
-            var cache = new ConsoleCache(new RedisCache(new RedisCacheOptions()
-            {
-                ConfigurationOptions = new ConfigurationOptions()
-                {
-                    AbortOnConnectFail = false,
-                    SyncTimeout = 3000,
-                    EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-                }
-            }
-            ));
-
             CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), cache);
 
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "temp\\cable.contractSummary.json"));

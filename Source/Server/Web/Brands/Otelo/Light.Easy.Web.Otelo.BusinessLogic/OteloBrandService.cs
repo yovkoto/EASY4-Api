@@ -107,7 +107,8 @@
 
             AuthToken token = null;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer
+                || data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.config.msisdn }));
                 t.Wait();

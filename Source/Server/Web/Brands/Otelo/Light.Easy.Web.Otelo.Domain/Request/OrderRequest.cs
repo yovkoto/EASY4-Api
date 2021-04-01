@@ -83,7 +83,8 @@
                 }
             };
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault
+                || data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
                 order.mnp = new Model.Mnp.Portation()
                 {
