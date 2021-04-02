@@ -15,7 +15,9 @@
             }
             else if (data.orderType == EOrderType.updateContract)
             {
-                this.url = $"/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+                this.method = System.Net.Http.HttpMethod.Post;
+                this.authRequired = true;
+                this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             }
             else
             {

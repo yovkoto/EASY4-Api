@@ -23,8 +23,8 @@
         }
 
         public override async Task Run() {
-            await this.RunBelated();
-            //await this.RunTariffChange();
+            //await this.RunBelated();
+            await this.RunTariffChange();
             //this.RunEC();
             //this.RunBNT();
         }
@@ -124,11 +124,11 @@
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.mnp, //EOrderType.preactive,
+                orderType = EOrderType.updateContract, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 login = new CustomerLogin()
                 {
-                    username = DemoOrder.OteloBntProcess.orders[0].config.msisdn
+                    username = DemoOrder.ContractExistingPostpaid.msisdn
                 }
             };
 
@@ -137,9 +137,9 @@
 
             context.model = new OrderConfirm()
             {
-                orderType = EOrderType.mnp, //EOrderType.preactive,
+                orderType = EOrderType.updateContract, //EOrderType.preactive,
                 processId = resAct.data.processId,
-                msisdn = DemoOrder.OteloBntProcess.orders[0].config.msisdn,
+                msisdn = DemoOrder.ContractExistingPostpaid.msisdn,
 
                 contractSummaryConfirmed = true,
                 consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()

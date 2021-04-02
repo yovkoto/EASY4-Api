@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
     using Newtonsoft.Json;
+    using System;
 
     /// <summary>
     /// Model to be used to confirm an otelo order
@@ -35,5 +36,17 @@
 
         [JsonProperty("customer_id")]
         public bool customerId { get; set; }
+    }
+
+    public class OrderConfirmedTariffChange
+    {
+        [JsonProperty("execution_date")]
+        public DateTime executionDate { get; set; }
+
+        [JsonProperty("new_duration_months")]
+        public bool months { get; set; }
+
+        [JsonProperty("new_duration_days")]
+        public bool days { get; set; }
     }
 }

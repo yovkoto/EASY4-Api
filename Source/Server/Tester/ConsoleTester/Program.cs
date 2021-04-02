@@ -88,7 +88,6 @@
                     Console.WriteLine(ex);
                 }
             }
-
         }
 
         static IHostBuilder CreateHostBuilder(string[] args) =>

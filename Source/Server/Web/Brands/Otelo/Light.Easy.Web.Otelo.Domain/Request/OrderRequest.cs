@@ -109,6 +109,16 @@
                     order.consent = null;
                 }
             }
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
+            {
+                order.productOrderContext = order.orderContext.ShallowCopy();
+                order.orderContext = null;
+                order.payment = null;
+                order.identification = null;
+                order.bill = null;
+                order.customer = null;
+            }
+
 
             return order;
         }

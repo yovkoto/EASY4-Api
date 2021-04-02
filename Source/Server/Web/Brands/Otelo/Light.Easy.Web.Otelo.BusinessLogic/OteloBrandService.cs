@@ -93,16 +93,10 @@
             return res.data.ToDTO();
         }
 
-
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
             return await this.customerService.GetCustomerAsync(operation);
         }
-
-        //public void Order(OperationContext operation)
-        //{
-        //    this.brandApiService.Run<CustomerResponse, Domain.Model.Customer.Customer>(this.PrepareRequest(new OrderRequest(operation)));
-        //}
 
         public void ActivationCheck(OperationContext operation)
         {
@@ -128,12 +122,34 @@
 
         public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)
         {
+            var data = operation.model as OrderConfirm;
+
+            AuthToken token = null;
+
+            if (data.orderType == EOrderType.updateContract)
+            {
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.msisdn }));
+                t.Wait();
+                token = t.Result;
+            }
+
             return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation)));
         }
 
         public IApiResponse<Document> Document(OperationContext operation)
         {
-            return this.brandApiService.Run<DocumentResponse, Document>(this.PrepareRequest(new DocumentRequest(operation)));
+            var data = operation.model as Document;
+
+            AuthToken token = null;
+
+            if (data.orderType == EOrderType.updateContract)
+            {
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.login.username }));
+                t.Wait();
+                token = t.Result;
+            }
+
+            return this.brandApiService.Run<DocumentResponse, Document>(this.PrepareRequest(new DocumentRequest(operation), token));
         }
 
         public Consents GetConsents(OperationContext operation)
