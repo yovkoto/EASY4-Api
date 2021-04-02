@@ -19,6 +19,12 @@
                 this.authRequired = true;
                 this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             }
+            else if (data.orderType == EOrderType.service)
+            {
+                this.method = System.Net.Http.HttpMethod.Post;
+                this.authRequired = true;
+                this.url = $"/customers/{data.msisdn}/booked-products/tariffoption/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+            }
             else
             {
                 this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";

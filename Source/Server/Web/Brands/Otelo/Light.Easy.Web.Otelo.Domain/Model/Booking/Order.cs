@@ -6,7 +6,7 @@
 
     public enum EOrderType
     { 
-        order, preactive, mnp, updateContract, belatedMnp
+        order, preactive, mnp, updateContract, belatedMnp, service
     }
 
     public class Order

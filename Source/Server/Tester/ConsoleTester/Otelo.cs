@@ -24,7 +24,8 @@
 
         public override async Task Run() {
             //await this.RunBelated();
-            await this.RunTariffChange();
+            //await this.RunTariffChange();
+            await this.RunTariffOption();
             //this.RunEC();
             //this.RunBNT();
         }
@@ -152,6 +153,66 @@
 
             var resConf = brandOtelo.ActivationConfirm(context);
         }
+
+        public async Task RunTariffOption()
+        {
+            OperationContext context = new OperationContext()
+            {
+                id = Guid.NewGuid(),
+                principal = user,
+                data = new OperationData()
+                {
+                    clientIp = "83.169.48.67",
+                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                reaction = new OperationReaction()
+                {
+                    type = EOperationResponse.Bus
+                }
+            };
+
+            context.model = DemoData.DemoOrder.OteloOrderTariffOptions;
+
+            ((OrderDTO)context.model).customer = DemoData.DemoOrder.CustomerExisting;
+
+            ((OrderDTO)context.model).config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
+            {
+                msisdn = DemoOrder.ContractExistingPostpaid.msisdn
+            };
+
+            var resAct = brandOtelo.ActivationIntiate(context);
+
+            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
+            {
+                orderType = EOrderType.updateContract, //EOrderType.preactive,
+                processId = resAct.data.processId,
+                login = new CustomerLogin()
+                {
+                    username = DemoOrder.ContractExistingPostpaid.msisdn
+                }
+            };
+
+            var resDoc = brandOtelo.Document(context);
+            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.data.processId + ".pdf", Convert.FromBase64String(resDoc.data.document));
+
+            context.model = new OrderConfirm()
+            {
+                orderType = EOrderType.service, //EOrderType.preactive,
+                processId = resAct.data.processId,
+                msisdn = DemoOrder.ContractExistingPostpaid.msisdn,
+
+                contractSummaryConfirmed = true,
+                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
+                {
+                    adConsent = true,
+                    passData = true,
+                    contractTermsAccepted = true
+                }
+            };
+
+            var resConf = brandOtelo.ActivationConfirm(context);
+        }
+
 
         public async Task RunBNT()
         {

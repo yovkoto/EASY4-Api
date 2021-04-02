@@ -197,21 +197,35 @@
             activationDate = DateTime.Now,
             created = DateTime.Now,
             selections =
-           ((Func<Tree<Selection>>)(() =>
-           {
-               var root = new Tree<Selection>(new Selection());
+               ((Func<Tree<Selection>>)(() =>
                {
-                   var node0 = root.AddChild(new Selection
-                   { id = "5" });
+                   var root = new Tree<Selection>(new Selection());
                    {
-                       var node1 = node0.AddChild(new Selection
-                       { id = HardwareClasses.items[0].id });
+                       var node0 = root.AddChild(new Selection
+                       { id = "5" });
+                       {
+                           var node1 = node0.AddChild(new Selection
+                           { id = HardwareClasses.items[0].id });
 
-                       node1.AddChild(new Selection() { id = "3030631" });
+                           node1.AddChild(new Selection() { id = "3030631" });
+                       }
                    }
-               }
-               return root;
-           }))()
+                   return root;
+               }))()
+        };
+
+        public static OrderDTO OteloOrderTariffOptions => new OrderDTO()
+        {
+            activationType = Light.Easy.Domain.Common.Enums.EActivationType.bookService,
+            activationDate = DateTime.Now,
+            created = DateTime.Now,
+            selections =
+               ((Func<Tree<Selection>>)(() =>
+               {
+                   var root = new Tree<Selection>(new Selection() { id = "root" });
+                   root.AddChild(new Selection() { id = "3030631" });
+                   return root;
+               }))()
         };
 
         public static OrderDTO OteloOrderBnt => new OrderDTO() {

@@ -3,7 +3,7 @@
     using System.Collections.Generic;
     using System.Linq;
 
-    public class Tree<T>
+    public class Tree<T> 
     {
         public List<Tree<T>> children { get; private set; }
 

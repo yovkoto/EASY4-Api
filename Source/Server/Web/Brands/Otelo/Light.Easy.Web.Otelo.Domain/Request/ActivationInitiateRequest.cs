@@ -38,6 +38,12 @@
                 this.authRequired = true;
                 this.method = System.Net.Http.HttpMethod.Put;
             }
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            {
+                this.url = $"/customers/{data.config.msisdn}/booked-products/tariffoption/initiate?channel={OteloBaseRequest.Channel}";
+                this.authRequired = true;
+                this.method = System.Net.Http.HttpMethod.Put;
+            }
         }
     }
 }

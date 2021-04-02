@@ -5,6 +5,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Light.Easy.Domain.Security;
+    using System.Linq;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -22,18 +23,6 @@
 
             var order = new Order()
             {
-                product = new Model.Store.Product()
-                {
-                    id = int.Parse(data.selections.children[0].value.id),
-                    //promotions = new List<Model.Store.Promotion>() { 
-                    //    //todo: replace with real mapping
-                    //    new Model.Store.Promotion() { id = int.Parse(data.selections.children[0].children[0].value.id) }
-                    //},
-                    hardwareInfo = data.selections.children[0].children[0].value.id == HardwareClasses.SIMONLY ? null : new Model.Store.Hardware()
-                    {
-                        hardwareClass = data.selections.children[0].children[0].value.id
-                    }
-                },
                 customer = new Model.Customer.Customer()
                 {
                     firstname = data.customer.firstname,
@@ -119,6 +108,26 @@
                 order.customer = null;
             }
 
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            {
+                order.product = new Model.Store.Product()
+                {
+                    options = data.selections.children.Select(x => new Model.Store.TariffOption() {
+                        id = x.value.id
+                    }).ToList()
+                };
+            }
+            else
+            {
+                order.product = new Model.Store.Product()
+                {
+                    id = int.Parse(data.selections.children[0].value.id),
+                    hardwareInfo = data.selections.children[0].children[0].value.id == HardwareClasses.SIMONLY ? null : new Model.Store.Hardware()
+                    {
+                        hardwareClass = data.selections.children[0].children[0].value.id
+                    }
+                };
+            }
 
             return order;
         }
