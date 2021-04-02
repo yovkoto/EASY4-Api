@@ -32,8 +32,6 @@
     using Microsoft.AspNetCore.Mvc.Authorization;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Light.Easy.Domain.Security;
-    using StackExchange.Redis;
-    using StackExchange.Redis.Extensions.Core;
     using StackExchange.Redis.Extensions.Newtonsoft;
     using StackExchange.Redis.Extensions.Core.Configuration;
 
@@ -50,7 +48,6 @@
             this.InitContainer();
         }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         protected void ConfigureServicesBase(IServiceCollection services,
             IEnumerable<Type> consumers = null,
             IEnumerable<Type> stateMachines = null,
@@ -68,8 +65,6 @@
                     consumers,
                     stateMachines);
             }
-
-            //services.AddSingleton<ICache, Cache>();
 
             services
                 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -160,13 +155,6 @@
                     SyncTimeout = 3000,
                 };
             });
-
-            //services.AddStackExchangeRedisCache(options =>
-            //{
-            //    options.ConfigurationOptions = ConfigurationOptions.Parse(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-            //    options.ConfigurationOptions.AbortOnConnectFail = true;
-            //    options.ConfigurationOptions.SyncTimeout = 3000;
-            //});
 
             services.AddSingleton<ICache, Cache>();
         }

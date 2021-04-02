@@ -6,11 +6,6 @@ namespace Light.Easy.Cache.Redis
     using Light.Easy.Domain.Common;
     using StackExchange.Redis.Extensions.Core.Abstractions;
 
-
-    using Light.Easy.Domain.Shared.Context;
-    using Microsoft.Extensions.Caching.Distributed;
-    using Newtonsoft.Json;
-
     public class Cache : CacheBase
     {
         private readonly IRedisDatabase cache;
