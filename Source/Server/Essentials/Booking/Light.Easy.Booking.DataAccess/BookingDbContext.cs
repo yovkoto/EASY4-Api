@@ -35,6 +35,8 @@
 
         public DbSet<Booking.Domain.Option> options { get; set; }
 
+        public DbSet<ContractCancellation> contractCancellation { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
@@ -87,6 +89,12 @@
                 .HasOne(x => x.bookedProduct)
                 .WithOne(x => x.contract)
                 .HasForeignKey<BookedProduct>(x => x.contractId);
+
+            modelBuilder.Entity<Contract>(e =>
+            {
+                e.HasOne<ContractCancellation>(x => x.contractCancellation)
+                .WithOne(x => x.contract);
+            });
 
             modelBuilder.Entity<BookableProduct>()
                 .Property(x => x.id)

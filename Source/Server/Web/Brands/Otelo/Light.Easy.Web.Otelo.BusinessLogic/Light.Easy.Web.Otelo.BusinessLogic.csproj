@@ -10,7 +10,7 @@
     <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Store\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
-    <ProjectReference Include="..\Light.Easy.Web.Otelo.Domain\Light.Easy.Web.Otelo.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.Otelo.BusinessLogic.Abstractions\Light.Easy.Web.Otelo.BusinessLogic.Abstractions.csproj" />
   </ItemGroup>
 
 </Project>

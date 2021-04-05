@@ -18,6 +18,14 @@
         }
     }
 
+    public class CustomerForContracCancellationRequest : OteloBaseRequest
+    {
+        public CustomerForContracCancellationRequest(string username) : base()
+        {
+            this.url = $"/customers/{username}?channel={OteloBaseRequest.Channel}";
+        }
+    }
+
     /// <summary>
     /// Model to start a new tw/vvl. Data model is <see cref="CustomerLogin"/>
     /// </summary>

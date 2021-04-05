@@ -24,5 +24,7 @@
         public virtual BookedProduct bookedProduct { get; set; }
 
         public virtual ICollection<BookableProduct> bookableProducts { get; set; }
+
+        public virtual ContractCancellation contractCancellation { get; set; }
     }
 }
