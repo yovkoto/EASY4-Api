@@ -228,6 +228,29 @@
                }))()
         };
 
+        public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
+        {
+            config = new OrderConfigDTO()
+            {
+                msisdn = "4915110000367",
+                activationCode = "1111",
+            },
+            activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+            activationDate = DateTime.Now,
+            created = DateTime.Now,
+            customer = CustomerBntInt,
+            selections =
+           ((Func<Tree<Selection>>)(() =>
+           {
+               var root = new Tree<Selection>(new Selection());
+               {
+                   var node0 = root.AddChild(new Selection
+                   { id = "8" });
+               }
+               return root;
+           }))()
+        };
+
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
             config = new OrderConfigDTO()
             {
@@ -370,7 +393,8 @@
             orders = new List<OrderDTO>()
                     {
                         DemoOrder.OteloOrderBnt, 
-                        DemoOrder.OteloOrderBntMnp
+                        DemoOrder.OteloOrderBntMnp,
+                        DemoOrder.OteloOrderPrepaidBnt,
                     },
             creator = "9999999-004",
             created = DateTime.Now,

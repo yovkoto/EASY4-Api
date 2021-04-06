@@ -27,8 +27,8 @@
             //await this.RunTariffChange();
             //await this.RunTariffOption();
             //this.RunEC();
-            //this.RunBNT();
-            await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+            await this.RunBNT();
+            //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
         public async Task RunCancelation() {
@@ -220,7 +220,6 @@
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoOrder.OteloLoginPostpaid1,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -231,23 +230,12 @@
                     type = EOperationResponse.Bus
                 }
             };
-
-            var customer = await brandOtelo.GetCustomerAsync(context);
-
-            context.model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address()
-            {
-                address = Addresses.data.First().address,
-                market = Light.Easy.Domain.Common.Enums.EMarket.PUC,
-                retailerId = "99999999",
-                type = Light.Easy.Web.Otelo.Domain.Model.Validation.EPersonTypeValidation.DELIVERY
-            };
-            var addr = brandOtelo.ValidateAddress(context);
 
             context = new OperationContext()
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess.orders[1], //actCheck, //order,
+                model = DemoData.DemoOrder.OteloBntProcess.orders[2], //bnt, bntPort, postpaidBnt,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -258,6 +246,10 @@
                     type = EOperationResponse.Bus
                 }
             };
+
+            //((CustomerDTO)context.model).ident = new Identification() { 
+            
+            //};
 
             var resAct = brandOtelo.ActivationIntiate(context);
 

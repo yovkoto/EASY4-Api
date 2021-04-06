@@ -19,7 +19,7 @@ namespace Light.Easy.Web.Otelo.Domain.Request
         {
             CustomerUpdatePhone data = this.operation.model as CustomerUpdatePhone;
 
-            this.url = $"/customers/{context.clientContext.clientId}/address?channel={OteloBaseRequest.Channel}";
+            this.url = $"/customers/{context.clientContext.clientId}/phone?channel={OteloBaseRequest.Channel}";
             this.method = System.Net.Http.HttpMethod.Put;
             this.model = data;
             this.authRequired = true;

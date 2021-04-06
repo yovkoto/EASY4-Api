@@ -13,6 +13,11 @@
         DE_IDENTIFICATION_CARD, EU_IDENTIFICATION_CARD, PASSPORT, DRIVER_LICENSE, OTHER, TEMPORARY_PASSPORT, TEMPORARY_IDENTIFICATION_CARD, ELECTRONIC_RESIDENCE_PERMIT
     }
 
+    public enum EIdMethodType
+    {
+        store, video
+    }
+
     public class Identification
     {
         public string number { get; set; }
@@ -21,6 +26,9 @@
 
         [JsonConverter(typeof(StringEnumConverter))]
         public EIdCardMedium medium { get; set; }
+
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EIdMethodType? method { get; set; }
 
         public string nationality { get; set; }
 

@@ -3,7 +3,11 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using System.Linq;
-
+    
+    /// <summary>
+    /// This class is used to manage the responses from remote apis
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class ApiResponse<T> //: IApiResponse<T>
     {
         public T data { get; set; }

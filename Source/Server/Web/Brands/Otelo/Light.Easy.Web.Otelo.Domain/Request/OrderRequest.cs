@@ -6,6 +6,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Light.Easy.Domain.Security;
     using System.Linq;
+    using Light.Easy.Domain.Common.Enums;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -20,6 +21,9 @@
         Order PrepareModel()
         {
             OrderDTO data = this.operation.model as OrderDTO;
+
+            //todo: take the market from tariffid
+            EMarket market = EMarket.PUC;
 
             var order = new Order()
             {
@@ -40,7 +44,7 @@
                 },
                 payment = new Model.Base.Payment()
                 {
-                    type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? EPaymentType.BankAccount : EPaymentType.PrePayment,
+                    type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Model.Base.EPaymentType.BankAccount : Model.Base.EPaymentType.PrePayment,
                     iban = data.customer.payment.iban,
                     owner = data.customer.payment.owner
                 },
@@ -62,8 +66,7 @@
                     customerIp = this.operation.data.clientIp,
                     userAgent = this.operation.data.userAgent,
                     retailerId = this.operation.principal.VoId,
-                    //todo: take the market from tariffid
-                    market = Easy.Domain.Common.Enums.EMarket.PUC
+                    market = market
                 },
                 bill = new Model.Billing.Bill()
                 {
@@ -121,12 +124,35 @@
             {
                 order.product = new Model.Store.Product()
                 {
-                    id = int.Parse(data.selections.children[0].value.id),
-                    hardwareInfo = data.selections.children[0].children[0].value.id == HardwareClasses.SIMONLY ? null : new Model.Store.Hardware()
+                    id = int.Parse(data.selections.children[0].value.id)
+                };
+
+                // hardware only for postpaid
+                if (market == EMarket.PUC)
+                    order.product.hardwareInfo = data.selections.children[0].children[0].value.id == HardwareClasses.SIMONLY ? null : new Model.Store.Hardware()
                     {
                         hardwareClass = data.selections.children[0].children[0].value.id
-                    }
-                };
+                    };
+                else
+                {
+                    order.deferredIdentification = new Model.Customer.Identification()
+                    {
+                        nationality = "DEU",
+                        medium = Model.Customer.EIdCardMedium.IDC
+                    };
+
+                    order.retailerIdentification = new Model.Customer.Identification()
+                    {
+                        authority = data.customer.ident.authority,
+                        medium = Model.Customer.EIdCardMedium.IDC,
+                        number = data.customer.ident.number,
+                        nationality = data.customer.ident.nationality,
+                        validFrom = "2020-01-01",
+                        validTo = "2030-01-01",
+                        identPerson = "Stefan",
+                        method = Model.Customer.EIdMethodType.store
+                    };
+                }
             }
 
             return order;

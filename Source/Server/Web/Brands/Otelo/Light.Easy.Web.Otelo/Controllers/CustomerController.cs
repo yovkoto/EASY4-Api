@@ -57,6 +57,20 @@
         }
 
         [HttpPut("{action}")]
+        public async Task<ActionResult> Options(OperationContextTyped<AddRemoveOptions> context)
+        {
+            return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<AddRemoveOptions>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .UpdatePayment(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("{action}")]
         public async Task<ActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context)
         {
             return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>

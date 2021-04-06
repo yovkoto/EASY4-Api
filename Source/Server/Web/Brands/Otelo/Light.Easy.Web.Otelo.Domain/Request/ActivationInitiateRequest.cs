@@ -15,16 +15,19 @@
 
             if (data.activationType == Easy.Domain.Common.Enums.EActivationType.actDefault)
             {
+                this.authRequired = false;
+
                 ((Order)this.model).preactiveAuthentication = new ActivationCheckRemote()
                 {
                     code = data.config.activationCode
                 };
 
                 this.url = $"/preactive-card/{data.config.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
-
             }
             else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
+                this.authRequired = false;
+
                 this.url = $"/product-order-mnp/initiate?channel={OteloBaseRequest.Channel}";
             }
             else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)

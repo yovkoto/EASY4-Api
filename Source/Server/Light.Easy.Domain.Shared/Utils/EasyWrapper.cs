@@ -84,7 +84,7 @@
 
                 ((IContainsError)wrap.data).context = new OperationContext()
                 {
-                    id = ((OperationContext)(object)model).id
+                    id = ((OperationContext)(object) model).id
                 };
             }
 
