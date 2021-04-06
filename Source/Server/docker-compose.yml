@@ -34,7 +34,7 @@ services:
       - RABBITMQ_DEFAULT_PASS=${BUS_PASSWORD}
 
   easy4-storage:
-    image: easy4-storage:latest
+    image: localhost:5000/easy4-storage:latest
     build:
       context: .
       dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
@@ -56,11 +56,12 @@ services:
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
   easy4-osf-load:
-    image: easy4-osf-load:latest
+    image: localhost:5000/easy4-osf-load:latest
     build:
       context: ./Docker
       dockerfile: ./osf-load/Dockerfile
@@ -75,7 +76,7 @@ services:
       co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-osf:
-    image: easy4-osf:latest
+    image: localhost:5000/easy4-osf:latest
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -97,9 +98,10 @@ services:
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-gateway-load:
-    image: easy4-gateway-load:latest
+    image: localhost:5000/easy4-gateway-load:latest
     build:
       context: ./Docker
       dockerfile: ./gateway-load/Dockerfile
@@ -114,7 +116,7 @@ services:
       co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-gateway:
-    image: easy4-gateway
+    image: localhost:5000/easy4-gateway:latest
     container_name: easy4-gateway
     build:
       context: .
@@ -136,9 +138,10 @@ services:
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-epm:
-    image: easy4-epm
+    image: localhost:5000/easy4-epm:latest
     container_name: easy4-epm
     build:
       context: .
@@ -160,10 +163,11 @@ services:
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - ConnectionStrings__Epm=${EASY_DB_CON_STR}
 
   easy4-log:
-    image: easy4-log
+    image: localhost:5000/easy4-log:latest
     container_name: easy4-log
     build:
       context: .
@@ -185,6 +189,7 @@ services:
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - ConnectionStrings__Log=${EASY_DB_CON_STR}
 
 networks:
