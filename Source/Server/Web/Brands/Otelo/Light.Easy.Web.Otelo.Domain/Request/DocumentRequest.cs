@@ -20,7 +20,7 @@
             else if (data.orderType == EOrderType.updateContract)
                 this.url = $"/customers/{data.login.username}/booked-products/tariff/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
             else if (data.orderType == EOrderType.service)
-                this.url = $"/customers/{data.login.username}/booked-products/tariff/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
+                this.url = $"/customers/{data.login.username}/booked-products/tariffoption/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 
             //this.model = data;
             this.method = System.Net.Http.HttpMethod.Get;

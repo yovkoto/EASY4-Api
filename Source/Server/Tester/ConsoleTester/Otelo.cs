@@ -25,9 +25,10 @@
         public override async Task Run() {
             //await this.RunBelated();
             //await this.RunTariffChange();
-            await this.RunTariffOption();
+            //await this.RunTariffOption();
             //this.RunEC();
             //this.RunBNT();
+            await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
         public async Task RunCancelation() {
@@ -213,7 +214,6 @@
             var resConf = brandOtelo.ActivationConfirm(context);
         }
 
-
         public async Task RunBNT()
         {
             OperationContext context = new OperationContext()
@@ -295,7 +295,27 @@
             //brandOtelo.Order(context);
         }
 
-        public void RunEC()
+        public async Task RunLogin(CustomerLogin login) {
+            OperationContext context = new OperationContext()
+            {
+                id = Guid.NewGuid(),
+                principal = user,
+                model = login,
+                data = new OperationData()
+                {
+                    clientIp = "83.169.48.67",
+                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                reaction = new OperationReaction()
+                {
+                    type = EOperationResponse.Bus
+                }
+            };
+
+            var customer = await brandOtelo.GetCustomerAsync(context);
+        }
+
+        public void RunECFromData()
         {
             Dictionary<string, string> apiCalls = new Dictionary<string, string>();
 

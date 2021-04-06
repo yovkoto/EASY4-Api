@@ -35,7 +35,7 @@
 
         public async Task<AuthToken> Get(OperationContext context)
         {
-            this.principal = (EasyPrincipal)context.principal;
+            this.principal = (EasyPrincipal) context.principal;
 
             this.customer = context.model as CustomerLogin;
 

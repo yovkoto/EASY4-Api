@@ -33,5 +33,7 @@
         /// for Vf the NBAs
         /// </summary>
         public List<CustomerActivityDTO> actions { get; set; }
+
+        public TopupDTO topup { get; set; }
     }
 }

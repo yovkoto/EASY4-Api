@@ -5,6 +5,11 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Models.DTO.Booking;
+    using System;
+    using System.Linq;
+    using Microsoft.EntityFrameworkCore;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Services.Mapping;
 
     public class BookingService : IBookingService
     {
@@ -28,6 +33,37 @@
             this.bookingReposiotry.Add(p);
 
             return process;
+        }
+
+        public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
+        {
+            var p = await this.bookingReposiotry.Query()
+                .Where(x => x.id == id)
+                .Include(x => x.customer)
+                    .ThenInclude(x => x.contracts)
+                        .ThenInclude(x => x.bookableProducts)
+                            .ThenInclude(x => x.options)
+                .Include(x => x.customer)
+                    .ThenInclude(x => x.contracts)
+                        .ThenInclude(x => x.bookedProduct)
+                            .ThenInclude(x => x.options)
+                .FirstOrDefaultAsync();
+
+            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
+        }
+
+        public async Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id)
+        {
+            var p = await this.bookingReposiotry.Query()
+                .Where(x => x.id == id)
+                .Include(x => x.customer)
+                .Include(x => x.orders)
+                    .ThenInclude(x => x.documents)
+                .Include(x => x.orders)
+                    .ThenInclude(x => x.steps)
+                .FirstOrDefaultAsync();
+
+            return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
         }
 
         public OrderDTO AddDocumentToOrder(IAddDocumentToOrder model)

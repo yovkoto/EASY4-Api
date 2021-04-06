@@ -49,6 +49,12 @@
             return await this.customerService.LoginAsync(context);
         }
 
+        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<PaymentDTO>(context,
+                this.customerService.UpdatePayment);
+        }
+
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
         {
             BookableProducts res = new BookableProducts();
@@ -127,14 +133,15 @@
 
             AuthToken token = null;
 
-            if (data.orderType == EOrderType.updateContract)
+            if (data.orderType == EOrderType.updateContract
+                || data.orderType == EOrderType.service)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.msisdn }));
                 t.Wait();
                 token = t.Result;
             }
 
-            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation)));
+            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token));
         }
 
         public IApiResponse<Document> Document(OperationContext operation)

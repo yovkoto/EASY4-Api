@@ -13,6 +13,7 @@
     using System;
     using Serilog;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Data.DTO;
 
     [ApiController]
     [Route("{controller}")]
@@ -24,7 +25,6 @@
         public CustomerController(IBrandContainerService brandService)
         {
             this.brandService = brandService;
-            //this.customerService = customerService;
         }
 
         [HttpPost("{action}")]
@@ -37,6 +37,19 @@
                 Log.Logger.Information($"login for: {context.model.username}");
 
                 return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("{action}")]
+        public async Task<ActionResult> Payment(OperationContextTyped<PaymentDTO> context) {
+            return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<PaymentDTO>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .UpdatePayment(context.Unwrap()).GetAwaiter().GetResult();
             },
             context,
             null);

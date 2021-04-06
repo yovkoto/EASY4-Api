@@ -21,7 +21,6 @@
             }
             else if (data.orderType == EOrderType.service)
             {
-                this.method = System.Net.Http.HttpMethod.Post;
                 this.authRequired = true;
                 this.url = $"/customers/{data.msisdn}/booked-products/tariffoption/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             }

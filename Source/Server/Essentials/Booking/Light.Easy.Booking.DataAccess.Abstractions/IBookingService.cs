@@ -3,6 +3,8 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Models.DTO.Booking;
+    using System;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// intrface to describe all booking processes
@@ -10,6 +12,10 @@
     public interface IBookingService : IContainerService
     {
         ProcessDTO Auto(ProcessDTO process);
+
+        Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
+
+        Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id);
 
         OrderDTO AddDocumentToOrder(IAddDocumentToOrder document);
     }

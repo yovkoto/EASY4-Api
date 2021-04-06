@@ -1,17 +1,14 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
     using System.Collections.Generic;
 
-    public class TopupSingle
+    public class TopupSingle : TopupSingleDTO
     {
-        [JsonProperty("possible_single_topups")]
-        public List<int> possible { get; set; }
-
-        [JsonProperty("paypal_payment_allowed")]
-        public bool paypalAllowed { get; set; }
-
-
-        public bool paypal { get; set; }
+        [JsonProperty("topup_amount")]
+        public int updateAmount { get; set; }
     }
 }

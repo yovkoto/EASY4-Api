@@ -1,20 +1,14 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    public enum EToupupAutoType
-    {
-        TWICE_PER_MONTH, ONCE_PER_MONTH, EVERY_TWO_MONTHS, DAY_OF_MONTH, ACCOUNT_BALANCE
-    }
-
-    public class ToupAuto
-    {
-        public int amount { get; set; }
-
-        public int trigger { get; set; }
-
-        [JsonConverter(typeof(StringEnumConverter))]
-        public EToupupAutoType type { get; set; }
-    }
+    //public class ToupAuto : TopupAutoDTO
+    //{
+    //    [JsonProperty("")]
+    //    [JsonConverter(typeof(StringEnumConverter))]
+    //    public EToupupAutoType type { get; set; }
+    //}
 }

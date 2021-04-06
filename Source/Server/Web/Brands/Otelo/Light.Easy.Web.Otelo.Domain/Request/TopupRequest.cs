@@ -46,6 +46,17 @@
         }
     }
 
+    public class TopupAutoRequest : OteloBaseRequest
+    {
+        public TopupAutoRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+            this.url = $"/customers/{login.username}/topup/auto?channel={OteloBaseRequest.Channel}";
+            this.method = System.Net.Http.HttpMethod.Get;
+            this.authRequired = true;
+        }
+    }
+
     public class TopupSingleUpdateRequest : OteloBaseRequest
     {
         public TopupSingleUpdateRequest(OperationContext context) : base(context)

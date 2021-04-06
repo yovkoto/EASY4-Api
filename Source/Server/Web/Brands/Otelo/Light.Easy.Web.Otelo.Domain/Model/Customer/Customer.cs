@@ -31,6 +31,22 @@
         public Context context { get; set; }
     }
 
+    public class CustomerUpdate
+    {
+        public string email { get; set; }
+    }
+
+    public class CustomerUpdatePhone
+    {
+        [JsonProperty("phone_number")]
+        public string phoneNumbrt { get; set; }
+    }
+
+    public class CustomerUpdateAddress
+    {
+        public string email { get; set; }
+    }
+
     public class Context
     {
         [JsonConverter(typeof(StringEnumConverter))]

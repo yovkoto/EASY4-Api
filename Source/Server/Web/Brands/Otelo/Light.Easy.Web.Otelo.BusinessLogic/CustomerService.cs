@@ -21,6 +21,8 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using System.Globalization;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Domain.Shared.Models;
 
     internal class CustomerService : BaseService, ICustomerService
     {
@@ -113,6 +115,27 @@
                             bookable.data.options
                                 .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                                 .ToList();
+
+                        //load topups
+                        contract.topup = new TopupDTO();
+
+                        var single = this.brandApiService
+                            .Run<TopupSingleResponse, TopupSingleDTO>(
+                                this.PrepareRequest(new TopupSingleRequest(operation), token));
+
+                        if (single.ok)
+                        {
+                            contract.topup.single = single.data;
+                        }
+
+                        var auto = this.brandApiService
+                            .Run<TopupAutoResponse, TopupAutoDTO>(
+                                this.PrepareRequest(new TopupAutoRequest(operation), token));
+
+                        if (single.ok)
+                        {
+                            contract.topup.single = single.data;
+                        }
                     }
 
                     var promotions = this.brandApiService
@@ -194,21 +217,44 @@
             return res;
         }
 
-        //void AppendPromotionsToContract(ContractDTO contract, List<Domain.Model.Promotion> promotions)
-        //{
-        //    foreach (var p in promotions)
-        //    {
-        //        foreach (var t in contract.bookableProducts)
-        //        {
-        //            if (t.options == null)
-        //                t.options = new List<OptionDTO>();
+        /*
+        public async Task<CustomerDTO> UpdateCustomerAsync(OperationContext operation) {
+            this.brandApiService
+                .Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(
+                    this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
+        }
+        */
 
-        //            if (p.criteriaTariffIdentifiers.Contains(t.id))
-        //            {
-        //                t.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
-        //            }
-        //        }
-        //    }
+        public async Task<T> RunWithAuth<T>(OperationContext context,
+            Func<OperationContext, AuthToken, T> runnable) {
+            //load the process for this customer
+            var process = await this.bookingService.GetProcessForExistingCustomerAsync(context.id);
+
+            //get token
+            var token = await this.tokenRepository.Get(context.Clone(process.GetLogin()));
+
+            //run the function with auth
+            return runnable.Invoke(context, token);
+        }
+
+        public PaymentDTO UpdatePayment(OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerUpdatePaymentResponse, PaymentDTO>(
+                    this.PrepareRequest(new CustomerUpdatePaymentRequest(operation), token));
+
+            return api.data;
+        }
+
+        //public async Task<CustomerDTO> UpdateAddressAsync(OperationContext operation)
+        //{
+
+        //}
+
+        //public async Task<CustomerDTO> UpdatePhoneAsync(OperationContext operation)
+        //{
+
         //}
 
         public ProcessDTO Test(object input)

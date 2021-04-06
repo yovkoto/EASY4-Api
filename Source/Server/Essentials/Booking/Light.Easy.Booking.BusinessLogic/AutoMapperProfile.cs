@@ -50,7 +50,7 @@
 
             this.CreateMap<MnpDTO, Mnp>();
 
-            this.CreateMap<Light.Easy.Domain.Shared.Models.Payment, Payment>();
+            this.CreateMap<Light.Easy.Domain.Shared.Models.Payment, Domain.Payment>();
         }
     }
 }

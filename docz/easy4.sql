@@ -661,10 +661,16 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 
 
 select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
-select top 10 * from [log].[WebRequest] where id > 384 order by id desc;
+select top 10  * from [log].[WebRequest] where id > 845 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = 'A6F55945-0A6D-46D8-9FB6-D076F93F3932' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
+select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where url like '%mnp%' order by l_id desc
+
 --{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}
+
+select *
+from otelo_raw..activation_process 
+where isnull()
