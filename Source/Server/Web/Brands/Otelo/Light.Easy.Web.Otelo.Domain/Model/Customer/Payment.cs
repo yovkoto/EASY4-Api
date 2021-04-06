@@ -47,11 +47,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
         }
     }
 
-    public class PaymentUpdate : Payment
-    {
-        public string msisdn { get; set; }
-    }
-
     public class PaymentBase
     {
         public string owner { get; set; }

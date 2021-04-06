@@ -178,7 +178,6 @@ create table epm.ProductProperty
 );
 
 
-
 /*booking*/
 create table booking.Process(
 	id uniqueidentifier primary key default newid(),

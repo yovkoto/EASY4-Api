@@ -58,6 +58,7 @@
         {
             ProcessDTO res = new ProcessDTO()
             {
+                id = operation.id,
                 creator = operation.principal.Identity.Name,
                 created = DateTime.Now,
                 customer = new CustomerDTO() { }
@@ -74,6 +75,7 @@
                 try
                 {
                     MappingProfile.MapperInstance.Map(customer.data, res.customer);
+                    res.customer.password = ((CustomerLogin) operation.model).password;
 
                     var contract = MappingProfile.MapperInstance
                         .Map(customer.data.contract, new ContractDTO());
@@ -233,6 +235,12 @@
             //get token
             var token = await this.tokenRepository.Get(context.Clone(process.GetLogin()));
 
+            // append the client-context to context so it is accessible in further operations
+            context.clientContext = new ClientContext()
+            {
+                clientId = process.customer.contracts[0].msisdn
+            };
+
             //run the function with auth
             return runnable.Invoke(context, token);
         }
@@ -243,6 +251,16 @@
             var api = this.brandApiService
                 .Run<CustomerUpdatePaymentResponse, PaymentDTO>(
                     this.PrepareRequest(new CustomerUpdatePaymentRequest(operation), token));
+
+            return api.data;
+        }
+
+        public PhoneDTO UpdatePhone(OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerUpdatePhoneResponse, PhoneDTO>(
+                    this.PrepareRequest(new CustomerUpdatePhoneRequest(operation), token));
 
             return api.data;
         }

@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Domain.Security;
+using Light.Easy.Web.Otelo.Domain.Model.Customer;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -13,11 +14,11 @@ namespace Light.Easy.Web.Otelo.Domain.Request
 
         public CustomerUpdatePaymentRequest(OperationContext context) : base(context)
         {
-            Model.Customer.PaymentUpdate data = this.operation.model as Model.Customer.PaymentUpdate;
+            CustomerUpdatePayment data = this.operation.model as CustomerUpdatePayment;
             this.retailerId = context.principal.VoId;
             this.method = HttpMethod.Put;
             this.model = data;
-            this.url = $"/customers/{data.msisdn}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            this.url = $"/customers/{context.clientContext.clientId}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
 }

@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Http;
     using System;
+    using System.Text.Json.Serialization;
 
     public enum EOperationResponse
     {
@@ -53,6 +54,8 @@
 
         public OperationReaction reaction { get; set; }
 
+        public ClientContext clientContext { get; set; }
+
         /// <summary>
         /// represents the version of the easy
         /// </summary>
@@ -88,6 +91,11 @@
 
             return ctx;
         }
+    }
+
+    public class ClientContext
+    { 
+        public string clientId { get; set; }
     }
 
     public class OperationData

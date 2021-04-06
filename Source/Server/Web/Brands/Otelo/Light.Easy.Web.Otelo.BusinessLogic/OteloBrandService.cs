@@ -55,6 +55,12 @@
                 this.customerService.UpdatePayment);
         }
 
+        public async Task<PhoneDTO> UpdatePhone(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<PhoneDTO>(context,
+                this.customerService.UpdatePhone);
+        }
+
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
         {
             BookableProducts res = new BookableProducts();

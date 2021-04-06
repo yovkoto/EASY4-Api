@@ -51,6 +51,23 @@
             this.CreateMap<MnpDTO, Mnp>();
 
             this.CreateMap<Light.Easy.Domain.Shared.Models.Payment, Domain.Payment>();
+
+            // reverse
+            this.CreateMap<Process, ProcessDTO>();
+
+            this.CreateMap<Order, OrderDTO>();
+
+            this.CreateMap<Customer, CustomerDTO>();
+
+            this.CreateMap<Contract, ContractDTO>();
+
+            this.CreateMap<Product, ProductDTO>();
+
+            this.CreateMap<BookableProduct, ProductDTO>();
+
+            this.CreateMap<BookedProduct, ProductDTO>();
+
+            this.CreateMap<Option, OptionDTO>();
         }
     }
 }

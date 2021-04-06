@@ -14,6 +14,7 @@
     using Serilog;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
 
     [ApiController]
     [Route("{controller}")]
@@ -43,8 +44,8 @@
         }
 
         [HttpPut("{action}")]
-        public async Task<ActionResult> Payment(OperationContextTyped<PaymentDTO> context) {
-            return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<PaymentDTO>>(() =>
+        public async Task<ActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context) {
+            return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -54,6 +55,21 @@
             context,
             null);
         }
+
+        [HttpPut("{action}")]
+        public async Task<ActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context)
+        {
+            return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .UpdatePhone(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
 
         [HttpGet]
         [Route("promotions")]

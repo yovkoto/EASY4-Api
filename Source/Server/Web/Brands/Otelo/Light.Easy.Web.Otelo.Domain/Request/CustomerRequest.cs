@@ -81,23 +81,6 @@
         }
     }
 
-    public class CustomerUpdatePhoneRequest : OteloBaseRequest
-    {
-        /// <summary>
-        /// Will get or update the EmailValidation
-        /// </summary>
-        /// <param name="context"></param>
-        /// <param name="update">If true an update will be exec uted</param>
-        public CustomerUpdatePhoneRequest(OperationContext context) : base(context)
-        {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-
-            this.url = $"/customers/{login.username}/address?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.authRequired = true;
-        }
-    }
-
     public class CustomerConsentsRequest : CustomerRequest
     {
         public CustomerConsentsRequest(OperationContext context, bool update) : base(context)

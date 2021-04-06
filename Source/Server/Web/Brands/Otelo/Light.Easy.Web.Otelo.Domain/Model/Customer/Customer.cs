@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
@@ -38,8 +39,13 @@
 
     public class CustomerUpdatePhone
     {
-        [JsonProperty("phone_number")]
-        public string phoneNumbrt { get; set; }
+        //[JsonProperty("phone_number")]
+        public string phoneNumber { get; set; }
+    }
+
+    public class CustomerUpdatePayment : Payment
+    {
+        //public string msisdn { get; set; }
     }
 
     public class CustomerUpdateAddress
