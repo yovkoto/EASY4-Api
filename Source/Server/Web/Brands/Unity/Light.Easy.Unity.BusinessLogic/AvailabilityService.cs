@@ -6,6 +6,11 @@
 
     internal class AvailabilityService : IAvailabilityService
     {
+        public AvailabilityService()
+        {
+
+        }
+
         public Task GetAvailabilityAsync() => throw new NotImplementedException();
     }
 }
