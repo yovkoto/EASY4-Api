@@ -46,7 +46,7 @@ services:
     ports:
       - "5007"
     labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
@@ -72,7 +72,7 @@ services:
       - "443"
     labels:
       kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-osf:
@@ -88,7 +88,7 @@ services:
     ports:
       - "5006"
     labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
@@ -112,7 +112,7 @@ services:
       - "443"
     labels:
       kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-gateway:
@@ -128,7 +128,7 @@ services:
     ports:
       - "5005"
     labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
@@ -153,7 +153,7 @@ services:
     ports:
       - "5001"
     labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
@@ -179,7 +179,7 @@ services:
     ports:
       - "5007"
     labels:
-      kompose.image-pull-policy: Never
+      kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
