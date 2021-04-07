@@ -52,7 +52,7 @@
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
 
-        public async Task<ContractDTO> GetCustomerContractAsync(OperationContext operation)
+        public async Task<CustomerContractCancellationDTO> GetCustomerContractAsync(OperationContext operation)
         {
             var token = await this.tokenRepository.Get(operation);
 
@@ -65,8 +65,12 @@
                 return default;
             }
 
-            var contract = MappingProfile.MapperInstance
-                .Map(customer.data.contract, new ContractDTO());
+            var contract = new CustomerContractCancellationDTO
+            {
+                contractId = customer.data.contract.contractId,
+                customerId = customer.data.contract.msisdn,
+                contract = MappingExtensions.To(customer.data.contract, new ContractDTO())
+            };
 
             return contract;
         }
@@ -380,5 +384,6 @@
 
             return res;
         }
+
     }
 }

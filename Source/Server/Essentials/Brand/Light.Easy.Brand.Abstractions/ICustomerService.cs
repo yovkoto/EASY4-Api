@@ -9,6 +9,6 @@
     {
         Task<ProcessDTO> LoginAsync(OperationContext context);
 
-        Task<ContractDTO> GetCustomerContractAsync(OperationContext operation);
+        Task<CustomerContractCancellationDTO> GetCustomerContractAsync(OperationContext operation);
     }
 }

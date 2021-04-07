@@ -5,8 +5,8 @@
 
     public interface IContractCancellationService
     {
-        Task<bool> SetCancellation(OperationContext operation);
-
         Task<object> GetCancellation(OperationContext operation);
+        Task<bool> SetTerminationCancellation(OperationContext operation);
+        Task<bool> SetDismissalCancellation(OperationContext operation);
     }
 }

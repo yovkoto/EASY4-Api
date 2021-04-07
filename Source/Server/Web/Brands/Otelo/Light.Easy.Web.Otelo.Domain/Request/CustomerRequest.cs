@@ -18,11 +18,19 @@
         }
     }
 
-    public class CustomerForContracCancellationRequest : OteloBaseRequest
+    public class CustomerContracDismissalCancellationRequest : OteloBaseRequest
     {
-        public CustomerForContracCancellationRequest(string username) : base()
+        public CustomerContracDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
-            this.url = $"/customers/{username}?channel={OteloBaseRequest.Channel}";
+            this.url = $"/customers/{msisdn}/contract-dismissal";
+        }
+    }
+
+    public class CustomerContracTerminationCancellationRequest : OteloBaseRequest
+    {
+        public CustomerContracTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
+        {
+            this.url = $"/customers/{msisdn}/contract-termination";
         }
     }
 

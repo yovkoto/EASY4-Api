@@ -4,7 +4,7 @@ namespace Light.Easy.Booking.Domain
     using System.ComponentModel.DataAnnotations.Schema;
 
     [Table("ContractCancellation", Schema = EntityBase.DefaultSchema)]
-    public class ContractCancellation : BaseEntity<string>
+    public class ContractCancellation : BaseEntity<int>
     {
         public string contractId { get; set; }
 
