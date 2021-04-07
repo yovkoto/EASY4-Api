@@ -18,7 +18,6 @@
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
 
-
     public class AuthTokenRepository : ICacheable
     {
         EasyPrincipal principal;

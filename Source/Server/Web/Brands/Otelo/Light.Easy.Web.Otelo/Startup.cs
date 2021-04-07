@@ -20,7 +20,8 @@
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
 
     public class Startup : EasyStartupBase
     {
@@ -42,6 +43,7 @@
 
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
+
             services.AddSingleton<IPortfolioService, PortfolioService>();
 
             services.AddScoped<IBrandContainerService, OteloBrandService>();
@@ -53,6 +55,12 @@
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
+            services.AddScoped<ICustomerService, CustomerService>();
+
+            services.AddScoped<AuthTokenRepository>();
+
+            services.AddScoped<IContractCancellationRepository, ContractCancellationRepository>();
+            services.AddScoped<IContractCancellationService, ContractCancellationService>();
 
             services.AddSingleton<ICache, Cache>();
 

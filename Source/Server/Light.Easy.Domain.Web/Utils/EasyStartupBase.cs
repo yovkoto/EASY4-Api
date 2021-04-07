@@ -106,9 +106,7 @@
             }
         }
 
-        public void AddMessaging(IServiceCollection services,
-             IEnumerable<Type> consumers,
-             IEnumerable<Type> stateMachines)
+        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines)
         {
             services
                 .AddMassTransit(mt =>
@@ -159,8 +157,7 @@
             services.AddSingleton<ICache, Cache>();
         }
 
-        private IBusControl ConfigureBus(IBusRegistrationContext context,
-            IEnumerable<Type> consumers)
+        private IBusControl ConfigureBus(IBusRegistrationContext context, IEnumerable<Type> consumers)
         {
             IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
             IBusControl bus = null;
@@ -256,8 +253,7 @@
             this.Configure(app, env);
         }
 
-        private void Configure(IApplicationBuilder app,
-            IWebHostEnvironment env)
+        private void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
             {

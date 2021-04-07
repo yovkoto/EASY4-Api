@@ -1,34 +1,44 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Mvc;
-    using System;
     using System.Threading.Tasks;
 
     [ApiController]
     [Route("{controller}")]
     public class CancellationController : WebStoreController
     {
-        IBrandContainerService brandService;
-        //ICustomerService customerService;
+        private readonly IBrandContainerService brandService;
+        private readonly IContractCancellationService contractCancellationService;
 
-        public CancellationController(IBrandContainerService brandService)
+        public CancellationController(
+            IBrandContainerService brandService,
+            IContractCancellationService contractCancellationService)
         {
             this.brandService = brandService;
-            //this.customerService = customerService;
+            this.contractCancellationService = contractCancellationService;
         }
 
         [HttpGet(nameof(Termination))]
-        public async Task<object> Termination()
+        public async Task<object> Termination(OperationContextTyped<CustomerLogin> context)
         {
-            throw new NotImplementedException();
+            context.principal = EasyPrincipal.FromContext(HttpContext);
+            var contractCancellation = await this.contractCancellationService.SetTerminationCancellation(context.Unwrap());
+
+            return contractCancellation;
         }
 
         [HttpGet(nameof(Dismissal))]
-        public async Task<object> Dismissal()
+        public async Task<object> Dismissal(OperationContextTyped<CustomerLogin> context)
         {
-            throw new NotImplementedException();
+            context.principal = EasyPrincipal.FromContext(HttpContext);
+            var contractCancellation = await this.contractCancellationService.SetDismissalCancellation(context.Unwrap());
+
+            return contractCancellation;
         }
     }
 }

@@ -39,10 +39,12 @@
             services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
 
             services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
+
             services.AddScoped<IStoreService, StoreService>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
+
             services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
         }
     }

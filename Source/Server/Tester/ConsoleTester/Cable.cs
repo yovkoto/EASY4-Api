@@ -18,7 +18,18 @@
 
         public override async Task Run()
         {
-            CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), cache);
+            // var cache = new ConsoleCache(new RedisCache(new RedisCacheOptions()
+            // {
+            //     ConfigurationOptions = new ConfigurationOptions()
+            //     {
+            //         AbortOnConnectFail = false,
+            //         SyncTimeout = 3000,
+            //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
+            //     }
+            // }
+            // ));
+
+            CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), default);
 
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "temp\\cable.contractSummary.json"));
             Light.Easy.Web.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Web.Cable.Domain.Model.OrderBase>(s);

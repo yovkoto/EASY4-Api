@@ -18,6 +18,22 @@
         }
     }
 
+    public class CustomerContracDismissalCancellationRequest : OteloBaseRequest
+    {
+        public CustomerContracDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
+        {
+            this.url = $"/customers/{msisdn}/contract-dismissal";
+        }
+    }
+
+    public class CustomerContracTerminationCancellationRequest : OteloBaseRequest
+    {
+        public CustomerContracTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
+        {
+            this.url = $"/customers/{msisdn}/contract-termination";
+        }
+    }
+
     /// <summary>
     /// Model to start a new tw/vvl. Data model is <see cref="CustomerLogin"/>
     /// </summary>

@@ -9,9 +9,9 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Request;
-    using Light.Easy.Web.Otelo.Domain.Response;
+    using Domain.Model;
+    using Domain.Request;
+    using Domain.Response;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -24,7 +24,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Domain.Shared.Models;
 
-    internal class CustomerService : BaseService, ICustomerService
+    public class CustomerService : BaseService, ICustomerService
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
@@ -34,11 +34,11 @@
         readonly DealerCache dealerCache;
 
         public CustomerService(
-                IBrandApiService brandApiService,
-                IStoreWebService storeWebService,
-                IBookingService bookingService,
-                ICache cache,
-                AuthTokenRepository tokenRepository)
+            IBrandApiService brandApiService,
+            IStoreWebService storeWebService,
+            IBookingService bookingService,
+            ICache cache,
+            AuthTokenRepository tokenRepository)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -50,8 +50,29 @@
         }
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
+            => this.GetCustomerAsync(operation);
+
+        public async Task<CustomerContractCancellationDTO> GetCustomerContractAsync(OperationContext operation)
         {
-            return this.GetCustomerAsync(operation);
+            var token = await this.tokenRepository.Get(operation);
+
+            var customer = this.brandApiService
+                .Run<CustomerResponse, Domain.Model.Customer.Customer>(
+                    this.PrepareRequest(new CustomerRequest(operation), token));
+
+            if (customer.error != null)
+            {
+                return default;
+            }
+
+            var contract = new CustomerContractCancellationDTO
+            {
+                contractId = customer.data.contract.contractId,
+                customerId = customer.data.contract.msisdn,
+                contract = MappingExtensions.To(customer.data.contract, new ContractDTO())
+            };
+
+            return contract;
         }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
@@ -363,5 +384,6 @@
 
             return res;
         }
+
     }
 }

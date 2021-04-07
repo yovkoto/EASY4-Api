@@ -17,6 +17,16 @@
         public new Consumption data { get; set; }
     }
 
+    public class CustomerContractTerminationCancellationResponse : OteloBaseResponse, IApiResponse<Model.Customer.CustomerContractTerminationCancellation>
+    {
+        public new CustomerContractTerminationCancellation data { get; set; }
+    }
+
+    public class CustomerContractDismissalCancellationResponse : OteloBaseResponse, IApiResponse<Model.Customer.CustomerContractDismissalCancellation>
+    {
+        public new CustomerContractDismissalCancellation data { get; set; }
+    }
+
     public class CustomerConsentsGetResponse : OteloBaseResponse, IApiResponse<Consents>
     {
         public new Consents data { get; set; }
