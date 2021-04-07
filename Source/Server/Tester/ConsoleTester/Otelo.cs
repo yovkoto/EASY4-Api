@@ -24,10 +24,10 @@
 
         public override async Task Run() {
             //await this.RunBelated();
-            //await this.RunTariffChange();
+            await this.RunTariffChange();
             //await this.RunTariffOption();
             //this.RunEC();
-            await this.RunBNT();
+            //await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
@@ -119,7 +119,7 @@
 
             ((OrderDTO)context.model).config = new Light.Easy.Domain.Data.DTO.OrderConfigDTO()
             {
-                msisdn = DemoOrder.ContractExistingPostpaid.msisdn
+                msisdn = DemoOrder.ContractExistingPostpaidVVL.msisdn
             };
 
             var resAct = brandOtelo.ActivationIntiate(context);
@@ -130,7 +130,7 @@
                 processId = resAct.data.processId,
                 login = new CustomerLogin()
                 {
-                    username = DemoOrder.ContractExistingPostpaid.msisdn
+                    username = DemoOrder.ContractExistingPostpaidVVL.msisdn
                 }
             };
 
@@ -141,15 +141,9 @@
             {
                 orderType = EOrderType.updateContract, //EOrderType.preactive,
                 processId = resAct.data.processId,
-                msisdn = DemoOrder.ContractExistingPostpaid.msisdn,
+                msisdn = DemoOrder.ContractExistingPostpaidVVL.msisdn,
 
-                contractSummaryConfirmed = true,
-                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
-                {
-                    adConsent = true,
-                    passData = true,
-                    contractTermsAccepted = true
-                }
+                contractSummaryConfirmed = true
             };
 
             var resConf = brandOtelo.ActivationConfirm(context);

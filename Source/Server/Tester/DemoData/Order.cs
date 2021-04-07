@@ -66,6 +66,13 @@
             type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
+        public static CustomerLogin OteloLoginPostpaidVVL => new CustomerLogin
+        {
+            username = "491740334122",
+            password = "gizmo08",
+            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+        };
+
         public static MnpDTO BelatedMnp => new MnpDTO() { 
             customer = new CustomerDTO() { 
                 firstname = "CNE",
@@ -108,6 +115,11 @@
 
         public static ContractDTO ContractExistingPostpaid => new ContractDTO() { 
             msisdn = "491723120289"
+        };
+
+        public static ContractDTO ContractExistingPostpaidVVL => new ContractDTO()
+        {
+            msisdn = "491740334122"
         };
 
         public static CustomerDTO CustomerBnt => new CustomerDTO()
@@ -202,10 +214,10 @@
                    var root = new Tree<Selection>(new Selection());
                    {
                        var node0 = root.AddChild(new Selection
-                       { id = "5" });
+                       { id = "4" });
                        {
                            var node1 = node0.AddChild(new Selection
-                           { id = HardwareClasses.items[0].id });
+                           { id = HardwareClasses.items[4].id });
 
                            node1.AddChild(new Selection() { id = "3030631" });
                        }
