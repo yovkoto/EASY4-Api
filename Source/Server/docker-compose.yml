@@ -44,13 +44,13 @@ services:
     networks:
       backend:
     ports:
-      - "5007"
+      - "5010"
     labels:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
-      - ASPNETCORE_URLS=http://+:5007
+      - ASPNETCORE_URLS=http://+:5010
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
@@ -93,6 +93,31 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5006
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
+
+  easy4-unity:
+    image: localhost:5000/easy4-unity:latest
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Unity/Light.Easy.Web.Unity/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Brands/Unity/Light.Easy.Web.Unity/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-unity"
+    networks:
+      backend:
+    ports:
+      - "5009"
+    labels:
+      kompose.image-pull-policy: IfNotPresent
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5009
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
