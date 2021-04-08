@@ -5,39 +5,71 @@
     using Microsoft.Extensions.Options;
     using System;
     using System.ServiceModel;
+    using System.ServiceModel.Channels;
     using System.Threading.Tasks;
 
     internal class UnityService : IUnityService
     {
+        const string Transation_Reference_Name = "UNITY_LIGHTDS_EASY4";
+
         private readonly UnitySettings settings;
-        OperationContextScope scope;
-        WebSelfCareServiceReference.SelfCareWebServiceClient client;
 
         public UnityService(IOptionsMonitor<UnitySettings> settings)
         {
             this.settings = settings.CurrentValue;
         }
 
-        public Task GetAvailabilityAsync() => throw new NotImplementedException();
-
-        private void Init(string apiUrl, string customerIp, string clientId, string clientSecret, string authToken, string clientApplication, string clientType, string salesId)
+        public async Task GetAvailabilityAsync(string city, string zip, string street)
         {
-            var httpBinding = new BasicHttpBinding(BasicHttpSecurityMode.Transport);
-            httpBinding.MaxReceivedMessageSize = Int32.MaxValue;
-            httpBinding.MaxBufferSize = Int32.MaxValue;
-            client = new WebSelfCareServiceReference.SelfCareWebServiceClient(httpBinding, new EndpointAddress(apiUrl));
-            //client.Open(); // TODO
-            //// add custom auth headers
+            var client = await this.CreateClient();
 
-            //this.authToken = authToken;
+            var req = new SelfCareWebServiceReference.pscGetBuildingsRequest()
+            {
+                city = city,
+                zip = zip,
+                street = street
+            };
 
-            //this.clientApplication = clientApplication;
-            //this.clientType = clientType;
-            //this.salesId = salesId;
+            SetAuthenticationForRequest(req);
 
-            //this.clientId = clientId;
-            //this.customerIp = customerIp;
-            //this.clientSecret = clientSecret;
+            var res = await client.pscGetBuildingsAsync(req);
+        }
+
+        private async Task<SelfCareWebServiceReference.SelfCareWebServiceClient> CreateClient()
+        {
+            var httpBinding = new BasicHttpBinding(BasicHttpSecurityMode.Transport)
+            {
+                MaxReceivedMessageSize = Int32.MaxValue,
+                MaxBufferSize = Int32.MaxValue
+            };
+
+            SelfCareWebServiceReference.SelfCareWebServiceClient client = new SelfCareWebServiceReference.SelfCareWebServiceClient(httpBinding, new EndpointAddress(this.settings.UnityProxyUrl));
+            await client.OpenAsync();
+
+            OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+            {
+                Headers =
+                        {
+                            { "customerIP", this.settings.CustomerIp },
+                            { "client_id", this.settings.ClientId},
+                            { "client_secret", this.settings.ClientApplication}
+                        }
+            };
+
+            return client;
+        }
+
+        private void SetAuthenticationForRequest(SelfCareWebServiceReference.webServiceRequest request)
+        {
+            request.transactionReference = $"{Transation_Reference_Name}_{Guid.NewGuid()}";
+
+            request.authToken = this.settings.AuthToken;
+            request.pscAuthentication = new SelfCareWebServiceReference.pscAuthentication()
+            {
+                clientType = this.settings.ClientType,
+                clientApplication = this.settings.ClientApplication,
+                salesId = this.settings.SalesId
+            };
         }
     }
 }

@@ -17,8 +17,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
-    <ProjectReference Include="..\Light.Easy.Osf.ServiceLocator\Light.Easy.Osf.ServiceLocator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

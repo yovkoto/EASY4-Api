@@ -7,20 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Controllers\**" />
-    <Content Remove="Controllers\**" />
-    <EmbeddedResource Remove="Controllers\**" />
-    <None Remove="Controllers\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Unity.BusinessLogic.Abstractions\Light.Easy.Unity.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Unity.BusinessLogic\Light.Easy.Unity.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Unity.Domain\Light.Easy.Unity.Domain.csproj" />
-    <ProjectReference Include="..\Light.Easy.Unity.ServiceLocator\Light.Easy.Unity.ServiceLocator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

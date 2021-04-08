@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Osf.Api
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
+    using Light.Easy.Osf.BusinessLogic;
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Settings;
-    using Light.Easy.Osf.ServiceLocator;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -21,7 +23,14 @@
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
-            services.AddServices();
+            services.AddScoped<ILigService, LigService>()
+                    .AddScoped<ISessionService, SessionService>()
+                    .AddScoped<ICustomerSearchService, CustomerSearchService>()
+                    .AddScoped<IInstalledBaseService, InstalledBaseService>()
+                    .AddScoped<IJsonDataService, JsonDataService>()
+                    .AddScoped<IOrderService, OrderService>()
+                    .AddScoped<IHttpHelperService, HttpHelperService>()
+                    .AddSingleton<ICache, Cache.Redis.Cache>();
 
             services.AddControllers()
                 .AddXmlDataContractSerializerFormatters();
