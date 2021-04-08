@@ -16368,7 +16368,7 @@ namespace SelfCareWebServiceReference
         
         private string valueField;
         
-        private string[][] groupField;
+        // private string[][] groupField;
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=0)]
@@ -16384,20 +16384,20 @@ namespace SelfCareWebServiceReference
             }
         }
         
-        /// <remarks/>
-        [System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=1)]
-        [System.Xml.Serialization.XmlArrayItemAttribute("upc", typeof(string), Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
-        public string[][] group
-        {
-            get
-            {
-                return this.groupField;
-            }
-            set
-            {
-                this.groupField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlArrayAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, IsNullable=true, Order=1)]
+        //[System.Xml.Serialization.XmlArrayItemAttribute("upc", typeof(string), Form=System.Xml.Schema.XmlSchemaForm.Unqualified)]
+        //public string[][] group
+        //{
+        //    get
+        //    {
+        //        return this.groupField;
+        //    }
+        //    set
+        //    {
+        //        this.groupField = value;
+        //    }
+        //}
     }
     
     /// <remarks/>

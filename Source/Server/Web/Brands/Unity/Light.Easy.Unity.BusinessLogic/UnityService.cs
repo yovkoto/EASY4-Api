@@ -8,7 +8,7 @@
     using System.ServiceModel.Channels;
     using System.Threading.Tasks;
 
-    internal class UnityService : IUnityService
+    internal class UnityService : IUnityService, IAvailabilityService
     {
         const string Transation_Reference_Name = "UNITY_LIGHTDS_EASY4";
 
@@ -22,17 +22,33 @@
         public async Task GetAvailabilityAsync(string city, string zip, string street)
         {
             var client = await this.CreateClient();
+            OperationContextScope scope = null;
 
-            var req = new SelfCareWebServiceReference.pscGetBuildingsRequest()
+            try
             {
-                city = city,
-                zip = zip,
-                street = street
-            };
+                var req = new SelfCareWebServiceReference.pscGetBuildingsRequest()
+                {
+                    city = city,
+                    zip = zip,
+                    street = street
+                };
 
-            SetAuthenticationForRequest(req);
+                scope = SetAuthenticationForRequest(client, req);
 
-            var res = await client.pscGetBuildingsAsync(req);
+                var res = await client.pscGetBuildingsAsync(req);
+
+                string tran = res.@out.transactionReference;
+
+                scope.Dispose(); // TODO dispose is correct here ?
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            finally
+            {
+                // scope.Dispose();
+            }
         }
 
         private async Task<SelfCareWebServiceReference.SelfCareWebServiceClient> CreateClient()
@@ -46,21 +62,21 @@
             SelfCareWebServiceReference.SelfCareWebServiceClient client = new SelfCareWebServiceReference.SelfCareWebServiceClient(httpBinding, new EndpointAddress(this.settings.UnityProxyUrl));
             await client.OpenAsync();
 
+            return client;
+        }
+
+        private OperationContextScope SetAuthenticationForRequest(SelfCareWebServiceReference.SelfCareWebServiceClient client, SelfCareWebServiceReference.webServiceRequest request)
+        {
+            var scope = new OperationContextScope(client.InnerChannel); // use to add headers
             OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
             {
                 Headers =
                         {
                             { "customerIP", this.settings.CustomerIp },
                             { "client_id", this.settings.ClientId},
-                            { "client_secret", this.settings.ClientApplication}
+                            { "client_secret", this.settings.ClientSecret}
                         }
             };
-
-            return client;
-        }
-
-        private void SetAuthenticationForRequest(SelfCareWebServiceReference.webServiceRequest request)
-        {
             request.transactionReference = $"{Transation_Reference_Name}_{Guid.NewGuid()}";
 
             request.authToken = this.settings.AuthToken;
@@ -70,6 +86,8 @@
                 clientApplication = this.settings.ClientApplication,
                 salesId = this.settings.SalesId
             };
+
+            return scope;
         }
     }
 }

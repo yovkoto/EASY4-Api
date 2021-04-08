@@ -21,7 +21,7 @@ namespace Light.Easy.Web.Unity
 
             this.ConfigureServicesBase(services);
 
-           services.AddScoped<IUnityService, UnityService>();
+           services.AddScoped<IAvailabilityService, UnityService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
