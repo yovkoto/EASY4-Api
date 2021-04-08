@@ -84,6 +84,33 @@
             null);
         }
 
+        [HttpPut("{action}")]
+        public async Task<ActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
+        {
+            return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .CancellationBnt(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("{action}")]
+        public async Task<ActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
+        {
+            return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .EmailValidation(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
 
         [HttpGet]
         [Route("promotions")]
@@ -101,16 +128,5 @@
             },
             null, null);
         }
-
-        //[HttpGet]
-        //[Route("{action}")]
-        //public async Task<ActionResult> Portfolio()
-        //{
-        //    return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, object>(() =>
-        //    {
-        //        return this.RequestPortfolio();
-        //    },
-        //    null, null);
-        //}
     }
 }

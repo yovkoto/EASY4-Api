@@ -14,6 +14,10 @@
 
         public string customerId { get; set; }
 
+        public string emailStatus { get; set; }
+
+        public string password { get; set; }
+
         public virtual Process process { get; set; }
 
         public virtual Payment payment { get; set; }

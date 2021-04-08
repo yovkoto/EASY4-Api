@@ -177,6 +177,7 @@ create table epm.ProductProperty
 	productId int not null foreign key references epm.Product(id)
 );
 
+select newid();
 
 /*booking*/
 create table booking.Process(
@@ -227,6 +228,8 @@ create table booking.Customer(
 	email varchar(100),
 	password varchar(100),
 
+	emailStatus varchar(31),
+
 	zip		varchar(15),
 	city	varchar(100),
 	street  varchar(100),
@@ -246,6 +249,14 @@ create table booking.Contract (
 	contractStartDate datetime null,
 
 	customerId int foreign key references booking.Customer(id),
+);
+
+CREATE TABLE booking.ContractCancellation(
+	[id] [int] NOT NULL identity(1,1),
+	[remoteContractId] varchar(31),
+	[contractId] [int] NOT NULL foreign key references booking.contract(id),
+	
+	[model] [nvarchar](max) NULL
 );
 
 create table booking.Mnp (
@@ -658,10 +669,11 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 -- select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
 -- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
+select newid();
 
 select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
-select top 10  * from [log].[WebRequest] where id > 845 order by id desc;
-select top 10 * from [log].[WebRequest] where operationId = 'A6F55945-0A6D-46D8-9FB6-D076F93F3932' order by id desc;
+select top 10  * from [log].[WebRequest] where id > 1051 order by id desc;
+select top 10 * from [log].[WebRequest] where operationId = '2865B90E-0AD1-4684-BAAF-45394A04DBCE' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;

@@ -17,6 +17,8 @@
 
         public EMarket market { get; set; }
 
+        public string emailStatus { get; set; }
+
         /// <summary>
         /// used for: otelo
         /// </summary>

@@ -1,4 +1,6 @@
-﻿using Newtonsoft.Json;
+﻿using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Data.DTO.Base;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
@@ -11,7 +13,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
         CREATED, REMINDED, VALIDATED, NOT_VALIDATED, NO_PROCESS_FOUND
     }
 
-    public class EmailConfirmation
+    public class EmailConfirmation : BaseModelContext<string> , IContainsError
     {
         [JsonProperty("email_validation_status")]
         [JsonConverter(typeof(StringEnumConverter))]

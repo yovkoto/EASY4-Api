@@ -28,9 +28,6 @@
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
-        readonly IBookingService bookingService;
-        readonly ICache cache;
-        readonly AuthTokenRepository tokenRepository;
         readonly DealerCache dealerCache;
 
         public CustomerService(
@@ -38,13 +35,13 @@
             IStoreWebService storeWebService,
             IBookingService bookingService,
             ICache cache,
-            AuthTokenRepository tokenRepository)
+            AuthTokenRepository tokenRepository) : base(brandApiService, bookingService, cache)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
-            this.cache = cache;
-            this.bookingService = bookingService;
-            this.tokenRepository = tokenRepository;
+            //this.cache = cache;
+            //this.bookingService = bookingService;
+            //this.tokenRepository = tokenRepository;
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
@@ -224,6 +221,13 @@
                         .Run<CustomerGdprGetResponse, Domain.Model.Consent.Gdpr>(
                             this.PrepareRequest(new CustomerGdprRequest(operation, false), token));
 
+                    var emailStatus = this.brandApiService
+                        .Run<CustomerEmailStatusResponse, EmailConfirmation>(
+                            this.PrepareRequest(new CustomerEmailStatusRequest(operation), token));
+
+                    if (emailStatus.ok)
+                        res.customer.emailStatus = emailStatus.data.status.ToString();
+
                     //store it to DB
                     this.bookingService.Auto(res);
                 }
@@ -248,22 +252,24 @@
         }
         */
 
-        public async Task<T> RunWithAuth<T>(OperationContext context,
-            Func<OperationContext, AuthToken, T> runnable) {
-            //load the process for this customer
-            var process = await this.bookingService.GetProcessForExistingCustomerAsync(context.id);
+        public ContractDismissalDTO ContractDismiss(OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<ContractDismissalResponse, ContractDismissalDTO>(
+                    this.PrepareRequest(new ContractDismissalRequest(operation), token));
 
-            //get token
-            var token = await this.tokenRepository.Get(context.Clone(process.GetLogin()));
+            return api.data;
+        }
 
-            // append the client-context to context so it is accessible in further operations
-            context.clientContext = new ClientContext()
-            {
-                clientId = process.customer.contracts[0].msisdn
-            };
+        public ContractTerminateDTO ContractTerminate(OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<ContractTerminateResponse, ContractTerminateDTO>(
+                    this.PrepareRequest(new ContractTerminateRequest(operation), token));
 
-            //run the function with auth
-            return runnable.Invoke(context, token);
+            return api.data;
         }
 
         public PaymentDTO UpdatePayment(OperationContext operation,
@@ -282,6 +288,16 @@
             var api = this.brandApiService
                 .Run<CustomerUpdatePhoneResponse, PhoneDTO>(
                     this.PrepareRequest(new CustomerUpdatePhoneRequest(operation), token));
+
+            return api.data;
+        }
+
+        public EmailConfirmation EmailValidation(OperationContext operation,
+            AuthToken token)
+        {
+            var api = this.brandApiService
+                .Run<CustomerEmailSendResponse, EmailConfirmation>(
+                    this.PrepareRequest(new CustomerEmailSendRequest(operation), token));
 
             return api.data;
         }

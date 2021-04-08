@@ -18,19 +18,19 @@
         }
     }
 
-    public class CustomerContracDismissalCancellationRequest : OteloBaseRequest
+    public class CustomerContractDismissalCancellationRequest : OteloBaseRequest
     {
-        public CustomerContracDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
+        public CustomerContractDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
-            this.url = $"/customers/{msisdn}/contract-dismissal";
+            this.url = $"/customers/{msisdn}/contract-dismissal?channel={OteloBaseRequest.Channel}";
         }
     }
 
-    public class CustomerContracTerminationCancellationRequest : OteloBaseRequest
+    public class CustomerContractTerminationCancellationRequest : OteloBaseRequest
     {
-        public CustomerContracTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
+        public CustomerContractTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
-            this.url = $"/customers/{msisdn}/contract-termination";
+            this.url = $"/customers/{msisdn}/contract-termination?channel={OteloBaseRequest.Channel}";
         }
     }
 
@@ -55,6 +55,40 @@
             {
                 this.model = new { password = login.password };
             }
+        }
+    }
+
+    public class CustomerEmailStatusRequest : OteloBaseRequest
+    {
+        /// <summary>
+        /// Will get  the EmailValidation
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="update">If true an update will be exec uted</param>
+        public CustomerEmailStatusRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+
+            this.url = $"/customers/{login.username}/email-validation/status?channel={OteloBaseRequest.Channel}";
+            this.method = System.Net.Http.HttpMethod.Get;
+            this.authRequired = true;
+        }
+    }
+
+    public class CustomerEmailSendRequest : OteloBaseRequest
+    {
+        /// <summary>
+        /// Will trigger EmailValidation
+        /// </summary>
+        /// <param name="context"></param>
+        /// <param name="update">If true an update will be exec uted</param>
+        public CustomerEmailSendRequest(OperationContext context) : base(context)
+        {
+            CustomerLogin login = this.operation.model as CustomerLogin;
+
+            this.url = $"/customers/{login.username}/email-validation/send?channel={OteloBaseRequest.Channel}";
+            this.method = System.Net.Http.HttpMethod.Post;
+            this.authRequired = true;
         }
     }
 

@@ -6,9 +6,11 @@ namespace Light.Easy.Booking.Domain
     [Table("ContractCancellation", Schema = EntityBase.DefaultSchema)]
     public class ContractCancellation : BaseEntity<int>
     {
-        public string contractId { get; set; }
+        public int contractId { get; set; }
 
-        public string cancellationValue { get; set; }
+        public string remoteContractId { get; set; }
+
+        public string model { get; set; }
 
         public virtual Contract contract { get; set; }
     }

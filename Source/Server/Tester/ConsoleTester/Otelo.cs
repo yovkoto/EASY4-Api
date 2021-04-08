@@ -12,6 +12,7 @@
     using System.Threading.Tasks;
     using System.Linq;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Domain.Data.DTO;
 
     public class OteloTester : TesterBase
     {
@@ -19,12 +20,13 @@
 
         public OteloTester() : base("otelo")
         {
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService, default);
         }
 
         public override async Task Run() {
             //await this.RunBelated();
-            await this.RunTariffChange();
+            //await this.RunTariffChange();
+            await this.RunCancelation();
             //await this.RunTariffOption();
             //this.RunEC();
             //await this.RunBNT();
@@ -32,7 +34,39 @@
         }
 
         public async Task RunCancelation() {
-        
+            OperationContext context = new OperationContext()
+            {
+                id = Guid.Parse("372DD82A-9A66-45FA-B276-BD9F9951309E"),
+                principal = user,
+                data = new OperationData()
+                {
+                    clientIp = "83.169.48.67",
+                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                reaction = new OperationReaction()
+                {
+                    type = EOperationResponse.Bus
+                }
+            };
+
+            context.model = new ContractDismissalDTO() { 
+                //@void = user.VoId,
+                contractId = "2721028",
+                reason = "WZA",
+                comment = "Test cancellation",
+                dismissalDate = "2021-04-08"
+            };
+
+            var resc1 = brandOtelo.CancellationBnt(context);
+
+            context.model = new ContractTerminateDTO()
+            {
+                @void = "10001020", //user.VoId,
+                reason = "WZA",
+                comment = "Cancellation TW/VVL"
+            };
+
+            var resc2 = brandOtelo.CancellationVvlTw(context);
         }
 
         public async Task RunBelated() {

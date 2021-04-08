@@ -41,7 +41,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var cancellationValue = this.brandApiService
                 .Run<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
-                    base.PrepareRequest(new CustomerContracTerminationCancellationRequest(operation, customerContract.customerId), token));
+                    base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, customerContract.customerId), token));
 
             if (cancellationValue.data.terminationReasons.Length == 0)
             {
@@ -50,8 +50,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var contractCancellation = new ContractCancellation
             {
-                contractId = customerContract.contractId,
-                cancellationValue = JsonConvert.SerializeObject(cancellationValue.data),
+                remoteContractId = customerContract.contractId,
+                model = JsonConvert.SerializeObject(cancellationValue.data),
                 contract = MappingExtensions.To<Contract>(customerContract.contract)
             };
 
@@ -66,7 +66,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var cancellationValue = this.brandApiService
                 .Run<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
-                    base.PrepareRequest(new CustomerContracDismissalCancellationRequest(operation, customerContract.customerId), token));
+                    base.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, customerContract.customerId), token));
 
             if (cancellationValue.data.possibleDismissal.possibleDismissalReasons.Length == 0)
             {
@@ -77,8 +77,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var contractCancellation = new ContractCancellation
             {
-                contractId = customerContract.contractId,
-                cancellationValue = JsonConvert.SerializeObject(cancellationValue.data),
+                remoteContractId = customerContract.contractId,
+                model = JsonConvert.SerializeObject(cancellationValue.data),
                 contract = MappingExtensions.To<Contract>(customerContract.contract)
             };
 

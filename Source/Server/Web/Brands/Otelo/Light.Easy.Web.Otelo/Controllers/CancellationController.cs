@@ -23,19 +23,21 @@
             this.contractCancellationService = contractCancellationService;
         }
 
-        [HttpGet(nameof(Termination))]
+        [HttpPost(nameof(Termination))]
         public async Task<object> Termination(OperationContextTyped<CustomerLogin> context)
         {
             context.principal = EasyPrincipal.FromContext(HttpContext);
+
             var contractCancellation = await this.contractCancellationService.SetTerminationCancellation(context.Unwrap());
 
             return contractCancellation;
         }
 
-        [HttpGet(nameof(Dismissal))]
+        [HttpPost(nameof(Dismissal))]
         public async Task<object> Dismissal(OperationContextTyped<CustomerLogin> context)
         {
             context.principal = EasyPrincipal.FromContext(HttpContext);
+
             var contractCancellation = await this.contractCancellationService.SetDismissalCancellation(context.Unwrap());
 
             return contractCancellation;

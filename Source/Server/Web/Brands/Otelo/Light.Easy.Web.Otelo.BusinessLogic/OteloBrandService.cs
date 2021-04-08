@@ -3,11 +3,13 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
@@ -20,10 +22,9 @@
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
-        readonly IBookingService bookingService;
+        readonly IContractCancellationService cancellationService;
         readonly ICache cache;
         readonly IPortfolioService portfolioService;
-        readonly AuthTokenRepository tokenRepository;
 
         readonly CustomerService customerService;
 
@@ -31,15 +32,13 @@
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
-            IBookingService bookingService)
+            IBookingService bookingService,
+            IContractCancellationService cancellationService) : base(brandApiService, bookingService, cache) 
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
-            this.bookingService = bookingService;
             this.cache = cache;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
-
-            this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
 
             this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
         }
@@ -65,6 +64,24 @@
         {
             return await this.customerService.RunWithAuth<PhoneDTO>(context,
                 this.customerService.UpdatePhone);
+        }
+
+        public async Task<ContractDismissalDTO> CancellationBnt(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<ContractDismissalDTO>(context,
+                this.customerService.ContractDismiss);
+        }
+
+        public async Task<ContractTerminateDTO> CancellationVvlTw(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<ContractTerminateDTO>(context,
+                this.customerService.ContractTerminate);
+        }
+
+        public async Task<EmailConfirmation> EmailValidation(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<EmailConfirmation>(context,
+                this.customerService.EmailValidation);
         }
 
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
