@@ -1,38 +1,30 @@
 namespace Light.Easy.Web.Dsl
 {
     using Light.Easy.Domain.Web;
+    using Light.Easy.Dsl.BusinessLogic;
+    using Light.Easy.Dsl.BusinessLogic.Abstractions;
+    using Light.Easy.Dsl.Domain;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
 
     public class Startup : EasyStartupBase
     {
         public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env) { }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers();
+            services.Configure<DslSettings>(this.configuration.GetSection(nameof(DslSettings)));
+
+            this.ConfigureServicesBase(services);
+
+            services.AddScoped<IAvailabilityService, DslService>();
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            if (env.IsDevelopment())
-            {
-                app.UseDeveloperExceptionPage();
-            }
-
-            app.UseRouting();
-
-            app.UseAuthorization();
-
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
+            this.ConfigureBase(app, env);
         }
     }
 }

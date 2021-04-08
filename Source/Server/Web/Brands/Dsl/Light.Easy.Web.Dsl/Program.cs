@@ -1,20 +1,12 @@
 ﻿namespace Light.Easy.Web.Dsl
 {
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.Extensions.Hosting;
+    using Light.Easy.Domain.Web;
 
-    public class Program
+    public class Program : ProgramBase
     {
         public static void Main(string[] args)
         {
-            CreateHostBuilder(args).Build().Run();
+            MainBase(args);
         }
-
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                });
     }
 }

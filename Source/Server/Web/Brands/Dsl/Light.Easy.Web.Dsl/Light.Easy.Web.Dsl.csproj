@@ -5,11 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic\Light.Easy.Dsl.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
   </ItemGroup>
 
 
