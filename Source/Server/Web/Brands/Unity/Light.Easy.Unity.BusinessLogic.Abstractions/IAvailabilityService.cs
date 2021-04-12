@@ -4,6 +4,6 @@
 
     public interface IAvailabilityService
     {
-        Task GetAvailabilityAsync(string city, string zip, string street);
+        Task<object> GetAvailabilityAsync(string city, string zip, string street); // TODO
     }
 }

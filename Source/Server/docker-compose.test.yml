@@ -45,6 +45,35 @@ services:
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
+  easy4-store:
+    image: lightds.azurecr.io/easy4-store:latest
+    build:
+      context: .
+      dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-storage"
+    networks:
+      backend:
+    ports:
+      - "5002"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5002
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
+      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+      - ConnectionStrings__Booking=${EASY_DB_CON_STR}
+      
   easy4-osf-load:
     image: lightds.azurecr.io/easy4-osf-load:latest
     build:

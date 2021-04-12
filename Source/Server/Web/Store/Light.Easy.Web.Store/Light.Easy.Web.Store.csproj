@@ -22,6 +22,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.4" />
+    <PackageReference Include="System.Net.Http.Json" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -32,8 +33,15 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\..\Tester\DemoData\DemoData.csproj" />
+    <ProjectReference Include="..\..\Brands\Cable\Light.Easy.Web.Cable.Domain\Light.Easy.Web.Cable.Domain.csproj" />
+    <ProjectReference Include="..\..\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
+    <ProjectReference Include="..\..\Brands\Unity\Light.Easy.Unity.Domain\Light.Easy.Unity.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="logs\" />
   </ItemGroup>
 
 </Project>

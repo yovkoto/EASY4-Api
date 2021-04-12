@@ -19,7 +19,7 @@
             this.settings = settings.CurrentValue;
         }
 
-        public async Task GetAvailabilityAsync(string city, string zip, string street)
+        public async Task<object> GetAvailabilityAsync(string city, string zip, string street)
         {
             var client = await this.CreateClient();
             OperationContextScope scope = null;
@@ -40,6 +40,8 @@
                 string tran = res.@out.transactionReference;
 
                 scope.Dispose(); // TODO dispose is correct here ?
+
+                return tran;
             }
             catch (Exception ex)
             {

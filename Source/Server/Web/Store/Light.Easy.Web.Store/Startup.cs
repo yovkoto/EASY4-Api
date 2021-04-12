@@ -31,9 +31,7 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, null, new List<Type>() {
-                typeof(PortfolioStateMachine)
-            });
+            this.ConfigureServicesBase(services, null, new List<Type>() { typeof(PortfolioStateMachine), typeof(AvailabilityStateMachine) });
 
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
             services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
