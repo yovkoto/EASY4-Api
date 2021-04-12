@@ -39,31 +39,22 @@
         private async Task HandleExceptionAsync(HttpContext context, Exception exception)
         {
             this.logger.LogError(exception, "middleware");
-
-            if (string.Equals(context.Request.RouteValues["controller"]?.ToString(), "confirm", StringComparison.OrdinalIgnoreCase))
+            var statusCode = 500;
+            var message = string.Empty;
+            string debug = null;
+            message = exception switch
             {
-                // prepare error redirect
-                // context.Response.Redirect(this.config.Cors.Origin + "/lp/events?error=10");
-            }
-            else
-            {
-                var statusCode = 500;
-                var message = string.Empty;
-                string debug = null;
-                message = exception switch
-                {
-                    _ => "Internal Server Error from the custom middleware.",
-                };
+                _ => "Internal Server Error from the custom middleware.",
+            };
 
 #if DEBUG
-                debug = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";
+            debug = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";
 #endif
-                context.Response.StatusCode = statusCode;
-                context.Response.ContentType = "application/json";
-                await context.Response.WriteAsync(JsonSerializer.Serialize(
-                    new { message, debug },
-                    new JsonSerializerOptions { IgnoreNullValues = true }));
-            }
+            context.Response.StatusCode = statusCode;
+            context.Response.ContentType = "application/json";
+            await context.Response.WriteAsync(JsonSerializer.Serialize(
+                new { message, debug },
+                new JsonSerializerOptions { IgnoreNullValues = true }));
         }
     }
 

@@ -16,7 +16,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Light.Easy.Web.Otelo.Domain.Utils;
-    using Serilog;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -388,7 +387,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                         if (pbra == null)
                         {
-                            Log.Logger.Warning($"Promotion {p.id} bookable for product not delivered {c}");
+                            // Log.Logger.Warning($"Promotion {p.id} bookable for product not delivered {c}"); // TODO IMPLEMENT AS DEPENDANCY INJECTION AND ACCEPT ILooger interface
                             continue;
                         }
 

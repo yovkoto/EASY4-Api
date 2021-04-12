@@ -3,7 +3,6 @@
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;

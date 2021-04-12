@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc
 {
-    using AutoMapper;
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]

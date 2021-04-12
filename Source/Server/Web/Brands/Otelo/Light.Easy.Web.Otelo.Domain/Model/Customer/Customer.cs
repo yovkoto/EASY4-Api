@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;

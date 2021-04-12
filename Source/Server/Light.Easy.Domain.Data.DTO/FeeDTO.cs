@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
     using Light.Easy.Domain.Common;
-    using Newtonsoft.Json;
 
     public class FeeDTO
     {

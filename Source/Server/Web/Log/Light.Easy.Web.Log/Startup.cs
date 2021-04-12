@@ -31,7 +31,7 @@ namespace Light.Trustlight.Web.Log
             });
 
             services
-                .AddWebService<LogDbContext>(this.configuration)
+                // .AddWebService<LogDbContext>(this.configuration)
                 .AddScoped<ILogWebRequestService, LogWebRequestRepository>();
         }
     }

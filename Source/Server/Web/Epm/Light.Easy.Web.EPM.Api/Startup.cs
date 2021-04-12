@@ -3,6 +3,7 @@ namespace Light.Easy.Web.EPM.Api
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.EPM.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
@@ -33,7 +34,7 @@ namespace Light.Easy.Web.EPM.Api
             });
 
             services
-                .AddWebService<EpmDbContext>(this.configuration)
+                // .AddWebService<EpmDbContext>(this.configuration) // TODO
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IProductRepository, ProductRepository>()

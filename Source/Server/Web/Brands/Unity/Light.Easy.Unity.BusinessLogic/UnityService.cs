@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Unity.BusinessLogic
 {
+    using AutoMapper;
+    using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Unity.BusinessLogic.Abstractions;
     using Light.Easy.Unity.Domain;
     using Microsoft.Extensions.Options;
@@ -13,13 +15,15 @@
         const string Transation_Reference_Name = "UNITY_LIGHTDS_EASY4";
 
         private readonly UnitySettings settings;
+        private readonly IMapper mapper;
 
-        public UnityService(IOptionsMonitor<UnitySettings> settings)
+        public UnityService(IOptionsMonitor<UnitySettings> settings, IMapper mapper)
         {
             this.settings = settings.CurrentValue;
+            this.mapper = mapper;
         }
 
-        public async Task<object> GetAvailabilityAsync(string city, string zip, string street)
+        public async Task<AvailabilityBrand> GetAvailabilityAsync(string city, string zip, string street)
         {
             var client = await this.CreateClient();
             OperationContextScope scope = null;
@@ -41,7 +45,7 @@
 
                 scope.Dispose(); // TODO dispose is correct here ?
 
-                return tran;
+                return this.mapper.Map<AvailabilityBrand>(res.@out); // TODO mapper profile
             }
             catch (Exception ex)
             {

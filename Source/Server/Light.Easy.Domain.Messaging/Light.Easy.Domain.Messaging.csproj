@@ -1,12 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Consumer\**" />
     <Compile Remove="NewFolder\**" />
+    <EmbeddedResource Remove="Consumer\**" />
     <EmbeddedResource Remove="NewFolder\**" />
+    <None Remove="Consumer\**" />
     <None Remove="NewFolder\**" />
   </ItemGroup>
 
@@ -16,7 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Consumer\" />
     <Folder Include="State\Schedule\" />
   </ItemGroup>
 

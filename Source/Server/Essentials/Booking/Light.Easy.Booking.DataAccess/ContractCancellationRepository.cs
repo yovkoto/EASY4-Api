@@ -6,7 +6,6 @@ namespace Light.Easy.Booking.DataAccess
     using Light.Easy.Web.Log.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using System;
-    using System.Linq;
     using System.Threading.Tasks;
 
     public class ContractCancellationRepository : EntityFrameworkReadWriteRepository<ContractCancellation, string, BookingDbContext>, IContractCancellationRepository

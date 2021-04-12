@@ -1,9 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileContext>..\..\..\..</DockerfileContext>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,10 +9,6 @@
     <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.BusinessLogic\Light.Easy.Dsl.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="logs\" />
   </ItemGroup>
 
   <ItemGroup>

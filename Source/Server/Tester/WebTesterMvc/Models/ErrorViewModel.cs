@@ -1,5 +1,3 @@
-using System;
-
 namespace WebTesterMvc.Models
 {
     public class ErrorViewModel

@@ -22,8 +22,7 @@
 
         public async Task Consume(ConsumeContext<IAvailabilityUnityRequest> context)
         {
-            var avail = await this.availabilityService.GetAvailabilityAsync(context.Message.City, context.Message.Zip, context.Message.Street);
-            var data = this.mapper.Map<AvailabilityBrand>(avail);
+            var data = await this.availabilityService.GetAvailabilityAsync(context.Message.City, context.Message.Zip, context.Message.Street);
             await this.bus.Publish<IAvailibilityDone>(new { Data = data });
         }
     }

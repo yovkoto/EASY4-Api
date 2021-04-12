@@ -179,11 +179,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Unity.BusinessLo
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Unity.BusinessLogic", "Web\Brands\Unity\Light.Easy.Unity.BusinessLogic\Light.Easy.Unity.BusinessLogic.csproj", "{8FDAC422-5B6F-4140-BB55-A337E6399EC8}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Dsl.BusinessLogic", "Web\Brands\Dsl\Light.Easy.Dsl.BusinessLogic\Light.Easy.Dsl.BusinessLogic.csproj", "{E2D09017-2977-4288-AF0A-8E04740DF10E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.BusinessLogic", "Web\Brands\Dsl\Light.Easy.Dsl.BusinessLogic\Light.Easy.Dsl.BusinessLogic.csproj", "{E2D09017-2977-4288-AF0A-8E04740DF10E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Dsl.BusinessLogic.Abstractions", "Web\Brands\Dsl\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj", "{1BADB7B8-AC1A-4946-AA2C-419675183849}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.BusinessLogic.Abstractions", "Web\Brands\Dsl\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj", "{1BADB7B8-AC1A-4946-AA2C-419675183849}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Dsl.Domain", "Web\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj", "{DE578B5A-3334-45B5-AFDD-CF577B174A8A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.Domain", "Web\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj", "{DE578B5A-3334-45B5-AFDD-CF577B174A8A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

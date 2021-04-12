@@ -16,8 +16,8 @@
       "*, SelfCareWebServiceReference"
     ],
     "references": [
-      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Web\\Brands\\Unity\\Light.Easy.Unity.BusinessLogic\\bin\\Debug\\netstandard2.0\\Light.Easy.Unity.BusinessLogic.Abstractions.dll",
-      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Web\\Brands\\Unity\\Light.Easy.Unity.BusinessLogic\\bin\\Debug\\netstandard2.0\\Light.Easy.Unity.Domain.dll",
+      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Web\\Brands\\Unity\\Light.Easy.Unity.BusinessLogic\\bin\\Debug\\netstandard2.1\\Light.Easy.Unity.BusinessLogic.Abstractions.dll",
+      "D:\\AzureDevOps\\Easy4\\Api\\Source\\Server\\Web\\Brands\\Unity\\Light.Easy.Unity.BusinessLogic\\bin\\Debug\\netstandard2.1\\Light.Easy.Unity.Domain.dll",
       "Microsoft.Extensions.Configuration.Abstractions, {Microsoft.Extensions.Configuration.Abstractions, 5.0.0}",
       "Microsoft.Extensions.DependencyInjection.Abstractions, {Microsoft.Extensions.DependencyInjection.Abstractions, 5.0.0}",
       "Microsoft.Extensions.Options, {Microsoft.Extensions.Options, 5.0.0}",
@@ -35,7 +35,7 @@
       "System.ServiceModel.Http, {System.ServiceModel.Http, 4.8.1}",
       "System.ServiceModel.Primitives, {System.ServiceModel.Primitives, 4.8.1}"
     ],
-    "targetFramework": "netstandard2.0",
+    "targetFramework": "netstandard2.1",
     "typeReuseMode": "All"
   }
 }

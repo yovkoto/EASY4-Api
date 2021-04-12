@@ -11,7 +11,6 @@
     using Newtonsoft.Json;
     using StackExchange.Redis;
     using System;
-    using System.Text;
     using System.Threading.Tasks;
 
     class Program

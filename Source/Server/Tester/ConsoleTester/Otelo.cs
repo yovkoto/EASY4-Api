@@ -10,7 +10,6 @@
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using System.Linq;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Data.DTO;
 

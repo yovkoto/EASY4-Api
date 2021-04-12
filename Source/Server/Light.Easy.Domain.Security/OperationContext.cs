@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Http;
     using System;
-    using System.Text.Json.Serialization;
 
     public enum EOperationResponse
     {

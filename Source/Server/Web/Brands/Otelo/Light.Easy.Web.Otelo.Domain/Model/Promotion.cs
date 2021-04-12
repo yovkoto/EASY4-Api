@@ -2,17 +2,12 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Web.Otelo.Domain.Enums;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
-    using System;
     using System.Collections.Generic;
     using System.Diagnostics;
-    using System.Linq;
 
     [DebuggerDisplay("ID {id} for {context} with tariff {DebuggerInfo}")]
     public class Promotion

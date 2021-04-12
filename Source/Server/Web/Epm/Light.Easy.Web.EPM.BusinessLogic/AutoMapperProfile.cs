@@ -1,10 +1,6 @@
 ﻿using AutoMapper;
 using Light.Easy.Domain.Data;
 using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Models.DTO.Booking;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Light.Easy.Web.EPM.BusinessLogic
 {

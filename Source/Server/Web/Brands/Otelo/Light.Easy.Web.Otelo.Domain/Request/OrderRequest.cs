@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
-    using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Light.Easy.Domain.Security;
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;

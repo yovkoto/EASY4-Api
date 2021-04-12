@@ -5,7 +5,6 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Services.Mapping;
 
     public static class StoreExtensions

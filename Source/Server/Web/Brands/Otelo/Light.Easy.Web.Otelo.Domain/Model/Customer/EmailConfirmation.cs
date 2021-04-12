@@ -2,9 +2,6 @@
 using Light.Easy.Domain.Data.DTO.Base;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {

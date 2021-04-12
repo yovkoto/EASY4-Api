@@ -1,8 +1,5 @@
 ﻿using Light.Easy.Domain.Security;
-using System;
-using System.Collections.Generic;
 using System.Net.Http;
-using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Request
 {

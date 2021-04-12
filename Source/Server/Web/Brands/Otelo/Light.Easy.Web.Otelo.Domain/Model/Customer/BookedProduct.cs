@@ -6,7 +6,6 @@
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using System.Collections.Generic;
-    using System.Linq;
 
     public class BookedProduct
     {
