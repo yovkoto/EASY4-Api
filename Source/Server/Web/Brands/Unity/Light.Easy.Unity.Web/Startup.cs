@@ -1,4 +1,4 @@
-namespace Light.Easy.Web.Unity
+namespace Light.Easy.Unity.Web
 {
     using Light.Easy.Unity.Domain;
     using Microsoft.AspNetCore.Builder;

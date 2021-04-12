@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Unity.Messaging
+﻿namespace Light.Easy.Unity.Web.Messaging
 {
     using AutoMapper;
     using Light.Easy.Domain.Messaging.Responses;

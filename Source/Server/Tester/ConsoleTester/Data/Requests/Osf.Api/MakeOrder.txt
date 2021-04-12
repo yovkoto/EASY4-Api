@@ -1,4 +1,4 @@
-﻿POST http://localhost:5006/api/document/order HTTP/1.1
+﻿POST http://localhost:5006/document/order HTTP/1.1
 User-Agent: Fiddler
 Content-Type: application/json
 Host: localhost:5006

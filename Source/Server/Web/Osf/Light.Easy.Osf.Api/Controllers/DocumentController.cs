@@ -9,7 +9,7 @@
     using Microsoft.Extensions.Logging;
 
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class DocumentController : ControllerBase
     {
         private readonly ILigService ligService;

@@ -132,9 +132,9 @@ services:
     image: localhost:5000/easy4-unity:latest
     build:
       context: .
-      dockerfile: ./Web/Brands/Unity/Light.Easy.Web.Unity/Dockerfile
+      dockerfile: ./Web/Brands/Unity/Light.Easy.Unity.Web/Dockerfile
       args:
-        - BuildPathSuffix=./Web/Brands/Unity/Light.Easy.Web.Unity/bin/$buildEnv/netcoreapp3.1
+        - BuildPathSuffix=./Web/Brands/Unity/Light.Easy.Unity.Web/bin/$buildEnv/netcoreapp3.1
     container_name: "easy4-unity"
     networks:
       backend:

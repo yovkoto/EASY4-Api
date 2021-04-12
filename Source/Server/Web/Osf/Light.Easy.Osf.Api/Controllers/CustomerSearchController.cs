@@ -6,7 +6,7 @@
     using Microsoft.AspNetCore.Mvc;
 
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class CustomerSearchController : ControllerBase
     {
         private const string PathSeparator = "/";
@@ -24,11 +24,11 @@
             this.service = service;
         }
 
-        [HttpGet(GetSearchUrl)] // /api/customersearch/search?
+        [HttpGet(GetSearchUrl)] // /customersearch/search?
         public async Task<object> Search([FromQuery] CustomerRequestModel model)
             => await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
 
-        [HttpGet(GetLegacyMobileUrl)] // /api/customersearch/search/legacy/mobile?
+        [HttpGet(GetLegacyMobileUrl)] // /customersearch/search/legacy/mobile?
         public async Task<object> Mobile([FromQuery] CustomerRequestModel model)
             => await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
     }

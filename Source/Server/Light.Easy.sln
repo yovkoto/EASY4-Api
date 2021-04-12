@@ -114,7 +114,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cable", "Cable", "{3A085F05
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Unity", "Unity", "{51297310-2FB7-468A-9ABA-C2E90B38FC58}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Unity", "Web\Brands\Unity\Light.Easy.Web.Unity\Light.Easy.Web.Unity.csproj", "{8787CE29-12C0-4EFE-80A0-8B0B15C2091E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Unity.Web", "Web\Brands\Unity\Light.Easy.Unity.Web\Light.Easy.Unity.Web.csproj", "{8787CE29-12C0-4EFE-80A0-8B0B15C2091E}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.Api", "Web\Osf\Light.Easy.Osf.Api\Light.Easy.Osf.Api.csproj", "{9C4F24E3-9CD7-4062-B90E-250562989857}"
 EndProject
