@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Web.Store.Messaging;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
@@ -15,6 +16,7 @@
             this.bus = bus;
         }
 
+        [AllowAnonymous] // TODO SECURE IT
         [HttpGet("{brand}")]
         public async Task<string> GetAvailability(string brand, string city, string zip, string street, string callbackUrl)
         {

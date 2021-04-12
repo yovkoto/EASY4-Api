@@ -55,6 +55,7 @@
 
         private async Task<SelfCareWebServiceReference.SelfCareWebServiceClient> CreateClient()
         {
+
             var httpBinding = new BasicHttpBinding(BasicHttpSecurityMode.Transport)
             {
                 MaxReceivedMessageSize = Int32.MaxValue,
@@ -62,6 +63,10 @@
             };
 
             SelfCareWebServiceReference.SelfCareWebServiceClient client = new SelfCareWebServiceReference.SelfCareWebServiceClient(httpBinding, new EndpointAddress(this.settings.UnityProxyUrl));
+
+            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication = new System.ServiceModel.Security.X509ServiceCertificateAuthentication();
+            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication.CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None;
+
             await client.OpenAsync();
 
             return client;

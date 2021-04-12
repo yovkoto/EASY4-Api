@@ -8,6 +8,7 @@ namespace Light.Easy.Unity.Web
     using Light.Easy.Domain.Web;
     using Light.Easy.Unity.BusinessLogic.Abstractions;
     using Light.Easy.Unity.BusinessLogic;
+    using Light.Easy.Unity.Web.Messaging;
 
     public class Startup : EasyStartupBase
     {
@@ -19,7 +20,7 @@ namespace Light.Easy.Unity.Web
         {
             services.Configure<UnitySettings>(this.configuration.GetSection(nameof(UnitySettings)));
 
-            this.ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services, new[] { typeof(AvailabilityUnityRequestConsumer) });
 
             services.AddScoped<IAvailabilityService, UnityService>();
         }
