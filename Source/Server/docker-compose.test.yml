@@ -52,7 +52,7 @@ services:
       dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
       args:
         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/$buildEnv/netcoreapp3.1
-    container_name: "easy4-storage"
+    container_name: "easy4-store"
     networks:
       backend:
     ports:
