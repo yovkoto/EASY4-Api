@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Store
+﻿namespace Light.Easy.Web.Store.Messaging
 {
     using System;
     using Automatonymous;

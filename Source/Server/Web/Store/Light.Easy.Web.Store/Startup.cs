@@ -16,6 +16,7 @@
     using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Web.Store.Messaging;
 
     public class Startup : EasyStartupBase
     {
@@ -44,6 +45,7 @@
             services.AddScoped<IBookingService, BookingService>();
 
             services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
+            services.AddSingleton<ISagaRepository<AvailabilityState>, InMemorySagaRepository<AvailabilityState>>();
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Store.Controllers
 {
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Web.Store.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;

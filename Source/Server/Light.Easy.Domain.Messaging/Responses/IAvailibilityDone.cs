@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Messaging.Responses
 {
+    using System;
     using System.Collections.Generic;
 
     public class AvailabilityProduct
@@ -16,6 +17,8 @@
 
     public interface IAvailibilityDone
     {
+        Guid CorrelationId { get; }
+
         AvailabilityBrand Data { get; }
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Store
+﻿namespace Light.Easy.Web.Store.Messaging
 {
     using Automatonymous;
     using Light.Easy.Domain.Messaging.Responses;
@@ -9,7 +9,6 @@
     using System;
     using System.Net.Http;
     using System.Net.Http.Json;
-    using System.Text;
     using static Light.Easy.Domain.Common.Constants;
 
     public interface IAvailabilityRequest
@@ -27,6 +26,8 @@
 
     public class AvailabilityState : SagaStateMachineInstance
     {
+        public int CurrentState { get; set; }
+
         public Guid CorrelationId { get; set; }
 
         public string City { get; set; }
@@ -44,6 +45,14 @@
     {
         public AvailabilityStateMachine()
         {
+            Event(() => AvailabilityRequest, e => e
+                .CorrelateBy((instance, context) => instance.Brand == context.Message.Brand && instance.CallbackUrl == context.Message.CallbackUrl)
+                .SelectId(x => Guid.NewGuid()));
+
+            Event(() => this.AvailibilityDone, x => x.CorrelateById(m => m.Message.CorrelationId));
+
+            InstanceState(x => x.CurrentState, this.Submitted, this.Done);
+
             this.Initially(
              When(AvailabilityRequest)
                 .Then(x =>
@@ -54,9 +63,9 @@
                     x.Instance.Zip = x.Data.Zip;
                     x.Instance.Street = x.Data.Street;
                 })
-                .If(c => c.Instance.Brand == BrandKeys.Unity, c => c.PublishAsync(context => context.Init<IAvailabilityUnityRequest>(new { context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
-                .If(c => c.Instance.Brand == BrandKeys.Cable, c => c.PublishAsync(context => context.Init<IAvailabilityCableRequest>(new { context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
-                .If(c => c.Instance.Brand == BrandKeys.Dsl, c => c.PublishAsync(context => context.Init<IAvailabilityDslRequest>(new { context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
+                .If(c => c.Instance.Brand == BrandKeys.Unity, c => c.PublishAsync(context => context.Init<IAvailabilityUnityRequest>(new { context.Instance.CorrelationId, context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
+                .If(c => c.Instance.Brand == BrandKeys.Cable, c => c.PublishAsync(context => context.Init<IAvailabilityCableRequest>(new { context.Instance.CorrelationId, context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
+                .If(c => c.Instance.Brand == BrandKeys.Dsl, c => c.PublishAsync(context => context.Init<IAvailabilityDslRequest>(new { context.Instance.CorrelationId, context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
                 .TransitionTo(Submitted));
 
             During(Submitted,
@@ -70,15 +79,6 @@
 
             During(Done,
                 Ignore(AvailabilityRequest));
-
-            //Event(() => SubmitRequest, e => e
-            //    .CorrelateBy((instance, context) => instance.Brand == context.Message.Brand && instance.CallbackUrl == context.Message.CallbackUrl)
-            //    .SelectId(x => Guid.NewGuid()));
-
-            //Event(() => AvailibilityDone, e => e
-            //    .CorrelateBy((instance, context) => instance.Brand == context.Message.Brand && instance.CallbackUrl == context.Message.CallbackUrl)
-            //    .SelectId(x => Guid.NewGuid()));
-
         }
 
         public State Submitted { get; private set; }
