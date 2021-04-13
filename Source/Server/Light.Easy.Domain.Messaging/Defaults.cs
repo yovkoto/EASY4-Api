@@ -5,6 +5,6 @@
         /// <summary>
         /// Gives the amount of milliseconds after which a sage will terminate autmatically
         /// </summary>
-        public static int TimeoutSaga => 5000;
+        public const int TimeoutSaga = 5000;
     }
 }

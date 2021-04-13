@@ -173,8 +173,8 @@
                         host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
                     });
 
-                    rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-                    rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                    // rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context); // we dont need
+                    // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
                     if (consumers != null)

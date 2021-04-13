@@ -9,6 +9,7 @@ namespace Light.Easy.Unity.Web
     using Light.Easy.Unity.BusinessLogic.Abstractions;
     using Light.Easy.Unity.BusinessLogic;
     using Light.Easy.Unity.Web.Messaging;
+    using Light.Easy.Unity.BusinessLogic.Profiles;
 
     public class Startup : EasyStartupBase
     {
@@ -20,7 +21,7 @@ namespace Light.Easy.Unity.Web
         {
             services.Configure<UnitySettings>(this.configuration.GetSection(nameof(UnitySettings)));
 
-            this.ConfigureServicesBase(services, new[] { typeof(AvailabilityUnityRequestConsumer) });
+            this.ConfigureServicesBase(services, new[] { typeof(AvailabilityUnityRequestConsumer) }, profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
             services.AddScoped<IAvailabilityService, UnityService>();
         }
