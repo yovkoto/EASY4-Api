@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Controllers\**" />
+    <Content Remove="Controllers\**" />
+    <EmbeddedResource Remove="Controllers\**" />
+    <None Remove="Controllers\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\..\Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\..\Store\Light.Easy.Store.Web\Light.Easy.Store.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
+  </ItemGroup>
+
+
+</Project>

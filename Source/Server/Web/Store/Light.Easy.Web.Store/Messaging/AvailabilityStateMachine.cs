@@ -5,7 +5,7 @@
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Dsl.Domain;
     using Light.Easy.Unity.Domain;
-    using Light.Easy.Web.Cable.Domain.Request;
+    using Light.Easy.Cable.Domain.Request;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using System;

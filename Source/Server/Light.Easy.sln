@@ -108,7 +108,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "WebTester", "Tester\WebTest
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Dsl", "Web\Brands\Dsl\Light.Easy.Web.Dsl\Light.Easy.Web.Dsl.csproj", "{3746BB8C-8623-495C-9683-71A5EC9F08E6}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable", "Web\Brands\Cable\Light.Easy.Web.Cable\Light.Easy.Web.Cable.csproj", "{09292F3E-C65F-4DFE-BF3F-F0B2CA32835D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cable.Web", "Web\Brands\Cable\Light.Easy.Cable.Web\Light.Easy.Cable.Web.csproj", "{09292F3E-C65F-4DFE-BF3F-F0B2CA32835D}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cable", "Cable", "{3A085F05-D482-49A6-8E85-B784E0B8F8C5}"
 EndProject
@@ -151,9 +151,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Data\Lig
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Storage", "Storage", "{755B1354-1860-4FE3-8DEA-45808F15858A}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable.BusinessLogic", "Web\Brands\Cable\Light.Easy.Web.Cable.BusinessLogic\Light.Easy.Web.Cable.BusinessLogic.csproj", "{08A51065-D744-40DF-AF05-D36D9E3783DB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cable.BusinessLogic", "Web\Brands\Cable\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj", "{08A51065-D744-40DF-AF05-D36D9E3783DB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.Cable.Domain", "Web\Brands\Cable\Light.Easy.Web.Cable.Domain\Light.Easy.Web.Cable.Domain.csproj", "{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cable.Domain", "Web\Brands\Cable\Light.Easy.Cable.Domain\Light.Easy.Cable.Domain.csproj", "{E63A71B4-E3B8-43DC-B677-1EA15C72AB65}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Storage.Web", "Web\Storage\Light.Easy.Storage.Web\Light.Easy.Storage.Web.csproj", "{F2779F72-3F22-4879-942D-623A508A6E55}"
 EndProject
@@ -184,6 +184,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.BusinessLogic.Abstractions", "Web\Brands\Dsl\Light.Easy.Dsl.BusinessLogic.Abstractions\Light.Easy.Dsl.BusinessLogic.Abstractions.csproj", "{1BADB7B8-AC1A-4946-AA2C-419675183849}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.Domain", "Web\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj", "{DE578B5A-3334-45B5-AFDD-CF577B174A8A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Cable.BusinessLogic.Abstractions", "Web\Brands\Cable\Light.Easy.Cable.BusinessLogic.Abstractions\Light.Easy.Cable.BusinessLogic.Abstractions.csproj", "{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -467,6 +469,10 @@ Global
 		{DE578B5A-3334-45B5-AFDD-CF577B174A8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DE578B5A-3334-45B5-AFDD-CF577B174A8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DE578B5A-3334-45B5-AFDD-CF577B174A8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -544,6 +550,7 @@ Global
 		{E2D09017-2977-4288-AF0A-8E04740DF10E} = {F2F3A8F6-6DD1-4AAA-9922-273C3EC190EF}
 		{1BADB7B8-AC1A-4946-AA2C-419675183849} = {F2F3A8F6-6DD1-4AAA-9922-273C3EC190EF}
 		{DE578B5A-3334-45B5-AFDD-CF577B174A8A} = {F2F3A8F6-6DD1-4AAA-9922-273C3EC190EF}
+		{46F7F549-D8E8-42E0-AD39-586F7FA14EC7} = {3A085F05-D482-49A6-8E85-B784E0B8F8C5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
