@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Store.Messaging
 {
     using Automatonymous;
+    using Automatonymous.Binders;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Dsl.Domain;
     using Light.Easy.Unity.Domain;
@@ -9,6 +10,7 @@
     using System;
     using System.Net.Http;
     using System.Net.Http.Json;
+    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public interface IAvailabilityRequest
@@ -51,40 +53,54 @@
 
             Event(() => this.AvailibilityDone, x => x.CorrelateById(m => m.Message.CorrelationId));
 
-            InstanceState(x => x.CurrentState, this.Submitted, this.Done);
+            InstanceState(x => x.CurrentState, this.Submitted);
 
-            this.Initially(
-             When(AvailabilityRequest)
-                .Then(x =>
-                {
-                    x.Instance.Brand = x.Data.Brand;
-                    x.Instance.CallbackUrl = x.Data.CallbackUrl;
-                    x.Instance.City = x.Data.City;
-                    x.Instance.Zip = x.Data.Zip;
-                    x.Instance.Street = x.Data.Street;
-                })
-                .If(c => c.Instance.Brand == BrandKeys.Unity, c => c.PublishAsync(context => context.Init<IAvailabilityUnityRequest>(new { context.Instance.CorrelationId, context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
-                .If(c => c.Instance.Brand == BrandKeys.Cable, c => c.PublishAsync(context => context.Init<IAvailabilityCableRequest>(new { context.Instance.CorrelationId, context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
-                .If(c => c.Instance.Brand == BrandKeys.Dsl, c => c.PublishAsync(context => context.Init<IAvailabilityDslRequest>(new { context.Instance.CorrelationId, context.Data.City, context.Data.Zip, context.Data.Street, context.Data.Brand, context.Data.CallbackUrl })))
+            Initially(
+                When(AvailabilityRequest)
+                    .Then(x =>
+                    {
+                        x.Instance.Brand = x.Data.Brand;
+                        x.Instance.CallbackUrl = x.Data.CallbackUrl;
+                        x.Instance.City = x.Data.City;
+                        x.Instance.Zip = x.Data.Zip;
+                        x.Instance.Street = x.Data.Street;
+                    })
+                .If(c => c.Instance.Brand == BrandKeys.Unity, c => c.AvailabilityRequest<IAvailabilityUnityRequest>())
+                .If(c => c.Instance.Brand == BrandKeys.Cable, c => c.AvailabilityRequest<IAvailabilityCableRequest>())
+                .If(c => c.Instance.Brand == BrandKeys.Dsl, c => c.AvailabilityRequest<IAvailabilityDslRequest>())
                 .TransitionTo(Submitted));
 
             During(Submitted,
-               When(AvailibilityDone)
-                .Then(x =>
-                {
-                    using HttpClient client = new HttpClient();
-                    client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
-                })
-                .TransitionTo(Done)
+                When(AvailibilityDone)
+                    .Then(x =>
+                    {
+                        using HttpClient client = new HttpClient();
+                        client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
+                    })
                 .Finalize());
 
             SetCompletedWhenFinalized();
         }
 
         public State Submitted { get; private set; }
-        public State Done { get; private set; }
 
         public Event<IAvailabilityRequest> AvailabilityRequest { get; private set; }
         public Event<IAvailibilityDone> AvailibilityDone { get; private set; }
+    }
+
+    public static class AvailabilityRequestExtension
+    {
+        public static EventActivityBinder<AvailabilityState, IAvailabilityRequest> AvailabilityRequest<T>(this EventActivityBinder<AvailabilityState, IAvailabilityRequest> binder)
+            where T : class
+            => binder.PublishAsync(context =>
+                context.Init<T>(new
+                {
+                    context.Instance.CorrelationId,
+                    context.Data.City,
+                    context.Data.Zip,
+                    context.Data.Street,
+                    context.Data.Brand,
+                    context.Data.CallbackUrl
+                }));
     }
 }
