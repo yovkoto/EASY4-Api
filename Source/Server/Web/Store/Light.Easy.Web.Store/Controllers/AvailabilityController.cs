@@ -16,7 +16,6 @@
             this.bus = bus;
         }
 
-        [AllowAnonymous] // TODO SECURE IT
         [HttpGet("{brand}")]
         public async Task<string> GetAvailability(string brand, string city, string zip, string street, string callbackUrl)
         {
