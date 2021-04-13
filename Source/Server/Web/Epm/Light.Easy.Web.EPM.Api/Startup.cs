@@ -1,7 +1,6 @@
 namespace Light.Easy.Web.EPM.Api
 {
     using Light.Easy.Domain.Data.DTO.Base;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;

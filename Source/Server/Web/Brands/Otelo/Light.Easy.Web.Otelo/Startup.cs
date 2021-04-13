@@ -12,7 +12,6 @@
     using Light.Easy.Web.Log.DataAccess;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Messaging;
-    using Light.Easy.Domain.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

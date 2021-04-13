@@ -7,7 +7,6 @@
     using Microsoft.Extensions.Options;
     using System;
     using System.ServiceModel;
-    using System.ServiceModel.Channels;
     using System.Threading.Tasks;
 
     internal class UnityService : IUnityService, IAvailabilityService
@@ -37,7 +36,7 @@
 
             var res = await client.pscGetBuildingsAsync(req);
 
-            return this.mapper.Map<AvailabilityBrand>(res.@out); // TODO mapper profile
+            return this.mapper.Map<AvailabilityBrand>(res.@out);
         }
 
         private async Task<SelfCareWebServiceReference.SelfCareWebServiceClient> CreateClient()

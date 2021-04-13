@@ -61,7 +61,7 @@
 
             Schedule(() => this.RequestExpired, x => x.TimeoutTokenId, x =>
             {
-                x.Delay = TimeSpan.FromMilliseconds(20 * 1000);
+                x.Delay = TimeSpan.FromMilliseconds(60 * 1000);
                 x.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
             });
 
