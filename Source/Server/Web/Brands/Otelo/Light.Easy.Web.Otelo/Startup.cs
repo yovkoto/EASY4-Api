@@ -57,7 +57,7 @@
             services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
-            // services.AddScoped<IBookingService, BookingService>(); // TODO duplicated
+            services.AddScoped<IBookingService, BookingService>();
             services.AddScoped<ICustomerService, CustomerService>();
 
             services.AddScoped<AuthTokenRepository>();
