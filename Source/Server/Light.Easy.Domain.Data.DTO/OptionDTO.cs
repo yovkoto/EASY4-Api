@@ -13,7 +13,7 @@
 
         public string osfKey { get; set; }
 
-        public string context { get; set; }
+        public new string context { get; set; }
 
         public IEnumerable<string> excludes { get; set; }
 

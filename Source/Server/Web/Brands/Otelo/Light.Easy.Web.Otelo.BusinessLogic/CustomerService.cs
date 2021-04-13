@@ -26,7 +26,6 @@
 
     public class CustomerService : BaseService, ICustomerService
     {
-        readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
         readonly DealerCache dealerCache;
 
@@ -37,11 +36,7 @@
             ICache cache,
             AuthTokenRepository tokenRepository) : base(brandApiService, bookingService, cache)
         {
-            this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
-            //this.cache = cache;
-            //this.bookingService = bookingService;
-            //this.tokenRepository = tokenRepository;
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
@@ -366,7 +361,7 @@
                 var prom = (List<Promotion>)JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
 
                 this.dealerCache
-                    .GetPortfolioForCustomer(res.customer.contracts[0], prom);
+                    .GetPortfolioForCustomer(res.customer.contracts[0], prom).GetAwaiter().GetResult();
 
                 var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
                 if (payment != null)

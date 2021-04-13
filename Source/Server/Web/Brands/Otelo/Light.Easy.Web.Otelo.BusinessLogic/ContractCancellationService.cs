@@ -9,7 +9,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Response;
-    using Light.Easy.Web.Otelo.Domain.Model;
     using Newtonsoft.Json;
     using Light.Easy.Domain.Services.Mapping;
     using Contract = Booking.Domain.Contract;
@@ -18,19 +17,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     {
         private readonly IContractCancellationRepository contractCancelationRepository;
         private readonly ICustomerService customerService;
-        private readonly IBrandApiService brandApiService;
-        private readonly AuthTokenRepository tokenRepository;
 
         public ContractCancellationService(
             IContractCancellationRepository contractCancellationRepository,
-            ICustomerService customerService,
-            IBrandApiService brandApiService,
-            AuthTokenRepository tokenRepository)
+            ICustomerService customerService)
         {
             this.contractCancelationRepository = contractCancellationRepository;
             this.customerService = customerService;
-            this.brandApiService = brandApiService;
-            this.tokenRepository = tokenRepository;
         }
 
         public async Task<bool> SetTerminationCancellation(OperationContext operation)

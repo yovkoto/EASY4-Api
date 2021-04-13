@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Shared.Context;
-    using Light.Easy.Domain.Shared.Utils;
     using MassTransit;
     using System;
     using System.Threading.Tasks;
@@ -27,34 +26,22 @@
 
         public async Task Consume(ConsumeContext<IPortfolioRequest> context)
         {
-            var wrap = await EasyWrapper<BrandDTO>.RunAsync<BrandDTO>(() =>
+            this.Prepare(context);
+
+            this.ListenerId = context.Message.ListenerId;
+
+            Console.WriteLine("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
+
+            // respond to initiator
+            await this.bus.Publish<IPortfolioRequestAccepted>(new
             {
-                this.Prepare(context);
-
-                this.ListenerId = context.Message.ListenerId;
-
-                Console.WriteLine("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
-
-                // respond to initiator
-                this.bus.Publish<IPortfolioRequestAccepted>(new
-                {
-                    RequestId = ContainerContext.Current.Configuration.AppKey,
-                    ListenerId = context.Message.ListenerId
-                }).GetAwaiter().GetResult();
-
-                BrandDTO res = null;
-                Task.Run(async () =>
-                {
-                    return await this.brandService.GetPortfolioAsync(context.Message.operation);
-                });
-
-                return res;
-
+                RequestId = ContainerContext.Current.Configuration.AppKey,
+                ListenerId = context.Message.ListenerId
             });
 
-            //wrap.data.id = ContainerContext.Current.Configuration.AppKey;
+            var res = await this.brandService.GetPortfolioAsync(context.Message.operation);
 
-            await this.Respond(wrap);
+            await this.Respond(res);
         }
 
         public async Task Respond(BrandDTO data)

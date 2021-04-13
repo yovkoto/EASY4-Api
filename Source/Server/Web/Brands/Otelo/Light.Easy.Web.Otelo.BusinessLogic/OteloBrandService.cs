@@ -8,7 +8,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
@@ -19,10 +18,7 @@
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
-        readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
-        readonly IContractCancellationService cancellationService;
-        readonly ICache cache;
         readonly IPortfolioService portfolioService;
 
         readonly CustomerService customerService;
@@ -31,12 +27,9 @@
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
-            IBookingService bookingService,
-            IContractCancellationService cancellationService) : base(brandApiService, bookingService, cache) 
+            IBookingService bookingService) : base(brandApiService, bookingService, cache)
         {
-            this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
-            this.cache = cache;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
             this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
