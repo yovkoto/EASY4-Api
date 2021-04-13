@@ -29,8 +29,7 @@
             this.bookingService = bookingService;
         }
 
-        [HttpGet]
-        [Route("{action}")]
+        [HttpGet("{action}")]
         public Task<OperationResponse> Start()
         {
             var o = DemoOrder.OteloBntProcess;
@@ -57,7 +56,7 @@
             return Ok(r);
         }
 
-        [HttpPost]
+        [HttpPost("{action}")]
         public OrderDTO AddDocument(OperationContext context)
         {
             return this.bookingService.AddDocumentToOrder(context.model as IAddDocumentToOrder);

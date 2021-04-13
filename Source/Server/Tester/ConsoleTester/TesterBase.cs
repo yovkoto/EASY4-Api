@@ -20,9 +20,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Cache.Redis;
-    using StackExchange.Redis;
-    using StackExchange.Redis.Extensions.Core.Implementations;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using StackExchange.Redis.Extensions.Core.Abstractions;
     using StackExchange.Redis.Extensions.Newtonsoft;
     using Microsoft.Extensions.DependencyInjection;
@@ -146,6 +143,7 @@
             BookingDbContext ctx = new BookingDbContext(configuration);
             BookingRepository br = new BookingRepository(ctx);
             OrderRepository or = new OrderRepository(ctx);
+
 
             this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 

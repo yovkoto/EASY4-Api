@@ -16,6 +16,7 @@
     using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Web.Store.Messaging;
 
     public class Startup : EasyStartupBase
     {
@@ -31,9 +32,7 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, null, new List<Type>() {
-                typeof(PortfolioStateMachine)
-            });
+            this.ConfigureServicesBase(services, null, new List<Type>() { typeof(PortfolioStateMachine), typeof(AvailabilityStateMachine) });
 
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
             services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
@@ -43,9 +42,10 @@
             services.AddScoped<IStoreService, StoreService>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
-            services.AddScoped<IBookingService, BookingService>();
+            // services.AddScoped<IBookingService, BookingService>(); // fix it it is duplicated
 
             services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
+            services.AddSingleton<ISagaRepository<AvailabilityState>, InMemorySagaRepository<AvailabilityState>>();
         }
     }
 }

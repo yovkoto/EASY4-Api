@@ -1,15 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.State.Listener
 {
-    using Automatonymous;
-    using Automatonymous.Binders;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Messaging.State.Brand;
-    using MassTransit;
-    using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
 
     //public class RequestListenerStateMachine :
     //    MassTransitStateMachine<RequestListener>

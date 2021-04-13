@@ -6,7 +6,7 @@
     using System.Threading.Tasks;
 
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class SessionController : ControllerBase
     {
         private readonly ISessionService sessionService;

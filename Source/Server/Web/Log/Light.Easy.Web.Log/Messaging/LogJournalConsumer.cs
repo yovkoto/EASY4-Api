@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;

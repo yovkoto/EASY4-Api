@@ -1,10 +1,7 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO;
+﻿using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Shared.Context;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
 
 namespace Light.Easy.Web.Otelo.Domain.Model

@@ -1,8 +1,5 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Web.Otelo.Domain.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Light.Easy.Web.Otelo.Domain.Response
 {

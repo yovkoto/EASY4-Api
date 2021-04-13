@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
 
     public class ActivationInitiateRequest : OrderRequest

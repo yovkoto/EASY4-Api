@@ -3,14 +3,11 @@
     using System.Threading.Tasks;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Cable.BusinessLogic;
-    using Microsoft.Extensions.Caching.StackExchangeRedis;
     using Newtonsoft.Json;
-    using StackExchange.Redis;
 
     public class CableTester : TesterBase
     {

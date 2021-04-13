@@ -10,7 +10,6 @@
     using System.Security.Principal;
     using System.Text;
     using System.Linq;
-    using System.Text.Json.Serialization;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
@@ -199,7 +198,7 @@
 
     public class EasyIdentity : IIdentity
     {
-        [JsonIgnore]
+        //[JsonIgnore]
         public string AuthenticationType { get; set; }
 
         public bool IsAuthenticated { get; set; }

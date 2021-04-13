@@ -30,10 +30,10 @@
     using Microsoft.IdentityModel.Tokens;
     using System.Text;
     using Microsoft.AspNetCore.Mvc.Authorization;
-    using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Light.Easy.Domain.Security;
     using StackExchange.Redis.Extensions.Newtonsoft;
     using StackExchange.Redis.Extensions.Core.Configuration;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
 
     public class EasyStartupBase
     {

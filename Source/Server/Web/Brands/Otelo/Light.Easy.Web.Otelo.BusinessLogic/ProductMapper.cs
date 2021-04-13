@@ -1,20 +1,5 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Otelo.Domain;
-    using Light.Easy.Web.Otelo.Domain.Enums;
-    using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Model.Store;
-    using Light.Easy.Web.Otelo.Domain.Utils;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using Light.Easy.Domain.Common.Utils;
 
     /// <summary>
     /// This class will prepare produts, options etc for booking in the UI

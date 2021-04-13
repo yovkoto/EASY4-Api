@@ -3,9 +3,7 @@ using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Domain.Shared.Utils;
 using Microsoft.AspNetCore.SignalR;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 

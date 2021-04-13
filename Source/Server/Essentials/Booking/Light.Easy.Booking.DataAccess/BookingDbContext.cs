@@ -7,7 +7,7 @@
 
     public class BookingDbContext : EasyDbContext
     {
-        public const string ContextKey = "booking";
+        public const string ContextKey = "Booking";
 
         public BookingDbContext(IConfiguration configuration) : base(configuration, BookingDbContext.ContextKey)
         {

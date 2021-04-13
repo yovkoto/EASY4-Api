@@ -2,7 +2,7 @@
 
 namespace Light.Easy.Web.EPM.Api.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class TestController : ControllerBase
     {
