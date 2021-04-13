@@ -27,7 +27,7 @@
             // }
             // ));
 
-            ICableService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), default);
+            CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), default);
 
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "temp\\cable.contractSummary.json"));
             Light.Easy.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Cable.Domain.Model.OrderBase>(s);
