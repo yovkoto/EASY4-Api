@@ -75,10 +75,10 @@
                     using HttpClient client = new HttpClient();
                     client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
                 })
-                .TransitionTo(Done));
+                .TransitionTo(Done)
+                .Finalize());
 
-            During(Done,
-                Ignore(AvailabilityRequest));
+            SetCompletedWhenFinalized();
         }
 
         public State Submitted { get; private set; }
