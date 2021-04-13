@@ -7,6 +7,7 @@
     using Light.Easy.Unity.Domain;
     using Light.Easy.Web.Cable.Domain.Request;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Net.Http;
     using System.Net.Http.Json;
@@ -51,7 +52,7 @@
 
     public class AvailabilityStateMachine : MassTransitStateMachine<AvailabilityState>
     {
-        public AvailabilityStateMachine()
+        public AvailabilityStateMachine(ILogger<AvailabilityStateMachine> logger)
         {
             Event(() => AvailabilityRequest, e => e
                 .CorrelateBy((instance, context) => instance.Brand == context.Message.Brand && instance.CallbackUrl == context.Message.CallbackUrl)
@@ -71,6 +72,7 @@
                 When(AvailabilityRequest)
                     .Then(x =>
                     {
+                        logger.LogInformation($"Start availibility request ({x.Instance.CorrelationId}): {x.Data.Brand} -> {x.Data.City}, {x.Data.Zip}, {x.Data.Street} => {x.Data.CallbackUrl}");
                         x.Instance.Brand = x.Data.Brand;
                         x.Instance.CallbackUrl = x.Data.CallbackUrl;
                         x.Instance.City = x.Data.City;
@@ -84,11 +86,12 @@
                 .TransitionTo(Submitted));
 
             During(Submitted,
-               When(RequestExpired.Received).Finalize(),
+               When(RequestExpired.Received).Then(x => logger.LogWarning($"Availibility request Expired: {x.Data.CorrelationId}")).Finalize(),
                When(AvailibilityDone)
                .Unschedule(RequestExpired)
                 .Then(async x =>
                 {
+                    logger.LogInformation($"Finished availibility request ({x.Data.CorrelationId}): {x.Data.Data.Products.Count} products");
                     using HttpClient client = new HttpClient();
                     await client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
                 })
