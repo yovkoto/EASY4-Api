@@ -86,7 +86,7 @@ services:
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
-      - ConnectionStrings__Booking=${EASY_DB_CON_STR}
+      - ConnectionStrings__BookingDbContext=${EASY_DB_CON_STR}
       
   easy4-osf-load:
     image: localhost:5000/easy4-osf-load:latest
@@ -242,7 +242,7 @@ services:
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__Epm=${EASY_DB_CON_STR}
+      - ConnectionStrings__EpmDbContext=${EASY_DB_CON_STR}
 
   easy4-log:
     image: localhost:5000/easy4-log:latest
@@ -268,7 +268,7 @@ services:
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__Log=${EASY_DB_CON_STR}
+      - ConnectionStrings__LogDbContext=${EASY_DB_CON_STR}
 
 networks:
   backend:

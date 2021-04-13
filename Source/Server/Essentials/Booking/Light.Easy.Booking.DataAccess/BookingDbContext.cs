@@ -3,14 +3,16 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.Extensions.Configuration;
     using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Domain.Data.Context;
+    using Light.Easy.Domain.DataAccess;
 
-    public class BookingDbContext : EasyDbContext
+    public class BookingDbContext : SqlServerDbContext
     {
         public const string ContextKey = "Booking";
+        private readonly string connectionString;
 
-        public BookingDbContext(IConfiguration configuration) : base(configuration, BookingDbContext.ContextKey)
+        public BookingDbContext(IConfiguration configuration)
         {
+            this.connectionString = configuration.GetConnectionString(typeof(BookingDbContext).Name);
         }
 
         public override string ConnectionString
@@ -21,21 +23,21 @@
             }
         }
 
-        public DbSet<Process> processes { get; set; }
+        public DbSet<Process> Processes { get; set; }
 
-        public DbSet<Order> orders { get; set; }
+        public DbSet<Order> Orders { get; set; }
 
-        public DbSet<Step> steps { get; set; }
+        public DbSet<Step> Steps { get; set; }
 
-        public DbSet<Document> documents { get; set; }
+        public DbSet<Document> Documents { get; set; }
 
-        public DbSet<Customer> customers { get; set; }
+        public DbSet<Customer> Customers { get; set; }
 
-        public DbSet<Booking.Domain.Product> products { get; set; }
+        public DbSet<Booking.Domain.Product> Products { get; set; }
 
-        public DbSet<Booking.Domain.Option> options { get; set; }
+        public DbSet<Booking.Domain.Option> Options { get; set; }
 
-        public DbSet<ContractCancellation> contractCancellation { get; set; }
+        public DbSet<ContractCancellation> ContractCancellation { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

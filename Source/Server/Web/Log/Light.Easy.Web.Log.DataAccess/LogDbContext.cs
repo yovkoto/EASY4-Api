@@ -9,7 +9,7 @@
     {
         private readonly string connectionString;
 
-        public LogDbContext(IConfiguration configuration) : base()
+        public LogDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString("log");
         }
@@ -22,6 +22,6 @@
             }
         }
 
-        public DbSet<LogWebRequest> webRequests { get; set; }
+        public DbSet<LogWebRequest> WebRequests { get; set; }
     }
 }

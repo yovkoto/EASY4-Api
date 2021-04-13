@@ -1,16 +1,18 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Data.Context;
+    using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 
-    public class EpmDbContext : EasyDbContext
+    public class EpmDbContext : SqlServerDbContext
     {
         public static string DefaultSchema = "epm";
+        private readonly string connectionString;
 
-        public EpmDbContext(IConfiguration configuration) : base(configuration, EpmDbContext.DefaultSchema)
+        public EpmDbContext(IConfiguration configuration)
         {
+            this.connectionString = configuration.GetConnectionString(typeof(EpmDbContext).Name);
         }
 
         public override string ConnectionString

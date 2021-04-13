@@ -90,14 +90,21 @@
             });
 
             services
+                .AddCors()
+                .AddHttpContextAccessor()
                 .AddControllers(options =>
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
-                .AddNewtonsoftJson(options =>
+                //.AddNewtonsoftJson(options =>
+                //{
+                //    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+                //    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                //})
+                .AddJsonOptions(opt =>
                 {
-                    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                    opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                    opt.JsonSerializerOptions.IgnoreNullValues = true;
                 });
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))

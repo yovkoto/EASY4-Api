@@ -72,7 +72,7 @@ services:
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
-      - ConnectionStrings__Booking=${EASY_DB_CON_STR}
+      - ConnectionStrings__BookingDbContext=${EASY_DB_CON_STR}
       
   easy4-osf-load:
     image: lightds.azurecr.io/easy4-osf-load:latest
@@ -234,7 +234,7 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__Epm=${EASY_DB_CON_STR}
+      - ConnectionStrings__EpmDbContext=${EASY_DB_CON_STR}
 
   easy4-log:
     image: lightds.azurecr.io/easy4-log
@@ -261,7 +261,7 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__Log=${EASY_DB_CON_STR}
+      - ConnectionStrings__LogDbContext=${EASY_DB_CON_STR}
 
 networks:
   backend:

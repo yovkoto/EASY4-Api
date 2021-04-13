@@ -63,8 +63,6 @@
             services.AddScoped<IContractCancellationService, ContractCancellationService>();
 
             services.AddSingleton<ICache, Cache>();
-
-            // services.AddWebServices(this.configuration);
         }
     }
 }
