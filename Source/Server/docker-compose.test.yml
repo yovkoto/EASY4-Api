@@ -168,6 +168,32 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
+  easy4-cable:
+    image: lightds.azurecr.io/easy4-cable:latest
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-cable"
+    networks:
+      backend:
+    ports:
+      - "5008"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5008
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
+
   easy4-gateway-load:
     image: lightds.azurecr.io/easy4-gateway-load:latest
     build:

@@ -6,13 +6,10 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Web.Messaging;
-    using Light.Easy.Cache.Redis;
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
     using Light.Easy.Cable.BusinessLogic;
     using Light.Easy.Cable.BusinessLogic.Profiles;
-    using Light.Easy.Cable.Web.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -38,11 +35,10 @@
             profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
             services.AddSingleton<IPortfolioService, PortfolioService>();
-
             services.AddSingleton<ICableService, CableBrandService>();
             services.AddSingleton<IBrandApiService, BrandApiService>();
             services.AddSingleton<IStoreWebService, StoreWebService>();
-            services.AddSingleton<ICache, Cache>();
+            // services.AddSingleton<ICache, Cache>(); // remove this with comment please we already do this globally in this.ConfigureServicesBase( ........
         }
     }
 }
