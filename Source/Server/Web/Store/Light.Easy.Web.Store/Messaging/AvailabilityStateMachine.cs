@@ -87,10 +87,10 @@
                When(RequestExpired.Received).Finalize(),
                When(AvailibilityDone)
                .Unschedule(RequestExpired)
-                .Then(x =>
+                .Then(async x =>
                 {
                     using HttpClient client = new HttpClient();
-                    client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
+                    await client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
                 })
                 .Finalize());
 
