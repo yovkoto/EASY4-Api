@@ -26,7 +26,6 @@
 
     public class CustomerService : BaseService, ICustomerService
     {
-        readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
         readonly DealerCache dealerCache;
 
@@ -37,7 +36,7 @@
             ICache cache,
             AuthTokenRepository tokenRepository) : base(brandApiService, bookingService, cache)
         {
-            this.brandApiService = brandApiService;
+            //this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             //this.cache = cache;
             //this.bookingService = bookingService;
@@ -166,7 +165,7 @@
                     {
                         await this.dealerCache.Init(operation.principal);
 
-                        await this.dealerCache
+                        contract = await this.dealerCache
                             .GetPortfolioForCustomer(
                                 contract, (List<Promotion>)promotions.data.GetData());
                     }

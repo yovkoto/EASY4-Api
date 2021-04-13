@@ -302,8 +302,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract, List<Promotion> promotions)
         {
             ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.msisdn));
+
             if (c != null)
-                return c;
+            {
+                contract = c;
+                return contract;
+            }
 
             var cfg = this.GetConfiguration(contract);
 

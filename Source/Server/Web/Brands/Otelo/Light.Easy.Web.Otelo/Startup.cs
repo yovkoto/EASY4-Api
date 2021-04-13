@@ -22,6 +22,9 @@
     using System.Collections.Generic;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
@@ -43,8 +46,8 @@
 
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
-
-            services.AddSingleton<IPortfolioService, PortfolioService>();
+            services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
+            services.AddTransient<IStorageService, StorageService>();
 
             services.AddScoped<IBrandContainerService, OteloBrandService>();
             services.AddSingleton<IBrandApiService, BrandApiService>();

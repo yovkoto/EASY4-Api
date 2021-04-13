@@ -4,6 +4,7 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -20,11 +21,10 @@
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
-        readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
         readonly IContractCancellationService cancellationService;
-        readonly ICache cache;
         readonly IPortfolioService portfolioService;
+        readonly IStorageService storageService;
 
         readonly CustomerService customerService;
 
@@ -33,11 +33,10 @@
             IStoreWebService storeWebService,
             ICache cache,
             IBookingService bookingService,
-            IContractCancellationService cancellationService) : base(brandApiService, bookingService, cache) 
+            IStorageService storageService) : base(brandApiService, bookingService, cache) 
         {
-            this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
-            this.cache = cache;
+            this.storageService = storageService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
             this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
@@ -137,6 +136,16 @@
         {
             this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
         }
+
+        /// <summary>
+        /// Thie method will be caled for all api orders - bnt, vvl, tw, berlated and option
+        /// </summary>
+        /// <param name="operation"></param>
+        /// <returns></returns>
+        //public async Task<OrderInitiated> Order(OperationContext operation,
+        //    ) { 
+            
+        //}
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
         {

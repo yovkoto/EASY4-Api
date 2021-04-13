@@ -119,6 +119,12 @@
                         id = x.value.id
                     }).ToList()
                 };
+
+                order.payment = null;
+                order.identification = null;
+                order.bill = null;
+                order.customer = null;
+                order.consent = null;
             }
             else
             {

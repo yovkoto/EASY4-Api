@@ -7,14 +7,14 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
     public class Product
     {
         [JsonProperty("tariff_identifier")]
-        public int id { get; set; }
+        public int? id { get; set; }
 
         [JsonProperty("base_tariff_id")]
         public string baseTariffId { get; set; }
 
         public string name { get; set; }
 
-        public EMarket market { get; set; }
+        public EMarket? market { get; set; }
 
         public Article article { get; set; }
 
