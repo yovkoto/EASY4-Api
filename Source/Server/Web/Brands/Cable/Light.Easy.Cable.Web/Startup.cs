@@ -35,10 +35,12 @@
             profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
             services.AddSingleton<IPortfolioService, PortfolioService>();
+
             services.AddSingleton<ICableService, CableBrandService>();
+            services.AddSingleton<IBrandContainerService, CableBrandService>();
+
             services.AddSingleton<IBrandApiService, BrandApiService>();
             services.AddSingleton<IStoreWebService, StoreWebService>();
-            // services.AddSingleton<ICache, Cache>(); // remove this with comment please we already do this globally in this.ConfigureServicesBase( ........
         }
     }
 }
