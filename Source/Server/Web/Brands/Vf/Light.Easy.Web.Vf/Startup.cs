@@ -29,8 +29,8 @@
                 (typeof(VfCacheCleanConsumer), typeof(VfCacheCleanConsumerDefinition))
             });
 
-            services.AddSingleton<IPortfolioService, PortfolioService>();
-            services.AddSingleton<IStoreWebService, StoreWebService>();
+            services.AddScoped<IPortfolioService, PortfolioService>();
+            services.AddScoped<IStoreWebService, StoreWebService>();
         }
     }
 }

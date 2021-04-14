@@ -167,7 +167,7 @@
                 };
             });
 
-            services.AddSingleton<ICache, Cache>();
+            services.AddScoped<ICache, Cache>();
         }
 
         private IBusControl ConfigureBus(IBusRegistrationContext context, IEnumerable<Type> consumers)
