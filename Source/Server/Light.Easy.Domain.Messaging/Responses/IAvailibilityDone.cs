@@ -12,6 +12,11 @@
 
     public class AvailabilityBrand
     {
+        public AvailabilityBrand()
+        {
+            Products = new List<AvailabilityProduct>();
+        }
+
         public List<AvailabilityProduct> Products { get; set; }
     }
 

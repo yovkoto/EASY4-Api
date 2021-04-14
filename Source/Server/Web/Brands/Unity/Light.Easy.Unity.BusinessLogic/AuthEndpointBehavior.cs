@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Unity.BusinessLogic
 {
     using Light.Easy.Unity.Domain;
-    using System;
     using System.ServiceModel.Channels;
     using System.ServiceModel.Description;
     using System.ServiceModel.Dispatcher;

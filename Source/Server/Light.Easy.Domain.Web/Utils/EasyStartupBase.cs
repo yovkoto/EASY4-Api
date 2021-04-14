@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Messaging.Filters;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
@@ -92,14 +91,21 @@
             });
 
             services
+                .AddCors()
+                .AddHttpContextAccessor()
                 .AddControllers(options =>
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
-                .AddNewtonsoftJson(options =>
+                //.AddNewtonsoftJson(options =>
+                //{
+                //    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+                //    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                //})
+                .AddJsonOptions(opt =>
                 {
-                    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                    opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                    opt.JsonSerializerOptions.IgnoreNullValues = true;
                 });
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))

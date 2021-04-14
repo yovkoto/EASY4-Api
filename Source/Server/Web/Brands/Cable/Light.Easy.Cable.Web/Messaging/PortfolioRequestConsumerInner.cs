@@ -1,0 +1,11 @@
+﻿namespace Light.Easy.Cable.Web.Messaging
+{
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Store.Web;
+    using MassTransit;
+
+    public class PortfolioRequestConsumerInner : PortfolioRequestConsumer
+    {
+        public PortfolioRequestConsumerInner(IBus bus, IStoreWebService storeWebService, IBrandContainerService brandService) : base(bus, storeWebService, brandService) { }
+    }
+}
