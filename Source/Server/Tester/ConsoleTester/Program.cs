@@ -1,11 +1,14 @@
 ﻿namespace ConsoleTester
 {
     using ConsoleTester.Tests;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using MassTransit.MessageData;
     using Microsoft.Azure.ServiceBus.Primitives;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Identity.Client;
     using Newtonsoft.Json;
@@ -142,6 +145,8 @@
                           });
 
                   services.AddMassTransitHostedService();
+
+                  services.AddScoped<IStorageService, StorageService>();
               });
     }
 }
