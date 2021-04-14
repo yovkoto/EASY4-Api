@@ -112,7 +112,7 @@
     {
         public static EventActivityBinder<AvailabilityState, IAvailabilityRequest> AvailabilityRequest<T>(this EventActivityBinder<AvailabilityState, IAvailabilityRequest> binder)
             where T : class
-            => binder.SendAsync(context =>
+            => binder.PublishAsync(context =>
                 context.Init<T>(new
                 {
                     context.Instance.CorrelationId,

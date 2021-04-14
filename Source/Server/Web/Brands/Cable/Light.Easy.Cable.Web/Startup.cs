@@ -39,13 +39,13 @@
             profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
 
-            services.AddSingleton<IPortfolioService, PortfolioService>();
+            services.AddScoped<IPortfolioService, PortfolioService>();
 
-            services.AddSingleton<ICableService, CableBrandService>();
-            services.AddSingleton<IBrandContainerService, CableBrandService>();
+            services.AddScoped<ICableService, CableBrandService>();
+            services.AddScoped<IBrandContainerService, CableBrandService>();
 
-            services.AddSingleton<IBrandApiService, BrandApiService>();
-            services.AddSingleton<IStoreWebService, StoreWebService>();
+            services.AddScoped<IBrandApiService, BrandApiService>();
+            services.AddScoped<IStoreWebService, StoreWebService>();
         }
     }
 }

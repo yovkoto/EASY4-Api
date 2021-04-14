@@ -19,6 +19,7 @@
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -42,15 +43,16 @@
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
 
-            services.AddSingleton<IPortfolioService, PortfolioService>();
+            services.AddScoped<IPortfolioService, PortfolioService>();
 
             services.AddScoped<IBrandContainerService, OteloBrandService>();
 
-            services.AddSingleton<IBrandApiService, BrandApiService>();
-            services.AddSingleton<IStoreWebService, StoreWebService>();
-            services.AddSingleton<IPortfolioService, PortfolioService>();
+            services.AddScoped<IBrandApiService, BrandApiService>();
+            services.AddScoped<IStoreWebService, StoreWebService>();
+            services.AddScoped<IPortfolioService, PortfolioService>();
 
-            services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
+            services.AddSqlServerDb<BookingDbContext>(this.configuration);
+
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
@@ -60,8 +62,6 @@
 
             services.AddScoped<IContractCancellationRepository, ContractCancellationRepository>();
             services.AddScoped<IContractCancellationService, ContractCancellationService>();
-
-            services.AddSingleton<ICache, Cache>();
         }
     }
 }

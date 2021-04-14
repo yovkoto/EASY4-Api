@@ -17,6 +17,7 @@
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Web.Store.Messaging;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -37,7 +38,7 @@
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
             services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
 
-            services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
+            services.AddSqlServerDb<BookingDbContext>(this.configuration);
 
             services.AddScoped<IStoreService, StoreService>();
             services.AddScoped<IBookingRepository, BookingRepository>();

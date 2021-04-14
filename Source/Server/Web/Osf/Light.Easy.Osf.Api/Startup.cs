@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api
 {
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.BusinessLogic;
@@ -17,7 +16,6 @@
         {
         }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
@@ -29,8 +27,7 @@
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IJsonDataService, JsonDataService>()
                     .AddScoped<IOrderService, OrderService>()
-                    .AddScoped<IHttpHelperService, HttpHelperService>()
-                    .AddSingleton<ICache, Cache.Redis.Cache>();
+                    .AddScoped<IHttpHelperService, HttpHelperService>();
 
             services.AddControllers()
                 .AddXmlDataContractSerializerFormatters();
