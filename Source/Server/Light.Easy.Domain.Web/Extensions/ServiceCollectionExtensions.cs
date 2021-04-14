@@ -8,7 +8,7 @@
 
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddSqlServerDb<TDbContext>(this IServiceCollection services, IConfiguration configuration, string conStrName = null) where TDbContext : DbContext
+        public static IServiceCollection AddSqlServerDb<TDbContext>(this IServiceCollection services) where TDbContext : DbContext
             => services.AddScoped<DbContext, TDbContext>();
 
         // .AddDbContext<TDbContext>(options => options
