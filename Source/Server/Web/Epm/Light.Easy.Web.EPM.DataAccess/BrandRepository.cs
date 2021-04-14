@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.EPM.DataAccess
+﻿namespace Light.Easy.Web.EPM.DataAccess
 {
-    using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using System;
