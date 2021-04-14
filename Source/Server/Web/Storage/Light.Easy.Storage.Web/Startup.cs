@@ -24,7 +24,7 @@ namespace Light.Easy.Storage.Web
 
             this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer) });
 
-            services.AddTransient<IStorageService, StorageService>();
+            services.AddScoped<IStorageService, StorageService>();
 
             services.AddControllers();
         }

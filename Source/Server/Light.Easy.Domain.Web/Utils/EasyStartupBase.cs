@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Messaging.Filters;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
@@ -51,6 +50,7 @@
         protected void ConfigureServicesBase(IServiceCollection services,
             IEnumerable<Type> consumers = null,
             IEnumerable<Type> stateMachines = null,
+            IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
             this.AddCache(services);
@@ -63,7 +63,8 @@
             {
                 this.AddMessaging(services,
                     consumers,
-                    stateMachines);
+                    stateMachines,
+                    definitions);
             }
 
             services
@@ -90,14 +91,21 @@
             });
 
             services
+                .AddCors()
+                .AddHttpContextAccessor()
                 .AddControllers(options =>
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
-                .AddNewtonsoftJson(options =>
+                //.AddNewtonsoftJson(options =>
+                //{
+                //    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+                //    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                //})
+                .AddJsonOptions(opt =>
                 {
-                    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                    opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                    opt.JsonSerializerOptions.IgnoreNullValues = true;
                 });
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
@@ -106,7 +114,7 @@
             }
         }
 
-        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines)
+        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines, IEnumerable<(Type consumer, Type definition)> definitions = null)
         {
             services
                 .AddMassTransit(mt =>
@@ -121,6 +129,11 @@
                     if (stateMachines != null)
                     {
                         stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
+                    }
+
+                    if (definitions != null)
+                    {
+                        definitions.ForEach(d => mt.AddConsumer(d.consumer, d.definition));
                     }
 
                     mt.AddBus(context => this.ConfigureBus(context, consumers));
@@ -173,8 +186,8 @@
                         host.Password(ContainerContext.Current.Configuration.Global.Bus.Connection.Password);
                     });
 
-                    rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-                    rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                    // rmq.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context); // we dont need
+                    // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
                     if (consumers != null)

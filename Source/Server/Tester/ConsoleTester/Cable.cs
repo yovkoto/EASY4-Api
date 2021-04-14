@@ -2,11 +2,12 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.Cable.BusinessLogic;
+    using Light.Easy.Cable.BusinessLogic;
     using Newtonsoft.Json;
 
     public class CableTester : TesterBase
@@ -29,7 +30,7 @@
             CableBrandService brand = new CableBrandService(new BrandApiService(null), new StoreWebService(), default);
 
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "temp\\cable.contractSummary.json"));
-            Light.Easy.Web.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Web.Cable.Domain.Model.OrderBase>(s);
+            Light.Easy.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Cable.Domain.Model.OrderBase>(s);
 
 
             var op = new OperationContext()

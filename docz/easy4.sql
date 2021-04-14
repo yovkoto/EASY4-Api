@@ -46,6 +46,8 @@ if object_id('epm.hardware') is not null drop table epm.hardware;
 if object_id('epm.option') is not null drop table epm.[option];
 if object_id('epm.brand') is not null drop table epm.brand;
 
+
+if object_id('booking.Document') is not null  drop table booking.Document;
 if object_id('booking.Payment') is not null  drop table booking.Payment;
 if object_id('booking.Mnp') is not null  drop table booking.Mnp;
 if object_id('booking.DeliverySite') is not null  drop table booking.DeliverySite;
@@ -386,8 +388,19 @@ create table booking.Payment (
 	customerId int foreign key references booking.Customer(id),
 );
 
+create table booking.Document (
+	id uniqueidentifier primary key	,
 
+	created datetime default getdate()	,
 
+	name varchar(255)	,
+	type int not null	,
+
+	contentType varchar(63),
+
+	contractId	int null foreign key references booking.contract(id),
+	orderId		uniqueidentifier null foreign key references booking.[Order](id)
+);
 
 
 
@@ -483,6 +496,30 @@ inner join epm.Hardware st on st.[key] = ss.l_key collate database_Default
 inner join epm.[option] ot on ot.[key] = os.l_key collate database_Default
 inner join epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
 where ps.brand_id = 2;
+
+select p.name, s.name, ss.name, p.businesscase_id, p.activationtype_id, pss.*
+from otelo_raw..epm_act_product_sub_service as pss
+inner join otelo_raw..epm_act_product_sub as ps on ps.l_id = pss.product_sub_id
+inner join otelo_raw..epm_act_product as p on p.l_id = ps.product_id
+inner join otelo_raw..epm_act_sub as s on s.l_id = ps.sub_id
+inner join otelo_raw..epm_act_service as ss on ss.l_id = pss.service_id
+where 
+		1 = 1 
+	and p.brand_id = 2;
+
+
+
+select newid();
+
+select top 100 *
+from otelo_portaldataneu..sys_log_middleware_daily
+where ip <> '127.0.0.1';
+
+select top 100 *
+from otelo_raw..activation_process
+
+select top 100 * 
+from otelo_portaldataneu..sys_login
 
 
 select p.[key], h.[key], o.[key], o.[type], ph.businessCases, ph.activationType
@@ -671,6 +708,14 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 
 select newid();
 
+select top 10 * from booking.process order by created desc;
+select top 10 * from booking.[order] order by created desc;
+select top 10 * from booking.[contract] order by created desc;
+select top 10 * from booking.[contract] where customerid = 70;
+select top 10 * from booking.customer order by id desc;
+select top 10 * from booking.customer where id = 18;
+select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-A9E3DE395085' order by created desc;
+
 select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '2865B90E-0AD1-4684-BAAF-45394A04DBCE' order by id desc;
@@ -678,6 +723,16 @@ select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
+select top 10  * 
+from [log].[WebRequest] 
+where 
+		1 = 1 
+	and id > 1051 
+	and url like '%oauth%'
+order by id desc;
+
+select newid();
+{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491740334122","password":"gizmo08","retailer_name":"lightds","void":"99999999"}
 select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where url like '%mnp%' order by l_id desc
 
 --{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}

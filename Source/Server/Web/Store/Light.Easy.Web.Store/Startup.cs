@@ -42,7 +42,7 @@
             services.AddScoped<IStoreService, StoreService>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
-            // services.AddScoped<IBookingService, BookingService>(); // fix it it is duplicated
+            services.AddScoped<IBookingService, BookingService>();
 
             services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
             services.AddSingleton<ISagaRepository<AvailabilityState>, InMemorySagaRepository<AvailabilityState>>();

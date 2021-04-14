@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using System;
     using System.Threading.Tasks;
@@ -170,13 +170,16 @@
 
             var resultDocument = this.Document(context);
 
-            string filename = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            // append info to document
+            resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
             await this.storageService.Save(resultDocument.data.name,
-                BlobContainers.Booking,
-                Convert.FromBase64String(resultDocument.data.document));
+                BlobContainers.Contracts,
+                Convert.FromBase64String(resultDocument.data.document),
+                resultDocument.data.contentType);
 
-            o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = o.id, document = resultDocument.data });
+            o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
 
             return o;
         }

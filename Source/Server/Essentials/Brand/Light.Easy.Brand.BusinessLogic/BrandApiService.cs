@@ -49,7 +49,7 @@
             log.operationId = request.operation.id;
             log.parentId = request.operation.parentId;
             log.container = ContainerContext.Current.Configuration.AppKey;
-            log.username = request.operation.principal.Identity.Name;
+            log.username = request.operation.principal?.Identity.Name;
             log.responseHeaders = response.GetHeaders();
             log.requestHeaders = request.GetHeaders();
             log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
@@ -62,11 +62,13 @@
             {
                 log.detailCode = response.error.detail.code;
             }
-            //
 
             this.bus.Publish<LogWebRequest>(log, x =>
             {
-                x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.operation.principal));
+                if (request.operation.principal != null)
+                {
+                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.operation.principal));
+                }
             });
 
             return response;

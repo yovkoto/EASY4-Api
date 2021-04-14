@@ -32,7 +32,8 @@
     <ProjectReference Include="..\..\Essentials\Booking\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj" />
     <ProjectReference Include="..\..\Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj" />
     <ProjectReference Include="..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
-    <ProjectReference Include="..\..\Web\Brands\Cable\Light.Easy.Web.Cable.BusinessLogic\Light.Easy.Web.Cable.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\Web\Brands\Cable\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Web\Brands\Otelo\Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj" />
     <ProjectReference Include="..\DemoData\DemoData.csproj" />
   </ItemGroup>

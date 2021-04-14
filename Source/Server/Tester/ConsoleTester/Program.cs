@@ -1,39 +1,41 @@
 ﻿namespace ConsoleTester
 {
     using ConsoleTester.Tests;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Web;
     using MassTransit;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
     using MassTransit.MessageData;
     using Microsoft.Azure.ServiceBus.Primitives;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Identity.Client;
     using Newtonsoft.Json;
     using StackExchange.Redis;
     using System;
     using System.Threading.Tasks;
+    using Serilog;
+    using Light.Easy.Core.Storage.Azure.Domain;
+    using Microsoft.Extensions.Configuration;
 
-    class Program
+    public class Program : ProgramBase
     {
+        public static Microsoft.Extensions.Hosting.IHost host;
+        public static IConfiguration configuration;
+
         static async Task Main(string[] args)
         {
-            //using (System.Security.Cryptography.MD5 md5 = System.Security.Cryptography.MD5.Create())
-            //{
-            //    string input = "stefan";
-            //    byte[] inputBytes = System.Text.Encoding.ASCII.GetBytes(input);
-            //    byte[] hashBytes = md5.ComputeHash(inputBytes);
-
-            //    // Convert the byte array to hexadecimal string
-            //    StringBuilder sb = new StringBuilder();
-            //    for (int i = 0; i < hashBytes.Length; i++)
-            //    {
-            //        sb.Append(hashBytes[i].ToString("X2"));
-            //    }
-            //    Console.WriteLine("pw:" + sb.ToString());
-            //}
-
+            Program.configuration = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddEnvironmentVariables()
+                .Build();
 
             using Microsoft.Extensions.Hosting.IHost host = CreateHostBuilder(args).Build();
+
+            Program.host = host;
+
             JsonConvert.DefaultSettings = () => new JsonSerializerSettings
             {
                 //Formatting = Formatting.Indented,
@@ -89,59 +91,71 @@
             }
         }
 
-        static IHostBuilder CreateHostBuilder(string[] args) =>
-          Host.CreateDefaultBuilder(args)
-              .ConfigureServices((context, services) =>
-              {
-                  services
-                          .AddMassTransit(mt =>
-                          {
-                              mt.AddBus(context =>
-                              {
-                                  IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
-                                  IBusControl bus = null;
+        static IHostBuilder CreateHostBuilder(string[] args)
+        {
+            var b = Host.CreateDefaultBuilder(args)
+                .ConfigureServices((context, services) =>
+                {
+                    services
+                            .AddMassTransit(mt =>
+                            {
+                                mt.AddBus(context =>
+                                {
+                                    IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+                                    IBusControl bus = null;
 
-                                  bus = Bus.Factory.CreateUsingAzureServiceBus(cfg =>
-                                  {
-                                      cfg.UseMessageData(messageDataRepository);
+                                    bus = Bus.Factory.CreateUsingAzureServiceBus(cfg =>
+                                    {
+                                        cfg.UseMessageData(messageDataRepository);
 
-                                      AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
-                                      {
-                                          IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create("94a82307-893d-4464-93d5-6d6734c92c1b")
-                                                          .WithAuthority(authority)
-                                                          .WithClientSecret("I.yi9KVOLm.b78CE22.aEH0SE3iM4~kxCs")
-                                                          .Build();
+                                        AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+                                        {
+                                            IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create("94a82307-893d-4464-93d5-6d6734c92c1b")
+                                                            .WithAuthority(authority)
+                                                            .WithClientSecret("I.yi9KVOLm.b78CE22.aEH0SE3iM4~kxCs")
+                                                            .Build();
 
-                                          var serviceBusAudience = new Uri("https://servicebus.azure.net");
+                                            var serviceBusAudience = new Uri("https://servicebus.azure.net");
 
-                                          var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
+                                            var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
 
-                                          return authResult.AccessToken;
-                                      };
+                                            return authResult.AccessToken;
+                                        };
 
-                                      var settings = new HostSettings
-                                      {
-                                          ServiceUri = new Uri("sb://easy4-test.servicebus.windows.net"),
-                                          TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/47268b01-9439-4202-a7c9-7978674507ec")
-                                      };
+                                        var settings = new HostSettings
+                                        {
+                                            ServiceUri = new Uri("sb://easy4-test.servicebus.windows.net"),
+                                            TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/47268b01-9439-4202-a7c9-7978674507ec")
+                                        };
 
-                                      cfg.Host(settings);
+                                        cfg.Host(settings);
 
                                       // cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
                                       // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
 
                                       cfg.UseHealthCheck(context);
 
-                                      cfg.UseDelayedExchangeMessageScheduler();
-                                      cfg.UseInMemoryOutbox();
-                                      cfg.ConfigureEndpoints(context);
-                                  });
+                                        cfg.UseDelayedExchangeMessageScheduler();
+                                        cfg.UseInMemoryOutbox();
+                                        cfg.ConfigureEndpoints(context);
+                                    });
 
-                                  return bus;
-                              });
-                          });
+                                    return bus;
+                                });
+                            });
 
-                  services.AddMassTransitHostedService();
+                    services.AddMassTransitHostedService();
+
+                    services.Configure<BlobStorageSettings>(Program.configuration.GetSection(nameof(BlobStorageSettings)));
+
+                    services.AddScoped<IStorageService, StorageService>();
+                })
+              .UseSerilog((ctx, config) =>
+              {
+                  config.ReadFrom.Configuration(ctx.Configuration);
               });
+
+            return b;
+        }
     }
 }

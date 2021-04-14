@@ -7,11 +7,13 @@
 
     public class LogDbContext : SqlServerDbContext
     {
+        public const string ContextKey = "Log";
+
         private readonly string connectionString;
 
-        public LogDbContext(IConfiguration configuration) : base()
+        public LogDbContext(IConfiguration configuration)
         {
-            this.connectionString = configuration.GetConnectionString("log");
+            this.connectionString = configuration.GetConnectionString(LogDbContext.ContextKey);
         }
 
         public override string ConnectionString
@@ -22,6 +24,6 @@
             }
         }
 
-        public DbSet<LogWebRequest> webRequests { get; set; }
+        public DbSet<LogWebRequest> WebRequests { get; set; }
     }
 }

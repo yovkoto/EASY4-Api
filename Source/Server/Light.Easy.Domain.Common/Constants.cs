@@ -103,7 +103,7 @@
 
         public static class BlobContainers
         {
-            public static string Booking = "booking";
+            public static string Contracts = "contracts";
         }
 
         public static class CatKeys

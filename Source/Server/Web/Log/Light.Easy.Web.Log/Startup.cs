@@ -11,7 +11,7 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Domain.Web.Extensions;
+    using Microsoft.EntityFrameworkCore;
 
     public class Startup : EasyStartupBase
     {
@@ -31,7 +31,7 @@ namespace Light.Trustlight.Web.Log
             });
 
             services
-                .AddWebService<LogDbContext>(this.configuration)
+                .AddDbContext<LogDbContext>(options => options.UseSqlServer(LogDbContext.ContextKey))
                 .AddScoped<ILogWebRequestService, LogWebRequestRepository>();
         }
     }

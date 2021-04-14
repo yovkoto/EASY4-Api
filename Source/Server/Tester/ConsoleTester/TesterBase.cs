@@ -28,6 +28,7 @@
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Microsoft.WindowsAzure.Storage.Shared.Protocol;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Serilog;
 
     public abstract class TesterBase
     {
@@ -174,8 +175,12 @@
 
             this.cache = new Cache(services.BuildServiceProvider().GetService<IRedisDatabase>(), true);
 
-            services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
-            services.AddTransient<IStorageService, StorageService>();
+            //services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
+            //services.AddTransient<IStorageService, StorageService>();
+
+            this.storage = (IStorageService) Program.host.Services.GetRequiredService(typeof(IStorageService));
+                //.BuildServiceProvider().GetService<IStorageService>();
+            //this.storage = (IStorageService) services[services.Count - 1];
 
             this.user = EasyPrincipal.ForDemo();
         }

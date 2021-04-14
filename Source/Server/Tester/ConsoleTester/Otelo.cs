@@ -19,7 +19,7 @@
 
         public OteloTester() : base("otelo")
         {
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService, default);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService, this.storage);
         }
 
         public override async Task Run() {

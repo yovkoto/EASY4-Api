@@ -38,9 +38,17 @@
 
         public async Task<Order> GetEntityAsync(Guid key)
         {
-            return await this.Query().Where(x => x.id == key)
-                .Include(x => x.documents)
-                .FirstOrDefaultAsync();
+            try
+            {
+                return await this.Query().Where(x => x.id == key)
+                    .Include(x => x.documents)
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception e) {
+                Console.WriteLine(e);
+
+                throw e;
+            }
         }
 
         public async Task<Order> AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document)

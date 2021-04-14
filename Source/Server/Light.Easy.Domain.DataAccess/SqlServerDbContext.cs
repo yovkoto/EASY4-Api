@@ -7,8 +7,12 @@
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.LogTo(Console.WriteLine);
-            optionsBuilder.UseSqlServer(this.ConnectionString);
+            // optionsBuilder.LogTo(Console.WriteLine);
+            optionsBuilder.UseSqlServer(this.ConnectionString, sqlOptions => sqlOptions
+                           .EnableRetryOnFailure(
+                               maxRetryCount: 10,
+                               maxRetryDelay: TimeSpan.FromSeconds(30),
+                               errorNumbersToAdd: null));
         }
     }
 }
