@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo
 {
-    using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
@@ -12,16 +11,14 @@
     using Light.Easy.Web.Log.DataAccess;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Messaging;
-    using Light.Easy.Domain.Infrastructure;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Booking.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
@@ -36,9 +33,10 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumerInner),
-                typeof(CustomerLoginConsumerInner)
+            this.ConfigureServicesBase(services,
+            definitions: new[]
+            {
+                (typeof(OteloCacheCleanConsumer), typeof(OteloCacheCleanConsumerDefinition))
             });
 
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
@@ -47,6 +45,7 @@
             services.AddSingleton<IPortfolioService, PortfolioService>();
 
             services.AddScoped<IBrandContainerService, OteloBrandService>();
+
             services.AddSingleton<IBrandApiService, BrandApiService>();
             services.AddSingleton<IStoreWebService, StoreWebService>();
             services.AddSingleton<IPortfolioService, PortfolioService>();
@@ -54,7 +53,7 @@
             services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
-            // services.AddScoped<IBookingService, BookingService>(); // TODO duplicated
+            services.AddScoped<IBookingService, BookingService>(); // TODO duplicated
             services.AddScoped<ICustomerService, CustomerService>();
 
             services.AddScoped<AuthTokenRepository>();

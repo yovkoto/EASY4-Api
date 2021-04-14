@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Unity.Web.Messaging
 {
-    using AutoMapper;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Unity.BusinessLogic.Abstractions;
     using Light.Easy.Unity.Domain;

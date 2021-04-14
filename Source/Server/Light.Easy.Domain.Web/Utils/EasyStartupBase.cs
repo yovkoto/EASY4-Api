@@ -51,6 +51,7 @@
         protected void ConfigureServicesBase(IServiceCollection services,
             IEnumerable<Type> consumers = null,
             IEnumerable<Type> stateMachines = null,
+            IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
             this.AddCache(services);
@@ -63,7 +64,8 @@
             {
                 this.AddMessaging(services,
                     consumers,
-                    stateMachines);
+                    stateMachines,
+                    definitions);
             }
 
             services
@@ -106,7 +108,7 @@
             }
         }
 
-        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines)
+        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines, IEnumerable<(Type consumer, Type definition)> definitions = null)
         {
             services
                 .AddMassTransit(mt =>
@@ -121,6 +123,11 @@
                     if (stateMachines != null)
                     {
                         stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
+                    }
+
+                    if (definitions != null)
+                    {
+                        definitions.ForEach(d => mt.AddConsumer(d.consumer, d.definition));
                     }
 
                     mt.AddBus(context => this.ConfigureBus(context, consumers));

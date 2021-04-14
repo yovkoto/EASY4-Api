@@ -27,7 +27,7 @@
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
-            IBookingService bookingService) : base(brandApiService, bookingService, cache)
+            Light.Easy.Booking.DataAccess.Abstractions.IBookingService bookingServic)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);

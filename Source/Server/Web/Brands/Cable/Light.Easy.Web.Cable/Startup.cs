@@ -29,7 +29,11 @@
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumerInner)
+                typeof(PortfolioRequestConsumerInner),
+            },
+            definitions: new[]
+            {
+                (typeof(CableCacheCleanConsumer), typeof(CableCacheCleanConsumerDefinition))
             });
 
             services.AddSingleton<IPortfolioService, PortfolioService>();

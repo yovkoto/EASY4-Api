@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Web.Vf
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
@@ -25,8 +23,10 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumerInner)
+            this.ConfigureServicesBase(services,
+            definitions: new[]
+            {
+                (typeof(VfCacheCleanConsumer), typeof(VfCacheCleanConsumerDefinition))
             });
 
             services.AddSingleton<IPortfolioService, PortfolioService>();
