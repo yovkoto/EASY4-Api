@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.Vf.Messaging
 {
+    using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
     using MassTransit;
@@ -12,6 +13,8 @@ namespace Light.Easy.Web.Vf.Messaging
 
     public class VfCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
+        private const string brandName = "Vf";
+
         private readonly ICache cache;
 
         public VfCacheCleanConsumer(ICache cache)
@@ -21,7 +24,7 @@ namespace Light.Easy.Web.Vf.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await System.Console.Out.WriteLineAsync("VF");
+            await this.cache.Clear(brandName.GlobalClean());
         }
     }
 

@@ -1,5 +1,6 @@
 namespace Light.Easy.Cable.Web.Messaging
 {
+    using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
     using MassTransit;
@@ -12,6 +13,8 @@ namespace Light.Easy.Cable.Web.Messaging
 
     public class CableCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
+        private const string brandName = "Cable";
+
         private readonly ICache cache;
 
         public CableCacheCleanConsumer(ICache cache)
@@ -21,7 +24,7 @@ namespace Light.Easy.Cable.Web.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await System.Console.Out.WriteLineAsync("Cable");
+            await this.cache.Clear(brandName.GlobalClean());
         }
     }
 

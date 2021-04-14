@@ -1,5 +1,6 @@
 namespace Light.Easy.Unity.Web.Messaging
 {
+    using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
     using MassTransit;
@@ -12,6 +13,8 @@ namespace Light.Easy.Unity.Web.Messaging
 
     public class UnityCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
+        private const string brandName = "Unity";
+
         private readonly ICache cache;
 
         public UnityCacheCleanConsumer(ICache cache)
@@ -21,7 +24,7 @@ namespace Light.Easy.Unity.Web.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await System.Console.Out.WriteLineAsync("Unity");
+            await this.cache.Clear(brandName.GlobalClean());
         }
     }
 
