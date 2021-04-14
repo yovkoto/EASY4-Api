@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Dsl.Controllers
+﻿namespace Light.Easy.Dsl.Web.Controllers
 {
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Mvc;

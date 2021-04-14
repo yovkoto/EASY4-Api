@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Dsl
+﻿namespace Light.Easy.Dsl.Web
 {
     using Light.Easy.Domain.Web;
 

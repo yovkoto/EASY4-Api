@@ -157,9 +157,9 @@ services:
     image: localhost:5000/easy4-dsl:latest
     build:
       context: .
-      dockerfile: ./Web/Brands/Dsl/Light.Easy.Web.Dsl/Dockerfile
+      dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
       args:
-        - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Web.Dsl/bin/$buildEnv/netcoreapp3.1
+        - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/$buildEnv/netcoreapp3.1
     container_name: "easy4-dsl"
     networks:
       backend:

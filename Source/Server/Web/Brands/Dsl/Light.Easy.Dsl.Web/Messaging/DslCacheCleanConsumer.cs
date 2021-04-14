@@ -1,4 +1,4 @@
-namespace Light.Easy.Web.Dsl.Messaging
+namespace Light.Easy.Dsl.Web.Messaging
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;

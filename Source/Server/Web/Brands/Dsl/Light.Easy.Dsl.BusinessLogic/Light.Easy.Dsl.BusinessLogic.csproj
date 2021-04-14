@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
-      <_Parameter1>Light.Easy.Web.Dsl</_Parameter1>
+      <_Parameter1>Light.Easy.Dsl.Web</_Parameter1>
     </AssemblyAttribute>
   </ItemGroup>
 
