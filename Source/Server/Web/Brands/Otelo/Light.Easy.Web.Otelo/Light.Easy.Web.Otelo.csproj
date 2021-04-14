@@ -3,8 +3,6 @@
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
     <UserSecretsId>7f2aacc1-a0dc-4172-82cb-9be20e429672</UserSecretsId>
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileTag>easy4-otelo</DockerfileTag>
   </PropertyGroup>
 
   <ItemGroup>
