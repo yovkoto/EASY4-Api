@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
@@ -43,6 +44,9 @@
             if (token == null) // || !token.isValid)
             {
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
+
+                if (!res.ok)
+                    throw new EasyException(ErrorCodes.Customer.AtuhTokenFailed, res);
 
                 token = new AuthToken() { token = res.data, lastUsage = DateTime.Now };
             }

@@ -4,6 +4,8 @@
     {
         public static string DefaultDateFormatIso = "yyyy-MM-dd";
 
+        public static string UniqueDateTime = "yyyyMMddHHmmss";
+
         public static string NA = "na";
 
         public static string DefaultListSeparator = ";";

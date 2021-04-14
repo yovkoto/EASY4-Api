@@ -65,6 +65,11 @@
                 public static string EpmProductsMissing = "1x0000100";
             }
 
+            public static class Customer
+            {
+                public static string AtuhTokenFailed = "4x0000001";
+            }
+
             public static class Database
             {
                 public static string ConnectionFailed = "2x0000001";
@@ -94,6 +99,11 @@
                     };
                 }
             }
+        }
+
+        public static class BlobContainers
+        {
+            public static string Booking = "booking";
         }
 
         public static class CatKeys

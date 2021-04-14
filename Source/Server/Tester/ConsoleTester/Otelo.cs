@@ -26,9 +26,9 @@
             //await this.RunBelated();
             //await this.RunTariffChange();
             //await this.RunCancelation();
-            await this.RunTariffOption();
+            //await this.RunTariffOption();
             //this.RunEC();
-            //await this.RunBNT();
+            await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
@@ -262,7 +262,7 @@
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess.orders[2], //bnt, bntPort, postpaidBnt,
+                model = DemoData.DemoOrder.OteloBntProcess.orders[0], //bnt, bntPort, postpaidBnt,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -274,10 +274,9 @@
                 }
             };
 
-            //((CustomerDTO)context.model).ident = new Identification() { 
-            
-            //};
+            var resAct = brandOtelo.Order(context);
 
+            /*
             var resAct = brandOtelo.ActivationIntiate(context);
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
@@ -291,6 +290,7 @@
             };
 
             var resDoc = brandOtelo.Document(context);
+
             System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.data.processId + ".pdf", Convert.FromBase64String(resDoc.data.document));
 
             context.model = new OrderConfirm()
@@ -309,9 +309,7 @@
             };
 
             var resConf = brandOtelo.ActivationConfirm(context);
-
-            //brandOtelo.ActivationCheck(context);
-            //brandOtelo.Order(context);
+            */
         }
 
         public async Task RunLogin(CustomerLogin login) {

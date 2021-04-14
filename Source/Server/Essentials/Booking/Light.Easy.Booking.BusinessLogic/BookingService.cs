@@ -28,7 +28,7 @@
 
         public ProcessDTO Auto(ProcessDTO process)
         {
-            var p = Light.Easy.Domain.Services.Mapping.MappingProfile.MapperInstance.Map<Process>(process);
+            var p = MappingProfile.MapperInstance.Map<Process>(process);
 
             this.bookingReposiotry.Add(p);
 
@@ -69,6 +69,24 @@
         public OrderDTO AddDocumentToOrder(IAddDocumentToOrder model)
         {
             return mapper.Map<OrderDTO>(this.orderReposiotry.AddDocument(model.orderId, model.document));
+        }
+
+        public async Task<OrderDTO> GetOrderAsync(Guid id)
+        {
+            return mapper.Map<OrderDTO>(await this.orderReposiotry.GetEntityAsync(id));
+        }
+
+        public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {
+            var o = await this.orderReposiotry.GetEntityAsync(order.id);
+
+            if (o == null)
+            {
+                return mapper.Map<OrderDTO>(this.orderReposiotry.Add(mapper.Map<Order>(order)));
+            }
+            else
+            {
+                return mapper.Map<OrderDTO>(mapper.Map<Order>(order));
+            }
         }
     }
 }

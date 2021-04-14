@@ -48,6 +48,7 @@
         private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
             StorageSharedKeyCredential credential = new StorageSharedKeyCredential(this.settings.BlobName, this.settings.BlobKey);
+
             BlobServiceClient blobServiceClient = new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
 
             return blobServiceClient.GetBlobContainerClient(containerName);

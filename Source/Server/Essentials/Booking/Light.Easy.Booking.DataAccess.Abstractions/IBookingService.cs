@@ -18,5 +18,9 @@
         Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id);
 
         OrderDTO AddDocumentToOrder(IAddDocumentToOrder document);
+
+        Task<OrderDTO> GetOrderAsync(Guid id);
+
+        Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
     }
 }

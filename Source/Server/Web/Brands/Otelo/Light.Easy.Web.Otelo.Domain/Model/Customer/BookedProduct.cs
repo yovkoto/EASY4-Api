@@ -40,10 +40,10 @@
     public class BookableProducts : OperationResponse, IContainsError, IEasyCompatible
     {
         [JsonProperty("bookable_tariffs")]
-        public IEnumerable<BookableTariff> tariffs { get; set; }
+        public List<BookableTariff> tariffs { get; set; }
 
         [JsonProperty("bookable_tariffoptions")]
-        public IEnumerable<TariffOption> options { get; set; }
+        public List<TariffOption> options { get; set; }
 
         public object GetData()
         {

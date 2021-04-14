@@ -3,11 +3,13 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Log.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading.Tasks;
 
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, Guid, BookingDbContext>, IOrderRepository
     {
@@ -34,16 +36,16 @@
             return this.dbContext;
         }
 
-        protected Order GetEntity(Guid key)
+        public async Task<Order> GetEntityAsync(Guid key)
         {
-            return this.Query().Where(x => x.id == key)
+            return await this.Query().Where(x => x.id == key)
                 .Include(x => x.documents)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync();
         }
 
-        public Order AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document)
+        public async Task<Order> AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document)
         {
-            var order = this.GetEntity(orderId);
+            var order = await this.GetEntityAsync(orderId);
 
             if (order != null)
             {
@@ -55,7 +57,7 @@
                     created = DateTime.Now,
                     documentType = document.type,
                     contentType = document.contentType,
-                    filename = document.name
+                    name = document.name
                 });
 
                 this.dbContext.SaveChanges();

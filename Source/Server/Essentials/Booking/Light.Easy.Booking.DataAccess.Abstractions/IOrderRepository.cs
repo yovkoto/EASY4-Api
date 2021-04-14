@@ -3,9 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess.Abstractions;
     using System;
+    using System.Threading.Tasks;
 
     public interface IOrderRepository : IReadWriteRepository<Order, Guid>
     {
-        Order AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document);
+        Task<Order> AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document);
+
+        Task<Order> GetEntityAsync(Guid orderId);
     }
 }

@@ -24,6 +24,10 @@
     using StackExchange.Redis.Extensions.Newtonsoft;
     using Microsoft.Extensions.DependencyInjection;
     using StackExchange.Redis.Extensions.Core.Configuration;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Microsoft.WindowsAzure.Storage.Shared.Protocol;
+    using Light.Easy.Core.Storage.Azure.Domain;
 
     public abstract class TesterBase
     {
@@ -32,6 +36,7 @@
         protected BookingService bookingService;
         protected IMapper mapper;
         protected ICache cache;
+        protected IStorageService storage;
         protected EasyPrincipal user;
         protected Microsoft.Extensions.Configuration.IConfiguration configuration;
 
@@ -44,9 +49,9 @@
                 AppKey = key,
                 Properties = new Dictionary<string, string>()
                 {
-                    { Constants.ConfigurationProperties.DefaultFirstname, "Jon" },
-                    { Constants.ConfigurationProperties.DefaultSurname, "Bovi" },
-                    { Constants.ConfigurationProperties.DefaultTariff, "55" },
+                    { Light.Easy.Domain.Common.Constants.ConfigurationProperties.DefaultFirstname, "Jon" },
+                    { Light.Easy.Domain.Common.Constants.ConfigurationProperties.DefaultSurname, "Bovi" },
+                    { Light.Easy.Domain.Common.Constants.ConfigurationProperties.DefaultTariff, "55" },
                 },
                 Global = new Light.Easy.Domain.Shared.Configuration.EasyConfiguration.ContainerConfiguration()
                 {
@@ -109,7 +114,7 @@
             var res = NetHelper.Run(new NetRequest() { 
                 Url = NetPath.Combine("http://localhost:5005", "configuration/containers/test"),
                 Headers = new Dictionary<string, string>() {
-                    { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
+                    { Light.Easy.Domain.Common.Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                 }
             });
 
@@ -144,7 +149,6 @@
             BookingRepository br = new BookingRepository(ctx);
             OrderRepository or = new OrderRepository(ctx);
 
-
             this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
 
             var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
@@ -170,15 +174,8 @@
 
             this.cache = new Cache(services.BuildServiceProvider().GetService<IRedisDatabase>(), true);
 
-            //this.cache = new Cache(new RedisCache(new RedisCacheOptions()
-            //{
-            //    ConfigurationOptions = new ConfigurationOptions()
-            //    {
-            //        AbortOnConnectFail = false,
-            //        SyncTimeout = 3000,
-            //        EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
-            //    }
-            //}));
+            services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
+            services.AddTransient<IStorageService, StorageService>();
 
             this.user = EasyPrincipal.ForDemo();
         }

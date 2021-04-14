@@ -44,8 +44,6 @@
                 typeof(CustomerLoginConsumerInner)
             });
 
-            //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
-
             services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
             services.AddTransient<IStorageService, StorageService>();
 
@@ -66,8 +64,6 @@
             services.AddScoped<IContractCancellationService, ContractCancellationService>();
 
             services.AddSingleton<ICache, Cache>();
-
-            // services.AddWebServices(this.configuration);
         }
     }
 }

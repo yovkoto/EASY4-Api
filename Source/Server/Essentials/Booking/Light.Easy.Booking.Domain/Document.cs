@@ -10,15 +10,15 @@
     {
         //public int orderId { get; set; }
 
-        public int documentTypeId { get; set; }
+        public int type { get; set; }
 
-        public string filename { get; set; }
+        public string name { get; set; }
 
         public string contentType { get; set; }
 
         public virtual Order order { get; set; }
 
         [NotMapped]
-        public EDocumentType documentType { get { return (EDocumentType)this.documentTypeId; } set { this.documentTypeId = (int)value; } }
+        public EDocumentType documentType { get { return (EDocumentType)this.type; } set { this.type = (int)value; } }
     }
 }

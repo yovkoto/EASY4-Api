@@ -266,7 +266,7 @@
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
             config = new OrderConfigDTO()
             {
-                msisdn = "491620041382",
+                msisdn = "491620041035", //"491620041382",
                 activationCode = "1111",
             },
             activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,

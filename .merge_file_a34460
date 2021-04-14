@@ -1,0 +1,218 @@
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
+{
+    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Document;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+
+    public class OteloBrandService : BaseService, IBrandContainerService
+    {
+        readonly IBrandApiService brandApiService;
+        readonly IStoreWebService storeWebService;
+        readonly IContractCancellationService cancellationService;
+        readonly ICache cache;
+        readonly IPortfolioService portfolioService;
+
+        readonly CustomerService customerService;
+
+        public OteloBrandService(
+            IBrandApiService brandApiService,
+            IStoreWebService storeWebService,
+            ICache cache,
+            IBookingService bookingService,
+            IContractCancellationService cancellationService) : base(brandApiService, bookingService, cache) 
+        {
+            this.brandApiService = brandApiService;
+            this.storeWebService = storeWebService;
+            this.cache = cache;
+            this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
+
+            this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
+        }
+
+        public async Task<ProcessDTO> Login(OperationContext context)
+        {
+            return await this.customerService.LoginAsync(context);
+        }
+
+        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<PaymentDTO>(context,
+                this.customerService.UpdatePayment);
+        }
+
+        public async Task<PhoneDTO> UpdatePhone(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<PhoneDTO>(context,
+                this.customerService.UpdatePhone);
+        }
+
+        public async Task<PhoneDTO> ChangeOptions(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<PhoneDTO>(context,
+                this.customerService.UpdatePhone);
+        }
+
+        public async Task<ContractDismissalDTO> CancellationBnt(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<ContractDismissalDTO>(context,
+                this.customerService.ContractDismiss);
+        }
+
+        public async Task<ContractTerminateDTO> CancellationVvlTw(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<ContractTerminateDTO>(context,
+                this.customerService.ContractTerminate);
+        }
+
+        public async Task<EmailConfirmation> EmailValidation(OperationContext context)
+        {
+            return await this.customerService.RunWithAuth<EmailConfirmation>(context,
+                this.customerService.EmailValidation);
+        }
+
+        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
+        {
+            BookableProducts res = new BookableProducts();
+
+            await Task.Run(() =>
+            {
+                res = ((PortfolioService)this.portfolioService).GetBookableProducts(context);
+            });
+
+            return res;
+        }
+
+        public async Task<PromotionList> GetPromotionsAsync(OperationContext context)
+        {
+            //PromotionList res = new PromotionList();
+
+            var res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
+
+            //await Task.Run(() =>
+            //{
+            //    res = ((PortfolioService)this.portfolioService).GetPromotions(context);
+            //});
+
+            return res.data;
+        }
+
+        public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
+        {
+            DealerCache pc = new DealerCache(this.brandApiService,
+                this.storeWebService,
+                this.cache);
+
+            await pc.Init(context.principal);
+
+            return pc.GetBrand();
+        }
+
+        public async Task<MnpProviderDTO> GetMnpProviders(OperationContext context)
+        {
+            var res = await Task.Run(() => this.brandApiService.Run<MnpProvidersResponse, MnpProviders>(new MnpProvidersRequest(context)));
+
+            return res.data.ToDTO();
+        }
+
+        public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
+        {
+            return await this.customerService.GetCustomerAsync(operation);
+        }
+
+        public void ActivationCheck(OperationContext operation)
+        {
+            this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
+        }
+
+        public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
+        {
+            var data = operation.model as OrderDTO;
+
+            AuthToken token = null;
+
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer
+                || data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
+                || data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            {
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.config.msisdn }));
+                t.Wait();
+                token = t.Result;
+            }
+
+            return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(new ActivationInitiateRequest(operation), token));
+        }
+
+        public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)
+        {
+            var data = operation.model as OrderConfirm;
+
+            AuthToken token = null;
+
+            if (data.orderType == EOrderType.updateContract
+                || data.orderType == EOrderType.service)
+            {
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.msisdn }));
+                t.Wait();
+                token = t.Result;
+            }
+
+            return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token));
+        }
+
+        public IApiResponse<Document> Document(OperationContext operation)
+        {
+            var data = operation.model as Document;
+
+            AuthToken token = null;
+
+            if (data.orderType == EOrderType.updateContract)
+            {
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.login.username }));
+                t.Wait();
+                token = t.Result;
+            }
+
+            return this.brandApiService.Run<DocumentResponse, Document>(this.PrepareRequest(new DocumentRequest(operation), token));
+        }
+
+        public Consents GetConsents(OperationContext operation)
+        {
+            var api = this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
+
+            return api.data;
+        }
+
+        public IApiResponse<Domain.Model.Validation.Address> ValidateAddress(OperationContext operation)
+        {
+            return this.brandApiService.Run<ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
+        }
+
+        public IApiResponse<Domain.Model.Validation.Payment> ValidatePayment(OperationContext operation)
+        {
+            return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
+        }
+
+        public void Test(object someData)
+        {
+#if !DEBUG
+            return;
+#else 
+            this.customerService.Test(someData);
+#endif
+        }
+    }
+}

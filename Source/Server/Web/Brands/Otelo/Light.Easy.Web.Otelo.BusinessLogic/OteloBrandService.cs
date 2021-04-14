@@ -1,13 +1,18 @@
 ﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
@@ -18,6 +23,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -46,6 +52,8 @@
         {
             return await this.customerService.LoginAsync(context);
         }
+
+
 
         public async Task<PaymentDTO> UpdatePayment(OperationContext context)
         {
@@ -142,10 +150,36 @@
         /// </summary>
         /// <param name="operation"></param>
         /// <returns></returns>
-        //public async Task<OrderInitiated> Order(OperationContext operation,
-        //    ) { 
-            
-        //}
+        public async Task<OrderDTO> Order(OperationContext context)
+        {
+            var model = context.model as OrderDTO;
+
+            var o = await this.bookingService.GetOrderAsync(model.id);
+
+            var resultInitiate = this.ActivationIntiate(context);
+
+            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
+            {
+                orderType = EOrderType.preactive, //todo: sm => set correct
+                processId = resultInitiate.data.processId,
+                login = new CustomerLogin()
+                {
+                    username = model.config.msisdn
+                }
+            };
+
+            var resultDocument = this.Document(context);
+
+            string filename = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+
+            await this.storageService.Save(resultDocument.data.name,
+                BlobContainers.Booking,
+                Convert.FromBase64String(resultDocument.data.document));
+
+            o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = o.id, document = resultDocument.data });
+
+            return o;
+        }
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
         {
@@ -182,20 +216,20 @@
             return this.brandApiService.Run<ActivationConfirmResponse, OrderConfirmed>(this.PrepareRequest(new ActivationConfirmRequest(operation), token));
         }
 
-        public IApiResponse<Document> Document(OperationContext operation)
+        public IApiResponse<Domain.Model.Document.Document> Document(OperationContext operation)
         {
-            var data = operation.model as Document;
+            var data = operation.model as Domain.Model.Document.Document;
 
             AuthToken token = null;
 
             if (data.orderType == EOrderType.updateContract)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.login.username }));
+                var t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { username = data.login.username }));
                 t.Wait();
                 token = t.Result;
             }
 
-            return this.brandApiService.Run<DocumentResponse, Document>(this.PrepareRequest(new DocumentRequest(operation), token));
+            return this.brandApiService.Run<DocumentResponse, Domain.Model.Document.Document>(this.PrepareRequest(new DocumentRequest(operation), token));
         }
 
         public Consents GetConsents(OperationContext operation)

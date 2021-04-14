@@ -5,6 +5,13 @@
 
     public interface IAddDocumentToOrder
     {
+        Guid orderId { get; set; }
+
+        Document document { get; set; }
+    }
+
+    public class AddDocumentToOrder : IAddDocumentToOrder
+    {
         public Guid orderId { get; set; }
 
         public Document document { get; set; }
