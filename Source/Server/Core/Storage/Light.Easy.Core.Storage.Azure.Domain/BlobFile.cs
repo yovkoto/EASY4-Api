@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain
 {
-    public interface IBlobFile
+    public class BlobFile
     {
-        string ContainerName { get; }
+        public string ContainerName { get; set; }
 
-        byte[] Bytes { get; }
+        public byte[] Bytes { get; set; }
 
-        string BlobName { get; }
+        public string BlobName { get; set; }
 
-        string ContentType { get; }
+        public string ContentType { get; set; }
     }
 }

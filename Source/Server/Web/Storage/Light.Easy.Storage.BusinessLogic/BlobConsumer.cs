@@ -6,7 +6,7 @@
     using MassTransit;
     using System.Threading.Tasks;
 
-    public class BlobConsumer : IConsumer<IBlobFile>
+    public class BlobConsumer : IConsumer<BlobFile>
     {
         private readonly IStorageService storageService;
 
@@ -15,7 +15,7 @@
             this.storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
         }
 
-        public async Task Consume(ConsumeContext<IBlobFile> context)
+        public async Task Consume(ConsumeContext<BlobFile> context)
         {
             if (await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, context.Message.Bytes, context.Message.ContentType))
             {

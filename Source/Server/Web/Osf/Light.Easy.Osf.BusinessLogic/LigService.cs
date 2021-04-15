@@ -441,7 +441,7 @@
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
 
-                var client = this.bus.CreateRequestClient<IBlobFile>();
+                var client = this.bus.CreateRequestClient<BlobFile>();
 
                 using var request = client.Create(new
                 {

@@ -44,9 +44,9 @@ namespace Light.Easy.Storage.Web.Controllers
                 var data = await this.storageSerevice.GetByName(id, Constants.BlobContainers.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO() {
-                    contentType = doc.contentType,
-                    name = doc.name,
-                    binary = data.ToByteArray()
+                    contentType = data.ContentType,
+                    name = data.BlobName,
+                    binary = data.Bytes
                 };
 
                 return res;
