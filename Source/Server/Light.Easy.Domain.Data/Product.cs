@@ -18,6 +18,9 @@
         public int creditDebitType { get; set; }
 
         public virtual Brand brand { get; set; }
+        public int familyId { get; set; }
+
+        public virtual ProductFamily family { get; set; }
 
         public ICollection<ProductHardware> productHardware { get; set; }
 
