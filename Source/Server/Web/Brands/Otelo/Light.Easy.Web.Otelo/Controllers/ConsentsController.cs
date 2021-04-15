@@ -22,7 +22,7 @@
 
         [HttpGet]
         [Route("consents")]
-        public async Task<ActionResult> GetConsents(string market)
+        public async Task<IActionResult> GetConsents(string market)
         {
             return await EasyWrapper<Consents>.RunAuto<Consents, object>(() =>
             {

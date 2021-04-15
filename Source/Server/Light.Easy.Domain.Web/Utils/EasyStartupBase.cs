@@ -102,11 +102,6 @@
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
                 });
-                //.AddJsonOptions(opt =>
-                //{
-                //    opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
-                //    opt.JsonSerializerOptions.IgnoreNullValues = true;
-                //});
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {

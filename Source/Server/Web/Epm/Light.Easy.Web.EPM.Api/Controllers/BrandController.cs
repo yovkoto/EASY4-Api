@@ -39,7 +39,7 @@
         }
 
         [HttpGet("single/{brand}")]
-        public async Task<ActionResult<BrandDTO>> GetSingle(string brand)
+        public async Task<IActionResult> GetSingle(string brand)
         {
             Console.WriteLine("epm get:" + brand);
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
@@ -56,7 +56,7 @@
 
 
         [HttpGet("{brand}/product/{productId}")]
-        public async Task<ActionResult<BrandDTO>> Product(string brand, string productId)
+        public async Task<IActionResult> Product(string brand, string productId)
         {
             return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(async () =>
             {

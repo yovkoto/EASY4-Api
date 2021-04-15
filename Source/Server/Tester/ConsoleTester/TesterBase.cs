@@ -28,6 +28,7 @@
     using Microsoft.WindowsAzure.Storage.Shared.Protocol;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Serilog;
+    using Microsoft.EntityFrameworkCore;
 
     public abstract class TesterBase
     {
@@ -145,7 +146,11 @@
             MappingProfile.MapperInstance.Map(c, cc);
 
 
-            BookingDbContext ctx = new BookingDbContext(configuration);
+            //DbContext ctx = new DbContext(configuration);
+            var optionsBuilder = new DbContextOptionsBuilder<DbContext>();
+            optionsBuilder.UseSqlServer(this.configuration.GetConnectionString("easyDatabase"));
+
+            DbContext ctx = new DbContext(optionsBuilder.Options);
             BookingRepository br = new BookingRepository(ctx);
             OrderRepository or = new OrderRepository(ctx);
 

@@ -26,7 +26,7 @@
 
         [HttpGet]
         [Route("bookable-products")]
-        public async Task<ActionResult> GetBookableProducts(string market)
+        public async Task<IActionResult> GetBookableProducts(string market)
         {
             return await EasyWrapper<BookableProducts>.RunAuto<BookableProducts, object>(() =>
             {
@@ -45,7 +45,7 @@
 
         [HttpGet]
         //[Route("portfolio")]
-        public async Task<ActionResult> Get()
+        public async Task<IActionResult> Get()
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
@@ -60,7 +60,7 @@
 
         [HttpGet]
         [Route("mnp-providers")]
-        public async Task<ActionResult> MnpProviders()
+        public async Task<IActionResult> MnpProviders()
         {
             return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
             {
@@ -75,7 +75,7 @@
 
         [HttpGet]
         [Route("promotions")]
-        public async Task<ActionResult> GetPromotions(string market, string retailer)
+        public async Task<IActionResult> GetPromotions(string market, string retailer)
         {
             return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
             {

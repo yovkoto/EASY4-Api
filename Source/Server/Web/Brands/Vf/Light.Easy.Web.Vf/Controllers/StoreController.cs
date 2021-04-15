@@ -10,7 +10,7 @@
     {
         [HttpGet]
         [Route("{action}")]
-        public async Task<ActionResult> Portfolio()
+        public async Task<IActionResult> Portfolio()
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {

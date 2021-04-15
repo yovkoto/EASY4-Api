@@ -30,7 +30,7 @@
         }
 
         [HttpPost("{action}")]
-        public async Task<ActionResult> Login(OperationContextTyped<CustomerLogin> context)
+        public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
             return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
             {
@@ -45,7 +45,7 @@
         }
 
         [HttpPut("{action}")]
-        public async Task<ActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context) {
+        public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context) {
             return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
@@ -58,7 +58,7 @@
         }
 
         [HttpPut("{action}")]
-        public async Task<ActionResult> Options(OperationContextTyped<AddRemoveOptions> context)
+        public async Task<IActionResult> Options(OperationContextTyped<AddRemoveOptions> context)
         {
             return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<AddRemoveOptions>>(() =>
             {
@@ -72,7 +72,7 @@
         }
 
         [HttpPut("{action}")]
-        public async Task<ActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context)
+        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context)
         {
             return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
             {
@@ -86,7 +86,7 @@
         }
 
         [HttpPut("{action}")]
-        public async Task<ActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
+        public async Task<IActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
         {
             return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(() =>
             {
@@ -100,7 +100,7 @@
         }
 
         [HttpPut("{action}")]
-        public async Task<ActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
+        public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
             {
@@ -115,7 +115,7 @@
 
         [HttpGet]
         [Route("promotions")]
-        public async Task<ActionResult> GetPromotions(string market, string retailer)
+        public async Task<IActionResult> GetPromotions(string market, string retailer)
         {
             return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
             {

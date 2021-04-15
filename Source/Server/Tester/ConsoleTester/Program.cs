@@ -73,7 +73,7 @@
                     }
                     else if (s == "b")
                     {
-                        await new BookingTester().Run();
+                        //await new BookingTester().Run();
                     }
                     else if (s == "log")
                     {
