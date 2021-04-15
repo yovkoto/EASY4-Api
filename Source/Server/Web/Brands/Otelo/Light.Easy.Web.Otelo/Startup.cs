@@ -16,6 +16,7 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Web.Extensions;
+    using Microsoft.EntityFrameworkCore;
 
     public class Startup : EasyStartupBase
     {
@@ -36,8 +37,6 @@
                 (typeof(OteloCacheCleanConsumer), typeof(OteloCacheCleanConsumerDefinition))
             });
 
-            //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
-
 
             services.AddScoped<IPortfolioService, PortfolioService>();
             services.AddScoped<IBrandContainerService, OteloBrandService>();
@@ -46,7 +45,8 @@
             services.AddScoped<IStoreWebService, StoreWebService>();
             services.AddScoped<IPortfolioService, PortfolioService>();
 
-            //services.AddSqlServerDb<BookingDbContext>();
+            //services.AddScoped<DbContext, BookingDbContext>();
+            services.AddSqlServerDb<BookingDbContext>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();

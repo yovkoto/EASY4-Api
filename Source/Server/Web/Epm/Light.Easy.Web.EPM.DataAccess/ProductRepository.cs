@@ -6,9 +6,9 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class ProductRepository : EntityFrameworkReadRepository<Product, int, EpmDbContext>, IProductRepository
+    public class ProductRepository : EntityFrameworkReadRepository<Product, int, DbContext>, IProductRepository
     {
-        private readonly EpmDbContext dbContext;
+        private readonly DbContext dbContext;
 
         public ProductRepository(EpmDbContext dbContext)
             : base()
@@ -16,7 +16,7 @@
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Product> GetEntities(EpmDbContext context)
+        protected override DbSet<Product> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Product>();
         }
@@ -26,7 +26,7 @@
             return entity.id;
         }
 
-        protected override EpmDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }

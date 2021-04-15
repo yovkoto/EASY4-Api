@@ -6,17 +6,17 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class HardwareRepository : EntityFrameworkReadRepository<Hardware, int, EpmDbContext>, IHardwareRepository
+    public class HardwareRepository : EntityFrameworkReadRepository<Hardware, int, DbContext>, IHardwareRepository
     {
-        private readonly EpmDbContext dbContext;
+        private readonly DbContext dbContext;
 
-        public HardwareRepository(EpmDbContext dbContext)
+        public HardwareRepository(DbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Hardware> GetEntities(EpmDbContext context)
+        protected override DbSet<Hardware> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Hardware>();
         }
@@ -26,7 +26,7 @@
             return entity.id;
         }
 
-        protected override EpmDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }

@@ -6,9 +6,9 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class OptionRepository : EntityFrameworkReadRepository<Option, int, EpmDbContext>, IOptionRepository
+    public class OptionRepository : EntityFrameworkReadRepository<Option, int, DbContext>, IOptionRepository
     {
-        private readonly EpmDbContext dbContext;
+        private readonly DbContext dbContext;
 
         public OptionRepository(EpmDbContext dbContext)
             : base()
@@ -16,7 +16,7 @@
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Option> GetEntities(EpmDbContext context)
+        protected override DbSet<Option> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Option>();
         }
@@ -26,7 +26,7 @@
             return entity.id;
         }
 
-        protected override EpmDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }

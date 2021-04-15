@@ -32,7 +32,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         readonly CustomerService customerService;
         private readonly IBus bus;
 
-        public OteloBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ICache cache, IBookingService bookingService, IBus bus) : base(brandApiService, bookingService, cache)
+        public OteloBrandService(IBrandApiService brandApiService, 
+            IStoreWebService storeWebService, 
+            ICache cache, 
+            IBookingService bookingService, 
+            IBus bus) : base(brandApiService, bookingService, cache)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);

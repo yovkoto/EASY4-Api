@@ -7,9 +7,9 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class BrandRepository : EntityFrameworkReadRepository<Brand, int, EpmDbContext>, IBrandRepository
+    public class BrandRepository : EntityFrameworkReadRepository<Brand, int, DbContext>, IBrandRepository
     {
-        private readonly EpmDbContext dbContext;
+        private readonly DbContext dbContext;
 
         public BrandRepository(EpmDbContext dbContext)
             : base()
@@ -17,7 +17,7 @@
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Brand> GetEntities(EpmDbContext context)
+        protected override DbSet<Brand> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Brand>();
         }
@@ -27,7 +27,7 @@
             return entity.id;
         }
 
-        protected override EpmDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }

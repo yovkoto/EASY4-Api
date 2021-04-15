@@ -149,8 +149,9 @@
             //DbContext ctx = new DbContext(configuration);
             var optionsBuilder = new DbContextOptionsBuilder<DbContext>();
             optionsBuilder.UseSqlServer(this.configuration.GetConnectionString("easyDatabase"));
+            //optionsBuilder.Options
 
-            DbContext ctx = new DbContext(optionsBuilder.Options);
+            BookingDbContext ctx = new BookingDbContext(this.configuration);
             BookingRepository br = new BookingRepository(ctx);
             OrderRepository or = new OrderRepository(ctx);
 
