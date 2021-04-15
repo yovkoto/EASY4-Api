@@ -97,16 +97,16 @@
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
-                //.AddNewtonsoftJson(options =>
-                //{
-                //    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                //    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-                //})
-                .AddJsonOptions(opt =>
+                .AddNewtonsoftJson(options =>
                 {
-                    opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
-                    opt.JsonSerializerOptions.IgnoreNullValues = true;
+                    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+                    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
                 });
+                //.AddJsonOptions(opt =>
+                //{
+                //    opt.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+                //    opt.JsonSerializerOptions.IgnoreNullValues = true;
+                //});
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {

@@ -16,7 +16,7 @@
 
         public DateTime? birthday { get; set; }
 
-        [JsonConverter(typeof(StringEnumConverter))]
+        // [JsonConverter(typeof(StringEnumConverter))]
         public ECustomerLoginType type { get; set; }
 
         public string customerId { get; set; }
