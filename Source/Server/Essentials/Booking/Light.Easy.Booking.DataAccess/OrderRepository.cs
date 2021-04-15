@@ -4,7 +4,6 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -51,7 +50,9 @@
             }
         }
 
-        public async Task<Order> AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document)
+        public async Task<Order> AddDocument(Guid orderId, 
+            string username,
+            Easy.Domain.Shared.Models.Document document)
         {
             var order = await this.GetEntityAsync(orderId);
 
@@ -62,6 +63,7 @@
 
                 order.documents.Add(new Document()
                 {
+                    username = username,
                     created = DateTime.Now,
                     documentType = document.type,
                     contentType = document.contentType,

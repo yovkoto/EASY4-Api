@@ -27,9 +27,9 @@
             //await this.RunBelated();
             //await this.RunTariffChange();
             //await this.RunCancelation();
-            //await this.RunTariffOption();
+            await this.RunTariffOption();
             //this.RunEC();
-            await this.RunBNT();
+            //await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 

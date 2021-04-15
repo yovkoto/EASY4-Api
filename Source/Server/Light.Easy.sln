@@ -185,7 +185,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.BusinessLogi
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Dsl.Domain", "Web\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj", "{DE578B5A-3334-45B5-AFDD-CF577B174A8A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Cable.BusinessLogic.Abstractions", "Web\Brands\Cable\Light.Easy.Cable.BusinessLogic.Abstractions\Light.Easy.Cable.BusinessLogic.Abstractions.csproj", "{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cable.BusinessLogic.Abstractions", "Web\Brands\Cable\Light.Easy.Cable.BusinessLogic.Abstractions\Light.Easy.Cable.BusinessLogic.Abstractions.csproj", "{46F7F549-D8E8-42E0-AD39-586F7FA14EC7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

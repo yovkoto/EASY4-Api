@@ -12,6 +12,20 @@
         void AppendError(EasyException error);
     }
 
+    public interface IAccessVoid
+    {
+        string username { get; set; }
+    }
+
+    public interface IContainsBinary
+    { 
+        byte[] binary { get; }
+
+        string contentType { get; }
+
+        string name { get; }
+    }
+
     public interface IBusObject
     {
         ERequestState state { get; set; }

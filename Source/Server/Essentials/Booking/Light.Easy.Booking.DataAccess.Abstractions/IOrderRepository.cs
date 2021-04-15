@@ -7,7 +7,7 @@
 
     public interface IOrderRepository : IReadWriteRepository<Order, Guid>
     {
-        Task<Order> AddDocument(Guid orderId, Easy.Domain.Shared.Models.Document document);
+        Task<Order> AddDocument(Guid orderId, string username, Easy.Domain.Shared.Models.Document document);
 
         Task<Order> GetEntityAsync(Guid orderId);
     }

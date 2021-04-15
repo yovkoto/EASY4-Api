@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Log.DataAccess
+﻿namespace Light.Easy.Booking.DataAccess
 {
     using Light.Easy.Booking.Domain;
     using Microsoft.Extensions.Configuration;

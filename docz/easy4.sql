@@ -398,10 +398,11 @@ create table booking.Document (
 
 	contentType varchar(63),
 
+	username varchar(63),
+
 	contractId	int null foreign key references booking.contract(id),
 	orderId		uniqueidentifier null foreign key references booking.[Order](id)
 );
-
 
 
 /*log*/
@@ -706,6 +707,8 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 -- select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where brand = 'kabel' and url like '%contract%' order by l_id desc;
 -- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
+select * from booking.document;
+
 select newid();
 
 select top 10 * from booking.process order by created desc;
@@ -716,8 +719,12 @@ select top 10 * from booking.customer order by id desc;
 select top 10 * from booking.customer where id = 18;
 select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-A9E3DE395085' order by created desc;
 
+insert into protokoll(app_user, log_date, scope, action) values('STEFAN', SYSDATE, 'Login', 'Passwort reset');
+
+
 select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
-select top 10  * from [log].[WebRequest] where id > 1051 order by id desc;
+select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
+select top 20  * from [log].[WebRequest] where id > 1051 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '2865B90E-0AD1-4684-BAAF-45394A04DBCE' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;

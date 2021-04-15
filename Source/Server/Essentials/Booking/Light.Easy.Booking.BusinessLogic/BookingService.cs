@@ -68,7 +68,7 @@
 
         public OrderDTO AddDocumentToOrder(IAddDocumentToOrder model)
         {
-            return mapper.Map<OrderDTO>(this.orderReposiotry.AddDocument(model.orderId, model.document));
+            return mapper.Map<OrderDTO>(this.orderReposiotry.AddDocument(model.orderId, model.username, model.document));
         }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)

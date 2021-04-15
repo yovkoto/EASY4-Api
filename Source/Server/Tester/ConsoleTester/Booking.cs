@@ -1,7 +1,7 @@
 ﻿namespace ConsoleTester
 {
+    using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.Domain;
-    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.Extensions.Configuration;
     using System;
     using System.Collections.Generic;

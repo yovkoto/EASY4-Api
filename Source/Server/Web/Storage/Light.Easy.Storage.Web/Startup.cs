@@ -1,5 +1,7 @@
 namespace Light.Easy.Storage.Web
 {
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Core.Storage.Azure.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
@@ -10,6 +12,7 @@ namespace Light.Easy.Storage.Web
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using System;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -25,6 +28,10 @@ namespace Light.Easy.Storage.Web
             this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer) });
 
             services.AddScoped<IStorageService, StorageService>();
+
+            services.AddSqlServerDb<BookingDbContext>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IDocumentRepository, DocumentRepository>();
 
             services.AddControllers();
         }

@@ -4,6 +4,11 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Common.Enums;
 
+    public class DocumentActionResultDTO : DocumentDTO, IContainsBinary
+    {
+        public byte[] binary { get; set; }
+    }
+
     public class DocumentDTO : BaseModelContext<string>, IContainsError
     {
 

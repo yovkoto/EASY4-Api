@@ -1,25 +1,26 @@
 ﻿using Light.Easy.Booking.DataAccess.Abstractions;
 using Light.Easy.Booking.Domain;
 using Light.Easy.Domain.DataAccess;
-using Light.Easy.Web.Log.DataAccess;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Light.Easy.Booking.DataAccess
 {
-    public class DocumentRepository : EntityFrameworkReadWriteRepository<Document, Guid, BookingDbContext>, IDocumentRepository
+    public class DocumentRepository : EntityFrameworkReadWriteRepository<Document, Guid, DbContext>, IDocumentRepository
     {
-        private readonly BookingDbContext dbContext;
+        //private readonly BookingDbContext dbContext;
+        private readonly DbContext dbContext;
 
-        public DocumentRepository(BookingDbContext dbContext)
+        public DocumentRepository(DbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Document> GetEntities(BookingDbContext context)
+        protected override DbSet<Document> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Document>();
         }
@@ -29,9 +30,14 @@ namespace Light.Easy.Booking.DataAccess
             return entity.id;
         }
 
-        protected override BookingDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }
+
+        public async Task<Document> GetByName(string name) => 
+            await this.Query()
+                .Where(x => x.name == name)
+                .FirstOrDefaultAsync();
     }
 }

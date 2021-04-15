@@ -11,7 +11,6 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
-    using Light.Easy.Web.Log.DataAccess;
     using Microsoft.Extensions.Configuration;
     using AutoMapper;
     using Light.Easy.Domain.Services.Mapping;

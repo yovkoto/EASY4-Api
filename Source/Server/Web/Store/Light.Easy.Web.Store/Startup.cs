@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Web;
-    using Light.Easy.Web.Log.DataAccess;
     using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;

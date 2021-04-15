@@ -7,6 +7,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
     using System;
+    using System.IO;
     using System.Net;
     using System.Threading.Tasks;
 
@@ -21,10 +22,6 @@
         where T : new()
     {
         public T data { get; set; }
-
-        //public EStatus Status { get; private set; }
-
-        //public EasyException Exception { get; set; }
 
         public static async Task<TResult> RunAsync<TResult>(Func<TResult> runnable)
             where TResult : new() 
@@ -144,10 +141,11 @@
             };
         }
 
-        static ContentResult GetResult(object data)
+        static IActionResult GetResult(object data)
         {
             var e = data as IContainsError;
             var output = data;
+            bool isfile = false;
 
             if (e.error == null)
             {
@@ -157,21 +155,37 @@
                 {
                     output = ec.GetData();
                 }
+
+                if (data is IContainsBinary)
+                {
+                    isfile = true;
+                }
             }
             else
             {
                 output = e.error.GetError();
             }
 
-            return new ContentResult()
+            if (isfile)
             {
-                Content = JsonConvert.SerializeObject(output),
-                ContentType = Constants.HttpContentType.ApplicationJson,
-                StatusCode = (int)(e.error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
-            };
+                var file = data as IContainsBinary;
+                return new FileStreamResult(new MemoryStream(file.binary), file.contentType)
+                {
+                    FileDownloadName = file.name
+                };
+            }
+            else
+            {
+                return new ContentResult()
+                {
+                    Content = JsonConvert.SerializeObject(output),
+                    ContentType = Constants.HttpContentType.ApplicationJson,
+                    StatusCode = (int)(e.error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
+                };
+            }
         }
 
-        public static async Task<ContentResult> RunAuto<S, V>(
+        public static async Task<IActionResult> RunAuto<S, V>(
             Func<S> runnable,
             V model,
             Action<S> completer,
@@ -191,7 +205,7 @@
             return EasyWrapper<S>.GetResult(rapi);
         }
 
-        public static async Task<ContentResult> RunAutoAsync<S, V>(
+        public static async Task<IActionResult> RunAutoAsync<S, V>(
             Func<Task<S>> runnable,
             V model,
             Action<S> completer,

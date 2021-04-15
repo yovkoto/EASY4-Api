@@ -6,7 +6,6 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.Log.DataAccess;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Messaging;
     using Microsoft.AspNetCore.Builder;
