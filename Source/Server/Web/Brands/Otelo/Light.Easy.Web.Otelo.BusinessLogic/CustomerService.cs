@@ -128,13 +128,26 @@
                             .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                             .ToList();
 
+                    contract.bookableOptions =
+                        bookable.data.options
+                            .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
+                            .ToList();
+
+                    var promotions = this.brandApiService
+                        .Run<CustomerPromotionsResponse, PromotionList>(
+                            this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
+
+                    if (promotions.ok)
+                    {
+                        await this.dealerCache.Init(operation.principal);
+
+                        contract = await this.dealerCache
+                            .GetPortfolioForCustomer(
+                                contract, (List<Promotion>)promotions.data.GetData());
+                    }
+
                     if (res.customer.market == EMarket.PUA)
                     {
-                        contract.bookableOptions =
-                            bookable.data.options
-                                .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
-                                .ToList();
-
                         //load topups
                         contract.topup = new TopupDTO();
 
@@ -151,23 +164,10 @@
                             .Run<TopupAutoResponse, TopupAutoDTO>(
                                 this.PrepareRequest(new TopupAutoRequest(operation), token));
 
-                        if (single.ok)
+                        if (auto.ok)
                         {
-                            contract.topup.single = single.data;
+                            contract.topup.auto = auto.data;
                         }
-                    }
-
-                    var promotions = this.brandApiService
-                        .Run<CustomerPromotionsResponse, PromotionList>(
-                            this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
-
-                    if (promotions.ok)
-                    {
-                        await this.dealerCache.Init(operation.principal);
-
-                        contract = await this.dealerCache
-                            .GetPortfolioForCustomer(
-                                contract, (List<Promotion>)promotions.data.GetData());
                     }
 
                     var payment = this.brandApiService
