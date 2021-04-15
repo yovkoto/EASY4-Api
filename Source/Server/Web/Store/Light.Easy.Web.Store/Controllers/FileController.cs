@@ -35,7 +35,7 @@
             });
 
             var response = await request.GetResponse<IBlobFileDownloadResponse>();
-            using var mem = new MemoryStream(response.Message.Data.Bytes);
+            var mem = new MemoryStream(response.Message.Data.Bytes);
             return new FileStreamResult(mem, response.Message.Data.ContentType);
         }
     }
