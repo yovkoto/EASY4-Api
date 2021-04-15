@@ -33,7 +33,7 @@ namespace Light.Easy.Web.EPM.Api
             });
 
             services
-                .AddSqlServerDb<EpmDbContext>(this.configuration)
+                .AddSqlServerDb<EpmDbContext>()
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IProductRepository, ProductRepository>()

@@ -38,7 +38,7 @@
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
             services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
 
-            services.AddSqlServerDb<BookingDbContext>(this.configuration);
+            services.AddSqlServerDb<BookingDbContext>();
 
             services.AddScoped<IStoreService, StoreService>();
             services.AddScoped<IBookingRepository, BookingRepository>();

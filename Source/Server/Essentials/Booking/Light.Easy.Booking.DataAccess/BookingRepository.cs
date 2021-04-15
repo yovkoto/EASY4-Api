@@ -7,17 +7,17 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class BookingRepository : EntityFrameworkReadWriteRepository<Process, Guid, BookingDbContext>, IBookingRepository
+    public class BookingRepository : EntityFrameworkReadWriteRepository<Process, Guid, DbContext>, IBookingRepository
     {
-        private readonly BookingDbContext dbContext;
+        private readonly DbContext dbContext;
 
-        public BookingRepository(BookingDbContext dbContext)
+        public BookingRepository(DbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Process> GetEntities(BookingDbContext context)
+        protected override DbSet<Process> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Process>();
         }
@@ -27,7 +27,7 @@
             return entity.id;
         }
 
-        protected override BookingDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }

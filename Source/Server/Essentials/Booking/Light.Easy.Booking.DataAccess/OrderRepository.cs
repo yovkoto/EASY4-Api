@@ -11,17 +11,17 @@
     using System.Linq;
     using System.Threading.Tasks;
 
-    public class OrderRepository : EntityFrameworkReadWriteRepository<Order, Guid, BookingDbContext>, IOrderRepository
+    public class OrderRepository : EntityFrameworkReadWriteRepository<Order, Guid, DbContext>, IOrderRepository
     {
-        BookingDbContext dbContext;
+        private readonly DbContext dbContext;
 
-        public OrderRepository(BookingDbContext dbContext)
+        public OrderRepository(DbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         }
 
-        protected override DbSet<Order> GetEntities(BookingDbContext context)
+        protected override DbSet<Order> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Order>();
         }
@@ -31,7 +31,7 @@
             return entity.id;
         }
 
-        protected override BookingDbContext GetDbContext()
+        protected override DbContext GetDbContext()
         {
             return this.dbContext;
         }

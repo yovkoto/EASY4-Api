@@ -33,7 +33,7 @@
 
     public class AvailabilityState : SagaStateMachineInstance
     {
-        public int CurrentState { get; set; }
+        public string CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }
 
@@ -54,6 +54,8 @@
     {
         public AvailabilityStateMachine(ILogger<AvailabilityStateMachine> logger)
         {
+            InstanceState(x => x.CurrentState);
+
             Event(() => AvailabilityRequest, e => e
                 .CorrelateBy((instance, context) => instance.Brand == context.Message.Brand && instance.CallbackUrl == context.Message.CallbackUrl)
                 .SelectId(x => Guid.NewGuid()));
@@ -65,8 +67,6 @@
                 x.Delay = TimeSpan.FromMilliseconds(60 * 1000);
                 x.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
             });
-
-            InstanceState(x => x.CurrentState, this.Submitted);
 
             Initially(
                 When(AvailabilityRequest)
