@@ -4,8 +4,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
@@ -15,37 +14,31 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
-    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Light.Easy.Web.Otelo.Domain.Model.Document;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
+    using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
         readonly IStoreWebService storeWebService;
-        readonly IContractCancellationService cancellationService;
+        // readonly IContractCancellationService cancellationService;
         readonly IPortfolioService portfolioService;
-        readonly IStorageService storageService;
 
         readonly CustomerService customerService;
+        private readonly IBus bus;
 
-        public OteloBrandService(
-            IBrandApiService brandApiService,
-            IStoreWebService storeWebService,
-            ICache cache,
-            IBookingService bookingService,
-            IStorageService storageService) : base(brandApiService, bookingService, cache) 
+        public OteloBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ICache cache, IBookingService bookingService, IBus bus) : base(brandApiService, bookingService, cache)
         {
             this.storeWebService = storeWebService;
-            this.storageService = storageService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
             this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
+            this.bus = bus;
         }
 
         public async Task<ProcessDTO> Login(OperationContext context)
@@ -182,10 +175,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
-            await this.storageService.Save(resultDocument.data.name,
-                BlobContainers.Contracts,
-                Convert.FromBase64String(resultDocument.data.document),
-                resultDocument.data.contentType);
+            var client = this.bus.CreateRequestClient<IBlobFile>();
+
+            using var request = client.Create(new
+            {
+                ContainerName = BlobContainers.Contracts,
+                BlobName = resultDocument.data.name,
+                ContentType = "application/pdf",
+                Bytes = Convert.FromBase64String(resultDocument.data.document)
+            });
+
+            var response = await request.GetResponse<IBlobFileSaved<string>>();
+            var savedId = response.Message.Id;
 
             o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
 

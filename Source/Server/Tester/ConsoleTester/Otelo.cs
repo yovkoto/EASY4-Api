@@ -12,14 +12,15 @@
     using System.Threading.Tasks;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Data.DTO;
+    using MassTransit;
 
     public class OteloTester : TesterBase
     {
         OteloBrandService brandOtelo;
 
-        public OteloTester() : base("otelo")
+        public OteloTester(IBus bus) : base("otelo")
         {
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService, this.storage);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService, bus);
         }
 
         public override async Task Run() {

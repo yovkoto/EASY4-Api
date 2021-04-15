@@ -1,14 +1,4 @@
-﻿using Light.Easy.Booking.DataAccess.Abstractions;
-using Light.Easy.Brand.Abstractions;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Web.Otelo.Domain.Model.Booking;
-using Light.Easy.Web.Otelo.Domain.Response;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     //public class OteloBookingService
     //{

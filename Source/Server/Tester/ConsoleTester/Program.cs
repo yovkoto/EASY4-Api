@@ -69,7 +69,7 @@
                     }
                     else if (s == "o")
                     {
-                        await new OteloTester().Run();
+                        await new OteloTester(host.Services.GetRequiredService<IBus>()).Run();
                     }
                     else if (s == "b")
                     {

@@ -43,13 +43,12 @@
             //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
 
-            services.AddSingleton<IPortfolioService, PortfolioService>();
-
+            services.AddScoped<IPortfolioService, PortfolioService>();
             services.AddScoped<IBrandContainerService, OteloBrandService>();
 
-            services.AddSingleton<IBrandApiService, BrandApiService>();
-            services.AddSingleton<IStoreWebService, StoreWebService>();
-            services.AddSingleton<IPortfolioService, PortfolioService>();
+            services.AddScoped<IBrandApiService, BrandApiService>();
+            services.AddScoped<IStoreWebService, StoreWebService>();
+            services.AddScoped<IPortfolioService, PortfolioService>();
 
             services.AddSqlServerDb<BookingDbContext>();
             services.AddScoped<IBookingRepository, BookingRepository>();
@@ -61,8 +60,6 @@
 
             services.AddScoped<IContractCancellationRepository, ContractCancellationRepository>();
             services.AddScoped<IContractCancellationService, ContractCancellationService>();
-
-            services.AddSingleton<ICache, Cache>();
         }
     }
 }
