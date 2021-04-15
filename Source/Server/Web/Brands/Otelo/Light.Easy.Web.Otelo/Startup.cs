@@ -19,6 +19,7 @@
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -50,7 +51,7 @@
             services.AddSingleton<IStoreWebService, StoreWebService>();
             services.AddSingleton<IPortfolioService, PortfolioService>();
 
-            services.AddDbContext<BookingDbContext>(options => options.UseSqlServer(BookingDbContext.ContextKey));
+            services.AddSqlServerDb<BookingDbContext>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();

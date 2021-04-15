@@ -7,7 +7,6 @@
 
     public class BookingDbContext : SqlServerDbContext
     {
-        public const string ContextKey = "Booking";
         private readonly string connectionString;
 
         public BookingDbContext(IConfiguration configuration)
