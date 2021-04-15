@@ -63,6 +63,11 @@
                 .WithMany(x => x.products)
                 .HasForeignKey(x => x.brandId);
 
+            modelBuilder.Entity<Product>()
+                .HasOne(x => x.family)
+                .WithMany(x => x.products)
+                .HasForeignKey(x => x.familyId);
+
             modelBuilder.Entity<Option>()
                 .HasOne(x => x.brand)
                 .WithMany(x => x.options)

@@ -16,6 +16,7 @@ drop table dbo.storeproduct;
 drop table dbo.storehardware;
 drop table dbo.StoreOption;
 drop table dbo.storebrand;
+drop table dbo.StoreProductFamily;
 
 drop table [type].[businesscase] ;
 drop table [type].[activationtype] ;
@@ -64,6 +65,14 @@ create table StoreProduct
 	activationFee int null,
 	monthlyFee int null,
 );
+
+create table StoreProductFamily
+(
+	id int identity(1,1) primary key,
+	[name] varchar(63) NULL,
+	sort [int] NULL,
+)
+
 
 set identity_insert StoreProduct on; 
 insert into StoreProduct(id, brandId, [key], name, activationFee) values(1, 1, 't_1', 'Tariff 1', 1999);
@@ -189,3 +198,4 @@ create table [log].[WebRequest]
 	request varchar(max),
 	response varchar(max)
 );
+

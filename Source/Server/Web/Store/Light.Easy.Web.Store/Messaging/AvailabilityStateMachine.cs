@@ -93,7 +93,7 @@
                 {
                     using HttpClient client = new HttpClient();
                     await client.PostAsync(x.Instance.CallbackUrl, JsonContent.Create(x.Data.Data));
-                    logger.LogInformation($"Finished availibility request ({x.Data.CorrelationId}): {x.Data.Data.Products.Count} products");
+                    logger.LogInformation($"Finished availibility request ({x.Data.CorrelationId}): {x.Data.Data?.Products?.Count} products");
                 })
                 .Finalize());
 
