@@ -201,9 +201,9 @@
             }
             else if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.AzureServiceBus)
             {
-                bus = Bus.Factory.CreateUsingAzureServiceBus(cfg =>
+                bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
                 {
-                    cfg.UseMessageData(messageDataRepository);
+                    asb.UseMessageData(messageDataRepository);
 
                     AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
                     {
@@ -225,23 +225,25 @@
                         TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}")
                     };
 
-                    cfg.Host(settings);
+                    asb.Host(settings);
 
                     // cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
                     // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
-                    cfg.UseHealthCheck(context);
+                    asb.UseHealthCheck(context);
 
                     if (consumers != null)
                     {
-                        consumers.ForEach(consumer => cfg.ReceiveEndpoint(consumer.FullName, endpoint =>
+                        consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
                             endpoint.ConfigureConsumer(context, consumer);
                         }));
                     }
 
-                    cfg.UseDelayedExchangeMessageScheduler();
-                    cfg.UseInMemoryOutbox();
-                    cfg.ConfigureEndpoints(context);
+                    asb.UseServiceBusMessageScheduler();
+                    // cfg.UseDelayedExchangeMessageScheduler(); // only for rabbit mq delete this .....
+
+                    asb.UseInMemoryOutbox();
+                    asb.ConfigureEndpoints(context);
                 });
             }
 
