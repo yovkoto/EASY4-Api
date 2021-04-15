@@ -145,6 +145,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
         }
 
+        public async Task<ProcessDTO> Sync(OperationContext context) {
+            var model = context.model as ProcessDTO;
+
+            var p = this.bookingService.Auto(model);
+
+            return p;
+        }
+
         /// <summary>
         /// Thie method will be caled for all api orders - bnt, vvl, tw, berlated and option
         /// </summary>

@@ -264,6 +264,7 @@
         };
 
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
+            id = Guid.NewGuid(),
             config = new OrderConfigDTO()
             {
                 msisdn = "491620041035", //"491620041382",
@@ -402,11 +403,12 @@
 
         public static ProcessDTO OteloBntProcess => new ProcessDTO()
         {
+            id = Guid.NewGuid(),
             orders = new List<OrderDTO>()
                     {
                         DemoOrder.OteloOrderBnt, 
-                        DemoOrder.OteloOrderBntMnp,
-                        DemoOrder.OteloOrderPrepaidBnt,
+                        //DemoOrder.OteloOrderBntMnp,
+                        //DemoOrder.OteloOrderPrepaidBnt,
                     },
             creator = "9999999-004",
             created = DateTime.Now,

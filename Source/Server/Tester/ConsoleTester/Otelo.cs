@@ -262,7 +262,7 @@
             {
                 id = Guid.NewGuid(),
                 principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess.orders[0], //bnt, bntPort, postpaidBnt,
+                model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
                 data = new OperationData()
                 {
                     clientIp = "83.169.48.67",
@@ -273,6 +273,10 @@
                     type = EOperationResponse.Bus
                 }
             };
+
+            var p = await brandOtelo.Sync(context);
+
+            context.model = p.orders[0];
 
             var resAct = brandOtelo.Order(context);
 

@@ -19,7 +19,7 @@
         /// <inheritdoc/>
         public virtual TEntity Add(TEntity entity)
         {
-            using var dbContext = this.GetDbContext();
+            var dbContext = this.GetDbContext();
             this.GetEntities(dbContext).Add(entity);
 
             dbContext.SaveChanges();

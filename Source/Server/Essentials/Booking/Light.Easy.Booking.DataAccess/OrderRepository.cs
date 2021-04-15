@@ -13,7 +13,7 @@
 
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, Guid, BookingDbContext>, IOrderRepository
     {
-        private readonly BookingDbContext dbContext;
+        BookingDbContext dbContext;
 
         public OrderRepository(BookingDbContext dbContext)
             : base()
