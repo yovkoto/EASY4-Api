@@ -213,7 +213,7 @@
 
             context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
-                orderType = EOrderType.updateContract, //EOrderType.preactive,
+                orderType = EOrderType.service, //EOrderType.updateContract, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 login = new CustomerLogin()
                 {
@@ -228,7 +228,7 @@
             {
                 orderType = EOrderType.service, //EOrderType.preactive,
                 processId = resAct.data.processId,
-                msisdn = DemoOrder.ContractExistingPostpaid.msisdn,
+                msisdn = DemoOrder.OteloLoginPostpaidVVL.username,
 
                 contractSummaryConfirmed = true,
                 consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()

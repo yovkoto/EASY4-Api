@@ -238,7 +238,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             AuthToken token = null;
 
-            if (data.orderType == EOrderType.updateContract)
+            if (data.orderType == EOrderType.updateContract || data.orderType == EOrderType.service)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { username = data.login.username }));
                 t.Wait();
