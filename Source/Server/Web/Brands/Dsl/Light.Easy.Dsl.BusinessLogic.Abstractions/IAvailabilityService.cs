@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic.Abstractions
 {
+    using Light.Easy.Domain.Messaging.Responses;
     using System.Threading.Tasks;
 
     public interface IAvailabilityService
     {
-        Task GetAvailabilityAsync(string city, string zip, string street);
+        Task<AvailabilityBrand> GetAvailabilityAsync(string city, string zip, string street);
     }
 }
