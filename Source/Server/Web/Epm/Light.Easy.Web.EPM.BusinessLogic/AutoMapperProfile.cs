@@ -8,6 +8,15 @@ namespace Light.Easy.Web.EPM.BusinessLogic
     {
         public AutoMapperProfile()
         {
+            this.CreateMap<Product, ProductDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.key));
+
+            this.CreateMap<Option, OptionDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.key));
+
+            this.CreateMap<Hardware, HardwareDTO>()
+                .ForMember(t => t.id, s => s.MapFrom(d => d.key));
+
             this.CreateMap<ProductProperty, PropertyDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.property.name))
                 .ForMember(t => t.value, s => s.MapFrom(d => d.value));

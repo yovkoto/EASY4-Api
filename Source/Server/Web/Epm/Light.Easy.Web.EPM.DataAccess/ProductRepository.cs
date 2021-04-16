@@ -10,7 +10,7 @@
     {
         private readonly DbContext dbContext;
 
-        public ProductRepository(EpmDbContext dbContext)
+        public ProductRepository(DbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));

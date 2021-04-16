@@ -11,7 +11,7 @@
     {
         private readonly DbContext dbContext;
 
-        public BrandRepository(EpmDbContext dbContext)
+        public BrandRepository(DbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
@@ -20,6 +20,21 @@
         protected override DbSet<Brand> GetEntities(DbContext context)
         {
             return this.GetDbContext().Set<Brand>();
+        }
+
+        public DbSet<ProductHardware> GetProductHardware()
+        {
+            return this.GetDbContext().Set<ProductHardware>();
+        }
+
+        public DbSet<OptionMap> GetMaps()
+        {
+            return this.GetDbContext().Set<OptionMap>();
+        }
+
+        public DbSet<OptionExclude> GetExcludes()
+        {
+            return this.GetDbContext().Set<OptionExclude>();
         }
 
         protected override int GetKey(Brand entity)

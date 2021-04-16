@@ -20,10 +20,27 @@
             {
                 id = brand.key,
                 name = brand.name,
+                maps = new List<OptionMapDTO>(),
                 products = brand.products == null ? new List<ProductDTO>() : brand.products.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList(),
                 options = brand.options == null ? new List<OptionDTO>() : brand.options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
                 hardware = brand.hardware == null ? new List<HardwareDTO>() : brand.hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
             };
+
+            res.maps = brand.maps
+                .Join(brand.productHardware, m => m.productHardwareId, ph => ph.id, (m, ph) => new { M = m, PH = ph })
+                .Join(brand.products, x => x.PH.productId, p => p.id, (x, p) => new { PH = x.PH, M = x.M, P = p })
+                .Join(brand.hardware, x => x.PH.hardwareId, h => h.id, (x, h) => new { PH = x.PH, M = x.M, P = x.P, H = h })
+                .Join(brand.options, x => x.M.optionId, o => o.id, (x, o) => new { PH = x.PH, M = x.M, P = x.P, H = x.H, O = o })
+                .Select(x => new OptionMapDTO()
+                {
+                    productId = x.P.key,
+                    optionId = x.O.key,
+                    hardwareId = x.H.key,
+                    businessCase = x.PH.BusinessCase,
+                    activationType = x.PH.ActivationType,
+                    mandatory = x.M.mandatory ?? false
+                })
+                .ToList();
 
             /*
             foreach (var product in brand.products)

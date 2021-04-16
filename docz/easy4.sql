@@ -136,8 +136,8 @@ create table epm.ProductHardware
 	productId int foreign key references epm.Product(id)	,
 	hardwareId int foreign key references epm.Hardware(id)	,
 
-	businessCases int not null	, /* bnt = 1, vvl = 2 etc */
-	activationType int not null
+	businessCaseId int not null	, /* bnt = 1, vvl = 2 etc */
+	activationTypeId int not null
 );
 
 create table epm.OptionMap(
@@ -404,7 +404,6 @@ create table booking.Document (
 	orderId		uniqueidentifier null foreign key references booking.[Order](id)
 );
 
-
 /*log*/
 create table [log].[WebRequest]
 (
@@ -446,8 +445,8 @@ create table [log].[Journal]
 	message varchar(max)
 );
 
-
-
+sp_rename 'epm.product.family_id', 'familyId'
+select * from epm.product
 
 /*transfer*/
 DELETE o
@@ -472,7 +471,7 @@ select l_key, name, monthly_fee, activation_fee, 2 from otelo_Raw..epm_Act_sub w
 insert into epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
 select l_key, name, monthly_fee, activation_fee, 2, type_id from otelo_Raw..epm_act_service where brand_id = 2;
 
-insert into epm.producthardware(productId, hardwareId, activationType, businessCases) 
+insert into epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId) 
 select 
 	pt.id,
 	st.id,
@@ -523,7 +522,7 @@ select top 100 *
 from otelo_portaldataneu..sys_login
 
 
-select p.[key], h.[key], o.[key], o.[type], ph.businessCases, ph.activationType
+select p.[key], h.[key], o.[key], o.[type], ph.businessCaseId, ph.activationTypeId
 from epm.product p 
 inner join epm.producthardware ph on ph.productId = p.id 
 inner join epm.hardware h on h.id = ph.hardwareid
@@ -695,7 +694,8 @@ inner join epm.Hardware h on h.id = ph.hardwareId
 inner join type.businesscase bc on bc.id = m.businesscaseId
 inner join type.activationtype ac on ac.id = m.activationtypeId;
 
-
+select * from epm.OptionMap;
+select * from epm.ProductHardware;
 
 
 alter table [log].[WebRequest] add detailCode int;
@@ -725,10 +725,12 @@ insert into protokoll(app_user, log_date, scope, action) values('STEFAN', SYSDAT
 select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
 select top 20  * from [log].[WebRequest] where id > 1051 order by id desc;
-select top 10 * from [log].[WebRequest] where operationId = '2865B90E-0AD1-4684-BAAF-45394A04DBCE' order by id desc;
+select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
+
+select * from epm.product;
 
 select top 10  * 
 from [log].[WebRequest] 

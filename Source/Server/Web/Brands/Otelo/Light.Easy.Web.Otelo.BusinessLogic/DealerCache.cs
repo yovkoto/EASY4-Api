@@ -118,10 +118,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var data = tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
-            data.ForEach(x =>
+            foreach (var d in data)
             {
-                x.creditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
-            });
+                d.creditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+
+                var epm = this.epmPortfolio.products.FirstOrDefault(y => y.id == d.id);
+            }
 
             target.AddRange(data);
         }

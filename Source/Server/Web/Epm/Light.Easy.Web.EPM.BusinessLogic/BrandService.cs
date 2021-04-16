@@ -19,11 +19,19 @@
 
         public async Task<Brand> All()
         {
-            return await this.mainRepository.Query()
+            var b = await this.mainRepository.Query()
                 .Include(x => x.products)
                 .Include(x => x.options)
                 .Include(x => x.hardware)
                 .FirstOrDefaultAsync();
+
+            b.productHardware = this.mainRepository.GetProductHardware().ToList();
+
+            b.maps = this.mainRepository.GetMaps().ToList();
+
+            b.excludes = this.mainRepository.GetExcludes().ToList();
+
+            return b;
         }
 
         public async Task<IEnumerable<Brand>> Get()
@@ -34,7 +42,7 @@
 
         public async Task<Brand> GetByKey(string key)
         {
-            return await this.mainRepository.Query()
+            var b = await this.mainRepository.Query()
                 .Where(x => x.key == key)
                 .Include(x => x.products)
                     //.ThenInclude(z => z.productHardware)
@@ -42,6 +50,14 @@
                 .Include(x => x.options)
                 .Include(x => x.hardware)
                 .FirstOrDefaultAsync();
+
+            b.productHardware = this.mainRepository.GetProductHardware().ToList();
+
+            b.maps = this.mainRepository.GetMaps().ToList();
+
+            b.excludes = this.mainRepository.GetExcludes().ToList();
+
+            return b;
         }
     }
 }

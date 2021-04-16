@@ -22,6 +22,7 @@
             else if (data.orderType == EOrderType.service)
             {
                 this.authRequired = true;
+                data.consent = null;
                 this.url = $"/customers/{data.msisdn}/booked-products/tariffoption/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             }
             else

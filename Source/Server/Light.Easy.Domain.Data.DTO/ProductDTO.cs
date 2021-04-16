@@ -5,8 +5,10 @@
     using Light.Easy.Domain.Services.Mapping;
     using Newtonsoft.Json;
     using System.Collections.Generic;
+    using System.Diagnostics;
     using System.Linq;
 
+    [DebuggerDisplay("Product: {id} inosf {osfKey}")]
     public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError
     {
         public string osfKey { get; set; }

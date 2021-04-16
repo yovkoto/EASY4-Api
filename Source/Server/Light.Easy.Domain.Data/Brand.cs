@@ -14,5 +14,14 @@
         public ICollection<Option> options { get; set; }
 
         public ICollection<Hardware> hardware { get; set; }
+
+        [NotMapped]
+        public List<ProductHardware> productHardware { get; set; }
+
+        [NotMapped]
+        public List<OptionMap> maps { get; set; }
+
+        [NotMapped]
+        public List<OptionExclude> excludes { get; set; }
     }
 }

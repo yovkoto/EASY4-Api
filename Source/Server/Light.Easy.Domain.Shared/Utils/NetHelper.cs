@@ -27,7 +27,6 @@
                     request.Headers.Add(h.Key, h.Value);
                 }
             }
-
         }
 
         public static NetResult Run(NetRequest net)
