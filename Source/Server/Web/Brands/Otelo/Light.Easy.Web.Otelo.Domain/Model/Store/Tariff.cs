@@ -55,6 +55,19 @@
         public List<string> availability { get; set; }
 
         [Easy3]
+        public bool mnp {
+            get {
+                if (this.availabilityRestrictions != null)
+                {
+                    return this.availabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
+                }
+
+                //todo : maybe wrong check with nils!
+                return true;
+            }
+        }
+
+        [Easy3]
         [JsonProperty("bookable_tariffoptions")]
         public List<TariffOption> bookableTariffoptions { get; set; }
         //public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
@@ -158,7 +171,7 @@
 
     public enum EAvailabilityMnp
     {
-        NO_MNP, MNP, MNP_RESTRICTED_PROVIDER
+        undefined, NO_MNP, MNP, MNP_RESTRICTED_PROVIDER
     }
 
     public class AvailabilityRestrictions

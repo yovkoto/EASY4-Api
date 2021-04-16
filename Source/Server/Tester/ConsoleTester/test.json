@@ -1,133 +1,1165 @@
 ﻿{
-  "bookable_promotions": [
+  "bookable_tariffs": [
     {
-      "promotion_id": 995783,
-      "name": "ID578-3_otelo_AP-Befreiung_mit_Prov-Verzicht",
-      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
-      "context": "registerMember",
-      "required_parameters": [],
-      "criteria_tariff_identifiers": [ "1" ],
-      "criteria_product_ids": [],
-      "criteria_tariff_option_ids": [],
-      "criteria_article_numbers": [],
-      "criteria_hardware_classes": [],
-      "criteria_hardware_sub_level": [],
-      "frontend_context": null,
-      "incentives": [
+      "tariff_identifier": 1,
+      "base_tariff_id": "2729518",
+      "name": "Internet-Flat Maxi 24 Mon",
+      "basic_fee": 1999,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "none",
+      "phone_flat": "none",
+      "marketing_group": "data",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
         {
-          "type": "other",
-          "id": "995783_DefaultIncentive",
-          "title": "Gutschrift der Anschlussgebühr",
-          "description": "Die Anschlussgebühr in Höhe von 39,99 € wird Ihnen gutgeschrieben.",
-          "kind": null
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
         }
       ],
-      "not_bookable_with": [ 5519 ]
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 8.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9031731",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9041231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        }
+      ]
     },
     {
-      "promotion_id": 5519,
-      "name": "ID763-5_otelo_AK0_ueber_APP",
-      "description": "",
-      "context": "registerMember",
-      "required_parameters": [],
-      "criteria_tariff_identifiers": [ "55", "3", "5", "75", "37", "77" ],
-      "criteria_product_ids": [],
-      "criteria_tariff_option_ids": [],
-      "criteria_article_numbers": [],
-      "criteria_hardware_classes": [],
-      "criteria_hardware_sub_level": [],
-      "frontend_context": null,
-      "incentives": [
+      "tariff_identifier": 2,
+      "base_tariff_id": "2758811",
+      "name": "Internet-Flat 24 Mon",
+      "basic_fee": 999,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "none",
+      "phone_flat": "none",
+      "marketing_group": "data",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
         {
-          "type": "other",
-          "id": "5519_DefaultIncentive",
-          "title": "Gutschrift der Anschlussgebühr über die Mein otelo App",
-          "description": "Über die Mein otelo App (otelo.de/app) können Sie sich die einmalige Anschlussgebühr erstatten lassen.\nDie Erstattung per App ist am Folgetag der Aktivierung ab 18 Uhr innerhalb von 7 Tagen möglich und wird i.d.R. auf der darauffolgenden Rechnung gutgeschrieben.",
-          "kind": null
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
         }
       ],
-      "not_bookable_with": [ null ]
-    }
-  ],
-  "inclusive_promotions": [
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 3.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030531",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 999,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030631", "3030731" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9034131",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9041331",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        }
+      ]
+    },
     {
-      "promotion_id": 998371,
-      "name": "ID837-19_5GB_Classic_FH_BNT",
-      "description": "Uncheckable Promo in PE because it does not exist in this Environment. null",
-      "context": "registerMember",
-      "required_parameters": [],
-      "criteria_tariff_identifiers": [ "3", "37" ],
-      "criteria_product_ids": [],
-      "criteria_tariff_option_ids": [],
-      "criteria_article_numbers": [],
-      "criteria_hardware_classes": [],
-      "criteria_hardware_sub_level": [],
+      "tariff_identifier": 3,
+      "base_tariff_id": "102787911",
+      "name": "Allnet-Flat Classic",
+      "basic_fee": 1999,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "all",
+      "phone_flat": "all",
+      "marketing_group": "smartphone",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
+        {
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
+        }
+      ],
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
       "inclusive_volume": 5.0,
       "inclusive_volume_unit": "GB",
-      "frontend_context": null,
-      "incentives": [
+      "tariffoptions": [
         {
-          "type": "other",
-          "id": "998371_DefaultIncentive",
-          "title": "5 GB zusätzliches Datenvolumen",
-          "description": "Sie erhalten monatlich 5 GB zusätzliches Datenvolumen.",
-          "kind": null
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030631" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 24,
+            "unit": "month"
+          },
+          "price": 500,
+          "bandwidth_up": 25.0,
+          "bandwidth_down": 50.0,
+          "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+          "bandwidth_throttled": 64.0,
+          "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+          "tech_standard": "LTE",
+          "not_bookable_with": [ "3031431" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 24,
+            "unit": "month"
+          },
+          "price": 199,
+          "bandwidth_up": 25.0,
+          "bandwidth_down": 50.0,
+          "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+          "bandwidth_throttled": 64.0,
+          "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+          "tech_standard": "LTE",
+          "not_bookable_with": [ "3031631" ],
+          "requires_contract_summary": true
         }
       ],
-      "not_bookable_with": []
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9060131",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9060231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9060731",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9060831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9067731",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        }
+      ]
     },
     {
-      "promotion_id": 7917,
-      "name": "ID966-2_20_GB_Max_FH_BNT",
-      "description": "",
-      "context": "registerMember",
-      "required_parameters": [],
-      "criteria_tariff_identifiers": [ "5", "77" ],
-      "criteria_product_ids": [],
-      "criteria_tariff_option_ids": [],
-      "criteria_article_numbers": [],
-      "criteria_hardware_classes": [],
-      "criteria_hardware_sub_level": [],
-      "inclusive_volume": 12.0,
-      "inclusive_volume_unit": "GB",
-      "frontend_context": null,
-      "incentives": [
+      "tariff_identifier": 5,
+      "base_tariff_id": "102787913",
+      "name": "Allnet-Flat Max",
+      "basic_fee": 2999,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "all",
+      "phone_flat": "all",
+      "marketing_group": "smartphone",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
         {
-          "type": "other",
-          "id": "7917_DefaultIncentive",
-          "title": "12 GB zusätzliches Datenvolumen",
-          "description": "Sie erhalten monatlich 12 GB zusätzliches Datenvolumen.",
-          "kind": null
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
         }
       ],
-      "not_bookable_with": []
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 8.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030631" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 24,
+            "unit": "month"
+          },
+          "price": 500,
+          "bandwidth_up": 25.0,
+          "bandwidth_down": 50.0,
+          "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+          "bandwidth_throttled": 64.0,
+          "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+          "tech_standard": "LTE",
+          "not_bookable_with": [ "3031431" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 24,
+            "unit": "month"
+          },
+          "price": 199,
+          "bandwidth_up": 25.0,
+          "bandwidth_down": 50.0,
+          "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+          "bandwidth_throttled": 64.0,
+          "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+          "tech_standard": "LTE",
+          "not_bookable_with": [ "3031631" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9062531",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9062631",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9063131",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9063231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9067931",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        }
+      ]
     },
     {
-      "promotion_id": 9026,
-      "name": "ID853-15_2GB_Go_FH_BNT",
-      "description": "",
-      "context": "registerMember",
-      "required_parameters": [],
-      "criteria_tariff_identifiers": [ "55", "75" ],
-      "criteria_product_ids": [],
-      "criteria_tariff_option_ids": [],
-      "criteria_article_numbers": [],
-      "criteria_hardware_classes": [],
-      "criteria_hardware_sub_level": [],
-      "inclusive_volume": 2.0,
-      "inclusive_volume_unit": "GB",
-      "frontend_context": null,
-      "incentives": [
+      "tariff_identifier": 37,
+      "base_tariff_id": "102787911",
+      "name": "Allnet-Flat Classic Young",
+      "basic_fee": 1999,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "all",
+      "phone_flat": "all",
+      "marketing_group": "young",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
         {
-          "type": "other",
-          "id": "9026_DefaultIncentive",
-          "title": "2 GB zusätzliches Datenvolumen",
-          "description": "Sie erhalten monatlich 2 GB zusätzliches Datenvolumen.",
-          "kind": null
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
         }
       ],
-      "not_bookable_with": []
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 5.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030631" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9060231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9060731",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9060831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9067731",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9067531",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        }
+      ]
+    },
+    {
+      "tariff_identifier": 55,
+      "base_tariff_id": "102838211",
+      "name": "Allnet-Flat Go",
+      "basic_fee": 1499,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "all",
+      "phone_flat": "all",
+      "marketing_group": "smartphone",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
+        {
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
+        }
+      ],
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 3.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030631" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3031631",
+          "tariffoption_name": "LTE 50 Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 24,
+            "unit": "month"
+          },
+          "price": 500,
+          "bandwidth_up": 25.0,
+          "bandwidth_down": 50.0,
+          "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+          "bandwidth_throttled": 64.0,
+          "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+          "tech_standard": "LTE",
+          "not_bookable_with": [ "3031431" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3031431",
+          "tariffoption_name": "LTE 50 Option 24 Mon",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 24,
+            "unit": "month"
+          },
+          "price": 199,
+          "bandwidth_up": 25.0,
+          "bandwidth_down": 50.0,
+          "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+          "bandwidth_throttled": 64.0,
+          "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+          "tech_standard": "LTE",
+          "not_bookable_with": [ "3031631" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9068131",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9068431",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9068231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9068531",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9068331",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        }
+      ]
+    },
+    {
+      "tariff_identifier": 75,
+      "base_tariff_id": "102838211",
+      "name": "Allnet-Flat Go Young",
+      "basic_fee": 1499,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "all",
+      "phone_flat": "all",
+      "marketing_group": "young",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
+        {
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
+        }
+      ],
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 3.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030631" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9068131",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9068431",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9068231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9068531",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9067431",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        }
+      ]
+    },
+    {
+      "tariff_identifier": 77,
+      "base_tariff_id": "102787913",
+      "name": "Allnet-Flat Max Young",
+      "basic_fee": 2999,
+      "connection_fee": 3999,
+      "single_payment_fee": 0,
+      "sms_flat": "all",
+      "phone_flat": "all",
+      "marketing_group": "young",
+      "available_for_contract_renewal": true,
+      "hardware_classes": [
+        {
+          "hardware_class": "HW-I-V-SUB0-1",
+          "monthly_subsidy_fee": 0
+        },
+        {
+          "hardware_class": "HW-I-V-SUB5-1",
+          "monthly_subsidy_fee": 500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB10-1",
+          "monthly_subsidy_fee": 1000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB15-1",
+          "monthly_subsidy_fee": 1500
+        },
+        {
+          "hardware_class": "HW-I-V-SUB20-1",
+          "monthly_subsidy_fee": 2000
+        },
+        {
+          "hardware_class": "HW-I-V-SUB250C-1",
+          "monthly_subsidy_fee": 250
+        }
+      ],
+      "contract_period": 24,
+      "runtime": {
+        "amount": 24,
+        "unit": "month"
+      },
+      "inclusive_min": 0,
+      "inclusive_sms": 0,
+      "inclusive_units": 0,
+      "bandwidth_up": 3.6,
+      "bandwidth_down": 21.6,
+      "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+      "bandwidth_throttled": 64.0,
+      "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+      "tech_standard": "LTE",
+      "inclusive_volume": 8.0,
+      "inclusive_volume_unit": "GB",
+      "tariffoptions": [
+        {
+          "tariffoption_id": "3030631",
+          "tariffoption_name": "otelo 1 GB Upgrade Option",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030731" ],
+          "requires_contract_summary": true
+        },
+        {
+          "tariffoption_id": "3030731",
+          "tariffoption_name": "otelo 1 GB Upgrade Option 24 Mon.",
+          "automatic_extension": true,
+          "sms_flat": "none",
+          "phone_flat": "none",
+          "duration": {
+            "amount": 1,
+            "unit": "month"
+          },
+          "price": 500,
+          "inclusive_volume": 1.0,
+          "inclusive_volume_unit": "GB",
+          "not_bookable_with": [ "3030531", "3030631" ],
+          "requires_contract_summary": true
+        }
+      ],
+      "available_articles": [],
+      "availability_restrictions": {},
+      "available_starter_kits": [
+        {
+          "product_number": "9062631",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        },
+        {
+          "product_number": "9063131",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9063231",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9067931",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9099831",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": false,
+          "with_mnp": true
+        },
+        {
+          "product_number": "9069031",
+          "credit_balance": 0,
+          "single_payment_fee": 0,
+          "shipping_cost": 0,
+          "with_device": true,
+          "with_mnp": false
+        }
+      ]
     }
   ],
-  "implicit_promotions": []
+  "orderable_articles": []
 }

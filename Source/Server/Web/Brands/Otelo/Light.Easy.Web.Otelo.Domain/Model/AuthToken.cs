@@ -33,13 +33,13 @@
             this.cache = cache;
         }
 
-        public async Task<AuthToken> Get(OperationContext context)
+        public async Task<AuthToken> Get(OperationContext context, bool forceNew = false)
         {
             this.principal = (EasyPrincipal) context.principal;
 
             this.customer = context.model as CustomerLogin;
 
-            var token = await this.cache.GetObjectAsync<AuthToken>(this);
+            var token = forceNew ? null : await this.cache.GetObjectAsync<AuthToken>(this);
 
             if (token == null) // || !token.isValid)
             {

@@ -99,7 +99,7 @@
             null);
         }
 
-        [HttpPut("{action}")]
+        [HttpPost("{action}")]
         public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>

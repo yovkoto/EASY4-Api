@@ -11,14 +11,16 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BrandApiService : IBrandApiService
     {
         private readonly IBus bus;
+        private readonly ILogger<BrandApiService> logger;
 
-        public BrandApiService(IBus bus)
+        public BrandApiService(IBus bus, ILogger<BrandApiService> logger)
         {
             if (bus == null)
             {
@@ -32,6 +34,8 @@
                 });
             }
 
+            this.logger = logger;
+
             this.bus = bus;
         }
 
@@ -40,7 +44,11 @@
         {
             var log = new LogWebRequest();
 
-            var nr = NetHelper.Run(this.PrepareRequest(request));
+            var netRequest = this.PrepareRequest(request);
+
+            var nr = NetHelper.Run(netRequest);
+
+            this.logger.LogInformation("net: " + netRequest.Url);
 
             var response = this.Process<T, D>(nr, request);
 

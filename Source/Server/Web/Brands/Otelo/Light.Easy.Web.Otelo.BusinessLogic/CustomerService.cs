@@ -81,7 +81,7 @@
                 customer = new CustomerDTO() { }
             };
 
-            var token = await this.tokenRepository.Get(operation);
+            var token = await this.tokenRepository.Get(operation, true);
 
             var customer = this.brandApiService
                 .Run<CustomerResponse, Domain.Model.Customer.Customer>(
@@ -294,6 +294,11 @@
         public EmailConfirmation EmailValidation(OperationContext operation,
             AuthToken token)
         {
+            operation.model = new CustomerLogin()
+            {
+                username = operation.clientContext.clientId
+            };
+
             var api = this.brandApiService
                 .Run<CustomerEmailSendResponse, EmailConfirmation>(
                     this.PrepareRequest(new CustomerEmailSendRequest(operation), token));
