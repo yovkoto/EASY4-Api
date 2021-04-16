@@ -179,7 +179,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
-            var client = this.bus.CreateRequestClient<IBlobFile>();
+            var client = this.bus.CreateRequestClient<BlobFile>();
 
             using var request = client.Create(new
             {
