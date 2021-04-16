@@ -3,11 +3,18 @@
     using System;
     using System.Collections.Generic;
 
+    public class DslAvailabilityModel
+    {
+        public string[] ConnectionTypes { get; set; }
+    }
+
     public class AvailabilityProduct
     {
         public string Id { get; set; }
 
         public string Name { get; set; }
+
+        public DslAvailabilityModel DslAvailabilityModel { get; set; }
     }
 
     public class AvailabilityBrand

@@ -4,4 +4,8 @@
     <TargetFramework>netstandard2.1</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Messaging\Light.Easy.Domain.Messaging.csproj" />
+  </ItemGroup>
+
 </Project>
