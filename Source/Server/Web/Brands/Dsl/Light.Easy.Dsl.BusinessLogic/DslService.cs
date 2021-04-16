@@ -4054,7 +4054,8 @@
 </responses>
 ";
             XDocument doc = XDocument.Parse(xmlRaw);
-            return Task.FromResult(this.mapper.Map<AvailabilityBrand>(doc.Root));
+
+            return Task.FromResult(this.mapper.Map<AvailabilityBrand>(doc));
         }
     }
 }

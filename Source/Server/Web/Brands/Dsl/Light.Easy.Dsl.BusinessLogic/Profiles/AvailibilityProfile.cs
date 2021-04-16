@@ -8,7 +8,7 @@
     {
         public AvailabilityProfile()
         {
-            this.CreateMap<XElement, AvailabilityBrand>().ForMember(dest => dest.Products, opt => opt.MapFrom<AvailibilityResolver>());
+            this.CreateMap<XDocument, AvailabilityBrand>().ForMember(dest => dest.Products, opt => opt.MapFrom<AvailibilityResolver>());
         }
     }
 }
