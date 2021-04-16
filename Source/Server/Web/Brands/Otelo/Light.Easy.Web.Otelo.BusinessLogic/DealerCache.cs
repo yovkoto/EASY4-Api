@@ -196,7 +196,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     // iterate through hardware
                     foreach (var h in hardware)
                     {
-                        var prod = brand.bookableProducts.Where(x => x.id == t.id && x.HardwareIds.Contains(h.id)).FirstOrDefault();
+                        var prod = brand.products.Where(x => x.id == t.id && x.HardwareIds.Contains(h.id)).FirstOrDefault();
 
                         // product is not added, so create a new one
                         if (prod == null)
