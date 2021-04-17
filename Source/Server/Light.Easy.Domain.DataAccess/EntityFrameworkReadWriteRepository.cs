@@ -23,7 +23,7 @@
             this.GetEntities(dbContext).Add(entity);
 
             dbContext.SaveChanges();
-
+            
             return entity;
         }
 
@@ -64,10 +64,24 @@
             dbContext.SaveChanges();
         }
 
+        public virtual TEntity Save(TEntity entity)
+        {
+            var dbContext = this.GetDbContext();
+
+            dbContext.SaveChanges();
+
+            return entity;
+        }
+
+        public virtual void Flush()
+        {
+            this.GetDbContext().ChangeTracker.Clear();
+        }
+
         /// <inheritdoc/>
         public virtual TEntity Update(TEntity entity)
         {
-            using var dbContext = this.GetDbContext();
+            var dbContext = this.GetDbContext();
             dbContext.Attach(entity).State = EntityState.Modified;
             dbContext.SaveChanges();
 

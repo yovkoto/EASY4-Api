@@ -50,6 +50,7 @@
         public virtual TEntity GetByKey(TKey key)
         {
             using var dbContext = this.GetDbContext();
+
             Expression<Func<TEntity, bool>> expression = e => this.GetKey(e).CompareTo(key) == 0;
 
             return this.GetQueryable(dbContext).SingleOrDefault(expression.Compile());

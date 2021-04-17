@@ -23,14 +23,49 @@
             this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus);
         }
 
+
+
         public override async Task Run() {
+            await this.RunMapper();
             //await this.RunBelated();
             //await this.RunTariffChange();
             //await this.RunCancelation();
-            await this.RunTariffOption();
+            //await this.RunTariffOption();
             //this.RunEC();
             //await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+        }
+
+        public async Task RunMapper() {
+            OperationContext context = new OperationContext()
+            {
+                id = Guid.NewGuid(),
+                principal = user,
+                model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                data = new OperationData()
+                {
+                    clientIp = "83.169.48.67",
+                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                reaction = new OperationReaction()
+                {
+                    type = EOperationResponse.Bus
+                }
+            };
+
+            (context.model as ProcessDTO).orders[0].id = Guid.NewGuid();
+
+            var p = await brandOtelo.Test(context);
+
+            (context.model as ProcessDTO).customer.firstname = "stevo";
+
+            p = await brandOtelo.Test(context);
+
+            (context.model as ProcessDTO).orders[0].selections.children[0].children[0].AddChild(new Light.Easy.Domain.Shared.Models.Selections.Selection() { 
+                id = "xxx"
+            });
+
+            p = await brandOtelo.Test(context);
         }
 
         public async Task RunCancelation() {

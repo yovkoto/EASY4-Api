@@ -70,6 +70,19 @@
                 public static string AtuhTokenFailed = "4x0000001";
             }
 
+            public static class Booking
+            {
+                public static string InitiateFailed = "5x0000001";
+                public static string DocumentFailed = "5x0000002";
+                public static string DocumentOrder = "5x0000003";
+            }
+
+            public static class Storage
+            {
+                public static string SaveFailed = "6x0000001";
+                public static string GetFailed = "6x0000001";
+            }
+
             public static class Database
             {
                 public static string ConnectionFailed = "2x0000001";

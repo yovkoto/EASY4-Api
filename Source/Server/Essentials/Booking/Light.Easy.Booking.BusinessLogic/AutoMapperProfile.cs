@@ -15,7 +15,15 @@
             this.CreateMap<OrderDTO, Order>()
                 .ForMember(t => t.msisdn, s => s.MapFrom(d => d.config.msisdn))
                 .ForMember(t => t.imei, s => s.MapFrom(d => d.config.imei))
-                .ForMember(t => t.activationCode, s => s.MapFrom(d => d.config.activationCode));
+                .ForMember(t => t.activationCode, s => s.MapFrom(d => d.config.activationCode))
+                .ForMember(t => t.products, s => s.UseDestinationValue());
+                /*
+                .ForMember(t => t.products, s =>
+                {
+                    s.Ignore();
+                    s.UseDestinationValue();
+                });
+                */
 
             this.CreateMap<CustomerDTO, Customer>();
 

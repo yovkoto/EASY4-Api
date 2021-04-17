@@ -8,6 +8,7 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using System;
+    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModel<Guid>
@@ -35,9 +36,11 @@
         /// - - - followed by the services
         /// One exception is Cable, hardware and services are both in level2
         /// </summary>
+        public Tree selection { get; set; }
+
         [JsonProperty("selection")]
         [JsonConverter(typeof(SelectionsConverter))]
-        public Tree<Selection> selections { get; set; }
+        public TreeK<Selection> selections { get; set; }
 
         public OrderConfigDTO config { get; set; }
 
@@ -59,6 +62,8 @@
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
         public MnpDTO mnp { get; set; }
+
+        public List<DocumentDTO> documents { get; set; }
 
         /// <summary>
         /// Object will be used to deliver data models which come from E3
@@ -84,13 +89,13 @@
                 name = (string)value["name"],
             };
 
-            var tree = new Tree<Selection>(v1);
+            var tree = new TreeK<Selection>(v1);
 
             ReadChilds(tree, value);
 
             return tree;
 
-            void ReadChilds(Tree<Selection> node, JObject jObject)
+            void ReadChilds(TreeK<Selection> node, JObject jObject)
             {
                 JToken foreachableObj = jObject["children"];
                 if (foreachableObj is null)
@@ -118,11 +123,11 @@
                 serializer.Serialize(writer, null);
                 return;
             }
-            var t = value as Tree<Selection>;
+            var t = value as TreeK<Selection>;
 
             WriteChilds(writer, t);
 
-            void WriteChilds(JsonWriter node, Tree<Selection> tree)
+            void WriteChilds(JsonWriter node, TreeK<Selection> tree)
             {
                 writer.WriteStartObject();
                 writer.WritePropertyName(nameof(tree.value.id));

@@ -205,7 +205,7 @@
             return output;
         }
 
-        private void UpdateDFS(Tree<Selection> selections, IDictionary<string, RawPriceInfoType> data, IList<SelectionRawData> rawData)
+        private void UpdateDFS(TreeK<Selection> selections, IDictionary<string, RawPriceInfoType> data, IList<SelectionRawData> rawData)
         {
             var tempData = new Dictionary<string, PriceInfoType>();
             foreach (var key in data.Keys)
@@ -223,9 +223,9 @@
 
             DFS(selections);
 
-            void DFS(Tree<Selection> node)
+            void DFS(TreeK<Selection> node)
             {
-                foreach (Tree<Selection> child in node.children)
+                foreach (TreeK<Selection> child in node.children)
                 {
                     DFS(child);
                 }
@@ -334,7 +334,7 @@
                 => model.Add(value);
         }
 
-        private async Task<IList<SelectionRawData>> GetRawData(Tree<Selection> selections)
+        private async Task<IList<SelectionRawData>> GetRawData(TreeK<Selection> selections)
         {
             var result = new List<SelectionRawData>();
 
@@ -344,9 +344,9 @@
 
             return result;
 
-            void DFS(Tree<Selection> node)
+            void DFS(TreeK<Selection> node)
             {
-                foreach (Tree<Selection> child in node.children)
+                foreach (TreeK<Selection> child in node.children)
                 {
                     DFS(child);
                 }

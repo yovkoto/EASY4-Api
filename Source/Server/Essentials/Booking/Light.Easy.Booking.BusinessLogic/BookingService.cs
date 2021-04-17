@@ -10,6 +10,7 @@
     using Microsoft.EntityFrameworkCore;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
+    using System.Collections.Generic;
 
     public class BookingService : IBookingService
     {
@@ -26,13 +27,129 @@
             this.mapper = mapper;
         }
 
-        public ProcessDTO Auto(ProcessDTO process)
+        public ProcessDTO Auto1(ProcessDTO process)
         {
             var p = MappingProfile.MapperInstance.Map<Process>(process);
 
             this.bookingReposiotry.Add(p);
 
             return process;
+        }
+
+        public async Task<ProcessDTO> Auto(ProcessDTO process)
+        {
+            var existing = await this.GetProcess(process.id);
+
+            if (existing == null)
+            {
+                var p = MappingProfile.MapperInstance.Map<Process>(process);
+
+                this.ApplySelection(process, p);
+
+                this.bookingReposiotry.Add(p);
+            }
+            else
+            {
+                MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
+                this.bookingReposiotry.Flush();
+
+                this.ApplySelection(process, existing);
+
+                this.bookingReposiotry.Update(existing);
+            }
+
+            return process;
+        }
+
+        private void ApplySelection(ProcessDTO source, Process target) {
+            foreach (var order in source.orders)
+            {
+                var oo = target.orders.First(x => x.id == order.id);
+
+                // remove products whcih are no more part of the order
+                if(oo.products != null) 
+                    for (int i = oo.products.Count - 1; i <= 0; i--)
+                    {
+                        var p = oo.products.ElementAt(i);
+
+                        var stillOrdered = order.selection.children.Where(x => x.id == p.productId).FirstOrDefault();
+
+                        if (stillOrdered == null)
+                            oo.products.Remove(p);
+                    }
+
+                foreach (var product in order.selection.children)
+                {
+                    if (oo.products == null)
+                        oo.products = new List<Product>();
+
+                    var targetProduct = oo.products.Where(x => x.productId == product.id).FirstOrDefault();
+
+                    // product is not present
+                    if (targetProduct == null)
+                    {
+                        targetProduct = new Product()
+                        {
+                            productId = product.id,
+                            hardwareId = product.children[0].id,
+                            options = new List<Option>()
+                        };
+
+                        oo.products.Add(targetProduct);
+                    }
+                    else
+                    {
+                        // remove options whcih are no more part of the order
+                        if(targetProduct.options != null)
+                            for (int i = targetProduct.options.Count - 1; i <= 0; i--)
+                            {
+                                var p = targetProduct.options.ElementAt(i);
+
+                                var stillOrdered = product.children[0].children.Where(x => x.id == p.optionId).FirstOrDefault();
+
+                                if (stillOrdered == null)
+                                    targetProduct.options.Remove(p);
+                            }
+                    }
+
+                    foreach (var option in product.children[0].children)
+                    {
+                        var targetOption = targetProduct.options.Where(x => x.optionId == option.id).FirstOrDefault();
+
+                        // not found so add
+                        if (targetOption == null)
+                            targetProduct.options.Add(new Option()
+                            {
+                                optionId = option.id
+                            });
+                    }
+                }
+            }
+        }
+
+        private async Task<Process> GetProcess(Guid id)
+        {
+            var p = await this.bookingReposiotry.Query()
+                .Where(x => x.id == id)
+                .Include(x => x.orders)
+                    .ThenInclude(x => x.documents)
+                .Include(x => x.orders)
+                    .ThenInclude(x => x.products)
+                        .ThenInclude(x => x.options)
+                //.Include(x => x.orders)
+                //    .ThenInclude(x => x.steps)
+                .Include(x => x.customer)
+                    .ThenInclude(x => x.contracts)
+                        .ThenInclude(x => x.bookableProducts)
+                            .ThenInclude(x => x.options)
+                .Include(x => x.customer)
+                    .ThenInclude(x => x.contracts)
+                        .ThenInclude(x => x.bookedProduct)
+                            .ThenInclude(x => x.options)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            return p;
         }
 
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
@@ -57,6 +174,7 @@
             var p = await this.bookingReposiotry.Query()
                 .Where(x => x.id == id)
                 .Include(x => x.customer)
+                    .ThenInclude(x => x.payment)
                 .Include(x => x.orders)
                     .ThenInclude(x => x.documents)
                 .Include(x => x.orders)

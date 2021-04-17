@@ -53,15 +53,15 @@
             op.model = new OrderDTO()
             {
                 selections =
-                        new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                        new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                         { id = "root", name = "root" },
-                                new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                                new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                 { id = "04G", name = "Red Internet & Phone 100 Cableeee" },
-                                    new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                                    new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                     { id = "H3B", name = "HomeBox Fritz!Box 649000" },
-                                        new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                                        new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { id = "DV2:BON", name = "HD Premium Cable" }),
-                                        new Tree<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
+                                        new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { id = "FM2:024", name = "Mobile & Euro-Flatttt" })))),
                 customer = new CustomerDTO()
                 {

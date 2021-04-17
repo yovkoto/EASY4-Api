@@ -75,6 +75,10 @@
         /// <returns>The updated <typeparamref name="TEntity"/></returns>
         TEntity Update(TEntity entity);
 
+        TEntity Save(TEntity entity);
+
+        void Flush();
+
         /// <summary>
         /// Removes an <typeparamref name="TEntity"/>s from the <see cref="IReadWriteRepository{TEntity, TKey}"/>.
         /// </summary>

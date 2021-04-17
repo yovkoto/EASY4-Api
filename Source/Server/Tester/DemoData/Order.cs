@@ -186,9 +186,9 @@
             activationDate = DateTime.Now,
             created = DateTime.Now,
             selections =
-               ((Func<Tree<Selection>>)(() =>
+               ((Func<TreeK<Selection>>)(() =>
                {
-                   var root = new Tree<Selection>(new Selection());
+                   var root = new TreeK<Selection>(new Selection());
                    {
                        var node0 = root.AddChild(new Selection
                        { id = "5" });
@@ -209,9 +209,9 @@
             activationDate = DateTime.Now,
             created = DateTime.Now,
             selections =
-               ((Func<Tree<Selection>>)(() =>
+               ((Func<TreeK<Selection>>)(() =>
                {
-                   var root = new Tree<Selection>(new Selection());
+                   var root = new TreeK<Selection>(new Selection());
                    {
                        var node0 = root.AddChild(new Selection
                        { id = "4" });
@@ -232,9 +232,9 @@
             activationDate = DateTime.Now,
             created = DateTime.Now,
             selections =
-               ((Func<Tree<Selection>>)(() =>
+               ((Func<TreeK<Selection>>)(() =>
                {
-                   var root = new Tree<Selection>(new Selection() { id = "root" });
+                   var root = new TreeK<Selection>(new Selection() { id = "root" });
                    root.AddChild(new Selection() { id = "3031131" });
                    //root.AddChild(new Selection() { id = "3030631" });
                    return root;
@@ -253,9 +253,9 @@
             created = DateTime.Now,
             customer = CustomerBntInt,
             selections =
-           ((Func<Tree<Selection>>)(() =>
+           ((Func<TreeK<Selection>>)(() =>
            {
-               var root = new Tree<Selection>(new Selection());
+               var root = new TreeK<Selection>(new Selection());
                {
                    var node0 = root.AddChild(new Selection
                    { id = "8" });
@@ -275,20 +275,19 @@
             activationDate = DateTime.Now,
             created = DateTime.Now,
             customer = CustomerBntInt,
-            selections = 
-                   ((Func<Tree<Selection>>)(() =>
-                   {
-                           var root = new Tree<Selection>(new Selection());
-                           {
-                               var node0 = root.AddChild(new Selection
-                               { id = "55" });
-                               {
-                                   node0.AddChild(new Selection
-                                   { id = HardwareClasses.items[0].id, name = "Sub " });
-                               }
-                           }
-                           return root;
-                       }))()
+            selection = new Tree() { 
+                children= new List<Tree>() {
+                    new Tree("55") {
+                        children = new List<Tree>() {
+                            new Tree(HardwareClasses.items[0].id) {
+                                children = new List<Tree>() {
+                                    new Tree("3031131")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         };
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
@@ -310,9 +309,9 @@
             activationDate = DateTime.Now,
             created = DateTime.Now,
             selections =
-                       ((Func<Tree<Selection>>)(() =>
+                       ((Func<TreeK<Selection>>)(() =>
                        {
-                           var root = new Tree<Selection>(new Selection());
+                           var root = new TreeK<Selection>(new Selection());
                            {
                                var node0 = root.AddChild(new Selection
                                { id = "55" });
@@ -336,9 +335,9 @@
                     activationDate = DateTime.Now,
                     created = DateTime.Now,
                     selections =
-                       ((Func<Tree<Selection>>)(() =>
+                       ((Func<TreeK<Selection>>)(() =>
                        {
-                           var root = new Tree<Selection>(new Selection());
+                           var root = new TreeK<Selection>(new Selection());
                            {
                                var node0 = root.AddChild(new Selection
                                { id = "kip100" });

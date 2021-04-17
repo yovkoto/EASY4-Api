@@ -11,7 +11,7 @@
     /// </summary>
     public interface IBookingService : IContainerService
     {
-        ProcessDTO Auto(ProcessDTO process);
+        Task<ProcessDTO> Auto(ProcessDTO process);
 
         Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
 

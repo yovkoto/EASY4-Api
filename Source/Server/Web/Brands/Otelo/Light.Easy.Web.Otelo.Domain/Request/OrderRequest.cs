@@ -168,9 +168,9 @@
 
         void ApplySelection(EActivationType activationType,
             Model.Store.Product target,
-            Tree<Selection> tree) {
+            TreeK<Selection> tree) {
 
-            Tree<Selection> options = null;
+            TreeK<Selection> options = null;
 
             if (activationType == EActivationType.bookService)
             {

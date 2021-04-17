@@ -11,6 +11,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
@@ -145,7 +146,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<ProcessDTO> Sync(OperationContext context) {
             var model = context.model as ProcessDTO;
 
-            var p = this.bookingService.Auto(model);
+            var p = await this.bookingService.Auto(model);
 
             return p;
         }
@@ -163,7 +164,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var resultInitiate = this.ActivationIntiate(context);
 
-            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
+            if (!resultInitiate.ok)
+                throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.error);
+
+            context.model = new Domain.Model.Document.Document()
             {
                 orderType = EOrderType.preactive, //todo: sm => set correct
                 processId = resultInitiate.data.processId,
@@ -175,8 +179,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var resultDocument = this.Document(context);
 
+            if (!resultDocument.ok)
+                throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.error);
+
             // append info to document
-            resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{context.principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
             var client = this.bus.CreateRequestClient<BlobFile>();
@@ -189,10 +196,23 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 Bytes = Convert.FromBase64String(resultDocument.data.document)
             });
 
-            var response = await request.GetResponse<IBlobFileSaved<string>>();
-            var savedId = response.Message.Id;
+            try
+            {
+                var response = await request.GetResponse<IBlobFileSaved<string>>();
+                var savedId = response.Message.Id;
+            }
+            catch(Exception e) {
+                throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
+            }
 
-            o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
+            try
+            {
+                o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
+            }
 
             return o;
         }
@@ -267,12 +287,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
         }
 
-        public void Test(object someData)
+        public async Task<object> Test(object someData)
         {
 #if !DEBUG
             return;
 #else 
-            this.customerService.Test(someData);
+            var oc = someData as OperationContext;
+
+            return await this.bookingService.Auto(oc.model as ProcessDTO);
+            //this.customerService.Test(someData);
 #endif
         }
     }
