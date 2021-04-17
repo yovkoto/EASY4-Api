@@ -1,12 +1,15 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
 
     public class ActivationInitiateRequest : OrderRequest
     {
-        public ActivationInitiateRequest(OperationContext context) : base(context)
+        public ActivationInitiateRequest(OperationContext context, 
+            BrandDTO epmPortfolio,
+            CustomerDTO customer) : base(context, epmPortfolio, customer)
         {
             var data = this.operation.model as OrderDTO;
 

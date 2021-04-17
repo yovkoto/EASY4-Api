@@ -6,11 +6,22 @@
     using Light.Easy.Domain.Security;
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Models.Selections;
+    using Light.Easy.Domain.Shared.Models;
 
     public class OrderRequest : OteloBaseRequest
     {
-        public OrderRequest(OperationContext operation) : base(operation)
+        BrandDTO epmPortfolio;
+        CustomerDTO customer;
+
+        public OrderRequest(OperationContext operation, 
+            BrandDTO epmPortfolio,
+            CustomerDTO customer) : base(operation)
         {
+            this.epmPortfolio = epmPortfolio;
+            this.customer = customer;
+
             this.url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
             this.method = System.Net.Http.HttpMethod.Post;
 
@@ -23,6 +34,12 @@
 
             //todo: take the market from tariffid
             EMarket market = EMarket.PUC;
+
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.actDefault
+                || data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+                market = this.GetMarket(data.selections.children[0].value.id);
+            else
+                market = this.customer.market;
 
             var order = new Order()
             {
@@ -110,15 +127,10 @@
                 order.customer = null;
             }
 
+            order.product = new Model.Store.Product();
+
             if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                order.product = new Model.Store.Product()
-                {
-                    options = data.selections.children.Select(x => new Model.Store.TariffOption() {
-                        id = x.value.id
-                    }).ToList()
-                };
-
                 order.payment = null;
                 order.identification = null;
                 order.bill = null;
@@ -127,18 +139,7 @@
             }
             else
             {
-                order.product = new Model.Store.Product()
-                {
-                    id = int.Parse(data.selections.children[0].value.id)
-                };
-
-                // hardware only for postpaid
-                if (market == EMarket.PUC)
-                    order.product.hardwareInfo = data.selections.children[0].children[0].value.id == HardwareClasses.SIMONLY ? null : new Model.Store.Hardware()
-                    {
-                        hardwareClass = data.selections.children[0].children[0].value.id
-                    };
-                else
+                if (market == EMarket.PUA)
                 {
                     order.deferredIdentification = new Model.Customer.Identification()
                     {
@@ -160,7 +161,67 @@
                 }
             }
 
+            this.ApplySelection(data.activationType, order.product, data.selections);
+
             return order;
+        }
+
+        void ApplySelection(EActivationType activationType,
+            Model.Store.Product target,
+            Tree<Selection> tree) {
+
+            Tree<Selection> options = null;
+
+            if (activationType == EActivationType.bookService)
+            {
+                // directly
+                options = tree;
+            }
+            else
+            {
+                // product/hardware
+                options = tree.children[0].children[0];
+
+                target.id = int.Parse(tree.children[0].value.id);
+
+                if(tree.children[0].children[0].value.id != HardwareClasses.SIMONLY)
+                    target.hardwareInfo = new Model.Store.Hardware()
+                    {
+                        hardwareClass = tree.children[0].children[0].value.id
+                    };
+            }
+
+            foreach (var o in options.children)
+            {
+                var epm = this.epmPortfolio.options.Where(x => x.id == o.value.id).First();
+
+                if (epm.type == EServiceType.promotion)
+                {
+                    if (target.promotions == null)
+                        target.promotions = new System.Collections.Generic.List<Model.Promotion>();
+
+                    target.promotions.Add(new Model.Promotion()
+                    {
+                        id = int.Parse(o.value.id)
+                    });
+                }
+                else
+                {
+                    if (target.options == null)
+                        target.options = new System.Collections.Generic.List<Model.Store.TariffOption>();
+
+                    target.options.Add(new Model.Store.TariffOption()
+                    {
+                        id = o.value.id
+                    });
+                }
+            }
+        }
+
+        EMarket GetMarket(string id) {
+            return this.epmPortfolio.products
+                .Where(x => x.id == id).First().creditDebitType == ECreditDebitType.postpaid ? 
+                    EMarket.PUC : EMarket.PUA;
         }
     }
 

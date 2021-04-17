@@ -27,6 +27,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
         [JsonProperty("availability_restrictions")]
         public AvailabilityRestrictions availabilityRestrictions { get; set; }
 
+        public List<Promotion> promotions { get; set; }
+
         [JsonProperty("tariffoptions")]
         public List<TariffOption> options { get; set; }
 

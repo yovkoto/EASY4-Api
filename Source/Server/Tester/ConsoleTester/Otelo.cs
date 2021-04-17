@@ -20,7 +20,7 @@
 
         public OteloTester(IBus bus) : base("otelo")
         {
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null), new StoreWebService(), cache, this.bookingService, bus);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus);
         }
 
         public override async Task Run() {

@@ -27,7 +27,7 @@
     public class CustomerService : BaseService, ICustomerService
     {
         readonly IStoreWebService storeWebService;
-        readonly DealerCache dealerCache;
+
 
         public CustomerService(
             IBrandApiService brandApiService,

@@ -212,7 +212,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 token = t.Result;
             }
 
-            return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(new ActivationInitiateRequest(operation), token));
+            var request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, null);
+
+            return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
         }
 
         public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)
