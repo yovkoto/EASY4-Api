@@ -44,14 +44,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
             this.bus = bus;
+
+            this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
 
         public async Task<ProcessDTO> Login(OperationContext context)
         {
             return await this.customerService.LoginAsync(context);
         }
-
-
 
         public async Task<PaymentDTO> UpdatePayment(OperationContext context)
         {
@@ -160,6 +160,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var model = context.model as OrderDTO;
 
+            await this.dealerCache.Init(context.principal);
+
             var o = await this.bookingService.GetOrderAsync(model.id);
 
             var resultInitiate = this.ActivationIntiate(context);
@@ -188,12 +190,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             var client = this.bus.CreateRequestClient<BlobFile>();
 
+            var bytes = Convert.FromBase64String(resultDocument.data.document);
+
             using var request = client.Create(new
             {
                 ContainerName = BlobContainers.Contracts,
                 BlobName = resultDocument.data.name,
                 ContentType = "application/pdf",
-                Bytes = Convert.FromBase64String(resultDocument.data.document)
+                Bytes = bytes
             });
 
             try
@@ -202,12 +206,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 var savedId = response.Message.Id;
             }
             catch(Exception e) {
+#if !DEBUG
                 throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
+#endif
             }
 
             try
             {
-                o = this.bookingService.AddDocumentToOrder(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
+                o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
             }
             catch (Exception e)
             {
@@ -291,7 +297,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
 #if !DEBUG
             return;
-#else 
+#else
             var oc = someData as OperationContext;
 
             return await this.bookingService.Auto(oc.model as ProcessDTO);

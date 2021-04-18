@@ -15,6 +15,8 @@
         protected readonly IBrandApiService brandApiService;
         protected readonly ICache cache;
         protected readonly AuthTokenRepository tokenRepository;
+
+        // todo: sm with DI
         protected DealerCache dealerCache;
 
         public BaseService() { }

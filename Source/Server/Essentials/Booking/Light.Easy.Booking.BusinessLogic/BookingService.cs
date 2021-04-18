@@ -83,7 +83,7 @@
 
                 // remove products whcih are no more part of the order
                 if(oo.products != null && oo.products.Count > 0) 
-                    for (int i = oo.products.Count - 1; i <= 0; i--)
+                    for (int i = oo.products.Count - 1; i >= 0; i--)
                     {
                         var p = oo.products.ElementAt(i);
 
@@ -116,7 +116,7 @@
                     {
                         // remove options whcih are no more part of the order
                         if(targetProduct.options != null && targetProduct.options.Count > 0)
-                            for (int i = targetProduct.options.Count - 1; i <= 0; i--)
+                            for (int i = targetProduct.options.Count - 1; i >= 0; i--)
                             {
                                 var p = targetProduct.options.ElementAt(i);
 
@@ -199,9 +199,10 @@
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
         }
 
-        public OrderDTO AddDocumentToOrder(IAddDocumentToOrder model)
+        public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            return mapper.Map<OrderDTO>(this.orderReposiotry.AddDocument(model.orderId, model.username, model.document));
+            var o = await this.orderReposiotry.AddDocument(model.orderId, model.username, model.document);
+            return mapper.Map<OrderDTO>(o);
         }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)

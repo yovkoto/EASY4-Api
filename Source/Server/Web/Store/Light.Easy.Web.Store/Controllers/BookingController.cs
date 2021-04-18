@@ -56,10 +56,10 @@
             return Ok(r);
         }
 
-        [HttpPost("{action}")]
-        public OrderDTO AddDocument(OperationContext context)
-        {
-            return this.bookingService.AddDocumentToOrder(context.model as IAddDocumentToOrder);
-        }
+        //[HttpPost("{action}")]
+        //public OrderDTO AddDocument(OperationContext context)
+        //{
+        //    return this.bookingService.AddDocumentToOrderAsync(context.model as IAddDocumentToOrder);
+        //}
     }
 }

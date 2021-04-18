@@ -22,19 +22,27 @@
                 {
                     return (ICollection<Product>)x.products;
                 }));
-                /*
-                .BeforeMap((s, d) =>
-                {
-                    s.products = d.products;
-                });
-                */
-                /*
-                .ForMember(t => t.products, s =>
-                {
-                    s.Ignore();
-                    s.UseDestinationValue();
-                });
-                */
+
+            //.BeforeMap((s, d) =>
+            //{
+            //    d.config = new OrderConfigDTO();
+            //})
+            //.ForMember(t => t.config.msisdn, s => s.MapFrom(d => d.msisdn))
+            //.ForMember(t => t.config.imei, s => s.MapFrom(d => d.imei))
+            //.ForMember(t => t.config.activationCode, s => s.MapFrom(d => d.activationCode));
+            /*
+            .BeforeMap((s, d) =>
+            {
+                s.products = d.products;
+            });
+            */
+            /*
+            .ForMember(t => t.products, s =>
+            {
+                s.Ignore();
+                s.UseDestinationValue();
+            });
+            */
 
             this.CreateMap<CustomerDTO, Customer>();
 
@@ -79,6 +87,8 @@
             this.CreateMap<Customer, CustomerDTO>();
 
             this.CreateMap<Contract, ContractDTO>();
+
+            this.CreateMap<Document, DocumentDTO>();
 
             this.CreateMap<Product, ProductDTO>();
 

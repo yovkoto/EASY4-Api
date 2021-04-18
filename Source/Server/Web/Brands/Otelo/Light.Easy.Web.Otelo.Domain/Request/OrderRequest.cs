@@ -9,6 +9,8 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -37,7 +39,7 @@
 
             if (data.activationType == Easy.Domain.Common.Enums.EActivationType.actDefault
                 || data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
-                market = this.GetMarket(data.selections.children[0].value.id);
+                market = this.GetMarket(data.selection.children[0].id);
             else
                 market = this.customer.market;
 
@@ -161,16 +163,16 @@
                 }
             }
 
-            this.ApplySelection(data.activationType, order.product, data.selections);
+            this.ApplySelection(data.activationType, order.product, data.selection);
 
             return order;
         }
 
         void ApplySelection(EActivationType activationType,
             Model.Store.Product target,
-            TreeK<Selection> tree) {
+            Tree tree) {
 
-            TreeK<Selection> options = null;
+            Tree options = null;
 
             if (activationType == EActivationType.bookService)
             {
@@ -182,18 +184,25 @@
                 // product/hardware
                 options = tree.children[0].children[0];
 
-                target.id = int.Parse(tree.children[0].value.id);
+                target.id = int.Parse(tree.children[0].id);
 
-                if(tree.children[0].children[0].value.id != HardwareClasses.SIMONLY)
+                if(tree.children[0].children[0].id != HardwareClasses.SIMONLY)
                     target.hardwareInfo = new Model.Store.Hardware()
                     {
-                        hardwareClass = tree.children[0].children[0].value.id
+                        hardwareClass = tree.children[0].children[0].id
                     };
             }
 
             foreach (var o in options.children)
             {
-                var epm = this.epmPortfolio.options.Where(x => x.id == o.value.id).First();
+                var epm = this.epmPortfolio.options.Where(x => x.id == o.id).FirstOrDefault();
+
+#if !DEBUG
+                if (epm == null)
+                    throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
+#else 
+                continue;
+#endif
 
                 if (epm.type == EServiceType.promotion)
                 {
@@ -202,7 +211,7 @@
 
                     target.promotions.Add(new Model.Promotion()
                     {
-                        id = int.Parse(o.value.id)
+                        id = int.Parse(o.id)
                     });
                 }
                 else
@@ -212,7 +221,7 @@
 
                     target.options.Add(new Model.Store.TariffOption()
                     {
-                        id = o.value.id
+                        id = o.id
                     });
                 }
             }

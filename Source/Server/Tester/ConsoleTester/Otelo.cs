@@ -26,13 +26,13 @@
 
 
         public override async Task Run() {
-            await this.RunMapper();
+            //await this.RunMapper();
             //await this.RunBelated();
             //await this.RunTariffChange();
             //await this.RunCancelation();
             //await this.RunTariffOption();
             //this.RunEC();
-            //await this.RunBNT();
+            await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
         }
 
@@ -61,9 +61,7 @@
 
             p = await brandOtelo.Test(context);
 
-            (context.model as ProcessDTO).orders[0].selections.children[0].children[0].AddChild(new Light.Easy.Domain.Shared.Models.Selections.Selection() { 
-                id = "xxx"
-            });
+            (context.model as ProcessDTO).orders[0].selection.children[0].children[0].children.Add(new Tree("1111"));
 
             p = await brandOtelo.Test(context);
         }
