@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
     using AutoMapper;
+    using AutoMapper.Collection;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Models.DTO.Booking;
+    using System.Collections.Generic;
     using System.Linq;
 
     public class AutoMapperProfile : Profile
@@ -16,7 +18,16 @@
                 .ForMember(t => t.msisdn, s => s.MapFrom(d => d.config.msisdn))
                 .ForMember(t => t.imei, s => s.MapFrom(d => d.config.imei))
                 .ForMember(t => t.activationCode, s => s.MapFrom(d => d.config.activationCode))
-                .ForMember(t => t.products, s => s.UseDestinationValue());
+                .ForMember(t => t.products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
+                {
+                    return (ICollection<Product>)x.products;
+                }));
+                /*
+                .BeforeMap((s, d) =>
+                {
+                    s.products = d.products;
+                });
+                */
                 /*
                 .ForMember(t => t.products, s =>
                 {

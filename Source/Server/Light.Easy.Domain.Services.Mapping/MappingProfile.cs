@@ -7,6 +7,7 @@
 
     using AutoMapper;
     using AutoMapper.Configuration;
+    using AutoMapper.Collection;
 
     public class MappingProfile : Profile
     {
@@ -51,7 +52,9 @@
 
             this.RegisterGlobalProfiles(config);
 
-            MapperInstance = new Mapper(new MapperConfiguration(config));
+            var cfg = new MapperConfiguration(config);
+
+            MapperInstance = new Mapper(cfg);
         }
 
         private void RegisterGlobalProfiles(MapperConfigurationExpression config) {

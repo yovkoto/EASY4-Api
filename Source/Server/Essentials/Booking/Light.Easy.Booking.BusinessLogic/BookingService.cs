@@ -50,7 +50,10 @@
             }
             else
             {
-                MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
+                this.Preserve(process, existing);
+
+                existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
+
                 this.bookingReposiotry.Flush();
 
                 this.ApplySelection(process, existing);
@@ -61,13 +64,25 @@
             return process;
         }
 
+        private void Preserve(ProcessDTO process, Process existing) {
+            foreach (var o in existing.orders)
+            {
+                var source = process.orders.Where(x => x.id == o.id).FirstOrDefault();
+
+                if (source != null)
+                {
+                    source.products = o.products;
+                }
+            }
+        }
+
         private void ApplySelection(ProcessDTO source, Process target) {
             foreach (var order in source.orders)
             {
                 var oo = target.orders.First(x => x.id == order.id);
 
                 // remove products whcih are no more part of the order
-                if(oo.products != null) 
+                if(oo.products != null && oo.products.Count > 0) 
                     for (int i = oo.products.Count - 1; i <= 0; i--)
                     {
                         var p = oo.products.ElementAt(i);
@@ -100,7 +115,7 @@
                     else
                     {
                         // remove options whcih are no more part of the order
-                        if(targetProduct.options != null)
+                        if(targetProduct.options != null && targetProduct.options.Count > 0)
                             for (int i = targetProduct.options.Count - 1; i <= 0; i--)
                             {
                                 var p = targetProduct.options.ElementAt(i);

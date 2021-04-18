@@ -69,6 +69,11 @@
         /// Object will be used to deliver data models which come from E3
         /// </summary>
         public object supportData { get; set; }
+
+        /// <summary>
+        /// dummy object for automapper
+        /// </summary>
+        public object products { get; set; }
     }
 
     internal class SelectionsConverter : JsonConverter
