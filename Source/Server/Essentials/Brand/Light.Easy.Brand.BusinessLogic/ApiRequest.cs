@@ -46,7 +46,8 @@
 
         public string compatibility { get; set; }
 
-        public bool authRequired { get; set; } = true;
+        // default value should be false 
+        public bool authRequired { get; set; } = false;
 
         public Guid requestId { get; set; } = Guid.NewGuid();
 

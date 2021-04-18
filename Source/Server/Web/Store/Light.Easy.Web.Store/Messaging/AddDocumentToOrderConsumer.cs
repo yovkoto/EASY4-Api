@@ -2,6 +2,7 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using System.Threading.Tasks;
 
@@ -19,10 +20,7 @@
 
         public Task Consume(ConsumeContext<IAddDocumentToOrder> context)
         {
-            return Task.Run(() =>
-            {
-                this.bookingService.AddDocumentToOrder(context.Message);
-            });
+            return this.bookingService.AddDocumentToOrderAsync(context.Message);
         }
     }
 }

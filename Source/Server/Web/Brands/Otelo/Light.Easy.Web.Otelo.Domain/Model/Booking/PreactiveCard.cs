@@ -3,11 +3,13 @@
     using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    public class PreactiveCard
+    public class PreactiveCard : BaseModelContext<string>, IContainsError
     {
         [JsonProperty("contract_id")]
         public Int64 contractId { get; set; }

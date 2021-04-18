@@ -23,6 +23,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Linq;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -138,9 +139,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.GetCustomerAsync(operation);
         }
 
-        public void ActivationCheck(OperationContext operation)
+        public async Task<PreactiveCard> ActivationCheck(OperationContext operation)
         {
-            this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
+            var api = this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
+
+            return api.data;
         }
 
         public async Task<ProcessDTO> Sync(OperationContext context) {
@@ -156,7 +159,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// </summary>
         /// <param name="operation"></param>
         /// <returns></returns>
-        public async Task<OrderDTO> Order(OperationContext context)
+        public async Task<OrderDTO> OrderAsync(OperationContext context)
         {
             var model = context.model as OrderDTO;
 
@@ -214,6 +217,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             try
             {
                 o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
+
+                // for easy3 we have to deliver the document as base64
+                var doc = o.documents.Where(x => x.name == resultDocument.data.name).FirstOrDefault();
+                doc.document = resultDocument.data.document;
             }
             catch (Exception e)
             {
