@@ -2,7 +2,6 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
