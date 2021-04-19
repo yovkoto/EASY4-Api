@@ -19,9 +19,5 @@
     <ProjectReference Include="..\Light.Easy.Storage.BusinessLogic\Light.Easy.Storage.BusinessLogic.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="logs\" />
-  </ItemGroup>
-
 
 </Project>

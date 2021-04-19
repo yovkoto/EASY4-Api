@@ -22,16 +22,13 @@
             this.logger = logger;
         }
 
-        public async Task<BlobFile> GetByName(string blobName, string containerName)
+        public async Task<BaseBlobResponse> GetByName(string blobName, string containerName)
         {
             var res = await this.CreateBlobContainerClient(containerName)
                 .GetBlobClient(blobName)
                 .DownloadAsync();
 
-            using var mem = new MemoryStream();
-            await res.Value.Content.CopyToAsync(mem);
-
-            return new BlobFile { BlobName = blobName, Bytes = mem.ToArray(), ContentType = res.Value.ContentType };
+            return new BaseBlobResponse(res.Value.Content, res.Value.ContentType);
         }
 
         public async Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg")

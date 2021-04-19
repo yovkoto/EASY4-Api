@@ -1,6 +1,7 @@
 ﻿namespace ConsoleTester
 {
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
     using System;
     using System.Threading.Tasks;
@@ -18,7 +19,7 @@
 
         public override async Task Run()
         {
-            var client = this.bus.CreateRequestClient<BlobFile>();
+            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
             var bytes = await System.IO.File.ReadAllBytesAsync(FilePath);
 
@@ -27,10 +28,10 @@
                 ContainerName = BlobContainers.Contracts,
                 BlobName = "test.txt",
                 ContentType = "text/plain",
-                Bytes = bytes
+                Data = bytes
             });
 
-            var response = await request.GetResponse<IBlobFileSaved<string>>();
+            var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
             var savedId = response.Message.Id;
         }

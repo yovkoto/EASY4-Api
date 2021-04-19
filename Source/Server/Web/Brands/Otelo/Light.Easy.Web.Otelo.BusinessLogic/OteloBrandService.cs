@@ -24,6 +24,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
     using System.Linq;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -178,7 +179,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
 
             if (!resultInitiate.ok)
+            {
                 throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.error);
+            }
 
             context.model = new Domain.Model.Document.Document()
             {
@@ -193,13 +196,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var resultDocument = this.Document(context);
 
             if (!resultDocument.ok)
+            {
                 throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.error);
+            }
 
             // append info to document
             resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{context.principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
-            var client = this.bus.CreateRequestClient<BlobFile>();
+            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
             var bytes = Convert.FromBase64String(resultDocument.data.document);
 
@@ -208,15 +213,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ContainerName = BlobContainers.Contracts,
                 BlobName = resultDocument.data.name,
                 ContentType = "application/pdf",
-                Bytes = bytes
+                Data = bytes
             });
 
             try
             {
-                var response = await request.GetResponse<IBlobFileSaved<string>>();
+                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
                 var savedId = response.Message.Id;
             }
-            catch(Exception e) {
+            catch (Exception e)
+            {
 #if !DEBUG
                 throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
 #endif

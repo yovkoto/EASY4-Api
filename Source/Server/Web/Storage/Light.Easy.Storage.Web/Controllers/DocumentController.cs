@@ -1,32 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Booking.DataAccess.Abstractions;
-using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Utils;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using Light.Easy.Domain.Common.Utils;
-
-namespace Light.Easy.Storage.Web.Controllers
+﻿namespace Light.Easy.Storage.Web.Controllers
 {
+    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System.IO;
+
     [ApiController]
     [Route("{controller}")]
     public class DocumentController : ControllerBase
     {
         private readonly IDocumentRepository documentRepository;
         private readonly ILogger<DocumentController> logger;
-        private readonly IStorageService storageSerevice;
+        private readonly IStorageService storageService;
 
         public DocumentController(IDocumentRepository documentRepository,
             IStorageService storageSerevice,
             ILogger<DocumentController> logger) {
             this.documentRepository = documentRepository;
-            this.storageSerevice = storageSerevice;
+            this.storageService = storageSerevice;
             this.logger = logger;
         }
 
@@ -41,16 +38,20 @@ namespace Light.Easy.Storage.Web.Controllers
 
                 var doc = await this.documentRepository.GetByName(id);
 
-                var data = await this.storageSerevice.GetByName(id, Constants.BlobContainers.Contracts);
+                var data = await this.storageService.GetByName(id, Constants.BlobContainers.Contracts);
 
-                DocumentActionResultDTO res = new DocumentActionResultDTO() {
+                var mem = new MemoryStream();
+
+                await data.Data.CopyToAsync(mem);
+
+                DocumentActionResultDTO res = new DocumentActionResultDTO()
+                {
                     contentType = data.ContentType,
-                    name = data.BlobName,
-                    binary = data.Bytes
+                    name = id,
+                    binary = mem.ToArray()
                 };
 
                 return res;
-                //return ((OteloBrandService)this.brandService).Login(context.Unwrap()).GetAwaiter().GetResult();
             },
             null,
             null);

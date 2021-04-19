@@ -11,6 +11,7 @@
     using System.Xml.Serialization;
     using System.Xml.XPath;
     using Light.Easy.Core.Storage.Azure.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Shared.Models;
@@ -441,17 +442,17 @@
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
 
-                var client = this.bus.CreateRequestClient<BlobFile>();
+                var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
                 using var request = client.Create(new
                 {
                     ContainerName = Constants.BlobContainerNames.CallbackDocuments,
                     BlobName = docName,
                     ContentType = "application/pdf",
-                    Bytes = docBytes
+                    Data = docBytes
                 });
 
-                var response = await request.GetResponse<IBlobFileSaved<string>>();
+                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
                 var savedId = response.Message.Id;
 
                 var orderDto = await this.cache.GetAndRemoveObjectAsync<OrderDTO>(contractId);

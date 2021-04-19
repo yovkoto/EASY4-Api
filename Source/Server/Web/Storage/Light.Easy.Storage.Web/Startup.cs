@@ -24,7 +24,7 @@ namespace Light.Easy.Storage.Web
         {
             services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
 
-            this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer), typeof(BlobFileDownloadRequestConsumer) });
+            this.ConfigureServicesBase(services, new Type[] { typeof(BlobFileUploadRequestConsumer), typeof(BlobFileDownloadRequestConsumer) });
 
             services.AddScoped<IStorageService, StorageService>();
 
