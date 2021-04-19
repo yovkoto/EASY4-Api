@@ -54,9 +54,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return await this.customerService.LoginAsync(context);
         }
 
-        public async Task<PaymentDTO> UpdatePayment(OperationContext context)
+        public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<PaymentDTO>(context,
+            return await this.customerService.RunWithAuth<Easy.Domain.Data.DTO.PaymentDTO>(context,
                 this.customerService.UpdatePayment);
         }
 
@@ -161,13 +161,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <returns></returns>
         public async Task<OrderDTO> OrderAsync(OperationContext context)
         {
-            var model = context.model as OrderDTO;
+            var process = context.model as ProcessDTO;
+
+            this.ValidateProcess(process, context.principal);
+
+            process = await this.bookingService.Auto(process);
+
+            var model = (context.model as ProcessDTO).orders[0];
 
             await this.dealerCache.Init(context.principal);
 
-            var o = await this.bookingService.GetOrderAsync(model.id);
+            var currentOrder = process.orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+            currentOrder.customer = process.customer;
 
-            var resultInitiate = this.ActivationIntiate(context);
+            var resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
 
             if (!resultInitiate.ok)
                 throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.error);
@@ -216,18 +223,35 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             try
             {
-                o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
+                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
 
                 // for easy3 we have to deliver the document as base64
-                var doc = o.documents.Where(x => x.name == resultDocument.data.name).FirstOrDefault();
+                var doc = currentOrder.documents.Where(x => x.name == resultDocument.data.name).FirstOrDefault();
                 doc.document = resultDocument.data.document;
+                currentOrder.documents = new System.Collections.Generic.List<DocumentDTO>()
+                {
+                    doc
+                };
             }
             catch (Exception e)
             {
-                throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
+                //throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
-            return o;
+            currentOrder.products = null;
+
+            return currentOrder;
+        }
+
+        private void ValidateProcess(ProcessDTO process, 
+            EasyPrincipal user) {
+            process.created = DateTime.Now;
+            process.creator = user.Identity.Name;
+
+            process.orders.ForEach(x => {
+                x.created = DateTime.Now;
+                x.creator = user.Identity.Name;
+            });
         }
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)

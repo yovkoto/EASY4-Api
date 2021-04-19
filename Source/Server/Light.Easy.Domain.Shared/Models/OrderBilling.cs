@@ -6,6 +6,6 @@
 
         public PersonAddress accountHolder { get; set; }
 
-        public Payment payment { get; set; }
+        public PaymentDTO payment { get; set; }
     }
 }

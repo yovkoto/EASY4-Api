@@ -46,7 +46,7 @@
 
         [HttpPut("{action}")]
         public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context) {
-            return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
+            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -60,7 +60,7 @@
         [HttpPut("{action}")]
         public async Task<IActionResult> Options(OperationContextTyped<AddRemoveOptions> context)
         {
-            return await EasyWrapper<PaymentDTO>.RunAuto<PaymentDTO, OperationContextTyped<AddRemoveOptions>>(() =>
+            return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<AddRemoveOptions>>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 

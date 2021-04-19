@@ -76,7 +76,7 @@
                 consent = new Model.Consent.OrderingConsent()
                 {
                     adConsent = data.customer.consent.advertising,
-                    contractTermsAccepted = data.customer.consent.contractTerms,
+                    contractTermsAccepted = true, //data.customer.consent.contractTerms,
                     passData = data.customer.consent.shareData
                 },
                 orderContext = new ProductOrderContext()

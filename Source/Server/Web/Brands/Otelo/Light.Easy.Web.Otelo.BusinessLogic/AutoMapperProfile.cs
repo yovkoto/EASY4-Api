@@ -21,7 +21,7 @@
 
             this.CreateMap<Domain.Model.Base.Address, Address>();
 
-            this.CreateMap<Domain.Model.Base.Payment, Easy.Domain.Shared.Models.Payment>();
+            this.CreateMap<Domain.Model.Base.Payment, Easy.Domain.Shared.Models.PaymentDTO>();
 
             this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
                 .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()));

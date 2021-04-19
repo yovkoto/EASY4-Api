@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
@@ -11,7 +12,7 @@
     using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class OrderDTO : BaseModel<Guid>
+    public class OrderDTO : BaseModelContext<Guid>, IContainsError
     {
         public Guid availabilityId { get; set; }
 
@@ -38,7 +39,7 @@
         /// </summary>
         public Tree selection { get; set; }
 
-        [JsonProperty("selection")]
+        //[JsonProperty("selection")]
         [JsonConverter(typeof(SelectionsConverter))]
         public TreeK<Selection> selections { get; set; }
 

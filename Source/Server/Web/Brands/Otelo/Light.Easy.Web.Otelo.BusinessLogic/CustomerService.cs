@@ -271,11 +271,11 @@
             return api.data;
         }
 
-        public PaymentDTO UpdatePayment(OperationContext operation,
+        public Easy.Domain.Data.DTO.PaymentDTO UpdatePayment(OperationContext operation,
             AuthToken token)
         {
             var api = this.brandApiService
-                .Run<CustomerUpdatePaymentResponse, PaymentDTO>(
+                .Run<CustomerUpdatePaymentResponse, Easy.Domain.Data.DTO.PaymentDTO>(
                     this.PrepareRequest(new CustomerUpdatePaymentRequest(operation), token));
 
             return api.data;

@@ -77,7 +77,7 @@
 
             this.CreateMap<MnpDTO, Mnp>();
 
-            this.CreateMap<Light.Easy.Domain.Shared.Models.Payment, Domain.Payment>();
+            this.CreateMap<Light.Easy.Domain.Shared.Models.PaymentDTO, Domain.Payment>();
 
             // reverse
             this.CreateMap<Process, ProcessDTO>();

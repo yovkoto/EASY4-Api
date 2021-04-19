@@ -125,7 +125,7 @@
                             },
                             email = "dummy@avarto.de"
                         },
-                        payment = new Light.Easy.Domain.Shared.Models.Payment()
+                        payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
                         {
                             iban = "DE02700100800030876808",
 

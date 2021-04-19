@@ -13,6 +13,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Data.DTO;
     using MassTransit;
+    using Light.Easy.Domain.Messaging.Abstractions;
 
     public class OteloTester : TesterBase
     {
@@ -26,14 +27,25 @@
 
 
         public override async Task Run() {
+            await this.RunTest();
             //await this.RunMapper();
             //await this.RunBelated();
             //await this.RunTariffChange();
             //await this.RunCancelation();
             //await this.RunTariffOption();
             //this.RunEC();
-            await this.RunBNT();
+            //await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+        }
+
+        public async Task RunTest() {
+            var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { 
+                orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
+                username = "smm",
+                document = new Document() { 
+                    name = "test.pdf"
+                }
+            });
         }
 
         public async Task RunMapper() {

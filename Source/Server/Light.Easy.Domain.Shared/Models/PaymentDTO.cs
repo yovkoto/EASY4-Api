@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
 
-    public class Payment 
+    public class PaymentDTO 
     {
         public EPaymentType type { get; set; }
 

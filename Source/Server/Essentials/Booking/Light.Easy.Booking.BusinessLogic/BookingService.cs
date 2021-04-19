@@ -202,12 +202,13 @@
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
             var o = await this.orderReposiotry.AddDocument(model.orderId, model.username, model.document);
-            return mapper.Map<OrderDTO>(o);
+            
+            return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
-            return mapper.Map<OrderDTO>(await this.orderReposiotry.GetEntityAsync(id));
+            return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderReposiotry.GetEntityAsync(id));
         }
 
         public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {
@@ -215,11 +216,11 @@
 
             if (o == null)
             {
-                return mapper.Map<OrderDTO>(this.orderReposiotry.Add(mapper.Map<Order>(order)));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderReposiotry.Add(mapper.Map<Order>(order)));
             }
             else
             {
-                return mapper.Map<OrderDTO>(mapper.Map<Order>(order));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(mapper.Map<Order>(order));
             }
         }
     }

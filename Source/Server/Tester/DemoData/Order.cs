@@ -98,7 +98,7 @@
                 contractTerms = true,
                 shareData = true
             },
-            payment = new Light.Easy.Domain.Shared.Models.Payment()
+            payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
@@ -136,7 +136,7 @@
                 contractTerms = true,
                 shareData = true
             },
-            payment = new Light.Easy.Domain.Shared.Models.Payment()
+            payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
@@ -165,7 +165,7 @@
                 contractTerms = true,
                 shareData = true
             },
-            payment = new Light.Easy.Domain.Shared.Models.Payment()
+            payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",

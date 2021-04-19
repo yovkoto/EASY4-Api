@@ -16,8 +16,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
         [JsonConverter(typeof(StringEnumConverter))]
         public EPaymentType type { get; set; }
 
-        public Easy.Domain.Shared.Models.Payment ToDTO() {
-            Easy.Domain.Shared.Models.Payment p = new Easy.Domain.Shared.Models.Payment();
+        public Easy.Domain.Shared.Models.PaymentDTO ToDTO() {
+            Easy.Domain.Shared.Models.PaymentDTO p = new Easy.Domain.Shared.Models.PaymentDTO();
 
             //todo: tbd
             p.billType = Easy.Domain.Common.Enums.EBillMediumType.PAPER;
