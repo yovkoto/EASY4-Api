@@ -240,7 +240,6 @@
                     }
 
                     asb.UseServiceBusMessageScheduler();
-                    // cfg.UseDelayedExchangeMessageScheduler(); // only for rabbit mq delete this .....
 
                     asb.UseInMemoryOutbox();
                     asb.ConfigureEndpoints(context);
@@ -251,8 +250,6 @@
             {
                 throw new InvalidOperationException("Invalid broker type in configuration.");
             }
-
-            // bus.Start(); // TODO if problems occure over time remove comment // else remove this entire row as its generating Warning that bus is already started.
 
             Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
             return bus;

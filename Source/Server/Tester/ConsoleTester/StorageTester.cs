@@ -3,7 +3,6 @@
     using Light.Easy.Core.Storage.Azure.Domain;
     using MassTransit;
     using System;
-    using System.Reflection;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -26,7 +25,7 @@
             using var request = client.Create(new
             {
                 ContainerName = BlobContainers.Contracts,
-                BlobName = FilePath,
+                BlobName = "test.txt",
                 ContentType = "text/plain",
                 Bytes = bytes
             });

@@ -1,20 +1,22 @@
-﻿using Light.Easy.Web.Log.Domain;
-using MassTransit;
-using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Threading.Tasks;
-
-namespace ConsoleTester.Tests
+﻿namespace ConsoleTester.Tests
 {
+    using Light.Easy.Web.Log.Domain;
+    using MassTransit;
+    using Microsoft.Extensions.DependencyInjection;
+    using System;
+    using System.Threading.Tasks;
+
     internal class WebLogTester
     {
-        public async Task Run(IServiceProvider services)
+        private readonly IBus bus;
+
+        public WebLogTester(IBus bus)
         {
-            using IServiceScope serviceScope = services.CreateScope();
-            IServiceProvider provider = serviceScope.ServiceProvider;
+            this.bus = bus;
+        }
 
-            IBus bus = provider.GetRequiredService<IBus>();
-
+        public async Task Run()
+        {
             await bus.Publish(new LogWebRequest()
             {
                 container = "ConsoleTester",
