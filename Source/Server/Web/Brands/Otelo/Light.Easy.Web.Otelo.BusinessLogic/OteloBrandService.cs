@@ -24,6 +24,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using MassTransit;
     using static Light.Easy.Domain.Common.Constants;
     using System.Linq;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -226,7 +227,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{context.principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
-            var client = this.bus.CreateRequestClient<BlobFile>();
+            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
             var bytes = Convert.FromBase64String(resultDocument.data.document);
 
@@ -235,15 +236,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ContainerName = BlobContainers.Contracts,
                 BlobName = resultDocument.data.name,
                 ContentType = "application/pdf",
-                Bytes = bytes
+                Data = bytes
             });
 
             try
             {
-                var response = await request.GetResponse<IBlobFileSaved<string>>();
+                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
                 var savedId = response.Message.Id;
             }
-            catch(Exception e) {
+            catch (Exception e)
+            {
 #if !DEBUG
                 throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
 #endif
@@ -361,7 +363,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<object> Test(object someData)
         {
 #if !DEBUG
-            return;
+            return Task.CompletedTask;
 #else
             var oc = someData as OperationContext;
 

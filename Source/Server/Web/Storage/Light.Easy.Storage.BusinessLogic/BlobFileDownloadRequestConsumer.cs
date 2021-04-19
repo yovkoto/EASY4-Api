@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Storage.BusinessLogic
 {
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Storage.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
     using System;
     using System.Threading.Tasks;
-
+    using System.IO;
     public class BlobFileDownloadRequestConsumer : IConsumer<IBlobFileDownloadRequest>
     {
         private readonly IStorageService storageService;
@@ -17,9 +17,9 @@
 
         public async Task Consume(ConsumeContext<IBlobFileDownloadRequest> context)
         {
-            var file = await this.storageService.GetByName(context.Message.FileName, context.Message.ContainerName);
+            var res = await this.storageService.GetByName(context.Message.BlobName, context.Message.ContainerName);
 
-            await context.RespondAsync<IBlobFileDownloadResponse>(new { Data = file });
+            await context.RespondAsync<IBlobFileDownloadResponse>(new { res.Data, res.ContentType });
         }
     }
 }

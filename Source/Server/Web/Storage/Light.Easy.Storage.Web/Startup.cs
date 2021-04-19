@@ -20,23 +20,19 @@ namespace Light.Easy.Storage.Web
         {
         }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
             services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
 
-            this.ConfigureServicesBase(services, new Type[] { typeof(BlobConsumer), typeof(BlobFileDownloadRequestConsumer) });
+            this.ConfigureServicesBase(services, new Type[] { typeof(BlobFileUploadRequestConsumer), typeof(BlobFileDownloadRequestConsumer) });
 
             services.AddScoped<IStorageService, StorageService>();
 
             services.AddSqlServerDb<BookingDbContext>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IDocumentRepository, DocumentRepository>();
-
-            services.AddControllers();
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);

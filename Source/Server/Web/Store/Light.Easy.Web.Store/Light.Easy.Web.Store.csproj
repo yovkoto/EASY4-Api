@@ -10,10 +10,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="MassTransit" Version="7.1.6" />
-    <PackageReference Include="MassTransit.AspNetCore" Version="7.1.6" />
-    <PackageReference Include="MassTransit.Extensions.DependencyInjection" Version="7.1.6" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="7.1.6" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="5.0.4">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -24,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.BusinessLogic\Light.Easy.Booking.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess\Light.Easy.Booking.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj" />
@@ -34,7 +31,6 @@
     <ProjectReference Include="..\..\Brands\Cable\Light.Easy.Cable.Domain\Light.Easy.Cable.Domain.csproj" />
     <ProjectReference Include="..\..\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
     <ProjectReference Include="..\..\Brands\Unity\Light.Easy.Unity.Domain\Light.Easy.Unity.Domain.csproj" />
-    <ProjectReference Include="..\..\Storage\Light.Easy.Storage.Domain\Light.Easy.Storage.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
   </ItemGroup>

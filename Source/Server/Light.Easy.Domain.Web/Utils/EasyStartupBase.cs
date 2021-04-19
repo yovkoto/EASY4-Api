@@ -33,6 +33,7 @@
     using StackExchange.Redis.Extensions.Newtonsoft;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using MassTransit.Azure.Storage.MessageData;
 
     public class EasyStartupBase
     {
@@ -167,8 +168,16 @@
 
         private IBusControl ConfigureBus(IBusRegistrationContext context, IEnumerable<Type> consumers)
         {
+            // init messagedata repo
             IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+            string msgDataConStr = this.configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
+            if (!string.IsNullOrEmpty(msgDataConStr))
+            {
+                messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
+            }
+
             IBusControl bus = null;
+
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
@@ -240,7 +249,6 @@
                     }
 
                     asb.UseServiceBusMessageScheduler();
-                    // cfg.UseDelayedExchangeMessageScheduler(); // only for rabbit mq delete this .....
 
                     asb.UseInMemoryOutbox();
                     asb.ConfigureEndpoints(context);
@@ -251,8 +259,6 @@
             {
                 throw new InvalidOperationException("Invalid broker type in configuration.");
             }
-
-            // bus.Start(); // TODO if problems occure over time remove comment // else remove this entire row as its generating Warning that bus is already started.
 
             Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
             return bus;

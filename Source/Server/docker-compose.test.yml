@@ -36,6 +36,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5010
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -64,6 +66,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5002
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -109,6 +113,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5006
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -135,6 +141,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5009
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -161,6 +169,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5011
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -187,6 +197,36 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5008
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
+
+  easy4-vf:
+    image: lightds.azurecr.io/easy4-vf:latest
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-vf"
+    networks:
+      backend:
+    ports:
+      - "5004"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5004
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -228,6 +268,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5005
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -254,6 +296,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5001
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
@@ -281,6 +325,8 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}

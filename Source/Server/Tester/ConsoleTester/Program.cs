@@ -19,6 +19,9 @@
     using Serilog;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Microsoft.Extensions.Configuration;
+    using Light.Easy.Domain.Shared.Configuration;
+    using Light.Easy.Domain.Shared.Context;
+    using MassTransit.Azure.Storage.MessageData;
 
     public class Program : ProgramBase
     {
@@ -28,7 +31,7 @@
         static void Main(string[] args)
         {
             Program.configuration = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .AddEnvironmentVariables()
                 .Build();
 
@@ -82,7 +85,7 @@
                        }
                        else if (s == "log")
                        {
-                           await new WebLogTester().Run(host.Services);
+                           await new WebLogTester(host.Services.GetRequiredService<IBus>()).Run();
                        }
                        else if (s == "token")
                        {
@@ -109,52 +112,98 @@
             var b = Host.CreateDefaultBuilder(args)
                 .ConfigureServices((context, services) =>
                 {
+                    var brokerType = configuration.GetValue<EBrokerType>("Easy:Global:Bus:BrokerType");
                     services
                             .AddMassTransit(mt =>
                             {
                                 mt.AddBus(context =>
                                 {
+                                    // init messagedata repo (for storing big messages -> string, Stream, byte[]
                                     IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+                                    string msgDataConStr = configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
+                                    if (!string.IsNullOrEmpty(msgDataConStr))
+                                    {
+                                        messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
+                                    }
+
                                     IBusControl bus = null;
 
-                                    bus = Bus.Factory.CreateUsingAzureServiceBus(cfg =>
+                                    if (brokerType == EBrokerType.Rabbit)
                                     {
-                                        cfg.UseMessageData(messageDataRepository);
-
-                                        AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+                                        bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
                                         {
-                                            IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create("94a82307-893d-4464-93d5-6d6734c92c1b")
-                                                            .WithAuthority(authority)
-                                                            .WithClientSecret("I.yi9KVOLm.b78CE22.aEH0SE3iM4~kxCs")
-                                                            .Build();
+                                            rmq.UseMessageData(messageDataRepository);
 
-                                            var serviceBusAudience = new Uri("https://servicebus.azure.net");
+                                            string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
+                                            string username = configuration.GetValue<string>("Easy:Global:Bus:Connection:Username");
+                                            string password = configuration.GetValue<string>("Easy:Global:Bus:Connection:Password");
 
-                                            var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
+                                            rmq.Host(url, host =>
+                                            {
+                                                host.Username(username);
+                                                host.Password(password);
+                                            });
 
-                                            return authResult.AccessToken;
-                                        };
+                                            rmq.UseHealthCheck(context);
 
-                                        var settings = new HostSettings
+                                            rmq.UseDelayedExchangeMessageScheduler();
+                                            rmq.Lazy = true;
+                                            rmq.UseInMemoryOutbox();
+                                            rmq.ConfigureEndpoints(context);
+                                        });
+                                    }
+                                    else if (brokerType == EBrokerType.AzureServiceBus)
+                                    {
+                                        bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
                                         {
-                                            ServiceUri = new Uri("sb://easy4-test.servicebus.windows.net"),
-                                            TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/47268b01-9439-4202-a7c9-7978674507ec")
-                                        };
+                                            asb.UseMessageData(messageDataRepository);
 
-                                        cfg.Host(settings);
+                                            string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
+                                            string teanantId = configuration.GetValue<string>("Easy:Global:Bus:Connection:TenantId");
+                                            string clientId = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientId");
+                                            string clientSecret = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientSecret");
 
-                                      // cfg.UsePublishFilter(typeof(PublishAuthHeaderFilter<>), context);
-                                      // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
+                                            AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+                                            {
+                                                IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create(clientId)
+                                                                .WithAuthority(authority)
+                                                                .WithClientSecret(clientSecret)
+                                                                .Build();
 
-                                      cfg.UseHealthCheck(context);
+                                                var serviceBusAudience = new Uri("https://servicebus.azure.net");
 
-                                        cfg.UseDelayedExchangeMessageScheduler();
-                                        cfg.UseInMemoryOutbox();
-                                        cfg.ConfigureEndpoints(context);
-                                    });
+                                                var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
 
+                                                return authResult.AccessToken;
+                                            };
+
+                                            var settings = new HostSettings
+                                            {
+                                                ServiceUri = new Uri(url),
+                                                TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{teanantId}")
+                                            };
+
+                                            asb.Host(settings);
+
+                                            asb.UseHealthCheck(context);
+
+                                            asb.UseServiceBusMessageScheduler();
+
+                                            asb.UseInMemoryOutbox();
+                                            asb.ConfigureEndpoints(context);
+                                        });
+                                    }
+
+                                    if (bus == null)
+                                    {
+                                        throw new InvalidOperationException("Invalid broker type in configuration.");
+                                    }
+
+                                    Log.Logger.Information($"Bus started for: console-tester");
                                     return bus;
                                 });
+
+                                mt.SetInMemorySagaRepositoryProvider();
                             });
 
                     services.AddMassTransitHostedService();

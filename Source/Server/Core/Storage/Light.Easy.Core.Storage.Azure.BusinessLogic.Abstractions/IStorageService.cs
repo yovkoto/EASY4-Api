@@ -5,7 +5,7 @@
 
     public interface IStorageService
     {
-        Task<BlobFile> GetByName(string blobName, string containerName);
+        Task<BaseBlobResponse> GetByName(string blobName, string containerName);
 
         Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg");
     }

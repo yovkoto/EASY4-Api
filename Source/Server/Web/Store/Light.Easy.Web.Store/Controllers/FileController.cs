@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Store.Controllers
 {
-    using Light.Easy.Storage.Domain;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System.IO;
@@ -20,23 +20,18 @@
         [HttpGet]
         public async Task<FileStreamResult> Download(string name, string containerName)
         {
-            await this.bus.Publish<IBlobFileDownloadRequest>(new
-            {
-                ContainerName = containerName,
-                FileName = name
-            });
-
             var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
 
             using var request = client.Create(new
             {
                 ContainerName = containerName,
-                FileName = name
+                BlobName = name
             });
 
             var response = await request.GetResponse<IBlobFileDownloadResponse>();
-            var mem = new MemoryStream(response.Message.Data.Bytes);
-            return new FileStreamResult(mem, response.Message.Data.ContentType);
+
+            var mem = new MemoryStream(await response.Message.Data.Value);
+            return new FileStreamResult(mem, response.Message.ContentType);
         }
     }
 }
