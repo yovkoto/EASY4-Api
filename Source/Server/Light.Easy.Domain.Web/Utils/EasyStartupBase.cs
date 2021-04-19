@@ -168,16 +168,20 @@
 
         private IBusControl ConfigureBus(IBusRegistrationContext context, IEnumerable<Type> consumers)
         {
+            // init messagedata repo
+            IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+            string msgDataConStr = this.configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
+            if (!string.IsNullOrEmpty(msgDataConStr))
+            {
+                messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
+            }
+
             IBusControl bus = null;
+
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
                 {
-                    // todo configuration from appsett for messageDataRepo
-                    //IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
-                    //rmq.UseMessageData(messageDataRepository); // todo
-
-                    var messageDataRepository = new AzureStorageMessageDataRepository(configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString"), configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
                     rmq.UseMessageData(messageDataRepository);
 
                     rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
@@ -208,7 +212,6 @@
             {
                 bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
                 {
-                    var messageDataRepository = new AzureStorageMessageDataRepository(configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString"), configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
                     asb.UseMessageData(messageDataRepository);
 
                     AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
