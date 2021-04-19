@@ -12,15 +12,12 @@
     [Route("{controller}")]
     public class CancellationController : WebStoreController
     {
-        private readonly IBrandContainerService brandService;
-        private readonly IContractCancellationService contractCancellationService;
+        private readonly Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService;
 
         public CancellationController(
-            IBrandContainerService brandService,
-            IContractCancellationService contractCancellationService)
+            Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService)
         {
-            this.brandService = brandService;
-            this.contractCancellationService = contractCancellationService;
+            this.customerService = customerService;
         }
 
         [HttpPost(nameof(Termination))]
@@ -28,7 +25,7 @@
         {
             context.principal = EasyPrincipal.FromContext(HttpContext);
 
-            var contractCancellation = await this.contractCancellationService.SetTerminationCancellation(context.Unwrap());
+            var contractCancellation = await this.customerService.SetTerminationCancellation(context.Unwrap(), default);
 
             return contractCancellation;
         }
@@ -38,7 +35,7 @@
         {
             context.principal = EasyPrincipal.FromContext(HttpContext);
 
-            var contractCancellation = await this.contractCancellationService.SetDismissalCancellation(context.Unwrap());
+            var contractCancellation = await this.customerService.SetDismissalCancellation(context.Unwrap(), default);
 
             return contractCancellation;
         }

@@ -9,6 +9,10 @@
     {
         Task<ProcessDTO> LoginAsync(OperationContext context);
 
-        Task<CustomerContractCancellationDTO> GetCustomerContractAsync(OperationContext operation);
+        Task<CustomerContractCancellationDTO> GetCustomerContractsAsync(OperationContext operation);
+
+        // Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
+
+        // Task<bool> SetDismissalCancellation(OperationContext operation, Light.Easy.Web.Otelo.Domain.Model.AuthToken token);
     }
 }
