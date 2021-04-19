@@ -179,9 +179,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
 
             if (!resultInitiate.ok)
-            {
                 throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.error);
-            }
 
             context.model = new Domain.Model.Document.Document()
             {
@@ -196,9 +194,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             var resultDocument = this.Document(context);
 
             if (!resultDocument.ok)
-            {
                 throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.error);
-            }
 
             // append info to document
             resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{context.principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
@@ -334,7 +330,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<object> Test(object someData)
         {
 #if !DEBUG
-            return;
+            return Task.CompletedTask;
 #else
             var oc = someData as OperationContext;
 
