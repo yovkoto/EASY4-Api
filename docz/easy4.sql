@@ -250,8 +250,13 @@ create table booking.Contract (
 
 	contractStartDate datetime null,
 
+	remoteCustomerId varchar(31),
+	remoteProcessId varchar(63),
+
+	orderId uniqueidentifier null foreign key references booking.[Order](id),
 	customerId int foreign key references booking.Customer(id),
 );
+
 
 CREATE TABLE booking.ContractCancellation(
 	[id] [int] NOT NULL identity(1,1),
@@ -521,6 +526,9 @@ from otelo_raw..activation_process
 select top 100 * 
 from otelo_portaldataneu..sys_login
 
+select newid()
+EE8004EA-401D-4A75-8EB7-E1F8BFE19823
+
 
 select p.[key], h.[key], o.[key], o.[type], ph.businessCaseId, ph.activationTypeId
 from epm.product p 
@@ -657,14 +665,23 @@ insert into epm.OptionExclude(optionId, excludeId) values(1,4);
 
 /*check*/
 select * from booking.Process order by created desc;
+select * from otelo_raw..all_structures where sttype_id = 123;
 
-select p.created, p.creator, c.firstname, bp.productId, hc.*
+/* new ordering */
+select o.id, p.created, p.creator, c.id, c.firstname, o.msisdn, pa.iban, bp.productId, op.optionId
 from booking.Process p
+inner join booking.[order] as o on o.processid = p.id
 inner join booking.Customer c on c.processId = p.id
-inner join booking.Contract cc on cc.customerId = c.id 
-inner join booking.BookedProduct bp on bp.contractId = cc.id 
-left outer join booking.HardwareContract hc on hc.productId = bp.id
-where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
+inner join booking.Document d on d.orderId = o.id
+left outer join booking.Product bp on bp.orderId = o.id 
+left outer join booking.[Option] op on op.productId = bp.id
+left outer join booking.payment as pa on pa.customerid = c.id
+where p.id = '61f968e3-97c8-4c1a-8efd-2cc178b295c9';
+
+select * from epm.[option]
+
+
+select * from booking.[order] where id = 'C21544F7-824B-4DEB-87F1-EE3C365CD56F';
 
 select p.created, p.creator, c.firstname, bp.productId, bc.*, h.*
 from booking.Process p
@@ -677,6 +694,8 @@ where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
 
 select * from booking.HardwareContract;
 select * from booking.BookableProduct;
+
+select newid();
 
 select 
 	b.name as brand,
@@ -708,7 +727,7 @@ alter table [log].[WebRequest] add requestHeaders varchar(1024);
 -- select request from otelo_portaldataneu..sys_log_middleware_daily where l_id = 188368;
 
 select * from booking.document;
-
+select * from epm.product where brandid = 2;
 select newid();
 
 select top 10 * from booking.process order by created desc;
@@ -719,33 +738,20 @@ select top 10 * from booking.customer order by id desc;
 select top 10 * from booking.customer where id = 18;
 select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-A9E3DE395085' order by created desc;
 
-insert into protokoll(app_user, log_date, scope, action) values('STEFAN', SYSDATE, 'Login', 'Passwort reset');
 
 
 select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
-select top 20  * from [log].[WebRequest] where id > 1051 order by id desc;
+select top 20  * from [log].[WebRequest] where id > 1928 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
-select * from epm.product;
 
-select top 10  * 
-from [log].[WebRequest] 
+select top 20  * 
+from [log].[WebRequest] w
 where 
 		1 = 1 
-	and id > 1051 
-	and url like '%oauth%'
-order by id desc;
-
-select newid();
-{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491740334122","password":"gizmo08","retailer_name":"lightds","void":"99999999"}
-select top 10 * from otelo_portaldataneu..sys_log_middleware_daily where url like '%mnp%' order by l_id desc
-
---{"client_id":"otelo-easy","client_secret":"sxUtTU6NvUbTFzSS","grant_type":"password","username":"491723120289","password":"wxo12345","retailer_name":"lightds","void":"99999999"}
-
-select *
-from otelo_raw..activation_process 
-where isnull()
+	and url like '%confirm%'
+	and httpCode = 200;

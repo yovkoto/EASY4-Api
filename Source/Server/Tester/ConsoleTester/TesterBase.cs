@@ -149,8 +149,10 @@
             BookingDbContext ctx = new BookingDbContext(this.configuration);
             BookingRepository br = new BookingRepository(ctx);
             OrderRepository or = new OrderRepository(ctx);
+            ContractRepository cor = new ContractRepository(ctx);
+            CustomerRepository cur = new CustomerRepository(ctx);
 
-            this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance);
+            this.bookingService = new BookingService(br, or, MappingProfile.MapperInstance, cor, cur);
 
             var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 

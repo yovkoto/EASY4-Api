@@ -205,7 +205,7 @@
 
         public static OrderDTO OteloOrderTariffChange => new OrderDTO()
         {
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.existingCustomer,
+            activationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract,
             activationDate = DateTime.Now,
             created = DateTime.Now,
             selections =

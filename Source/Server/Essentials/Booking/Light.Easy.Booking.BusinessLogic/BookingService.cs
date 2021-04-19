@@ -11,19 +11,26 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Data.DTO;
 
     public class BookingService : IBookingService
     {
         private readonly IBookingRepository bookingReposiotry;
-        private readonly IOrderRepository orderReposiotry;
+        private readonly IOrderRepository orderRepository;
+        private readonly IContractRepository contractRepository;
+        private readonly ICustomerRepository customerRepository;
         private readonly IMapper mapper;
 
         public BookingService(IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
-            IMapper mapper)
+            IMapper mapper,
+            IContractRepository contractRepository,
+            ICustomerRepository customerRepository)
         {
             this.bookingReposiotry = bookingReposiotry;
-            this.orderReposiotry = orderReposiotry;
+            this.orderRepository = orderReposiotry;
+            this.contractRepository = contractRepository;
+            this.customerRepository = customerRepository;
             this.mapper = mapper;
         }
 
@@ -201,22 +208,60 @@
 
         public async Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder model)
         {
-            var o = await this.orderReposiotry.AddDocument(model.orderId, model.username, model.document);
-            
+            var o = await this.orderRepository.AddDocument(model.orderId, model.username, model.document);
+
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
+        }
+
+        public async Task<ContractDTO> AddContractToOrder(OrderDTO order,
+            Action<Contract> apply)
+        {
+            var o = await this.orderRepository.GetEntityAsync(order.id); 
+
+            Contract c = o.contract ?? new Contract() 
+            { 
+                created = DateTime.Now,
+                orderId = order.id,
+            };
+
+            apply.Invoke(c);
+
+            if(o.contract == null)
+                this.contractRepository.Add(c);
+            else 
+                this.contractRepository.Update(c);
+
+            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
+        }
+
+        public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract) {
+            var c = await this.contractRepository.GetEntityAsync(contract.id);
+
+            MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
+
+            c.bookingDate = DateTime.Now;
+
+            this.contractRepository.Update(c);
+
+            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
+        }
+
+        public ContractDTO GetContract(int contractId)
+        {
+            return MappingProfile.MapperInstance.Map<ContractDTO>(this.contractRepository.GetByKey(contractId));
         }
 
         public async Task<OrderDTO> GetOrderAsync(Guid id)
         {
-            return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderReposiotry.GetEntityAsync(id));
+            return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderRepository.GetEntityAsync(id));
         }
 
         public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {
-            var o = await this.orderReposiotry.GetEntityAsync(order.id);
+            var o = await this.orderRepository.GetEntityAsync(order.id);
 
             if (o == null)
             {
-                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderReposiotry.Add(mapper.Map<Order>(order)));
+                return MappingProfile.MapperInstance.Map<OrderDTO>(this.orderRepository.Add(mapper.Map<Order>(order)));
             }
             else
             {

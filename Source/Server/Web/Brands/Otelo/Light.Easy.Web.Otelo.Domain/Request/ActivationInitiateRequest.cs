@@ -37,7 +37,7 @@
                 this.url = $"/customers/{data.config.msisdn}/belated-porting/initiate?channel={OteloBaseRequest.Channel}";
                 this.authRequired = true;
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
                 this.url = $"/customers/{data.config.msisdn}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
                 this.authRequired = true;

@@ -59,6 +59,8 @@
 
         public CustomerDTO customer { get; set; }
 
+        public ContractDTO contract { get; set; }
+
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>

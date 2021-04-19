@@ -82,7 +82,14 @@
             // reverse
             this.CreateMap<Process, ProcessDTO>();
 
-            this.CreateMap<Order, OrderDTO>();
+            this.CreateMap<Order, OrderDTO>()
+                .AfterMap((s, t) =>
+                {
+                    t.config = new OrderConfigDTO()
+                    {
+                        msisdn = s.msisdn
+                    };
+                });
 
             this.CreateMap<Customer, CustomerDTO>();
 

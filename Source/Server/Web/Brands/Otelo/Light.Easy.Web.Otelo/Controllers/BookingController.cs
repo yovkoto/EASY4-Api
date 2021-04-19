@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Light.Easy.Brand.Abstractions;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Models.DTO.Booking;
@@ -60,15 +61,15 @@ namespace Light.Easy.Web.Otelo.Controllers
         }
 
         [HttpPost("{action}")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
 
                 this.logger.LogInformation($"booking by: {context.principal.Identity.Name}");
 
-                return await ((OteloBrandService)this.brandService).OrderAsync(context.Unwrap());
+                return await ((OteloBrandService)this.brandService).ConfirmAsync(context.Unwrap());
             },
             context,
             null);

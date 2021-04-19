@@ -31,6 +31,8 @@
 
         public virtual DeliverySite deliverySite { get; set; }
 
+        public virtual Contract contract { get; set; }
+
         public virtual ICollection<Product> products { get; set; }
 
         public virtual ICollection<Step> steps { get; set; }

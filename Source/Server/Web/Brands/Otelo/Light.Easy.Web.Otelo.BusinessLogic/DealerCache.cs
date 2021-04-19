@@ -324,7 +324,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         id = t.id.ToString(),
                         businessCases = t.businessCase,
                         creditDebitType = ECreditDebitType.postpaid,
-                        activationType = EActivationType.existingCustomer,
+                        activationType = EActivationType.updateContract,
                         hardware = new List<HardwareDTO>() {
                             new HardwareDTO() {
                                 id = h.hardwareClass

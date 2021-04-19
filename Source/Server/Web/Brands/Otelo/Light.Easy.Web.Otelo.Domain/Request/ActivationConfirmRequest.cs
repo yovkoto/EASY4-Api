@@ -9,17 +9,17 @@
         {
             var data = this.operation.model as OrderConfirm;
 
-            if (data.orderType == EOrderType.mnp)
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
                 this.url = $"/product-order-mnp/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             }
-            else if (data.orderType == EOrderType.updateContract)
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
                 this.method = System.Net.Http.HttpMethod.Post;
                 this.authRequired = true;
                 this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
             }
-            else if (data.orderType == EOrderType.service)
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
                 this.authRequired = true;
                 data.consent = null;

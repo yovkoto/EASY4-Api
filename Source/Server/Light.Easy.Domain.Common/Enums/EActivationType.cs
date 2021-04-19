@@ -6,7 +6,7 @@
         actDefault = 1,
         portDefault = 2,
         portPre = 4,
-        existingCustomer = 8,
+        updateContract = 8, // existingCustomer = 8,
         partnerCard = 16,
         cancellation = 32,
         bookService = 64,

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Booking
 {
+    using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
     using System;
 
@@ -23,7 +24,7 @@
         public string processId { get; set; }
 
         [JsonIgnore]
-        public EOrderType orderType { get; set; }
+        public EActivationType activationType { get; set; }
     }
 
     public class OrderConfirmed
@@ -32,10 +33,10 @@
         public OrderIdentification identification { get; set; }
 
         [JsonProperty("contract_id")]
-        public bool contractId { get; set; }
+        public string contractId { get; set; }
 
         [JsonProperty("customer_id")]
-        public bool customerId { get; set; }
+        public string customerId { get; set; }
     }
 
     public class OrderConfirmedTariffChange

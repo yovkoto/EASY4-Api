@@ -6,6 +6,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Linq.Expressions;
+    using System.Threading.Tasks;
 
 
     /// <summary>
@@ -38,6 +39,7 @@
         /// </summary>
         /// <returns>The initalized <typeparamref name="TContext"/>.</returns>
         protected abstract TContext GetDbContext();
+
 
         /// <inheritdoc/>
         public virtual IEnumerable<TEntity> Get()

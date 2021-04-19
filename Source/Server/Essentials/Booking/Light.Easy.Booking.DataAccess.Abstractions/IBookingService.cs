@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
+    using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Models.DTO.Booking;
     using System;
@@ -18,6 +20,10 @@
         Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id);
 
         Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder document);
+
+        Task<ContractDTO> AddContractToOrder(OrderDTO order, Action<Contract> apply);
+
+        Task<ContractDTO> ConfirmContractAsync(ContractDTO order);
 
         Task<OrderDTO> GetOrderAsync(Guid id);
 

@@ -81,6 +81,11 @@
                 .Property(x => x.id)
                 .ValueGeneratedOnAdd();
 
+            modelBuilder.Entity<Order>()
+                .HasOne(x => x.contract)
+                .WithOne(x => x.order)
+                .HasForeignKey<Contract>(x => x.orderId);
+
             modelBuilder.Entity<Contract>()
                 .HasMany(x => x.bookableProducts)
                 .WithOne(x => x.contract)

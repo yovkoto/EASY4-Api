@@ -41,6 +41,7 @@
             {
                 return await this.Query().Where(x => x.id == key)
                     .Include(x => x.documents)
+                    .Include(x => x.contract)
                     .FirstOrDefaultAsync();
             }
             catch (Exception e) {

@@ -49,12 +49,14 @@
             services.AddSqlServerDb<BookingDbContext>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IBookingService, BookingService>();
 
             services.AddScoped<AuthTokenRepository>();
 
             services.AddScoped<ICustomerRepository, CustomerRepository>();
-            services.AddScoped<Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService, CustomerService>();
+            services.AddScoped<BusinessLogic.Abstractions.ICustomerService, CustomerService>();
 
             services.AddScoped<IContractCancellationRepository, ContractCancellationRepository>();
             services.AddScoped<IContractCancellationService, ContractCancellationService>();

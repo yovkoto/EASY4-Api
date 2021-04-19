@@ -119,7 +119,7 @@
                     order.consent = null;
                 }
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer)
+            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
                 order.productOrderContext = order.orderContext.ShallowCopy();
                 order.orderContext = null;

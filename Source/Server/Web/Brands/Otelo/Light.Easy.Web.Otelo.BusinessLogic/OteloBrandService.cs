@@ -155,6 +155,33 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return p;
         }
 
+        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
+        {
+            var model = context.model as ProcessConfirmDTO;
+
+            var order = await this.bookingService.GetOrderAsync(model.orderId);
+
+            OrderConfirm confirm = new OrderConfirm() { 
+                contractSummaryConfirmed = true,
+                msisdn = order.config.msisdn,
+                processId = order.contract.remoteProcessId
+            };
+
+            var resultConfirm = this.ActivationConfirm(context.Clone(confirm));
+
+            if (resultConfirm.ok)
+            {
+                var data = resultConfirm.data as OrderConfirmed;
+
+                order.contract.remoteCustomerId = data.customerId;
+                order.contract.contractId = data.contractId;
+
+                order.contract = await this.bookingService.ConfirmContractAsync(order.contract);
+            }
+
+            return order.contract;
+        }
+
         /// <summary>
         /// Thie method will be caled for all api orders - bnt, vvl, tw, berlated and option
         /// </summary>
@@ -239,6 +266,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 //throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
+            await this.bookingService.AddContractToOrder(currentOrder, (c) =>
+            {
+                c.remoteProcessId = resultInitiate.data.processId;
+                c.msisdn = model.config.msisdn;
+            });
+
             currentOrder.products = null;
 
             return currentOrder;
@@ -261,7 +294,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             AuthToken token = null;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.existingCustomer
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract
                 || data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
                 || data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
@@ -281,8 +314,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             AuthToken token = null;
 
-            if (data.orderType == EOrderType.updateContract
-                || data.orderType == EOrderType.service)
+            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract
+                || data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.msisdn }));
                 t.Wait();

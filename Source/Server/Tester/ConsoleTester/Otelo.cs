@@ -159,7 +159,7 @@
 
             context.model = new OrderConfirm()
             {
-                orderType = EOrderType.mnp, //EOrderType.preactive,
+                activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 msisdn = DemoOrder.OteloBntProcess.orders[0].config.msisdn,
 
@@ -218,7 +218,7 @@
 
             context.model = new OrderConfirm()
             {
-                orderType = EOrderType.updateContract, //EOrderType.preactive,
+                activationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 msisdn = DemoOrder.ContractExistingPostpaidVVL.msisdn,
 
@@ -271,7 +271,7 @@
 
             context.model = new OrderConfirm()
             {
-                orderType = EOrderType.service, //EOrderType.preactive,
+                activationType = Light.Easy.Domain.Common.Enums.EActivationType.bookService, // EOrderType.service, //EOrderType.preactive,
                 processId = resAct.data.processId,
                 msisdn = DemoOrder.OteloLoginPostpaidVVL.username,
 

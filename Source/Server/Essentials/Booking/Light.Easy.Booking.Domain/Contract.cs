@@ -12,6 +12,20 @@
 
         public string msisdn { get; set; }
 
+        /// <summary>
+        /// represents the booking.order which it belongs, is set after succssfull booking
+        /// </summary>
+        public Guid? orderId {get; set; }
+
+        /// <summary>
+        /// After otelo document.api we get an unique procvessid which is stored here
+        /// </summary>
+        public string remoteProcessId { get; set; }
+
+        public string remoteCustomerId { get; set; }
+
+        public DateTime? bookingDate { get; set; }
+
         public DateTime? created { get; set; }
 
         public DateTime? contractStartDate { get; set; }
@@ -20,6 +34,8 @@
         public string model { get; set; }
 
         public virtual Customer customer { get; set; }
+
+        public virtual Order order { get; set; }
 
         public virtual BookedProduct bookedProduct { get; set; }
 
