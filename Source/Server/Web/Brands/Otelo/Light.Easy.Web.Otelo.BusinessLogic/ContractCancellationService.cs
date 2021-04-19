@@ -10,77 +10,23 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
-    using Light.Easy.Domain.Services.Mapping;
-    using Contract = Booking.Domain.Contract;
+    using Light.Easy.Domain.Abstractions;
 
     public class ContractCancellationService : BaseService, IContractCancellationService
     {
         private readonly IContractCancellationRepository contractCancelationRepository;
-        private readonly ICustomerService customerService;
 
         public ContractCancellationService(
-            IContractCancellationRepository contractCancellationRepository,
-            ICustomerService customerService)
+            IBrandApiService brandApiService,
+            ICache cache,
+            IBookingService bookingService,
+            IContractCancellationRepository contractCancellationRepository) : base(brandApiService, bookingService, cache)
         {
             this.contractCancelationRepository = contractCancellationRepository;
-            this.customerService = customerService;
         }
 
-        public async Task<bool> SetTerminationCancellation(OperationContext operation)
-        {
-            var customerContract = await this.customerService.GetCustomerContractAsync(operation);
+        public void AddCancellation(ContractCancellation cancellation)
+            => this.contractCancelationRepository.Add(cancellation);
 
-            var token = await this.tokenRepository.Get(operation);
-
-            var cancellationValue = this.brandApiService
-                .Run<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
-                    base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, customerContract.customerId), token));
-
-            if (cancellationValue.data.terminationReasons.Length == 0)
-            {
-                return false;
-            }
-
-            var contractCancellation = new ContractCancellation
-            {
-                remoteContractId = customerContract.contractId,
-                model = JsonConvert.SerializeObject(cancellationValue.data),
-                contract = MappingExtensions.To<Contract>(customerContract.contract)
-            };
-
-            return true;
-        }
-
-        public async Task<bool> SetDismissalCancellation(OperationContext operation)
-        {
-            var customerContract = await this.customerService.GetCustomerContractAsync(operation);
-
-            var token = await this.tokenRepository.Get(operation);
-
-            var cancellationValue = this.brandApiService
-                .Run<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
-                    base.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, customerContract.customerId), token));
-
-            if (cancellationValue.data.possibleDismissal.possibleDismissalReasons.Length == 0)
-            {
-                return false;
-            }
-
-            // var contract = await this.contractCancelationRepository.GethContract(customerContract.customerId, customerContract.contractId);
-
-            var contractCancellation = new ContractCancellation
-            {
-                remoteContractId = customerContract.contractId,
-                model = JsonConvert.SerializeObject(cancellationValue.data),
-                contract = MappingExtensions.To<Contract>(customerContract.contract)
-            };
-
-            this.contractCancelationRepository.Add(contractCancellation);
-
-            return true;
-        }
-
-        public Task<object> GetCancellation(OperationContext operation)
-            => default;
     }
 }

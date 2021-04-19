@@ -34,16 +34,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         readonly CustomerService customerService;
         private readonly IBus bus;
 
-        public OteloBrandService(IBrandApiService brandApiService, 
-            IStoreWebService storeWebService, 
-            ICache cache, 
-            IBookingService bookingService, 
+        public OteloBrandService(IBrandApiService brandApiService,
+            IStoreWebService storeWebService,
+            ICache cache,
+            IBookingService bookingService,
             IBus bus) : base(brandApiService, bookingService, cache)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
-            this.customerService = new CustomerService(this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
+            this.customerService = new CustomerService(null, null, this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
             this.bus = bus;
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
@@ -146,7 +146,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return api.data;
         }
 
-        public async Task<ProcessDTO> Sync(OperationContext context) {
+        public async Task<ProcessDTO> Sync(OperationContext context)
+        {
             var model = context.model as ProcessDTO;
 
             var p = await this.bookingService.Auto(model);

@@ -23,21 +23,30 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Booking.Domain;
 
-    public class CustomerService : BaseService, ICustomerService
+    public class CustomerService : BaseService, Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService
     {
         readonly IStoreWebService storeWebService;
+        readonly IContractCancellationService contractCancellationService;
+        readonly DealerCache dealerCache;
 
+        readonly ICustomerRepository customerRepository;
 
         public CustomerService(
+            IContractCancellationService contractCancellationService,
+            ICustomerRepository customerRepository,
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBookingService bookingService,
             ICache cache,
             AuthTokenRepository tokenRepository) : base(brandApiService, bookingService, cache)
         {
+            this.contractCancellationService = contractCancellationService;
             //this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
+            this.customerRepository = customerRepository;
             //this.cache = cache;
             //this.bookingService = bookingService;
             //this.tokenRepository = tokenRepository;
@@ -47,29 +56,6 @@
 
         public Task<ProcessDTO> LoginAsync(OperationContext operation)
             => this.GetCustomerAsync(operation);
-
-        public async Task<CustomerContractCancellationDTO> GetCustomerContractAsync(OperationContext operation)
-        {
-            var token = await this.tokenRepository.Get(operation);
-
-            var customer = this.brandApiService
-                .Run<CustomerResponse, Domain.Model.Customer.Customer>(
-                    this.PrepareRequest(new CustomerRequest(operation), token));
-
-            if (customer.error != null)
-            {
-                return default;
-            }
-
-            var contract = new CustomerContractCancellationDTO
-            {
-                contractId = customer.data.contract.contractId,
-                customerId = customer.data.contract.msisdn,
-                contract = MappingExtensions.To(customer.data.contract, new ContractDTO())
-            };
-
-            return contract;
-        }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
         {
@@ -92,7 +78,7 @@
                 try
                 {
                     MappingProfile.MapperInstance.Map(customer.data, res.customer);
-                    res.customer.password = ((CustomerLogin) operation.model).password;
+                    res.customer.password = ((CustomerLogin)operation.model).password;
 
                     var contract = MappingProfile.MapperInstance
                         .Map(customer.data.contract, new ContractDTO());
@@ -228,7 +214,11 @@
                         res.customer.emailStatus = emailStatus.data.status.ToString();
 
                     //store it to DB
-                    this.bookingService.Auto(res);
+                    await this.bookingService.Auto(res);
+
+                    await this.SetDismissalCancellation(operation, token);
+                    await this.SetTerminationCancellation(operation, token);
+
                 }
                 catch (Exception e)
                 {
@@ -243,13 +233,80 @@
             return res;
         }
 
-        /*
-        public async Task<CustomerDTO> UpdateCustomerAsync(OperationContext operation) {
-            this.brandApiService
-                .Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(
-                    this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
+        public async Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token)
+        {
+            var customerContract = await this.GetCustomerContractsAsync(operation);
+
+            foreach (var contract in customerContract.contracts)
+            {
+                var cancellationValue = base.brandApiService
+                    .Run<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
+                        base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, contract.msisdn), token));
+
+                if (cancellationValue.data is null || cancellationValue.data.terminationReasons.Length == 0)
+                {
+                    return false;
+                }
+
+                var contractCancellation = new ContractCancellation
+                {
+                    remoteContractId = contract.contractId,
+                    model = JsonConvert.SerializeObject(cancellationValue.data),
+                    contractId = contract.id
+                };
+
+                this.contractCancellationService.AddCancellation(contractCancellation);
+            }
+
+            return true;
         }
-        */
+
+        public async Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token)
+        {
+            var customerContract = await this.GetCustomerContractsAsync(operation);
+
+            foreach (var contract in customerContract.contracts)
+            {
+                var cancellationValue = this.brandApiService
+                    .Run<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
+                        base.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, contract.msisdn), token));
+
+                if (cancellationValue.data is null || cancellationValue?.data?.possibleDismissal?.possibleDismissalReasons?.Length == 0)
+                {
+                    return false;
+                }
+
+                var contractCancellation = new ContractCancellation
+                {
+                    remoteContractId = contract.contractId,
+                    model = JsonConvert.SerializeObject(cancellationValue.data),
+                    contractId = contract.id
+                };
+
+                this.contractCancellationService.AddCancellation(contractCancellation);
+            }
+
+            return true;
+        }
+
+        public async Task<CustomerContractCancellationDTO> GetCustomerContractsAsync(OperationContext operation)
+        {
+            var customer = await this.customerRepository.GetByProccesId(operation.id);
+
+            if (customer is null)
+            {
+                return default;
+            }
+
+            var contracts = new CustomerContractCancellationDTO
+            {
+                remoteCustomerId = customer.customerId,
+                customerId = customer.id,
+                contracts = customer.contracts.Select(x => MappingExtensions.To(x, new ContractDTO())).ToList()
+            };
+
+            return contracts;
+        }
 
         public ContractDismissalDTO ContractDismiss(OperationContext operation,
             AuthToken token)
@@ -305,16 +362,6 @@
 
             return api.data;
         }
-
-        //public async Task<CustomerDTO> UpdateAddressAsync(OperationContext operation)
-        //{
-
-        //}
-
-        //public async Task<CustomerDTO> UpdatePhoneAsync(OperationContext operation)
-        //{
-
-        //}
 
         public ProcessDTO Test(object input)
         {

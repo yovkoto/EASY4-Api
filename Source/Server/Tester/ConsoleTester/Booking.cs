@@ -1,11 +1,5 @@
 ﻿namespace ConsoleTester
 {
-    using Light.Easy.Booking.DataAccess;
-    using Light.Easy.Booking.Domain;
-    using Microsoft.Extensions.Configuration;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     //public class BookingTester : TesterBase
     //{

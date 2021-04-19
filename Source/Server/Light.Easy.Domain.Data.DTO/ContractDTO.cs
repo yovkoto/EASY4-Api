@@ -5,6 +5,8 @@
 
     public class ContractDTO
     {
+        public int id { get; set; }
+
         public string contractId { get; set; }
 
         public string msisdn { get; set; }

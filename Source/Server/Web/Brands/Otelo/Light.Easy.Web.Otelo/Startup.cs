@@ -50,9 +50,11 @@
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
-            services.AddScoped<ICustomerService, CustomerService>();
 
             services.AddScoped<AuthTokenRepository>();
+
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
+            services.AddScoped<Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService, CustomerService>();
 
             services.AddScoped<IContractCancellationRepository, ContractCancellationRepository>();
             services.AddScoped<IContractCancellationService, ContractCancellationService>();

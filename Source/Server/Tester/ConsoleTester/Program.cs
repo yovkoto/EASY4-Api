@@ -25,7 +25,7 @@
         public static Microsoft.Extensions.Hosting.IHost host;
         public static IConfiguration configuration;
 
-        static async Task Main(string[] args)
+        static void Main(string[] args)
         {
             Program.configuration = new ConfigurationBuilder()
                 .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
@@ -54,44 +54,57 @@
 
             var con = ConnectionMultiplexer.Connect(options);
 
-            host.RunAsync(); // don't await it here
+            MainAsync();
 
-            while (true)
-            {
-                Console.WriteLine("Press enter to step in");
-                try
-                {
-                    var s = Console.ReadLine();
-
-                    if (s == "c")
-                    {
-                        await new CableTester().Run();
-                    }
-                    else if (s == "o")
-                    {
-                        await new OteloTester(host.Services.GetRequiredService<IBus>()).Run();
-                    }
-                    else if (s == "b")
-                    {
-                        //await new BookingTester().Run();
-                    }
-                    else if (s == "log")
-                    {
-                        await new WebLogTester().Run(host.Services);
-                    }
-                    else if (s == "token")
-                    {
-                        Console.WriteLine(EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            }
+            host.Run();
         }
 
-        static IHostBuilder CreateHostBuilder(string[] args)
+        private static Task MainAsync() => Task.Run(async () =>
+           {
+               while (true)
+               {
+                   try
+                   {
+                       Console.Write("Command: ");
+                       var s = Console.ReadLine();
+
+                       if (s == "c")
+                       {
+                           await new CableTester().Run();
+                       }
+                       else if (s == "o")
+                       {
+                           await new OteloTester(host.Services.GetRequiredService<IBus>()).Run();
+                       }
+                       else if (s == "b")
+                       {
+                           // await new BookingTester().Run();
+                       }
+                       else if (s == "log")
+                       {
+                           await new WebLogTester().Run(host.Services);
+                       }
+                       else if (s == "token")
+                       {
+                           Console.WriteLine(EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
+                       }
+                       else if (s == "storage-save")
+                       {
+                           await new StorageTester(host.Services.GetRequiredService<IBus>()).Run();
+                       }
+                       else
+                       {
+                           Console.WriteLine("Command not found.");
+                       }
+                   }
+                   catch (Exception ex)
+                   {
+                       Console.WriteLine(ex);
+                   }
+               }
+           });
+
+        static new IHostBuilder CreateHostBuilder(string[] args)
         {
             var b = Host.CreateDefaultBuilder(args)
                 .ConfigureServices((context, services) =>

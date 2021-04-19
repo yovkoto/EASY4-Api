@@ -8,7 +8,6 @@
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using System.Reflection;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Microsoft.Extensions.Configuration;
@@ -23,11 +22,7 @@
     using StackExchange.Redis.Extensions.Newtonsoft;
     using Microsoft.Extensions.DependencyInjection;
     using StackExchange.Redis.Extensions.Core.Configuration;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic;
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Microsoft.WindowsAzure.Storage.Shared.Protocol;
-    using Light.Easy.Core.Storage.Azure.Domain;
-    using Serilog;
     using Microsoft.EntityFrameworkCore;
 
     public abstract class TesterBase
