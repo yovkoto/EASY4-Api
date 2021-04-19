@@ -4,12 +4,13 @@
 
     public class BaseBlobResponse
     {
-        public BaseBlobResponse(Stream data, string contentType)
+        public BaseBlobResponse(byte[] data, string contentType)
         {
-
+            this.Data = data;
+            this.ContentType = contentType;
         }
 
-        public Stream Data { get; set; }
+        public byte[] Data { get; set; }
 
         public string ContentType { get; set; }
     }

@@ -5,7 +5,7 @@
     using MassTransit;
     using System;
     using System.Threading.Tasks;
-
+    using System.IO;
     public class BlobFileDownloadRequestConsumer : IConsumer<IBlobFileDownloadRequest>
     {
         private readonly IStorageService storageService;

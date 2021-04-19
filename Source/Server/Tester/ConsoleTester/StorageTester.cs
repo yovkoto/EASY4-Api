@@ -34,6 +34,22 @@
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
             var savedId = response.Message.Id;
+
+            bool success = await TestDownload(savedId, BlobContainers.Contracts);
+        }
+
+        private async Task<bool> TestDownload(string blobName, string containerName)
+        {
+            var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+            using var request = client.Create(new
+            {
+                ContainerName = containerName,
+                BlobName = blobName
+            });
+
+            var response = await request.GetResponse<IBlobFileDownloadResponse>();
+            var bytes = await response.Message.Data.Value;
+            return bytes.Length > 0;
         }
     }
 }

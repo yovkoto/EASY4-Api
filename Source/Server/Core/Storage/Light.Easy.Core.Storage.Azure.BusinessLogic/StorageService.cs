@@ -27,8 +27,10 @@
             var res = await this.CreateBlobContainerClient(containerName)
                 .GetBlobClient(blobName)
                 .DownloadAsync();
+            using var mem = new MemoryStream();
+            await res.Value.Content.CopyToAsync(mem);
 
-            return new BaseBlobResponse(res.Value.Content, res.Value.ContentType);
+            return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
         }
 
         public async Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg")

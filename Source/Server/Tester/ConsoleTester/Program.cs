@@ -21,6 +21,7 @@
     using Microsoft.Extensions.Configuration;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
+    using MassTransit.Azure.Storage.MessageData;
 
     public class Program : ProgramBase
     {
@@ -117,12 +118,16 @@
                             {
                                 mt.AddBus(context =>
                                 {
-                                    IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
                                     IBusControl bus = null;
                                     if (brokerType == EBrokerType.Rabbit)
                                     {
                                         bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
                                         {
+                                            // todo configuration from appsett for messageDataRepo
+                                            //IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+                                            //rmq.UseMessageData(messageDataRepository);
+
+                                            var messageDataRepository = new AzureStorageMessageDataRepository(configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString"), configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
                                             rmq.UseMessageData(messageDataRepository);
 
                                             string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
@@ -147,6 +152,7 @@
                                     {
                                         bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
                                         {
+                                            var messageDataRepository = new AzureStorageMessageDataRepository(configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString"), configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
                                             asb.UseMessageData(messageDataRepository);
 
                                             string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");

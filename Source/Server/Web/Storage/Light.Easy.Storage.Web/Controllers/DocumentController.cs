@@ -38,17 +38,13 @@
 
                 var doc = await this.documentRepository.GetByName(id);
 
-                var data = await this.storageService.GetByName(id, Constants.BlobContainers.Contracts);
-
-                var mem = new MemoryStream();
-
-                await data.Data.CopyToAsync(mem);
+                var result = await this.storageService.GetByName(id, Constants.BlobContainers.Contracts);
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {
-                    contentType = data.ContentType,
+                    contentType = result.ContentType,
                     name = id,
-                    binary = mem.ToArray()
+                    binary = result.Data
                 };
 
                 return res;
