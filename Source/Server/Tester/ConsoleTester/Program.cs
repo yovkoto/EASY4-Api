@@ -120,6 +120,7 @@
                                 {
                                     // init messagedata repo (for storing big messages -> string, Stream, byte[]
                                     IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
+
                                     string msgDataConStr = configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
                                     if (!string.IsNullOrEmpty(msgDataConStr))
                                     {

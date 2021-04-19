@@ -36,6 +36,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5010
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -66,6 +67,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5002
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -113,6 +115,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5006
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -141,6 +144,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5009
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -169,6 +173,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5011
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -197,6 +202,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5008
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -225,6 +231,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5004
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -268,6 +275,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5005
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -296,6 +304,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5001
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -325,6 +334,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
       - ASPNETCORE_URLS=http://+:5007
       - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}

@@ -169,20 +169,26 @@
         private IBusControl ConfigureBus(IBusRegistrationContext context, IEnumerable<Type> consumers)
         {
             // init messagedata repo
-            IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
-            string msgDataConStr = this.configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
-            if (!string.IsNullOrEmpty(msgDataConStr))
+            IMessageDataRepository messageDataRepository = null;
+
+            if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
             {
-                messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
+                messageDataRepository = new InMemoryMessageDataRepository();
+            }
+            else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
+            {
+                messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
             }
 
             IBusControl bus = null;
-
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
                 {
-                    rmq.UseMessageData(messageDataRepository);
+                    if (messageDataRepository != null)
+                    {
+                        rmq.UseMessageData(messageDataRepository);
+                    }
 
                     rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
                     {
@@ -212,7 +218,10 @@
             {
                 bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
                 {
-                    asb.UseMessageData(messageDataRepository);
+                    if (messageDataRepository != null)
+                    {
+                        asb.UseMessageData(messageDataRepository);
+                    }
 
                     AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
                     {
