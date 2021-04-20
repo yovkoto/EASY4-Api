@@ -27,12 +27,14 @@ namespace Light.Trustlight.Web.Log
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> {
-                typeof(LogWebRequestConsumer)
+                typeof(LogWebRequestConsumer),
+                typeof(LogJournalConsumer)
             });
 
             services
                 .AddDbContext<LogDbContext>(options => options.UseSqlServer(LogDbContext.ContextKey))
-                .AddScoped<ILogWebRequestService, LogWebRequestRepository>();
+                .AddScoped<ILogWebRequestService, LogWebRequestRepository>()
+                .AddScoped<ILogJournalService, LogJournalRepository>();
         }
     }
 }

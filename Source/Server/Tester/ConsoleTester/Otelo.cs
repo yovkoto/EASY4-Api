@@ -45,15 +45,34 @@
 
         public async Task RunTest()
         {
-            var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+            OperationContext context = new OperationContext()
             {
-                orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
-                username = "smm",
-                document = new Document()
+                id = Guid.NewGuid(),
+                principal = user,
+                model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                data = new OperationData()
                 {
-                    name = "test.pdf"
+                    clientIp = "83.169.48.67",
+                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                reaction = new OperationReaction()
+                {
+                    type = EOperationResponse.Bus
                 }
-            });
+            };
+
+            (context.model as ProcessDTO).orders[0].id = Guid.NewGuid();
+
+            var p = await brandOtelo.Test(context);
+            //var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+            //{
+            //    orderId = Guid.Parse("D9120051-3154-80B2-FDC0-4CE36D4F6C39"),
+            //    username = "smm",
+            //    document = new Document()
+            //    {
+            //        name = "test.pdf"
+            //    }
+            //});
         }
 
         public async Task RunMapper()

@@ -26,7 +26,7 @@
 
         public Task Consume(ConsumeContext<JournalBusRequest> context)
         {
-            Console.WriteLine($"Logger:WebRequest for {context.Message.username}");
+            Console.WriteLine($"Logger:Journal for {context.Message.username}");
 
             this.repository.Add(MappingProfile.MapperInstance.Map<LogJournal>(context.Message));
 

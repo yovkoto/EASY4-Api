@@ -25,5 +25,7 @@
         }
 
         public DbSet<LogWebRequest> WebRequests { get; set; }
+
+        public DbSet<LogJournal> LogJournals { get; set; }
     }
 }

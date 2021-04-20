@@ -226,7 +226,7 @@
                 }
                 catch (Exception e)
                 {
-                    throw new EasyException(ErrorCodes.Database.InsertFailed, e);
+                    //throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
             else

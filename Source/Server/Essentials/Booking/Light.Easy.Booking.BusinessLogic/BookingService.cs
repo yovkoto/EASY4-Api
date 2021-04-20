@@ -84,6 +84,9 @@
         }
 
         private void ApplySelection(ProcessDTO source, Process target) {
+            if (source.businessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
+                return;
+
             foreach (var order in source.orders)
             {
                 var oo = target.orders.First(x => x.id == order.id);

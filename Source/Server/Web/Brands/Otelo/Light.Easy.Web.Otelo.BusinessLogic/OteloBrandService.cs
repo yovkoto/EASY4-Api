@@ -372,8 +372,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return Task.CompletedTask;
 #else
             var oc = someData as OperationContext;
+            this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd");
+            return null;
+            //var oc = someData as OperationContext;
 
-            return await this.bookingService.Auto(oc.model as ProcessDTO);
+            //return await this.bookingService.Auto(oc.model as ProcessDTO);
             //this.customerService.Test(someData);
 #endif
         }

@@ -44,8 +44,9 @@
             null);
         }
 
-        [HttpPut("{action}")]
-        public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context) {
+        [HttpPut("{msisdn}/{action}")]
+        public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context,
+            string msisdn) {
             return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
             {
                 context.principal = EasyPrincipal.FromContext(HttpContext);
@@ -57,8 +58,8 @@
             null);
         }
 
-        [HttpPut("{action}")]
-        public async Task<IActionResult> Options(OperationContextTyped<AddRemoveOptions> context)
+        [HttpPut("{msisdn}/{action}")]
+        public async Task<IActionResult> Options(OperationContextTyped<AddRemoveOptions> context, string msisdn)
         {
             return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<AddRemoveOptions>>(() =>
             {
@@ -71,8 +72,8 @@
             null);
         }
 
-        [HttpPut("{action}")]
-        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context)
+        [HttpPut("{msisdn}/{action}")]
+        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context, string msisdn)
         {
             return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
             {
@@ -80,6 +81,21 @@
 
                 return ((OteloBrandService)this.brandService)
                     .UpdatePhone(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("{msisdn}/{action}")]
+        public async Task<IActionResult> Tariff(OperationContextTyped<ProcessDTO> context,
+            string msisdn)
+        {
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<ProcessDTO>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .OrderAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -99,7 +115,7 @@
             null);
         }
 
-        [HttpPost("{action}")]
+        [HttpPost("{msisdn}/{action}")]
         public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context)
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
@@ -113,21 +129,21 @@
             null);
         }
 
-        [HttpGet]
-        [Route("promotions")]
-        public async Task<IActionResult> GetPromotions(string market, string retailer)
-        {
-            return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
-            {
-                return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    c.model = new Portfolio()
-                    {
-                        market = (EMarket)Enum.Parse(typeof(EMarket), market)
-                    };
-                })).GetAwaiter().GetResult();
-            },
-            null, null);
-        }
+        //[HttpGet]
+        //[Route("promotions")]
+        //public async Task<IActionResult> GetPromotions(string market, string retailer)
+        //{
+        //    return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
+        //    {
+        //        return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+        //        {
+        //            c.model = new Portfolio()
+        //            {
+        //                market = (EMarket)Enum.Parse(typeof(EMarket), market)
+        //            };
+        //        })).GetAwaiter().GetResult();
+        //    },
+        //    null, null);
+        //}
     }
 }

@@ -14,6 +14,8 @@
 
         public Guid operationId { get; set; }
 
+        public int businessCase { get; set; }
+
         public string creator { get; set; }
 
         public virtual Customer customer { get; set; }

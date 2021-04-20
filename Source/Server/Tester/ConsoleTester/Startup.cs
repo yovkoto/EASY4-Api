@@ -23,6 +23,8 @@
 
             services.AddSqlServerDb<BookingDbContext>();
 
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();

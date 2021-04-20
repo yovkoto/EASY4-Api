@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Models.DTO.Booking
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
@@ -10,6 +11,8 @@
     {
         public Guid operationId { get; set; }
 
+        public EBusinessCase businessCase { get; set; }
+        
         public List<OrderDTO> orders { get; set; }
 
         public CustomerDTO customer { get; set; }

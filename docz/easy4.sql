@@ -187,12 +187,15 @@ create table booking.Process(
 	created datetime not null,
 	changed datetime default null,
 
-	parentId uniqueidentifier,
+	parentId uniqueidentifier	,
 
 	operationId uniqueidentifier,
 
+	busienssCase int not null foreign key references [type].BusinessCase(id),
+
 	creator varchar(31) not null,
 );
+
 
 create table booking.[Order](
 	id uniqueidentifier primary key default newid(),
@@ -252,11 +255,13 @@ create table booking.Contract (
 
 	remoteCustomerId varchar(31),
 	remoteProcessId varchar(63),
+	bookingDate datetime null,
 
 	orderId uniqueidentifier null foreign key references booking.[Order](id),
 	customerId int foreign key references booking.Customer(id),
 );
 
+alter table booking.Contract add bookingDate datetime null
 
 CREATE TABLE booking.ContractCancellation(
 	[id] [int] NOT NULL identity(1,1),
@@ -444,11 +449,14 @@ create table [log].[Journal]
 	operationId uniqueidentifier,
 	username varchar(31),
 
+	container varchar(31),
+
 	[status] int,
 	[type] int,
 
-	message varchar(max)
+	text varchar(max)
 );
+
 
 sp_rename 'epm.product.family_id', 'familyId'
 select * from epm.product
@@ -740,7 +748,7 @@ select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-
 
 
 
-select top 100 * from [log].[WebRequest] where response like '%customer_id%' order by id desc;
+select top 100 * from [log].[WebRequest] where url like '%preactive-card%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
 select top 20  * from [log].[WebRequest] where id > 1928 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
@@ -755,3 +763,5 @@ where
 		1 = 1 
 	and url like '%confirm%'
 	and httpCode = 200;
+
+

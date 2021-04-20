@@ -13,6 +13,7 @@
         public CustomerRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
+            this.authRequired = true;
             this.url = $"/customers/{login.username}?channel={OteloBaseRequest.Channel}";
             this.method = HttpMethod.Get;
         }
@@ -47,7 +48,7 @@
         public CustomerGdprRequest(OperationContext context, bool update) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-
+            this.authRequired = true;
             this.url = $"/customers/{login.username}/gdpr_data?channel={OteloBaseRequest.Channel}";
             this.method = update ? HttpMethod.Post : HttpMethod.Get;
 
@@ -136,7 +137,7 @@
         public CustomerConsentsRequest(OperationContext context, bool update) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-
+            this.authRequired = true;
             this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
             if (update)
             {
@@ -154,6 +155,7 @@
         public CustomerConsumptionRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
+            this.authRequired = true;
             this.url = $"/customers/{login.username}/consumption/summary?channel={OteloBaseRequest.Channel}";
             this.method = HttpMethod.Get;
         }
@@ -164,7 +166,7 @@
         public CustomerDocumentsGetRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
-
+            this.authRequired = true;
             //if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
             this.url = $"/customers/{login.username}/documents?channel={OteloBaseRequest.Channel}";
             //else
@@ -221,6 +223,7 @@
     {
         public CustomerBookedProductsRequest(OperationContext context) : base(context)
         {
+            this.authRequired = true;
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/booked-products?channel={OteloBaseRequest.Channel}";
             this.method = HttpMethod.Get;
@@ -233,6 +236,7 @@
 
         public CustomerOptionsRequest(OperationContext context) : base(context)
         {
+            this.authRequired = true;
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.retailerId = context.principal.VoId;
             this.url = $"/customers/{login.username}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
@@ -247,6 +251,7 @@
         {
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.retailerId = context.principal.VoId;
+            this.authRequired = true;
             this.url = $"/customers/{login.username}/payment?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
@@ -257,6 +262,7 @@
 
         public CustomerPromotionsRequest(OperationContext context) : base(context)
         {
+            this.authRequired = true;
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.retailerId = context.principal.VoId;
             this.url = $"/customers/{login.username}/bookable-products/available-promotions?market={EMarket.PUC}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
@@ -267,6 +273,7 @@
     {
         public CustomerBookableProductsRequest(OperationContext context) : base(context)
         {
+            this.authRequired = true;
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/bookable_products?channel={OteloBaseRequest.Channel}";
             this.method = HttpMethod.Get;
@@ -277,6 +284,7 @@
     {
         public CustomerAvailablePromotions(OperationContext context) : base(context)
         {
+            this.authRequired = true;
             CustomerLogin login = this.operation.model as CustomerLogin;
             this.url = $"/customers/{login.username}/bookable-products/available-promotions?channel={OteloBaseRequest.Channel}";
             this.method = HttpMethod.Get;
