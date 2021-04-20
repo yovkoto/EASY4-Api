@@ -25,6 +25,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Booking.Domain;
+    using MassTransit;
 
     public class CustomerService : BaseService, Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService
     {
@@ -41,7 +42,8 @@
             IStoreWebService storeWebService,
             IBookingService bookingService,
             ICache cache,
-            AuthTokenRepository tokenRepository) : base(brandApiService, bookingService, cache)
+            AuthTokenRepository tokenRepository,
+            IBus bus) : base(brandApiService, bookingService, cache, bus)
         {
             this.contractCancellationService = contractCancellationService;
             //this.brandApiService = brandApiService;
@@ -68,6 +70,8 @@
             };
 
             var token = await this.tokenRepository.Get(operation, true);
+
+            CustomerLogin login = operation.model as CustomerLogin;
 
             var customer = this.brandApiService
                 .Run<CustomerResponse, Domain.Model.Customer.Customer>(
@@ -229,6 +233,8 @@
             {
                 res.AppendError(EasyException.FromApi(customer.error));
             }
+
+            this.PublishJournalAsync(operation, res.error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.username);
 
             return res;
         }

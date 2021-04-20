@@ -11,6 +11,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Response;
     using Newtonsoft.Json;
     using Light.Easy.Domain.Abstractions;
+    using MassTransit;
 
     public class ContractCancellationService : BaseService, IContractCancellationService
     {
@@ -20,7 +21,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBrandApiService brandApiService,
             ICache cache,
             IBookingService bookingService,
-            IContractCancellationRepository contractCancellationRepository) : base(brandApiService, bookingService, cache)
+            IContractCancellationRepository contractCancellationRepository,
+            IBus bus) : base(brandApiService, bookingService, cache, bus)
         {
             this.contractCancelationRepository = contractCancellationRepository;
         }

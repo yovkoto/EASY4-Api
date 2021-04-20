@@ -1,7 +1,10 @@
 ﻿namespace Light.Easy.Web.Log.Messaging
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Requests;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
@@ -10,7 +13,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public class LogJournalConsumer : IConsumer<LogJournal>
+    public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {
         private readonly IBus bus;
         private readonly ILogJournalService repository;
@@ -21,11 +24,11 @@
             this.repository = repository;
         }
 
-        public Task Consume(ConsumeContext<LogJournal> context)
+        public Task Consume(ConsumeContext<JournalBusRequest> context)
         {
             Console.WriteLine($"Logger:WebRequest for {context.Message.username}");
 
-            this.repository.Add(context.Message);
+            this.repository.Add(MappingProfile.MapperInstance.Map<LogJournal>(context.Message));
 
             try
             {

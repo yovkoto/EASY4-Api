@@ -4,8 +4,13 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using MassTransit;
     using System;
     using System.Threading.Tasks;
 
@@ -15,6 +20,8 @@
         protected readonly IBrandApiService brandApiService;
         protected readonly ICache cache;
         protected readonly AuthTokenRepository tokenRepository;
+        protected readonly IJournalService journalService;
+        protected readonly IBus bus;
 
         // todo: sm with DI
         protected DealerCache dealerCache;
@@ -24,11 +31,15 @@
         public BaseService(
             IBrandApiService brandApiService,
             IBookingService bookingService,
-            ICache cache)
+            ICache cache,
+            IBus bus)
         {
             this.bookingService = bookingService;
             this.brandApiService = brandApiService;
             this.cache = cache;
+            this.bus = bus;
+
+            this.journalService = new JournalBusService(this.bus);
 
             this.tokenRepository = new AuthTokenRepository(this.brandApiService, this.cache);
         }
@@ -70,5 +81,31 @@
             return runnable.Invoke(context, token);
         }
 
+        public Task PublishJournalAsync(OperationContext context,
+            ERequestState status,
+            EJournalType type,
+            string text)
+        {
+            return Task.Run(() =>
+            {
+                this.PublishJournal(context, status, type, text);
+            });
+        }
+
+        public void PublishJournal(OperationContext context,
+            ERequestState status,
+            EJournalType type,
+            string text) {
+
+            this.journalService.Publish(context.principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
+            {
+                username = context.principal.Username,
+                container = ContainerContext.Current.Configuration.AppKey,
+                status = status,
+                operationId = context.id,
+                type = type,
+                text = text
+            });
+        }
     }
 }

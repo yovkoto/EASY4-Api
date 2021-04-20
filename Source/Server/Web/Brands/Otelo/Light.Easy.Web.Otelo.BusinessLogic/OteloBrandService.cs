@@ -25,6 +25,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using static Light.Easy.Domain.Common.Constants;
     using System.Linq;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common.Enums;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -33,19 +34,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         readonly IPortfolioService portfolioService;
 
         readonly CustomerService customerService;
-        private readonly IBus bus;
 
         public OteloBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
             IBookingService bookingService,
-            IBus bus) : base(brandApiService, bookingService, cache)
+            IBus bus) : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
+
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
-            this.customerService = new CustomerService(null, null, this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository);
-            this.bus = bus;
+            this.customerService = new CustomerService(null, null, this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository, this.bus);
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
@@ -175,10 +175,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 var data = resultConfirm.data as OrderConfirmed;
 
                 order.contract.remoteCustomerId = data.customerId;
+
                 order.contract.contractId = data.contractId;
 
                 order.contract = await this.bookingService.ConfirmContractAsync(order.contract);
+
+                this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.config.msisdn}");
             }
+            else
+                throw EasyException.FromApi(resultConfirm.error);
 
             return order.contract;
         }
@@ -227,8 +232,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{context.principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
+            /* !!!!! dont deelte !!!!!!!!
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-
             var bytes = Convert.FromBase64String(resultDocument.data.document);
 
             using var request = client.Create(new
@@ -246,10 +251,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
             catch (Exception e)
             {
-#if !DEBUG
                 throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
-#endif
             }
+            */
 
             try
             {
@@ -275,6 +279,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             });
 
             currentOrder.products = null;
+
+            this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, "BNT" + model.config.msisdn);
 
             return currentOrder;
         }

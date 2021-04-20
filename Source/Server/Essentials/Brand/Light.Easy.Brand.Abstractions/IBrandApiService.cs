@@ -2,6 +2,8 @@
 {
     public interface IBrandApiService
     {
-        IApiResponse<D> Run<T, D>(IApiRequest request) where T : IApiResponse<D>, new();
+        IApiResponse<D> Run<T, D>(IApiRequest request) 
+            where T : IApiResponse<D>, new()
+            where D : new();
     }
 }

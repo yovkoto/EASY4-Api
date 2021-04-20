@@ -104,6 +104,8 @@
             this.CreateMap<BookedProduct, ProductDTO>();
 
             this.CreateMap<Option, OptionDTO>();
+
+            this.CreateMap<Mnp, MnpDTO>();
         }
     }
 }

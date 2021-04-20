@@ -5,12 +5,6 @@
     using System.ComponentModel.DataAnnotations.Schema;
     using System.Text.Json.Serialization;
 
-    public enum EJournalType
-    {
-        undefined = 0,
-        booking = 1
-    }
-
     /// <summary>
     /// Journal entries will be used to provide to specific user live-time overview about the system
     /// </summary>
@@ -31,13 +25,5 @@
         public int status { get; set; }
 
         public int type { get; set; }
-
-        [NotMapped]
-        [JsonIgnore]
-        public ERequestState Status { get { return (ERequestState)this.status; } set { this.status = (int)value; } }
-
-        [NotMapped]
-        [JsonIgnore]
-        public EJournalType Type { get { return (EJournalType)this.type; } set { this.status = (int)value; } }
     }
 }

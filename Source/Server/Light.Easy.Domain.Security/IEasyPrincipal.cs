@@ -21,9 +21,21 @@
 
         public new IEnumerable<Claim> Claims { get; private set; }
 
+        public string Username
+        {
+            get {
+                return this.identity != null ? this.identity.Name : null;
+            }
+        }
+
         public new bool IsInRole(string role)
         {
             return this.Roles != null && this.Roles.Contains(role);
+        }
+
+        public string GetToken() 
+        {
+            return EasyPrincipal.GetToken(this);
         }
 
         public static string GetToken(object input) {

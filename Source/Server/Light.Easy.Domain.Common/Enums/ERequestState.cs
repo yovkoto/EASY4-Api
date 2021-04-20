@@ -9,4 +9,12 @@
         timeout = 8,
         finalize = 16
     }
+
+    public enum EJournalType
+    {
+        undefined = 0,
+        bookingPrint = 1,
+        bookingConfirm = 2,
+        login = 3
+    }
 }

@@ -41,6 +41,7 @@
 
         public IApiResponse<D> Run<T, D>(IApiRequest request)
             where T : IApiResponse<D>, new()
+            where D : new()
         {
             var log = new LogWebRequest();
 
@@ -106,6 +107,7 @@
 
         private IApiResponse<D> Process<T, D>(NetResult result, IApiRequest request)
             where T : IApiResponse<D>, new()
+            where D : new()
         {
             var response = new T();
 
@@ -138,6 +140,14 @@
                     try
                     {
                         response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+
+                        if (response.data == null)
+                        {
+                            response.data = new D();
+
+                            ((IContainsError)response.data)
+                                .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.error));
+                        }
                     }
                     catch
                     {
