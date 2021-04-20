@@ -8,10 +8,12 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Cable.BusinessLogic;
     using Newtonsoft.Json;
+    using Microsoft.EntityFrameworkCore;
+    using AutoMapper;
 
     public class CableTester : TesterBase
     {
-        public CableTester() : base("cable") { }
+        public CableTester(IMapper mapper) : base("cable", mapper) { }
 
         public override async Task Run()
         {
@@ -39,7 +41,7 @@
 
             var portfolio = await brand.GetPortfolioAsync(op);
 
-            op.model = new Light.Easy.Domain.Shared.Models.Address()
+            op.model = new Address()
             {
                 zip = "66113",
                 street = "Schillstr.",
@@ -76,7 +78,7 @@
                         number = "8520029",
                         callBackTime = "11:11"
                     },
-                    address = new Light.Easy.Domain.Shared.Models.Address()
+                    address = new Address()
                     {
                         zip = "38448",
                         city = "Wolfsburg",
@@ -89,13 +91,13 @@
                     {
                         billingAddress = new PersonAddress()
                         {
-                            person = new Light.Easy.Domain.Shared.Models.Person()
+                            person = new Person()
                             {
                                 salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                                 firstname = "Jon",
                                 surname = "Bon Jovi"
                             },
-                            address = new Light.Easy.Domain.Shared.Models.Address()
+                            address = new Address()
                             {
                                 zip = "38448",
                                 city = "Wolfsburg",
@@ -107,13 +109,13 @@
                         },
                         accountHolder = new PersonAddress()
                         {
-                            person = new Light.Easy.Domain.Shared.Models.Person()
+                            person = new Person()
                             {
                                 salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                                 firstname = "Jon",
                                 surname = "Bon Jovi"
                             },
-                            address = new Light.Easy.Domain.Shared.Models.Address()
+                            address = new Address()
                             {
                                 zip = "38448",
                                 city = "Wolfsburg",
@@ -124,7 +126,7 @@
                             },
                             email = "dummy@avarto.de"
                         },
-                        payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+                        payment = new PaymentDTO()
                         {
                             iban = "DE02700100800030876808",
 
@@ -133,13 +135,13 @@
                     delivery = new OrderDelivery()
                     {
                         deliveryDate = new System.DateTime(2021, 2, 21),
-                        person = new Light.Easy.Domain.Shared.Models.Person()
+                        person = new Person()
                         {
                             salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                             firstname = "Jon",
                             surname = "Bon Jovi"
                         },
-                        address = new Light.Easy.Domain.Shared.Models.Address()
+                        address = new Address()
                         {
                             zip = "38448",
                             city = "Wolfsburg",

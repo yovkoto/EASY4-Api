@@ -2,7 +2,6 @@
 {
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
-    using Microsoft.Extensions.DependencyInjection;
     using System;
     using System.Threading.Tasks;
 

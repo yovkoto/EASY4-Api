@@ -1,9 +1,9 @@
 ﻿namespace ConsoleTester
 {
-    using Light.Easy.Core.Storage.Azure.Domain;
+    using AutoMapper;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-    using System;
+    using Microsoft.EntityFrameworkCore;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -12,7 +12,7 @@
         const string FilePath = "./Data/Storage/test.txt";
         private readonly IBus bus;
 
-        public StorageTester(IBus bus) : base("storage")
+        public StorageTester(IBus bus, IMapper mapper) : base("storage", mapper)
         {
             this.bus = bus;
         }
@@ -36,6 +36,11 @@
             var savedId = response.Message.Id;
 
             bool success = await TestDownload(savedId, BlobContainers.Contracts);
+
+            if (success)
+            {
+                System.Console.WriteLine("Successs");
+            }
         }
 
         private async Task<bool> TestDownload(string blobName, string containerName)
