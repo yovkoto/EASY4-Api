@@ -1,65 +1,24 @@
 ﻿namespace ConsoleTester
 {
     using ConsoleTester.Tests;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
-    using MassTransit;
-    using MassTransit.Azure.ServiceBus.Core.Configurators;
-    using MassTransit.MessageData;
-    using Microsoft.Azure.ServiceBus.Primitives;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.Extensions.Hosting;
-    using Microsoft.Identity.Client;
-    using Newtonsoft.Json;
-    using StackExchange.Redis;
     using System;
     using System.Threading.Tasks;
-    using Serilog;
-    using Light.Easy.Core.Storage.Azure.Domain;
-    using Microsoft.Extensions.Configuration;
-    using Light.Easy.Domain.Shared.Configuration;
-    using Light.Easy.Domain.Shared.Context;
-    using MassTransit.Azure.Storage.MessageData;
 
     public class Program : ProgramBase
     {
-        public static Microsoft.Extensions.Hosting.IHost host;
-        public static IConfiguration configuration;
+        // public static Microsoft.Extensions.Hosting.IHost host;
+        internal static IServiceProvider serviceProvider;
 
         static void Main(string[] args)
         {
-            Program.configuration = new ConfigurationBuilder()
-                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                .AddEnvironmentVariables()
-                .Build();
+            Task.Run(() => MainBase(args));
 
-            using Microsoft.Extensions.Hosting.IHost host = CreateHostBuilder(args).Build();
+            Task.Delay(10 * 1000).Wait();
 
-            Program.host = host;
-
-            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
-            {
-                //Formatting = Formatting.Indented,
-                //TypeNameHandling = TypeNameHandling.Objects,
-                NullValueHandling = NullValueHandling.Ignore
-            };
-
-            ConfigurationOptions options = new ConfigurationOptions
-            {
-                AbortOnConnectFail = true,
-                SyncTimeout = 3000,
-                EndPoints = {
-                    { "127.0.0.1:6379" } // or 127.0.0.1 if we run Tester in same docker container like redis we can set "redis" as hostname i think ?
-                },
-            };
-
-            var con = ConnectionMultiplexer.Connect(options);
-
-            MainAsync();
-
-            host.Run();
+            MainAsync().Wait();
         }
 
         private static Task MainAsync() => Task.Run(async () =>
@@ -73,11 +32,11 @@
 
                        if (s == "c")
                        {
-                           await new CableTester().Run();
+                           await serviceProvider.GetRequiredService<CableTester>().Run();
                        }
                        else if (s == "o")
                        {
-                           await new OteloTester(host.Services.GetRequiredService<IBus>()).Run();
+                           await serviceProvider.GetRequiredService<OteloTester>().Run();
                        }
                        else if (s == "b")
                        {
@@ -85,7 +44,7 @@
                        }
                        else if (s == "log")
                        {
-                           await new WebLogTester(host.Services.GetRequiredService<IBus>()).Run();
+                           await serviceProvider.GetRequiredService<WebLogTester>().Run();
                        }
                        else if (s == "token")
                        {
@@ -93,7 +52,7 @@
                        }
                        else if (s == "storage-save")
                        {
-                           await new StorageTester(host.Services.GetRequiredService<IBus>()).Run();
+                           await serviceProvider.GetRequiredService<StorageTester>().Run();
                        }
                        else
                        {
@@ -107,117 +66,118 @@
                }
            });
 
-        static new IHostBuilder CreateHostBuilder(string[] args)
-        {
-            var b = Host.CreateDefaultBuilder(args)
-                .ConfigureServices((context, services) =>
-                {
-                    var brokerType = configuration.GetValue<EBrokerType>("Easy:Global:Bus:BrokerType");
-                    services
-                            .AddMassTransit(mt =>
-                            {
-                                mt.AddBus(context =>
-                                {
-                                    // init messagedata repo (for storing big messages -> string, Stream, byte[]
-                                    IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
-                                    string msgDataConStr = configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
-                                    if (!string.IsNullOrEmpty(msgDataConStr))
-                                    {
-                                        messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
-                                    }
+        //static new IHostBuilder CreateHostBuilder(string[] args)
+        //{
+        //    var b = Host.CreateDefaultBuilder(args)
+        //        .ConfigureServices((context, services) =>
+        //        {
+        //            var brokerType = configuration.GetValue<EBrokerType>("Easy:Global:Bus:BrokerType");
+        //            services
+        //                    .AddMassTransit(mt =>
+        //                    {
+        //                        mt.AddBus(context =>
+        //                        {
+        //                            // init messagedata repo (for storing big messages -> string, Stream, byte[]
+        //                            IMessageDataRepository messageDataRepository = new InMemoryMessageDataRepository();
 
-                                    IBusControl bus = null;
+        //                            string msgDataConStr = configuration.GetValue<string>("Easy:Global:Bus:MessageData:ConString");
+        //                            if (!string.IsNullOrEmpty(msgDataConStr))
+        //                            {
+        //                                messageDataRepository = new AzureStorageMessageDataRepository(msgDataConStr, configuration.GetValue<string>("Easy:Global:Bus:MessageData:ContainerName"));
+        //                            }
 
-                                    if (brokerType == EBrokerType.Rabbit)
-                                    {
-                                        bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
-                                        {
-                                            rmq.UseMessageData(messageDataRepository);
+        //                            IBusControl bus = null;
 
-                                            string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
-                                            string username = configuration.GetValue<string>("Easy:Global:Bus:Connection:Username");
-                                            string password = configuration.GetValue<string>("Easy:Global:Bus:Connection:Password");
+        //                            if (brokerType == EBrokerType.Rabbit)
+        //                            {
+        //                                bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
+        //                                {
+        //                                    rmq.UseMessageData(messageDataRepository);
 
-                                            rmq.Host(url, host =>
-                                            {
-                                                host.Username(username);
-                                                host.Password(password);
-                                            });
+        //                                    string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
+        //                                    string username = configuration.GetValue<string>("Easy:Global:Bus:Connection:Username");
+        //                                    string password = configuration.GetValue<string>("Easy:Global:Bus:Connection:Password");
 
-                                            rmq.UseHealthCheck(context);
+        //                                    rmq.Host(url, host =>
+        //                                    {
+        //                                        host.Username(username);
+        //                                        host.Password(password);
+        //                                    });
 
-                                            rmq.UseDelayedExchangeMessageScheduler();
-                                            rmq.Lazy = true;
-                                            rmq.UseInMemoryOutbox();
-                                            rmq.ConfigureEndpoints(context);
-                                        });
-                                    }
-                                    else if (brokerType == EBrokerType.AzureServiceBus)
-                                    {
-                                        bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
-                                        {
-                                            asb.UseMessageData(messageDataRepository);
+        //                                    rmq.UseHealthCheck(context);
 
-                                            string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
-                                            string teanantId = configuration.GetValue<string>("Easy:Global:Bus:Connection:TenantId");
-                                            string clientId = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientId");
-                                            string clientSecret = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientSecret");
+        //                                    rmq.UseDelayedExchangeMessageScheduler();
+        //                                    rmq.Lazy = true;
+        //                                    rmq.UseInMemoryOutbox();
+        //                                    rmq.ConfigureEndpoints(context);
+        //                                });
+        //                            }
+        //                            else if (brokerType == EBrokerType.AzureServiceBus)
+        //                            {
+        //                                bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
+        //                                {
+        //                                    asb.UseMessageData(messageDataRepository);
 
-                                            AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
-                                            {
-                                                IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create(clientId)
-                                                                .WithAuthority(authority)
-                                                                .WithClientSecret(clientSecret)
-                                                                .Build();
+        //                                    string url = configuration.GetValue<string>("Easy:Global:Bus:Connection:Url");
+        //                                    string teanantId = configuration.GetValue<string>("Easy:Global:Bus:Connection:TenantId");
+        //                                    string clientId = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientId");
+        //                                    string clientSecret = configuration.GetValue<string>("Easy:Global:Bus:Connection:ClientSecret");
 
-                                                var serviceBusAudience = new Uri("https://servicebus.azure.net");
+        //                                    AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
+        //                                    {
+        //                                        IConfidentialClientApplication app = ConfidentialClientApplicationBuilder.Create(clientId)
+        //                                                        .WithAuthority(authority)
+        //                                                        .WithClientSecret(clientSecret)
+        //                                                        .Build();
 
-                                                var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
+        //                                        var serviceBusAudience = new Uri("https://servicebus.azure.net");
 
-                                                return authResult.AccessToken;
-                                            };
+        //                                        var authResult = await app.AcquireTokenForClient(new string[] { $"{serviceBusAudience}/.default" }).ExecuteAsync();
 
-                                            var settings = new HostSettings
-                                            {
-                                                ServiceUri = new Uri(url),
-                                                TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{teanantId}")
-                                            };
+        //                                        return authResult.AccessToken;
+        //                                    };
 
-                                            asb.Host(settings);
+        //                                    var settings = new HostSettings
+        //                                    {
+        //                                        ServiceUri = new Uri(url),
+        //                                        TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{teanantId}")
+        //                                    };
 
-                                            asb.UseHealthCheck(context);
+        //                                    asb.Host(settings);
 
-                                            asb.UseServiceBusMessageScheduler();
+        //                                    asb.UseHealthCheck(context);
 
-                                            asb.UseInMemoryOutbox();
-                                            asb.ConfigureEndpoints(context);
-                                        });
-                                    }
+        //                                    asb.UseServiceBusMessageScheduler();
 
-                                    if (bus == null)
-                                    {
-                                        throw new InvalidOperationException("Invalid broker type in configuration.");
-                                    }
+        //                                    asb.UseInMemoryOutbox();
+        //                                    asb.ConfigureEndpoints(context);
+        //                                });
+        //                            }
 
-                                    Log.Logger.Information($"Bus started for: console-tester");
-                                    return bus;
-                                });
+        //                            if (bus == null)
+        //                            {
+        //                                throw new InvalidOperationException("Invalid broker type in configuration.");
+        //                            }
 
-                                mt.SetInMemorySagaRepositoryProvider();
-                            });
+        //                            Log.Logger.Information($"Bus started for: console-tester");
+        //                            return bus;
+        //                        });
 
-                    services.AddMassTransitHostedService();
+        //                        mt.SetInMemorySagaRepositoryProvider();
+        //                    });
 
-                    services.Configure<BlobStorageSettings>(Program.configuration.GetSection(nameof(BlobStorageSettings)));
+        //            services.AddMassTransitHostedService();
 
-                    services.AddScoped<IStorageService, StorageService>();
-                })
-              .UseSerilog((ctx, config) =>
-              {
-                  config.ReadFrom.Configuration(ctx.Configuration);
-              });
+        //            services.Configure<BlobStorageSettings>(Program.configuration.GetSection(nameof(BlobStorageSettings)));
 
-            return b;
-        }
+        //            services.AddScoped<IStorageService, StorageService>();
+        //        })
+        //      .UseSerilog((ctx, config) =>
+        //      {
+        //          config.ReadFrom.Configuration(ctx.Configuration);
+        //      });
+
+        //    return b;
+        //}
     }
 }
