@@ -3,7 +3,9 @@
     using ConsoleTester.Tests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Models.DTO.Booking;
     using Microsoft.Extensions.DependencyInjection;
+    using Newtonsoft.Json;
     using System;
     using System.Threading.Tasks;
 
@@ -23,6 +25,8 @@
 
         private static Task MainAsync() => Task.Run(async () =>
            {
+               Console.WriteLine(JsonConvert.SerializeObject(new ProcessDTO()));
+
                while (true)
                {
                    try

@@ -11,5 +11,7 @@
         public static string DefaultListSeparator = ";";
 
         public static int DefaultCacheLifetime = 30;
+
+        public static int CustomerCacheLifetime = 300;
     }
 }

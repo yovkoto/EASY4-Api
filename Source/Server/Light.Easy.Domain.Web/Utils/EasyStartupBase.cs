@@ -34,6 +34,7 @@
     using StackExchange.Redis.Extensions.Core.Configuration;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using MassTransit.Azure.Storage.MessageData;
+    using Newtonsoft.Json.Serialization;
 
     public class EasyStartupBase
     {
@@ -98,11 +99,23 @@
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
+                //.AddJsonOptions(options =>
+                //{
+                //    options.JsonSerializerOptions.IgnoreNullValues = true;
+                //})
                 .AddNewtonsoftJson(options =>
                 {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
                 });
+
+            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
+            {
+                Formatting = Formatting.Indented,
+                NullValueHandling = NullValueHandling.Ignore,
+                ContractResolver = new CamelCasePropertyNamesContractResolver()
+            };
+
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {

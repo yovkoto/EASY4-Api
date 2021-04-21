@@ -191,7 +191,7 @@ create table booking.Process(
 
 	operationId uniqueidentifier,
 
-	busienssCase int not null foreign key references [type].BusinessCase(id),
+	businessCase int not null foreign key references [type].BusinessCase(id),
 
 	creator varchar(31) not null,
 );
@@ -444,7 +444,7 @@ create table [log].[WebRequest]
 create table [log].[Journal]
 (
 	id int identity(1,1) primary key,
-	changed datetime,
+	created datetime default getdate(),
 
 	operationId uniqueidentifier,
 	username varchar(31),
@@ -456,6 +456,8 @@ create table [log].[Journal]
 
 	text varchar(max)
 );
+
+select * from  [log].[Journal];
 
 
 sp_rename 'epm.product.family_id', 'familyId'

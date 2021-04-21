@@ -87,6 +87,31 @@
         }
 
         [HttpPut("{msisdn}/{action}")]
+        public async Task<IActionResult> Option(OperationContextTyped<ProcessDTO> context,
+            string msisdn)
+        {
+            return await EasyWrapper<OrderDTO>.RunAuto<OrderDTO, OperationContextTyped<ProcessDTO>>(() =>
+            {
+                context.principal = EasyPrincipal.FromContext(HttpContext);
+
+                var o = ((OteloBrandService)this.brandService)
+                    .OrderAsync(context.Unwrap()).GetAwaiter().GetResult();
+
+                if (o.error != null)
+                {
+                    return o;
+                }
+
+                var c = ((OteloBrandService)this.brandService)
+                    .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
+
+                return c;
+            },
+            context,
+            null);
+        }
+
+        [HttpPost("{msisdn}/{action}")]
         public async Task<IActionResult> Tariff(OperationContextTyped<ProcessDTO> context,
             string msisdn)
         {

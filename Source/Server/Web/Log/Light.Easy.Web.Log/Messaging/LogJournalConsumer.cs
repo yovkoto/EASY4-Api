@@ -36,7 +36,7 @@
 
                 var res = NetHelper.Run(new NetRequest()
                     {
-                        Url = NetPath.Combine(container.Url, "e4/journal/add"),
+                        Url = NetPath.Combine(container.Url, "e4/journal/notify"),
                         Method = System.Net.Http.HttpMethod.Post,
                         Data = context.Message,
                         Headers = new Dictionary<string, string>() {

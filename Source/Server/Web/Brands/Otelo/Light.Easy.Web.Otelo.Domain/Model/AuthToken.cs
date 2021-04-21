@@ -55,7 +55,7 @@
                 token.lastUsage = DateTime.Now;
             }
 
-            await this.cache.SetObjectAsync(this.Key, token, Defaults.DefaultCacheLifetime);
+            await this.cache.SetObjectAsync(this.Key, token, Defaults.CustomerCacheLifetime);
 
             return token;
         }

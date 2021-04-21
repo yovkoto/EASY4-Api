@@ -311,7 +311,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 token = t.Result;
             }
 
-            var request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, null);
+            var request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.customer);
 
             return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
         }

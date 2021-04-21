@@ -11,6 +11,8 @@
     {
         public Guid operationId { get; set; }
 
+        public Guid? parentId { get; set; }
+
         public EBusinessCase businessCase { get; set; }
         
         public List<OrderDTO> orders { get; set; }
