@@ -14,7 +14,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 
         [JsonProperty("prefered_payment_type")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EPaymentType type { get; set; }
+        public EOteloPaymentType type { get; set; }
 
         public Easy.Domain.Shared.Models.PaymentDTO ToDTO() {
             Easy.Domain.Shared.Models.PaymentDTO p = new Easy.Domain.Shared.Models.PaymentDTO();

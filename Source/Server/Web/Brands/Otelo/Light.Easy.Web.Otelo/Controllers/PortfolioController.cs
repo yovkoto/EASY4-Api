@@ -5,7 +5,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Store.Web;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
@@ -15,7 +15,7 @@
 
     [ApiController]
     [Route("{controller}")]
-    public class PortfolioController : WebStoreController
+    public class PortfolioController : EasyBaseController
     {
         IBrandContainerService brandService;
 

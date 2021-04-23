@@ -9,7 +9,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
         PREPAID, POSTPAID
     }
 
-    public enum EPaymentType
+    public enum EOteloPaymentType
     {
         PayPal,
         CreditCard,
@@ -22,7 +22,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
     public class Payment
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public EPaymentType type { get; set; }
+        public EOteloPaymentType type { get; set; }
 
         public string iban { get; set; }
         public string owner { get; set; }

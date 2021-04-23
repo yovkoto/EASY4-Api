@@ -1,24 +1,21 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Domain.Model;
     using Microsoft.AspNetCore.Mvc;
-    using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Web.Mvc;
 
     [ApiController]
-    [Route("{controller}")]
-    public class CustomerController : WebStoreController
+    [Route("[controller]")]
+    public class CustomerController : EasyBaseController
     {
         IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
@@ -29,7 +26,7 @@
             this.logger = logger;
         }
 
-        [HttpPost("{action}")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Login(OperationContextTyped<CustomerLogin> context)
         {
             return await EasyWrapper<ProcessDTO>.RunAuto<ProcessDTO, OperationContextTyped<CustomerLogin>>(() =>
@@ -44,7 +41,7 @@
             null);
         }
 
-        [HttpPut("{msisdn}/{action}")]
+        [HttpPut("{msisdn}/[action]")]
         public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context,
             string msisdn) {
             return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
@@ -58,7 +55,7 @@
             null);
         }
 
-        [HttpPut("{msisdn}/{action}")]
+        [HttpPut("{msisdn}/[action]")]
         public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context, 
             string msisdn)
         {
@@ -103,7 +100,7 @@
             null);
         }
 
-        [HttpPost("{msisdn}/{action}")]
+        [HttpPost("{msisdn}/[action]")]
         public async Task<IActionResult> Tariff(OperationContextTyped<ProcessDTO> context,
             string msisdn)
         {
@@ -118,7 +115,7 @@
             null);
         }
 
-        [HttpPut("{action}")]
+        [HttpPut("[action]")]
         public async Task<IActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
         {
             return await EasyWrapper<ContractDismissalDTO>.RunAuto<ContractDismissalDTO, OperationContextTyped<ContractDismissalDTO>>(() =>
@@ -132,7 +129,7 @@
             null);
         }
 
-        [HttpPost("{msisdn}/{action}")]
+        [HttpPost("{msisdn}/[action]")]
         public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
             string msisdn)
         {

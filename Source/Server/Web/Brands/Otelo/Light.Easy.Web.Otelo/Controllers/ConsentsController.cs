@@ -3,7 +3,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Store.Web;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Microsoft.AspNetCore.Mvc;
@@ -11,7 +11,7 @@
 
     [ApiController]
     [Route("{controller}")]
-    public class ConsentsController : WebStoreController
+    public class ConsentsController : EasyBaseController
     {
         IBrandContainerService brandService;
 

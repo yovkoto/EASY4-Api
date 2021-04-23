@@ -1,16 +1,14 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Store.Web;
-    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
     [ApiController]
     [Route("{controller}")]
-    public class CancellationController : WebStoreController
+    public class CancellationController : EasyBaseController
     {
         private readonly Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService;
 

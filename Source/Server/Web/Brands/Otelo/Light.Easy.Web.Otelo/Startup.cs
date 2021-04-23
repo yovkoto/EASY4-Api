@@ -16,7 +16,6 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Web.Extensions;
-    using Microsoft.EntityFrameworkCore;
 
     public class Startup : EasyStartupBase
     {
