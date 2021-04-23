@@ -228,6 +228,38 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
+  easy4-otelo:
+    image: localhost:5000/easy4-otelo:latest
+    build:
+      context: .
+      dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/$buildEnv/netcoreapp3.1
+    container_name: "easy4-otelo"
+    networks:
+      backend:
+    ports:
+      - "5003"
+    labels:
+      kompose.image-pull-policy: IfNotPresent
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5003
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__MessageData__Type=AzureBlob
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
+      - ConnectionStrings__BookingDbContext=${EASY_DB_CON_STR}
+      - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
+      - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
+
   easy4-gateway-load:
     image: localhost:5000/easy4-gateway-load:latest
     build:
