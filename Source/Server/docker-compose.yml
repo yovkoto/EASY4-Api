@@ -228,6 +228,21 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
+  easy4-otelo-load:
+    image: lightds.azurecr.io/easy4-otelo-load:latest
+    build:
+      context: ./Docker
+      dockerfile: ./otelo-load/Dockerfile
+    container_name: "easy4-otelo-load"
+    networks:
+      load:
+    ports:
+      - "443"
+    labels:
+      kompose.service.type: LoadBalancer
+      kompose.image-pull-policy: IfNotPresent
+      co.elastic.logs/json.keys_under_root: 'true'
+
   easy4-otelo:
     image: localhost:5000/easy4-otelo:latest
     build:
