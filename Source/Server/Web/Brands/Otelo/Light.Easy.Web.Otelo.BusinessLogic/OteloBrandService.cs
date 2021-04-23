@@ -206,6 +206,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             await this.dealerCache.Init(context.principal);
 
             var currentOrder = process.orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+
             currentOrder.customer = process.customer;
 
             var resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
@@ -280,7 +281,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             currentOrder.products = null;
 
-            this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, "BNT" + model.config.msisdn);
+            this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.activationType.ToString()}/{model.config.msisdn}");
 
             return currentOrder;
         }

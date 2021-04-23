@@ -201,7 +201,8 @@
                 if (epm == null)
                     throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
 #else 
-                continue;
+                if (epm == null)
+                    continue;
 #endif
 
                 if (epm.type == EServiceType.promotion)

@@ -35,6 +35,8 @@
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using MassTransit.Azure.Storage.MessageData;
     using Newtonsoft.Json.Serialization;
+    using Microsoft.Extensions.DependencyInjection;
+    using Light.Easy.Domain.Web.Mvc.Controllers;
 
     public class EasyStartupBase
     {
@@ -56,6 +58,12 @@
             params Type[] profileAssemblyMarkerTypes)
         {
             this.AddCache(services);
+
+            var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
+            services
+                .AddControllers()
+                .AddApplicationPart(globalControllers)
+                .AddControllersAsServices();
 
             services.AddAutoMapper(profileAssemblyMarkerTypes);
 
