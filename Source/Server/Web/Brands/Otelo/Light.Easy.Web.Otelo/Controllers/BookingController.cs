@@ -15,20 +15,20 @@ using Microsoft.Extensions.Logging;
 namespace Light.Easy.Web.Otelo.Controllers
 {
     [ApiController]
-    [Route("{controller}")]
+    [Route("[controller]")]
     public class BookingController : Controller
     {
         IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
 
-        public BookingController(IBrandContainerService brandService, 
+        public BookingController(IBrandContainerService brandService,
             ILogger<BookingController> logger)
         {
             this.brandService = brandService;
             this.logger = logger;
         }
 
-        [HttpPost("{action}")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async() =>
@@ -43,7 +43,7 @@ namespace Light.Easy.Web.Otelo.Controllers
             null);
         }
 
-        [HttpPost("{action}")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Check(OperationContextTyped<ActivationCheck> context)
         {
             return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(async () =>
@@ -58,7 +58,7 @@ namespace Light.Easy.Web.Otelo.Controllers
             null);
         }
 
-        [HttpPost("{action}")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
         {
             return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
