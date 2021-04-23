@@ -43,8 +43,6 @@ namespace Light.Easy.Web.Otelo.Controllers
             null);
         }
 
-
-        [HttpPut("{action}")]
         [HttpPost("{action}")]
         public async Task<IActionResult> Check(OperationContextTyped<ActivationCheck> context)
         {
