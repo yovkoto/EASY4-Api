@@ -5,11 +5,13 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     public class WebStoreController : EasyBaseController
     {
+        [HttpGet("[action]")]
         public BrandDTO RequestPortfolio()
         {
             var container = ContainerContext.Current.Configuration.GetContainer(Containers.EPM);
