@@ -19,6 +19,8 @@
         public FeeDTO activationFee { get; set; }
 
         public FeeDTO monthlyFee { get; set; }
+
+        public ConfigDTO config { get; set; }
     }
 
     public class BaseModelContext<TKey> : BaseModel<TKey> { 
