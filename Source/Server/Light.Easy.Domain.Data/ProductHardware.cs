@@ -10,7 +10,8 @@
 
         public virtual Product product { get; set; }
 
-        public int hardwareId { get; set; }
+        // if null - the product does not need hardware
+        public int? hardwareId { get; set; }
 
         public virtual Hardware hardware { get; set; }
 

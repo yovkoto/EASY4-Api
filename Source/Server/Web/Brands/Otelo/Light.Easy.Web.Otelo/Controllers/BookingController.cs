@@ -26,6 +26,13 @@ namespace Light.Easy.Web.Otelo.Controllers
         }
 
         [HttpPost("[action]")]
+        public async Task<IActionResult> Test() {
+            await ((OteloBrandService)this.brandService).Test(null);
+
+            return Ok();
+        }
+
+        [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async() =>

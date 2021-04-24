@@ -372,6 +372,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 #if !DEBUG
             return Task.CompletedTask;
 #else
+            //var cnt = await this.bookingService.GetCountProcess();
             var oc = someData as OperationContext;
             this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd");
             return null;

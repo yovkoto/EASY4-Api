@@ -73,6 +73,9 @@
 
             CustomerLogin login = operation.model as CustomerLogin;
 
+            // remove previous contract data for the msisdn
+            await this.dealerCache.RemoveCustomer(login.username);
+
             var customer = this.brandApiService
                 .Run<CustomerResponse, Domain.Model.Customer.Customer>(
                     this.PrepareRequest(new CustomerRequest(operation), token));

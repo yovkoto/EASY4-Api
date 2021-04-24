@@ -300,6 +300,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
+        public async Task RemoveCustomer(string msisdn) {
+            await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
+        }
+
         public async Task<ContractDTO> GetPortfolioForCustomer(ContractDTO contract, List<Promotion> promotions)
         {
             ContractDTO c = await this.cache.GetObjectAsync<ContractDTO>(this.GetKeyCustomer(contract.msisdn));

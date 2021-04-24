@@ -55,7 +55,8 @@ namespace Light.Easy.Cache.Redis
         {
             var data = await this.GetObjectAsync<T>(key);
 
-            await this.RemoveAsync(key);
+            if(data != null)
+                await this.RemoveAsync(key);
 
             return data;
         }

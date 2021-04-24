@@ -13,7 +13,7 @@
 
         public int brandId { get; set; }
 
-        public int businessCases { get; set; }
+        //public int businessCases { get; set; }
 
         public int creditDebitType { get; set; }
 

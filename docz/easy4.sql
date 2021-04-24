@@ -4,7 +4,7 @@ drop database easy4_raw;
 create database easy4_raw;
 */
 
--- use easy4_raw;
+-- use easy4_test;
 
 --CREATE SCHEMA type;
 --CREATE SCHEMA log;
@@ -87,6 +87,8 @@ create table [type].portationtype
 	name varchar(max)
 );
 
+
+/* epm */
 create table epm.Brand
 (
 	id int identity(1,1) primary key,
@@ -103,7 +105,7 @@ create table epm.Product
 	name varchar(max)			,
 	activationFee int null		,
 	monthlyFee int null			,
-	businessCases int not null	, /* bnt = 1, vvl = 2 etc */ /*notneeded*/
+	--businessCases int not null	, /* bnt = 1, vvl = 2 etc */ /*notneeded*/
 	creditDebitType int not null	,
 );
 
@@ -140,12 +142,12 @@ create table epm.ProductHardware
 	activationTypeId int not null
 );
 
-create table epm.OptionMap(
+create table epm.OptionMap (
 	id int identity(1,1) primary key,
 	productHardwareId int foreign key references epm.ProductHardware(id),
 
-	businesscaseId int		foreign key references [type].[businesscase](id),
-	activationtypeId int	foreign key references [type].[activationtype](id),
+	businessCaseId int		foreign key references [type].[businesscase](id),
+	activationTypeId int	foreign key references [type].[activationtype](id),
 	
 	mandatory bit null,
 	available bit null,
@@ -179,7 +181,7 @@ create table epm.ProductProperty
 	productId int not null foreign key references epm.Product(id)
 );
 
-select newid();
+
 
 /*booking*/
 create table booking.Process(
@@ -195,7 +197,6 @@ create table booking.Process(
 
 	creator varchar(31) not null,
 );
-
 
 create table booking.[Order](
 	id uniqueidentifier primary key default newid(),
@@ -260,8 +261,6 @@ create table booking.Contract (
 	orderId uniqueidentifier null foreign key references booking.[Order](id),
 	customerId int foreign key references booking.Customer(id),
 );
-
-alter table booking.Contract add bookingDate datetime null
 
 CREATE TABLE booking.ContractCancellation(
 	[id] [int] NOT NULL identity(1,1),
@@ -359,6 +358,8 @@ create table booking.[Option] (
 	promotionType		int,
 	promotionContext	varchar(31),
 
+	bookingDate			datetime null,
+
 	productId			int null foreign key references booking.[Product](id),
 	bookableProductId	int null foreign key references booking.BookableProduct(id),
 	bookedProductId		int null foreign key references booking.BookedProduct(id),
@@ -414,6 +415,8 @@ create table booking.Document (
 	orderId		uniqueidentifier null foreign key references booking.[Order](id)
 );
 
+
+
 /*log*/
 create table [log].[WebRequest]
 (
@@ -457,36 +460,34 @@ create table [log].[Journal]
 	text varchar(max)
 );
 
-select * from  [log].[Journal];
 
 
-sp_rename 'epm.product.family_id', 'familyId'
-select * from epm.product
+
+
 
 /*transfer*/
 DELETE o
-FROM epm.[OptionMap] o
-INNER JOIN epm.productHardware ph on ph.id = o.productHardwareId
-INNER JOIN epm.Product p on p.id = ph.productId
+FROM [easy4azure].[easy4_test].epm.[OptionMap] o
+INNER JOIN [easy4azure].[easy4_test].epm.productHardware ph on ph.id = o.productHardwareId
+INNER JOIN [easy4azure].[easy4_test].epm.Product p on p.id = ph.productId
 where p.brandId = 2;
 
-delete from epm.[ProductHardware] where productId in (select id from epm.product where brandId  = 2);
-delete from epm.[hardware] where brandId  = 2;
-delete from epm.[option] where brandId  = 2;
-delete from epm.product where brandId  = 2;
+delete from [easy4azure].[easy4_test].epm.[ProductHardware] where productId in (select id from [easy4azure].[easy4_test].epm.product where brandId  = 2);
+delete from [easy4azure].[easy4_test].epm.[hardware] where brandId  = 2;
+delete from [easy4azure].[easy4_test].epm.[option] where brandId  = 2;
+delete from [easy4azure].[easy4_test].epm.product where brandId  = 2;
 
-select newid();
-update epm.product set creditDebitType = 2 where id in (78,79,80,81,82);
-insert into epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType  ) 
+
+insert into [easy4azure].[easy4_test].epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType ) 
 select l_key, name, monthly_fee, activation_fee, 2, CreditDebit_id from otelo_Raw..epm_act_product where brand_id = 2;
 
-insert into epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
+insert into [easy4azure].[easy4_test].epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
 select l_key, name, monthly_fee, activation_fee, 2 from otelo_Raw..epm_Act_sub where brand_id = 2;
 
-insert into epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
+insert into [easy4azure].[easy4_test].epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
 select l_key, name, monthly_fee, activation_fee, 2, type_id from otelo_Raw..epm_act_service where brand_id = 2;
 
-insert into epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId) 
+insert into [easy4azure].[easy4_test].epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId) 
 select 
 	pt.id,
 	st.id,
@@ -495,21 +496,21 @@ select
 from otelo_Raw..epm_act_product_sub s 
 inner join otelo_Raw..epm_act_product ps on ps.l_id = s.product_id 
 inner join otelo_Raw..epm_act_sub ss on ss.l_id = s.sub_id
-inner join epm.product pt on pt.[key] = ps.l_key collate database_Default
-inner join epm.Hardware st on st.[key] = ss.l_key collate database_Default
+inner join [easy4azure].[easy4_test].epm.product pt on pt.[key] = ps.l_key collate database_Default
+inner join [easy4azure].[easy4_test].epm.Hardware st on st.[key] = ss.l_key collate database_Default
 where ps.brand_id = 2;
 
-insert into epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
+insert into [easy4azure].[easy4_test].epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
 select h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
 from otelo_Raw..epm_act_product_sub_service as pss
 inner join otelo_Raw..epm_act_product_sub x on x.l_id = pss.product_sub_id
 inner join otelo_Raw..epm_act_product ps on ps.l_id = x.product_id 
 inner join otelo_Raw..epm_act_sub ss on ss.l_id = x.sub_id
 inner join otelo_Raw..epm_act_service os on os.l_id = pss.service_id
-inner join epm.product pt on pt.[key] = ps.l_key collate database_Default
-inner join epm.Hardware st on st.[key] = ss.l_key collate database_Default
-inner join epm.[option] ot on ot.[key] = os.l_key collate database_Default
-inner join epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
+inner join [easy4azure].[easy4_test].epm.product pt on pt.[key] = ps.l_key collate database_Default
+inner join [easy4azure].[easy4_test].epm.Hardware st on st.[key] = ss.l_key collate database_Default
+inner join [easy4azure].[easy4_test].epm.[option] ot on ot.[key] = os.l_key collate database_Default
+inner join [easy4azure].[easy4_test].epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
 where ps.brand_id = 2;
 
 select p.name, s.name, ss.name, p.businesscase_id, p.activationtype_id, pss.*
@@ -524,35 +525,8 @@ where
 
 
 
-select newid();
-
-select top 100 *
-from otelo_portaldataneu..sys_log_middleware_daily
-where ip <> '127.0.0.1';
-
-select top 100 *
-from otelo_raw..activation_process
-
-select top 100 * 
-from otelo_portaldataneu..sys_login
-
-select newid()
-EE8004EA-401D-4A75-8EB7-E1F8BFE19823
 
 
-select p.[key], h.[key], o.[key], o.[type], ph.businessCaseId, ph.activationTypeId
-from epm.product p 
-inner join epm.producthardware ph on ph.productId = p.id 
-inner join epm.hardware h on h.id = ph.hardwareid
-inner join epm.optionmap om on om.productHardwareId = ph.id 
-inner join epm.[option] o on o.id = om.optionId
-where p.brandid  = 2;
-
-
-select * from epm.optionmap 
-select * from epm.[option] where brandId = 2 and type = 2;
-select * from otelo_Raw..epm_act_service where brand_id = 2 and type_id = 2;
-select * from otelo_Raw..epm_act_product_sub_service where service_id in (select l_id from otelo_Raw..epm_act_service where brand_id = 2 and type_id = 2);
 
 
 /* customer procvess */
@@ -579,6 +553,11 @@ select * from booking.[option] order by id desc;
 
 /*demo data*/
 set identity_insert epm.PropertyType on;
+insert into epm.PropertyType(id, parentId, name) values(700, null, 'Products');
+insert into epm.PropertyType(id, parentId, name) values(701, 700, 'Config');
+insert into epm.PropertyType(id, parentId, name) values(701, 700, 'Config');
+
+
 insert into epm.PropertyType(id, parentId, name) values(1, null, 'Brands');
 insert into epm.PropertyType(id, parentId, name) values(100, 1, 'vf');
 insert into epm.PropertyType(id, parentId, name) values(101, 100, 'products');
@@ -635,33 +614,35 @@ set identity_insert epm.Hardware   off;
 
 
 set identity_insert epm.[Option]  on;
-insert into epm.[Option] (id, brandId, [key], name) values(1, 1, 's_1', 'Service 1');
-insert into epm.[Option] (id, brandId, [key], name) values(2, 1, 's_2', 'Service 2');
-insert into epm.[Option] (id, brandId, [key], name) values(3, 1, 's_3', 'Service 3');
-insert into epm.[Option] (id, brandId, [key], name) values(4, 1, 's_4', 'Service 4');
-insert into epm.[Option] (id, brandId, [key], name) values(5, 2, 's_4', 'Service 4');
-insert into epm.[Option] (id, brandId, [key], osfKey, name) values(6, 3, 'option-premium-2mon', 'DVX:FUT', 'HD Premium Cable');
-insert into epm.[Option] (id, brandId, [key], osfKey, name) values(7, 3, 'mobile-euro-flat', 'FM2:024', 'Mobile & Euro-Flat');
+insert into epm.[Option] (id, brandId, [key], type, name) values(1, 1, 's_1', 1, 'Service 1');
+insert into epm.[Option] (id, brandId, [key], type, name) values(2, 1, 's_2', 1, 'Service 2');
+insert into epm.[Option] (id, brandId, [key], type, name) values(3, 1, 's_3', 1, 'Service 3');
+insert into epm.[Option] (id, brandId, [key], type, name) values(4, 1, 's_4', 1, 'Service 4');
+insert into epm.[Option] (id, brandId, [key], type, name) values(5, 2, 's_4', 1, 'Service 4');
+insert into epm.[Option] (id, brandId, [key], type, osfKey, name) values(6, 3, 'option-premium-2mon', 1, 'DVX:FUT', 'HD Premium Cable');
+insert into epm.[Option] (id, brandId, [key], type, osfKey, name) values(7, 3, 'mobile-euro-flat'	, 1, 'FM2:024', 'Mobile & Euro-Flat');
 set identity_insert epm.[Option]  off;
 
-insert into epm.ProductHardware(productId, hardwareId) values(1,1);
-insert into epm.ProductHardware(productId, hardwareId) values(1,2);
-insert into epm.ProductHardware(productId, hardwareId) values(2,1);
-insert into epm.ProductHardware(productId, hardwareId) values(3,3);
-insert into epm.ProductHardware(productId, hardwareId) values(4,4);
+--DBCC CHECKIDENT ('epm.ProductHardware', RESEED, 1)
+set identity_insert epm.ProductHardware  on;
+insert into epm.ProductHardware(id, productId, hardwareId, businesscaseId, activationtypeId) values(1,1,1,1,1);
+insert into epm.ProductHardware(id, productId, hardwareId, businesscaseId, activationtypeId) values(2,1,2,1,1);
+insert into epm.ProductHardware(id, productId, hardwareId, businesscaseId, activationtypeId) values(3,2,1,1,1);
+insert into epm.ProductHardware(id, productId, hardwareId, businesscaseId, activationtypeId) values(4,3,3,1,1);
+insert into epm.ProductHardware(id, productId, hardwareId, businesscaseId, activationtypeId) values(5,4,4,1,1);
+set identity_insert epm.ProductHardware  off;
 
-
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 1);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 2);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 3);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 1, 1, 4);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(1, 2, 1, 1);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(2, 2, 2, 1);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(3, 1, 2, 3);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(3, 1, 2, 4);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(4, 1, 1, 5);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(5, 1, 1, 6);
-insert into epm.OptionMap(productHardwareId, businesscaseId, activationtypeId, optionId) values(5, 1, 1, 7);
+insert into epm.OptionMap(productHardwareId,  optionId) values(1,1);
+insert into epm.OptionMap(productHardwareId,  optionId) values(1,2);
+insert into epm.OptionMap(productHardwareId,  optionId) values(1,3);
+insert into epm.OptionMap(productHardwareId,  optionId) values(1,4);
+insert into epm.OptionMap(productHardwareId,  optionId) values(1,1);
+insert into epm.OptionMap(productHardwareId,  optionId) values(2,1);
+insert into epm.OptionMap(productHardwareId,  optionId) values(3,3);
+insert into epm.OptionMap(productHardwareId,  optionId) values(3,4);
+insert into epm.OptionMap(productHardwareId,  optionId) values(4,5);
+insert into epm.OptionMap(productHardwareId,  optionId) values(5,6);
+insert into epm.OptionMap(productHardwareId,  optionId) values(5,7);
 
 
 insert into epm.OptionExclude(optionId, excludeId) values(1,3);
@@ -688,10 +669,6 @@ left outer join booking.[Option] op on op.productId = bp.id
 left outer join booking.payment as pa on pa.customerid = c.id
 where p.id = '61f968e3-97c8-4c1a-8efd-2cc178b295c9';
 
-select * from epm.[option]
-
-
-select * from booking.[order] where id = 'C21544F7-824B-4DEB-87F1-EE3C365CD56F';
 
 select p.created, p.creator, c.firstname, bp.productId, bc.*, h.*
 from booking.Process p
@@ -702,10 +679,7 @@ left outer join booking.BookableCondition bc on bc.productId = bp.id
 left join booking.Hardware h on h.productId = bp.id 
 where p.id = '14C41F89-A73B-4D01-DF80-08D8EBBAB71D';
 
-select * from booking.HardwareContract;
-select * from booking.BookableProduct;
 
-select newid();
 
 select 
 	b.name as brand,
@@ -750,7 +724,7 @@ select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-
 
 
 
-select top 100 * from [log].[WebRequest] where url like '%preactive-card%' order by id desc;
+select top 100 * from [log].[WebRequest] where url like '%tariff/initiate%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
 select top 20  * from [log].[WebRequest] where id > 1928 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
@@ -767,3 +741,4 @@ where
 	and httpCode = 200;
 
 
+	https://devproxy-int-otelo.tradelight.net/api/brands/otelo/customers/491740334122/booked-products/tariff/initiate?channel=POS
