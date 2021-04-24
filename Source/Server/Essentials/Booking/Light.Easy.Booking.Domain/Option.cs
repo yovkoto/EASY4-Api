@@ -21,6 +21,8 @@
         // will hold the context of otelo.promotion
         public string context { get; set; }
 
+        public DateTime? bookingDate { get; set; }
+
         public virtual Product product { get; set; }
 
         public virtual BookedProduct bookedProduct { get; set; }

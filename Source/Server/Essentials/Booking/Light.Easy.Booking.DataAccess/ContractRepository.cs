@@ -1,6 +1,8 @@
 ﻿using Light.Easy.Booking.DataAccess.Abstractions;
 using Light.Easy.Booking.Domain;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.DataAccess;
+using Light.Easy.Domain.Services.Mapping;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -12,9 +14,15 @@ namespace Light.Easy.Booking.DataAccess
     public class ContractRepository : EntityFrameworkReadWriteRepository<Contract, int, DbContext>, IContractRepository
     {
         private readonly DbContext dbContext;
+        private readonly OptionRepository optionRepository;
 
-        public ContractRepository(DbContext dbContext)
-            => this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+        public ContractRepository(DbContext dbContext,
+            OptionRepository optionRepository)
+        {
+            this.optionRepository = optionRepository;
+
+            this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+        }
 
         public async Task<Contract> GetByOrderId(Guid orderId)
             => await this.GetEntities(this.GetDbContext())
@@ -33,5 +41,8 @@ namespace Light.Easy.Booking.DataAccess
 
         protected override int GetKey(Contract entity) => throw new NotImplementedException();
 
+        public Option AddOptionToContract(OptionDTO option) {
+            return this.optionRepository.Add(MappingProfile.MapperInstance.Map<Option>(option));
+        }
     }
 }

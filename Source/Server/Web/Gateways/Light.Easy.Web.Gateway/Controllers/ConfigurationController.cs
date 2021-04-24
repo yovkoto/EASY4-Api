@@ -7,7 +7,7 @@
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
 
-    [Route("{controller}")]
+    [Route("[controller]")]
     [ApiController]
     public class ConfigurationController : ApiController
     {
@@ -19,7 +19,7 @@
         }
 
         [HttpGet]
-        [Route("{action}/{id}")]
+        [Route("[action]/{id}")]
         public async Task<ActionResult<ContainerConfiguration>> Containers(string id)
         {
             this.logger.LogInformation($"get config: {id}");

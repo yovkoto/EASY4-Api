@@ -367,6 +367,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
         }
 
+
+        private ContractDTO FinalizeConfirm() {
+            return null;
+        }
+
         public async Task<object> Test(object someData)
         {
 #if !DEBUG

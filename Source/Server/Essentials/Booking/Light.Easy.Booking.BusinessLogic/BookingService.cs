@@ -19,6 +19,7 @@
         private readonly IOrderRepository orderRepository;
         private readonly IContractRepository contractRepository;
         private readonly ICustomerRepository customerRepository;
+        private readonly IOptionRepository optionRepository;
         private readonly IMapper mapper;
 
         public BookingService(IBookingRepository bookingReposiotry,
@@ -243,6 +244,29 @@
             MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
 
             c.bookingDate = DateTime.Now;
+
+            this.contractRepository.Update(c);
+
+            return MappingProfile.MapperInstance.Map<ContractDTO>(c);
+        }
+
+        /// <summary>
+        /// Will add the given option to the contract.booked product
+        /// </summary>
+        /// <param name="contractId"></param>
+        /// <param name="option"></param>
+        /// <returns></returns>
+        public async Task<ContractDTO> ConfirmAddOptionAsync(int contractId, OptionDTO option)
+        {
+            var c = await this.contractRepository.GetEntityAsync(contractId);
+
+            if (c.bookedProduct.options == null)
+            {
+                c.bookedProduct.options = new List<Option>();
+            }
+
+            var o = MappingProfile.MapperInstance.Map<Option>(option);
+            o.bookingDate = DateTime.Now;
 
             this.contractRepository.Update(c);
 

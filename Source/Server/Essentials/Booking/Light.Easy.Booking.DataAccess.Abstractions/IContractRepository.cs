@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Booking.Domain;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.DataAccess.Abstractions;
 using System;
 using System.Collections.Generic;
@@ -10,5 +11,7 @@ namespace Light.Easy.Booking.DataAccess.Abstractions
     public interface IContractRepository : IReadWriteRepository<Contract, int>
     {
         Task<Contract> GetEntityAsync(int id);
+
+        Option AddOptionToContract(OptionDTO option);
     }
 }

@@ -25,6 +25,8 @@
 
         Task<ContractDTO> ConfirmContractAsync(ContractDTO order);
 
+        Task<ContractDTO> ConfirmAddOptionAsync(int contractId, OptionDTO option);
+
         Task<OrderDTO> GetOrderAsync(Guid id);
 
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
