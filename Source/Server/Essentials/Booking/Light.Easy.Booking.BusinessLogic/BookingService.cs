@@ -26,12 +26,15 @@
             IOrderRepository orderReposiotry,
             IMapper mapper,
             IContractRepository contractRepository,
-            ICustomerRepository customerRepository)
+            ICustomerRepository customerRepository,
+            IOptionRepository optionRepository)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
+            this.optionRepository = optionRepository;
+
             this.mapper = mapper;
         }
 

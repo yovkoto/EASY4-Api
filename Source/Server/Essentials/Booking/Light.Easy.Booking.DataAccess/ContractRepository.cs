@@ -14,10 +14,10 @@ namespace Light.Easy.Booking.DataAccess
     public class ContractRepository : EntityFrameworkReadWriteRepository<Contract, int, DbContext>, IContractRepository
     {
         private readonly DbContext dbContext;
-        private readonly OptionRepository optionRepository;
+        private readonly IOptionRepository optionRepository;
 
         public ContractRepository(DbContext dbContext,
-            OptionRepository optionRepository)
+            IOptionRepository optionRepository)
         {
             this.optionRepository = optionRepository;
 

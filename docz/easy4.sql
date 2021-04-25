@@ -36,12 +36,14 @@ GO
 if object_id('log.WebRequest') is not null drop table log.WebRequest;
 if object_id('log.Journal') is not null drop table log.Journal;
 
+
 if object_id('epm.ProductProperty') is not null drop table epm.ProductProperty;
 if object_id('epm.PropertyType') is not null drop table epm.PropertyType;
 if object_id('epm.OptionMap') is not null drop table epm.OptionMap;
 if object_id('epm.OptionExclude') is not null drop table epm.OptionExclude;
 if object_id('epm.producthardware') is not null drop table epm.producthardware;
 if object_id('epm.product') is not null drop table epm.product;
+if object_id('epm.ProductFamily') is not null drop table epm.ProductFamily;
 if object_id('epm.hardware') is not null drop table epm.hardware;
 if object_id('epm.option') is not null drop table epm.[option];
 if object_id('epm.brand') is not null drop table epm.brand;
@@ -96,6 +98,13 @@ create table epm.Brand
 	name varchar(max)
 );
 
+create table epm.ProductFamily
+(
+	id int identity(1,1) primary key,
+	name varchar(255) not null		,
+	sort int default(0) not null
+);
+
 create table epm.Product 
 (
 	id int identity(1,1) primary key,
@@ -107,6 +116,8 @@ create table epm.Product
 	monthlyFee int null			,
 	--businessCases int not null	, /* bnt = 1, vvl = 2 etc */ /*notneeded*/
 	creditDebitType int not null	,
+
+	familyId int null foreign key references epm.ProductFamily(id)
 );
 
 create table epm.Hardware 
@@ -550,6 +561,7 @@ inner join epm.product as pr on pr.[key] = bp.productId
 where p.id = @id;
 
 select * from booking.[option] order by id desc;
+select * from booking.bookedproduct
 
 /*demo data*/
 set identity_insert epm.PropertyType on;

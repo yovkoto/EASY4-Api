@@ -46,6 +46,7 @@
 
             //services.AddScoped<DbContext, BookingDbContext>();
             services.AddSqlServerDb<BookingDbContext>();
+            services.AddScoped<IOptionRepository, OptionRepository>();
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IContractRepository, ContractRepository>();
