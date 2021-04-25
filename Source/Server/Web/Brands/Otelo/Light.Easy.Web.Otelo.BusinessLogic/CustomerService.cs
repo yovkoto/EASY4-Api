@@ -73,6 +73,8 @@
 
             CustomerLogin login = operation.Model as CustomerLogin;
 
+            await this.dealerCache.Init(operation.Principal);
+
             // remove previous contract data for the msisdn
             await this.dealerCache.RemoveCustomer(login.Username);
 
@@ -99,11 +101,11 @@
 
                     contract.ContractStartDate = DateTime.Parse(booked.Data.bookedTariff.ContractStartDate, CultureInfo.InvariantCulture);
                     contract.ContractPeriod = booked.Data.bookedTariff.ContractPeriod.ToString() + "m";
-                    contract.BookedProduct.hardwareContracts = booked.Data.hardwareContracts;
+                    contract.BookedProduct.HardwareContracts = booked.Data.hardwareContracts;
 
                     if (booked.Data.bookedTariffoptions != null)
                     {
-                        contract.BookedProduct.options =
+                        contract.BookedProduct.Options =
                             booked
                                 .Data
                                 .bookedTariffoptions
@@ -132,8 +134,6 @@
 
                     if (promotions.Ok)
                     {
-                        await this.dealerCache.Init(operation.Principal);
-
                         contract = await this.dealerCache
                             .GetPortfolioForCustomer(
                                 contract, (List<Promotion>)promotions.Data.GetData());
@@ -402,14 +402,14 @@
                 var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
 
                 res.Customer.Contracts[0].BookedProduct = MappingProfile.MapperInstance.Map(booked.bookedTariff, new ProductDTO());
-                res.Customer.Contracts[0].BookedProduct.hardwareContracts = booked.hardwareContracts;
+                res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.hardwareContracts;
 
                 if (booked.bookedTariffoptions != null)
                     res
                         .Customer
                         .Contracts[0]
                         .BookedProduct
-                        .options = booked
+                        .Options = booked
                             .bookedTariffoptions
                             .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                             .ToList();

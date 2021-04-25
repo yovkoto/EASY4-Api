@@ -108,7 +108,7 @@
         {
             get
             {
-                return this.Conditions == null ? false : this.Conditions.Where(x => x.requiresContractRenewal).Count() > 0;
+                return this.Conditions == null ? false : this.Conditions.Where(x => x.RequiresContractRenewal).Count() > 0;
 
             }
         }
@@ -118,7 +118,7 @@
         {
             get
             {
-                return this.Conditions == null ? false : this.Conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
+                return this.Conditions == null ? false : this.Conditions.Where(x => !x.RequiresContractRenewal).Count() > 0;
 
             }
         }
@@ -128,7 +128,7 @@
         {
             get
             {
-                return this.Conditions == null ? false : this.Conditions.Where(x => x.includesHardware).Count() > 0;
+                return this.Conditions == null ? false : this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
 
             }
         }
@@ -160,11 +160,11 @@
                 return false;
             else if (bc == EBusinessCase.tw)
             {
-                return Conditions.Where(x => !x.requiresContractRenewal && x.includesHardware).Count() > 0;
+                return Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
             else
             {
-                return Conditions.Where(x => x.requiresContractRenewal && x.includesHardware).Count() > 0;
+                return Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;
             }
         }
     }

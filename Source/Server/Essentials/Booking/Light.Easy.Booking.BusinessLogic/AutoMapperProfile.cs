@@ -49,20 +49,20 @@
             this.CreateMap<ContractDTO, Contract>();
 
             this.CreateMap<ProductDTO, Product>()
-                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].Id))
+                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.Hardware == null || d.Hardware.Count == 0 ? null : d.Hardware[0].Id))
                 .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
                 .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookableProduct>()
-                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].Id))
+                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.Hardware == null || d.Hardware.Count == 0 ? null : d.Hardware[0].Id))
                 .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
-                .ForMember(t => t.BookableHardware, s => s.MapFrom(d => d.hardware == null ? null : d.hardware.Select(x => new Hardware() { HardwareId = x.Id })))
+                .ForMember(t => t.BookableHardware, s => s.MapFrom(d => d.Hardware == null ? null : d.Hardware.Select(x => new Hardware() { HardwareId = x.Id })))
                 .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookedProduct>()
-                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].Id))
+                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.Hardware == null || d.Hardware.Count == 0 ? null : d.Hardware[0].Id))
                 .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
-                .ForMember(t => t.Options, s => s.MapFrom(d => d.options))
+                .ForMember(t => t.Options, s => s.MapFrom(d => d.Options))
                 .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<HardwareContractDTO, HardwareContract>()

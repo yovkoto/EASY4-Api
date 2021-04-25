@@ -363,7 +363,7 @@
             BookedProduct = new ProductDTO()
             {
                 Id = "3",
-                hardware = new List<HardwareDTO>() {
+                Hardware = new List<HardwareDTO>() {
                             new HardwareDTO() {
                                 Id = "SIM",
                                 Options = new List<OptionDTO>() {
@@ -376,7 +376,7 @@
             BookableProducts = new List<ProductDTO>() {
                          new ProductDTO() {
                             Id = "31",
-                            hardware = new List<HardwareDTO>() {
+                            Hardware = new List<HardwareDTO>() {
                                 new HardwareDTO() {
                                     Id = "SIM",
                                     Options = new List<OptionDTO>() {
@@ -388,7 +388,7 @@
                         },
                         new ProductDTO() {
                             Id = "32",
-                            hardware = new List<HardwareDTO>() {
+                            Hardware = new List<HardwareDTO>() {
                                 new HardwareDTO() {
                                     Id = "SIM",
                                     Options = new List<OptionDTO>() {

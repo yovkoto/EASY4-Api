@@ -6,28 +6,28 @@
 
     public class EasyException : Exception
     {
-        public object item { get; set; }
+        public object Item { get; set; }
 
-        public string errorCode { get; set; }
+        public string ErrorCode { get; set; }
 
-        public System.Net.HttpStatusCode httpStatus { get; set; }
+        public System.Net.HttpStatusCode HttpStatus { get; set; }
 
         public new object InnerException { get; set; }
 
-        public ApiError apiError { get; set; }
+        public ApiError ApiError { get; set; }
 
         public ApiError GetError() {
-            if (this.apiError != null)
-                return this.apiError;
+            if (this.ApiError != null)
+                return this.ApiError;
             else
             {
                 return new ApiError()
                 {
-                    Status = (int) (httpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : httpStatus),
+                    Status = (int) (HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
                     Title = this.Message,
                     Detail = new ApiErrorDetail() 
                     { 
-                        Code = this.errorCode
+                        Code = this.ErrorCode
                     }
                 };
             }
@@ -35,7 +35,7 @@
 
         public EasyException(Exception err)
         {
-            this.errorCode = ErrorCodes.Internal.UnknownError;
+            this.ErrorCode = ErrorCodes.Internal.UnknownError;
 
             this.InnerException = err;
         }
@@ -44,38 +44,44 @@
         {
             EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status);
 
-            e.apiError = apiError;
+            e.ApiError = apiError;
 
             return e;
         }
 
         public EasyException(string code)
         {
-            this.errorCode = code;
+            this.ErrorCode = code;
         }
 
         public EasyException(string code, string message) : base(message)
         {
-            this.errorCode = code;
+            this.ErrorCode = code;
         }
 
         public EasyException(System.Net.HttpStatusCode httpStatus, 
             string code,
             string message) : this(code, message)
         {
-            this.httpStatus = httpStatus;
+            this.HttpStatus = httpStatus;
 
-            this.errorCode = code;
+            this.ErrorCode = code;
         }
 
         public EasyException(string code, object item) : this(code)
         {
-            this.item = item;
+            this.Item = item;
+
+            if (item != null && item is ApiError)
+            {
+                this.ApiError = (item as ApiError);
+            }
         }
 
         public EasyException(string code, EasyException exception) : this(code)
         {
             this.InnerException = exception;
+            this.ApiError = exception.ApiError;
         }
     }
 }

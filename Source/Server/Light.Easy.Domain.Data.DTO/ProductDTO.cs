@@ -11,54 +11,52 @@
     [DebuggerDisplay("Product: {id} inosf {osfKey}")]
     public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError
     {
-        public string osfKey { get; set; }
+        public string OsfKey { get; set; }
 
-        public EBusinessCase businessCases { get; set; }
+        public EBusinessCase BusinessCases { get; set; }
 
-        public ECreditDebitType creditDebitType { get; set; }
+        public ECreditDebitType CreditDebitType { get; set; }
 
-        public List<HardwareDTO> hardware { get; set; }
+        public List<HardwareDTO> Hardware { get; set; }
 
         /// <summary>
         /// used for custoemr activites
         /// </summary>
-        public bool hashw { get; set; }
+        public bool Hashw { get; set; }
 
         /// <summary>
         /// Contains a list with hardware contracts for the customer after login
         /// </summary>
-        public List<HardwareContractDTO> hardwareContracts { get; set; }
+        public List<HardwareContractDTO> HardwareContracts { get; set; }
 
-        public List<OptionDTO> options { get; set; }
+        public List<OptionDTO> Options { get; set; }
 
-        public List<PropertyDTO> properties { get; set; }
-
-        public bool isCurrent { get; set; }
+        public List<PropertyDTO> Properties { get; set; }
 
         /// <summary>
         /// in case of otelo
         /// - true if all condtions are meet, otherweise should be filled with epm products so they are not missing in the ui
         /// </summary>
-        public bool bookable { get; set; }
+        public bool Bookable { get; set; }
 
         // can be used for mnp
-        public bool mnp { get; set; }
+        public bool Mnp { get; set; }
 
         /// <summary>
         /// For otelo 
         /// for which activationtypes is the product bookable
         /// </summary>
-        public EActivationType activationType { get; set; }
+        public EActivationType ActivationType { get; set; }
 
         [JsonIgnore]
         public List<string> HardwareIds
         {
             get
             {
-                if (this.hardware == null)
+                if (this.Hardware == null)
                     return new List<string>();
 
-                return this.hardware.Select(x => x.Id).ToList();
+                return this.Hardware.Select(x => x.Id).ToList();
             }
         }
 
@@ -66,7 +64,7 @@
         public bool IsCurrent { get; set; }
 
         [JsonIgnore]
-        public IEnumerable<BookableConditionDTO> conditions { get; set; }
+        public IEnumerable<BookableConditionDTO> Conditions { get; set; }
 
         //[JsonIgnore]
         //public bool RequiresContractRenewal {
@@ -112,15 +110,15 @@
     public class BookableConditionDTO
     {
         [JsonProperty(PropertyName = "includes_hardware")]
-        public bool includesHardware { get; set; }
+        public bool IncludesHardware { get; set; }
 
         [JsonProperty(PropertyName = "requires_contract_renewal")]
-        public bool requiresContractRenewal { get; set; }
+        public bool RequiresContractRenewal { get; set; }
 
         [JsonProperty(PropertyName = "transfer_fee")]
-        public int? transferFee { get; set; }
+        public int? TransferFee { get; set; }
 
         [JsonProperty(PropertyName = "realization_date")]
-        public string realizationDate { get; set; }
+        public string RealizationDate { get; set; }
     }
 }

@@ -48,8 +48,8 @@
 
             this.CreateMap<BookableTariff, ProductDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()))
-                .ForMember(t => t.hardware, s => s.MapFrom(d => d.Hardware))
-                .ForMember(t => t.mnp, s => s.MapFrom(d => d.CanMnp))
+                .ForMember(t => t.Hardware, s => s.MapFrom(d => d.Hardware))
+                .ForMember(t => t.Mnp, s => s.MapFrom(d => d.CanMnp))
                 .ForMember(t => t.MonthlyFee, s => s.MapFrom(d => new FeeDTO(d.BasicFee)));
 
             this.CreateMap<Domain.Model.Store.Hardware, HardwareDTO>()

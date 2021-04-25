@@ -120,7 +120,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             foreach (var d in data)
             {
-                d.creditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
+                d.CreditDebitType = market == EMarket.PUC ? ECreditDebitType.postpaid : ECreditDebitType.prepaid;
 
                 var epm = this.epmPortfolio.Products.FirstOrDefault(y => y.Id == d.Id);
             }
@@ -177,15 +177,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 if (epm != null)
                 {
-                    var hardware = t.hardware;
+                    var hardware = t.Hardware;
 
                     if (hardware == null)
                         hardware = new List<HardwareDTO>();
 
                     // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
-                    if (epm.creditDebitType == ECreditDebitType.postpaid
-                        && epm.businessCases == EBusinessCase.bnt
-                        && epm.hardware.Select(x => x.Id == HardwareClasses.SIMONLY) == null)
+                    if (epm.CreditDebitType == ECreditDebitType.postpaid
+                        && epm.BusinessCases == EBusinessCase.bnt
+                        && epm.Hardware.Select(x => x.Id == HardwareClasses.SIMONLY) == null)
                     {
                         hardware.Add(new HardwareDTO()
                         {
@@ -205,30 +205,30 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             {
                                 Id = t.Id,
                                 bookable = true,
-                                creditDebitType = t.creditDebitType,
-                                businessCases = EBusinessCase.bnt,
-                                activationType = EActivationType.actDefault,
+                                CreditDebitType = t.CreditDebitType,
+                                BusinessCases = EBusinessCase.bnt,
+                                ActivationType = EActivationType.actDefault,
                                 ActivationFee = t.ActivationFee,
                                 MonthlyFee = t.MonthlyFee,
-                                hardware = new List<HardwareDTO>() { h }
+                                Hardware = new List<HardwareDTO>() { h }
                             };
 
                             // is suitable for portation 
-                            if (t.mnp)
-                                prod.activationType |= EActivationType.portDefault;
+                            if (t.Mnp)
+                                prod.ActivationType |= EActivationType.portDefault;
 
                             brand.Products.Add(prod);
                         }
 
                         // not given for booking of any kind in epm so 
-                        if (epm.businessCases == EBusinessCase.undefined)
+                        if (epm.BusinessCases == EBusinessCase.undefined)
                         {
                             prod.bookable = false;
                         }
                         else
                         {
                             // add optios for this prod-hw
-                            prod.options = t.options;
+                            prod.Options = t.Options;
                         }
 
                         brand.BookableProducts.Add(prod);
@@ -327,15 +327,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     ProductDTO p = new ProductDTO()
                     {
                         Id = t.Id.ToString(),
-                        businessCases = t.BusinessCase,
-                        creditDebitType = ECreditDebitType.postpaid,
-                        activationType = EActivationType.updateContract,
-                        hardware = new List<HardwareDTO>() {
+                        BusinessCases = t.BusinessCase,
+                        CreditDebitType = ECreditDebitType.postpaid,
+                        ActivationType = EActivationType.updateContract,
+                        Hardware = new List<HardwareDTO>() {
                         new HardwareDTO() {
                             Id = h.HardwareClass
                         }
                     },
-                        options = t.Options.Select(y => MappingProfile.MapperInstance.Map<OptionDTO>(y)).ToList()
+                        Options = t.Options.Select(y => MappingProfile.MapperInstance.Map<OptionDTO>(y)).ToList()
                     };
 
                     products.Add(p);
@@ -392,10 +392,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                         //find the product+hw from the bookable list
                         var pbra = bookableProducts.Where(x => x.Id == c
-                            && x.hardware != null
-                            && x.hardware.Count > 0
-                            && x.hardware[0].Id == hardwareId
-                            && x.businessCases == p.BusinessCaseFromContext).FirstOrDefault();
+                            && x.Hardware != null
+                            && x.Hardware.Count > 0
+                            && x.Hardware[0].Id == hardwareId
+                            && x.BusinessCases == p.BusinessCaseFromContext).FirstOrDefault();
 
                         if (pbra == null)
                         {
@@ -403,7 +403,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             continue;
                         }
 
-                        pbra.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
+                        pbra.Options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
                         //hardware.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
                     }
                 }

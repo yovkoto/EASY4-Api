@@ -230,7 +230,7 @@
 
         EMarket GetMarket(string id) {
             return this.epmPortfolio.Products
-                .Where(x => x.Id == id).First().creditDebitType == ECreditDebitType.postpaid ? 
+                .Where(x => x.Id == id).First().CreditDebitType == ECreditDebitType.postpaid ? 
                     EMarket.PUC : EMarket.PUA;
         }
     }

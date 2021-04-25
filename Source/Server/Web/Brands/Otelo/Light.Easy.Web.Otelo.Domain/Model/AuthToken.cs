@@ -8,6 +8,8 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Context;
@@ -46,7 +48,7 @@
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
                 if (!res.Ok)
-                    throw new EasyException(ErrorCodes.Customer.AtuhTokenFailed, res);
+                    throw new EasyException(ErrorCodes.Customer.AtuhTokenFailed, res.Data.Error);
 
                 token = new AuthToken() { Token = res.Data, LastUsage = DateTime.Now };
             }
@@ -126,7 +128,7 @@
         public TokenData Token { get; set; }
     }
 
-    public class TokenData
+    public class TokenData : BaseModelContext<string>, IContainsError
     {
         [JsonProperty("access_token")]
         public string AccessToken { get; set; }
