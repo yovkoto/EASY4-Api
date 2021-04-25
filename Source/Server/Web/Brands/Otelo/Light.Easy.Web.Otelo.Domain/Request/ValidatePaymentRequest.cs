@@ -6,9 +6,9 @@
     {
         public ValidatePaymentRequest(OperationContext context) : base(context)
         {
-            this.url = $"/address/validate?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.model = context.model as Model.Validation.Payment;
+            this.Url = $"/address/validate?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Post;
+            this.Model = context.Model as Model.Validation.Payment;
         }
     }
 }

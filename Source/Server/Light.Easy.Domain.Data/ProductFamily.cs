@@ -7,8 +7,8 @@
     [Table("ProductFamily", Schema = Brand.Schema)]
     public class ProductFamily : BaseEntityName<int>
     {
-        public int? sort { get; set; }
+        public int? Sort { get; set; }
 
-        public ICollection<Product> products { get; set; }
+        public ICollection<Product> Products { get; set; }
     }
 }

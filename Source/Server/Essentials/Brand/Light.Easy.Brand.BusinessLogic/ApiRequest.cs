@@ -15,48 +15,48 @@
     {
         public ApiRequest()
         {
-            this.headers = new Dictionary<string, string>()
+            this.Headers = new Dictionary<string, string>()
             {
-                { Constants.HttpHeaders.XTransaction, this.requestId.ToString() }
+                { Constants.HttpHeaders.XTransaction, this.RequestId.ToString() }
             };
         }
 
         public ApiRequest(OperationContext context) : this()
         {
-            this.operation = context;
+            this.Operation = context;
 
-            this.compatibility = context.compatibility;
+            this.Compatibility = context.Compatibility;
         }
 
         public string GetHeaders()
         {
-            if (this.headers == null)
+            if (this.Headers == null)
                 return null;
 
-            return string.Join(Defaults.DefaultListSeparator, this.headers.Select(x => $"{x.Key}={x.Value}").ToList());
+            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
 
-        public string url { get; set; }
+        public string Url { get; set; }
 
-        public HttpMethod method { get; set; } = HttpMethod.Get;
+        public HttpMethod Method { get; set; } = HttpMethod.Get;
 
-        public Dictionary<string, string> headers { get; set; }
+        public Dictionary<string, string> Headers { get; set; }
 
-        public object model { get; set; }
+        public object Model { get; set; }
 
-        public string compatibility { get; set; }
+        public string Compatibility { get; set; }
 
         // default value should be false 
-        public bool authRequired { get; set; } = false;
+        public bool AuthRequired { get; set; } = false;
 
-        public Guid requestId { get; set; } = Guid.NewGuid();
+        public Guid RequestId { get; set; } = Guid.NewGuid();
 
-        public IPrincipal principal { get; set; }
+        public IPrincipal Principal { get; set; }
 
-        public EApiRequestBatchType batchType { get; set; } = EApiRequestBatchType.breakOnError;
+        public EApiRequestBatchType BatchType { get; set; } = EApiRequestBatchType.breakOnError;
 
-        public IEnumerable<int> successCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK };
+        public IEnumerable<int> SuccessCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK };
 
-        public OperationContext operation { get; set; }
+        public OperationContext Operation { get; set; }
     }
 }

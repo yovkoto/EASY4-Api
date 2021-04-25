@@ -6,14 +6,14 @@
     public class TariffOption
     {
         [JsonProperty("tariffoption_id")]
-        public string id { get; set; }
+        public string Id { get; set; }
 
         [JsonProperty("tariffoption_name")]
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public int? price { get; set; }
+        public int? Price { get; set; }
 
         [JsonProperty("not_bookable_with")]
-        public IEnumerable<string> excludes { get; set; }
+        public IEnumerable<string> Excludes { get; set; }
     }
 }

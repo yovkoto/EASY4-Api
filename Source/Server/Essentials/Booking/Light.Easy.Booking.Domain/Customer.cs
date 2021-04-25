@@ -10,26 +10,26 @@
     [Table("Customer", Schema = EntityBase.DefaultSchema)]
     public class Customer : BaseEntityPersonAddress<int>
     {
-        public Guid processId { get; set; }
+        public Guid ProcessId { get; set; }
 
-        public string customerId { get; set; }
+        public string CustomerId { get; set; }
 
-        public string emailStatus { get; set; }
+        public string EmailStatus { get; set; }
 
-        public string password { get; set; }
+        public string Password { get; set; }
 
-        public virtual Process process { get; set; }
+        public virtual Process Process { get; set; }
 
-        public virtual Payment payment { get; set; }
+        public virtual Payment Payment { get; set; }
 
-        public virtual ICollection<Contract> contracts { get; set; }
+        public virtual ICollection<Contract> Contracts { get; set; }
 
         [NotMapped]
         [JsonIgnore]
         public ESalutation Salutation
         {
-            get { return (ESalutation)this.salutationId; }
-            set { this.salutationId = (int)value; }
+            get { return (ESalutation)this.SalutationId; }
+            set { this.SalutationId = (int)value; }
         }
     }
 }

@@ -79,9 +79,9 @@
                 if (wrap.data == null)
                     wrap.data = new T();
 
-                ((IContainsError)wrap.data).context = new OperationContext()
+                ((IContainsError)wrap.data).Context = new OperationContext()
                 {
-                    id = ((OperationContext)(object) model).id
+                    Id = ((OperationContext)(object) model).Id
                 };
             }
 
@@ -137,7 +137,7 @@
             return new ContentResult(){
                 Content = JsonConvert.SerializeObject(this.data),
                 ContentType = Constants.HttpContentType.ApplicationJson,
-                StatusCode = (int)(e.error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
+                StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
             };
         }
 
@@ -147,7 +147,7 @@
             var output = data;
             bool isfile = false;
 
-            if (e.error == null)
+            if (e.Error == null)
             {
                 var ec = data as IEasyCompatible;
 
@@ -163,15 +163,15 @@
             }
             else
             {
-                output = e.error.GetError();
+                output = e.Error.GetError();
             }
 
             if (isfile)
             {
                 var file = data as IContainsBinary;
-                return new FileStreamResult(new MemoryStream(file.binary), file.contentType)
+                return new FileStreamResult(new MemoryStream(file.Binary), file.ContentType)
                 {
-                    FileDownloadName = file.name
+                    FileDownloadName = file.Name
                 };
             }
             else
@@ -180,7 +180,7 @@
                 {
                     Content = JsonConvert.SerializeObject(output),
                     ContentType = Constants.HttpContentType.ApplicationJson,
-                    StatusCode = (int)(e.error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
+                    StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
                 };
             }
         }

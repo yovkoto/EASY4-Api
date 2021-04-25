@@ -11,43 +11,43 @@
             BrandDTO epmPortfolio,
             CustomerDTO customer) : base(context, epmPortfolio, customer)
         {
-            var data = this.operation.model as OrderDTO;
+            var data = this.Operation.Model as OrderDTO;
 
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.Method = System.Net.Http.HttpMethod.Post;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.actDefault)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault)
             {
-                this.authRequired = false;
+                this.AuthRequired = false;
 
-                ((Order)this.model).preactiveAuthentication = new ActivationCheckRemote()
+                ((Order)this.Model).PreactiveAuthentication = new ActivationCheckRemote()
                 {
-                    code = data.config.activationCode
+                    Code = data.Config.ActivationCode
                 };
 
-                this.url = $"/preactive-card/{data.config.msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/preactive-card/{data.Config.Msisdn}/activation/initiate?channel={OteloBaseRequest.Channel}";
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
-                this.authRequired = false;
+                this.AuthRequired = false;
 
-                this.url = $"/product-order-mnp/initiate?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/product-order-mnp/initiate?channel={OteloBaseRequest.Channel}";
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
-                this.url = $"/customers/{data.config.msisdn}/belated-porting/initiate?channel={OteloBaseRequest.Channel}";
-                this.authRequired = true;
+                this.Url = $"/customers/{data.Config.Msisdn}/belated-porting/initiate?channel={OteloBaseRequest.Channel}";
+                this.AuthRequired = true;
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
-                this.url = $"/customers/{data.config.msisdn}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
-                this.authRequired = true;
-                this.method = System.Net.Http.HttpMethod.Put;
+                this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
+                this.AuthRequired = true;
+                this.Method = System.Net.Http.HttpMethod.Put;
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                this.url = $"/customers/{data.config.msisdn}/booked-products/tariffoption/initiate?channel={OteloBaseRequest.Channel}";
-                this.authRequired = true;
-                this.method = System.Net.Http.HttpMethod.Put;
+                this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariffoption/initiate?channel={OteloBaseRequest.Channel}";
+                this.AuthRequired = true;
+                this.Method = System.Net.Http.HttpMethod.Put;
             }
         }
     }

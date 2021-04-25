@@ -32,43 +32,43 @@
         public OperationContext Unwrap()
         {
             var o = this as OperationContext;
-            o.model = this.model as T;
+            o.Model = this.model as T;
             return o;
         }
     }
 
     public class OperationContext
     {
-        public Guid id { get; set; }
+        public Guid Id { get; set; }
 
-        public Guid? parentId { get; set; }
+        public Guid? ParentId { get; set; }
 
-        public virtual object model { get; set; }
+        public virtual object Model { get; set; }
 
-        public ERequestType type { get; set; }
+        public ERequestType Type { get; set; }
 
-        public OperationData data { get; set; }
+        public OperationData Data { get; set; }
 
-        public EasyPrincipal principal { get; set; }
+        public EasyPrincipal Principal { get; set; }
 
-        public OperationReaction reaction { get; set; }
+        public OperationReaction Reaction { get; set; }
 
-        public ClientContext clientContext { get; set; }
+        public ClientContext ClientContext { get; set; }
 
         /// <summary>
         /// represents the version of the easy
         /// </summary>
-        public string compatibility { get; private set; }
+        public string Compatibility { get; private set; }
 
         public OperationContext Clone(object newModel) => new OperationContext()
         {
-            id = this.id,
-            parentId = this.parentId,
-            principal = this.principal,
-            compatibility = this.compatibility,
-            reaction = this.reaction,
-            data = this.data,
-            model = newModel
+            Id = this.Id,
+            ParentId = this.ParentId,
+            Principal = this.Principal,
+            Compatibility = this.Compatibility,
+            Reaction = this.Reaction,
+            Data = this.Data,
+            Model = newModel
         };
 
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
@@ -78,12 +78,12 @@
             //ctx.principal = EasyPrincipal.FromContext(httpContext);
 
 #if DEBUG
-            ctx.principal = EasyPrincipal.ForDemo();
+            ctx.Principal = EasyPrincipal.ForDemo();
 #endif
 
             if (httpContext.Request.Headers.ContainsKey(Constants.Security.EasyContext))
             {
-                ctx.compatibility = httpContext.Request.Headers[Constants.Security.EasyContext];
+                ctx.Compatibility = httpContext.Request.Headers[Constants.Security.EasyContext];
             }
 
             apply?.Invoke(ctx);
@@ -94,14 +94,14 @@
 
     public class ClientContext
     {
-        public string clientId { get; set; }
+        public string ClientId { get; set; }
     }
 
     public class OperationData
     {
-        public string clientIp { get; set; }
+        public string ClientIp { get; set; }
 
-        public string userAgent { get; set; }
+        public string UserAgent { get; set; }
     }
 
     public class OperationReaction
@@ -109,22 +109,22 @@
         /// <summary>
         /// How should be the response delivered
         /// </summary>
-        public EOperationResponse type { get; set; } = EOperationResponse.Return;
+        public EOperationResponse Type { get; set; } = EOperationResponse.Return;
 
-        public string url { get; set; }
+        public string Url { get; set; }
     }
 
     public class OperationResponse : IContainsError
     {
-        public object data { get; set; }
+        public object Data { get; set; }
 
-        public object context { get; set; }
+        public object Context { get; set; }
 
-        public EasyException error { get; set; }
+        public EasyException Error { get; set; }
 
-        public ApiError apiError { get; set; }
+        public ApiError ApiError { get; set; }
 
-        public string compatibility { get; set; }
+        public string Compatibility { get; set; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported
@@ -135,7 +135,7 @@
         {
             if (this is IContainsError)
             {
-                this.error = error;
+                this.Error = error;
             }
             else
             {

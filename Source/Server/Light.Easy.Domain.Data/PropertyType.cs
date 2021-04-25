@@ -6,8 +6,8 @@ namespace Light.Easy.Domain.Data
     [Table("PropertyType", Schema = Brand.Schema)]
     public class PropertyType : BaseEntity<int>
     {
-        public int? parentId { get; set; }
+        public int? ParentId { get; set; }
 
-        public string name { get; set; }
+        public string Name { get; set; }
     }
 }

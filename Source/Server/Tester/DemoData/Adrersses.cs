@@ -10,14 +10,14 @@ namespace DemoData
                 key="forall",
                 brands = BrandKeys.All,
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() {
-                    street = "Vogelsanger Str.",nr = "126",zip = "50823",city = "Köln"
+                    Street = "Vogelsanger Str.",Nr = "126",Zip = "50823",City = "Köln"
                 }
             },
             new DemoAddress() {
                 key="forall",
                 brands = BrandKeys.All,
                 address = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() {
-                    street = "Schillstr.", nr = "3", zip = "66113", city = "Saarbruken"
+                    Street = "Schillstr.", Nr = "3", Zip = "66113", City = "Saarbruken"
                 }
             },
         };

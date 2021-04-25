@@ -10,14 +10,14 @@
     {
         public Process() : base() { }
 
-        public virtual ICollection<Order> orders { get; set; }
+        public virtual ICollection<Order> Orders { get; set; }
 
-        public Guid operationId { get; set; }
+        public Guid OperationId { get; set; }
 
-        public int businessCase { get; set; }
+        public int BusinessCase { get; set; }
 
-        public string creator { get; set; }
+        public string Creator { get; set; }
 
-        public virtual Customer customer { get; set; }
+        public virtual Customer Customer { get; set; }
     }
 }

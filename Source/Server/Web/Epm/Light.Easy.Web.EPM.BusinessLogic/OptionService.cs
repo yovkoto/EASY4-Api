@@ -19,7 +19,7 @@
         public async Task<Option> All()
         {
             return await this.mainRepository.Query()
-                .Include(x => x.excludesOptions)
+                .Include(x => x.ExcludesOptions)
                 .FirstOrDefaultAsync();
         }
 
@@ -30,12 +30,12 @@
 
         public async Task<Option> GetById(int key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.id == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
         }
 
         public async Task<Option> GetByKey(string key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.key == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == key);
         }
     }
 }

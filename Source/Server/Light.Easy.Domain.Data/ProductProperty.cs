@@ -6,14 +6,14 @@
     [Table("ProductProperty", Schema = Brand.Schema)]
     public class ProductProperty : BaseEntity<int>
     {
-        public int productId { get; set; }
+        public int ProductId { get; set; }
 
-        public int propertyId { get; set; }
+        public int PropertyId { get; set; }
 
-        public string value { get; set; }
+        public string Value { get; set; }
 
-        public virtual PropertyType property { get; set; }
+        public virtual PropertyType Property { get; set; }
 
-        public virtual Product product { get; set; }
+        public virtual Product Product { get; set; }
     }
 }

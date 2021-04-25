@@ -36,12 +36,12 @@
 
             var op = new OperationContext()
             {
-                principal = EasyPrincipal.ForDemo()
+                Principal = EasyPrincipal.ForDemo()
             };
 
             var portfolio = await brand.GetPortfolioAsync(op);
 
-            op.model = new Address()
+            op.Model = new Address()
             {
                 zip = "66113",
                 street = "Schillstr.",
@@ -51,9 +51,9 @@
 
             var address = brand.GetAddress(op);
 
-            op.model = new OrderDTO()
+            op.Model = new OrderDTO()
             {
-                selections =
+                Selections =
                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                         { id = "root", name = "root" },
                                 new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
@@ -64,21 +64,21 @@
                                         { id = "DV2:BON", name = "HD Premium Cable" }),
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
                                         { id = "FM2:024", name = "Mobile & Euro-Flatttt" })))),
-                customer = new CustomerDTO()
+                Customer = new CustomerDTO()
                 {
                     salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                     firstname = "Jon",
                     surname = "Bon Jovi",
-                    email = "dummy@avarto.de",
+                    Email = "dummy@avarto.de",
                     birthday = new System.DateTime(1977, 2, 19),
-                    mobilePhone = new Tel()
+                    MobilePhone = new Tel()
                     {
                         type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
                         prefix = "0173",
                         number = "8520029",
                         callBackTime = "11:11"
                     },
-                    address = new Address()
+                    Address = new Address()
                     {
                         zip = "38448",
                         city = "Wolfsburg",
@@ -87,7 +87,7 @@
                         nr = "11",
                         id = "4622098"
                     },
-                    billing = new OrderBilling()
+                    Billing = new OrderBilling()
                     {
                         billingAddress = new PersonAddress()
                         {
@@ -132,7 +132,7 @@
 
                         }
                     },
-                    delivery = new OrderDelivery()
+                    Delivery = new OrderDelivery()
                     {
                         deliveryDate = new System.DateTime(2021, 2, 21),
                         person = new Person()
@@ -152,7 +152,7 @@
                         }
                     }
                 },
-                supportData = sum.order
+                SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
             var cs = brand.ContractSummary(op);

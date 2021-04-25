@@ -5,6 +5,6 @@
 
     public class ConsentsResponse : OteloBaseResponse, IApiResponse<Consents>
     {
-        public new Consents data { get; set; }
+        public new Consents Data { get; set; }
     }
 }

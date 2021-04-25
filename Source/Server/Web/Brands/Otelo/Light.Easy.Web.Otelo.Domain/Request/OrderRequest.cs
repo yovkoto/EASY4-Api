@@ -24,146 +24,146 @@
             this.epmPortfolio = epmPortfolio;
             this.customer = customer;
 
-            this.url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.Url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.Method = System.Net.Http.HttpMethod.Post;
 
-            this.model = this.PrepareModel();
+            this.Model = this.PrepareModel();
         }
 
         Order PrepareModel()
         {
-            OrderDTO data = this.operation.model as OrderDTO;
+            OrderDTO data = this.Operation.Model as OrderDTO;
 
             //todo: take the market from tariffid
             EMarket market = EMarket.PUC;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.actDefault
-                || data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
-                market = this.GetMarket(data.selection.children[0].id);
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+                market = this.GetMarket(data.Selection.children[0].id);
             else
-                market = this.customer.market;
+                market = this.customer.Market;
 
             var order = new Order()
             {
-                customer = new Model.Customer.Customer()
+                Customer = new Model.Customer.Customer()
                 {
-                    firstname = data.customer.firstname,
-                    surname = data.customer.surname,
-                    birthDate = data.customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso),
-                    email = data.customer.email,
-                    password = data.customer.password,
-                    address = new Model.Base.Address()
+                    Firstname = data.Customer.firstname,
+                    Surname = data.Customer.surname,
+                    BirthDate = data.Customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso),
+                    Email = data.Customer.Email,
+                    Password = data.Customer.Password,
+                    Address = new Model.Base.Address()
                     {
-                        nr = data.customer.address.nr,
-                        street = data.customer.address.street,
-                        zip = data.customer.address.zip,
-                        city = data.customer.address.city
+                        Nr = data.Customer.Address.nr,
+                        Street = data.Customer.Address.street,
+                        Zip = data.Customer.Address.zip,
+                        City = data.Customer.Address.city
                     }
                 },
-                payment = new Model.Base.Payment()
+                Payment = new Model.Base.Payment()
                 {
-                    type = data.customer.payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Model.Base.EOteloPaymentType.BankAccount : Model.Base.EOteloPaymentType.PrePayment,
-                    iban = data.customer.payment.iban,
-                    owner = data.customer.payment.owner
+                    Type = data.Customer.Payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.PrePayment,
+                    Iban = data.Customer.Payment.iban,
+                    Owner = data.Customer.Payment.owner
                 },
-                identification = new Model.Customer.Identification()
+                Identification = new Model.Customer.Identification()
                 {
-                    authority = data.customer.ident.authority,
-                    medium = Model.Customer.EIdCardMedium.IDC,
-                    number = data.customer.ident.number,
-                    nationality = data.customer.ident.nationality
+                    Authority = data.Customer.Ident.authority,
+                    Medium = Domain.Model.Customer.EIdCardMedium.IDC,
+                    Number = data.Customer.Ident.number,
+                    Nationality = data.Customer.Ident.nationality
                 },
-                consent = new Model.Consent.OrderingConsent()
+                Consent = new Model.Consent.OrderingConsent()
                 {
-                    adConsent = data.customer.consent.advertising,
+                    adConsent = data.Customer.Consent.advertising,
                     contractTermsAccepted = true, //data.customer.consent.contractTerms,
-                    passData = data.customer.consent.shareData
+                    passData = data.Customer.Consent.shareData
                 },
-                orderContext = new ProductOrderContext()
+                OrderContext = new ProductOrderContext()
                 {
-                    customerIp = this.operation.data.clientIp,
-                    userAgent = this.operation.data.userAgent,
-                    retailerId = this.operation.principal.VoId,
-                    market = market
+                    CustomerIp = this.Operation.Data.ClientIp,
+                    UserAgent = this.Operation.Data.UserAgent,
+                    RetailerId = this.Operation.Principal.VoId,
+                    Market = market
                 },
-                bill = new Model.Billing.Bill()
+                Bill = new Model.Billing.Bill()
                 {
-                    type = Model.Billing.EBillType.COMPLETE,
-                    subscriptionType = Model.Billing.EBillSubscriptionType.MONTHLY
+                    Type = Domain.Model.Billing.EBillType.COMPLETE,
+                    SubscriptionType = Domain.Model.Billing.EBillSubscriptionType.MONTHLY
                 }
             };
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault
-                || data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
-                order.mnp = new Model.Mnp.Portation()
+                order.Mnp = new Model.Mnp.Portation()
                 {
-                    portingDateType = data.mnp.portingDateType,
-                    msisdn = data.config.msisdn,
-                    network = data.mnp.network,
-                    provider = data.mnp.provider,
-                    portingConsent = data.mnp.portingConsent,
-                    firstname = data.customer.firstname,
-                    surname = data.customer.surname,
-                    birthDate = data.customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    PortingDateType = data.Mnp.portingDateType,
+                    Msisdn = data.Config.Msisdn,
+                    Network = data.Mnp.Network,
+                    Provider = data.Mnp.Provider,
+                    PortingConsent = data.Mnp.PortingConsent,
+                    Firstname = data.Customer.firstname,
+                    Surname = data.Customer.surname,
+                    BirthDate = data.Customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
-                if (data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+                if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
                 {
-                    order.productOrderContext = order.orderContext.ShallowCopy();
-                    order.orderContext = null;
-                    order.payment = null;
-                    order.identification = null;
-                    order.bill = null;
-                    order.customer = null;
-                    order.consent = null;
+                    order.ProductOrderContext = order.OrderContext.ShallowCopy();
+                    order.OrderContext = null;
+                    order.Payment = null;
+                    order.Identification = null;
+                    order.Bill = null;
+                    order.Customer = null;
+                    order.Consent = null;
                 }
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
-                order.productOrderContext = order.orderContext.ShallowCopy();
-                order.orderContext = null;
-                order.payment = null;
-                order.identification = null;
-                order.bill = null;
-                order.customer = null;
+                order.ProductOrderContext = order.OrderContext.ShallowCopy();
+                order.OrderContext = null;
+                order.Payment = null;
+                order.Identification = null;
+                order.Bill = null;
+                order.Customer = null;
             }
 
-            order.product = new Model.Store.Product();
+            order.Product = new Model.Store.Product();
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                order.payment = null;
-                order.identification = null;
-                order.bill = null;
-                order.customer = null;
-                order.consent = null;
+                order.Payment = null;
+                order.Identification = null;
+                order.Bill = null;
+                order.Customer = null;
+                order.Consent = null;
             }
             else
             {
                 if (market == EMarket.PUA)
                 {
-                    order.deferredIdentification = new Model.Customer.Identification()
+                    order.DeferredIdentification = new Model.Customer.Identification()
                     {
-                        nationality = "DEU",
-                        medium = Model.Customer.EIdCardMedium.IDC
+                        Nationality = "DEU",
+                        Medium = Domain.Model.Customer.EIdCardMedium.IDC
                     };
 
-                    order.retailerIdentification = new Model.Customer.Identification()
+                    order.RetailerIdentification = new Model.Customer.Identification()
                     {
-                        authority = data.customer.ident.authority,
-                        medium = Model.Customer.EIdCardMedium.IDC,
-                        number = data.customer.ident.number,
-                        nationality = data.customer.ident.nationality,
-                        validFrom = "2020-01-01",
-                        validTo = "2030-01-01",
-                        identPerson = "Stefan",
-                        method = Model.Customer.EIdMethodType.store
+                        Authority = data.Customer.Ident.authority,
+                        Medium = Domain.Model.Customer.EIdCardMedium.IDC,
+                        Number = data.Customer.Ident.number,
+                        Nationality = data.Customer.Ident.nationality,
+                        ValidFrom = "2020-01-01",
+                        ValidTo = "2030-01-01",
+                        IdentPerson = "Stefan",
+                        Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }
             }
 
-            this.ApplySelection(data.activationType, order.product, data.selection);
+            this.ApplySelection(data.ActivationType, order.Product, data.Selection);
 
             return order;
         }
@@ -184,18 +184,18 @@
                 // product/hardware
                 options = tree.children[0].children[0];
 
-                target.id = int.Parse(tree.children[0].id);
+                target.Id = int.Parse(tree.children[0].id);
 
                 if(tree.children[0].children[0].id != HardwareClasses.SIMONLY)
-                    target.hardwareInfo = new Model.Store.Hardware()
+                    target.HardwareInfo = new Model.Store.Hardware()
                     {
-                        hardwareClass = tree.children[0].children[0].id
+                        HardwareClass = tree.children[0].children[0].id
                     };
             }
 
             foreach (var o in options.children)
             {
-                var epm = this.epmPortfolio.options.Where(x => x.id == o.id).FirstOrDefault();
+                var epm = this.epmPortfolio.Options.Where(x => x.Id == o.id).FirstOrDefault();
 
 #if !DEBUG
                 if (epm == null)
@@ -205,32 +205,32 @@
                     continue;
 #endif
 
-                if (epm.type == EServiceType.promotion)
+                if (epm.Type == EServiceType.promotion)
                 {
-                    if (target.promotions == null)
-                        target.promotions = new System.Collections.Generic.List<Model.Promotion>();
+                    if (target.Promotions == null)
+                        target.Promotions = new System.Collections.Generic.List<Model.Promotion>();
 
-                    target.promotions.Add(new Model.Promotion()
+                    target.Promotions.Add(new Model.Promotion()
                     {
-                        id = int.Parse(o.id)
+                        Id = int.Parse(o.id)
                     });
                 }
                 else
                 {
-                    if (target.options == null)
-                        target.options = new System.Collections.Generic.List<Model.Store.TariffOption>();
+                    if (target.Options == null)
+                        target.Options = new System.Collections.Generic.List<Model.Store.TariffOption>();
 
-                    target.options.Add(new Model.Store.TariffOption()
+                    target.Options.Add(new Model.Store.TariffOption()
                     {
-                        id = o.id
+                        Id = o.id
                     });
                 }
             }
         }
 
         EMarket GetMarket(string id) {
-            return this.epmPortfolio.products
-                .Where(x => x.id == id).First().creditDebitType == ECreditDebitType.postpaid ? 
+            return this.epmPortfolio.Products
+                .Where(x => x.Id == id).First().creditDebitType == ECreditDebitType.postpaid ? 
                     EMarket.PUC : EMarket.PUA;
         }
     }
@@ -239,8 +239,8 @@
     {
         public OrderInitiateRequest(OrderDTO order)
         {
-            this.url = $"/product-order/initiate";
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.Url = $"/product-order/initiate";
+            this.Method = System.Net.Http.HttpMethod.Post;
         }
     }
 
@@ -248,8 +248,8 @@
     {
         public OrderDocumentsRequest(string processId)
         {
-            this.url = $"/product-order/{processId}/documents";
-            this.method = System.Net.Http.HttpMethod.Get;
+            this.Url = $"/product-order/{processId}/documents";
+            this.Method = System.Net.Http.HttpMethod.Get;
         }
     }
 
@@ -257,8 +257,8 @@
     {
         public OrderConfirmRequest(string processId)
         {
-            this.url = $"/product-order/{processId}/documents";
-            this.method = System.Net.Http.HttpMethod.Get;
+            this.Url = $"/product-order/{processId}/documents";
+            this.Method = System.Net.Http.HttpMethod.Get;
         }
     }
 }

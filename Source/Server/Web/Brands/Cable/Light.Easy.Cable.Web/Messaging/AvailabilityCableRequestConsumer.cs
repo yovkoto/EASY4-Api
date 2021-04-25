@@ -24,7 +24,7 @@
         {
             var res = this.cableService.GetAddress(new Easy.Domain.Security.OperationContext()
             {
-                model = new Easy.Domain.Shared.Models.Address()
+                Model = new Easy.Domain.Shared.Models.Address()
                 {
                     city = context.Message.City,
                     zip = context.Message.Zip,

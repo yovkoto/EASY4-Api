@@ -4,13 +4,13 @@
 
     public class FeeDTO
     {
-        public int price { get; set; }
+        public int Price { get; set; }
 
-        public string unit { get; set; } = Constants.Units.CurrencyUnit;
+        public string Unit { get; set; } = Constants.Units.CurrencyUnit;
 
         public FeeDTO() { }
 
         public FeeDTO(int value) =>
-            this.price = value;
+            this.Price = value;
     }
 }

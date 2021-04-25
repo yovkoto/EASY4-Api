@@ -41,15 +41,15 @@
         {
             var b = response as BrandDTO;
 
-            Console.WriteLine("Applying state for " + b.id + " with " + b.products.Count + " products");
+            Console.WriteLine("Applying state for " + b.Id + " with " + b.Products.Count + " products");
 
-            if (!this.Brands.ContainsKey(b.id))
+            if (!this.Brands.ContainsKey(b.Id))
             {
-                this.Brands.Add(b.id, b);
+                this.Brands.Add(b.Id, b);
             }
             else
             {
-                this.Brands[b.id] = b;
+                this.Brands[b.Id] = b;
             }
         }
 
@@ -57,7 +57,7 @@
         {
             this.Brands.Select(x => x.Value)
                 .ToList()
-                .ForEach(x => x.state = (x.state == Common.Enums.ERequestState.done | x.state == Common.Enums.ERequestState.failed ? x.state : Common.Enums.ERequestState.timeout));
+                .ForEach(x => x.State = (x.State == Common.Enums.ERequestState.done | x.State == Common.Enums.ERequestState.failed ? x.State : Common.Enums.ERequestState.timeout));
         }
 
         /// <summary>
@@ -67,7 +67,7 @@
         {
             get
             {
-                return this.Brands.Where(x => x.Value.state == Domain.Common.Enums.ERequestState.running).Count() == 3;
+                return this.Brands.Where(x => x.Value.State == Domain.Common.Enums.ERequestState.running).Count() == 3;
             }
         }
 

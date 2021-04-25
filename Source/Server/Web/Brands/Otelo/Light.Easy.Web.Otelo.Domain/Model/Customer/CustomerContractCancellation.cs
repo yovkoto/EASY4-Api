@@ -7,33 +7,30 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
     public class CustomerContractDismissalCancellation
     {
         [JsonProperty("contract_dismissal")]
-        public bool contractDismissal { get; set; }
+        public bool ContractDismissal { get; set; }
 
         [JsonProperty("possible_dismissal")]
-        public PossibleDismissal possibleDismissal { get; set; }
+        public PossibleDismissal PossibleDismissal { get; set; }
 
         [JsonProperty("pending_dismissal")]
-        public object pendingDismissal { get; set; }
+        public object PendingDismissal { get; set; }
     }
 
     public class PossibleDismissal
     {
         [JsonProperty("possible_dismissal_reasons")]
-        public PossibleDismissalReason[] possibleDismissalReasons { get; set; }
+        public PossibleDismissalReason[] PossibleDismissalReasons { get; set; }
 
         [JsonProperty("next_possible_dismissal_date")]
-        public DateTimeOffset nextPossibleDismissalDate { get; set; }
+        public DateTimeOffset NextPossibleDismissalDate { get; set; }
     }
 
     public class PossibleDismissalReason
     {
         [JsonProperty("description")]
-        public string description { get; set; }
+        public string Description { get; set; }
 
         [JsonProperty("reason_key")]
-        public string reasonKey { get; set; }
+        public string ReasonKey { get; set; }
     }
-
-
-    
 }

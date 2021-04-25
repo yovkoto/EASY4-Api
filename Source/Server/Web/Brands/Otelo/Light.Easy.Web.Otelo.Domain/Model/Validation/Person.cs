@@ -12,15 +12,15 @@
     public class Person : Base.Person
     {
         [JsonProperty("tariff_identifier")]
-        public int tariffIdentifier { get; set; }
+        public int TariffIdentifier { get; set; }
 
         [JsonProperty("retailer_id")]
-        public string retailerId { get; set; }
+        public string RetailerId { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public EMarket market { get; set; }
+        public EMarket Market { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public EPersonTypeValidation type { get; set; }
+        public EPersonTypeValidation Type { get; set; }
     }
 }

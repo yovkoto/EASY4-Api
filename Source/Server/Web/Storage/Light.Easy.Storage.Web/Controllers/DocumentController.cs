@@ -42,9 +42,9 @@
 
                 DocumentActionResultDTO res = new DocumentActionResultDTO()
                 {
-                    contentType = result.ContentType,
-                    name = id,
-                    binary = result.Data
+                    ContentType = result.ContentType,
+                    Name = id,
+                    Binary = result.Data
                 };
 
                 return res;

@@ -5,6 +5,6 @@
 
     public class CustomerUpdatePaymentResponse : OteloBaseResponse, IApiResponse<PaymentDTO>
     {
-        public new PaymentDTO data { get; set; }
+        public new PaymentDTO Data { get; set; }
     }
 }

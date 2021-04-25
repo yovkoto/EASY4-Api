@@ -47,21 +47,21 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
-            (context.model as ProcessDTO).orders[0].id = Guid.NewGuid();
+            (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
             var p = await brandOtelo.Test(context);
             //var o = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
@@ -79,29 +79,29 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
-            (context.model as ProcessDTO).orders[0].id = Guid.NewGuid();
+            (context.Model as ProcessDTO).Orders[0].Id = Guid.NewGuid();
 
             var p = await brandOtelo.Test(context);
 
-            (context.model as ProcessDTO).customer.firstname = "stevo";
+            (context.Model as ProcessDTO).Customer.firstname = "stevo";
 
             p = await brandOtelo.Test(context);
 
-            (context.model as ProcessDTO).orders[0].selection.children[0].children[0].children.Add(new Tree("1111"));
+            (context.Model as ProcessDTO).Orders[0].Selection.children[0].children[0].children.Add(new Tree("1111"));
 
             p = await brandOtelo.Test(context);
         }
@@ -110,35 +110,35 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.Parse("372DD82A-9A66-45FA-B276-BD9F9951309E"),
-                principal = user,
-                data = new OperationData()
+                Id = Guid.Parse("372DD82A-9A66-45FA-B276-BD9F9951309E"),
+                Principal = user,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
-            context.model = new ContractDismissalDTO()
+            context.Model = new ContractDismissalDTO()
             {
                 //@void = user.VoId,
-                contractId = "2721028",
-                reason = "WZA",
-                comment = "Test cancellation",
-                dismissalDate = "2021-04-08"
+                ContractId = "2721028",
+                Reason = "WZA",
+                Comment = "Test cancellation",
+                DismissalDate = "2021-04-08"
             };
 
             var resc1 = brandOtelo.CancellationBnt(context);
 
-            context.model = new ContractTerminateDTO()
+            context.Model = new ContractTerminateDTO()
             {
-                @void = "10001020", //user.VoId,
-                reason = "WZA",
-                comment = "Cancellation TW/VVL"
+                VoId = "10001020", //user.VoId,
+                Reason = "WZA",
+                Comment = "Cancellation TW/VVL"
             };
 
             var resc2 = brandOtelo.CancellationVvlTw(context);
@@ -150,54 +150,54 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
-            o.mnp = DemoData.DemoOrder.BelatedMnp;
+            o.Mnp = DemoData.DemoOrder.BelatedMnp;
 
-            context.model = o;
+            context.Model = o;
 
-            ((OrderDTO)context.model).customer = DemoData.DemoOrder.CustomerExisting;
+            ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.model).config = new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new OrderConfigDTO()
             {
-                msisdn = DemoOrder.ContractExistingPostpaid.msisdn
+                Msisdn = DemoOrder.ContractExistingPostpaid.Msisdn
             };
 
             var resAct = brandOtelo.ActivationIntiate(context);
 
-            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
+            context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
                 orderType = EOrderType.belatedMnp, //EOrderType.preactive,
-                processId = resAct.data.processId,
+                processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    username = DemoOrder.OteloBntProcess.orders[0].config.msisdn
+                    Username = DemoOrder.OteloBntProcess.Orders[0].Config.Msisdn
                 }
             };
 
             var resDoc = brandOtelo.Document(context);
-            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.data.processId + ".pdf", Convert.FromBase64String(resDoc.data.document));
+            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
-            context.model = new OrderConfirm()
+            context.Model = new OrderConfirm()
             {
-                activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, //EOrderType.preactive,
-                processId = resAct.data.processId,
-                msisdn = DemoOrder.OteloBntProcess.orders[0].config.msisdn,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault, //EOrderType.preactive,
+                ProcessId = resAct.Data.ProcessId,
+                Msisdn = DemoOrder.OteloBntProcess.Orders[0].Config.Msisdn,
 
-                contractSummaryConfirmed = true,
-                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
+                ContractSummaryConfirmed = true,
+                Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
                 {
                     adConsent = true,
                     passData = true,
@@ -214,50 +214,50 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
-            context.model = DemoData.DemoOrder.OteloOrderTariffChange;
+            context.Model = DemoData.DemoOrder.OteloOrderTariffChange;
 
-            ((OrderDTO)context.model).customer = DemoData.DemoOrder.CustomerExisting;
+            ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.model).config = new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new OrderConfigDTO()
             {
-                msisdn = DemoOrder.ContractExistingPostpaidVVL.msisdn
+                Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn
             };
 
             var resAct = brandOtelo.ActivationIntiate(context);
 
-            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
+            context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
                 orderType = EOrderType.updateContract, //EOrderType.preactive,
-                processId = resAct.data.processId,
+                processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    username = DemoOrder.ContractExistingPostpaidVVL.msisdn
+                    Username = DemoOrder.ContractExistingPostpaidVVL.Msisdn
                 }
             };
 
             var resDoc = brandOtelo.Document(context);
-            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.data.processId + ".pdf", Convert.FromBase64String(resDoc.data.document));
+            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
-            context.model = new OrderConfirm()
+            context.Model = new OrderConfirm()
             {
-                activationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, //EOrderType.preactive,
-                processId = resAct.data.processId,
-                msisdn = DemoOrder.ContractExistingPostpaidVVL.msisdn,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract, //EOrderType.preactive,
+                ProcessId = resAct.Data.ProcessId,
+                Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn,
 
-                contractSummaryConfirmed = true
+                ContractSummaryConfirmed = true
             };
 
             var resConf = brandOtelo.ActivationConfirm(context);
@@ -269,51 +269,51 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
-            context.model = DemoData.DemoOrder.OteloOrderTariffOptions;
+            context.Model = DemoData.DemoOrder.OteloOrderTariffOptions;
 
-            ((OrderDTO)context.model).customer = DemoData.DemoOrder.CustomerExisting;
+            ((OrderDTO)context.Model).Customer = DemoData.DemoOrder.CustomerExisting;
 
-            ((OrderDTO)context.model).config = new OrderConfigDTO()
+            ((OrderDTO)context.Model).Config = new OrderConfigDTO()
             {
-                msisdn = DemoOrder.OteloLoginPostpaidVVL.username
+                Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username
             };
 
             var resAct = brandOtelo.ActivationIntiate(context);
 
-            context.model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
+            context.Model = new Light.Easy.Web.Otelo.Domain.Model.Document.Document()
             {
                 orderType = EOrderType.service, //EOrderType.updateContract, //EOrderType.preactive,
-                processId = resAct.data.processId,
+                processId = resAct.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    username = DemoOrder.OteloLoginPostpaidVVL.username
+                    Username = DemoOrder.OteloLoginPostpaidVVL.Username
                 }
             };
 
             var resDoc = brandOtelo.Document(context);
-            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.data.processId + ".pdf", Convert.FromBase64String(resDoc.data.document));
+            System.IO.File.WriteAllBytes(@"f:\otelo.cs." + resAct.Data.ProcessId + ".pdf", Convert.FromBase64String(resDoc.Data.Content));
 
-            context.model = new OrderConfirm()
+            context.Model = new OrderConfirm()
             {
-                activationType = Light.Easy.Domain.Common.Enums.EActivationType.bookService, // EOrderType.service, //EOrderType.preactive,
-                processId = resAct.data.processId,
-                msisdn = DemoOrder.OteloLoginPostpaidVVL.username,
+                ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.bookService, // EOrderType.service, //EOrderType.preactive,
+                ProcessId = resAct.Data.ProcessId,
+                Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username,
 
-                contractSummaryConfirmed = true,
-                consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
+                ContractSummaryConfirmed = true,
+                Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
                 {
                     adConsent = true,
                     passData = true,
@@ -330,38 +330,38 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
             context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Model = DemoData.DemoOrder.OteloBntProcess, //bnt, bntPort, postpaidBnt,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 
             var p = await brandOtelo.Sync(context);
 
-            context.model = p.orders[0];
+            context.Model = p.Orders[0];
 
             var resAct = await brandOtelo.OrderAsync(context);
 
@@ -405,17 +405,17 @@
         {
             OperationContext context = new OperationContext()
             {
-                id = Guid.NewGuid(),
-                principal = user,
-                model = login,
-                data = new OperationData()
+                Id = Guid.NewGuid(),
+                Principal = user,
+                Model = login,
+                Data = new OperationData()
                 {
-                    clientIp = "83.169.48.67",
-                    userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
                 },
-                reaction = new OperationReaction()
+                Reaction = new OperationReaction()
                 {
-                    type = EOperationResponse.Bus
+                    Type = EOperationResponse.Bus
                 }
             };
 

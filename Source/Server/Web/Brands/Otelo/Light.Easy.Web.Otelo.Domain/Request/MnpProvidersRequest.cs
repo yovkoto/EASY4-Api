@@ -7,8 +7,8 @@ namespace Light.Easy.Web.Otelo.Domain.Request
     {
         public MnpProvidersRequest(OperationContext context) : base(context)
         {
-            this.url = $"/mnp-info/providers?market=PUC&channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            this.Url = $"/mnp-info/providers?market=PUC&channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 }

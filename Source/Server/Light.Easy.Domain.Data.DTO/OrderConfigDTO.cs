@@ -2,10 +2,10 @@
 {
     public class OrderConfigDTO
     {
-        public string msisdn { get; set; }
+        public string Msisdn { get; set; }
 
-        public string imei { get; set; }
+        public string Imei { get; set; }
 
-        public string activationCode { get; set; }
+        public string ActivationCode { get; set; }
     }
 }

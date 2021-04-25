@@ -55,29 +55,29 @@
             var response = this.Process<T, D>(nr, request);
 
             //todo: wrap smarter
-            log.url = nr.Request.Url;
-            log.operationId = request.operation.id;
-            log.parentId = request.operation.parentId;
-            log.container = ContainerContext.Current.Configuration.AppKey;
-            log.username = request.operation.principal?.Identity.Name;
-            log.responseHeaders = response.GetHeaders();
-            log.requestHeaders = request.GetHeaders();
-            log.request = request.model == null ? null : JsonConvert.SerializeObject(request.model);
-            log.response = nr.Raw; // we log here the raw response from the api
-            log.ended = DateTime.Now;
-            log.httpCode = (int)nr.StatusCode;
-            log.method = request.method.ToString();
+            log.Url = nr.Request.Url;
+            log.OperationId = request.Operation.Id;
+            log.ParentId = request.Operation.ParentId;
+            log.Container = ContainerContext.Current.Configuration.AppKey;
+            log.Username = request.Operation.Principal?.Identity.Name;
+            log.ResponseHeaders = response.GetHeaders();
+            log.RequestHeaders = request.GetHeaders();
+            log.Request = request.Model == null ? null : JsonConvert.SerializeObject(request.Model);
+            log.Response = nr.Raw; // we log here the raw response from the api
+            log.Ended = DateTime.Now;
+            log.HttpCode = (int)nr.StatusCode;
+            log.Method = request.Method.ToString();
 
-            if (response.error != null && response.error.detail != null)
+            if (response.Error != null && response.Error.Detail != null)
             {
-                log.detailCode = response.error.detail.code;
+                log.DetailCode = response.Error.Detail.Code;
             }
 
             this.bus.Publish<LogWebRequest>(log, x =>
             {
-                if (request.operation.principal != null)
+                if (request.Operation.Principal != null)
                 {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.operation.principal));
+                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
                 }
             });
 
@@ -91,10 +91,10 @@
 
             var nr = new NetRequest()
             {
-                Url = NetPath.Combine(brandApi.Url, request.url),
-                Data = request.model,
-                Method = request.method,
-                Headers = request.headers,
+                Url = NetPath.Combine(brandApi.Url, request.Url),
+                Data = request.Model,
+                Method = request.Method,
+                Headers = request.Headers,
                 Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials()
                 {
                     Username = brandApi.Username,
@@ -113,15 +113,15 @@
 
             try
             {
-                if (request.successCodes.ToList().Contains((int)result.StatusCode))
+                if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
                     response = JsonConvert.DeserializeObject<T>(result.Raw);
 
-                    response.ok = true;
+                    response.Ok = true;
                     //todo : solve smarter
-                    if (response.data == null)
+                    if (response.Data == null)
                     {
-                        response.data = JsonConvert.DeserializeObject<D>(result.Raw);
+                        response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
                     }
 
                     if (response is IApiAfterApply)
@@ -129,9 +129,9 @@
                         ((IApiAfterApply)response).ApplyAfter(request);
                     }
 
-                    if (response.data != null && response.data is IEasyCompatible)
+                    if (response.Data != null && response.Data is IEasyCompatible)
                     {
-                        ((IEasyCompatible)response.data).compatibility = request.operation.compatibility;
+                        ((IEasyCompatible)response.Data).Compatibility = request.Operation.Compatibility;
                     }
                 }
                 else
@@ -139,14 +139,14 @@
                     //todo: handle smarter ... details is object or string
                     try
                     {
-                        response.error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                        response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
 
-                        if (response.data == null)
+                        if (response.Data == null)
                         {
-                            response.data = new D();
+                            response.Data = new D();
 
-                            ((IContainsError)response.data)
-                                .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.error));
+                            ((IContainsError)response.Data)
+                                .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
                         }
                     }
                     catch
@@ -160,7 +160,7 @@
                 Console.WriteLine(ex);
             }
 
-            response.headers = result.Headers;
+            response.Headers = result.Headers;
 
             return response;
         }

@@ -28,16 +28,16 @@
 
         public async Task<Product> GetById(int key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.id == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
         }
 
         public async Task<Product> GetByKey(string key)
         {
             return await this.mainRepository.Query()
-                .Where(x => x.key == key)
-                .Include(x => x.properties)
-                    .ThenInclude(z => z.property)
-                .Include(x => x.brand)
+                .Where(x => x.Key == key)
+                .Include(x => x.Properties)
+                    .ThenInclude(z => z.Property)
+                .Include(x => x.Brand)
                 .FirstOrDefaultAsync();
         }
     }

@@ -16,10 +16,10 @@
     public class Bill
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public EBillType type { get; set; }
+        public EBillType Type { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
         [JsonProperty("subscription_type")]
-        public EBillSubscriptionType subscriptionType { get; set; }
+        public EBillSubscriptionType SubscriptionType { get; set; }
     }
 }

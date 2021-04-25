@@ -28,38 +28,38 @@
     public class Tariff : Store.Product
     {
         [JsonProperty("base_tariff_name")]
-        public string baseTariffName { get; set; }
+        public string BaseTariffName { get; set; }
 
         [JsonProperty("basic_fee")]
-        public int basicFee { get; set; }
+        public int BasicFee { get; set; }
 
         [JsonProperty("phone_flat")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EFlat phoneFlat { get; set; }
+        public EFlat PhoneFlat { get; set; }
 
         [JsonProperty("sms_flat")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EFlat smsFlat { get; set; }
+        public EFlat SmsFlat { get; set; }
 
         [JsonProperty("contract_start_date")]
-        public string contractStartDate { get; set; }
+        public string ContractStartDate { get; set; }
 
         [JsonProperty("contract_period")]
-        public int contractPeriod { get; set; }
+        public int ContractPeriod { get; set; }
 
-        public Base.Runtime runtime { get; set; }
+        public Base.Runtime Runtime { get; set; }
 
-        public List<Store.Article> articles { get; set; }
-
-        [Easy3]
-        public List<string> availability { get; set; }
+        public List<Store.Article> Articles { get; set; }
 
         [Easy3]
-        public bool mnp {
+        public List<string> Availability { get; set; }
+
+        [Easy3]
+        public bool Mnp {
             get {
-                if (this.availabilityRestrictions != null)
+                if (this.AvailabilityRestrictions != null)
                 {
-                    return this.availabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
+                    return this.AvailabilityRestrictions.mnp != EAvailabilityMnp.NO_MNP;
                 }
 
                 //todo : maybe wrong check with nils!
@@ -69,7 +69,7 @@
 
         [Easy3]
         [JsonProperty("bookable_tariffoptions")]
-        public List<TariffOption> bookableTariffoptions { get; set; }
+        public List<TariffOption> BookableTariffoptions { get; set; }
         //public Dictionary<string, TariffOption> bookableTariffoptions { get; set; }
     }
 
@@ -77,38 +77,38 @@
     {
         [JsonConverter(typeof(StringEnumConverter))]
         [JsonProperty(PropertyName = "status_key")]
-        public EBookedTariffStatus status { get; set; }
+        public EBookedTariffStatus Status { get; set; }
 
         [JsonProperty("change_tariff_flag")]
-        public bool changeTariffFlag { get; set; }
+        public bool ChangeTariffFlag { get; set; }
 
         [JsonProperty("tariff_change_possible")]
-        public bool tariffChangePossible { get; set; }
+        public bool TariffChangePossible { get; set; }
 
         [JsonProperty("renew_contract_flag")]
-        public bool renewContractFlag { get; set; }
+        public bool RenewContractFlag { get; set; }
     }
 
     public class BookableTariff : Tariff
     {
         [JsonProperty(PropertyName = "is_current_tariff")]
-        public bool isCurrent { get; set; }
+        public bool IsCurrent { get; set; }
 
         [JsonProperty(PropertyName = "is_current_base_tariff")]
-        public bool isCurrentBaseTariff { get; set; }
+        public bool IsCurrentBaseTariff { get; set; }
 
         [JsonProperty(PropertyName = "available_conditions")]
-        public List<BookableConditionDTO> conditions { get; set; }
+        public List<BookableConditionDTO> Conditions { get; set; }
 
         [JsonIgnore]
-        public EBusinessCase businessCase { get; set; }
+        public EBusinessCase BusinessCase { get; set; }
 
         [JsonIgnore]
         public bool RequiresContractRenewal
         {
             get
             {
-                return this.conditions == null ? false : this.conditions.Where(x => x.requiresContractRenewal).Count() > 0;
+                return this.Conditions == null ? false : this.Conditions.Where(x => x.requiresContractRenewal).Count() > 0;
 
             }
         }
@@ -118,7 +118,7 @@
         {
             get
             {
-                return this.conditions == null ? false : this.conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
+                return this.Conditions == null ? false : this.Conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
 
             }
         }
@@ -128,7 +128,7 @@
         {
             get
             {
-                return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
+                return this.Conditions == null ? false : this.Conditions.Where(x => x.includesHardware).Count() > 0;
 
             }
         }
@@ -153,18 +153,18 @@
              */
 
 
-            if (conditions == null)
+            if (Conditions == null)
                 return false;
 
             if (bc == EBusinessCase.cancel)
                 return false;
             else if (bc == EBusinessCase.tw)
             {
-                return conditions.Where(x => !x.requiresContractRenewal && x.includesHardware).Count() > 0;
+                return Conditions.Where(x => !x.requiresContractRenewal && x.includesHardware).Count() > 0;
             }
             else
             {
-                return conditions.Where(x => x.requiresContractRenewal && x.includesHardware).Count() > 0;
+                return Conditions.Where(x => x.requiresContractRenewal && x.includesHardware).Count() > 0;
             }
         }
     }

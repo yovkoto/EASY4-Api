@@ -12,15 +12,15 @@
     public class PreactiveCard : BaseModelContext<string>, IContainsError
     {
         [JsonProperty("contract_id")]
-        public Int64 contractId { get; set; }
+        public Int64 ContractId { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public EMarket market { get; set; }
+        public EMarket Market { get; set; }
 
         [JsonProperty("preactivated_tariff")]
-        public Product preactivatedTariff { get; set; }
+        public Product PreactivatedTariff { get; set; }
 
         [JsonProperty("activatable_tariffs")]
-        public List<Product> activatableTariffs { get; set; }
+        public List<Product> ActivatableTariffs { get; set; }
     }
 }

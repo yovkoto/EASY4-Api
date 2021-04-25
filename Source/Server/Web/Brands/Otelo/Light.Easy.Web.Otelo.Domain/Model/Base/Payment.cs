@@ -22,9 +22,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
     public class Payment
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public EOteloPaymentType type { get; set; }
+        public EOteloPaymentType Type { get; set; }
 
-        public string iban { get; set; }
-        public string owner { get; set; }
+        public string Iban { get; set; }
+        public string Owner { get; set; }
     }
 }

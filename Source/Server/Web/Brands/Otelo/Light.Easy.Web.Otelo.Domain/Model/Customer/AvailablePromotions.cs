@@ -8,6 +8,6 @@
     public class AvailablePromotions : BaseModelContext<object>, IContainsError
     {
         [JsonProperty("bookable_promotions")]
-        public List<Promotion> boockablePromotions { get; set; }
+        public List<Promotion> BoockablePromotions { get; set; }
     }
 }

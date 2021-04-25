@@ -7,14 +7,14 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
     public class Payment
     {
         [JsonProperty("credit_card")]
-        public CreditCard creditCard { get; set; }
+        public CreditCard CreditCard { get; set; }
 
         [JsonProperty("bank_account")]
-        public Bank bankAccount { get; set; }
+        public Bank BankAccount { get; set; }
 
         [JsonProperty("prefered_payment_type")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EOteloPaymentType type { get; set; }
+        public EOteloPaymentType Type { get; set; }
 
         public Easy.Domain.Shared.Models.PaymentDTO ToDTO() {
             Easy.Domain.Shared.Models.PaymentDTO p = new Easy.Domain.Shared.Models.PaymentDTO();
@@ -22,18 +22,18 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
             //todo: tbd
             p.billType = Easy.Domain.Common.Enums.EBillMediumType.PAPER;
 
-            if (this.bankAccount != null)
+            if (this.BankAccount != null)
             {
                 p.type = Easy.Domain.Common.Enums.EPaymentType.bank;
-                p.owner = this.bankAccount.owner;
-                p.iban = this.bankAccount.iban;
+                p.owner = this.BankAccount.Owner;
+                p.iban = this.BankAccount.Iban;
             }
-            else if (this.creditCard != null)
+            else if (this.CreditCard != null)
             {
                 p.type = Easy.Domain.Common.Enums.EPaymentType.creditcard;
-                p.owner = this.creditCard.owner;
-                p.provider = this.creditCard.provider;
-                p.shortenedNumber = this.creditCard.shortenedNumber;
+                p.owner = this.CreditCard.Owner;
+                p.provider = this.CreditCard.Provider;
+                p.shortenedNumber = this.CreditCard.ShortenedNumber;
             }
             else
             {
@@ -46,25 +46,25 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 
     public class PaymentBase
     {
-        public string owner { get; set; }
+        public string Owner { get; set; }
 
-        public string provider { get; set; }
+        public string Provider { get; set; }
     }
 
     public class CreditCard : PaymentBase
     {
         [JsonProperty("registration_id")]
-        public string registrationId { get; set; }
+        public string RegistrationId { get; set; }
 
         [JsonProperty("expiration_date")]
-        public string expirtationDate { get; set; }
+        public string ExpirtationDate { get; set; }
 
         [JsonProperty("shortened_credit_card_number")]
-        public string shortenedNumber { get; set; }
+        public string ShortenedNumber { get; set; }
     }
 
     public class Bank : PaymentBase
     {
-        public string iban { get; set; }
+        public string Iban { get; set; }
     }
 }

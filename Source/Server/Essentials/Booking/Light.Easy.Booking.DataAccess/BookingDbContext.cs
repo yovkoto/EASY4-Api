@@ -43,66 +43,66 @@
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
 
             modelBuilder.Entity<Process>()
-                .HasKey(x => x.id);
+                .HasKey(x => x.Id);
 
             modelBuilder.Entity<Process>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Process>()
-                .HasOne(x => x.customer)
-                .WithOne(x => x.process)
-                .HasForeignKey<Customer>(x => x.processId);
+                .HasOne(x => x.Customer)
+                .WithOne(x => x.Process)
+                .HasForeignKey<Customer>(x => x.ProcessId);
 
             modelBuilder.Entity<Process>()
-                .HasMany(x => x.orders);
+                .HasMany(x => x.Orders);
 
             modelBuilder.Entity<Customer>()
-                .HasKey(x => x.id);
+                .HasKey(x => x.Id);
 
             modelBuilder.Entity<Customer>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Customer>()
-                .HasMany(x => x.contracts)
-                .WithOne(x => x.customer);
+                .HasMany(x => x.Contracts)
+                .WithOne(x => x.Customer);
 
             modelBuilder.Entity<Payment>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Payment>()
-                .HasOne(x => x.customer)
-                .WithOne(x => x.payment)
-                .HasForeignKey<Payment>(x => x.customerId);
+                .HasOne(x => x.Customer)
+                .WithOne(x => x.Payment)
+                .HasForeignKey<Payment>(x => x.CustomerId);
 
             modelBuilder.Entity<Contract>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Order>()
-                .HasOne(x => x.contract)
-                .WithOne(x => x.order)
-                .HasForeignKey<Contract>(x => x.orderId);
+                .HasOne(x => x.Contract)
+                .WithOne(x => x.Order)
+                .HasForeignKey<Contract>(x => x.OrderId);
 
             modelBuilder.Entity<Contract>()
-                .HasMany(x => x.bookableProducts)
-                .WithOne(x => x.contract)
-                .HasForeignKey(x => x.contractId);
+                .HasMany(x => x.BookableProducts)
+                .WithOne(x => x.Contract)
+                .HasForeignKey(x => x.ContractId);
 
             modelBuilder.Entity<Contract>()
-                .HasOne(x => x.bookedProduct)
-                .WithOne(x => x.contract)
-                .HasForeignKey<BookedProduct>(x => x.contractId);
+                .HasOne(x => x.BookedProduct)
+                .WithOne(x => x.Contract)
+                .HasForeignKey<BookedProduct>(x => x.ContractId);
 
             modelBuilder.Entity<Contract>()
-                .HasOne(x => x.contractCancellation)
-                .WithOne(x => x.contract)
-                .HasForeignKey<ContractCancellation>(x => x.contractId);
+                .HasOne(x => x.ContractCancellation)
+                .WithOne(x => x.Contract)
+                .HasForeignKey<ContractCancellation>(x => x.ContractId);
 
             modelBuilder.Entity<ContractCancellation>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             // modelBuilder.Entity<ContractCancellation>()
@@ -111,111 +111,111 @@
             //     .HasForeignKey<Contract>(x => x.contractId);
 
             modelBuilder.Entity<BookableProduct>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<BookedProduct>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<HardwareContract>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<HardwareContract>()
-                .HasOne(x => x.product)
-                .WithMany(x => x.hardwareContracts)
-                .HasForeignKey(x => x.productId);
+                .HasOne(x => x.Product)
+                .WithMany(x => x.HardwareContracts)
+                .HasForeignKey(x => x.ProductId);
 
             modelBuilder.Entity<BookableCondition>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<BookableCondition>()
-                .HasOne(x => x.product)
-                .WithMany(x => x.conditions)
-                .HasForeignKey(x => x.productId);
+                .HasOne(x => x.Product)
+                .WithMany(x => x.Conditions)
+                .HasForeignKey(x => x.ProductId);
 
             modelBuilder.Entity<Booking.Domain.Hardware>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Booking.Domain.Hardware>()
-                .HasOne(x => x.product)
-                .WithMany(x => x.bookableHardware)
-                .HasForeignKey(x => x.productId);
+                .HasOne(x => x.Product)
+                .WithMany(x => x.BookableHardware)
+                .HasForeignKey(x => x.ProductId);
 
             modelBuilder.Entity<Order>()
-                .HasKey(x => x.id);
+                .HasKey(x => x.Id);
 
             modelBuilder.Entity<Order>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Order>()
-                .HasMany(x => x.products);
+                .HasMany(x => x.Products);
 
             modelBuilder.Entity<Order>()
-                .HasMany(x => x.steps);
+                .HasMany(x => x.Steps);
 
             modelBuilder.Entity<Order>()
-                .HasMany(x => x.documents);
+                .HasMany(x => x.Documents);
 
             modelBuilder.Entity<Document>()
-                .HasKey(x => x.id);
+                .HasKey(x => x.Id);
 
             modelBuilder.Entity<Document>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<DeliverySite>()
-                .HasOne(x => x.order)
-                .WithOne(x => x.deliverySite)
-                .HasForeignKey<DeliverySite>(x => x.orderId);
+                .HasOne(x => x.Order)
+                .WithOne(x => x.DeliverySite)
+                .HasForeignKey<DeliverySite>(x => x.OrderId);
 
             modelBuilder.Entity<DeliverySite>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<InstallationSite>()
-                .HasOne(x => x.order)
-                .WithOne(x => x.installationSite)
-                .HasForeignKey<InstallationSite>(x => x.orderId);
+                .HasOne(x => x.Order)
+                .WithOne(x => x.InstallationSite)
+                .HasForeignKey<InstallationSite>(x => x.OrderId);
 
             modelBuilder.Entity<InstallationSite>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Mnp>()
-                .HasOne(x => x.order)
-                .WithOne(x => x.mnp)
-                .HasForeignKey<Mnp>(x => x.orderId);
+                .HasOne(x => x.Order)
+                .WithOne(x => x.Mnp)
+                .HasForeignKey<Mnp>(x => x.OrderId);
 
             modelBuilder.Entity<Mnp>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Booking.Domain.Product>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<Booking.Domain.Option>()
-                .HasOne(x => x.product)
-                .WithMany(x => x.options)
-                .HasForeignKey(x => x.productId);
+                .HasOne(x => x.Product)
+                .WithMany(x => x.Options)
+                .HasForeignKey(x => x.ProductId);
 
             modelBuilder.Entity<Booking.Domain.Option>()
-                .HasOne(x => x.bookedProduct)
-                .WithMany(x => x.options)
-                .HasForeignKey(x => x.bookedProductId);
+                .HasOne(x => x.BookedProduct)
+                .WithMany(x => x.Options)
+                .HasForeignKey(x => x.BookedProductId);
 
             modelBuilder.Entity<Booking.Domain.Option>()
-                .HasOne(x => x.bookableProduct)
-                .WithMany(x => x.options)
-                .HasForeignKey(x => x.bookableProductId);
+                .HasOne(x => x.BookableProduct)
+                .WithMany(x => x.Options)
+                .HasForeignKey(x => x.BookableProductId);
 
             modelBuilder.Entity<Booking.Domain.Option>()
-                .Property(x => x.id)
+                .Property(x => x.Id)
                 .ValueGeneratedOnAdd();
         }
     }

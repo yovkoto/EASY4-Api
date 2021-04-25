@@ -26,11 +26,11 @@ namespace Light.Easy.Booking.DataAccess
 
         public async Task<Contract> GetByOrderId(Guid orderId)
             => await this.GetEntities(this.GetDbContext())
-                .FirstOrDefaultAsync(x => x.orderId == orderId);
+                .FirstOrDefaultAsync(x => x.OrderId == orderId);
 
         public virtual async Task<Contract> GetEntityAsync(int id)
             => await this.GetEntities(this.GetDbContext())
-                .FirstOrDefaultAsync(x => x.id == id);
+                .FirstOrDefaultAsync(x => x.Id == id);
 
         protected override DbContext GetDbContext()
                     => this.dbContext;

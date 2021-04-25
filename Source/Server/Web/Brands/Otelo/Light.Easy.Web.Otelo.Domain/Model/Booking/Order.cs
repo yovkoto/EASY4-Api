@@ -12,42 +12,42 @@
     public class Order
     {
         [JsonIgnore]
-        public EOrderType orderType { get; set; }
+        public EOrderType OrderType { get; set; }
 
-        public Product product { get; set; }
+        public Product Product { get; set; }
 
-        public Customer.Customer customer { get; set; }
+        public Customer.Customer Customer { get; set; }
 
-        public Customer.Identification identification { get; set; }
+        public Customer.Identification Identification { get; set; }
 
         [JsonProperty("deferred_identification")]
-        public Customer.Identification deferredIdentification { get; set; }
+        public Customer.Identification DeferredIdentification { get; set; }
 
         [JsonProperty("retailer_identification")]
-        public Customer.Identification retailerIdentification { get; set; }
+        public Customer.Identification RetailerIdentification { get; set; }
 
-        public Base.Payment payment { get; set; }
+        public Base.Payment Payment { get; set; }
 
-        public Consent.OrderingConsent consent { get; set; }
+        public Consent.OrderingConsent Consent { get; set; }
 
         [JsonProperty("delivery_type")]
-        public Delivery.Delivery delivery { get; set; }
+        public Delivery.Delivery Delivery { get; set; }
 
         public Topup topup { get; set; }
 
         [JsonProperty("itemised_bill")]
-        public Billing.Bill bill { get; set; }
+        public Billing.Bill Bill { get; set; }
 
         [JsonProperty("order_context")]
-        public ProductOrderContext orderContext { get; set; }
+        public ProductOrderContext OrderContext { get; set; }
 
         [JsonProperty("product_order_context")]
-        public ProductOrderContext productOrderContext { get; set; }
+        public ProductOrderContext ProductOrderContext { get; set; }
 
         [JsonProperty("mobile_number_portability")]
-        public Portation mnp { get; set; }
+        public Portation Mnp { get; set; }
 
         [JsonProperty("preactive_card_authentication")]
-        public ActivationCheckRemote preactiveAuthentication { get; set; }
+        public ActivationCheckRemote PreactiveAuthentication { get; set; }
     }
 }

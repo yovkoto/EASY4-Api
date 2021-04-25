@@ -6,18 +6,18 @@
 
     public class MnpDTO : Mnp
     {
-        public CustomerDTO customer { get; set; }
+        public CustomerDTO Customer { get; set; }
 
-        public string network { get; set; }
+        public string Network { get; set; }
 
-        public string provider { get; set; }
+        public string Provider { get; set; }
 
-        public string customerNumber { get; set; }
+        public string CustomerNumber { get; set; }
 
-        public string toBePorted { get; set; }
+        public string ToBePorted { get; set; }
 
-        public bool portingConsent { get; set; }
+        public bool PortingConsent { get; set; }
 
-        public EPortationType type { get; set; }
+        public EPortationType Type { get; set; }
     }
 }

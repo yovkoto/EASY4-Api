@@ -10,44 +10,44 @@
     public class OrderConfirm
     {
         [JsonProperty("contract_summary_confirmed")]
-        public bool contractSummaryConfirmed { get; set; }
+        public bool ContractSummaryConfirmed { get; set; }
 
-        public Consent.OrderingConsent consent { get; set; }
+        public Consent.OrderingConsent Consent { get; set; }
 
         [JsonProperty("delivery_type")]
-        public Delivery.Delivery delivery { get; set; }
+        public Delivery.Delivery Delivery { get; set; }
 
         [JsonIgnore]
-        public string msisdn { get; set; }
+        public string Msisdn { get; set; }
 
         [JsonIgnore]
-        public string processId { get; set; }
+        public string ProcessId { get; set; }
 
         [JsonIgnore]
-        public EActivationType activationType { get; set; }
+        public EActivationType ActivationType { get; set; }
     }
 
     public class OrderConfirmed
     { 
         [JsonProperty("deferred_identification")]
-        public OrderIdentification identification { get; set; }
+        public OrderIdentification Identification { get; set; }
 
         [JsonProperty("contract_id")]
-        public string contractId { get; set; }
+        public string ContractId { get; set; }
 
         [JsonProperty("customer_id")]
-        public string customerId { get; set; }
+        public string CustomerId { get; set; }
     }
 
     public class OrderConfirmedTariffChange
     {
         [JsonProperty("execution_date")]
-        public DateTime executionDate { get; set; }
+        public DateTime ExecutionDate { get; set; }
 
         [JsonProperty("new_duration_months")]
-        public bool months { get; set; }
+        public bool Months { get; set; }
 
         [JsonProperty("new_duration_days")]
-        public bool days { get; set; }
+        public bool Days { get; set; }
     }
 }

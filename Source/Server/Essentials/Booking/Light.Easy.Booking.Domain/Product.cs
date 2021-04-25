@@ -8,42 +8,42 @@
 
     public class BookingProductBase : BaseEntity<int>
     {
-        public string productId { get; set; }
+        public string ProductId { get; set; }
 
-        public string hardwareId { get; set; }
+        public string HardwareId { get; set; }
     }
 
     [Table("Product", Schema = EntityBase.DefaultSchema)]
     public class Product : BookingProductBase
     {
-        public string catId { get; set; }
+        public string CatId { get; set; }
 
         //public int orderId { get; set; }
 
-        public virtual Order order { get; set; }
+        public virtual Order Order { get; set; }
 
-        public virtual ICollection<Option> options { get; set; }
+        public virtual ICollection<Option> Options { get; set; }
     }
 
     [Table("BookedProduct", Schema = EntityBase.DefaultSchema)]
     public class BookedProduct : BookingProductBase
     {
-        public int? contractId { get; set; }
+        public int? ContractId { get; set; }
 
-        public virtual Contract contract { get; set; }
+        public virtual Contract Contract { get; set; }
 
-        public virtual ICollection<Option> options { get; set; }
+        public virtual ICollection<Option> Options { get; set; }
 
-        public bool tariffChangePossible { get; set; }
+        public bool TariffChangePossible { get; set; }
 
-        public bool changeTariffFlag { get; set; }
+        public bool ChangeTariffFlag { get; set; }
 
-        public bool renewContractFlag { get; set; }
+        public bool RenewContractFlag { get; set; }
 
         /// <summary>
         /// used in otelo.ec
         /// </summary>
-        public virtual ICollection<HardwareContract> hardwareContracts { get; set; }
+        public virtual ICollection<HardwareContract> HardwareContracts { get; set; }
     }
 
 
@@ -54,63 +54,63 @@
     [Table("HardwareContract", Schema = EntityBase.DefaultSchema)]
     public class HardwareContract : BaseEntity<int>
     {
-        public int productId { get; set; }
+        public int ProductId { get; set; }
 
-        public virtual BookedProduct product { get; set; }
+        public virtual BookedProduct Product { get; set; }
 
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public string imei { get; set; }
+        public string Imei { get; set; }
 
-        public string statusKey { get; set; }
+        public string StatusKey { get; set; }
 
-        public DateTime? terminationDate { get; set; }
+        public DateTime? TerminationDate { get; set; }
     }
 
     [Table("BookableProduct", Schema = EntityBase.DefaultSchema)]
     public class BookableProduct : BookingProductBase
     {
-        public int? contractId { get; set; }
+        public int? ContractId { get; set; }
 
-        public virtual Contract contract { get; set; }
+        public virtual Contract Contract { get; set; }
 
-        public int businessCasesId { get; set; }
+        public int BusinessCasesId { get; set; }
 
         /// <summary>
         /// used for otelo to determine if allowed fr bnt or vvl
         /// </summary>
-        public string context { get; set; }
+        public string Context { get; set; }
 
-        public bool isCurrent { get; set; }
+        public bool IsCurrent { get; set; }
 
-        public bool requiresContractRenewal { get; set; }
+        public bool RequiresContractRenewal { get; set; }
 
-        public virtual ICollection<Option> options { get; set; }
+        public virtual ICollection<Option> Options { get; set; }
 
         /// <summary>
         /// used in otelo.ec
         /// </summary>
-        public virtual ICollection<BookableCondition> conditions { get; set; }
+        public virtual ICollection<BookableCondition> Conditions { get; set; }
 
-        public virtual ICollection<Hardware> bookableHardware { get; set; }
+        public virtual ICollection<Hardware> BookableHardware { get; set; }
 
         [NotMapped]
-        public EBusinessCase businessCases
+        public EBusinessCase BusinessCases
         {
-            get { return (EBusinessCase)this.businessCasesId; }
-            set { this.businessCasesId = (int)value; }
+            get { return (EBusinessCase)this.BusinessCasesId; }
+            set { this.BusinessCasesId = (int)value; }
         }
     }
 
     [Table("BookableCondition", Schema = EntityBase.DefaultSchema)]
     public class BookableCondition : BaseEntity<int>
     {
-        public int productId { get; set; }
+        public int ProductId { get; set; }
 
-        public virtual BookableProduct product { get; set; }
+        public virtual BookableProduct Product { get; set; }
 
-        public bool requiresContractRenewal { get; set; }
+        public bool RequiresContractRenewal { get; set; }
 
-        public bool includesHardware { get; set; }
+        public bool IncludesHardware { get; set; }
     }
 }

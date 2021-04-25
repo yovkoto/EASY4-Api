@@ -12,19 +12,14 @@
     public class Document : DocumentDownload
     {
         [JsonProperty("document_identifier")]
-        public string id { get; set; }
+        public string Id { get; set; }
 
         [JsonProperty("document_type")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public new EDocumentType type { get; set; }
-
-        /// <summary>
-        /// Contains base64 data
-        /// </summary>
-        public string document { get; set; }
+        public new EDocumentType Type { get; set; }
 
         [JsonProperty("content_type")]
-        public new string contentType { get; set; }
+        public new string ContentType { get; set; }
 
         public EOrderType orderType { get; set; }
 

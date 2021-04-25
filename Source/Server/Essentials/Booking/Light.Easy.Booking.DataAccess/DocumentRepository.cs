@@ -27,7 +27,7 @@ namespace Light.Easy.Booking.DataAccess
 
         protected override Guid GetKey(Document entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override DbContext GetDbContext()
@@ -37,7 +37,7 @@ namespace Light.Easy.Booking.DataAccess
 
         public async Task<Document> GetByName(string name) => 
             await this.Query()
-                .Where(x => x.name == name)
+                .Where(x => x.Name == name)
                 .FirstOrDefaultAsync();
     }
 }

@@ -8,22 +8,22 @@
     [Table("Payment", Schema = EntityBase.DefaultSchema)]
     public class Payment : BaseEntity<int>
     {
-        public int typeId { get; set; }
+        public int TypeId { get; set; }
 
-        public string iban { get; set; }
+        public string Iban { get; set; }
 
-        public string owner { get; set; }
+        public string Owner { get; set; }
 
-        public int customerId { get; set; }
+        public int CustomerId { get; set; }
 
-        public virtual Customer customer { get; set; }
+        public virtual Customer Customer { get; set; }
 
         [NotMapped]
         [JsonIgnore]
         public EPaymentType Type
         {
-            get { return (EPaymentType)this.typeId; }
-            set { this.typeId = (int)value; }
+            get { return (EPaymentType)this.TypeId; }
+            set { this.TypeId = (int)value; }
         }
     }
 }

@@ -6,6 +6,6 @@
 
     public class PortfolioResponse : CableBaseResponse, IApiResponse<PortfolioRoot>
     {
-        PortfolioRoot IApiResponse<PortfolioRoot>.data { get; set; }
+        PortfolioRoot IApiResponse<PortfolioRoot>.Data { get; set; }
     }
 }

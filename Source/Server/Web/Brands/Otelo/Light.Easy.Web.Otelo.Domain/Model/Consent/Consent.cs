@@ -27,13 +27,13 @@
     public class Consents : BaseModelContext<object>, IContainsError
     {
         [JsonProperty(PropertyName = "contract_terms_version")]
-        public string contractTermVersion { get; set; }
+        public string ContractTermVersion { get; set; }
 
         [JsonProperty(PropertyName = "document_templates")]
-        public List<ConsentDocumentTemplate> templates { get; set; }
+        public List<ConsentDocumentTemplate> Templates { get; set; }
 
         [JsonProperty(PropertyName = "consent_texts")]
-        public List<ConsentText> texts { get; set; }
+        public List<ConsentText> Texts { get; set; }
     }
 
     public class ConsentDocumentTemplate : ConsentVersion
@@ -44,26 +44,26 @@
     public class AddChanel
     {
         [JsonProperty(PropertyName = "channel")]
-        public string channel { get; set; }
+        public string Channel { get; set; }
 
         [JsonProperty(PropertyName = "sub_channel")]
-        public string subChannel { get; set; }
+        public string SubChannel { get; set; }
 
         [JsonProperty(PropertyName = "user_id")]
-        public string userId { get; set; }
+        public string UserId { get; set; }
 
         [JsonProperty(PropertyName = "change_date")]
-        public string changeDate { get; set; }
+        public string ChangeDate { get; set; }
 
         [JsonProperty(PropertyName = "ad_channel_type")]
-        public string adChanelType { get; set; }
+        public string AdChanelType { get; set; }
 
         [JsonIgnore]
         public DateTime Changed
         {
             get
             {
-                return DateTime.ParseExact(changeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
+                return DateTime.ParseExact(ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
             }
         }
 
@@ -73,14 +73,14 @@
 
     public class Gdpr
     {
-        public List<GdprEntry> entries { get; set; }
+        public List<GdprEntry> Entries { get; set; }
     }
 
     [Serializable()]
     public class GdprEntry
     {
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public string value { get; set; }
+        public string Value { get; set; }
     }
 }

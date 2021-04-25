@@ -27,7 +27,7 @@
 
         protected override Guid GetKey(Order entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override DbContext GetDbContext()
@@ -39,9 +39,9 @@
         {
             try
             {
-                return await this.Query().Where(x => x.id == key)
-                    .Include(x => x.documents)
-                    .Include(x => x.contract)
+                return await this.Query().Where(x => x.Id == key)
+                    .Include(x => x.Documents)
+                    .Include(x => x.Contract)
                     .FirstOrDefaultAsync();
             }
             catch (Exception e) {
@@ -59,16 +59,16 @@
 
             if (order != null)
             {
-                if (order.documents == null)
-                    order.documents = new List<Document>();
+                if (order.Documents == null)
+                    order.Documents = new List<Document>();
 
-                order.documents.Add(new Document()
+                order.Documents.Add(new Document()
                 {
-                    username = username,
-                    created = DateTime.Now,
-                    documentType = document.type,
-                    contentType = document.contentType,
-                    name = document.name
+                    Username = username,
+                    Created = DateTime.Now,
+                    DocumentType = document.Type,
+                    ContentType = document.ContentType,
+                    Name = document.Name
                 });
 
                 this.dbContext.SaveChanges();

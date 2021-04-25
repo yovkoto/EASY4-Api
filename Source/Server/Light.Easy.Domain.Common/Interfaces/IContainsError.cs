@@ -5,35 +5,35 @@
 
     public interface IContainsError
     {
-        EasyException error { get; }
+        EasyException Error { get; }
 
-        object context { get; set; }
+        object Context { get; set; }
 
         void AppendError(EasyException error);
     }
 
     public interface IAccessVoid
     {
-        string username { get; set; }
+        string Username { get; set; }
     }
 
     public interface IContainsBinary
     { 
-        byte[] binary { get; }
+        byte[] Binary { get; }
 
-        string contentType { get; }
+        string ContentType { get; }
 
-        string name { get; }
+        string Name { get; }
     }
 
     public interface IBusObject
     {
-        ERequestState state { get; set; }
+        ERequestState State { get; set; }
     }
 
     public interface IEasyCompatible
     {
-        string compatibility { get; set; }
+        string Compatibility { get; set; }
 
         object GetData();
     }

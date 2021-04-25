@@ -2,6 +2,6 @@
 {
     public class Address : Validation.Person
     {
-        public Base.Address address { get; set; }
+        public Base.Address Model { get; set; }
     }
 }

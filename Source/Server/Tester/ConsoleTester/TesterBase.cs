@@ -102,7 +102,7 @@
 
             var c = new Light.Easy.Web.Otelo.Domain.Model.Customer.Customer()
             {
-                firstname = "stevo"
+                Firstname = "stevo"
             };
 
             var cc = new CustomerDTO();

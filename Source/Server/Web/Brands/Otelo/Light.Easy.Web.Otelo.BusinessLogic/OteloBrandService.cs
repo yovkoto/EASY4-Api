@@ -114,7 +114,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             //    res = ((PortfolioService)this.portfolioService).GetPromotions(context);
             //});
 
-            return res.data;
+            return res.Data;
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -123,7 +123,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.storeWebService,
                 this.cache);
 
-            await pc.Init(context.principal);
+            await pc.Init(context.Principal);
 
             return pc.GetBrand();
         }
@@ -132,7 +132,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var res = await Task.Run(() => this.brandApiService.Run<MnpProvidersResponse, MnpProviders>(new MnpProvidersRequest(context)));
 
-            return res.data.ToDTO();
+            return res.Data.ToDTO();
         }
 
         public async Task<ProcessDTO> GetCustomerAsync(OperationContext operation)
@@ -144,12 +144,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var api = this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
 
-            return api.data;
+            return api.Data;
         }
 
         public async Task<ProcessDTO> Sync(OperationContext context)
         {
-            var model = context.model as ProcessDTO;
+            var model = context.Model as ProcessDTO;
 
             var p = await this.bookingService.Auto(model);
 
@@ -158,34 +158,34 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            var model = context.model as ProcessConfirmDTO;
+            var model = context.Model as ProcessConfirmDTO;
 
             var order = await this.bookingService.GetOrderAsync(model.orderId);
 
             OrderConfirm confirm = new OrderConfirm() { 
-                contractSummaryConfirmed = true,
-                msisdn = order.config.msisdn,
-                processId = order.contract.remoteProcessId
+                ContractSummaryConfirmed = true,
+                Msisdn = order.Config.Msisdn,
+                ProcessId = order.Contract.RemoteProcessId
             };
 
             var resultConfirm = this.ActivationConfirm(context.Clone(confirm));
 
-            if (resultConfirm.ok)
+            if (resultConfirm.Ok)
             {
-                var data = resultConfirm.data as OrderConfirmed;
+                var data = resultConfirm.Data as OrderConfirmed;
 
-                order.contract.remoteCustomerId = data.customerId;
+                order.Contract.RemoteCustomerId = data.CustomerId;
 
-                order.contract.contractId = data.contractId;
+                order.Contract.ContractId = data.ContractId;
 
-                order.contract = await this.bookingService.ConfirmContractAsync(order.contract);
+                order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.config.msisdn}");
+                this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");
             }
             else
-                throw EasyException.FromApi(resultConfirm.error);
+                throw EasyException.FromApi(resultConfirm.Error);
 
-            return order.contract;
+            return order.Contract;
         }
 
         /// <summary>
@@ -195,43 +195,43 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <returns></returns>
         public async Task<OrderDTO> OrderAsync(OperationContext context)
         {
-            var process = context.model as ProcessDTO;
+            var process = context.Model as ProcessDTO;
 
-            this.ValidateProcess(process, context.principal);
+            this.ValidateProcess(process, context.Principal);
 
             process = await this.bookingService.Auto(process);
 
-            var model = (context.model as ProcessDTO).orders[0];
+            var model = (context.Model as ProcessDTO).Orders[0];
 
-            await this.dealerCache.Init(context.principal);
+            await this.dealerCache.Init(context.Principal);
 
-            var currentOrder = process.orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+            var currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
 
-            currentOrder.customer = process.customer;
+            currentOrder.Customer = process.Customer;
 
             var resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
 
-            if (!resultInitiate.ok)
-                throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.error);
+            if (!resultInitiate.Ok)
+                throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.Error);
 
-            context.model = new Domain.Model.Document.Document()
+            context.Model = new Domain.Model.Document.Document()
             {
                 orderType = EOrderType.preactive, //todo: sm => set correct
-                processId = resultInitiate.data.processId,
+                processId = resultInitiate.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    username = model.config.msisdn
+                    Username = model.Config.Msisdn
                 }
             };
 
             var resultDocument = this.Document(context);
 
-            if (!resultDocument.ok)
-                throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.error);
+            if (!resultDocument.Ok)
+                throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.Error);
 
             // append info to document
-            resultDocument.data.name = $"{ContainerContext.Current.Configuration.AppKey}-{model.activationType}-{context.principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
-            resultDocument.data.type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
+            resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            resultDocument.Data.Type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
             /* !!!!! dont deelte !!!!!!!!
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
@@ -258,12 +258,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             try
             {
-                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.id, document = resultDocument.data });
+                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.Id, document = resultDocument.Data });
 
                 // for easy3 we have to deliver the document as base64
-                var doc = currentOrder.documents.Where(x => x.name == resultDocument.data.name).FirstOrDefault();
-                doc.document = resultDocument.data.document;
-                currentOrder.documents = new System.Collections.Generic.List<DocumentDTO>()
+                var doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
+                doc.content = resultDocument.Data.Content;
+                currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
                 {
                     doc
                 };
@@ -275,58 +275,58 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             await this.bookingService.AddContractToOrder(currentOrder, (c) =>
             {
-                c.remoteProcessId = resultInitiate.data.processId;
-                c.msisdn = model.config.msisdn;
+                c.RemoteProcessId = resultInitiate.Data.ProcessId;
+                c.Msisdn = model.Config.Msisdn;
             });
 
-            currentOrder.products = null;
+            currentOrder.Products = null;
 
-            this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.activationType.ToString()}/{model.config.msisdn}");
+            this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType.ToString()}/{model.Config.Msisdn}");
 
             return currentOrder;
         }
 
         private void ValidateProcess(ProcessDTO process, 
             EasyPrincipal user) {
-            process.created = DateTime.Now;
-            process.creator = user.Identity.Name;
+            process.Created = DateTime.Now;
+            process.Creator = user.Identity.Name;
 
-            process.orders.ForEach(x => {
-                x.created = DateTime.Now;
-                x.creator = user.Identity.Name;
+            process.Orders.ForEach(x => {
+                x.Created = DateTime.Now;
+                x.Creator = user.Identity.Name;
             });
         }
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
         {
-            var data = operation.model as OrderDTO;
+            var data = operation.Model as OrderDTO;
 
             AuthToken token = null;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract
-                || data.activationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                || data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.config.msisdn }));
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
 
-            var request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.customer);
+            var request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.Customer);
 
             return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
         }
 
         public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)
         {
-            var data = operation.model as OrderConfirm;
+            var data = operation.Model as OrderConfirm;
 
             AuthToken token = null;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract
-                || data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { username = data.msisdn }));
+                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
@@ -336,13 +336,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public IApiResponse<Domain.Model.Document.Document> Document(OperationContext operation)
         {
-            var data = operation.model as Domain.Model.Document.Document;
+            var data = operation.Model as Domain.Model.Document.Document;
 
             AuthToken token = null;
 
             if (data.orderType == EOrderType.updateContract || data.orderType == EOrderType.service)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { username = data.login.username }));
+                var t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.login.Username }));
                 t.Wait();
                 token = t.Result;
             }
@@ -354,7 +354,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var api = this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
 
-            return api.data;
+            return api.Data;
         }
 
         public IApiResponse<Domain.Model.Validation.Address> ValidateAddress(OperationContext operation)

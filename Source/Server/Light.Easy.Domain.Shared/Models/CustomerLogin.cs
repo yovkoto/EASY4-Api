@@ -10,15 +10,15 @@
         /// <summary>
         /// for otelo and vf it is the msisdn
         /// </summary>
-        public string username { get; set; }
+        public string Username { get; set; }
 
-        public string password { get; set; }
+        public string Password { get; set; }
 
-        public DateTime? birthday { get; set; }
+        public DateTime? Birthday { get; set; }
 
         // [JsonConverter(typeof(StringEnumConverter))]
-        public ECustomerLoginType type { get; set; }
+        public ECustomerLoginType Type { get; set; }
 
-        public string customerId { get; set; }
+        public string CustomerId { get; set; }
     }
 }

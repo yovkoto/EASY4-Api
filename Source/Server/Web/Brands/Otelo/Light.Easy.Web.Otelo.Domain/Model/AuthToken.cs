@@ -35,9 +35,9 @@
 
         public async Task<AuthToken> Get(OperationContext context, bool forceNew = false)
         {
-            this.principal = (EasyPrincipal) context.principal;
+            this.principal = (EasyPrincipal) context.Principal;
 
-            this.customer = context.model as CustomerLogin;
+            this.customer = context.Model as CustomerLogin;
 
             var token = forceNew ? null : await this.cache.GetObjectAsync<AuthToken>(this);
 
@@ -45,14 +45,14 @@
             {
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
-                if (!res.ok)
+                if (!res.Ok)
                     throw new EasyException(ErrorCodes.Customer.AtuhTokenFailed, res);
 
-                token = new AuthToken() { token = res.data, lastUsage = DateTime.Now };
+                token = new AuthToken() { Token = res.Data, LastUsage = DateTime.Now };
             }
             else
             {
-                token.lastUsage = DateTime.Now;
+                token.LastUsage = DateTime.Now;
             }
 
             await this.cache.SetObjectAsync(this.Key, token, Defaults.CustomerCacheLifetime);
@@ -62,20 +62,20 @@
 
         AuthTokenRequest GetRequest(OperationContext context)
         {
-            AuthTokenRequest r = new AuthTokenRequest() { operation = context };
+            AuthTokenRequest r = new AuthTokenRequest() { Operation = context };
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
-            r.model = customer.type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
+            r.Model = customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
                 new AuthTokenRequestData()
                 {
-                    client_id = config.ClientId,
-                    client_secret = config.ClientSecret,
-                    grant_type = "password",
-                    username = this.customer.username,
-                    password = HttpUtility.UrlEncode(customer.password),
-                    retailer_name = HttpUtility.UrlEncode(this.principal.RetailerName),
-                    voId = this.principal.VoId
+                    ClientId = config.ClientId,
+                    ClientSecret = config.ClientSecret,
+                    GrantType = "password",
+                    Username = this.customer.Username,
+                    Password = HttpUtility.UrlEncode(customer.Password),
+                    RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
+                    VoId = this.principal.VoId
                 }
                 //"client_id=" + config.clientId +
                 //    "&client_secret=" + config.clientSecret +
@@ -92,82 +92,92 @@
         {
             get
             {
-                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{this.customer.username}";
+                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{this.customer.Username}";
             }
         }
     }
 
     public class AuthToken
     {
-        public static int tolerance { get; set; } = 30;
+        public static int Tolerance { get; set; } = 30;
 
-        public DateTime validFrom { get; set; }
+        public DateTime ValidFrom { get; set; }
 
-        public DateTime validTo
+        public DateTime ValidTo
         {
             get
             {
-                return validFrom.AddSeconds(token.expiresIn - tolerance);
+                return ValidFrom.AddSeconds(Token.ExpiresIn - Tolerance);
             }
         }
 
-        public bool isValid
+        public bool IsVaIid
         {
             get
             {
-                return validTo > DateTime.Now;
+                return ValidTo > DateTime.Now;
             }
         }
 
-        public DateTime lastUsage { get; set; }
+        public DateTime LastUsage { get; set; }
 
         public string xtoken { get; set; }
 
-        public TokenData token { get; set; }
+        public TokenData Token { get; set; }
     }
 
     public class TokenData
     {
         [JsonProperty("access_token")]
-        public string accessToken { get; set; }
+        public string AccessToken { get; set; }
 
         [JsonProperty("expires_in")]
-        public int expiresIn { get; set; }
+        public int ExpiresIn { get; set; }
 
         [JsonProperty("token_type")]
-        public string tokenType { get; set; }
+        public string TokenType { get; set; }
 
-        public string scope { get; set; }
+        public string Scope { get; set; }
 
         [JsonProperty("refresh_token")]
-        public string refreshToken { get; set; }
+        public string RefreshToken { get; set; }
     }
 
     public class AuthTokenRequest : OteloBaseRequest
     {
         public class AuthTokenRequestData
         {
-            public string client_id { get; set; }
-            public string client_secret { get; set; }
-            public string grant_type { get; set; }
-            public string username { get; set; }
-            public string password { get; set; }
-            public string retailer_name { get; set; }
+            [JsonProperty("client_id")]
+            public string ClientId { get; set; }
+
+            [JsonProperty("client_secret")]
+            public string ClientSecret { get; set; }
+
+            [JsonProperty("grant_type")]
+            public string GrantType { get; set; }
+
+            public string Username { get; set; }
+
+            public string Password { get; set; }
+
+            [JsonProperty("retailer_name")]
+            public string RetailerName { get; set; }
+
             [JsonProperty("void")]
-            public string voId { get; set; }
+            public string VoId { get; set; }
         }
 
         //public new HttpMethod method { get; set; } = HttpMethod.Post;
 
         public AuthTokenRequest()
         {
-            this.url = this.url = $"/oauth";
-            this.method = HttpMethod.Post;
+            this.Url = this.Url = $"/oauth";
+            this.Method = HttpMethod.Post;
         }
     }
 
     public class AuthTokenResponse : OteloBaseResponse, IApiResponse<TokenData>
     {
-        TokenData IApiResponse<TokenData>.data { get; set; }
+        TokenData IApiResponse<TokenData>.Data { get; set; }
     }
 }

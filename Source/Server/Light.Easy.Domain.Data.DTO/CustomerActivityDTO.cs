@@ -6,19 +6,19 @@
 
     public class CustomerActivityDTO : CustomerNba
     {
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public bool active { get; set; }
+        public bool Active { get; set; }
 
-        public ECustomerActionType type { get; set; }
+        public ECustomerActionType Type { get; set; }
 
-        public ECustomerActionPurchase purchase { get; set; }
+        public ECustomerActionPurchase Purchase { get; set; }
 
-        public DateTime possibleFrom { get; set; }
+        public DateTime PossibleFrom { get; set; }
 
-        public EBusinessCase bc { get; set; }
+        public EBusinessCase businessCase { get; set; }
 
-        public List<ProductDTO> products { get; set; }
+        public List<ProductDTO> Products { get; set; }
     }
 
     //public class CustomerActionProduct

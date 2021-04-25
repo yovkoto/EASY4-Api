@@ -27,7 +27,7 @@
 
         protected override int GetKey(Option entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override DbContext GetDbContext()
@@ -39,7 +39,7 @@
         {
             try
             {
-                return await this.Query().Where(x => x.id == key)
+                return await this.Query().Where(x => x.Id == key)
                     .FirstOrDefaultAsync();
             }
             catch (Exception e) {

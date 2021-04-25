@@ -8,20 +8,20 @@
     {
         public ValidateAddressRequest(OperationContext context) : base(context)
         {
-            this.url = $"/address/validate?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
-            var m = context.model as Model.Validation.Address;
+            this.Url = $"/address/validate?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Post;
+            var m = context.Model as Model.Validation.Address;
 
             // we assume if the firstname is empty it is a pure validate address
             // needed for availability.check
-            if (string.IsNullOrEmpty(m.firstname))
+            if (string.IsNullOrEmpty(m.Firstname))
             {
-                m.firstname = ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultFirstname);
-                m.surname = ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultSurname);
-                m.tariffIdentifier = int.Parse(ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultTariff));
+                m.Firstname = ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultFirstname);
+                m.Surname = ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultSurname);
+                m.TariffIdentifier = int.Parse(ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultTariff));
             }
 
-            this.model = m;
+            this.Model = m;
         }
     }
 }

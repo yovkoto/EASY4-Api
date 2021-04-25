@@ -9,16 +9,16 @@
     {
         public ContractSummaryRequest(OperationContext context)
         {
-            var order = context.model as OrderDTO;
-            this.model = this.FromDTO(order);
-            this.operation = context;
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.url = $"/contractsummary";
+            var order = context.Model as OrderDTO;
+            this.Model = this.FromDTO(order);
+            this.Operation = context;
+            this.Method = System.Net.Http.HttpMethod.Post;
+            this.Url = $"/contractsummary";
         }
 
         Order FromDTO(OrderDTO input)
         {
-            Order tmp = input.supportData as Order;
+            Order tmp = input.SupportData as Order;
 
             return tmp;
             //Order o = new Order()

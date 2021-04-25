@@ -7,9 +7,9 @@
 
     public class Runtime
     {
-        public int amount { get; set; }
+        public int Amount { get; set; }
 
 
-        public ERuntimeUnit unit { get; set; }
+        public ERuntimeUnit Unit { get; set; }
     }
 }

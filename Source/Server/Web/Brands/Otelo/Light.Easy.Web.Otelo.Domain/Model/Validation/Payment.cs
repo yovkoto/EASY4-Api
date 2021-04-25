@@ -2,6 +2,6 @@
 {
     public class Payment : Validation.Address
     {
-        public Base.Payment payment { get; set; }
+        public Base.Payment Model { get; set; }
     }
 }

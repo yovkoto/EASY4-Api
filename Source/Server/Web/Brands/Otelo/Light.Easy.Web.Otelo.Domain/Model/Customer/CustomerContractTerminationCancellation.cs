@@ -4,10 +4,10 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 
     public class CustomerContractTerminationCancellation
     {
-        public bool cancelable { get; set; }
+        public bool Cancelable { get; set; }
 
 
         [JsonProperty("termination_reasons")]
-        public object[] terminationReasons { get; set; }
+        public object[] TerminationReasons { get; set; }
     }
 }

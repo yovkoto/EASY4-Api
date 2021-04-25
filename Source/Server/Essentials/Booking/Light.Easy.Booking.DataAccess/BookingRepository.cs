@@ -23,7 +23,7 @@
 
         protected override Guid GetKey(Process entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override DbContext GetDbContext()

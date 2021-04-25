@@ -11,49 +11,49 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         public class MnpProviderItem
         { 
             [JsonProperty("provider_key")]
-            public string providerKey { get; set; }
+            public string ProviderKey { get; set; }
 
             [JsonProperty("contract_partner")]
-            public string contractPartner { get; set; }
+            public string ContractPartner { get; set; }
 
             [JsonProperty("available_for_porting")]
-            public bool availableForPorting { get; set; }
+            public bool AvailableForPorting { get; set; }
 
             [JsonProperty("network_keys")]
-            public List<string> networks { get; set; }
+            public List<string> Networks { get; set; }
 
             [JsonProperty("related_tariffs")]
-            public List<int> relatedTariffs { get; set; }
+            public List<int> RelatedTariffs { get; set; }
         }
 
-        public List<MnpProviderItem> providers { get; set; }
+        public List<MnpProviderItem> Providers { get; set; }
 
         public MnpProviderDTO ToDTO() {
             MnpProviderDTO d = new MnpProviderDTO() {
-                id = ContainerContext.Current.Configuration.AppKey,
-                networks = new List<MnpNetwork>()
+                Id = ContainerContext.Current.Configuration.AppKey,
+                Networks = new List<MnpNetwork>()
             };
 
-            if (this.providers != null)
-                foreach (var p in providers)
+            if (this.Providers != null)
+                foreach (var p in Providers)
                 {
-                    foreach (var n in p.networks)
+                    foreach (var n in p.Networks)
                     {
-                        var network = d.networks.Where(x => x.id == n).FirstOrDefault();
+                        var network = d.Networks.Where(x => x.Id == n).FirstOrDefault();
 
                         if (network == null)
                         {
                             network = new MnpNetwork() {
-                                id = n,
-                                providers = new List<MnpProvider>()
+                                Id = n,
+                                Providers = new List<MnpProvider>()
                             };
 
-                            d.networks.Add(network);
+                            d.Networks.Add(network);
                         }
 
-                        network.providers.Add(new MnpProvider() { 
-                            id = p.providerKey,
-                            name = p.contractPartner
+                        network.Providers.Add(new MnpProvider() { 
+                            Id = p.ProviderKey,
+                            Name = p.ContractPartner
                         });
                     }
                 }

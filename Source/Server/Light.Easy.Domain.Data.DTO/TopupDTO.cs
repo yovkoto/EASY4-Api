@@ -7,31 +7,31 @@ namespace Light.Easy.Domain.Data.DTO
 {
     public class TopupDTO
     {
-        public TopupSingleDTO single { get; set; }
+        public TopupSingleDTO Single { get; set; }
 
-        public TopupAutoDTO auto { get; set; }
+        public TopupAutoDTO Auto { get; set; }
     }
 
     public class TopupSingleDTO
     {
         [JsonProperty("possible_single_topups")]
-        public List<int> possible { get; set; }
+        public List<int> Possible { get; set; }
 
         [JsonProperty("paypal_payment_allowed")]
-        public bool paypalAllowed { get; set; }
+        public bool PaypalAllowed { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
         [JsonProperty("preferred_payment_type")]
-        public EPaymentType preferredPaymentType { get; set; }
+        public EPaymentType PreferredPaymentType { get; set; }
     }
 
     public class TopupAutoDTO
     {
-        public int amount { get; set; }
+        public int Amount { get; set; }
 
-        public int trigger { get; set; }
+        public int Trigger { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public EToupupAutoType type { get; set; }
+        public EToupupAutoType Type { get; set; }
     }
 }

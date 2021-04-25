@@ -37,9 +37,9 @@ namespace Light.Easy.Web.Otelo.Controllers
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async() =>
             {
-                context.principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.principal.Identity.Name}");
+                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).OrderAsync(context.Unwrap());
             },
@@ -52,9 +52,9 @@ namespace Light.Easy.Web.Otelo.Controllers
         {
             return await EasyWrapper<PreactiveCard>.RunAutoAsync<PreactiveCard, OperationContextTyped<ActivationCheck>>(async () =>
             {
-                context.principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.principal.Identity.Name}");
+                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).ActivationCheck(context.Unwrap());
             },
@@ -67,9 +67,9 @@ namespace Light.Easy.Web.Otelo.Controllers
         {
             return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
             {
-                context.principal = EasyPrincipal.FromContext(HttpContext);
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.principal.Identity.Name}");
+                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).ConfirmAsync(context.Unwrap());
             },

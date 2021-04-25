@@ -7,17 +7,17 @@
 
     public class PortfolioResponse : OteloBaseResponse, IApiAfterApply, IApiResponse<BookableProducts>
     {
-        public new BookableProducts data { get; set; }
+        public new BookableProducts Data { get; set; }
 
         public void ApplyAfter(IApiRequest request)
         {
-            if (this.ok)
+            if (this.Ok)
             {
                 var market = ((BookableProductsRequest)request).market;
 
-                this.data.tariffs.ToList().ForEach(x => {
-                    x.market = market;
-                    x.businessCase = Easy.Domain.Common.Enums.EBusinessCase.bnt;
+                this.Data.tariffs.ToList().ForEach(x => {
+                    x.Market = market;
+                    x.BusinessCase = Easy.Domain.Common.Enums.EBusinessCase.bnt;
                 });
             }
         }
@@ -25,6 +25,6 @@
 
     public class BookableProductsResponse : OteloBaseResponse, IApiResponse<BookableProducts>
     {
-        public new BookableProducts data { get; set; }
+        public new BookableProducts Data { get; set; }
     }
 }

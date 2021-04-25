@@ -6,19 +6,19 @@
 
     public class DocumentActionResultDTO : DocumentDTO, IContainsBinary
     {
-        public byte[] binary { get; set; }
+        public byte[] Binary { get; set; }
     }
 
     public class DocumentDTO : BaseModelContext<string>, IContainsError
     {
 
-        public EDocumentType type { get; set; }
+        public EDocumentType Type { get; set; }
 
         /// <summary>
         /// Contains base64 data
         /// </summary>
-        public string document { get; set; }
+        public string content { get; set; }
 
-        public string contentType { get; set; }
+        public string ContentType { get; set; }
     }
 }

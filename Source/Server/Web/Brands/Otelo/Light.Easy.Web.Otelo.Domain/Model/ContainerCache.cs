@@ -8,16 +8,16 @@
     /// <summary>
     /// Class we use to cache global stuff
     /// </summary>
-    public class ContainerCache : ICacheable
-    {
-        public List<ProductDTO> products { get; set; }
+    //public class ContainerCache : ICacheable
+    //{
+    //    //public List<ProductDTO> products { get; set; }
 
-        public string Key
-        {
-            get
-            {
-                return $"{BrandKeys.Otelo}:cache";
-            }
-        }
-    }
+    //    public string Key
+    //    {
+    //        get
+    //        {
+    //            return $"{BrandKeys.Otelo}:cache";
+    //        }
+    //    }
+    //}
 }

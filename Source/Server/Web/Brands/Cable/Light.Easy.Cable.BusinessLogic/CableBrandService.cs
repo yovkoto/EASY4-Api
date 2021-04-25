@@ -32,7 +32,7 @@
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            BrandDTO brand = new BrandDTO() { id = ContainerContext.Current.Configuration.AppKey };
+            BrandDTO brand = new BrandDTO() { Id = ContainerContext.Current.Configuration.AppKey };
 
             brand = await this.cache.GetObjectAsync<BrandDTO>(brand);
 
@@ -40,7 +40,7 @@
             {
                 brand = this.storeWebService.GetBrandPortfolio(ContainerContext.Current.Configuration.AppKey);
 
-                var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { operation = context }));
+                var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { Operation = context }));
 
                 await this.cache.SetObjectAsync(brand.Key, brand);
             }
@@ -52,7 +52,7 @@
         {
             var adr = this.brandApiService.Run<AddressResponse, ServiceAddresses>(this.PrepareRequest(new AddressRequest(context)));
 
-            return adr.data;
+            return adr.Data;
         }
 
         public DocumentDTO ContractSummary(OperationContext context)

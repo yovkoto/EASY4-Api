@@ -4,12 +4,12 @@
 
     public interface IHasPerson
     {
-        int salutationId { get; set; }
+        int SalutationId { get; set; }
 
-        string firstname { get; set; }
+        string Firstname { get; set; }
 
-        string surname { get; set; }
+        string Surname { get; set; }
 
-        DateTime? birthday { get; set; }
+        DateTime? Birthday { get; set; }
     }
 }

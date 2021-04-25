@@ -2,14 +2,14 @@
 {
     public interface IHasAddress
     {
-        string zip { get; set; }
+        string Zip { get; set; }
 
-        string city { get; set; }
+        string City { get; set; }
 
-        string street { get; set; }
+        string Street { get; set; }
 
-        string nr { get; set; }
+        string Nr { get; set; }
 
-        string nre { get; set; }
+        string Nre { get; set; }
     }
 }

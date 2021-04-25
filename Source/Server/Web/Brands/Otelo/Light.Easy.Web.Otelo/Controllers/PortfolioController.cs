@@ -32,9 +32,9 @@
             {
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
-                    c.model = new Portfolio()
+                    c.Model = new Portfolio()
                     {
-                        market = (EMarket)Enum.Parse(typeof(EMarket), market)
+                        Market = (EMarket)Enum.Parse(typeof(EMarket), market)
                     };
                 });
 
@@ -81,9 +81,9 @@
             {
                 return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
-                    c.model = new Portfolio()
+                    c.Model = new Portfolio()
                     {
-                        market = (EMarket)Enum.Parse(typeof(EMarket), market)
+                        Market = (EMarket)Enum.Parse(typeof(EMarket), market)
                     };
                 })).GetAwaiter().GetResult();
             },

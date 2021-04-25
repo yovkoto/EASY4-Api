@@ -16,8 +16,8 @@ namespace Light.Easy.Booking.DataAccess
 
         public async Task<Customer> GetByProccesId(Guid processId)
             => await this.GetEntities(this.GetDbContext())
-                .Include(x => x.contracts)
-                .FirstOrDefaultAsync(x => x.processId == processId);
+                .Include(x => x.Contracts)
+                .FirstOrDefaultAsync(x => x.ProcessId == processId);
 
         protected override DbContext GetDbContext()
                     => this.dbContext;

@@ -7,10 +7,10 @@
 
     public class Hardware : BaseEntityNameKey<int>
     {
-        public string osfKey { get; set; }
+        public string OsfKey { get; set; }
 
-        public int brandId { get; set; }
+        public int BrandId { get; set; }
 
-        public virtual Brand brand { get; set; }
+        public virtual Brand Brand { get; set; }
     }
 }

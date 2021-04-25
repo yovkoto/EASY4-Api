@@ -5,11 +5,11 @@
 
     public class TopupSingleResponse : OteloBaseResponse, IApiResponse<TopupSingleDTO>
     {
-        public new TopupSingleDTO data { get; set; }
+        public new TopupSingleDTO Data { get; set; }
     }
 
     public class TopupAutoResponse : OteloBaseResponse, IApiResponse<TopupAutoDTO>
     {
-        public new TopupAutoDTO data { get; set; }
+        public new TopupAutoDTO Data { get; set; }
     }
 }

@@ -19,7 +19,7 @@
 
         public Task Consume(ConsumeContext<LogWebRequest> context)
         {
-            Console.WriteLine($"Logger:WebRequest for {context.Message.username}");
+            Console.WriteLine($"Logger:WebRequest for {context.Message.Username}");
 
             try
             {

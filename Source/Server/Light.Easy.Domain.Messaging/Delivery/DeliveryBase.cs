@@ -4,6 +4,6 @@
 
     public class DeliveryBase
     {
-        public Guid operationId { get; set; }
+        public Guid OperationId { get; set; }
     }
 }

@@ -5,6 +5,6 @@
 
     public class ActivationInitiateResponse : OteloBaseResponse, IApiResponse<OrderInitiated>
     {
-        public new OrderInitiated data { get; set; }
+        public new OrderInitiated Data { get; set; }
     }
 }

@@ -9,17 +9,17 @@
     [Table("Document", Schema = EntityBase.DefaultSchema)]
     public class Document : BaseEntityCreated<Guid>, IAccessVoid
     {
-        public string username { get; set; }
+        public string Username { get; set; }
 
-        public int type { get; set; }
+        public int Type { get; set; }
 
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public string contentType { get; set; }
+        public string ContentType { get; set; }
 
-        public virtual Order order { get; set; }
+        public virtual Order Order { get; set; }
 
         [NotMapped]
-        public EDocumentType documentType { get { return (EDocumentType)this.type; } set { this.type = (int)value; } }
+        public EDocumentType DocumentType { get { return (EDocumentType)this.Type; } set { this.Type = (int)value; } }
     }
 }

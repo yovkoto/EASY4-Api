@@ -5,6 +5,6 @@
 
     public class CustomerUpdatePhoneResponse : OteloBaseResponse, IApiResponse<PhoneDTO>
     {
-        public new PhoneDTO data { get; set; }
+        public new PhoneDTO Data { get; set; }
     }
 }

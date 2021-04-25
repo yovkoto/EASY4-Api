@@ -4,9 +4,9 @@
 
     public class CreatedContractDocumets
     {
-        public bool contract { get; set; }
+        public bool Contract { get; set; }
 
         [JsonProperty("contract_summary")]
-        public bool contractSummary { get; set; }
+        public bool ContractSummary { get; set; }
     }
 }

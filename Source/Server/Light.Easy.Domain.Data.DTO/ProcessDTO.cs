@@ -9,20 +9,20 @@
 
     public class ProcessDTO : BaseModelContext<Guid>, IContainsError
     {
-        public Guid operationId { get; set; }
+        public Guid OperationId { get; set; }
 
-        public Guid? parentId { get; set; }
+        public Guid? ParentId { get; set; }
 
-        public EBusinessCase businessCase { get; set; }
+        public EBusinessCase BusinessCase { get; set; }
         
-        public List<OrderDTO> orders { get; set; }
+        public List<OrderDTO> Orders { get; set; }
 
-        public CustomerDTO customer { get; set; }
+        public CustomerDTO Customer { get; set; }
 
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
-            username = customer.contracts[0].msisdn,
-            password = customer.password
+            Username = Customer.Contracts[0].Msisdn,
+            Password = Customer.Password
         };
     }
 

@@ -12,9 +12,9 @@
     public class OrderInitiated
     {
         [JsonProperty("process_id")]
-        public string processId { get; set; }
+        public string ProcessId { get; set; }
 
         [JsonProperty("created_contract_documents")]
-        public CreatedContractDocumets documents { get; set; }
+        public CreatedContractDocumets Documents { get; set; }
     }
 }

@@ -23,7 +23,7 @@
 
         protected override int GetKey(Product entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override DbContext GetDbContext()

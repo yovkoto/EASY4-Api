@@ -11,11 +11,11 @@
 
         public BookableProductsRequest(OperationContext context) : base(context)
         {
-            var portfolio = context.model as Portfolio;
-            this.market = portfolio.market;
-            this.url = $"/bookable-products?channel={OteloBaseRequest.Channel}&market={this.market}&retailerId={context.principal.VoId}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = false;
+            var portfolio = context.Model as Portfolio;
+            this.market = portfolio.Market;
+            this.Url = $"/bookable-products?channel={OteloBaseRequest.Channel}&market={this.market}&retailerId={context.Principal.VoId}";
+            this.Method = System.Net.Http.HttpMethod.Get;
+            this.AuthRequired = false;
         }
     }
 }

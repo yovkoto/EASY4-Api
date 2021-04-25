@@ -12,10 +12,10 @@
     {
         public CustomerRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.authRequired = true;
-            this.url = $"/customers/{login.username}?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -23,7 +23,7 @@
     {
         public CustomerContractDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
-            this.url = $"/customers/{msisdn}/contract-dismissal?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/customers/{msisdn}/contract-dismissal?channel={OteloBaseRequest.Channel}";
         }
     }
 
@@ -31,7 +31,7 @@
     {
         public CustomerContractTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
-            this.url = $"/customers/{msisdn}/contract-termination?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/customers/{msisdn}/contract-termination?channel={OteloBaseRequest.Channel}";
         }
     }
 
@@ -47,14 +47,14 @@
         /// <param name="update">If true an update will be exec uted</param>
         public CustomerGdprRequest(OperationContext context, bool update) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.authRequired = true;
-            this.url = $"/customers/{login.username}/gdpr_data?channel={OteloBaseRequest.Channel}";
-            this.method = update ? HttpMethod.Post : HttpMethod.Get;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}/gdpr_data?channel={OteloBaseRequest.Channel}";
+            this.Method = update ? HttpMethod.Post : HttpMethod.Get;
 
             if (update)
             {
-                this.model = new { password = login.password };
+                this.Model = new { password = login.Password };
             }
         }
     }
@@ -68,11 +68,11 @@
         /// <param name="update">If true an update will be exec uted</param>
         public CustomerEmailStatusRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
 
-            this.url = $"/customers/{login.username}/email-validation/status?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.Url = $"/customers/{login.Username}/email-validation/status?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Get;
+            this.AuthRequired = true;
         }
     }
 
@@ -85,11 +85,11 @@
         /// <param name="update">If true an update will be exec uted</param>
         public CustomerEmailSendRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
 
-            this.url = $"/customers/{login.username}/email-validation/send?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.authRequired = true;
+            this.Url = $"/customers/{login.Username}/email-validation/send?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Post;
+            this.AuthRequired = true;
         }
     }
 
@@ -102,15 +102,15 @@
         /// <param name="update">If true an update will be exec uted</param>
         public CustomerEmailConfirmationRequest(OperationContext context, bool update) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
 
-            this.url = $"/customers/{login.username}/gdpr_data?channel={OteloBaseRequest.Channel}";
-            this.method = update ? System.Net.Http.HttpMethod.Post : System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            this.Url = $"/customers/{login.Username}/gdpr_data?channel={OteloBaseRequest.Channel}";
+            this.Method = update ? System.Net.Http.HttpMethod.Post : System.Net.Http.HttpMethod.Get;
+            this.AuthRequired = true;
 
             if (update)
             {
-                this.model = new { password = login.password };
+                this.Model = new { password = login.Password };
             }
         }
     }
@@ -124,11 +124,11 @@
         /// <param name="update">If true an update will be exec uted</param>
         public CustomerUpdateAddressRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
 
-            this.url = $"/customers/{login.username}/address?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.authRequired = true;
+            this.Url = $"/customers/{login.Username}/address?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.AuthRequired = true;
         }
     }
 
@@ -136,16 +136,16 @@
     {
         public CustomerConsentsRequest(OperationContext context, bool update) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.authRequired = true;
-            this.url = $"/customers/{login.username}/consents/?channel={OteloBaseRequest.Channel}";
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}/consents/?channel={OteloBaseRequest.Channel}";
             if (update)
             {
-                this.method = HttpMethod.Patch;
+                this.Method = HttpMethod.Patch;
             }
             else
             {
-                this.method = HttpMethod.Get;
+                this.Method = HttpMethod.Get;
             }
         }
     }
@@ -154,10 +154,10 @@
     {
         public CustomerConsumptionRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.authRequired = true;
-            this.url = $"/customers/{login.username}/consumption/summary?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}/consumption/summary?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -165,14 +165,14 @@
     {
         public CustomerDocumentsGetRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.authRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.AuthRequired = true;
             //if(context.type == Easy.Domain.Common.Enums.ERequestType.loadCustomerDocuments)
-            this.url = $"/customers/{login.username}/documents?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/customers/{login.Username}/documents?channel={OteloBaseRequest.Channel}";
             //else
             //    this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
 
-            this.method = HttpMethod.Get;
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -180,11 +180,11 @@
     {
         public CustomerDocumentDownloadRequest(OperationContext context) : base(context)
         {
-            Model.Document.Document doc = this.operation.model as Model.Document.Document;
+            Model.Document.Document doc = this.Operation.Model as Model.Document.Document;
 
-            this.url = $"/customers/{doc.login.username}/documents/{doc.type.ToString()}/{doc.id}";
+            this.Url = $"/customers/{doc.login.Username}/documents/{doc.Type.ToString()}/{doc.Id}";
 
-            this.method = HttpMethod.Get;
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -192,9 +192,9 @@
     {
         public CustomerContractDismissalRequest(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
-            this.url = $"/customers/{data.msisdn}/contract-dismissal";
-            this.method = HttpMethod.Get;
+            var data = this.Operation.Model as OrderConfirm;
+            this.Url = $"/customers/{data.Msisdn}/contract-dismissal";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -202,9 +202,9 @@
     {
         public CustomerContractTerminationRequest(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
-            this.url = $"/customers/{data.msisdn}/contract-termination";
-            this.method = HttpMethod.Get;
+            var data = this.Operation.Model as OrderConfirm;
+            this.Url = $"/customers/{data.Msisdn}/contract-termination";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -212,10 +212,10 @@
     {
         public CustomerBelatedPorting(OperationContext context) : base(context)
         {
-            Portation data = this.operation.model as Portation;
-            this.url = $"/customers/{data.login.username}/belated-porting?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Post;
-            this.model = data;
+            Portation data = this.Operation.Model as Portation;
+            this.Url = $"/customers/{data.Login.Username}/belated-porting?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Post;
+            this.Model = data;
         }
     }
 
@@ -223,10 +223,10 @@
     {
         public CustomerBookedProductsRequest(OperationContext context) : base(context)
         {
-            this.authRequired = true;
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/booked-products?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            this.AuthRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.Url = $"/customers/{login.Username}/booked-products?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -236,10 +236,10 @@
 
         public CustomerOptionsRequest(OperationContext context) : base(context)
         {
-            this.authRequired = true;
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.retailerId = context.principal.VoId;
-            this.url = $"/customers/{login.username}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            this.AuthRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.retailerId = context.Principal.VoId;
+            this.Url = $"/customers/{login.Username}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
 
@@ -249,10 +249,10 @@
 
         public CustomerPaymentRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.retailerId = context.principal.VoId;
-            this.authRequired = true;
-            this.url = $"/customers/{login.username}/payment?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.retailerId = context.Principal.VoId;
+            this.AuthRequired = true;
+            this.Url = $"/customers/{login.Username}/payment?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
 
@@ -262,10 +262,10 @@
 
         public CustomerPromotionsRequest(OperationContext context) : base(context)
         {
-            this.authRequired = true;
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.retailerId = context.principal.VoId;
-            this.url = $"/customers/{login.username}/bookable-products/available-promotions?market={EMarket.PUC}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            this.AuthRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.retailerId = context.Principal.VoId;
+            this.Url = $"/customers/{login.Username}/bookable-products/available-promotions?market={EMarket.PUC}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
     }
 
@@ -273,10 +273,10 @@
     {
         public CustomerBookableProductsRequest(OperationContext context) : base(context)
         {
-            this.authRequired = true;
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/bookable_products?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            this.AuthRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.Url = $"/customers/{login.Username}/bookable_products?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -284,10 +284,10 @@
     {
         public CustomerAvailablePromotions(OperationContext context) : base(context)
         {
-            this.authRequired = true;
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/bookable-products/available-promotions?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            this.AuthRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.Url = $"/customers/{login.Username}/bookable-products/available-promotions?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -298,9 +298,9 @@
     {
         public CustomerOrderTariffInitiate(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderDTO;
-            this.url = $"/customers/{data.customer.login.username}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Put;
+            var data = this.Operation.Model as OrderDTO;
+            this.Url = $"/customers/{data.Customer.Login.Username}/booked-products/tariff/initiate?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Put;
         }
     }
 
@@ -311,9 +311,9 @@
     {
         public CustomerOrderTariffDocuments(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
-            this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/documents/initiate?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            var data = this.Operation.Model as OrderConfirm;
+            this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/documents/initiate?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -324,10 +324,10 @@
     {
         public CustomerOrderTariffConfirm(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
-            this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Post;
-            this.model = data;
+            var data = this.Operation.Model as OrderConfirm;
+            this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Post;
+            this.Model = data;
         }
     }
 
@@ -338,9 +338,9 @@
     {
         public CustomerOrderServicesInitiate(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderDTO;
-            this.url = $"/customers/{data.customer.login.username}/booked-products/tariffoptions/initiate?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Put;
+            var data = this.Operation.Model as OrderDTO;
+            this.Url = $"/customers/{data.Customer.Login.Username}/booked-products/tariffoptions/initiate?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Put;
         }
     }
 
@@ -351,9 +351,9 @@
     {
         public CustomerOrderServicesDocuments(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
-            this.url = $"/customers/{data.msisdn}/booked-products/tariff/tariffoptions/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Get;
+            var data = this.Operation.Model as OrderConfirm;
+            this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/tariffoptions/{data.ProcessId}/documents?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Get;
         }
     }
 
@@ -364,10 +364,10 @@
     {
         public CustomerOrderServicesConfirm(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
-            this.url = $"/customers/{data.msisdn}/booked-products/tariff/tariffoptions/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
-            this.method = HttpMethod.Post;
-            this.model = data;
+            var data = this.Operation.Model as OrderConfirm;
+            this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/tariffoptions/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
+            this.Method = HttpMethod.Post;
+            this.Model = data;
         }
     }
 }

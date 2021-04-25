@@ -4,7 +4,7 @@
     {
         public PortfolioRequest()
         {
-            this.url = $"/portfolio";
+            this.Url = $"/portfolio";
         }
     }
 }

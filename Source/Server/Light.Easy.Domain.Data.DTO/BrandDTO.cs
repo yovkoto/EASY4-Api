@@ -25,25 +25,25 @@
 
     public class BrandDTO : BaseModelContext<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable
     {
-        public List<ProductDTO> products { get; set; } = new List<ProductDTO>();
+        public List<ProductDTO> Products { get; set; } = new List<ProductDTO>();
 
-        public List<ProductDTO> bookableProducts { get; set; } = new List<ProductDTO>();
+        public List<ProductDTO> BookableProducts { get; set; } = new List<ProductDTO>();
 
         /// <summary>
         /// all possible hardware for the brand
         /// </summary>
-        public List<HardwareDTO> hardware { get; set; }
+        public List<HardwareDTO> Hardware { get; set; }
 
-        public List<OptionDTO> options { get; set; }
+        public List<OptionDTO> Options { get; set; }
 
-        public List<OptionMapDTO> maps { get; set; }
+        public List<OptionMapDTO> Maps { get; set; }
 
         [JsonIgnore]
         public string Key
         {
             get
             {
-                return $"{this.id}:portfolio";
+                return $"{this.Id}:portfolio";
             }
         }
     }

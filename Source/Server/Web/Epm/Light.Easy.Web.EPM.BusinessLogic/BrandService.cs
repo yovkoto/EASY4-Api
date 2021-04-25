@@ -20,16 +20,16 @@
         public async Task<Brand> All()
         {
             var b = await this.mainRepository.Query()
-                .Include(x => x.products)
-                .Include(x => x.options)
-                .Include(x => x.hardware)
+                .Include(x => x.Products)
+                .Include(x => x.Options)
+                .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();
 
-            b.productHardware = this.mainRepository.GetProductHardware().ToList();
+            b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
 
-            b.maps = this.mainRepository.GetMaps().ToList();
+            b.Maps = this.mainRepository.GetMaps().ToList();
 
-            b.excludes = this.mainRepository.GetExcludes().ToList();
+            b.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return b;
         }
@@ -38,24 +38,24 @@
             => await this.mainRepository.Query().ToListAsync();
 
         public async Task<Brand> GetById(int key)
-            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.id == key);
+            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
 
         public async Task<Brand> GetByKey(string key)
         {
             var b = await this.mainRepository.Query()
-                .Where(x => x.key == key)
-                .Include(x => x.products).ThenInclude(x => x.family)
+                .Where(x => x.Key == key)
+                .Include(x => x.Products).ThenInclude(x => x.Family)
                     //.ThenInclude(z => z.productHardware)
                     //.ThenInclude(y => y.optionMaps)
-                .Include(x => x.options)
-                .Include(x => x.hardware)
+                .Include(x => x.Options)
+                .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();
 
-            b.productHardware = this.mainRepository.GetProductHardware().ToList();
+            b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
 
-            b.maps = this.mainRepository.GetMaps().ToList();
+            b.Maps = this.mainRepository.GetMaps().ToList();
 
-            b.excludes = this.mainRepository.GetExcludes().ToList();
+            b.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return b;
         }

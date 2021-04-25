@@ -69,7 +69,7 @@
                         $"product {productId} not found");
                 }
 
-                if (p.brand.key != brand)
+                if (p.Brand.Key != brand)
                 {
                     throw new EasyException(System.Net.HttpStatusCode.BadRequest,
                         Constants.ErrorCodes.Database.DataMissmatch,

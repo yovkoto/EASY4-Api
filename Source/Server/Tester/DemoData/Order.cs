@@ -47,64 +47,64 @@
 
         public static CustomerLogin OteloLoginPrepaid => new CustomerLogin
         {
-            username = "491723120289",
-            password = "wxo12345",
-            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+            Username = "491723120289",
+            Password = "wxo12345",
+            Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
         public static CustomerLogin OteloLoginPostpaid1 => new CustomerLogin
         {
-            username = "491723688338",
-            password = "wxo12345",
-            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+            Username = "491723688338",
+            Password = "wxo12345",
+            Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
         public static CustomerLogin OteloLoginPostpaid2 => new CustomerLogin
         {
-            username = "491723120289",
-            password = "wxo12345",
-            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+            Username = "491723120289",
+            Password = "wxo12345",
+            Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
         public static CustomerLogin OteloLoginPostpaidVVL => new CustomerLogin
         {
-            username = "491740334122",
-            password = "gizmo08",
-            type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
+            Username = "491740334122",
+            Password = "gizmo08",
+            Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
         public static MnpDTO BelatedMnp => new MnpDTO() { 
-            customer = new CustomerDTO() { 
+            Customer = new CustomerDTO() { 
                 firstname = "CNE",
                 surname = "Vodafone",
                 birthday = new DateTime(1980,12,21)
             },
-            provider = "D1",
-            network = "CELL_Cellway",
-            portingConsent = true
+            Provider = "D1",
+            Network = "CELL_Cellway",
+            PortingConsent = true
         };
 
         public static CustomerDTO CustomerExisting => new CustomerDTO()
         {
-            address = AddressMyCologne,
+            Address = AddressMyCologne,
             birthday = new DateTime(1976, 12, 21),
-            password = "Wxo+12345",
-            email = "dummy@avarto.de",
+            Password = "Wxo+12345",
+            Email = "dummy@avarto.de",
             firstname = "Fach",
             surname = "Handel",
-            consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 advertising = true,
                 contractTerms = true,
                 shareData = true
             },
-            payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
                 owner = "Fach Handel"
             },
-            ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
                 authority = "Bonn",
                 number = "1234567891",
@@ -114,35 +114,35 @@
         };
 
         public static ContractDTO ContractExistingPostpaid => new ContractDTO() { 
-            msisdn = "491723120289"
+            Msisdn = "491723120289"
         };
 
         public static ContractDTO ContractExistingPostpaidVVL => new ContractDTO()
         {
-            msisdn = "491740334122"
+            Msisdn = "491740334122"
         };
 
         public static CustomerDTO CustomerBnt => new CustomerDTO()
         {
-            address = AddressMyCologne,
+            Address = AddressMyCologne,
             birthday = new DateTime(1976, 12, 21),
-            password = "Wxo+12345",
-            email = "dummy@avarto.de",
+            Password = "Wxo+12345",
+            Email = "dummy@avarto.de",
             firstname = "Fach",
             surname = "Handel",
-            consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 advertising = true,
                 contractTerms = true,
                 shareData = true
             },
-            payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
                 owner = "Fach Handel"
             },
-            ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
                 authority = "Bonn",
                 number = "1234567891",
@@ -153,25 +153,25 @@
 
         public static CustomerDTO CustomerBntInt => new CustomerDTO()
         {
-            address = AddressMagmaInt,
+            Address = AddressMagmaInt,
             birthday = new DateTime(1976, 12, 21),
-            password = "Wxo+12345",
-            email = "dummy@avarto.de",
+            Password = "Wxo+12345",
+            Email = "dummy@avarto.de",
             firstname = "CNE",
             surname = "Vodafone",
-            consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 advertising = true,
                 contractTerms = true,
                 shareData = true
             },
-            payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
                 type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
                 iban = "DE02700100800030876808",
                 owner = "CNE Vodafone"
             },
-            ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
                 authority = "Bonn",
                 number = "1234567891",
@@ -182,10 +182,10 @@
 
         public static OrderDTO OteloOrderBelated => new OrderDTO()
         {
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.belatedPorting,
-            activationDate = DateTime.Now,
-            created = DateTime.Now,
-            selections =
+            ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.belatedPorting,
+            ActivationDate = DateTime.Now,
+            Created = DateTime.Now,
+            Selections =
                ((Func<TreeK<Selection>>)(() =>
                {
                    var root = new TreeK<Selection>(new Selection());
@@ -205,10 +205,10 @@
 
         public static OrderDTO OteloOrderTariffChange => new OrderDTO()
         {
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract,
-            activationDate = DateTime.Now,
-            created = DateTime.Now,
-            selections =
+            ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.updateContract,
+            ActivationDate = DateTime.Now,
+            Created = DateTime.Now,
+            Selections =
                ((Func<TreeK<Selection>>)(() =>
                {
                    var root = new TreeK<Selection>(new Selection());
@@ -228,10 +228,10 @@
 
         public static OrderDTO OteloOrderTariffOptions => new OrderDTO()
         {
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.bookService,
-            activationDate = DateTime.Now,
-            created = DateTime.Now,
-            selections =
+            ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.bookService,
+            ActivationDate = DateTime.Now,
+            Created = DateTime.Now,
+            Selections =
                ((Func<TreeK<Selection>>)(() =>
                {
                    var root = new TreeK<Selection>(new Selection() { id = "root" });
@@ -243,16 +243,16 @@
         
         public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
         {
-            config = new OrderConfigDTO()
+            Config = new OrderConfigDTO()
             {
-                msisdn = "4915110000367",
-                activationCode = "1111",
+                Msisdn = "4915110000367",
+                ActivationCode = "1111",
             },
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
-            activationDate = DateTime.Now,
-            created = DateTime.Now,
-            customer = CustomerBntInt,
-            selections =
+            ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+            ActivationDate = DateTime.Now,
+            Created = DateTime.Now,
+            Customer = CustomerBntInt,
+            Selections =
            ((Func<TreeK<Selection>>)(() =>
            {
                var root = new TreeK<Selection>(new Selection());
@@ -265,17 +265,17 @@
         };
 
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
-            id = Guid.NewGuid(),
-            config = new OrderConfigDTO()
+            Id = Guid.NewGuid(),
+            Config = new OrderConfigDTO()
             {
-                msisdn = "491620041035", //"491620041382",
-                activationCode = "1111",
+                Msisdn = "491620041035", //"491620041382",
+                ActivationCode = "1111",
             },
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
-            activationDate = DateTime.Now,
-            created = DateTime.Now,
-            customer = CustomerBntInt,
-            selection = new Tree() { 
+            ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+            ActivationDate = DateTime.Now,
+            Created = DateTime.Now,
+            Customer = CustomerBntInt,
+            Selection = new Tree() { 
                 children= new List<Tree>() {
                     new Tree("55") {
                         children = new List<Tree>() {
@@ -292,23 +292,23 @@
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            mnp = new MnpDTO()
+            Mnp = new MnpDTO()
             {
-                provider = "ALPH_Alphatel",
-                network = "O2",
+                Provider = "ALPH_Alphatel",
+                Network = "O2",
                 differentCustomer = false,
-                customer = CustomerBntInt,
+                Customer = CustomerBntInt,
                 portingDateType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
             },
-            config = new OrderConfigDTO()
+            Config = new OrderConfigDTO()
             {
-                msisdn = "491775000488"
+                Msisdn = "491775000488"
             },
-            customer = CustomerBntInt,
-            activationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
-            activationDate = DateTime.Now,
-            created = DateTime.Now,
-            selections =
+            Customer = CustomerBntInt,
+            ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
+            ActivationDate = DateTime.Now,
+            Created = DateTime.Now,
+            Selections =
                        ((Func<TreeK<Selection>>)(() =>
                        {
                            var root = new TreeK<Selection>(new Selection());
@@ -330,11 +330,11 @@
             {
                 return new OrderDTO()
                 {
-                    brandId = BrandKeys.Cable,
-                    activationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
-                    activationDate = DateTime.Now,
-                    created = DateTime.Now,
-                    selections =
+                    BrandId = BrandKeys.Cable,
+                    ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
+                    ActivationDate = DateTime.Now,
+                    Created = DateTime.Now,
+                    Selections =
                        ((Func<TreeK<Selection>>)(() =>
                        {
                            var root = new TreeK<Selection>(new Selection());
@@ -358,42 +358,42 @@
 
         public static ContractDTO OteloContract => new ContractDTO()
         {
-            contractId = "111111",
-            created = DateTime.Now,
-            bookedProduct = new ProductDTO()
+            ContractId = "111111",
+            Created = DateTime.Now,
+            BookedProduct = new ProductDTO()
             {
-                id = "3",
+                Id = "3",
                 hardware = new List<HardwareDTO>() {
                             new HardwareDTO() {
-                                id = "SIM",
-                                options = new List<OptionDTO>() {
-                                    new OptionDTO() { id = "mutli" },
-                                    new OptionDTO() { id = "home" }
+                                Id = "SIM",
+                                Options = new List<OptionDTO>() {
+                                    new OptionDTO() { Id = "mutli" },
+                                    new OptionDTO() { Id = "home" }
                                 }
                             }
                         }
             },
-            bookableProducts = new List<ProductDTO>() {
+            BookableProducts = new List<ProductDTO>() {
                          new ProductDTO() {
-                            id = "31",
+                            Id = "31",
                             hardware = new List<HardwareDTO>() {
                                 new HardwareDTO() {
-                                    id = "SIM",
-                                    options = new List<OptionDTO>() {
-                                        new OptionDTO() { id = "mutli" },
-                                        new OptionDTO() { id = "home" }
+                                    Id = "SIM",
+                                    Options = new List<OptionDTO>() {
+                                        new OptionDTO() { Id = "mutli" },
+                                        new OptionDTO() { Id = "home" }
                                     }
                                 }
                             }
                         },
                         new ProductDTO() {
-                            id = "32",
+                            Id = "32",
                             hardware = new List<HardwareDTO>() {
                                 new HardwareDTO() {
-                                    id = "SIM",
-                                    options = new List<OptionDTO>() {
-                                        new OptionDTO() { id = "mutli" },
-                                        new OptionDTO() { id = "home" }
+                                    Id = "SIM",
+                                    Options = new List<OptionDTO>() {
+                                        new OptionDTO() { Id = "mutli" },
+                                        new OptionDTO() { Id = "home" }
                                     }
                                 }
                             }
@@ -403,16 +403,16 @@
 
         public static ProcessDTO OteloBntProcess => new ProcessDTO()
         {
-            id = Guid.NewGuid(),
-            orders = new List<OrderDTO>()
+            Id = Guid.NewGuid(),
+            Orders = new List<OrderDTO>()
                     {
                         DemoOrder.OteloOrderBnt, 
                         //DemoOrder.OteloOrderBntMnp,
                         //DemoOrder.OteloOrderPrepaidBnt,
                     },
-            creator = "9999999-004",
-            created = DateTime.Now,
-            customer = DemoOrder.CustomerBnt
+            Creator = "9999999-004",
+            Created = DateTime.Now,
+            Customer = DemoOrder.CustomerBnt
         };
 
         public static ProcessDTO CableBntProcess
@@ -421,13 +421,13 @@
             {
                 return new ProcessDTO()
                 {
-                    orders = new List<OrderDTO>()
+                    Orders = new List<OrderDTO>()
                     {
                         DemoOrder.CableOrderBnt
                     },
-                    creator = "9999999-004",
-                    created = DateTime.Now,
-                    customer = DemoOrder.CustomerBnt
+                    Creator = "9999999-004",
+                    Created = DateTime.Now,
+                    Customer = DemoOrder.CustomerBnt
                 };
             }
         }
@@ -440,12 +440,12 @@
             {
                 ProcessDTO p = new ProcessDTO()
                 {
-                    customer = DemoOrder.CustomerBnt,
-                    creator = "9999999-006",
-                    created = DateTime.Now,
+                    Customer = DemoOrder.CustomerBnt,
+                    Creator = "9999999-006",
+                    Created = DateTime.Now,
                 };
 
-                p.customer.contracts = new List<ContractDTO>() {
+                p.Customer.Contracts = new List<ContractDTO>() {
                     DemoOrder.OteloContract
                 };
 

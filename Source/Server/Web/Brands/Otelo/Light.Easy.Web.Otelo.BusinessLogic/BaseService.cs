@@ -46,7 +46,7 @@
 
         protected IApiRequest PrepareRequest(IApiRequest request, AuthToken authorization = null)
         {
-            if (request.authRequired)
+            if (request.AuthRequired)
             {
                 this.AppendSecurity(request, authorization);
             }
@@ -56,25 +56,25 @@
 
         protected void AppendSecurity(IApiRequest request, AuthToken authorization)
         {
-            if (request.headers == null)
-                request.headers = new System.Collections.Generic.Dictionary<string, string>();
+            if (request.Headers == null)
+                request.Headers = new System.Collections.Generic.Dictionary<string, string>();
 
-            request.headers.Add(Constants.Security.Authorization, "Bearer " + authorization.token.accessToken);
+            request.Headers.Add(Constants.Security.Authorization, "Bearer " + authorization.Token.AccessToken);
         }
 
         public async Task<T> RunWithAuth<T>(OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
             //load the process for this customer
-            var process = await this.bookingService.GetProcessForExistingCustomerAsync(context.id);
+            var process = await this.bookingService.GetProcessForExistingCustomerAsync(context.Id);
 
             //get token
             var token = await this.tokenRepository.Get(context.Clone(process.GetLogin()));
 
             // append the client-context to context so it is accessible in further operations
-            context.clientContext = new ClientContext()
+            context.ClientContext = new ClientContext()
             {
-                clientId = process.customer.contracts[0].msisdn
+                ClientId = process.Customer.Contracts[0].Msisdn
             };
 
             //run the function with auth
@@ -97,12 +97,12 @@
             EJournalType type,
             string text) {
 
-            this.journalService.Publish(context.principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
+            this.journalService.Publish(context.Principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
-                username = context.principal.Username,
+                username = context.Principal.Username,
                 container = ContainerContext.Current.Configuration.AppKey,
                 status = status,
-                operationId = context.id,
+                operationId = context.Id,
                 type = type,
                 text = text
             });

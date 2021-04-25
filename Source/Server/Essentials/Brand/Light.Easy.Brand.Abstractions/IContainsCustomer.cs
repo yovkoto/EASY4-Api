@@ -4,6 +4,6 @@
 
     public interface IContainsCustomer
     {
-        CustomerLogin login { get; set; }
+        CustomerLogin Login { get; set; }
     }
 }

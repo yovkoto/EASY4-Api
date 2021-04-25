@@ -15,12 +15,12 @@
             this.CreateMap<ProcessDTO, Process>();
 
             this.CreateMap<OrderDTO, Order>()
-                .ForMember(t => t.msisdn, s => s.MapFrom(d => d.config.msisdn))
-                .ForMember(t => t.imei, s => s.MapFrom(d => d.config.imei))
-                .ForMember(t => t.activationCode, s => s.MapFrom(d => d.config.activationCode))
-                .ForMember(t => t.products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
+                .ForMember(t => t.Msisdn, s => s.MapFrom(d => d.Config.Msisdn))
+                .ForMember(t => t.Imei, s => s.MapFrom(d => d.Config.Imei))
+                .ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
+                .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
                 {
-                    return (ICollection<Product>)x.products;
+                    return (ICollection<Product>)x.Products;
                 }));
 
             //.BeforeMap((s, d) =>
@@ -49,31 +49,31 @@
             this.CreateMap<ContractDTO, Contract>();
 
             this.CreateMap<ProductDTO, Product>()
-                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].id))
-                .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
-                .ForMember(t => t.id, s => s.Ignore());
+                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].Id))
+                .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
+                .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookableProduct>()
-                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].id))
-                .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
-                .ForMember(t => t.bookableHardware, s => s.MapFrom(d => d.hardware == null ? null : d.hardware.Select(x => new Hardware() { hardwareId = x.id })))
-                .ForMember(t => t.id, s => s.Ignore());
+                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].Id))
+                .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
+                .ForMember(t => t.BookableHardware, s => s.MapFrom(d => d.hardware == null ? null : d.hardware.Select(x => new Hardware() { HardwareId = x.Id })))
+                .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookedProduct>()
-                .ForMember(t => t.hardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].id))
-                .ForMember(t => t.productId, s => s.MapFrom(d => d.id))
-                .ForMember(t => t.options, s => s.MapFrom(d => d.options))
-                .ForMember(t => t.id, s => s.Ignore());
+                .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.hardware == null || d.hardware.Count == 0 ? null : d.hardware[0].Id))
+                .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
+                .ForMember(t => t.Options, s => s.MapFrom(d => d.options))
+                .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<HardwareContractDTO, HardwareContract>()
-                .ForMember(t => t.statusKey, s => s.MapFrom(d => d.statusKey.ToString()));
+                .ForMember(t => t.StatusKey, s => s.MapFrom(d => d.StatusKey.ToString()));
 
             this.CreateMap<BookableConditionDTO, BookableCondition>();
 
             this.CreateMap<OptionDTO, Option>()
-                .ForMember(t => t.optionId, s => s.MapFrom(d => d.id))
-                .ForMember(t => t.promotionContext, s => s.MapFrom(d => d.context))
-                .ForMember(t => t.id, s => s.Ignore());
+                .ForMember(t => t.OptionId, s => s.MapFrom(d => d.Id))
+                .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
+                .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<MnpDTO, Mnp>();
 
@@ -85,9 +85,9 @@
             this.CreateMap<Order, OrderDTO>()
                 .AfterMap((s, t) =>
                 {
-                    t.config = new OrderConfigDTO()
+                    t.Config = new OrderConfigDTO()
                     {
-                        msisdn = s.msisdn
+                        Msisdn = s.Msisdn
                     };
                 });
 

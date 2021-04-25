@@ -13,7 +13,7 @@
 
     public class ContractConfiguration
     {
-        public string targetVvlTariff { get; set; }
+        public string TargetVvlTariff { get; set; }
 
         public bool VVLSimOnlyDisabled { get; set; } = false;
 

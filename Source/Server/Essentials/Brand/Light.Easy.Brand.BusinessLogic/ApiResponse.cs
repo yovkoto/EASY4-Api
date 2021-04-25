@@ -12,14 +12,14 @@
     {
         public T data { get; set; }
 
-        public Dictionary<string, string> headers { get; set; }
+        public Dictionary<string, string> Headers { get; set; }
 
         public string GetHeaders()
         {
-            if (this.headers == null)
+            if (this.Headers == null)
                 return null;
 
-            return string.Join(Defaults.DefaultListSeparator, this.headers.Select(x => $"{x.Key}={x.Value}").ToList());
+            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
     }
 }

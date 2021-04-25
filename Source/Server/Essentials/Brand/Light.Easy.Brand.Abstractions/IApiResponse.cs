@@ -5,13 +5,13 @@
 
     public interface IApiResponse<T>
     {
-        T data { get; set; }
+        T Data { get; set; }
 
-        ApiError error { get; set; }
+        ApiError Error { get; set; }
 
-        bool ok { get; set; }
+        bool Ok { get; set; }
 
-        Dictionary<string, string> headers { get; set; }
+        Dictionary<string, string> Headers { get; set; }
 
         string GetHeaders();
     }

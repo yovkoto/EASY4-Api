@@ -6,6 +6,6 @@
     public class AddressResponse : CableBaseResponse, IApiResponse<ServiceAddresses>
     {
         //public List<Address> data { get; set; }
-        public new ServiceAddresses data { get; set; }
+        public new ServiceAddresses Data { get; set; }
     }
 }

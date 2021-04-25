@@ -7,60 +7,60 @@
 
     public class CustomerDTO : Person
     {
-        public string email { get; set; }
+        public string Email { get; set; }
 
-        public string email2 { get; set; }
+        public string Email2 { get; set; }
 
-        public string password { get; set; }
+        public string Password { get; set; }
 
-        public string customerId { get; set; }
+        public string CustomerId { get; set; }
 
-        public EMarket market { get; set; }
+        public EMarket Market { get; set; }
 
-        public string emailStatus { get; set; }
-
-        /// <summary>
-        /// used for: otelo
-        /// </summary>
-        public string securityQuestion { get; set; }
+        public string EmailStatus { get; set; }
 
         /// <summary>
         /// used for: otelo
         /// </summary>
-        public string securityAnswer { get; set; }
+        public string SecurityQuestion { get; set; }
 
-        public List<ContractDTO> contracts { get; set; } = new List<ContractDTO>();
+        /// <summary>
+        /// used for: otelo
+        /// </summary>
+        public string SecurityAnswer { get; set; }
 
-        public Address address { get; set; }
+        public List<ContractDTO> Contracts { get; set; } = new List<ContractDTO>();
 
-        public Evn evn { get; set; }
+        public Address Address { get; set; }
 
-        public OrderDelivery delivery { get; set; }
+        public Evn Evn { get; set; }
 
-        public OrderBilling billing { get; set; }
+        public OrderDelivery Delivery { get; set; }
 
-        public OrderInstallation inst { get; set; }
+        public OrderBilling Billing { get; set; }
 
-        public Domain.Shared.Models.PaymentDTO payment { get; set; }
+        public OrderInstallation Inst { get; set; }
 
-        public Identification ident { get; set; }
+        public Domain.Shared.Models.PaymentDTO Payment { get; set; }
+
+        public Identification Ident { get; set; }
 
         /// <summary>
         /// This model will be sent from UI
         /// </summary>
-        public OrderConsent consent { get; set; }
+        public OrderConsent Consent { get; set; }
 
         /// <summary>
         /// Willbe filled by backend api and send to UI
         /// </summary>
-        public CustomerConsents consents { get; set; }
+        public CustomerConsents Consents { get; set; }
 
-        public List<DocumentDTO> documents { get; set; } = new List<DocumentDTO>();
+        public List<DocumentDTO> Documents { get; set; } = new List<DocumentDTO>();
 
-        public Tel mobilePhone { get; set; }
+        public Tel MobilePhone { get; set; }
 
-        public CustomerLogin login { get; set; }
+        public CustomerLogin Login { get; set; }
 
-        public List<CustomerActivityDTO> activities { get; set; }
+        public List<CustomerActivityDTO> Activities { get; set; }
     }
 }

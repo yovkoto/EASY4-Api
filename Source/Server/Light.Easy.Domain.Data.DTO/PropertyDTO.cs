@@ -4,6 +4,6 @@ namespace Light.Easy.Domain.Data.DTO
 {
     public class PropertyDTO : BaseModel<string>
     {
-        public string value { get; set; }
+        public string Value { get; set; }
     }
 }

@@ -4,17 +4,17 @@
 
     public class Document
     {
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public string date { get; set; }
+        public string Date { get; set; }
 
-        public string contentType { get; set; }
+        public string ContentType { get; set; }
 
         /// <summary>
         /// represents the binary document as base64 string
         /// </summary>
-        public string content { get; set; }
+        public string Content { get; set; }
 
-        public EDocumentType type { get; set; }
+        public EDocumentType Type { get; set; }
     }
 }

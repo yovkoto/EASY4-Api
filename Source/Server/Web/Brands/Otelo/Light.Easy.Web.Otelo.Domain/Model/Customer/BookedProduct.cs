@@ -49,12 +49,12 @@
         {
             foreach (var t in this.tariffs)
             {
-                t.availability = new List<string>();
+                t.Availability = new List<string>();
 
-                t.bookableTariffoptions = t.options; // == null ? null : t.options.ToDictionary(k => k.id, v => v);
+                t.BookableTariffoptions = t.Options; // == null ? null : t.options.ToDictionary(k => k.id, v => v);
 
                 //todo: add the others
-                t.availability.Add("presales");
+                t.Availability.Add("presales");
             }
 
             return this.tariffs;

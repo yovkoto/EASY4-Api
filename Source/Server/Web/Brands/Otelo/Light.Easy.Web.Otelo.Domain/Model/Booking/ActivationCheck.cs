@@ -11,9 +11,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Booking
     public class ActivationCheckRemote
     {
         [JsonProperty("activation_code")]
-        public string code { get; set; }
+        public string Code { get; set; }
 
         [JsonProperty("pplus_token")]
-        public string token { get; set; }
+        public string Token { get; set; }
     }
 }

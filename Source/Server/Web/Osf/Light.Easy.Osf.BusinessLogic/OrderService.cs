@@ -30,9 +30,9 @@
 
         public async Task<bool> MakeOrder(OperationContext context)
         {
-            context.model = JsonConvert.DeserializeObject<OrderDTO>(context.model.ToString());
+            context.Model = JsonConvert.DeserializeObject<OrderDTO>(context.Model.ToString());
 
-            var orderModel = context.model as OrderDTO;
+            var orderModel = context.Model as OrderDTO;
             orderModel = await this.UpdateOrder(orderModel); // We load prices and names
 
             var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel); // map to lig document request model
@@ -47,7 +47,7 @@
 
         public async Task<OrderDTO> UpdateOrder(OrderDTO order)
         {
-            var rawData = await this.GetRawData(order.selections);
+            var rawData = await this.GetRawData(order.Selections);
 
             var repeatebleRawData = rawData
                 .Where(x => x.priceRepeated != default)
@@ -69,9 +69,9 @@
 
             var totalData = this.GetTotalData(concatData);
 
-            this.UpdateDFS(order.selections, concatData, rawData);
+            this.UpdateDFS(order.Selections, concatData, rawData);
 
-            order.totalPrices = totalData;
+            order.TotalPrices = totalData;
 
             return order;
         }
@@ -232,11 +232,11 @@
 
                 if (node.value.id != "root" && tempData.ContainsKey(node.value.id))
                 {
-                    node.value.prices = tempData[node.value.id];
+                    node.value.Prices = tempData[node.value.id];
 
                     var modelWithUpdatedProps = rawData.FirstOrDefault(x => x.id == node.value.id);
 
-                    node.value.type = modelWithUpdatedProps.packageSubtypeId;
+                    node.value.Type = modelWithUpdatedProps.packageSubtypeId;
                     node.value.name = modelWithUpdatedProps.displayNameCart;
                 }
             }

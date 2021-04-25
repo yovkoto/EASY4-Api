@@ -17,15 +17,15 @@
             {
                 PackageType = CableContractTypePackageType.KIP, // TODO ?
                 LegalPartnerId = CableContractTypeLegalPartnerId.VKD, //  TODO ?
-                Tariff = new CableContractTypeTariff[source.selections.children.Count]
+                Tariff = new CableContractTypeTariff[source.Selections.children.Count]
             }; // one contract per order
 
             List<Selection> allHardware = new List<Selection>();
 
             // first element is root -> root.Children is the products selected (tariff)
-            for (int i = 0; i < source.selections.children.Count; i++)
+            for (int i = 0; i < source.Selections.children.Count; i++)
             {
-                var product = source.selections.children[i];
+                var product = source.Selections.children[i];
                 var prodVal = product.value;
 
                 var hardwares = product.children;

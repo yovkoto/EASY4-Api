@@ -5,6 +5,6 @@
 
     public class PromotionsResponse : OteloBaseResponse, IApiResponse<PromotionList>
     {
-        public new PromotionList data { get; set; }
+        public new PromotionList Data { get; set; }
     }
 }

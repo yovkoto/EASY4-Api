@@ -82,7 +82,7 @@
                     .Then(x =>
                     {
                         Console.WriteLine("Accepted:" + x.Data.ListenerId);
-                        x.Instance.ApplyState(new BrandDTO() { id = x.Data.RequestId, state = Domain.Common.Enums.ERequestState.running });
+                        x.Instance.ApplyState(new BrandDTO() { Id = x.Data.RequestId, State = Domain.Common.Enums.ERequestState.running });
                     }),
                 //When(this.RequestExpired)
                 //    .Then(x=>{

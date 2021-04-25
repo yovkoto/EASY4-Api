@@ -14,16 +14,16 @@
         public LogJournal() {
         }
 
-        public Guid operationId { get; set; }
+        public Guid OperationId { get; set; }
 
-        public string container { get; set; }
+        public string Container { get; set; }
 
-        public string username { get; set; }
+        public string Username { get; set; }
 
-        public string text { get; set; }
+        public string Text { get; set; }
 
-        public int status { get; set; }
+        public int Status { get; set; }
 
-        public int type { get; set; }
+        public int Type { get; set; }
     }
 }

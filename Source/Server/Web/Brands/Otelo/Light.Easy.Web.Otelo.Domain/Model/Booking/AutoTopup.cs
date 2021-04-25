@@ -7,10 +7,10 @@
 
     public class AutoTopup
     {
-        public int amount { get; set; }
+        public int Amount { get; set; }
 
-        public EAutotopupType type { get; set; }
+        public EAutotopupType Type { get; set; }
 
-        public int trigger { get; set; }
+        public int Trigger { get; set; }
     }
 }

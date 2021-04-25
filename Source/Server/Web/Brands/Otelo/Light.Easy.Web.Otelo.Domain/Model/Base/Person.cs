@@ -9,18 +9,18 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
     public class Person : BaseModel<object>
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public EGender gender { get; set; }
+        public EGender Gender { get; set; }
 
         [JsonProperty("academic_title")]
-        public string academicTitle { get; set; }
+        public string AcademicTitle { get; set; }
 
         [JsonProperty("first_name")]
-        public string firstname { get; set; }
+        public string Firstname { get; set; }
 
         [JsonProperty("last_name")]
-        public string surname { get; set; }
+        public string Surname { get; set; }
 
         [JsonProperty("birth_date")]
-        public string birthDate { get; set; }
+        public string BirthDate { get; set; }
     }
 }

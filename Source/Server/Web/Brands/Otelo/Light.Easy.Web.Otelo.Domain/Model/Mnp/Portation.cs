@@ -8,20 +8,20 @@
     public class Portation : Base.Person, IContainsCustomer
     {
         [JsonProperty("porting_msisdn")]
-        public string msisdn { get; set; }
+        public string Msisdn { get; set; }
 
         [JsonProperty("network_key")]
-        public string network { get; set; }
+        public string Network { get; set; }
 
         [JsonProperty("provider_key")]
-        public string provider { get; set; }
+        public string Provider { get; set; }
 
         [JsonProperty("porting_date_type")]
-        public EPortingDateType portingDateType { get; set; }
+        public EPortingDateType PortingDateType { get; set; }
 
         [JsonProperty("porting_consent")]
-        public bool portingConsent { get; set; }
+        public bool PortingConsent { get; set; }
 
-        public CustomerLogin login { get; set; }
+        public CustomerLogin Login { get; set; }
     }
 }

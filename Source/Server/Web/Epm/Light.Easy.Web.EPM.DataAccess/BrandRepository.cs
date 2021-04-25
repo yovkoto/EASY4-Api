@@ -39,7 +39,7 @@
 
         protected override int GetKey(Brand entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override DbContext GetDbContext()

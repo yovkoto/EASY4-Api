@@ -4,17 +4,17 @@
 
     public class Address
     {
-        public string houseNumber { get; set; }
+        public string HouseNumber { get; set; }
 
-        public string street { get; set; }
+        public string Street { get; set; }
 
         [JsonProperty("house_number")]
-        public string nr { get; set; }
+        public string Nr { get; set; }
 
-        public string zip { get; set; }
+        public string Zip { get; set; }
 
-        public string city { get; set; }
+        public string City { get; set; }
 
-        public string supplement { get; set; }
+        public string Supplement { get; set; }
     }
 }

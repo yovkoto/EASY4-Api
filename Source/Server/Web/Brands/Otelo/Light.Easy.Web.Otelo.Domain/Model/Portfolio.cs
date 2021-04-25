@@ -4,6 +4,6 @@
 
     public class Portfolio
     {
-        public EMarket market { get; set; }
+        public EMarket Market { get; set; }
     }
 }

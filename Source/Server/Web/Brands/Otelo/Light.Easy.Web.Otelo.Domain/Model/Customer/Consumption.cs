@@ -6,6 +6,6 @@
     public class Consumption : ConsumptionDTO
     {
         [JsonProperty("sms_and_voice")]
-        public new ConsumptionItem smsAndVoice { get; set; }
+        public new ConsumptionItem SmsAndVoice { get; set; }
     }
 }

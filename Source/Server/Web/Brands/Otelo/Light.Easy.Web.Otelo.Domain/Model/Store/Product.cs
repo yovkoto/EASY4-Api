@@ -7,41 +7,41 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
     public class Product
     {
         [JsonProperty("tariff_identifier")]
-        public int? id { get; set; }
+        public int? Id { get; set; }
 
         [JsonProperty("base_tariff_id")]
-        public string baseTariffId { get; set; }
+        public string BaseTariffId { get; set; }
 
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public EMarket? market { get; set; }
+        public EMarket? Market { get; set; }
 
-        public Article article { get; set; }
+        public Article Article { get; set; }
 
         [JsonProperty("hardware_info")]
-        public Hardware hardwareInfo { get; set; }
+        public Hardware HardwareInfo { get; set; }
 
         [JsonProperty("hardware_classes")]
-        public List<Hardware> hardware { get; set; }
+        public List<Hardware> Hardware { get; set; }
 
         [JsonProperty("availability_restrictions")]
-        public AvailabilityRestrictions availabilityRestrictions { get; set; }
+        public AvailabilityRestrictions AvailabilityRestrictions { get; set; }
 
-        public List<Promotion> promotions { get; set; }
+        public List<Promotion> Promotions { get; set; }
 
         [JsonProperty("tariffoptions")]
-        public List<TariffOption> options { get; set; }
+        public List<TariffOption> Options { get; set; }
 
         [JsonIgnore]
         public bool CanMnp
         {
             get
             {
-                if (this.availabilityRestrictions == null)
+                if (this.AvailabilityRestrictions == null)
                     return true;
                 else
                 {
-                    return this.availabilityRestrictions.mnp == EAvailabilityMnp.MNP;
+                    return this.AvailabilityRestrictions.mnp == EAvailabilityMnp.MNP;
                 }
             }
         }

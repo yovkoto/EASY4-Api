@@ -4,12 +4,12 @@
 
     public class OrderIdentification
     {
-        public string url { get; set; }
+        public string Url { get; set; }
 
         [JsonProperty("action_id")]
-        public string actionId { get; set; }
+        public string ActionId { get; set; }
 
         [JsonProperty("ident_provider")]
-        public string identProvider { get; set; }
+        public string IdentProvider { get; set; }
     }
 }

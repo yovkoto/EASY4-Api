@@ -6,9 +6,9 @@
     {
         public AddressRequest(OperationContext context)
         {
-            var model = context.model as Easy.Domain.Shared.Models.Address;
-            this.operation = context;
-            this.url = $"/serviceaddresses?zipcode={model.zip}&street={model.street}&houseNumber={model.nr}&city={model.city}";
+            var model = context.Model as Easy.Domain.Shared.Models.Address;
+            this.Operation = context;
+            this.Url = $"/serviceaddresses?zipcode={model.zip}&street={model.street}&houseNumber={model.nr}&city={model.city}";
         }
     }
 }

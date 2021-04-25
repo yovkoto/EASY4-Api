@@ -6,10 +6,10 @@ namespace Light.Easy.Web.Otelo.Domain.Request
     {
         public ContractTerminateRequest(OperationContext operation) : base(operation)
         {
-            this.model = operation.model;
-            this.url = $"/customers/{operation.clientContext.clientId}/contract-termination/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.authRequired = true;
+            this.Model = operation.Model;
+            this.Url = $"/customers/{operation.ClientContext.ClientId}/contract-termination/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.AuthRequired = true;
         }
     }
 
@@ -17,10 +17,10 @@ namespace Light.Easy.Web.Otelo.Domain.Request
     {
         public ContractDismissalRequest(OperationContext operation) : base(operation)
         {
-            this.model = operation.model;
-            this.url = $"/customers/{operation.clientContext.clientId}/contract-dismissal/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.authRequired = true;
+            this.Model = operation.Model;
+            this.Url = $"/customers/{operation.ClientContext.ClientId}/contract-dismissal/?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.AuthRequired = true;
         }
     }
 }

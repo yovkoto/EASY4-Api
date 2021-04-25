@@ -14,18 +14,18 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Customer
     {
         [JsonProperty("email_validation_status")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EEmailConfirmationStatus status { get; set; }
+        public EEmailConfirmationStatus Statuss { get; set; }
 
-        public string email { get; set; }
+        public string Email { get; set; }
 
-        public string token { get; set; }
+        public string Token { get; set; }
 
         [JsonProperty("client_customer_id")]
-        public string customerId { get; set; }
+        public string CustomerId { get; set; }
 
-        public string birthdate { get; set; }
+        public string Birthdate { get; set; }
 
         [JsonProperty("solicitor_id")]
-        public string solicitorId { get; set; }
+        public string SolicitorId { get; set; }
     }
 }

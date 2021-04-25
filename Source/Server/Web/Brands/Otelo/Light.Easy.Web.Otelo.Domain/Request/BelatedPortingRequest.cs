@@ -6,8 +6,8 @@
     {
         public BelatedPortingRequest(OperationContext operation) : base(operation)
         {
-            this.url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.Url = $"/product-order/initiate?channel={OteloBaseRequest.Channel}";// &retailerId={operation.principal.VoId}";
+            this.Method = System.Net.Http.HttpMethod.Post;
         }
     }
 }

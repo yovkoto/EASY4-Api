@@ -5,6 +5,6 @@
 
     public class ContractSummaryResponse : CableBaseResponse, IApiResponse<ContractSummary>
     {
-        ContractSummary IApiResponse<ContractSummary>.data { get; set; }
+        ContractSummary IApiResponse<ContractSummary>.Data { get; set; }
     }
 }

@@ -11,8 +11,4 @@
     <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Domain\Light.Easy.Brand.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Model\Payment\" />
-  </ItemGroup>
-
 </Project>

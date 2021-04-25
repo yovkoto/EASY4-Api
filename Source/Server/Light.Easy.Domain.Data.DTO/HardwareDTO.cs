@@ -10,13 +10,13 @@
 
     public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>
     {
-        public string osfKey { get; set; }
+        public string OsfKey { get; set; }
 
-        public EBusinessCase businessCase { get; set; }
+        public EBusinessCase BusinessCase { get; set; }
 
-        public EActivationType activationType { get; set; }
+        public EActivationType ActivationType { get; set; }
 
-        public List<OptionDTO> options { get; set; } = new List<OptionDTO>();
+        public List<OptionDTO> Options { get; set; } = new List<OptionDTO>();
     }
 
     public enum EHardwareContractStatus
@@ -27,28 +27,28 @@
     /// </summary>
     public class HardwareContractDTO
     {
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public string imei { get; set; }
+        public string Imei { get; set; }
 
-        public int? basicFee { get; set; }
+        public int? BasicFee { get; set; }
 
         [JsonProperty("status_key")]
         [JsonConverter(typeof(StringEnumConverter))]
-        public EHardwareContractStatus statusKey { get; set; }
+        public EHardwareContractStatus StatusKey { get; set; }
 
         [JsonProperty("contract_start_date")]
-        public string contractStartDate { get; set; }
+        public string ContractStartDate { get; set; }
 
         [JsonProperty("termination_date")]
-        public string terminationDate { get; set; }
+        public string TerminationDate { get; set; }
 
         [JsonIgnore]
         public DateTime? Termination
         {
             get
             {
-                if (string.IsNullOrEmpty(terminationDate))
+                if (string.IsNullOrEmpty(TerminationDate))
                 {
                     return null;
                 }
@@ -56,7 +56,7 @@
                 {
                     DateTime d;
 
-                    if (DateTime.TryParse(terminationDate, out d))
+                    if (DateTime.TryParse(TerminationDate, out d))
                     {
                         return d;
                     }
@@ -71,7 +71,7 @@
         {
             get
             {
-                if (string.IsNullOrEmpty(contractStartDate))
+                if (string.IsNullOrEmpty(ContractStartDate))
                 {
                     return null;
                 }
@@ -79,7 +79,7 @@
                 {
                     DateTime d;
 
-                    if (DateTime.TryParse(contractStartDate, out d))
+                    if (DateTime.TryParse(ContractStartDate, out d))
                     {
                         return d;
                     }
@@ -94,7 +94,7 @@
         {
             get
             {
-                return DateTime.Parse(contractStartDate);
+                return DateTime.Parse(ContractStartDate);
             }
         }
     }

@@ -11,21 +11,21 @@ namespace Light.Easy.Web.EPM.BusinessLogic
             this.CreateMap<ProductFamily, ProductFamilyDTO>();
 
             this.CreateMap<Product, ProductDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.key))
-                .ForPath(t => t.config.family, s => s.MapFrom(d => d.family));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
+                .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
            
             this.CreateMap<Option, OptionDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.key));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
             
             this.CreateMap<Hardware, HardwareDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.key));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
             this.CreateMap<ProductProperty, PropertyDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.property.name))
-                .ForMember(t => t.value, s => s.MapFrom(d => d.value));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Property.Name))
+                .ForMember(t => t.Value, s => s.MapFrom(d => d.Value));
 
             this.CreateMap<int, FeeDTO>()
-                .ForMember(t => t.price, s => s.MapFrom(d => d));
+                .ForMember(t => t.Price, s => s.MapFrom(d => d));
         }
     }
 }

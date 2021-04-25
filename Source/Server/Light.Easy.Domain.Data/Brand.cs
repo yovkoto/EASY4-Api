@@ -9,19 +9,19 @@
     {
         public const string Schema = "epm";
 
-        public ICollection<Product> products { get; set; }
+        public ICollection<Product> Products { get; set; }
 
-        public ICollection<Option> options { get; set; }
+        public ICollection<Option> Options { get; set; }
 
-        public ICollection<Hardware> hardware { get; set; }
-
-        [NotMapped]
-        public List<ProductHardware> productHardware { get; set; }
+        public ICollection<Hardware> Hardware { get; set; }
 
         [NotMapped]
-        public List<OptionMap> maps { get; set; }
+        public List<ProductHardware> ProductHardware { get; set; }
 
         [NotMapped]
-        public List<OptionExclude> excludes { get; set; }
+        public List<OptionMap> Maps { get; set; }
+
+        [NotMapped]
+        public List<OptionExclude> Excludes { get; set; }
     }
 }

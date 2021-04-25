@@ -9,43 +9,43 @@
 
     public abstract class BaseModel
     {
-        public EasyException error { get; protected set; }
+        public EasyException Error { get; protected set; }
     }
 
     public class BaseModelBooking<TKey> : BaseModelContext<TKey>
     {
-        public TooltipDTO tooltip { get; set; }
+        public TooltipDTO Tooltip { get; set; }
 
-        public FeeDTO activationFee { get; set; }
+        public FeeDTO ActivationFee { get; set; }
 
-        public FeeDTO monthlyFee { get; set; }
+        public FeeDTO MonthlyFee { get; set; }
 
-        public ConfigDTO config { get; set; }
+        public ConfigDTO Config { get; set; }
     }
 
     public class BaseModelContext<TKey> : BaseModel<TKey> { 
-        public object context { get; set; }
+        public object Context { get; set; }
     }
 
     public abstract class BaseModel<TKey> : BaseModel, IAuditInfo
     {
         [Key]
         [JsonProperty("id")]
-        public TKey id { get; set; }
+        public TKey Id { get; set; }
 
         [JsonProperty("name")]
-        public string name { get; set; }
+        public string Name { get; set; }
 
         [JsonIgnore]
-        public string creator { get; set; }
+        public string Creator { get; set; }
 
         [JsonIgnore]
-        public DateTime created { get; set; }
+        public DateTime Created { get; set; }
 
         [JsonIgnore]
-        public DateTime? changed { get; set; }
+        public DateTime? Changed { get; set; }
 
-        public ERequestState state { get; set; }
+        public ERequestState State { get; set; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported
@@ -56,7 +56,7 @@
         {
             if (this is IContainsError)
             {
-                this.error = error;
+                this.Error = error;
                 //((IContainsError)this).AppendError(error);
             }
             else

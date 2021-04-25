@@ -7,10 +7,10 @@
     {
         public ActivationCheckRequest(OperationContext context) : base(context)
         {
-            ActivationCheck model = this.operation.model as ActivationCheck;
-            this.url = $"/preactive-card/{model.msisdn}/activation/check?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.model = new ActivationCheckRemote() { code = model.code};
+            ActivationCheck model = this.Operation.Model as ActivationCheck;
+            this.Url = $"/preactive-card/{model.msisdn}/activation/check?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Post;
+            this.Model = new ActivationCheckRemote() { Code = model.Code};
         }
     }
 }

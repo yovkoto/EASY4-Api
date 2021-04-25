@@ -7,6 +7,6 @@
     public class ValidateAddressResponse : OteloBaseResponse, IApiResponse<Domain.Model.Validation.Address>
     {
         //public void SetData(IEnumerable<Promotion> data) { this.bookablePromotions = data; }
-        public new Address data { get; set; }
+        public new Address Data { get; set; }
     }
 }

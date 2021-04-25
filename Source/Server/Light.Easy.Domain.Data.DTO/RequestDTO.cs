@@ -2,8 +2,8 @@
 {
     using System;
 
-    public class RequestDTO
-    {
-        public Guid id { get; set; }
-    }
+    //public class RequestDTO
+    //{
+    //    public Guid Id { get; set; }
+    //}
 }

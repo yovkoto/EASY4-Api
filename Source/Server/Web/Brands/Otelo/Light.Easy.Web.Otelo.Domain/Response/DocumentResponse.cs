@@ -5,6 +5,6 @@
 
     public class DocumentResponse : OteloBaseResponse, IApiResponse<Document>
     {
-        public new Document data { get; set; }
+        public new Document Data { get; set; }
     }
 }

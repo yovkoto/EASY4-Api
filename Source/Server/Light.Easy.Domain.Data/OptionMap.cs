@@ -7,35 +7,35 @@
     [Table("OptionMap", Schema = Brand.Schema)]
     public class OptionMap : BusinesscaseActivationBase
     {
-        public int productHardwareId { get; set; }
+        public int ProductHardwareId { get; set; }
 
-        public virtual ProductHardware productHardware { get; set; }
+        public virtual ProductHardware ProductHardware { get; set; }
 
-        public int optionId { get; set; }
+        public int OptionId { get; set; }
 
-        public virtual Option option { get; set; }
+        public virtual Option Option { get; set; }
 
-        public bool? mandatory { get; set; }
+        public bool? Mandatory { get; set; }
 
-        public bool? available { get; set; }
+        public bool? Available { get; set; }
     }
 
     public class BusinesscaseActivationBase : BaseEntity<int>
     {
-        public int businessCaseId { get; set; }
+        public int BusinessCaseId { get; set; }
 
-        public int activationTypeId { get; set; }
+        public int ActivationTypeId { get; set; }
 
         [NotMapped]
         public EBusinessCase BusinessCase
         {
             get
             {
-                return (EBusinessCase)this.businessCaseId;
+                return (EBusinessCase)this.BusinessCaseId;
             }
             set
             {
-                this.businessCaseId = (int)value;
+                this.BusinessCaseId = (int)value;
             }
         }
 
@@ -44,11 +44,11 @@
         {
             get
             {
-                return (EActivationType)this.activationTypeId;
+                return (EActivationType)this.ActivationTypeId;
             }
             set
             {
-                this.activationTypeId = (int)value;
+                this.ActivationTypeId = (int)value;
             }
         }
     }

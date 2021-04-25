@@ -46,7 +46,7 @@
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
         {
-            var existing = await this.GetProcess(process.id);
+            var existing = await this.GetProcess(process.Id);
 
             if (existing == null)
             {
@@ -73,80 +73,80 @@
         }
 
         private void Preserve(ProcessDTO process, Process existing) {
-            foreach (var o in existing.orders)
+            foreach (var o in existing.Orders)
             {
-                var source = process.orders.Where(x => x.id == o.id).FirstOrDefault();
+                var source = process.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
 
                 if (source != null)
                 {
-                    source.products = o.products;
+                    source.Products = o.Products;
                 }
             }
         }
 
         private void ApplySelection(ProcessDTO source, Process target) {
-            if (source.businessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
                 return;
 
-            foreach (var order in source.orders)
+            foreach (var order in source.Orders)
             {
-                var oo = target.orders.First(x => x.id == order.id);
+                var oo = target.Orders.First(x => x.Id == order.Id);
 
                 // remove products whcih are no more part of the order
-                if(oo.products != null && oo.products.Count > 0) 
-                    for (int i = oo.products.Count - 1; i >= 0; i--)
+                if(oo.Products != null && oo.Products.Count > 0) 
+                    for (int i = oo.Products.Count - 1; i >= 0; i--)
                     {
-                        var p = oo.products.ElementAt(i);
+                        var p = oo.Products.ElementAt(i);
 
-                        var stillOrdered = order.selection.children.Where(x => x.id == p.productId).FirstOrDefault();
+                        var stillOrdered = order.Selection.children.Where(x => x.id == p.ProductId).FirstOrDefault();
 
                         if (stillOrdered == null)
-                            oo.products.Remove(p);
+                            oo.Products.Remove(p);
                     }
 
-                foreach (var product in order.selection.children)
+                foreach (var product in order.Selection.children)
                 {
-                    if (oo.products == null)
-                        oo.products = new List<Product>();
+                    if (oo.Products == null)
+                        oo.Products = new List<Product>();
 
-                    var targetProduct = oo.products.Where(x => x.productId == product.id).FirstOrDefault();
+                    var targetProduct = oo.Products.Where(x => x.ProductId == product.id).FirstOrDefault();
 
                     // product is not present
                     if (targetProduct == null)
                     {
                         targetProduct = new Product()
                         {
-                            productId = product.id,
-                            hardwareId = product.children[0].id,
-                            options = new List<Option>()
+                            ProductId = product.id,
+                            HardwareId = product.children[0].id,
+                            Options = new List<Option>()
                         };
 
-                        oo.products.Add(targetProduct);
+                        oo.Products.Add(targetProduct);
                     }
                     else
                     {
                         // remove options whcih are no more part of the order
-                        if(targetProduct.options != null && targetProduct.options.Count > 0)
-                            for (int i = targetProduct.options.Count - 1; i >= 0; i--)
+                        if(targetProduct.Options != null && targetProduct.Options.Count > 0)
+                            for (int i = targetProduct.Options.Count - 1; i >= 0; i--)
                             {
-                                var p = targetProduct.options.ElementAt(i);
+                                var p = targetProduct.Options.ElementAt(i);
 
-                                var stillOrdered = product.children[0].children.Where(x => x.id == p.optionId).FirstOrDefault();
+                                var stillOrdered = product.children[0].children.Where(x => x.id == p.OptionId).FirstOrDefault();
 
                                 if (stillOrdered == null)
-                                    targetProduct.options.Remove(p);
+                                    targetProduct.Options.Remove(p);
                             }
                     }
 
                     foreach (var option in product.children[0].children)
                     {
-                        var targetOption = targetProduct.options.Where(x => x.optionId == option.id).FirstOrDefault();
+                        var targetOption = targetProduct.Options.Where(x => x.OptionId == option.id).FirstOrDefault();
 
                         // not found so add
                         if (targetOption == null)
-                            targetProduct.options.Add(new Option()
+                            targetProduct.Options.Add(new Option()
                             {
-                                optionId = option.id
+                                OptionId = option.id
                             });
                     }
                 }
@@ -156,22 +156,22 @@
         private async Task<Process> GetProcess(Guid id)
         {
             var p = await this.bookingReposiotry.Query()
-                .Where(x => x.id == id)
-                .Include(x => x.orders)
-                    .ThenInclude(x => x.documents)
-                .Include(x => x.orders)
-                    .ThenInclude(x => x.products)
-                        .ThenInclude(x => x.options)
+                .Where(x => x.Id == id)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Documents)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Products)
+                        .ThenInclude(x => x.Options)
                 //.Include(x => x.orders)
                 //    .ThenInclude(x => x.steps)
-                .Include(x => x.customer)
-                    .ThenInclude(x => x.contracts)
-                        .ThenInclude(x => x.bookableProducts)
-                            .ThenInclude(x => x.options)
-                .Include(x => x.customer)
-                    .ThenInclude(x => x.contracts)
-                        .ThenInclude(x => x.bookedProduct)
-                            .ThenInclude(x => x.options)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookableProducts)
+                            .ThenInclude(x => x.Options)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookedProduct)
+                            .ThenInclude(x => x.Options)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
@@ -181,15 +181,15 @@
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
         {
             var p = await this.bookingReposiotry.Query()
-                .Where(x => x.id == id)
-                .Include(x => x.customer)
-                    .ThenInclude(x => x.contracts)
-                        .ThenInclude(x => x.bookableProducts)
-                            .ThenInclude(x => x.options)
-                .Include(x => x.customer)
-                    .ThenInclude(x => x.contracts)
-                        .ThenInclude(x => x.bookedProduct)
-                            .ThenInclude(x => x.options)
+                .Where(x => x.Id == id)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookableProducts)
+                            .ThenInclude(x => x.Options)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookedProduct)
+                            .ThenInclude(x => x.Options)
                 .FirstOrDefaultAsync();
 
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
@@ -198,13 +198,13 @@
         public async Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id)
         {
             var p = await this.bookingReposiotry.Query()
-                .Where(x => x.id == id)
-                .Include(x => x.customer)
-                    .ThenInclude(x => x.payment)
-                .Include(x => x.orders)
-                    .ThenInclude(x => x.documents)
-                .Include(x => x.orders)
-                    .ThenInclude(x => x.steps)
+                .Where(x => x.Id == id)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Payment)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Documents)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.Steps)
                 .FirstOrDefaultAsync();
 
             return MappingProfile.MapperInstance.Map<ProcessDTO>(p);
@@ -220,17 +220,17 @@
         public async Task<ContractDTO> AddContractToOrder(OrderDTO order,
             Action<Contract> apply)
         {
-            var o = await this.orderRepository.GetEntityAsync(order.id); 
+            var o = await this.orderRepository.GetEntityAsync(order.Id); 
 
-            Contract c = o.contract ?? new Contract() 
+            Contract c = o.Contract ?? new Contract() 
             { 
-                created = DateTime.Now,
-                orderId = order.id,
+                Created = DateTime.Now,
+                OrderId = order.Id,
             };
 
             apply.Invoke(c);
 
-            if(o.contract == null)
+            if(o.Contract == null)
                 this.contractRepository.Add(c);
             else 
                 this.contractRepository.Update(c);
@@ -239,11 +239,11 @@
         }
 
         public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract) {
-            var c = await this.contractRepository.GetEntityAsync(contract.id);
+            var c = await this.contractRepository.GetEntityAsync(contract.Id);
 
             MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
 
-            c.bookingDate = DateTime.Now;
+            c.BookingDate = DateTime.Now;
 
             this.contractRepository.Update(c);
 
@@ -260,13 +260,13 @@
         {
             var c = await this.contractRepository.GetEntityAsync(contractId);
 
-            if (c.bookedProduct.options == null)
+            if (c.BookedProduct.Options == null)
             {
-                c.bookedProduct.options = new List<Option>();
+                c.BookedProduct.Options = new List<Option>();
             }
 
             var o = MappingProfile.MapperInstance.Map<Option>(option);
-            o.bookingDate = DateTime.Now;
+            o.BookingDate = DateTime.Now;
 
             this.contractRepository.Update(c);
 
@@ -284,7 +284,7 @@
         }
 
         public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {
-            var o = await this.orderRepository.GetEntityAsync(order.id);
+            var o = await this.orderRepository.GetEntityAsync(order.Id);
 
             if (o == null)
             {

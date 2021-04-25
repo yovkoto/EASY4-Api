@@ -10,6 +10,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Delivery
 
     public class Delivery
     {
-        public EDeliveryType type { get; set; }
+        public EDeliveryType Type { get; set; }
     }
 }

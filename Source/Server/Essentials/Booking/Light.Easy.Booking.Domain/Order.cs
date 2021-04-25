@@ -11,39 +11,39 @@
     {
         public Order() : base() { }
 
-        public DateTime? activationDate { get; set; }
+        public DateTime? ActivationDate { get; set; }
 
-        public string brandId { get; set; }
+        public string BrandId { get; set; }
 
-        public string msisdn { get; set; }
+        public string Msisdn { get; set; }
 
-        public string imei { get; set; }
+        public string Imei { get; set; }
 
-        public string activationCode { get; set; }
+        public string ActivationCode { get; set; }
 
-        public int activationTypeId { get; set; }
+        public int ActivationTypeId { get; set; }
 
         //public int processId { get; set; }
 
-        public virtual Mnp mnp { get; set; }
+        public virtual Mnp Mnp { get; set; }
 
-        public virtual InstallationSite installationSite { get; set; }
+        public virtual InstallationSite InstallationSite { get; set; }
 
-        public virtual DeliverySite deliverySite { get; set; }
+        public virtual DeliverySite DeliverySite { get; set; }
 
-        public virtual Contract contract { get; set; }
+        public virtual Contract Contract { get; set; }
 
-        public virtual ICollection<Product> products { get; set; }
+        public virtual ICollection<Product> Products { get; set; }
 
-        public virtual ICollection<Step> steps { get; set; }
+        public virtual ICollection<Step> Steps { get; set; }
 
-        public virtual ICollection<Document> documents { get; set; }
+        public virtual ICollection<Document> Documents { get; set; }
 
         [NotMapped]
         public EActivationType ActivationType
         {
-            get { return (EActivationType)this.activationTypeId; }
-            set { this.activationTypeId = (int)value; }
+            get { return (EActivationType)this.ActivationTypeId; }
+            set { this.ActivationTypeId = (int)value; }
         }
     }
 }

@@ -9,28 +9,28 @@
     [Table("Product", Schema = Brand.Schema)]
     public class Product : BaseEntityNameKey<int>
     {
-        public string osfKey { get; set; }
+        public string OsfKey { get; set; }
 
-        public int brandId { get; set; }
+        public int BrandId { get; set; }
 
         //public int businessCases { get; set; }
 
-        public int creditDebitType { get; set; }
+        public int CreditDebitType { get; set; }
 
-        public virtual Brand brand { get; set; }
-        public int familyId { get; set; }
+        public virtual Brand Brand { get; set; }
+        public int FamilyId { get; set; }
 
-        public virtual ProductFamily family { get; set; }
+        public virtual ProductFamily Family { get; set; }
 
-        public ICollection<ProductHardware> productHardware { get; set; }
+        public ICollection<ProductHardware> ProductHardware { get; set; }
 
-        public ICollection<ProductProperty> properties { get; set; }
+        public ICollection<ProductProperty> Properties { get; set; }
 
         [JsonIgnore]
         [NotMapped]
         public ECreditDebitType CreditDebit {
-            get { return (ECreditDebitType)this.creditDebitType; }
-            set { this.creditDebitType = (int)value; }
+            get { return (ECreditDebitType)this.CreditDebitType; }
+            set { this.CreditDebitType = (int)value; }
         }
 
         [JsonIgnore]

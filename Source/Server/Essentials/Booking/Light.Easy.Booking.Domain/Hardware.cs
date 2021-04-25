@@ -6,10 +6,10 @@
     [Table("Hardware", Schema = EntityBase.DefaultSchema)]
     public class Hardware : BaseEntity<int>
     {
-        public string hardwareId { get; set; }
+        public string HardwareId { get; set; }
 
-        public int productId { get; set; }
+        public int ProductId { get; set; }
 
-        public virtual BookableProduct product { get; set; }
+        public virtual BookableProduct Product { get; set; }
     }
 }

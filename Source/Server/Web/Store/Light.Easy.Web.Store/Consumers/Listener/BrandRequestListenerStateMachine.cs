@@ -88,7 +88,7 @@
                         }))
                         .Then(x =>
                         {
-                            Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.Brand.products.Count}");
+                            Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.Brand.Products.Count}");
                             x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
                         }))
                 );

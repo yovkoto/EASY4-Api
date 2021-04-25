@@ -35,12 +35,12 @@
                 var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3);
 
                 var res = NetHelper.Run(new NetRequest()
-                    {
-                        Url = NetPath.Combine(container.Url, "e4/journal/notify"),
-                        Method = System.Net.Http.HttpMethod.Post,
-                        Data = context.Message,
-                        Headers = new Dictionary<string, string>() {
-                            { Constants.Security.Authorization, FromConsumerContext(context) }
+                {
+                    Url = NetPath.Combine(container.Url, "e4/journal/notify"),
+                    Method = System.Net.Http.HttpMethod.Post,
+                    Data = context.Message,
+                    Headers = new Dictionary<string, string>() {
+                        { Constants.Security.Authorization, FromConsumerContext(context) }
                     }
                 });
             }

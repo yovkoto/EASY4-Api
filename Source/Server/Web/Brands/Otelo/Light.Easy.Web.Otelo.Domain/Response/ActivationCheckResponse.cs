@@ -5,7 +5,7 @@
 
     public class ActivationCheckResponse : OteloBaseResponse, IApiResponse<PreactiveCard>
     {
-        public new PreactiveCard data { get; set; }
+        public new PreactiveCard Data { get; set; }
 
         //public void SetData(IEnumerable<Tariff> data) { this.bookableTariffs = data; }
     }

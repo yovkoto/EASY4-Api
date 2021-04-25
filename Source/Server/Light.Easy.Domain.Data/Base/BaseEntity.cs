@@ -7,73 +7,73 @@
     public class BaseEntity<T>
     {
         [JsonProperty("id")]
-        public T id { get; set; }
+        public T Id { get; set; }
     }
 
     public class BaseEntityName<T> : BaseEntity<T>
     {
-        public string name { get; set; }
+        public string Name { get; set; }
     }
 
     public class BaseEntityNameChanged<T> : BaseEntityName<T>
     {
-        public DateTime changed { get; set; }
+        public DateTime Changed { get; set; }
 
-        public string changedBy { get; set; }
+        public string ChangedBy { get; set; }
     }
 
     public class BaseEntityChanged<T> : BaseEntity<T>
     {
-        public DateTime? changed { get; set; } = DateTime.Now;
+        public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
     public class BaseEntityCreated<T> : BaseEntity<T>
     {
-        public DateTime created { get; set; } = DateTime.Now;
+        public DateTime Created { get; set; } = DateTime.Now;
     }
 
     public class BaseEntityCreatedChanged<T> : BaseEntityChanged<T>
     {
-        public DateTime created { get; set; } = DateTime.Now;
+        public DateTime Created { get; set; } = DateTime.Now;
     }
 
     public class BaseEntityNameKey<T> : BaseEntityName<T>
     {
-        public string key { get; set; }
+        public string Key { get; set; }
     }
 
     public class BaseEntityPerson<T> : BaseEntity<T>, IHasPerson
     {
-        public int salutationId { get; set; }
+        public int SalutationId { get; set; }
 
-        public string firstname { get; set; }
+        public string Firstname { get; set; }
 
-        public string surname { get; set; }
+        public string Surname { get; set; }
 
-        public DateTime? birthday { get; set; }
+        public DateTime? Birthday { get; set; }
     }
 
     public class BaseEntityPersonAddress<T> : BaseEntityAddress<T>, IHasPerson
     {
-        public int salutationId { get; set; }
+        public int SalutationId { get; set; }
 
-        public string firstname { get; set; }
+        public string Firstname { get; set; }
 
-        public string surname { get; set; }
+        public string Surname { get; set; }
 
-        public DateTime? birthday { get; set; }
+        public DateTime? Birthday { get; set; }
     }
 
     public class BaseEntityAddress<T> : BaseEntity<T>, IHasAddress
     { 
-        public string zip { get; set; }
+        public string Zip { get; set; }
 
-        public string city { get; set; }
+        public string City { get; set; }
 
-        public string street { get; set; }
+        public string Street { get; set; }
 
-        public string nr { get; set; }
+        public string Nr { get; set; }
 
-        public string nre { get; set; }
+        public string Nre { get; set; }
     }
 }

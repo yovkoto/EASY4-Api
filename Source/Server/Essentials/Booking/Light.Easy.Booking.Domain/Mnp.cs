@@ -9,16 +9,16 @@
     [Table("Mnp", Schema = EntityBase.DefaultSchema)]
     public class Mnp : BaseEntity<int>
     {
-        public Guid orderId { get; set; }
+        public Guid OrderId { get; set; }
 
-        public int typeId { get; set; }
+        public int TypeId { get; set; }
 
-        public bool differentCustomer { get; set; }
+        public bool DifferentCustomer { get; set; }
 
-        public virtual Order order { get; set; }
+        public virtual Order Order { get; set; }
 
         [NotMapped]
         [JsonIgnore]
-        public EPortationType Type { get { return (EPortationType)this.typeId; } set { this.typeId = (int)value; } }
+        public EPortationType Type { get { return (EPortationType)this.TypeId; } set { this.TypeId = (int)value; } }
     }
 }

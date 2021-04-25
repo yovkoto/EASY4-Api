@@ -460,13 +460,13 @@
                 {
                     await this.bus.Send<IAddDocumentToOrder>(new
                     {
-                        orderId = orderDto.id,
+                        orderId = orderDto.Id,
                         document = new Document()
                         {
-                            name = docName,
-                            content = base64Pdf,
-                            contentType = "application/pdf",
-                            type = Easy.Domain.Common.Enums.EDocumentType.contract
+                            Name = docName,
+                            Content = base64Pdf,
+                            ContentType = "application/pdf",
+                            Type = Easy.Domain.Common.Enums.EDocumentType.contract
                         }
                     });
                 }

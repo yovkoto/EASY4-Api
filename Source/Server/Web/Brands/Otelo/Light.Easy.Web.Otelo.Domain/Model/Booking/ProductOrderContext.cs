@@ -8,29 +8,29 @@
     {
         [JsonRequired]
         [JsonProperty("customer_ip")]
-        public string customerIp { get; set; }
+        public string CustomerIp { get; set; }
 
         [JsonRequired]
         [JsonProperty("browser_agent")]
-        public string userAgent { get; set; }
+        public string UserAgent { get; set; }
 
         [JsonRequired]
         [JsonProperty("retailer_id")]
-        public string retailerId { get; set; }
+        public string RetailerId { get; set; }
 
         [JsonProperty("publisher_id")]
-        public string publisherId { get; set; }
+        public string PublisherId { get; set; }
 
         [JsonProperty("campaing_id")]
-        public string campaignId { get; set; }
+        public string CampaignId { get; set; }
 
-        public string gan { get; set; }
+        public string Gan { get; set; }
 
         [JsonProperty("nba_offer_identifier")]
-        public string nbaOffer { get; set; }
+        public string NbaOffer { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public EMarket market { get; set; }
+        public EMarket Market { get; set; }
 
         public ProductOrderContext ShallowCopy()
         {

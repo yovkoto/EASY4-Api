@@ -5,8 +5,8 @@
 
     public class OteloBaseResponse : ApiResponse<object>
     {
-        public ApiError error { get; set; }
+        public ApiError Error { get; set; }
 
-        public bool ok { get; set; }
+        public bool Ok { get; set; }
     }
 }

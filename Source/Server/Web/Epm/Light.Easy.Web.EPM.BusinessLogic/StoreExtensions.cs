@@ -18,27 +18,27 @@
         {
             var res = new BrandDTO
             {
-                id = brand.key,
-                name = brand.name,
-                maps = new List<OptionMapDTO>(),
-                products = brand.products == null ? new List<ProductDTO>() : brand.products.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList(),
-                options = brand.options == null ? new List<OptionDTO>() : brand.options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
-                hardware = brand.hardware == null ? new List<HardwareDTO>() : brand.hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
+                Id = brand.Key,
+                Name = brand.Name,
+                Maps = new List<OptionMapDTO>(),
+                Products = brand.Products == null ? new List<ProductDTO>() : brand.Products.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList(),
+                Options = brand.Options == null ? new List<OptionDTO>() : brand.Options.Select(x=>MappingProfile.MapperInstance.Map<OptionDTO>(x)).ToList(),
+                Hardware = brand.Hardware == null ? new List<HardwareDTO>() : brand.Hardware.Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList(),
             };
 
-            res.maps = brand.maps
-                .Join(brand.productHardware, m => m.productHardwareId, ph => ph.id, (m, ph) => new { M = m, PH = ph })
-                .Join(brand.products, x => x.PH.productId, p => p.id, (x, p) => new { PH = x.PH, M = x.M, P = p })
-                .Join(brand.hardware, x => x.PH.hardwareId, h => h.id, (x, h) => new { PH = x.PH, M = x.M, P = x.P, H = h })
-                .Join(brand.options, x => x.M.optionId, o => o.id, (x, o) => new { PH = x.PH, M = x.M, P = x.P, H = x.H, O = o })
+            res.Maps = brand.Maps
+                .Join(brand.ProductHardware, m => m.ProductHardwareId, ph => ph.Id, (m, ph) => new { M = m, PH = ph })
+                .Join(brand.Products, x => x.PH.ProductId, p => p.Id, (x, p) => new { PH = x.PH, M = x.M, P = p })
+                .Join(brand.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { PH = x.PH, M = x.M, P = x.P, H = h })
+                .Join(brand.Options, x => x.M.OptionId, o => o.Id, (x, o) => new { PH = x.PH, M = x.M, P = x.P, H = x.H, O = o })
                 .Select(x => new OptionMapDTO()
                 {
-                    productId = x.P.key,
-                    optionId = x.O.key,
-                    hardwareId = x.H.key,
+                    productId = x.P.Key,
+                    optionId = x.O.Key,
+                    hardwareId = x.H.Key,
                     businessCase = x.PH.BusinessCase,
                     activationType = x.PH.ActivationType,
-                    mandatory = x.M.mandatory ?? false
+                    mandatory = x.M.Mandatory ?? false
                 })
                 .ToList();
 

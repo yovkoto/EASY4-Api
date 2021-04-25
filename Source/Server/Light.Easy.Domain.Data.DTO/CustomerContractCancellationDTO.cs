@@ -4,10 +4,10 @@ namespace Light.Easy.Domain.Data.DTO
 
     public class CustomerContractCancellationDTO
     {
-        public int customerId { get; set; }
+        public int CustomerId { get; set; }
 
-        public string remoteCustomerId { get; set; }
+        public string RemoteCustomerId { get; set; }
 
-        public List<ContractDTO> contracts { get; set; }
+        public List<ContractDTO> Contracts { get; set; }
     }
 }

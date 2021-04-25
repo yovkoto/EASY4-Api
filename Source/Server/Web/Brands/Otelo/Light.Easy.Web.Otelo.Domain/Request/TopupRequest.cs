@@ -10,10 +10,10 @@
     {
         public TopupRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/topup/auto?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.Url = $"/customers/{login.Username}/topup/auto?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Get;
+            this.AuthRequired = true;
         }
     }
 
@@ -21,8 +21,8 @@
     {
         public TopupUpdateRequest(OperationContext context) : base(context)
         {
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.successCodes = new List<int> { (int)HttpStatusCode.NoContent };
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.SuccessCodes = new List<int> { (int)HttpStatusCode.NoContent };
         }
     }
 
@@ -30,8 +30,8 @@
     {
         public TopupDeleteRequest(OperationContext context) : base(context)
         {
-            this.method = System.Net.Http.HttpMethod.Delete;
-            this.successCodes = new List<int> { (int)HttpStatusCode.NoContent };
+            this.Method = System.Net.Http.HttpMethod.Delete;
+            this.SuccessCodes = new List<int> { (int)HttpStatusCode.NoContent };
         }
     }
 
@@ -39,10 +39,10 @@
     {
         public TopupSingleRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/topup/single?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.Url = $"/customers/{login.Username}/topup/single?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Get;
+            this.AuthRequired = true;
         }
     }
 
@@ -50,10 +50,10 @@
     {
         public TopupAutoRequest(OperationContext context) : base(context)
         {
-            CustomerLogin login = this.operation.model as CustomerLogin;
-            this.url = $"/customers/{login.username}/topup/auto?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Get;
-            this.authRequired = true;
+            CustomerLogin login = this.Operation.Model as CustomerLogin;
+            this.Url = $"/customers/{login.Username}/topup/auto?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Get;
+            this.AuthRequired = true;
         }
     }
 
@@ -61,8 +61,8 @@
     {
         public TopupSingleUpdateRequest(OperationContext context) : base(context)
         {
-            this.model = context.model as TopupSingle;
-            this.method = System.Net.Http.HttpMethod.Post;
+            this.Model = context.Model as TopupSingle;
+            this.Method = System.Net.Http.HttpMethod.Post;
         }
     }
 }

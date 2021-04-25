@@ -5,6 +5,6 @@ namespace Light.Easy.Web.Otelo.Domain.Response
 {
     public class MnpProvidersResponse : OteloBaseResponse, IApiResponse<MnpProviders>
     {
-        public new MnpProviders data { get; set; }
+        public new MnpProviders Data { get; set; }
     }
 }

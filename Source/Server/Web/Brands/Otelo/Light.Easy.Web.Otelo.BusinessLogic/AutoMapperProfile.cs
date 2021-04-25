@@ -15,7 +15,7 @@
         public AutoMapperProfile()
         {
             this.CreateMap<Domain.Model.Customer.Customer, CustomerDTO>()
-                .ForMember(t => t.market, s => s.MapFrom(d => d.context.market));
+                .ForMember(t => t.Market, s => s.MapFrom(d => d.Context.Market));
 
             this.CreateMap<Domain.Model.Customer.Contract, ContractDTO>();
 
@@ -24,43 +24,43 @@
             this.CreateMap<Domain.Model.Base.Payment, Easy.Domain.Shared.Models.PaymentDTO>();
 
             this.CreateMap<Domain.Model.Store.Product, ProductDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()));
 
             this.CreateMap<Otelo.Domain.Model.Customer.Consumption, ConsumptionDTO>();
 
             this.CreateMap<ProductDTO, Domain.Model.Customer.BookedProduct>();
 
             this.CreateMap<ProductDTO, BookableTariff>()
-                .ForMember(t => t.id, s => s.MapFrom(d => int.Parse(d.id)));
+                .ForMember(t => t.Id, s => s.MapFrom(d => int.Parse(d.Id)));
 
             this.CreateMap<ProductDTO, BookedTariff>()
-                .ForMember(t => t.id, s => s.MapFrom(d => int.Parse(d.id)));
+                .ForMember(t => t.Id, s => s.MapFrom(d => int.Parse(d.Id)));
 
             this.CreateMap<BookableProduct, ProductDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()));
 
             this.CreateMap<HardwareDTO, Domain.Model.Store.Hardware>()
-                .ForMember(t => t.hardwareClass, s => s.MapFrom(d => d.id))
-                .ForMember(t => t.name, s => s.MapFrom(d => d.name))
-                .ForMember(t => t.monthlyFee, s => s.MapFrom(d => d.monthlyFee == null ? 0 : d.monthlyFee.price));
+                .ForMember(t => t.HardwareClass, s => s.MapFrom(d => d.Id))
+                .ForMember(t => t.Name, s => s.MapFrom(d => d.Name))
+                .ForMember(t => t.MonthlyFee, s => s.MapFrom(d => d.MonthlyFee == null ? 0 : d.MonthlyFee.Price));
 
             this.CreateMap<OptionDTO, TariffOption>();
 
             this.CreateMap<BookableTariff, ProductDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.id.ToString()))
-                .ForMember(t => t.hardware, s => s.MapFrom(d => d.hardware))
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()))
+                .ForMember(t => t.hardware, s => s.MapFrom(d => d.Hardware))
                 .ForMember(t => t.mnp, s => s.MapFrom(d => d.CanMnp))
-                .ForMember(t => t.monthlyFee, s => s.MapFrom(d => new FeeDTO(d.basicFee)));
+                .ForMember(t => t.MonthlyFee, s => s.MapFrom(d => new FeeDTO(d.BasicFee)));
 
             this.CreateMap<Domain.Model.Store.Hardware, HardwareDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.hardwareClass))
-                .ForMember(t => t.name, s => s.MapFrom(d => d.name));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.HardwareClass))
+                .ForMember(t => t.Name, s => s.MapFrom(d => d.Name));
 
             this.CreateMap<TariffOption, OptionDTO>()
-                .ForMember(t => t.type, s => s.MapFrom(d => EServiceType.option));
+                .ForMember(t => t.Type, s => s.MapFrom(d => EServiceType.option));
 
             this.CreateMap<Promotion, OptionDTO>()
-                .ForMember(t => t.id, s => s.MapFrom(d => d.id));
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Id));
 
             this.CreateMap<Domain.Model.Consent.Consents, CustomerConsents>();
 
@@ -71,10 +71,10 @@
             this.CreateMap<Promotion, OptionDTO>();
 
             this.CreateMap<HardwareClass, HardwareDTO>()
-                .ForMember(t => t.activationFee, s => s.MapFrom(d => d.fee));
+                .ForMember(t => t.ActivationFee, s => s.MapFrom(d => d.fee));
 
             this.CreateMap<int, FeeDTO>()
-                .ForMember(t => t.price, s => s.MapFrom(d => d));
+                .ForMember(t => t.Price, s => s.MapFrom(d => d));
 
             //this.CreateMap<FeeDTO, int>()
             //    .ForMember(t => t, s => s.MapFrom(d => d.price));

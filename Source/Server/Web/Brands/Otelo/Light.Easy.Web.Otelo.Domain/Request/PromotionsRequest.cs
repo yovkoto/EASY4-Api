@@ -12,9 +12,9 @@
 
         public PromotionsRequest(OperationContext context) : base(context)
         {
-            var portfolio = context.model as Portfolio;
-            this.retailerId = context.principal.VoId;
-            this.url = $"/bookable-products/available-promotions?market={portfolio.market}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            var portfolio = context.Model as Portfolio;
+            this.retailerId = context.Principal.VoId;
+            this.Url = $"/bookable-products/available-promotions?market={portfolio.Market}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
         }
 
         public string Key

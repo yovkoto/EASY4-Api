@@ -32,12 +32,12 @@
         {
             return await this.mainRepository
                 .Query()
-                .FirstOrDefaultAsync(x => x.id == key);
+                .FirstOrDefaultAsync(x => x.Id == key);
         }
 
         public async Task<Hardware> GetByKey(string key)
         {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.key == key);
+            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == key);
         }
     }
 }

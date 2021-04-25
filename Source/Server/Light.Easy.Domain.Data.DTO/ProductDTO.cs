@@ -58,7 +58,7 @@
                 if (this.hardware == null)
                     return new List<string>();
 
-                return this.hardware.Select(x => x.id).ToList();
+                return this.hardware.Select(x => x.Id).ToList();
             }
         }
 
@@ -68,33 +68,42 @@
         [JsonIgnore]
         public IEnumerable<BookableConditionDTO> conditions { get; set; }
 
+        //[JsonIgnore]
+        //public bool RequiresContractRenewal {
+        //    get {
+        //        return this.conditions == null ? false : this.conditions.Where(x => x.requiresContractRenewal).Count() > 0;
+
+        //    }
+        //}
+
+        //[JsonIgnore]
+        //public bool DoesNotRequiresContractRenewal
+        //{
+        //    get
+        //    {
+        //        return this.conditions == null ? false : this.conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
+
+        //    }
+        //}
+
+        //[JsonIgnore]
+        //public bool IncludesHardware
+        //{
+        //    get
+        //    {
+        //        return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
+
+        //    }
+        //}
+
         [JsonIgnore]
-        public bool RequiresContractRenewal {
-            get {
-                return this.conditions == null ? false : this.conditions.Where(x => x.requiresContractRenewal).Count() > 0;
-
-            }
-        }
+        public bool TariffChangePossible { get; set; }
 
         [JsonIgnore]
-        public bool DoesNotRequiresContractRenewal
-        {
-            get
-            {
-                return this.conditions == null ? false : this.conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
-
-            }
-        }
+        public bool ChangeTariffFlag { get; set; }
 
         [JsonIgnore]
-        public bool IncludesHardware
-        {
-            get
-            {
-                return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
-
-            }
-        }
+        public bool RenewContractFlag { get; set; }
     }
 
     /// <summary>

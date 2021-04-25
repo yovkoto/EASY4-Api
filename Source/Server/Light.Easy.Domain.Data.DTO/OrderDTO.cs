@@ -14,21 +14,21 @@
 
     public class OrderDTO : BaseModelContext<Guid>, IContainsError
     {
-        public Guid availabilityId { get; set; }
+        public Guid AvailabilityId { get; set; }
 
-        public EActivationType activationType { get; set; }
+        public EActivationType ActivationType { get; set; }
 
         /// <summary>
         /// The brand of the booked product <see cref="BrandKeys"/>
         /// </summary>
-        public string brandId { get; set; }
+        public string BrandId { get; set; }
 
         /// <summary>
         /// The category of the booked product <see cref="CatKeys"/>
         /// </summary>
-        public string catId { get; set; }
+        public string CatId { get; set; }
 
-        public PriceInfoType totalPrices { get; set; }
+        public PriceInfoType TotalPrices { get; set; }
 
         /// <summary>
         /// Represents the basket in the UI
@@ -37,46 +37,46 @@
         /// - - - followed by the services
         /// One exception is Cable, hardware and services are both in level2
         /// </summary>
-        public Tree selection { get; set; }
+        public Tree Selection { get; set; }
 
         //[JsonProperty("selection")]
         [JsonConverter(typeof(SelectionsConverter))]
-        public TreeK<Selection> selections { get; set; }
+        public TreeK<Selection> Selections { get; set; }
 
-        public OrderConfigDTO config { get; set; }
+        public OrderConfigDTO Config { get; set; }
 
-        public ECreditDebitType creditDebitType { get; set; }
+        public ECreditDebitType CreditDebitType { get; set; }
 
-        public DateTime activationDate { get; set; }
+        public DateTime ActivationDate { get; set; }
 
-        public DateTime portationDate { get; set; }
+        public DateTime PortationDate { get; set; }
 
-        public EPortationType portationType { get; set; }
+        public EPortationType PortationType { get; set; }
 
-        public EActionAddressType deliveryType { get; set; }
+        public EActionAddressType DeliveryType { get; set; }
 
-        public EActionAddressType instType { get; set; }
+        public EActionAddressType InstType { get; set; }
 
-        public CustomerDTO customer { get; set; }
+        public CustomerDTO Customer { get; set; }
 
-        public ContractDTO contract { get; set; }
+        public ContractDTO Contract { get; set; }
 
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
-        public MnpDTO mnp { get; set; }
+        public MnpDTO Mnp { get; set; }
 
-        public List<DocumentDTO> documents { get; set; }
+        public List<DocumentDTO> Documents { get; set; }
 
         /// <summary>
         /// Object will be used to deliver data models which come from E3
         /// </summary>
-        public object supportData { get; set; }
+        public object SupportData { get; set; }
 
         /// <summary>
         /// dummy object for automapper
         /// </summary>
-        public object products { get; set; }
+        public object Products { get; set; }
     }
 
     internal class SelectionsConverter : JsonConverter
@@ -145,31 +145,31 @@
                     writer.WritePropertyName(nameof(tree.value.name));
                     writer.WriteValue(tree.value.name);
 
-                    writer.WritePropertyName(nameof(tree.value.description));
-                    writer.WriteValue(tree.value.description);
+                    writer.WritePropertyName(nameof(tree.value.Description));
+                    writer.WriteValue(tree.value.Description);
 
-                    writer.WritePropertyName(nameof(tree.value.type));
-                    writer.WriteValue(tree.value.type);
+                    writer.WritePropertyName(nameof(tree.value.Type));
+                    writer.WriteValue(tree.value.Type);
 
-                    writer.WritePropertyName(nameof(tree.value.prices));
+                    writer.WritePropertyName(nameof(tree.value.Prices));
                     writer.WriteStartObject();
                     {
-                        writer.WritePropertyName(nameof(tree.value.prices.SlidingPrice));
+                        writer.WritePropertyName(nameof(tree.value.Prices.SlidingPrice));
                         writer.WriteStartObject();
                         {
-                            writer.WritePropertyName(nameof(tree.value.prices.OneTimeTotalNoTax));
-                            writer.WriteValue(tree.value.prices.OneTimeTotalNoTax);
+                            writer.WritePropertyName(nameof(tree.value.Prices.OneTimeTotalNoTax));
+                            writer.WriteValue(tree.value.Prices.OneTimeTotalNoTax);
 
-                            writer.WritePropertyName(nameof(tree.value.prices.OneTimeTotalNoTaxSpecified));
-                            writer.WriteValue(tree.value.prices.OneTimeTotalNoTaxSpecified);
+                            writer.WritePropertyName(nameof(tree.value.Prices.OneTimeTotalNoTaxSpecified));
+                            writer.WriteValue(tree.value.Prices.OneTimeTotalNoTaxSpecified);
 
-                            writer.WritePropertyName(nameof(tree.value.prices.OneTimeTotalIncTax));
-                            writer.WriteValue(tree.value.prices.OneTimeTotalIncTax);
+                            writer.WritePropertyName(nameof(tree.value.Prices.OneTimeTotalIncTax));
+                            writer.WriteValue(tree.value.Prices.OneTimeTotalIncTax);
 
-                            writer.WritePropertyName(nameof(tree.value.prices.SlidingPrice));
+                            writer.WritePropertyName(nameof(tree.value.Prices.SlidingPrice));
                             writer.WriteStartArray();
                             {
-                                foreach (var item in tree.value.prices.SlidingPrice)
+                                foreach (var item in tree.value.Prices.SlidingPrice)
                                 {
                                     writer.WriteStartObject();
                                     {

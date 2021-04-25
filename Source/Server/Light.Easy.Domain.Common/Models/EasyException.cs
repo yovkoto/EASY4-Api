@@ -23,11 +23,11 @@
             {
                 return new ApiError()
                 {
-                    status = (int) (httpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : httpStatus),
-                    title = this.Message,
-                    detail = new ApiErrorDetail() 
+                    Status = (int) (httpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : httpStatus),
+                    Title = this.Message,
+                    Detail = new ApiErrorDetail() 
                     { 
-                        code = this.errorCode
+                        Code = this.errorCode
                     }
                 };
             }
@@ -42,7 +42,7 @@
 
         public static EasyException FromApi(ApiError apiError)
         {
-            EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.status);
+            EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status);
 
             e.apiError = apiError;
 

@@ -13,28 +13,28 @@ namespace Light.Easy.Web.Otelo.Domain.Model
     public class Promotion
     {
         [JsonProperty("promotion_id")]
-        public int id { get; set; }
+        public int Id { get; set; }
 
-        public string name { get; set; }
+        public string Name { get; set; }
 
         /// <summary>
         /// e.g. registerMemeber
         /// </summary>
         [JsonConverter(typeof(StringEnumConverter))]
-        public EPromotionContext context { get; set; }
+        public EPromotionContext Context { get; set; }
 
         [JsonIgnore]
-        public EPromotionType promotionType { get; set; }
+        public EPromotionType PromotionType { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]
-        public IEnumerable<string> criteriaTariffIdentifiers { get; set; }
+        public IEnumerable<string> CriteriaTariffIdentifiers { get; set; }
 
         [JsonIgnore]
         public string DebuggerInfo
         {
             get
             {
-                return string.Join(";", (this.criteriaTariffIdentifiers ?? new List<string>()));
+                return string.Join(";", (this.CriteriaTariffIdentifiers ?? new List<string>()));
             }
         }
 
@@ -43,13 +43,13 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         {
             get
             {
-                if (this.context == EPromotionContext.changeTarif)
+                if (this.Context == EPromotionContext.changeTarif)
                     return EBusinessCase.tw;
-                else if (this.context == EPromotionContext.renewContract)
+                else if (this.Context == EPromotionContext.renewContract)
                     return EBusinessCase.vvl;
-                if (this.context == EPromotionContext.renewContractAndChangeTarif)
+                if (this.Context == EPromotionContext.renewContractAndChangeTarif)
                     return EBusinessCase.vvltw;
-                if (this.context == EPromotionContext.registerMember)
+                if (this.Context == EPromotionContext.registerMember)
                     return EBusinessCase.bnt;
 
                 return EBusinessCase.undefined;
@@ -57,44 +57,44 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         }
 
         [JsonProperty("criteria_tariff_option_ids")]
-        public IEnumerable<string> criteriaTariffOptions { get; set; }
+        public IEnumerable<string> CriteriaTariffOptions { get; set; }
 
         [JsonProperty("criteria_hardware_classes")]
-        public IEnumerable<string> criteriaHardware { get; set; }
+        public IEnumerable<string> CriteriaHardware { get; set; }
 
         [JsonProperty("not_bookable_with")]
-        public IEnumerable<int?> notBookableWith { get; set; }
+        public IEnumerable<int?> NotBookableWith { get; set; }
     }
 
     public class PromotionList : OperationResponse, IContainsError, IEasyCompatible
     {
         [JsonProperty("bookable_promotions")]
-        public List<Promotion> bookable { get; set; }
+        public List<Promotion> Bookable { get; set; }
 
         [JsonProperty("inclusive_promotions")]
-        public List<Promotion> inclusive { get; set; }
+        public List<Promotion> Inclusive { get; set; }
 
         [JsonProperty("implicit_promotions")]
-        public List<Promotion> implicito { get; set; }
+        public List<Promotion> Implicito { get; set; }
 
         public object GetData()
         {
             var res = new List<Promotion>();
 
-            if (this.bookable != null)
+            if (this.Bookable != null)
             {
-                this.bookable.ForEach(x => x.promotionType = EPromotionType.bookable);
-                res.AddRange(bookable);
+                this.Bookable.ForEach(x => x.PromotionType = EPromotionType.bookable);
+                res.AddRange(Bookable);
             }
-            if (this.inclusive != null)
+            if (this.Inclusive != null)
             {
-                this.inclusive.ForEach(x => x.promotionType = EPromotionType.inclusive);
-                res.AddRange(inclusive);
+                this.Inclusive.ForEach(x => x.PromotionType = EPromotionType.inclusive);
+                res.AddRange(Inclusive);
             }
-            if (this.implicito != null)
+            if (this.Implicito != null)
             {
-                this.implicito.ForEach(x => x.promotionType = EPromotionType.implicito);
-                res.AddRange(implicito);
+                this.Implicito.ForEach(x => x.PromotionType = EPromotionType.implicito);
+                res.AddRange(Implicito);
             }
 
             return res;

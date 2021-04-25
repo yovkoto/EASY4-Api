@@ -6,6 +6,6 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Base
     public class Sim
     {
         [JsonProperty("icc_id")]
-        public string id { get; set; }
+        public string Id { get; set; }
     }
 }

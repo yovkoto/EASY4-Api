@@ -4,25 +4,25 @@ namespace Light.Easy.Domain.Data.DTO
 {
     public class ConsumptionDTO : BaseModel<string>
     {
-        public ConsumptionItem sms { get; set; }
+        public ConsumptionItem Sms { get; set; }
 
-        public ConsumptionItem voice { get; set; }
+        public ConsumptionItem Voice { get; set; }
 
-        public ConsumptionItem smsAndVoice { get; set; }
+        public ConsumptionItem SmsAndVoice { get; set; }
 
-        public ConsumptionItem data { get; set; }
+        public ConsumptionItem Data { get; set; }
     }
 
     public class ConsumptionItem
     {
-        public double consumed { get; set; }
+        public double Consumed { get; set; }
 
-        public double remaining { get; set; }
+        public double Remaining { get; set; }
 
-        public double total { get; set; }
+        public double Total { get; set; }
 
-        public string unit { get; set; }
+        public string Unit { get; set; }
 
-        public string expirationDate { get; set; }
+        public string ExpirationDate { get; set; }
     }
 }

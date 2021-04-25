@@ -24,7 +24,7 @@
 
         protected override int GetKey(LogEvent entity)
         {
-            return entity.id;
+            return entity.Id;
         }
 
         protected override LogDbContext GetDbContext()

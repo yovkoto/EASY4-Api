@@ -20,25 +20,25 @@
 
     public class Identification
     {
-        public string number { get; set; }
+        public string Number { get; set; }
 
-        public string authority { get; set; }
-
-        [JsonConverter(typeof(StringEnumConverter))]
-        public EIdCardMedium medium { get; set; }
+        public string Authority { get; set; }
 
         [JsonConverter(typeof(StringEnumConverter))]
-        public EIdMethodType? method { get; set; }
+        public EIdCardMedium Medium { get; set; }
 
-        public string nationality { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public EIdMethodType? Method { get; set; }
+
+        public string Nationality { get; set; }
 
         [JsonProperty("id_card_valid_to")]
-        public string validTo { get; set; }
+        public string ValidTo { get; set; }
 
         [JsonProperty("id_card_signature_date")]
-        public string validFrom { get; set; }
+        public string ValidFrom { get; set; }
 
         [JsonProperty("ident_person")]
-        public string identPerson { get; set; }
+        public string IdentPerson { get; set; }
     }
 }

@@ -6,15 +6,15 @@ namespace Light.Easy.Web.Otelo.Domain.Request
 
     public class CustomerUpdateRequest : OteloBaseRequest
     {
-        string retailerId;
+        string RetailerId;
 
         public CustomerUpdateRequest(OperationContext context) : base(context)
         {
-            Model.Customer.Customer data = this.operation.model as Model.Customer.Customer;
-            this.retailerId = context.principal.VoId;
-            this.method = HttpMethod.Put;
-            this.model = data;
-            this.url = $"/customers/{data.contract.msisdn}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            Model.Customer.Customer data = this.Operation.Model as Model.Customer.Customer;
+            this.RetailerId = context.Principal.VoId;
+            this.Method = HttpMethod.Put;
+            this.Model = data;
+            this.Url = $"/customers/{data.Contract.Msisdn}/tariffoptions?channel={OteloBaseRequest.Channel}&retailerId={this.RetailerId}";
         }
     }
 }

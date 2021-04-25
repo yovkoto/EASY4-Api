@@ -9,25 +9,25 @@
 
     public interface IApiRequest
     {
-        string url { get; set; }
+        string Url { get; set; }
 
-        HttpMethod method { get; set; }
+        HttpMethod Method { get; set; }
 
-        Dictionary<string, string> headers { get; set; }
+        Dictionary<string, string> Headers { get; set; }
 
-        object model { get; set; }
+        object Model { get; set; }
 
-        bool authRequired { get; set; }
+        bool AuthRequired { get; set; }
 
-        IPrincipal principal { get; set; }
+        IPrincipal Principal { get; set; }
 
-        IEnumerable<int> successCodes { get; }
+        IEnumerable<int> SuccessCodes { get; }
 
-        EApiRequestBatchType batchType { get; set; }
+        EApiRequestBatchType BatchType { get; set; }
 
-        OperationContext operation { get; set; }
+        OperationContext Operation { get; set; }
 
-        Guid requestId { get; set; }
+        Guid RequestId { get; set; }
 
         string GetHeaders();
     }

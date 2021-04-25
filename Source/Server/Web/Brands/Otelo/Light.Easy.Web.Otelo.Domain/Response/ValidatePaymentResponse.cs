@@ -5,6 +5,6 @@
 
     public class ValidatePaymentResponse : OteloBaseResponse, IApiResponse<Model.Validation.Payment>
     {
-        public new Model.Validation.Payment data { get; set; }
+        public new Model.Validation.Payment Data { get; set; }
     }
 }

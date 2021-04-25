@@ -5,11 +5,11 @@ namespace Light.Easy.Domain.Shared.Models.Selections
 
     public class Selection : BaseModel<string>
     {
-        public string type { get; set; }
+        public string Type { get; set; }
 
-        public string description { get; set; }
+        public string Description { get; set; }
 
-        public PriceInfoType prices { get; set; } = new PriceInfoType();
+        public PriceInfoType Prices { get; set; } = new PriceInfoType();
     }
 
     public class PriceInfoType

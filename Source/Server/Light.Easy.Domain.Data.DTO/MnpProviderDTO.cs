@@ -7,17 +7,17 @@ namespace Light.Easy.Domain.Data.DTO
 {
     public class MnpProviderDTO : BaseModelContext<string>, IContainsError
     {
-        public List<MnpNetwork> networks { get; set; }
+        public List<MnpNetwork> Networks { get; set; }
     }
 
     public class MnpProvider : BaseModel<string>
     {
         [JsonProperty]
-        public string networkKey { get; set; }
+        public string NetworkKey { get; set; }
     }
 
     public class MnpNetwork : BaseModel<string>
     { 
-        public List<MnpProvider> providers { get; set; }
+        public List<MnpProvider> Providers { get; set; }
     }
 }

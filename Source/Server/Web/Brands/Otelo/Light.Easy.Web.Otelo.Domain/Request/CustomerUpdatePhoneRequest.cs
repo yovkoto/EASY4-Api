@@ -13,12 +13,12 @@ namespace Light.Easy.Web.Otelo.Domain.Request
         /// <param name="update">If true an update will be exec uted</param>
         public CustomerUpdatePhoneRequest(OperationContext context) : base(context)
         {
-            CustomerUpdatePhone data = this.operation.model as CustomerUpdatePhone;
+            CustomerUpdatePhone data = this.Operation.Model as CustomerUpdatePhone;
 
-            this.url = $"/customers/{context.clientContext.clientId}/phone?channel={OteloBaseRequest.Channel}";
-            this.method = System.Net.Http.HttpMethod.Put;
-            this.model = data;
-            this.authRequired = true;
+            this.Url = $"/customers/{context.ClientContext.ClientId}/phone?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.Model = data;
+            this.AuthRequired = true;
         }
     }
 }

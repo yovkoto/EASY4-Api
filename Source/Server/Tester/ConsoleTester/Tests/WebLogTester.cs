@@ -18,12 +18,12 @@
         {
             await bus.Publish(new LogWebRequest()
             {
-                container = "ConsoleTester",
-                changed = DateTime.Now,
-                started = DateTime.Now,
-                ended = DateTime.Now,
-                username = "None",
-                request = "test request"
+                Container = "ConsoleTester",
+                Changed = DateTime.Now,
+                Started = DateTime.Now,
+                Ended = DateTime.Now,
+                Username = "None",
+                Request = "test request"
             });
         }
     }

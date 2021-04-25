@@ -7,42 +7,42 @@
 
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {
-        public string contractId { get; set; }
+        public string ContractId { get; set; }
 
-        public string msisdn { get; set; }
+        public string Msisdn { get; set; }
 
         /// <summary>
         /// used for otelo to store the unique id of the remote activation
         /// </summary>
-        public string remoteProcessId { get; set; }
+        public string RemoteProcessId { get; set; }
 
-        public string remoteCustomerId { get; set; }
+        public string RemoteCustomerId { get; set; }
 
-        public Guid? orderId { get; set; }
+        public Guid? OrderId { get; set; }
 
-        public DateTime? contractStartDate { get; set; }
+        public DateTime? ContractStartDate { get; set; }
 
-        public string contractPeriod { get; set; }
+        public string ContractPeriod { get; set; }
 
-        public ProductDTO bookedProduct { get; set; }
+        public ProductDTO BookedProduct { get; set; }
 
-        public List<ProductDTO> bookableProducts { get; set; }
+        public List<ProductDTO> BookableProducts { get; set; }
 
         /// <summary>
         /// if customer is PUA then we dont have hardware, options should be delivered here
         /// </summary>
-        public List<OptionDTO> bookableOptions { get; set; }
+        public List<OptionDTO> BookableOptions { get; set; }
 
-        public IEnumerable<DocumentDTO> documents { get; set; }
+        public IEnumerable<DocumentDTO> Documents { get; set; }
 
-        public ConsumptionDTO consumption { get; set; }
+        public ConsumptionDTO Consumption { get; set; }
 
         /// <summary>
         /// will hold information what is bookable for existing customer
         /// for Vf the NBAs
         /// </summary>
-        public List<CustomerActivityDTO> actions { get; set; }
+        public List<CustomerActivityDTO> Actions { get; set; }
 
-        public TopupDTO topup { get; set; }
+        public TopupDTO Topup { get; set; }
     }
 }

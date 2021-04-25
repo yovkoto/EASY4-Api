@@ -6,26 +6,26 @@ namespace Light.Easy.Domain.Data.DTO
 {
     public class ContractTerminateDTO : BaseModelContext<string>, IContainsError
     {
-        public string @void { get; set; }
+        public string VoId { get; set; }
 
         [JsonProperty("termination_reason")]
-        public string reason { get; set; }
+        public string Reason { get; set; }
 
         [JsonProperty("termination_comment")]
-        public string comment { get; set; }
+        public string Comment { get; set; }
     }
 
     public class ContractDismissalDTO : BaseModelContext<string>, IContainsError
     {
         [JsonProperty("contract_id")]
-        public string contractId { get; set; }
+        public string ContractId { get; set; }
 
         [JsonProperty("dismissal_reason")]
-        public string reason { get; set; }
+        public string Reason { get; set; }
 
-        public string comment { get; set; }
+        public string Comment { get; set; }
 
         [JsonProperty("dismissal_date")]
-        public string dismissalDate { get; set; }
+        public string DismissalDate { get; set; }
     }
 }

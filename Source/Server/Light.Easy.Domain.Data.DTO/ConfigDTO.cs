@@ -6,19 +6,19 @@
 
     public class ConfigDTO
     {
-        public ProductFamilyDTO family { get; set; }
-        public ProductUIDTO ui { get; set; }
+        public ProductFamilyDTO Family { get; set; }
+        public ProductUIDTO UI { get; set; }
     }
 
     public class ProductFamilyDTO
     {
-        public int sort { get; set; }
-        public string name { get; set; }
+        public int Sort { get; set; }
+        public string Name { get; set; }
     }
 
     public class ProductUIDTO
     {
-        public string blister { get; set; }
-        public string tooltip { get; set; }
+        public string Blister { get; set; }
+        public string Tooltip { get; set; }
     }
 }

@@ -9,11 +9,11 @@
 
     public class OptionDTO : BaseModelBooking<string>, IMapFrom<Option>, IHaveCustomMappings
     {
-        public EServiceType type { get; set; }
+        public EServiceType Type { get; set; }
 
-        public string osfKey { get; set; }
+        public string OsfKey { get; set; }
 
-        public new string context { get; set; }
+        public new string Context { get; set; }
 
         public IEnumerable<string> excludes { get; set; }
 
@@ -29,6 +29,6 @@
             => configuration
                     .CreateMap<Option, OptionDTO>()
                     .ForMember(x => x.excludes,
-                                y => y.MapFrom(z => z.excludesOptions.Select(x => x.exclude.key)));
+                                y => y.MapFrom(z => z.ExcludesOptions.Select(x => x.Exclude.Key)));
     }
 }

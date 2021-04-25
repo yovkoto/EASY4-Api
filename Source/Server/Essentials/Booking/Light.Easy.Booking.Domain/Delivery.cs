@@ -7,16 +7,16 @@
     [Table("DeliverySite", Schema = EntityBase.DefaultSchema)]
     public class DeliverySite : BaseEntityAddress<int>
     {
-        public Guid orderId { get; set; }
+        public Guid OrderId { get; set; }
 
-        public virtual Order order { get; set; }
+        public virtual Order Order { get; set; }
     }
 
     [Table("InstallationSite", Schema = EntityBase.DefaultSchema)]
     public class InstallationSite : BaseEntityAddress<int>
     {
-        public Guid orderId { get; set; }
+        public Guid OrderId { get; set; }
 
-        public virtual Order order { get; set; }
+        public virtual Order Order { get; set; }
     }
 }

@@ -7,31 +7,31 @@
     {
         public ActivationConfirmRequest(OperationContext context) : base(context)
         {
-            var data = this.operation.model as OrderConfirm;
+            var data = this.Operation.Model as OrderConfirm;
 
-            if (data.activationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
             {
-                this.url = $"/product-order-mnp/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/product-order-mnp/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
             {
-                this.method = System.Net.Http.HttpMethod.Post;
-                this.authRequired = true;
-                this.url = $"/customers/{data.msisdn}/booked-products/tariff/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+                this.Method = System.Net.Http.HttpMethod.Post;
+                this.AuthRequired = true;
+                this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
-            else if (data.activationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
             {
-                this.authRequired = true;
-                data.consent = null;
-                this.url = $"/customers/{data.msisdn}/booked-products/tariffoption/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+                this.AuthRequired = true;
+                data.Consent = null;
+                this.Url = $"/customers/{data.Msisdn}/booked-products/tariffoption/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
             else
             {
-                this.url = $"/preactive-card/{data.msisdn}/activation/{data.processId}/confirm?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/preactive-card/{data.Msisdn}/activation/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
 
-            this.method = System.Net.Http.HttpMethod.Post;
-            this.model = data;
+            this.Method = System.Net.Http.HttpMethod.Post;
+            this.Model = data;
         }
     }
 }

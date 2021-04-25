@@ -5,9 +5,9 @@
     public class Topup
     {
         [JsonProperty("single_topup_amount")]
-        public int singleTopupAmount { get; set; }
+        public int SingleTopupAmount { get; set; }
 
         [JsonProperty("auto_topup")]
-        public AutoTopup autoTopup { get; set; }
+        public AutoTopup AutoTopup { get; set; }
     }
 }

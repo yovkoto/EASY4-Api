@@ -5,12 +5,12 @@
     [Table("OptionExclude", Schema = Brand.Schema)]
     public class OptionExclude
     {
-        public int optionId { get; set; }
+        public int OptionId { get; set; }
 
-        public virtual Option option { get; set; }
+        public virtual Option Option { get; set; }
 
-        public int excludeId { get; set; }
+        public int ExcludeId { get; set; }
 
-        public virtual Option exclude { get; set; }
+        public virtual Option Exclude { get; set; }
     }
 }

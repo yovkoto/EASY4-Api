@@ -43,14 +43,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
 
-            return api.data;
+            return api.Data;
         }
 
         public PromotionList GetPromotions(OperationContext context)
         {
             var api = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
 
-            return api.data;
+            return api.Data;
         }
     }
 }
