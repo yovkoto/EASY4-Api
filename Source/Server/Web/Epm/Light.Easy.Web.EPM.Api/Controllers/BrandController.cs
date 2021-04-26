@@ -41,7 +41,7 @@
         [HttpGet("single/{brand}")]
         public async Task<IActionResult> GetSingle(string brand)
         {
-            Console.WriteLine("epm get:" + brand);
+            logger.LogInformation("epm get:" + brand);
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
             {
                 return this.brandService
