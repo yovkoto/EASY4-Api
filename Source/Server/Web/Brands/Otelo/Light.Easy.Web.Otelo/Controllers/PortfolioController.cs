@@ -12,16 +12,20 @@
     using Microsoft.AspNetCore.Mvc;
     using System;
     using System.Threading.Tasks;
+    using Microsoft.Extensions.Logging;
 
     [ApiController]
     [Route("[controller]")]
     public class PortfolioController : EasyBaseController
     {
         IBrandContainerService brandService;
+        private readonly ILogger<CustomerController> logger;
 
-        public PortfolioController(IBrandContainerService brandService)
+        public PortfolioController(IBrandContainerService brandService,
+            ILogger<CustomerController> logger)
         {
             this.brandService = brandService;
+            this.logger = logger;
         }
 
         [HttpGet]

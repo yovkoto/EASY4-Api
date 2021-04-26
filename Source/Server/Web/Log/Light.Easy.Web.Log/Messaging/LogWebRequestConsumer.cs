@@ -3,23 +3,28 @@
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class LogWebRequestConsumer : IConsumer<LogWebRequest>
     {
         private readonly IBus bus;
         private readonly ILogWebRequestService repository;
+        private readonly ILogger<LogJournalConsumer> logger;
 
-        public LogWebRequestConsumer(IBus bus, ILogWebRequestService repository)
+        public LogWebRequestConsumer(IBus bus, ILogWebRequestService repository,
+            ILogger<LogJournalConsumer> logger)
         {
             this.bus = bus;
             this.repository = repository;
+            this.logger = logger;
         }
 
         public Task Consume(ConsumeContext<LogWebRequest> context)
         {
-            Console.WriteLine($"Logger:WebRequest for {context.Message.Username}");
+            this.logger.LogInformation($"Logger:WebRequest for {context.Message.Username}");
 
             try
             {
@@ -27,7 +32,7 @@
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                this.logger.LogError(ex.ToDetailedString());
             }
 
             return null;

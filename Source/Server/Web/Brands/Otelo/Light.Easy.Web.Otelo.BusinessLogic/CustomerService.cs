@@ -26,7 +26,7 @@
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Booking.Domain;
     using MassTransit;
-    using Microsoft.Extensions.Logging;
+    using Serilog;
     using Light.Easy.Domain.Shared.Context;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
@@ -34,7 +34,7 @@
         readonly IStoreWebService storeWebService;
         readonly IContractCancellationService contractCancellationService;
         //readonly DealerCache dealerCache;
-        private readonly ILogger<CustomerService> logger;
+        private readonly ILogger logger;
 
         readonly ICustomerRepository customerRepository;
 
@@ -47,7 +47,7 @@
             ICache cache,
             AuthTokenRepository tokenRepository,
             IBus bus,
-            ILogger<CustomerService> logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger logger) : base(brandApiService, bookingService, cache, bus)
         {
             this.logger = logger;
             this.contractCancellationService = contractCancellationService;
@@ -235,7 +235,7 @@
                 }
                 catch (Exception e)
                 {
-                    ContainerContext.Current.Logger.Error(e, "");
+                    this.logger.Error(e.Message);
                     //throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }

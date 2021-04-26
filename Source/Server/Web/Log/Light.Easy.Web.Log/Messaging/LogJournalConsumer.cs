@@ -8,24 +8,30 @@
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {
         private readonly IBus bus;
         private readonly ILogJournalService repository;
+        private readonly ILogger<LogJournalConsumer> logger;
 
-        public LogJournalConsumer(IBus bus, ILogJournalService repository)
+        public LogJournalConsumer(IBus bus, 
+            ILogJournalService repository,
+            ILogger<LogJournalConsumer> logger)
         {
             this.bus = bus;
             this.repository = repository;
+            this.logger = logger;
         }
 
         public Task Consume(ConsumeContext<JournalBusRequest> context)
         {
-            Console.WriteLine($"Logger:Journal for {context.Message.username}");
+            this.logger.LogInformation($"Logger:Journal for {context.Message.username}");
 
             this.repository.Add(MappingProfile.MapperInstance.Map<LogJournal>(context.Message));
 
@@ -43,8 +49,10 @@
                     }
                 });
             }
-            catch 
-            { }
+            catch (Exception e)
+            {
+                this.logger.LogError(e.ToDetailedString());
+            }
 
             return null;
         }
