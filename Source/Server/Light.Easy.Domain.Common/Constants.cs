@@ -29,8 +29,6 @@
 
         public static class Security
         {
-            public const string Bearer = "Bearer";
-
             public const string XToken = "X-Token";
 
             public const string Authorization = "Authorization";

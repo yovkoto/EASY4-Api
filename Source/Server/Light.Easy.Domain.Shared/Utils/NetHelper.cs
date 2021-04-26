@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Context;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -31,6 +32,8 @@
 
         public static NetResult Run(NetRequest net)
         {
+            ContainerContext.Current.Logger.Information("neth: " + net.Url);
+
             NetResult res = new NetResult()
             {
                 Request = net
@@ -100,6 +103,8 @@
             }
             catch (WebException wex)
             {
+                ContainerContext.Current.Logger.Error(wex, "");
+
                 res.Status = wex.Status;
 
                 response = wex.Response as HttpWebResponse;
@@ -115,6 +120,8 @@
             }
             catch (Exception ex)
             {
+                ContainerContext.Current.Logger.Error(ex, "");
+
                 res.Status = WebExceptionStatus.UnknownError;
 
                 res.Raw = ex.ToString();

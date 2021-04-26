@@ -11,6 +11,7 @@
     using AutoMapper;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Security;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
 
     public abstract class TesterBase
     {
@@ -84,7 +85,7 @@
             {
                 Url = NetPath.Combine("http://localhost:5005", "configuration/containers/test"),
                 Headers = new Dictionary<string, string>() {
-                    { Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
+                    { Security.Authorization, JwtBearerDefaults.AuthenticationScheme + " " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                 }
             });
 

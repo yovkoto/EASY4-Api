@@ -26,6 +26,8 @@
 
         public bool UseGateway { get; set; }
 
+        public bool Initialized { get; set; }
+
         public ContainerConfiguration Global { get; set; }
 
         public ContainerConfiguration Local { get; set; }

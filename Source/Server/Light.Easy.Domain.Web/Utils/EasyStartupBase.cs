@@ -41,16 +41,13 @@
     public class EasyStartupBase
     {
         protected readonly IConfiguration configuration;
-        //protected readonly Serilog.ILogger logger;
         private readonly IWebHostEnvironment env;
 
         public EasyStartupBase(IConfiguration configuration, 
             IWebHostEnvironment env)
         {
-            //this.logger = logger;
             this.configuration = configuration;
             this.env = env;
-            this.InitContainer();
         }
 
         protected void ConfigureServicesBase(IServiceCollection services,
@@ -59,6 +56,8 @@
             IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
+            this.InitContainer();
+
             this.AddCache(services);
 
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
@@ -109,10 +108,6 @@
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
-                //.AddJsonOptions(options =>
-                //{
-                //    options.JsonSerializerOptions.IgnoreNullValues = true;
-                //})
                 .AddNewtonsoftJson(options =>
                 {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
@@ -156,7 +151,7 @@
                         definitions.ForEach(d => mt.AddConsumer(d.consumer, d.definition));
                     }
 
-                    mt.AddBus(context => this.ConfigureBus(context, consumers));
+                    mt.AddBus(context => this.ConfigureBus(services, context, consumers));
 
                     mt.SetInMemorySagaRepositoryProvider();
                 });
@@ -190,8 +185,14 @@
             services.AddScoped<ICache, Cache>();
         }
 
-        private IBusControl ConfigureBus(IBusRegistrationContext context, IEnumerable<Type> consumers)
+        private IBusControl ConfigureBus(IServiceCollection services, 
+            IBusRegistrationContext context, 
+            IEnumerable<Type> consumers)
         {
+            this.InitContainer();
+
+            this.AddCache(services);
+
             // init messagedata repo
             IMessageDataRepository messageDataRepository = null;
 
@@ -294,6 +295,7 @@
             }
 
             Log.Logger.Information($"Bus started for: {ContainerContext.Current.Configuration.AppKey}");
+
             return bus;
         }
 
@@ -332,7 +334,7 @@
         /// </summary>
         private void InitContainer()
         {
-            if (ContainerContext.Current == null)
+            if (ContainerContext.Current == null || !ContainerContext.Current.Configuration.Initialized)
             {
                 var section = this.configuration.GetSection(EasyConfiguration.Key);
 
@@ -342,22 +344,29 @@
 
                 Log.Logger.Information($"Init container: {config.AppKey}");
 
+                ContainerContext.Current.Logger = Log.Logger;
+
                 if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
                 {
                     var res = NetHelper.Run(new NetRequest()
                     {
                         Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey),
                         Headers = new Dictionary<string, string>() {
-                                { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
+                                { Constants.Security.Authorization, JwtBearerDefaults.AuthenticationScheme + " " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                             }
                         }
                     );
 
-
+                    ContainerContext.Current.Logger.Information($"get config :" + res.Raw);
 
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {
+                        config.Initialized = true;
                         config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
+                    }
+                    else
+                    {
+                        Log.Logger.Error($"Unable to get config: {res.Raw}");
                     }
                 }
             }

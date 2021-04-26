@@ -3,8 +3,10 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
     using System.IO;
@@ -67,10 +69,14 @@
             }
             catch (EasyException aex)
             {
+                ContainerContext.Current.Logger.Error(aex,"");
+
                 e = aex;
             }
             catch (Exception ex)
             {
+                ContainerContext.Current.Logger.Error(ex, "");
+
                 e = new EasyException(ex);
             }
 
@@ -111,10 +117,14 @@
             }
             catch (EasyException aex)
             {
+                ContainerContext.Current.Logger.Error((Exception)aex, "");
+
                 e = aex;
             }
             catch (Exception ex)
             {
+                ContainerContext.Current.Logger.Error((Exception)ex, "");
+
                 e = new EasyException(ex);
             }
 
