@@ -28,7 +28,8 @@
                     Detail = new ApiErrorDetail() 
                     { 
                         Code = this.ErrorCode
-                    }
+                    },
+                    Inner = this.InnerException
                 };
             }
         }
