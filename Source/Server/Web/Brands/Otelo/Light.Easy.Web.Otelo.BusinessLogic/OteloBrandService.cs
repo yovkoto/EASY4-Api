@@ -33,19 +33,22 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         // readonly IContractCancellationService cancellationService;
         readonly IPortfolioService portfolioService;
 
-        readonly CustomerService customerService;
+        readonly Abstractions.ICustomerService customerService;
 
         public OteloBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
             IBookingService bookingService,
-            IBus bus) : base(brandApiService, bookingService, cache, bus)
+            IBus bus,
+            Abstractions.ICustomerService customerService) : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
 
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
-            this.customerService = new CustomerService(null, null, this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository, this.bus);
+            this.customerService = customerService; 
+            
+            //new CustomerService(null, null, this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository, this.bus);
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }

@@ -25,7 +25,7 @@
         public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache) : base("otelo", mapper)
         {
             this.bookingService = bookingService;
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null);
         }
 
         public override async Task Run()

@@ -90,6 +90,7 @@
                 public static string DeleteFailed = "2x0000004";
                 public static string NotFound = "2x0000005";
                 public static string DataMissmatch = "2x0000006";
+                public static string AddFailed = "2x0000007";
             }
         }
 

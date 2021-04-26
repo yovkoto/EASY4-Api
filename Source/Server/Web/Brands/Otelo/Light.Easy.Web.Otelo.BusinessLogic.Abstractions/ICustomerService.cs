@@ -4,6 +4,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using System;
     using System.Threading.Tasks;
 
     public interface ICustomerService
@@ -11,6 +13,20 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
         Task<ProcessDTO> LoginAsync(OperationContext context);
 
         Task<CustomerContractCancellationDTO> GetCustomerContractsAsync(OperationContext operation);
+
+        Task<T> RunWithAuth<T>(OperationContext context, Func<OperationContext, AuthToken, T> runnable);
+
+        PaymentDTO UpdatePayment(OperationContext operation, AuthToken token);
+
+        PhoneDTO UpdatePhone(OperationContext operation, AuthToken token);
+
+        Task<ProcessDTO> GetCustomerAsync(OperationContext operation);
+
+        EmailConfirmation EmailValidation(OperationContext operation, AuthToken token);
+
+        ContractDismissalDTO ContractDismiss(OperationContext operation, AuthToken token);
+
+        ContractTerminateDTO ContractTerminate(OperationContext operation, AuthToken token);
 
         Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
 
