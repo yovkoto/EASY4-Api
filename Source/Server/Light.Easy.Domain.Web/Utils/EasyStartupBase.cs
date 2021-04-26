@@ -35,7 +35,6 @@
     using Microsoft.AspNetCore.Authentication.JwtBearer;
     using MassTransit.Azure.Storage.MessageData;
     using Newtonsoft.Json.Serialization;
-    using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Web.Mvc.Controllers;
 
     public class EasyStartupBase
@@ -107,6 +106,7 @@
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
+                .AddXmlSerializerFormatters()
                 //.AddJsonOptions(options =>
                 //{
                 //    options.JsonSerializerOptions.IgnoreNullValues = true;

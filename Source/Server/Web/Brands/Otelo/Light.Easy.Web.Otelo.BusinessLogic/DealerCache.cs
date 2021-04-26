@@ -204,7 +204,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             prod = new ProductDTO()
                             {
                                 Id = t.Id,
-                                bookable = true,
+                                // bookable = true,
                                 CreditDebitType = t.CreditDebitType,
                                 BusinessCases = EBusinessCase.bnt,
                                 ActivationType = EActivationType.actDefault,
@@ -213,17 +213,17 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 Hardware = new List<HardwareDTO>() { h }
                             };
 
-                            // is suitable for portation 
+                            // is suitable for portation
                             if (t.Mnp)
                                 prod.ActivationType |= EActivationType.portDefault;
 
                             brand.Products.Add(prod);
                         }
 
-                        // not given for booking of any kind in epm so 
+                        // not given for booking of any kind in epm so
                         if (epm.BusinessCases == EBusinessCase.undefined)
                         {
-                            prod.bookable = false;
+                            // prod.bookable = false;
                         }
                         else
                         {
@@ -300,7 +300,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public async Task RemoveCustomer(string msisdn) {
+        public async Task RemoveCustomer(string msisdn)
+        {
             await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
         }
 
@@ -342,7 +343,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 };
             }
 
-            //override them for 
+            //override them for
             contract.BookableProducts = products;
 
             this.AddPromotionsToBookable(contract.BookableProducts, promotions);
