@@ -315,6 +315,21 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
+  easy4-epm-load:
+    image: localhost:5000/easy4-epm-load:latest
+    build:
+      context: ./Docker
+      dockerfile: ./epm-load/Dockerfile
+    container_name: "easy4-epm-load"
+    networks:
+      load:
+    ports:
+      - "443"
+    labels:
+      kompose.service.type: LoadBalancer
+      kompose.image-pull-policy: IfNotPresent
+      co.elastic.logs/json.keys_under_root: 'true
+
   easy4-epm:
     image: localhost:5000/easy4-epm:latest
     container_name: easy4-epm
