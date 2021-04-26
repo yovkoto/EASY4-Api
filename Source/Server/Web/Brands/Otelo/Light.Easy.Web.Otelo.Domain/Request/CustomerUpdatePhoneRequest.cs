@@ -1,8 +1,7 @@
-﻿using Light.Easy.Domain.Security;
-using Light.Easy.Web.Otelo.Domain.Model.Customer;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
 
     public class CustomerUpdatePhoneRequest : OteloBaseRequest
     {

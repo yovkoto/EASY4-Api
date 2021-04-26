@@ -1,9 +1,9 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using Newtonsoft.Json;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Newtonsoft.Json;
+
     public class ContractTerminateDTO : BaseModelContext<string>, IContainsError
     {
         public string VoId { get; set; }

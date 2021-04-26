@@ -1,8 +1,7 @@
-﻿using Light.Easy.Domain.Security;
-using System.Net.Http;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Security;
+    using System.Net.Http;
 
     public class CustomerUpdateRequest : OteloBaseRequest
     {

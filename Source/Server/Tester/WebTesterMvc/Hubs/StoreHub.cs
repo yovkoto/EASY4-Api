@@ -1,14 +1,14 @@
-﻿using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Context;
-using Light.Easy.Domain.Shared.Utils;
-using Microsoft.AspNetCore.SignalR;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Threading.Tasks;
-
-namespace WebTesterMvc.Hubs
+﻿namespace WebTesterMvc.Hubs
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Utils;
+    using Microsoft.AspNetCore.SignalR;
+    using System.Collections.Generic;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+
     public class StoreHub : Hub
     {
         public async Task SendMessage(string message)

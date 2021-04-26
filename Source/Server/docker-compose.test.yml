@@ -377,6 +377,46 @@ services:
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - ConnectionStrings__EpmDbContext=${EASY_DB_CON_STR}
 
+  easy4-epos-load:
+    image: lightds.azurecr.io/easy4-epos-load:latest
+    build:
+      context: ./Docker
+      dockerfile: ./epos-load/Dockerfile
+    container_name: "easy4-epos-load"
+    networks:
+      load:
+    ports:
+      - "443"
+    labels:
+      kompose.service.type: LoadBalancer
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+
+  easy4-epos:
+    image: lightds.azurecr.io/easy4-epos:latest
+    container_name: easy4-epos
+    build:
+      context: .
+      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/$buildEnv/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5012"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_URLS=http://+:5012
+      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__Username=${BUS_USER}
+      - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
+
   easy4-log:
     image: lightds.azurecr.io/easy4-log
     container_name: easy4-log

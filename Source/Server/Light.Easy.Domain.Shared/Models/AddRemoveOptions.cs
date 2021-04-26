@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-
-namespace Light.Easy.Domain.Shared.Models
+﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using System.Collections.Generic;
+
     public class AddRemoveOptions
     {
         public IEnumerable<string> add { get; set; }

@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+
     public class MnpProviderDTO : BaseModelContext<string>, IContainsError
     {
         public List<MnpNetwork> Networks { get; set; }

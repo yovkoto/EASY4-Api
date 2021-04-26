@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace DemoData
+﻿namespace DemoData
 {
+    using System.Collections.Generic;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class Addresses
     {
         public static List<DemoAddress> data => new List<DemoAddress>() {

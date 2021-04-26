@@ -1,8 +1,8 @@
-﻿using System;
-using System.Text.RegularExpressions;
-
-namespace Light.Easy.Domain.Common.Utils
+﻿namespace Light.Easy.Domain.Common.Utils
 {
+    using System;
+    using System.Text.RegularExpressions;
+
     public class MsisdnHelper
     {
         public static string ToGermanMsisdn(string value)

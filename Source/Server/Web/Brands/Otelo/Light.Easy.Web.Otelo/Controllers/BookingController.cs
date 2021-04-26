@@ -1,16 +1,16 @@
-﻿using System.Threading.Tasks;
-using Light.Easy.Brand.Abstractions;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Utils;
-using Light.Easy.Models.DTO.Booking;
-using Light.Easy.Web.Otelo.BusinessLogic;
-using Light.Easy.Web.Otelo.Domain.Model.Booking;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-
-namespace Light.Easy.Web.Otelo.Controllers
+﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using System.Threading.Tasks;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.BusinessLogic;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+
     [ApiController]
     [Route("[controller]")]
     public class BookingController : Controller

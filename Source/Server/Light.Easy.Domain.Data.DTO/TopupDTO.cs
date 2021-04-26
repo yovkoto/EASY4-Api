@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-using System.Collections.Generic;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+    using System.Collections.Generic;
+
     public class TopupDTO
     {
         public TopupSingleDTO Single { get; set; }

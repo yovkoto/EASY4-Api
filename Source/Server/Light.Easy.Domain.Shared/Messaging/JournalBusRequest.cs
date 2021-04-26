@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Common.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Shared.Messaging
+﻿namespace Light.Easy.Domain.Shared.Messaging
 {
+    using Light.Easy.Domain.Common.Enums;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public class JournalBusRequest
     {
         public Guid operationId { get; set; }

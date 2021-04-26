@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Customer
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
+
     public enum EEmailConfirmationStatus
     {
         CREATED, REMINDED, VALIDATED, NOT_VALIDATED, NO_PROCESS_FOUND

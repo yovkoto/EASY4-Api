@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Utils
+﻿namespace Light.Easy.Domain.Common.Utils
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Text;
+
     public static class StreamExtensions
     {
         public static byte[] ToByteArray(this Stream stream) {

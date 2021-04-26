@@ -1,7 +1,7 @@
-﻿using Light.Easy.Domain.Security;
-
-namespace Light.Easy.Web.Otelo.Domain.Request
+﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Security;
+
     public class ContractTerminateRequest : OteloBaseRequest
     {
         public ContractTerminateRequest(OperationContext operation) : base(operation)

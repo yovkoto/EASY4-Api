@@ -1,14 +1,14 @@
-﻿using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Messaging.Abstractions;
-using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Shared.Messaging;
-using MassTransit;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Messaging.Services
+﻿namespace Light.Easy.Domain.Messaging.Services
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Messaging;
+    using MassTransit;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public class JournalBusService : IJournalService
     {
         private readonly IBus bus;

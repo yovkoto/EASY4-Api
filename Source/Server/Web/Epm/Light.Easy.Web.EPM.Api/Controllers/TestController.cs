@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-
-namespace Light.Easy.Web.EPM.Api.Controllers
+﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
+
     [Route("[controller]")]
     [ApiController]
     public class TestController : ControllerBase

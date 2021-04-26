@@ -1,11 +1,11 @@
-﻿using Light.Easy.Domain.Messaging.Delivery;
-using MassTransit;
-using Microsoft.AspNetCore.SignalR;
-using System.Threading.Tasks;
-using WebTesterMvc.Hubs;
-
-namespace WebTesterMvc.Messaging
+﻿namespace WebTesterMvc.Messaging
 {
+    using Light.Easy.Domain.Messaging.Delivery;
+    using MassTransit;
+    using Microsoft.AspNetCore.SignalR;
+    using System.Threading.Tasks;
+    using WebTesterMvc.Hubs;
+
     public class PortfolioDeliveryConsumer : IConsumer<IPortfolioDelivery>
     {
         private readonly IBus bus;

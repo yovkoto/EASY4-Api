@@ -1,14 +1,14 @@
-﻿using Light.Easy.Booking.DataAccess.Abstractions;
-using Light.Easy.Booking.Domain;
-using Light.Easy.Domain.DataAccess;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace Light.Easy.Booking.DataAccess
+﻿namespace Light.Easy.Booking.DataAccess
 {
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
     public class DocumentRepository : EntityFrameworkReadWriteRepository<Document, Guid, DbContext>, IDocumentRepository
     {
         //private readonly BookingDbContext dbContext;

@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.SignalR;
-using WebTesterMvc.Hubs;
-
-namespace WebTesterMvc.Areas.Main.Controllers
+﻿namespace WebTesterMvc.Areas.Main.Controllers
 {
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.SignalR;
+    using WebTesterMvc.Hubs;
+
     [Area("Main")]
     public class StoreController : Controller
     {

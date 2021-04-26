@@ -1,9 +1,9 @@
-﻿using AutoMapper;
-using Light.Easy.Domain.Data;
-using Light.Easy.Domain.Data.DTO;
-
-namespace Light.Easy.Web.EPM.BusinessLogic
+﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
+    using AutoMapper;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
+
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()

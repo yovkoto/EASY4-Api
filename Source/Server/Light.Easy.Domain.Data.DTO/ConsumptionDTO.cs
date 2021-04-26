@@ -1,7 +1,7 @@
-﻿using Light.Easy.Domain.Data.DTO.Base;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Data.DTO.Base;
+
     public class ConsumptionDTO : BaseModel<string>
     {
         public ConsumptionItem Sms { get; set; }
