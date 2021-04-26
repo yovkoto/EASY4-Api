@@ -7,7 +7,7 @@
     using System.Threading.Tasks;
 
     [ApiController]
-    [Route("{controller}")]
+    [Route("[controller]")]
     public class CancellationController : EasyBaseController
     {
         private readonly Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService;

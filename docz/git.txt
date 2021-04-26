@@ -1,0 +1,4 @@
+git add .
+git commit -m "aaa"
+git pull --rebase
+git checkout Test && git rebase Dev && git push && git checkout Dev

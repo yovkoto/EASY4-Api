@@ -8,8 +8,7 @@
 
     public class StoreController : WebStoreController
     {
-        [HttpGet]
-        [Route("{action}")]
+        [HttpGet("[action]")]
         public async Task<IActionResult> Portfolio()
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>

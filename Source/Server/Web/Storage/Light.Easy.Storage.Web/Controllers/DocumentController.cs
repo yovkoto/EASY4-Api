@@ -12,7 +12,7 @@
     using System.IO;
 
     [ApiController]
-    [Route("{controller}")]
+    [Route("[controller]")]
     public class DocumentController : ControllerBase
     {
         private readonly IDocumentRepository documentRepository;

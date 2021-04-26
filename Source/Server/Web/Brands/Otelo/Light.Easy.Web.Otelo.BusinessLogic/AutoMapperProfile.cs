@@ -46,6 +46,8 @@
 
             this.CreateMap<OptionDTO, TariffOption>();
 
+            this.CreateMap<BookedTariff, ProductDTO>();
+
             this.CreateMap<BookableTariff, ProductDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()))
                 .ForMember(t => t.Hardware, s => s.MapFrom(d => d.Hardware))

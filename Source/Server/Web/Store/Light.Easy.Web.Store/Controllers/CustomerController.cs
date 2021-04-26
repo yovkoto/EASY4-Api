@@ -26,7 +26,7 @@
         }
 
         [HttpGet]
-        [Route("{action}")]
+        [Route("[action]")]
         public Task<OperationResponse> Login()
         {
             var o = DemoOrder.OteloBntProcess;

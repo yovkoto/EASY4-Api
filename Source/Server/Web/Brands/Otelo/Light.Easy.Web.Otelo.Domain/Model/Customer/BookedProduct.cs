@@ -10,44 +10,44 @@
     public class BookedProduct
     {
         [JsonProperty("booked_tariff")]
-        public BookedTariff bookedTariff { get; set; }
+        public BookedTariff BookedTariff { get; set; }
 
         [JsonProperty("pending_tariff")]
-        public Tariff pendingTariff { get; set; }
+        public Tariff PendingTariff { get; set; }
 
         [JsonProperty("hardware_contracts")]
-        public List<HardwareContractDTO> hardwareContracts { get; set; }
+        public List<HardwareContractDTO> HardwareContracts { get; set; }
 
         [JsonProperty("booked_tariffoptions")]
-        public List<TariffOption> bookedTariffoptions { get; set; }
+        public List<TariffOption> BookedTariffoptions { get; set; }
 
         [JsonProperty("status_info")]
-        public string statusInfo { get; set; }
+        public string StatusInfo { get; set; }
 
         [JsonProperty("active_promotions")]
-        public List<Promotion> activePromotions { get; set; }
+        public List<Promotion> ActivePromotions { get; set; }
 
         [JsonProperty("tariff_change_possible")]
-        public bool tariffChangePossible { get; set; }
+        public bool TariffChangePossible { get; set; }
 
         [JsonProperty("change_tariff_flag")]
-        public bool changeTariffFlag { get; set; }
+        public bool ChangeTariffFlag { get; set; }
 
         [JsonProperty("renew_contract_flag")]
-        public bool renewContractFlag { get; set; }
+        public bool RenewContractFlag { get; set; }
     }
 
     public class BookableProducts : OperationResponse, IContainsError, IEasyCompatible
     {
         [JsonProperty("bookable_tariffs")]
-        public List<BookableTariff> tariffs { get; set; }
+        public List<BookableTariff> Tariffs { get; set; }
 
         [JsonProperty("bookable_tariffoptions")]
-        public List<TariffOption> options { get; set; }
+        public List<TariffOption> Options { get; set; }
 
         public object GetData()
         {
-            foreach (var t in this.tariffs)
+            foreach (var t in this.Tariffs)
             {
                 t.Availability = new List<string>();
 
@@ -57,7 +57,7 @@
                 t.Availability.Add("presales");
             }
 
-            return this.tariffs;
+            return this.Tariffs;
         }
     }
 }

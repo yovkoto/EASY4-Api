@@ -1,92 +1,83 @@
 ﻿{
-  "product": {
-    "tariff_identifier": 3,
-    "base_tariff_id": null,
-    "name": null,
-    "market": null,
-    "article": null,
-    "hardware_info": {
-      "name": null,
-      "hardware_class": "HW-I-V-SUB15-1",
+  "booked_tariff": {
+    "tariff_identifier": 19,
+    "name": "Allnet-Flat XL 24 Mon",
+    "base_tariff_id": "2729508",
+    "base_tariff_name": "otelo Allnet-Flat XL 24 Mon",
+    "basic_fee": 2999,
+    "phone_flat": "all",
+    "sms_flat": "all",
+    "contract_period": 24,
+    "runtime": {
+      "amount": 24,
+      "unit": "month"
+    },
+    "inclusive_min": 0,
+    "inclusive_sms": 0,
+    "inclusive_units": 0,
+    "bandwidth_up": 3.6,
+    "bandwidth_down": 21.6,
+    "bandwidth_up_down_unit": "MBIT_PER_SECOND",
+    "bandwidth_throttled": 64.0,
+    "bandwidth_throttled_unit": "KBIT_PER_SECOND",
+    "tech_standard": "LTE",
+    "inclusive_volume": 2.0,
+    "inclusive_volume_unit": "GB",
+    "status_key": "CDL",
+    "contract_start_date": "2013-08-30",
+    "tariff_change_possible": true,
+    "change_tariff_flag": true,
+    "change_tariff_date": "2021-04-07",
+    "renew_contract_flag": false,
+    "renew_contract_date": "2013-08-30",
+    "termination_date": null
+  },
+  "pending_tariff": null,
+  "hardware_contracts": [
+    {
+      "name": "Unbekanntes Endgerät",
       "imei": null,
-      "monthly_subsidy_fee": 0,
-      "single_payment_fee": 0
+      "basic_fee": 1000,
+      "status_key": "CAN",
+      "contract_start_date": "2021-04-07",
+      "termination_date": "2021-04-07"
     },
-    "hardware_classes": null,
-    "availability_restrictions": null,
-    "promotions": null,
-    "tariffoptions": null
-  },
-  "customer": {
-    "contact_number": null,
-    "customer_id": null,
-    "address": {
-      "houseNumber": null,
-      "street": "Schillstr.",
-      "house_number": "3",
-      "zip": "66113",
-      "city": "Saarbrücken",
-      "supplement": null
+    {
+      "name": "Unbekannt",
+      "imei": "119490000000020",
+      "basic_fee": 1000,
+      "status_key": "ACT",
+      "contract_start_date": "2013-08-30",
+      "termination_date": null
     },
-    "email": null,
-    "password": null,
-    "security_question": null,
-    "security_answer": null,
-    "contract": null,
-    "customer_context": null,
-    "gender": "MALE",
-    "academic_title": null,
-    "first_name": "Jon",
-    "last_name": "Bon Jovi",
-    "birth_date": "1940-04-19",
-    "id": null,
-    "name": null,
-    "state": 0,
-    "error": null
-  },
-  "identification": {
-    "number": "1234567891",
-    "authority": "Bonn",
-    "medium": "IDC",
-    "method": null,
-    "nationality": "DEU",
-    "id_card_valid_to": null,
-    "id_card_signature_date": null,
-    "ident_person": null
-  },
-  "deferred_identification": null,
-  "retailer_identification": null,
-  "payment": {
-    "type": "PrePayment",
-    "iban": "DE02700100800030876808",
-    "owner": "Bon Jovi"
-  },
-  "consent": {
-    "ad_consent": false,
-    "pass_data": false,
-    "contract_terms_accepted": false,
-    "contract_terms_version": null
-  },
-  "delivery_type": null,
-  "topup": null,
-  "itemised_bill": {
-    "type": "COMPLETE",
-    "subscription_type": "MONTHLY"
-  },
-  "order_context": {
-    "customer_ip": "127.0.0.2",
-    "browser_agent": "Chrome",
-    "retailer_id": "99999999",
-    "publisher_id": null,
-    "campaing_id": null,
-    "gan": null,
-    "nba_offer_identifier": null,
-    "market": "PUC"
-  },
-  "product_order_context": null,
-  "mobile_number_portability": null,
-  "preactive_card_authentication": {
-    "activation_code": "1111",
-    "pplus_token": null
-  }
+    {
+      "name": "Unbekanntes Endgerät",
+      "imei": null,
+      "basic_fee": 0,
+      "status_key": "CRE",
+      "contract_start_date": "2016-01-02",
+      "termination_date": null
+    }
+  ],
+  "booked_tariffoptions": [
+    {
+      "tariffoption_id": "3030531",
+      "tariffoption_name": "otelo 1 GB Upgrade Option",
+      "automatic_extension": true,
+      "sms_flat": "none",
+      "phone_flat": "none",
+      "duration": {
+        "amount": 1,
+        "unit": "month"
+      },
+      "price": 999,
+      "inclusive_volume": 1.0,
+      "inclusive_volume_unit": "GB",
+      "status_key": "IDL",
+      "start_of_runtime": "2021-04-01",
+      "end_of_runtime": "2021-05-01",
+      "cancelable": true
+    }
+  ],
+  "active_promotions": []
 }

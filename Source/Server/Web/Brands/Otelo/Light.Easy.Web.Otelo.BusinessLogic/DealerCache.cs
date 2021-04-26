@@ -101,10 +101,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.tariffs = new List<ProductDTO>();
 
             if (prodRemotePUC.Ok)
-                this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.Data.tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
 
             if (prodRemotePUA.Ok)
-                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+                this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
 
             if (promPUC.Ok)
                 this.promotions = promPUC.Data;
@@ -204,7 +204,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             prod = new ProductDTO()
                             {
                                 Id = t.Id,
-                                bookable = true,
+                                Bookable = true,
                                 CreditDebitType = t.CreditDebitType,
                                 BusinessCases = EBusinessCase.bnt,
                                 ActivationType = EActivationType.actDefault,
@@ -223,7 +223,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         // not given for booking of any kind in epm so 
                         if (epm.BusinessCases == EBusinessCase.undefined)
                         {
-                            prod.bookable = false;
+                            prod.Bookable = false;
                         }
                         else
                         {
@@ -319,34 +319,37 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             List<ProductDTO> products = new List<ProductDTO>();
 
-            // create a mapping prod-hw with the options linked for each buinesscase
-            foreach (var t in cfg.TariffsAll)
+            if (cfg.TariffChangePossible || cfg.RenewContractPossible)
             {
-                foreach (var h in t.Hardware)
+                // create a mapping prod-hw with the options linked for each buinesscase
+                foreach (var t in cfg.TariffsAll)
                 {
-                    ProductDTO p = new ProductDTO()
+                    foreach (var h in t.Hardware)
                     {
-                        Id = t.Id.ToString(),
-                        BusinessCases = t.BusinessCase,
-                        CreditDebitType = ECreditDebitType.postpaid,
-                        ActivationType = EActivationType.updateContract,
-                        Hardware = new List<HardwareDTO>() {
-                        new HardwareDTO() {
-                            Id = h.HardwareClass
-                        }
-                    },
-                        Options = t.Options.Select(y => MappingProfile.MapperInstance.Map<OptionDTO>(y)).ToList()
-                    };
+                        ProductDTO p = new ProductDTO()
+                        {
+                            Id = t.Id.ToString(),
+                            BusinessCases = t.BusinessCase,
+                            CreditDebitType = ECreditDebitType.postpaid,
+                            ActivationType = EActivationType.updateContract,
+                            Hardware = new List<HardwareDTO>() {
+                                new HardwareDTO() {
+                                    Id = h.HardwareClass
+                                }
+                            },
+                            Options = t.Options.Select(y => MappingProfile.MapperInstance.Map<OptionDTO>(y)).ToList()
+                        };
 
-                    products.Add(p);
-                };
+                        products.Add(p);
+                    };
+                }
             }
 
             //override them for 
             contract.BookableProducts = products;
 
-            this.AddPromotionsToBookable(contract.BookableProducts, promotions);
-
+            if(contract.BookableProducts.Count > 0)
+                this.AddPromotionsToBookable(contract.BookableProducts, promotions);
 
             await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.Msisdn), contract);
 

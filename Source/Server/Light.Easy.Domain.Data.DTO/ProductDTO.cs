@@ -8,7 +8,7 @@
     using System.Diagnostics;
     using System.Linq;
 
-    [DebuggerDisplay("Product: {id} inosf {osfKey}")]
+    [DebuggerDisplay("Product: {Id} inosf {OsfKey}")]
     public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError
     {
         public string OsfKey { get; set; }
@@ -97,7 +97,7 @@
         [JsonIgnore]
         public bool TariffChangePossible { get; set; }
 
-        [JsonIgnore]
+        //[JsonIgnore]
         public bool ChangeTariffFlag { get; set; }
 
         [JsonIgnore]

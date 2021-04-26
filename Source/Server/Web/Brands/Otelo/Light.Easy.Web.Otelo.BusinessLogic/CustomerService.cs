@@ -97,18 +97,18 @@
                             this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
 
                     contract.BookedProduct = MappingProfile.MapperInstance
-                        .Map(booked.Data.bookedTariff, new ProductDTO());
+                        .Map(booked.Data.BookedTariff, new ProductDTO());
 
-                    contract.ContractStartDate = DateTime.Parse(booked.Data.bookedTariff.ContractStartDate, CultureInfo.InvariantCulture);
-                    contract.ContractPeriod = booked.Data.bookedTariff.ContractPeriod.ToString() + "m";
-                    contract.BookedProduct.HardwareContracts = booked.Data.hardwareContracts;
+                    contract.ContractStartDate = DateTime.Parse(booked.Data.BookedTariff.ContractStartDate, CultureInfo.InvariantCulture);
+                    contract.ContractPeriod = booked.Data.BookedTariff.ContractPeriod.ToString() + "m";
+                    contract.BookedProduct.HardwareContracts = booked.Data.HardwareContracts;
 
-                    if (booked.Data.bookedTariffoptions != null)
+                    if (booked.Data.BookedTariffoptions != null)
                     {
                         contract.BookedProduct.Options =
                             booked
                                 .Data
-                                .bookedTariffoptions
+                                .BookedTariffoptions
                                 .Select(x => MappingProfile.MapperInstance
                                     .Map<OptionDTO>(x))
                                 .ToList();
@@ -119,12 +119,12 @@
                             this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
 
                     contract.BookableProducts =
-                        bookable.Data.tariffs
+                        bookable.Data.Tariffs
                             .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                             .ToList();
 
                     contract.BookableOptions =
-                        bookable.Data.options
+                        bookable.Data.Options
                             .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                             .ToList();
 
@@ -401,16 +401,16 @@
 
                 var booked = JsonConvert.DeserializeObject<Domain.Model.Customer.BookedProduct>(data["booked"]);
 
-                res.Customer.Contracts[0].BookedProduct = MappingProfile.MapperInstance.Map(booked.bookedTariff, new ProductDTO());
-                res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.hardwareContracts;
+                res.Customer.Contracts[0].BookedProduct = MappingProfile.MapperInstance.Map(booked.BookedTariff, new ProductDTO());
+                res.Customer.Contracts[0].BookedProduct.HardwareContracts = booked.HardwareContracts;
 
-                if (booked.bookedTariffoptions != null)
+                if (booked.BookedTariffoptions != null)
                     res
                         .Customer
                         .Contracts[0]
                         .BookedProduct
                         .Options = booked
-                            .bookedTariffoptions
+                            .BookedTariffoptions
                             .Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x))
                             .ToList();
 
@@ -419,7 +419,7 @@
                 res
                     .Customer
                     .Contracts[0]
-                    .BookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.tariffs)
+                    .BookableProducts = ((List<Domain.Model.Store.BookableTariff>)bookable.Tariffs)
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                         .ToList();
 

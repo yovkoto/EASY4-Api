@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.Web.Controllers
 {
-    //[Route("{controller}")]
+    //[Route("[controller]")]
     //[ApiController]
     //public class StoreController : ApiController
     //{

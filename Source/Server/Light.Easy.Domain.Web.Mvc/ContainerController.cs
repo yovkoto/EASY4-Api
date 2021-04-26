@@ -14,7 +14,7 @@ namespace Light.Easy.Domain.Web.Mvc.Controllers
     public class ContainerController : EasyBaseController
     {
         [HttpGet]
-        [Route("{action}")]
+        [Route("[action]")]
         [AllowAnonymous]
         public IActionResult Version()
         {

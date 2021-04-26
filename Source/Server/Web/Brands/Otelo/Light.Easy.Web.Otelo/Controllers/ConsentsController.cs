@@ -10,7 +10,7 @@
     using System.Threading.Tasks;
 
     [ApiController]
-    [Route("{controller}")]
+    [Route("[controller]")]
     public class ConsentsController : EasyBaseController
     {
         IBrandContainerService brandService;
