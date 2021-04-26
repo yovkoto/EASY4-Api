@@ -106,7 +106,6 @@
                 {
                     options.Filters.Add(new AuthorizeFilter());
                 })
-                .AddXmlSerializerFormatters()
                 //.AddJsonOptions(options =>
                 //{
                 //    options.JsonSerializerOptions.IgnoreNullValues = true;
@@ -115,7 +114,8 @@
                 {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-                });
+                })
+                .AddXmlSerializerFormatters();
 
             JsonConvert.DefaultSettings = () => new JsonSerializerSettings
             {
