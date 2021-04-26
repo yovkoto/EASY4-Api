@@ -44,6 +44,10 @@
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
 
+            services.AddScoped<IOptionRepository, OptionRepository>();
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
+
             services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
             services.AddSingleton<ISagaRepository<AvailabilityState>, InMemorySagaRepository<AvailabilityState>>();
         }
