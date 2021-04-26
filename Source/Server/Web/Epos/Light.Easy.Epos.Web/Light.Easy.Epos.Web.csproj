@@ -5,14 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Dockerfile" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="Dockerfile" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.Epos.BusinessLogic.Abstractions\Light.Easy.Epos.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj" />

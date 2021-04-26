@@ -2,6 +2,9 @@
 {
     using Ionic.Zip;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Microsoft.Extensions.Options;
     using System;
     using System.IO;
     using System.Net.Http;
@@ -12,10 +15,7 @@
     {
         const string Boundary = "----<!>--<!--<!--</?>";
         const string BoundaryHeaderValue = "--<!>--<!--<!--</?>";
-
         const int BufferSize = 2048;
-        const int DelaySecs = 5;
-
         const string ResponseRequestFileName = "ResponseRequest.xml";
         const string ResponseRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Abholen xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_RESPONSE_REQUEST_2011_001.xsd"">
@@ -26,39 +26,23 @@
   </Antworten>
 </Abholen>";
 
-        private readonly string serverUrl;
-        private readonly string userId;
-        private readonly string userPassword;
-        private readonly string fileEncoding;
-        private readonly bool compressed;
-        private readonly string clientSoftwareId;
-        private readonly string clientIp;
-        private readonly string clientMacAddress;
+        private readonly EposSettings settings;
 
-        public EposClientService()
+        public EposClientService(IOptionsMonitor<EposSettings> settings)
         {
-            this.serverUrl = "http://83.169.48.120:8000/eposproxy/test/eposServer/batch"; // https://139.7.254.5:8443/eposServer/batch
-            this.userId = "4086009906331-0001";
-            this.userPassword = "!giga0419";
-            this.fileEncoding = "UTF-8";
-            this.compressed = false;
-            clientSoftwareId = "30.0.0";
-            clientIp = "10.0.0.119";
-            clientMacAddress = "00-15-5D-30-71-25";
+            this.settings = settings.CurrentValue;
         }
 
-        public async Task<bool> MakeRequest(Stream xmlStream, string fileName, Action<Stream> callback)
+        public async Task<Stream> MakeRequest(Stream xmlStream, RequestSettings requestSettings)
         {
-            var res = await this.MakeRequestInternal(xmlStream, fileName);
+            var res = await this.MakeRequestInternal(xmlStream, Guid.NewGuid().ToString() + ".xml");
 
             if (res.IsSuccessStatusCode)
             {
-                this.WaitForResponse(callback);
-
-                return true;
+                return await this.WaitForResponse(requestSettings);
             }
 
-            return false;
+            return null;
         }
 
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)
@@ -69,17 +53,17 @@
             using var content = new StreamContent(ms);
 
             await this.AddFormField(ms, "formSource", "VXIC");
-            await this.AddFormField(ms, "formUserId", userId);
-            await this.AddFormField(ms, "formPassword", userPassword);
-            await this.AddFormField(ms, "formFileEncoding", fileEncoding);
-            await this.AddFormField(ms, "formContentZipped", compressed.ToString().ToLower());
-            await this.AddFormField(ms, "clientSoftwareId", clientSoftwareId);
-            await this.AddFormField(ms, "clientIp", clientIp);
-            await this.AddFormField(ms, "clientMacAddress", clientMacAddress);
+            await this.AddFormField(ms, "formUserId", settings.UserId);
+            await this.AddFormField(ms, "formPassword", settings.UserPassword);
+            await this.AddFormField(ms, "formFileEncoding", settings.FileEncoding);
+            await this.AddFormField(ms, "formContentZipped", settings.Compressed.ToString().ToLower());
+            await this.AddFormField(ms, "clientSoftwareId", settings.ClientSoftwareId);
+            await this.AddFormField(ms, "clientIp", settings.ClientIp);
+            await this.AddFormField(ms, "clientMacAddress", settings.ClientMacAddress);
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 
-            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, serverUrl)
+            using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, this.settings.ServerUrl)
             {
                 Content = content
             };
@@ -103,33 +87,29 @@
             return await httpClient.SendAsync(request);
         }
 
-        private void WaitForResponse(Action<Stream> callback)
+        private async Task<Stream> WaitForResponse(RequestSettings requestSettings)
         {
-            Task.Run(async () =>
+            while (true)
             {
-                while (true)
-                {
-                    var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
-                    var ms = new MemoryStream(bytes);
-                    var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
+                var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
+                var ms = new MemoryStream(bytes);
+                var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
 
-                    if (res.IsSuccessStatusCode)
+                if (res.IsSuccessStatusCode)
+                {
+                    if (res.Content.Headers.ContentLength > 0) // TODO check if we have content len and is not pdf
                     {
-                        if (res.Content.Headers.ContentLength > 0) // TODO check if we have content len and is not pdf
-                        {
-                            var xmlStream = await res.Content.ReadAsStreamAsync();
-                            callback(xmlStream);
-                            return;
-                        }
-                        await Task.Delay(DelaySecs * 1000);
-                        WaitForResponse(callback);
+                        var xmlStream = await res.Content.ReadAsStreamAsync();
+                        return xmlStream;
                     }
-                    else
-                    {
-                        return; // todo
-                    }
+
+                    await Task.Delay(requestSettings.DelaySecs * 1000);
                 }
-            });
+                else
+                {
+                    return await res.Content.ReadAsStreamAsync(); // TODO error here ?
+                }
+            }
         }
 
         private async Task AddFormField(Stream networkStream, string paramName, string paramValue)
@@ -158,7 +138,7 @@
 
             byte[] data = new byte[BufferSize];
 
-            if (this.compressed)
+            if (this.settings.Compressed)
             {
                 var zip = new ZipOutputStream(networkStream, true);
 

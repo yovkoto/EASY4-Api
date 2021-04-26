@@ -1,10 +1,15 @@
 namespace Light.Easy.Epos.Web
 {
     using Light.Easy.Domain.Web;
+    using Light.Easy.Epos.BusinessLogic;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Web.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using System;
 
     public class Startup : EasyStartupBase
     {
@@ -14,11 +19,11 @@ namespace Light.Easy.Epos.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            // services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings))); // TODO 
+            services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
-            this.ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services, new Type[] { typeof(EposRequestConsumer) }, new Type[] { typeof(EposStateMachine) });
 
-            // services.AddScoped<IEposClientService, EposClientService>(); // TODO 
+            services.AddScoped<IEposClientService, EposClientService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

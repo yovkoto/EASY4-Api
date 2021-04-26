@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic.Abstractions
 {
-    using System;
+    using Light.Easy.Epos.Domain;
     using System.IO;
     using System.Threading.Tasks;
 
     public interface IEposClientService
     {
-        Task<bool> MakeRequest(Stream xmlStream, string fileName, Action<Stream> callback);
+        Task<Stream> MakeRequest(Stream xmlStream, RequestSettings requestSettings);
     }
 }

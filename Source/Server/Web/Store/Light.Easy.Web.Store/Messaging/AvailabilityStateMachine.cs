@@ -88,7 +88,6 @@
             During(Submitted,
                When(RequestExpired.Received).Then(x => logger.LogWarning($"Availibility request Expired: {x.Data.CorrelationId}")).Finalize(),
                When(AvailibilityDone)
-                // .Unschedule(RequestExpired) // not working in azure service bus => 
                 .Then(async x =>
                 {
                     using HttpClient client = new HttpClient();
