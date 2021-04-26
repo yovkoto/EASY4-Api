@@ -347,8 +347,10 @@
                         Headers = new Dictionary<string, string>() {
                                 { Constants.Security.Authorization, "Bearer " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                             }
-                    }
+                        }
                     );
+
+
 
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {

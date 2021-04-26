@@ -17,6 +17,8 @@
         public string Title { get; set; }
 
         public ApiErrorDetail Detail { get; set; }
+
+        public object Inner { get; set; }
     }
 
     public class ApiErrorDetail
