@@ -75,11 +75,7 @@
         {
             OperationContext ctx = new OperationContext();
 
-            //ctx.principal = EasyPrincipal.FromContext(httpContext);
-
-#if DEBUG
-            ctx.Principal = EasyPrincipal.ForDemo();
-#endif
+            ctx.Principal = EasyPrincipal.FromContext(httpContext);
 
             if (httpContext.Request.Headers.ContainsKey(Constants.Security.EasyContext))
             {

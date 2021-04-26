@@ -36,15 +36,18 @@
     using MassTransit.Azure.Storage.MessageData;
     using Newtonsoft.Json.Serialization;
     using Light.Easy.Domain.Web.Mvc.Controllers;
+    using Microsoft.Extensions.Logging;
 
     public class EasyStartupBase
     {
         protected readonly IConfiguration configuration;
-
+        //protected readonly Serilog.ILogger logger;
         private readonly IWebHostEnvironment env;
 
-        public EasyStartupBase(IConfiguration configuration, IWebHostEnvironment env)
+        public EasyStartupBase(IConfiguration configuration, 
+            IWebHostEnvironment env)
         {
+            //this.logger = logger;
             this.configuration = configuration;
             this.env = env;
             this.InitContainer();
