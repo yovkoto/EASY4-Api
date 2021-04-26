@@ -27,6 +27,7 @@
     using Light.Easy.Booking.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Context;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
@@ -227,13 +228,14 @@
                     //store it to DB
                     await this.bookingService.Auto(res);
 
-                    await this.SetDismissalCancellation(operation, token);
-                    await this.SetTerminationCancellation(operation, token);
+                    // temp disabled !!! dont delete
+                    //await this.SetDismissalCancellation(operation, token);
+                    //await this.SetTerminationCancellation(operation, token);
 
                 }
                 catch (Exception e)
                 {
-                    this.logger.LogError(e, ErrorCodes.Database.AddFailed);
+                    ContainerContext.Current.Logger.Error(e, "");
                     //throw new EasyException(ErrorCodes.Database.InsertFailed, e);
                 }
             }
