@@ -7,10 +7,7 @@
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderRequest : OteloBaseRequest
     {

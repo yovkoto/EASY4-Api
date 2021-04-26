@@ -13,8 +13,6 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Data.DTO;
     using MassTransit;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Microsoft.EntityFrameworkCore;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using AutoMapper;

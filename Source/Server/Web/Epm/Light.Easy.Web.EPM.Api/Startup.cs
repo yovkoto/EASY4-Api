@@ -4,7 +4,6 @@ namespace Light.Easy.Web.EPM.Api
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;
-    using Light.Easy.EPM.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.AspNetCore.Builder;

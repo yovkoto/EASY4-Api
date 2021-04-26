@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Core.Storage.Azure.Domain
 {
-    using System.IO;
-
     public class BaseBlobResponse
     {
         public BaseBlobResponse(byte[] data, string contentType)

@@ -9,7 +9,6 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.EntityFrameworkCore;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Store.DataAccess.Abstractions;

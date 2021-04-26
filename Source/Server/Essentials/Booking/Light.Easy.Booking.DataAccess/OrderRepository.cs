@@ -3,7 +3,6 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Models.DTO.Booking;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;

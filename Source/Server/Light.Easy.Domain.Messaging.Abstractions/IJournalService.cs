@@ -2,9 +2,6 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Messaging;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public interface IJournalService
     {

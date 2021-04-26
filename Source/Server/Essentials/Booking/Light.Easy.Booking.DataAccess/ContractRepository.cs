@@ -7,8 +7,6 @@
     using Light.Easy.Domain.Services.Mapping;
     using Microsoft.EntityFrameworkCore;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
 
     public class ContractRepository : EntityFrameworkReadWriteRepository<Contract, int, DbContext>, IContractRepository

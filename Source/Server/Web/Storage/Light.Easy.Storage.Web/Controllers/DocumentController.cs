@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.IO;
 
     [ApiController]
     [Route("[controller]")]

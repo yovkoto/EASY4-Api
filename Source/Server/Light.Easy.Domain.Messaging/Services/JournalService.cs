@@ -5,9 +5,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Messaging;
     using MassTransit;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class JournalBusService : IJournalService
     {

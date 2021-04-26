@@ -3,7 +3,6 @@
     using AutoMapper;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-    using Microsoft.EntityFrameworkCore;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 

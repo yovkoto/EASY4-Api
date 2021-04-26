@@ -7,7 +7,6 @@
 
     using AutoMapper;
     using AutoMapper.Configuration;
-    using AutoMapper.Collection;
 
     public class MappingProfile : Profile
     {

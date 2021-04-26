@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
     using AutoMapper;
-    using AutoMapper.Collection;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Models.DTO.Booking;

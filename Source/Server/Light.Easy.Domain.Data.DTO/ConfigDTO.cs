@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public class ConfigDTO
     {
         public ProductFamilyDTO Family { get; set; }

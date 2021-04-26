@@ -2,7 +2,6 @@
 {
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using System.Threading.Tasks;
 

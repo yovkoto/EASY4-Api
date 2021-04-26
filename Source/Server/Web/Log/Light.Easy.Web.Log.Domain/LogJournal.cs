@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
-    using Light.Easy.Domain.Common.Enums;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
-    using System.Text.Json.Serialization;
 
     /// <summary>
     /// Journal entries will be used to provide to specific user live-time overview about the system

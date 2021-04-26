@@ -8,7 +8,6 @@
     using Light.Easy.Store.Web;
     using Light.Easy.Cable.BusinessLogic;
     using Newtonsoft.Json;
-    using Microsoft.EntityFrameworkCore;
     using AutoMapper;
 
     public class CableTester : TesterBase

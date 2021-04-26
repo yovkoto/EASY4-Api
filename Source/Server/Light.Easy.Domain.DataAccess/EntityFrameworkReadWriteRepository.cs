@@ -4,7 +4,6 @@
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     /// <summary>
     /// Provides an <see cref="IReadWriteRepository{TEntity, TKey}"/> implementation with EntityFramework data access.

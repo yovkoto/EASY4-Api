@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models.Base;
     using System.Collections.Generic;
     using System.Linq;

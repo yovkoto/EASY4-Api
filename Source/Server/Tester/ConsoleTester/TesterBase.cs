@@ -11,7 +11,6 @@
     using AutoMapper;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Security;
-    using Microsoft.EntityFrameworkCore;
 
     public abstract class TesterBase
     {

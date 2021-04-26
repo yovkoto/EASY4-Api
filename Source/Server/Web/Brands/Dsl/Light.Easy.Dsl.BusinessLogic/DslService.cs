@@ -5,9 +5,7 @@
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Domain;
     using Microsoft.Extensions.Options;
-    using System;
     using System.Threading.Tasks;
-    using System.Xml;
     using System.Xml.Linq;
 
     internal class DslService : IDslService, IAvailabilityService

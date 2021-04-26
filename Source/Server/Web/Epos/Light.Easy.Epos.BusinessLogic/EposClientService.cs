@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
     using Ionic.Zip;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using System;
     using System.IO;
     using System.Net.Http;

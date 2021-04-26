@@ -6,5 +6,10 @@
     [ApiController]
     public class EposController : ControllerBase
     {
+        [HttpPost]
+        public void MakeRequest()
+        {
+
+        }
     }
 }
