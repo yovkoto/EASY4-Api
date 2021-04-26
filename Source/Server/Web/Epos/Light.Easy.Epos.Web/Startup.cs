@@ -5,6 +5,7 @@ namespace Light.Easy.Epos.Web
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Web.Messaging;
+    using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -24,6 +25,7 @@ namespace Light.Easy.Epos.Web
             this.ConfigureServicesBase(services, new Type[] { typeof(EposRequestConsumer) }, new Type[] { typeof(EposStateMachine) });
 
             services.AddScoped<IEposClientService, EposClientService>();
+            services.AddSingleton<ISagaRepository<EposState>, InMemorySagaRepository<EposState>>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

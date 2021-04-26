@@ -1,22 +1,19 @@
 ﻿{
-  "$schema": "http://json.schemastore.org/launchsettings.json",
   "iisSettings": {
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://localhost:5012",
-      "sslPort": 0
+      "applicationUrl": "http://localhost:5012"
     }
   },
+  "$schema": "http://json.schemastore.org/launchsettings.json",
   "profiles": {
     "Light.Easy.Epos.Web": {
       "commandName": "Project",
-      "launchBrowser": true,
-      "launchUrl": "/swagger",
-      "applicationUrl": "http://localhost:5012",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
-      }
+      },
+      "applicationUrl": "http://localhost:5012"
     }
   }
 }
