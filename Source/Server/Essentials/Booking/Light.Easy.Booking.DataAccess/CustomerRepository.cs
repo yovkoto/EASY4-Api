@@ -11,7 +11,7 @@ namespace Light.Easy.Booking.DataAccess
     {
         private readonly DbContext dbContext;
 
-        public CustomerRepository(DbContext dbContext)
+        public CustomerRepository(BookingDbContext dbContext)
             => this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
 
         public async Task<Customer> GetByProccesId(Guid processId)

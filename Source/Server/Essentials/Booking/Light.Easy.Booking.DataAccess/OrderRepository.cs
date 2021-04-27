@@ -13,7 +13,7 @@
     {
         private readonly DbContext dbContext;
 
-        public OrderRepository(DbContext dbContext)
+        public OrderRepository(BookingDbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));

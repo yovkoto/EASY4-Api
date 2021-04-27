@@ -14,7 +14,7 @@
         private readonly DbContext dbContext;
         private readonly IOptionRepository optionRepository;
 
-        public ContractRepository(DbContext dbContext,
+        public ContractRepository(BookingDbContext dbContext,
             IOptionRepository optionRepository)
         {
             this.optionRepository = optionRepository;

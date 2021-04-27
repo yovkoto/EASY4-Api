@@ -10,10 +10,9 @@
 
     public class DocumentRepository : EntityFrameworkReadWriteRepository<Document, Guid, DbContext>, IDocumentRepository
     {
-        //private readonly BookingDbContext dbContext;
         private readonly DbContext dbContext;
 
-        public DocumentRepository(DbContext dbContext)
+        public DocumentRepository(BookingDbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));

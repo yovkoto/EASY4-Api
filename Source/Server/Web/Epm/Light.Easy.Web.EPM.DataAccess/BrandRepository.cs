@@ -10,7 +10,7 @@
     {
         private readonly DbContext dbContext;
 
-        public BrandRepository(DbContext dbContext)
+        public BrandRepository(EpmDbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));

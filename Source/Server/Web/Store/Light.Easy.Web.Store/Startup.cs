@@ -33,10 +33,11 @@
         {
             this.ConfigureServicesBase(services, null, new List<Type>() { typeof(PortfolioStateMachine), typeof(AvailabilityStateMachine) });
 
-            //services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
-            services.AddAutoMapper(typeof(Light.Easy.Booking.BusinessLogic.AutoMapperProfile));
+            // services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
-            services.AddSqlServerDb<BookingDbContext>();
+            services.AddAutoMapper(typeof(AutoMapperProfile));
+
+            services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
             services.AddScoped<IStoreService, StoreService>();
             services.AddScoped<IBookingRepository, BookingRepository>();
