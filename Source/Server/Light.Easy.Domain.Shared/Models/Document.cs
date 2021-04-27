@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
 
     public class Document
     {
@@ -13,6 +14,7 @@
         /// <summary>
         /// represents the binary document as base64 string
         /// </summary>
+        [JsonProperty("document")]
         public string Content { get; set; }
 
         public EDocumentType Type { get; set; }

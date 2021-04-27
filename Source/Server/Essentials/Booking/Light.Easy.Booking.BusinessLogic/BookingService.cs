@@ -161,6 +161,8 @@
             var p = await this.bookingReposiotry.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Orders)
+                    .ThenInclude(x => x.Mnp)
+                .Include(x => x.Orders)
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)

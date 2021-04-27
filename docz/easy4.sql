@@ -291,6 +291,9 @@ create table booking.Mnp (
 	typeId int,
 	portationDate datetime null,
 
+	network varchar(31),
+	provider varchar(31),
+
 	orderId uniqueidentifier foreign key references booking.[Order](id),
 );
 
@@ -425,7 +428,6 @@ create table booking.Document (
 	contractId	int null foreign key references booking.contract(id),
 	orderId		uniqueidentifier null foreign key references booking.[Order](id)
 );
-
 
 
 /*log*/
@@ -735,14 +737,18 @@ select top 10 * from booking.customer where id = 18;
 select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-A9E3DE395085' order by created desc;
 
 
-
+select top 20  * from [log].[Journal];
 select top 100 * from [log].[WebRequest] where url like '%tariff/initiate%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
-select top 20  * from [log].[WebRequest] where id > 1928 order by id desc;
+select top 20  * from [log].[WebRequest] where 1 = 1 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
+
+select * from booking.process;
+select * from booking.[order];
+select * from booking.mnp;
 
 
 select top 20  * 

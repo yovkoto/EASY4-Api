@@ -13,6 +13,10 @@
 
         public int TypeId { get; set; }
 
+        public string Network { get; set; }
+
+        public string Provider { get; set; }
+
         public bool DifferentCustomer { get; set; }
 
         public virtual Order Order { get; set; }
