@@ -29,27 +29,24 @@
         {
             InstanceState(x => x.CurrentState);
 
-            Event(() => this.EposStartRequest, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
+            Event(() => this.EposStartRequest, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId).SelectId(x => NewId.NextGuid()));
 
             Event(() => this.EposResponse, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
 
             Initially(
                         When(EposStartRequest)
-                            .Then(async x =>
+                            .Then(x =>
                             {
-                                logger.LogInformation($"Start epos request: ({x.Instance.CorrelationId}, {x.Instance.OrderId})");
-
                                 x.Instance.OrderId = x.Data.OrderId;
                                 x.Instance.Settings = x.Data.Settings;
-
-                                await x.Publish<IEposRequest>(new
-                                {
-                                    OrderId = x.Data.OrderId,
-                                    Settings = x.Data.Settings,
-                                    CorrelationId = x.Instance.CorrelationId,
-                                    XmlStream = x.Data.XmlStream
-                                });
                             })
+                            .PublishAsync(x => x.Init<IEposRequest>(new
+                            {
+                                x.Data.OrderId,
+                                x.Data.Settings,
+                                x.Instance.CorrelationId,
+                                XmlStream = x.Data.XmlStream.Value.GetAwaiter().GetResult()
+                            }))
                         .TransitionTo(Submitted));
 
             During(Submitted,
@@ -57,12 +54,14 @@
                 .Then(x =>
                 {
                     logger.LogInformation($"Recieved epos response: ({x.Instance.CorrelationId})");
-                    // TODO What we do HERE ?
+
+                    // TODO What we do HERE ? call callback?
+
                 }).If(c => settings.Value.CopyResponseFiles, c => c.PublishAsync(context =>
                  context.Init<ISaveToFtp>(new
                  {
                      context.Instance.CorrelationId,
-                     context.Data.XmlStream
+                     XmlStream = context.Data.XmlStream.Value.GetAwaiter().GetResult()
                  })))
                 .Finalize());
 

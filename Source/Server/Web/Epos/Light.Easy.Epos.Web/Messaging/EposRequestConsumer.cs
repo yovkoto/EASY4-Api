@@ -18,6 +18,9 @@
         public async Task Consume(ConsumeContext<IEposRequest> context)
         {
             Stream res = await this.eposClientService.MakeRequest(await context.Message.XmlStream.Value, context.Message.Settings);
+
+            // TODO split xml by responseid cause we have multiple responses in one file
+
             await context.RespondAsync<IEposResponse>(new { XmlStream = res, context.Message.OrderId });
         }
     }
