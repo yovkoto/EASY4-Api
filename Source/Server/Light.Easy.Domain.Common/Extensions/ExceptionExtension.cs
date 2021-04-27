@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Common.Extensions
+﻿namespace Light.Easy.Domain.Common.Extensions
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public static class ExceptionExtension
     {
         public static string ToDetailedString(this Exception ex)

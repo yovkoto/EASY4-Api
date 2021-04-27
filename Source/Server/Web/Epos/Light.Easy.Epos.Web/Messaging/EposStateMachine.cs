@@ -6,6 +6,7 @@
     using MassTransit;
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using System;
     using System.IO;
 
@@ -24,34 +25,43 @@
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
-        public EposStateMachine(ILogger<EposStateMachine> logger, EposSettings settings)
+        public EposStateMachine(ILogger<EposStateMachine> logger, IOptions<EposSettings> settings)
         {
             InstanceState(x => x.CurrentState);
 
-            Event(() => EposRequest, e => e
+            Event(() => EposStartRequest, e => e
                .CorrelateBy((instance, context) => instance.OrderId == context.Message.OrderId)
                 .SelectId(x => Guid.NewGuid()));
 
             Event(() => this.EposResponse, x => x.CorrelateById(m => m.Message.CorrelationId));
 
             Initially(
-                        When(EposRequest)
-                            .Then(x =>
+                        When(EposStartRequest)
+                            .Then(async x =>
                             {
                                 logger.LogInformation($"Start epos request: ({x.Instance.CorrelationId})");
 
                                 x.Instance.OrderId = x.Data.OrderId;
                                 x.Instance.Settings = x.Data.Settings;
                                 x.Instance.CorrelationId = x.Data.CorrelationId;
+
+                                await x.Publish<IEposRequest>(new
+                                {
+                                    OrderId = x.Data.OrderId,
+                                    Settings = x.Data.Settings,
+                                    CorrelationId = x.Instance.CorrelationId,
+                                    XmlStream = x.Data.XmlStream
+                                });
                             })
                         .TransitionTo(Submitted));
+
             During(Submitted,
                 When(EposResponse)
-                .Then(async x =>
+                .Then(x =>
                 {
                     logger.LogInformation($"Recieved epos response: ({x.Instance.CorrelationId})");
-                    x.Instance.Settings.Callback(await x.Data.XmlStream.Value);
-                }).If(c => settings.CopyResponseFiles, c => c.PublishAsync(context =>
+                    // TODO What we do HERE ?
+                }).If(c => settings.Value.CopyResponseFiles, c => c.PublishAsync(context =>
                  context.Init<ISaveToFtp>(new
                  {
                      context.Instance.CorrelationId,
@@ -64,7 +74,7 @@
 
         public State Submitted { get; private set; }
 
-        public Event<IEposRequest> EposRequest { get; private set; }
+        public Event<IEposStartRequest> EposStartRequest { get; private set; }
 
         public Event<IEposResponse> EposResponse { get; private set; }
     }

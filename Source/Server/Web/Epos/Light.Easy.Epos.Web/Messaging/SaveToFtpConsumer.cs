@@ -8,14 +8,15 @@
     using System.IO;
     using System.Text;
     using System;
+    using Microsoft.Extensions.Options;
 
     public class SaveToFtpConsumer : IConsumer<ISaveToFtp>
     {
         private readonly EposSettings settings;
 
-        public SaveToFtpConsumer(EposSettings settings)
+        public SaveToFtpConsumer(IOptions<EposSettings> settings)
         {
-            this.settings = settings;
+            this.settings = settings.Value;
         }
 
         public async Task Consume(ConsumeContext<ISaveToFtp> context)
