@@ -8,8 +8,6 @@
     {
         string OrderId { get; }
 
-        Guid CorrelationId { get; }
-
         MessageData<Stream> XmlStream { get; }
 
         RequestSettings Settings { get; }

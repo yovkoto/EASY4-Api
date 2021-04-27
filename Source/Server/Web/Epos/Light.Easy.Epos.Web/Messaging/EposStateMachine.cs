@@ -16,11 +16,11 @@
 
         public string OrderId { get; set; }
 
+        public Guid CorrelationId { get; set; }
+
         public MessageData<Stream> XmlStream { get; set; }
 
         public Domain.RequestSettings Settings { get; set; }
-
-        public Guid CorrelationId { get; set; }
     }
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
@@ -29,21 +29,18 @@
         {
             InstanceState(x => x.CurrentState);
 
-            Event(() => EposStartRequest, e => e
-               .CorrelateBy((instance, context) => instance.OrderId == context.Message.OrderId)
-                .SelectId(x => Guid.NewGuid()));
+            Event(() => this.EposStartRequest, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
 
-            Event(() => this.EposResponse, x => x.CorrelateById(m => m.Message.CorrelationId));
+            Event(() => this.EposResponse, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
 
             Initially(
                         When(EposStartRequest)
                             .Then(async x =>
                             {
-                                logger.LogInformation($"Start epos request: ({x.Instance.CorrelationId})");
+                                logger.LogInformation($"Start epos request: ({x.Instance.CorrelationId}, {x.Instance.OrderId})");
 
                                 x.Instance.OrderId = x.Data.OrderId;
                                 x.Instance.Settings = x.Data.Settings;
-                                x.Instance.CorrelationId = x.Data.CorrelationId;
 
                                 await x.Publish<IEposRequest>(new
                                 {

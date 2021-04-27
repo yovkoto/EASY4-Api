@@ -9,6 +9,8 @@
     using System.IO;
     using System.Text;
     using System.Threading.Tasks;
+    using System.Xml.Linq;
+    using System.Xml.XPath;
 
     [Route("[controller]")]
     [ApiController]
@@ -31,12 +33,21 @@
             await this.bus.Publish<IEposStartRequest>(new
             {
                 XmlStream = ms,
+                OrderId = GetOrderIdFromXml(xmlRequest),
                 Settings = new RequestSettings()
                 {
                     DelaySecs = 2,
                     TimeoutSec = 30
                 }
             });
+        }
+
+        private string GetOrderIdFromXml(string rawXml)
+        {
+            XDocument doc = XDocument.Parse(rawXml);
+
+            string orderId = doc.XPathSelectElement("//requests//orderId").Value;
+            return orderId;
         }
     }
 }

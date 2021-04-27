@@ -18,7 +18,7 @@
         public async Task Consume(ConsumeContext<IEposRequest> context)
         {
             Stream res = await this.eposClientService.MakeRequest(await context.Message.XmlStream.Value, context.Message.Settings);
-            await context.RespondAsync<IEposResponse>(new { XmlStream = res, context.Message.CorrelationId });
+            await context.RespondAsync<IEposResponse>(new { XmlStream = res, context.Message.OrderId });
         }
     }
 }

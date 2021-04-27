@@ -6,7 +6,7 @@
 
     public interface IEposResponse
     {
-        Guid CorrelationId { get; }
+        string OrderId { get; }
 
         MessageData<Stream> XmlStream { get; }
     }
