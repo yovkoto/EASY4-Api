@@ -25,6 +25,8 @@
 
             using var ms = new MemoryStream(Encoding.UTF8.GetBytes(this.settings.CopySettings.SftpPrivateKey));
 
+            // TODO FIX PRIVATE KEY FORMAT in appSettings.json CAUSE ITS NOT SUPPORTED by this version
+
             var connectionInfo = new ConnectionInfo(
                 this.settings.CopySettings.SftpUrl,
                 this.settings.CopySettings.SftpPort,
