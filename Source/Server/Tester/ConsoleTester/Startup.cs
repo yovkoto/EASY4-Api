@@ -21,7 +21,7 @@
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: new System.Type[] { typeof(AutoMapperProfile), typeof(Light.Easy.Web.Otelo.BusinessLogic.AutoMapperProfile) });
 
-            services.AddSqlServerDb<BookingDbContext>();
+            services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
 
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();

@@ -10,7 +10,7 @@
     {
         private readonly DbContext dbContext;
 
-        public HardwareRepository(DbContext dbContext)
+        public HardwareRepository(EpmDbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));

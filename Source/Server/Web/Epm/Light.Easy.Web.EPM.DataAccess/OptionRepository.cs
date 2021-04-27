@@ -10,7 +10,7 @@
     {
         private readonly DbContext dbContext;
 
-        public OptionRepository(DbContext dbContext)
+        public OptionRepository(EpmDbContext dbContext)
             : base()
         {
             this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
