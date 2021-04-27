@@ -71,6 +71,7 @@
                 Id = operation.Id,
                 Creator = operation.Principal.Identity.Name,
                 Created = DateTime.Now,
+                BusinessCase = EBusinessCase.login,
                 Customer = new CustomerDTO() { }
             };
 
@@ -231,8 +232,8 @@
                     await this.bookingService.Auto(res);
 
                     // temp disabled !!! dont delete
-                    //await this.SetDismissalCancellation(operation, token);
-                    //await this.SetTerminationCancellation(operation, token);
+                    await this.SetDismissalCancellation(operation, token);
+                    await this.SetTerminationCancellation(operation, token);
 
                 }
                 catch (Exception e)
@@ -261,7 +262,7 @@
                     .Run<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
                         base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, contract.Msisdn), token));
 
-                if (cancellationValue.Data is null || cancellationValue.Data.TerminationReasons.Length == 0)
+                if (cancellationValue.Data is null || cancellationValue.Data.TerminationReasons is null || cancellationValue.Data.TerminationReasons.Length == 0)
                 {
                     return false;
                 }

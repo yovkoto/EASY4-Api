@@ -12,16 +12,16 @@
     public class OrderingConsent
     {
         [JsonProperty("ad_consent")]
-        public bool adConsent { get; set; }
+        public bool Advertising { get; set; }
 
         [JsonProperty("pass_data")]
-        public bool passData { get; set; }
+        public bool PassData { get; set; }
 
         [JsonProperty("contract_terms_accepted")]
-        public bool contractTermsAccepted { get; set; }
+        public bool ContractTermsAccepted { get; set; }
 
         [JsonProperty("contract_terms_version")]
-        public string contractTermsVersion { get; set; }
+        public string ContractTermsVersion { get; set; }
     }
 
     public class ConsentsModel : BaseModelContext<object>, IContainsError
@@ -45,7 +45,6 @@
     {
 
     }
-
 
     public class Gdpr
     {

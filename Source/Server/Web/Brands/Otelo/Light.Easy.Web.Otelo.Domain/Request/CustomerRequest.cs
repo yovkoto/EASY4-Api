@@ -24,6 +24,8 @@
         public CustomerContractDismissalCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
             this.Url = $"/customers/{msisdn}/contract-dismissal?channel={OteloBaseRequest.Channel}";
+
+            this.AuthRequired = true;
         }
     }
 
@@ -32,6 +34,8 @@
         public CustomerContractTerminationCancellationRequest(OperationContext context, string msisdn) : base(context)
         {
             this.Url = $"/customers/{msisdn}/contract-termination?channel={OteloBaseRequest.Channel}";
+
+            this.AuthRequired = true;
         }
     }
 

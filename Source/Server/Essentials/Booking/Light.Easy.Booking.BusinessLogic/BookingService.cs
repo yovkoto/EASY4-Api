@@ -57,6 +57,8 @@
 
                 this.ApplySelection(process, p);
 
+                p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
+
                 this.bookingReposiotry.Add(p);
             }
             else

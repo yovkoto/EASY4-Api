@@ -74,9 +74,9 @@
                 },
                 Consent = new Model.Consent.OrderingConsent()
                 {
-                    adConsent = data.Customer.Consent.Advertising,
-                    contractTermsAccepted = true, //data.customer.consent.contractTerms,
-                    passData = data.Customer.Consent.ShareData
+                    Advertising = data.Customer.Consent.Advertising,
+                    ContractTermsAccepted = true, //data.customer.consent.contractTerms,
+                    PassData = data.Customer.Consent.ShareData
                 },
                 OrderContext = new ProductOrderContext()
                 {

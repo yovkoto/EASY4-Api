@@ -105,6 +105,9 @@
             this.CreateMap<Option, OptionDTO>();
 
             this.CreateMap<Mnp, MnpDTO>();
+
+            this.CreateMap<HardwareContract, HardwareContractDTO>()
+                .ForMember(t => t.StatusKey, s => s.MapFrom(d => System.Enum.Parse(typeof(EHardwareContractStatus), d.StatusKey)));
         }
     }
 }

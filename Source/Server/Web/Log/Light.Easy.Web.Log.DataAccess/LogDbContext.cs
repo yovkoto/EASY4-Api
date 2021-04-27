@@ -9,6 +9,8 @@
     {
         private readonly string connectionString;
 
+        public static readonly string ContextKey = "log";
+
         public LogDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(LogDbContext).Name);

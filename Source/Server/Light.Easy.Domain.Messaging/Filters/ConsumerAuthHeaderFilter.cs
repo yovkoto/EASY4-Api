@@ -4,6 +4,7 @@
     using MassTransit;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using System;
 
     public class ConsumerAuthHeaderFilter<T> : IFilter<ConsumeContext<T>> where T : class
     {
@@ -18,7 +19,7 @@
 
         public async Task Send(ConsumeContext<T> context, IPipe<ConsumeContext<T>> next)
         {
-            var t = context.Headers.Get<string>(Constants.Security.Token);
+            var t = context != null && context.Headers != null ? context.Headers.Get<string>(Constants.Security.Token) : null;
 
             if (t != default)
             {

@@ -223,9 +223,9 @@
                 ContractSummaryConfirmed = true,
                 Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
                 {
-                    adConsent = true,
-                    passData = true,
-                    contractTermsAccepted = true
+                    Advertising = true,
+                    PassData = true,
+                    ContractTermsAccepted = true
                 }
             };
 
@@ -339,9 +339,9 @@
                 ContractSummaryConfirmed = true,
                 Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
                 {
-                    adConsent = true,
-                    passData = true,
-                    contractTermsAccepted = true
+                    Advertising = true,
+                    PassData = true,
+                    ContractTermsAccepted = true
                 }
             };
 
