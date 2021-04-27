@@ -3,8 +3,8 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
 
-    public class ConsentsResponse : OteloBaseResponse, IApiResponse<Consents>
+    public class ConsentsResponse : OteloBaseResponse, IApiResponse<ConsentsModel>
     {
-        public new Consents Data { get; set; }
+        public new ConsentsModel Data { get; set; }
     }
 }

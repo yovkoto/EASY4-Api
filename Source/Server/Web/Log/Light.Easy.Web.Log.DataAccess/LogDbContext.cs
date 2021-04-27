@@ -7,13 +7,11 @@
 
     public class LogDbContext : SqlServerDbContext
     {
-        public const string ContextKey = "Log";
-
         private readonly string connectionString;
 
         public LogDbContext(IConfiguration configuration)
         {
-            this.connectionString = configuration.GetConnectionString(LogDbContext.ContextKey);
+            this.connectionString = configuration.GetConnectionString(typeof(LogDbContext).Name);
         }
 
         public override string ConnectionString

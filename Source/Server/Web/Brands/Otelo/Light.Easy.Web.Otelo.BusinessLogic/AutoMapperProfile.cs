@@ -8,6 +8,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
 
     public class AutoMapperProfile : Profile
@@ -64,7 +65,7 @@
             this.CreateMap<Promotion, OptionDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Id));
 
-            this.CreateMap<Domain.Model.Consent.Consents, CustomerConsents>();
+            this.CreateMap<Domain.Model.Consent.ConsentsModel, CustomerConsents>();
 
             this.CreateMap<Domain.Model.Document.Document, DocumentDTO>();
 
@@ -77,6 +78,8 @@
 
             this.CreateMap<int, FeeDTO>()
                 .ForMember(t => t.Price, s => s.MapFrom(d => d));
+
+            this.CreateMap<CustomerConsentsModel, ConsentsDTO>();
 
             //this.CreateMap<FeeDTO, int>()
             //    .ForMember(t => t, s => s.MapFrom(d => d.price));

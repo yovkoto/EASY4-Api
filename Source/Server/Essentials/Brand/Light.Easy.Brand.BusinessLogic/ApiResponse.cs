@@ -10,7 +10,7 @@
     /// <typeparam name="T"></typeparam>
     public class ApiResponse<T> //: IApiResponse<T>
     {
-        public T data { get; set; }
+        public T Data { get; set; }
 
         public Dictionary<string, string> Headers { get; set; }
 

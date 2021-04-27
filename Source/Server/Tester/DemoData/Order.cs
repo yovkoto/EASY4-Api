@@ -94,9 +94,9 @@
             surname = "Handel",
             Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
-                advertising = true,
-                contractTerms = true,
-                shareData = true
+                Advertising = true,
+                ContractTerms = true,
+                ShareData = true
             },
             Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
@@ -132,9 +132,9 @@
             surname = "Handel",
             Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
-                advertising = true,
-                contractTerms = true,
-                shareData = true
+                Advertising = true,
+                ContractTerms = true,
+                ShareData = true
             },
             Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {
@@ -161,9 +161,9 @@
             surname = "Vodafone",
             Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
-                advertising = true,
-                contractTerms = true,
-                shareData = true
+                Advertising = true,
+                ContractTerms = true,
+                ShareData = true
             },
             Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
             {

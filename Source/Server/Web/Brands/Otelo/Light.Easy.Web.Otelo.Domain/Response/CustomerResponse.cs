@@ -27,9 +27,9 @@
         public new CustomerContractDismissalCancellation Data { get; set; }
     }
 
-    public class CustomerConsentsGetResponse : OteloBaseResponse, IApiResponse<Consents>
+    public class CustomerConsentsGetResponse : OteloBaseResponse, IApiResponse<CustomerConsentsModel>
     {
-        public new Consents Data { get; set; }
+        public new CustomerConsentsModel Data { get; set; }
     }
 
     public class CustomerEmailConfirmationResponse : OteloBaseResponse, IApiResponse<EmailConfirmation>

@@ -353,9 +353,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return this.brandApiService.Run<DocumentResponse, Domain.Model.Document.Document>(this.PrepareRequest(new DocumentRequest(operation), token));
         }
 
-        public Consents GetConsents(OperationContext operation)
+        public ConsentsModel GetConsents(OperationContext operation)
         {
-            var api = this.brandApiService.Run<ConsentsResponse, Consents>(this.PrepareRequest(new ConsentsRequest(operation)));
+            var api = this.brandApiService.Run<ConsentsResponse, ConsentsModel>(this.PrepareRequest(new ConsentsRequest(operation)));
 
             return api.Data;
         }

@@ -206,12 +206,14 @@
                     }
 
                     var consents = this.brandApiService
-                        .Run<CustomerConsentsGetResponse, Domain.Model.Consent.Consents>(
+                        .Run<CustomerConsentsGetResponse, Domain.Model.Consent.CustomerConsentsModel>(
                             this.PrepareRequest(new CustomerConsentsRequest(operation, false), token));
 
                     if (consents.Error == null)
                     {
-                        MappingProfile.MapperInstance.Map(consents.Data, res.Customer.Consents);
+                        //MappingProfile.MapperInstance.Map(consents.Data, res.Customer.Consents);
+                        res.Customer.Consents = 
+                            MappingProfile.MapperInstance.Map<CustomerConsentsModel, ConsentsDTO>(consents.Data, new ConsentsDTO());
                     }
 
                     var gdpr = this.brandApiService
@@ -449,7 +451,7 @@
                     documents.documents.ForEach(x => res.Customer.Documents.Add(MappingProfile.MapperInstance.Map(x, new DocumentDTO())));
                 }
 
-                var consents = JsonConvert.DeserializeObject<Consents>(data["consents"]);
+                var consents = JsonConvert.DeserializeObject<ConsentsModel>(data["consents"]);
                 if (consents.Error == null)
                     MappingProfile.MapperInstance.Map(consents, res.Customer.Consents);
 

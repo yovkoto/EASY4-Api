@@ -1,34 +1,39 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Common;
     using Newtonsoft.Json;
+    using System;
     using System.Collections.Generic;
+    using System.Globalization;
 
     /// <summary>
     /// This class represents what type of advertisment a customer is accepting
     /// </summary>
     public class OrderConsent
     {
-        public bool advertising { get; set; }
+        public bool Advertising { get; set; }
 
-        public bool shareData { get; set; }
+        public bool ShareData { get; set; }
 
-        public bool contractTerms { get; set; }
+        public bool ContractTerms { get; set; }
 
-        public string contractTermsVersion { get; set; }
+        public string ContractTermsVersion { get; set; }
     }
 
     public class ConsentsDTO
     {
-        public List<ConsentText> texts { get; set; }
+        public List<ConsentText> Texts { get; set; }
 
-        public List<CustomerConsents> consents { get; set; }
+        public List<ConsentChannels> Consents { get; set; }
+
+        public bool TermsChanged { get; set; }
     }
 
     public class ConsentVersion
     {
-        public string name { get; set; }
+        public string Name { get; set; }
 
-        public string version { get; set; }
+        public string Version { get; set; }
     }
 
     public class ConsentText : ConsentVersion
@@ -38,47 +43,81 @@
         {
             get
             {
-                return double.Parse(string.IsNullOrEmpty(version) ? "-999" : version);
+                return double.Parse(string.IsNullOrEmpty(Version) ? "-999" : Version);
             }
         }
 
-        public string text { get; set; }
+        public string Text { get; set; }
 
-        public string hash { get; set; }
+        public string Hash { get; set; }
 
         [JsonProperty(PropertyName = "consent_type")]
-        public string type { get; set; }
+        public string Type { get; set; }
     }
 
     public class CustomerConsents
     {
-        public string channel { get; set; }
+        public string Channel { get; set; }
 
         [JsonProperty(PropertyName = "sub_channel")]
-        public string subChannel { get; set; }
+        public string SubChannel { get; set; }
 
         [JsonProperty(PropertyName = "user_id")]
-        public string userId { get; set; }
+        public string UserId { get; set; }
 
         [JsonProperty(PropertyName = "marketing_blacklist")]
-        public string blacklist { get; set; }
+        public string Blacklist { get; set; }
 
         [JsonProperty(PropertyName = "update_consents")]
-        public List<CustomerConsentsUpdate> updateConsents { get; set; }
+        public List<ConsentChannels> UpdateConsents { get; set; }
     }
 
-    public class CustomerConsentsUpdate
+    public class ConsentChannels
     {
         [JsonProperty(PropertyName = "consent_type")]
-        public string type { get; set; }
+        public string Type { get; set; }
 
         [JsonProperty(PropertyName = "selected_ad_channels")]
-        public List<string> adChannels { get; set; }
+        public List<AddChanel> SelectedAdChannels { get; set; }
+
+        [JsonProperty(PropertyName = "not_selected_ad_channels")]
+        public List<AddChanel> NotSelectedAdChannels { get; set; }
 
         [JsonProperty(PropertyName = "consent_date")]
-        public string consentDate { get; set; }
+        public string ConsentDate { get; set; }
 
         [JsonProperty(PropertyName = "consent_text_hash")]
-        public string hash { get; set; }
+        public string Hash { get; set; }
     }
+
+    public class AddChanel
+    {
+        [JsonProperty(PropertyName = "channel")]
+        public string Channel { get; set; }
+
+        [JsonProperty(PropertyName = "sub_channel")]
+        public string SubChannel { get; set; }
+
+        [JsonProperty(PropertyName = "user_id")]
+        public string UserId { get; set; }
+
+        [JsonProperty(PropertyName = "change_date")]
+        public string ChangeDate { get; set; }
+
+        [JsonProperty(PropertyName = "ad_channel_type")]
+        public string AdChanelType { get; set; }
+
+        [JsonIgnore]
+        public DateTime Changed
+        {
+            get
+            {
+                return DateTime.ParseExact(ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
+            }
+        }
+
+        [JsonIgnore]
+        public bool IsSelected { get; set; }
+    }
+
 }

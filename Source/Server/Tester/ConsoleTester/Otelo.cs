@@ -30,7 +30,8 @@
 
         public override async Task Run()
         {
-            await this.RunTest();
+            await this.RunValidate();
+            //await this.RunTest();
             //await this.RunMapper();
             //await this.RunBelated();
             //await this.RunTariffChange();
@@ -39,6 +40,31 @@
             //this.RunEC();
             //await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+        }
+
+        public async Task RunValidate()
+        {
+            OperationContext context = new OperationContext()
+            {
+                Id = Guid.NewGuid(),
+                Principal = user,
+                //Model = DemoData.DemoOrder.Add, //bnt, bntPort, postpaidBnt,
+                Data = new OperationData()
+                {
+                    ClientIp = "83.169.48.67",
+                    UserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.190 Safari/537.36"
+                },
+                Reaction = new OperationReaction()
+                {
+                    Type = EOperationResponse.Bus
+                }
+            };
+
+            context.Model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
+                
+            };
+
+            var p = brandOtelo.ValidateAddress(context);
         }
 
         public async Task RunTest()

@@ -53,7 +53,7 @@
         /// <summary>
         /// Willbe filled by backend api and send to UI
         /// </summary>
-        public CustomerConsents Consents { get; set; }
+        public ConsentsDTO Consents { get; set; }
 
         public List<DocumentDTO> Documents { get; set; } = new List<DocumentDTO>();
 

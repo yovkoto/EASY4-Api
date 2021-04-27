@@ -24,7 +24,7 @@
         public string contractTermsVersion { get; set; }
     }
 
-    public class Consents : BaseModelContext<object>, IContainsError
+    public class ConsentsModel : BaseModelContext<object>, IContainsError
     {
         [JsonProperty(PropertyName = "contract_terms_version")]
         public string ContractTermVersion { get; set; }
@@ -36,40 +36,16 @@
         public List<ConsentText> Texts { get; set; }
     }
 
+    public class CustomerConsentsModel : ConsentsModel
+    {
+        public List<ConsentChannels> Consents { get; set; }
+    }
+
     public class ConsentDocumentTemplate : ConsentVersion
     {
 
     }
 
-    public class AddChanel
-    {
-        [JsonProperty(PropertyName = "channel")]
-        public string Channel { get; set; }
-
-        [JsonProperty(PropertyName = "sub_channel")]
-        public string SubChannel { get; set; }
-
-        [JsonProperty(PropertyName = "user_id")]
-        public string UserId { get; set; }
-
-        [JsonProperty(PropertyName = "change_date")]
-        public string ChangeDate { get; set; }
-
-        [JsonProperty(PropertyName = "ad_channel_type")]
-        public string AdChanelType { get; set; }
-
-        [JsonIgnore]
-        public DateTime Changed
-        {
-            get
-            {
-                return DateTime.ParseExact(ChangeDate, Defaults.DefaultDateFormatIso, CultureInfo.InvariantCulture);
-            }
-        }
-
-        [JsonIgnore]
-        public bool IsSelected { get; set; }
-    }
 
     public class Gdpr
     {
