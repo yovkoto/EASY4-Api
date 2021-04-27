@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging
 {
     using Automatonymous;
+    using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
     using MassTransit.Saga;
@@ -23,7 +24,7 @@
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
-        public EposStateMachine(ILogger<EposStateMachine> logger)
+        public EposStateMachine(ILogger<EposStateMachine> logger, EposSettings settings)
         {
             InstanceState(x => x.CurrentState);
 
@@ -50,7 +51,12 @@
                 {
                     logger.LogInformation($"Recieved epos response: ({x.Instance.CorrelationId})");
                     x.Instance.Settings.Callback(await x.Data.XmlStream.Value);
-                })
+                }).If(c => settings.CopyResponseFiles, c => c.PublishAsync(context =>
+                 context.Init<ISaveToFtp>(new
+                 {
+                     context.Instance.CorrelationId,
+                     context.Data.XmlStream
+                 })))
                 .Finalize());
 
             SetCompletedWhenFinalized();

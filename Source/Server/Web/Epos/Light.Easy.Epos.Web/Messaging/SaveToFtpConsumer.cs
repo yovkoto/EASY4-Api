@@ -1,0 +1,42 @@
+﻿namespace Light.Easy.Epos.Web.Messaging
+{
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Domain.Messaging;
+    using MassTransit;
+    using System.Threading.Tasks;
+    using Renci.SshNet;
+    using System.IO;
+    using System.Text;
+    using System;
+
+    public class SaveToFtpConsumer : IConsumer<ISaveToFtp>
+    {
+        private readonly EposSettings settings;
+
+        public SaveToFtpConsumer(EposSettings settings)
+        {
+            this.settings = settings;
+        }
+
+        public async Task Consume(ConsumeContext<ISaveToFtp> context)
+        {
+            var stream = await context.Message.XmlStream.Value;
+
+            using var ms = new MemoryStream(Encoding.UTF8.GetBytes(this.settings.CopySettings.SftpPrivateKey));
+
+            var connectionInfo = new ConnectionInfo(
+                this.settings.CopySettings.SftpUrl,
+                this.settings.CopySettings.SftpPort,
+                this.settings.CopySettings.Username,
+                new PrivateKeyAuthenticationMethod(this.settings.CopySettings.Username,
+                    new PrivateKeyFile[] { new PrivateKeyFile(ms, this.settings.CopySettings.SftpPrivateKeyPass) }));
+
+            // Upload File
+            using var sftp = new SftpClient(connectionInfo);
+            sftp.Connect();
+            sftp.ChangeDirectory(this.settings.CopySettings.SftpPath);
+            sftp.UploadFile(stream, $"{Guid.NewGuid()}.xml", false);
+            sftp.Disconnect();
+        }
+    }
+}
