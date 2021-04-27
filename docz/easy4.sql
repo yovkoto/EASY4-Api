@@ -361,6 +361,8 @@ create table booking.HardwareContract (
 	statusKey varchar(15),
 	terminationDate datetime null,
 
+	basicFee int null,
+
 	productId int foreign key references booking.BookedProduct(id),
 );
 
@@ -750,13 +752,24 @@ select * from booking.process;
 select * from booking.[order];
 select * from booking.mnp;
 
+create database easy4_test;
 
 select top 20  * 
 from [log].[WebRequest] w
 where 
 		1 = 1 
-	and url like '%confirm%'
-	and httpCode = 200;
+	--and id > 3150
+	and url like '%validate%'
+	--and response like '%HW%'
+	--and httpCode = 200
+order by id desc
+;
+
+select * from booking.BookedProduct order by id desc;
+select * from booking.HardwareContract;
+
+select top 100 * from booking.Contract;
 
 
+{    "address": {      "street": "Bartenslebenring",      "house_number": "11",      "zip": "38448",      "city": "Wolfsburg"    },    "tariff_identifier": 102787913,    "retailer_id": "Vorführkarten Fachhändler",    "market": "PUC",    "type": "DELIVERY",    "gender": "MALE",    "first_name": "Jon",    "last_name": "Bon Jovi",    "state": 0  }
 	https://devproxy-int-otelo.tradelight.net/api/brands/otelo/customers/491740334122/booked-products/tariff/initiate?channel=POS

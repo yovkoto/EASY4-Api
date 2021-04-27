@@ -54,6 +54,8 @@
     [Table("HardwareContract", Schema = EntityBase.DefaultSchema)]
     public class HardwareContract : BaseEntity<int>
     {
+        public int? BasicFee { get; set; }
+
         public int ProductId { get; set; }
 
         public virtual BookedProduct Product { get; set; }

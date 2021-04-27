@@ -45,7 +45,7 @@
         [JsonIgnore]
         public DateTime? Changed { get; set; }
 
-        public ERequestState State { get; set; }
+        public ERequestState? State { get; set; }
 
         /// <summary>
         /// Will add an Error object to current object, if supported

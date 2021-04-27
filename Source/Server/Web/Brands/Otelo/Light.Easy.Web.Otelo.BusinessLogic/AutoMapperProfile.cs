@@ -53,7 +53,7 @@
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Id.ToString()))
                 .ForMember(t => t.Hardware, s => s.MapFrom(d => d.Hardware))
                 .ForMember(t => t.Mnp, s => s.MapFrom(d => d.CanMnp))
-                .ForMember(t => t.MonthlyFee, s => s.MapFrom(d => new FeeDTO(d.BasicFee)));
+                .ForMember(t => t.MonthlyFee, s => s.MapFrom(d => new FeeDTO(d.BasicFee ?? 0)));
 
             this.CreateMap<Domain.Model.Store.Hardware, HardwareDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.HardwareClass))

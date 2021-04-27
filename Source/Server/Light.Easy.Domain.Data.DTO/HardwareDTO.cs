@@ -31,6 +31,7 @@
 
         public string Imei { get; set; }
 
+        [JsonProperty("basic_fee")]
         public int? BasicFee { get; set; }
 
         [JsonProperty("status_key")]

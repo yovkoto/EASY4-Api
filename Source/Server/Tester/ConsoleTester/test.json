@@ -1,12 +1,12 @@
 ﻿{
   "booked_tariff": {
-    "tariff_identifier": 19,
-    "name": "Allnet-Flat XL 24 Mon",
-    "base_tariff_id": "2729508",
-    "base_tariff_name": "otelo Allnet-Flat XL 24 Mon",
-    "basic_fee": 2999,
-    "phone_flat": "all",
-    "sms_flat": "all",
+    "tariff_identifier": 1,
+    "name": "Internet-Flat Maxi 24 Mon",
+    "base_tariff_id": "2729518",
+    "base_tariff_name": "otelo Internet-Flat Maxi 24 Mon",
+    "basic_fee": 1999,
+    "phone_flat": "none",
+    "sms_flat": "none",
     "contract_period": 24,
     "runtime": {
       "amount": 24,
@@ -21,63 +21,28 @@
     "bandwidth_throttled": 64.0,
     "bandwidth_throttled_unit": "KBIT_PER_SECOND",
     "tech_standard": "LTE",
-    "inclusive_volume": 2.0,
+    "inclusive_volume": 3.0,
     "inclusive_volume_unit": "GB",
     "status_key": "CDL",
-    "contract_start_date": "2013-08-30",
+    "contract_start_date": "2015-05-04",
     "tariff_change_possible": true,
-    "change_tariff_flag": true,
-    "change_tariff_date": "2021-04-07",
+    "change_tariff_flag": false,
+    "change_tariff_date": null,
     "renew_contract_flag": false,
-    "renew_contract_date": "2013-08-30",
+    "renew_contract_date": null,
     "termination_date": null
   },
   "pending_tariff": null,
   "hardware_contracts": [
     {
-      "name": "Unbekanntes Endgerät",
-      "imei": null,
-      "basic_fee": 1000,
-      "status_key": "CAN",
-      "contract_start_date": "2021-04-07",
-      "termination_date": "2021-04-07"
-    },
-    {
       "name": "Unbekannt",
-      "imei": "119490000000020",
-      "basic_fee": 1000,
-      "status_key": "ACT",
-      "contract_start_date": "2013-08-30",
-      "termination_date": null
-    },
-    {
-      "name": "Unbekanntes Endgerät",
       "imei": null,
-      "basic_fee": 0,
-      "status_key": "CRE",
-      "contract_start_date": "2016-01-02",
+      "basic_fee": 500,
+      "status_key": "ACT",
+      "contract_start_date": "2015-05-04",
       "termination_date": null
     }
   ],
-  "booked_tariffoptions": [
-    {
-      "tariffoption_id": "3030531",
-      "tariffoption_name": "otelo 1 GB Upgrade Option",
-      "automatic_extension": true,
-      "sms_flat": "none",
-      "phone_flat": "none",
-      "duration": {
-        "amount": 1,
-        "unit": "month"
-      },
-      "price": 999,
-      "inclusive_volume": 1.0,
-      "inclusive_volume_unit": "GB",
-      "status_key": "IDL",
-      "start_of_runtime": "2021-04-01",
-      "end_of_runtime": "2021-05-01",
-      "cancelable": true
-    }
-  ],
+  "booked_tariffoptions": [],
   "active_promotions": []
 }

@@ -61,7 +61,19 @@
             };
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
-                
+                Model = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
+                    Street = "Vogelsanger Str.",
+                    Zip = "50823",
+                    City = "Köln",
+                    Nr = "126"
+                },
+                Firstname = "Stefan",
+                Surname = "Michev",
+                TariffIdentifier = 5,
+                Type = Light.Easy.Web.Otelo.Domain.Model.Validation.EPersonTypeValidation.DELIVERY,
+                Gender = Light.Easy.Web.Otelo.Domain.Model.Customer.EGender.MALE,
+                RetailerId = "99999999",
+                Market = Light.Easy.Domain.Common.Enums.EMarket.PUC
             };
 
             var p = brandOtelo.ValidateAddress(context);

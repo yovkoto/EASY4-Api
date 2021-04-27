@@ -28,7 +28,7 @@
 
     public interface IBusObject
     {
-        ERequestState State { get; set; }
+        ERequestState? State { get; set; }
     }
 
     public interface IEasyCompatible
