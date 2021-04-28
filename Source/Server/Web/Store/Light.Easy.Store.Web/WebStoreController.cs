@@ -16,7 +16,7 @@
         {
             var container = ContainerContext.Current.Configuration.GetContainer(Containers.EPM);
 
-            var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(container.Url, "brand/single/" + ContainerContext.Current.Configuration.AppKey) });
+            var res = NetHelper.Run(new NetRequest() { Url = NetPath.Combine(container.Url, "brand/" + ContainerContext.Current.Configuration.AppKey) });
 
             if (res.StatusCode == System.Net.HttpStatusCode.OK)
             {

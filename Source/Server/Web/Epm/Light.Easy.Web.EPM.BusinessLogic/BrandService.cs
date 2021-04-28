@@ -45,8 +45,9 @@
             var b = await this.mainRepository.Query()
                 .Where(x => x.Key == key)
                 .Include(x => x.Products).ThenInclude(x => x.Family)
-                    //.ThenInclude(z => z.productHardware)
-                    //.ThenInclude(y => y.optionMaps)
+                .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+                //.ThenInclude(z => z.productHardware)
+                //.ThenInclude(y => y.optionMaps)
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();

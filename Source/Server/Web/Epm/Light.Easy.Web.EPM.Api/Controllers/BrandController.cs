@@ -15,7 +15,8 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Common;
 
-    public class BrandController : ReadController<Brand, int>
+    [Route("[controller]")]
+    public class BrandController : EasyBaseController
     {
         private readonly ILogger<BrandController> logger;
 
@@ -25,7 +26,7 @@
         public BrandController(
             IBrandService brandService,
             IProductService productService,
-            ILogger<BrandController> logger) : base(brandService)
+            ILogger<BrandController> logger) //: base(brandService)
         {
             this.logger = logger;
             this.brandService = brandService;
@@ -38,7 +39,8 @@
             return this.Ok((await this.brandService.All()).To<BrandDTO>());
         }
 
-        [HttpGet("single/{brand}")]
+        [HttpGet]
+        [Route("{brand}")]
         public async Task<IActionResult> GetSingle(string brand)
         {
             logger.LogInformation("epm get:" + brand);

@@ -286,6 +286,8 @@ create table booking.Mnp (
 	
 	firstname varchar(31),
 	surname   varchar(31),
+	birthday datetime null,
+	salutationId int not null,
 
 	differentCustomer bit,
 	typeId int,
@@ -431,6 +433,7 @@ create table booking.Document (
 	orderId		uniqueidentifier null foreign key references booking.[Order](id)
 );
 
+select * from booking.mnp;
 
 /*log*/
 create table [log].[WebRequest]
@@ -570,26 +573,53 @@ select * from booking.bookedproduct
 /*demo data*/
 set identity_insert epm.PropertyType on;
 insert into epm.PropertyType(id, parentId, name) values(700, null, 'Products');
-insert into epm.PropertyType(id, parentId, name) values(701, 700, 'Config');
-insert into epm.PropertyType(id, parentId, name) values(701, 700, 'Config');
-
+insert into epm.PropertyType(id, parentId, name) values(701, 700, 'UI');
+insert into epm.PropertyType(id, parentId, name) values(702, 701, 'Blister');
+insert into epm.PropertyType(id, parentId, name) values(703, 701, 'Tooltipp');
 
 insert into epm.PropertyType(id, parentId, name) values(1, null, 'Brands');
 insert into epm.PropertyType(id, parentId, name) values(100, 1, 'vf');
-insert into epm.PropertyType(id, parentId, name) values(101, 100, 'products');
+insert into epm.PropertyType(id, parentId, name) values(101, 100, 'Products');
 
 insert into epm.PropertyType(id, parentId, name) values(200, 1, 'otelo');
-insert into epm.PropertyType(id, parentId, name) values(201, 200, 'products');
+insert into epm.PropertyType(id, parentId, name) values(201, 200, 'Products');
 
 insert into epm.PropertyType(id, parentId, name) values(300, 1, 'cable');
-insert into epm.PropertyType(id, parentId, name) values(301, 300, 'products');
+insert into epm.PropertyType(id, parentId, name) values(301, 300, 'Products');
 
 insert into epm.PropertyType(id, parentId, name) values(400, 1, 'dsl');
-insert into epm.PropertyType(id, parentId, name) values(401, 400, 'products');
+insert into epm.PropertyType(id, parentId, name) values(401, 400, 'Products');
+insert into epm.PropertyType(id, parentId, name) values(402, 400, 'Ordering');
+insert into epm.PropertyType(id, parentId, name) values(403, 402, 'i_product_offeringCode');
+insert into epm.PropertyType(id, parentId, name) values(404, 402, 'i_productOfferingName');
+insert into epm.PropertyType(id, parentId, name) values(405, 402, 'i_priceName');
+insert into epm.PropertyType(id, parentId, name) values(406, 402, 'i_priceType');
+insert into epm.PropertyType(id, parentId, name) values(407, 402, 'v_productOfferingCode');
+insert into epm.PropertyType(id, parentId, name) values(408, 402, 'v_productOfferingName');
+insert into epm.PropertyType(id, parentId, name) values(409, 402, 'v_priceName');
+insert into epm.PropertyType(id, parentId, name) values(410, 402, 'v_priceType');
+insert into epm.PropertyType(id, parentId, name) values(411, 402, 'productOfferingName');
+insert into epm.PropertyType(id, parentId, name) values(412, 402, 'minimum_contract_duration');
 
 insert into epm.PropertyType(id, parentId, name) values(500, 1, 'unity');
-insert into epm.PropertyType(id, parentId, name) values(501, 500, 'products');
+insert into epm.PropertyType(id, parentId, name) values(501, 500, 'Products');
 set identity_insert epm.PropertyType off;
+
+
+insert into epm.productproperty(productid, propertyid, value) values(5, 702, 'some blister');
+insert into epm.productproperty(productid, propertyid, value) values(5, 703, '<div>some tooltip</div>');
+insert into epm.productproperty(productid, propertyid, value) values(5, 403, 'internetFlat');
+insert into epm.productproperty(productid, propertyid, value) values(5, 404, 'internetFlat');
+insert into epm.productproperty(productid, propertyid, value) values(5, 405, 'IP071');
+insert into epm.productproperty(productid, propertyid, value) values(5, 406, 'I1203');
+insert into epm.productproperty(productid, propertyid, value) values(5, 407, 'voice');
+insert into epm.productproperty(productid, propertyid, value) values(5, 408, 'Festnetz-Flat');
+insert into epm.productproperty(productid, propertyid, value) values(5, 409, 'VP071');
+insert into epm.productproperty(productid, propertyid, value) values(5, 410, 'VI203');
+insert into epm.productproperty(productid, propertyid, value) values(5, 411, 'Red Internet & Phone 100 DSL');
+insert into epm.productproperty(productid, propertyid, value) values(5, 412, '24m');
+
+
 
 insert into [type].[businesscase](id,name) values(1,'bnt');
 insert into [type].[businesscase](id,name) values(2,'vvl');
@@ -618,6 +648,7 @@ insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType
 insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(2, 1, 't_2', 'Tariff 2', 2999, 1, 3);
 insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(3, 2, '123', 'Otelo Allnet Flat', 1999, 1, 3);
 insert into epm.Product(id, brandId, [key], osfKey, name, activationFee, creditDebitType, businessCases) values(4, 3, 'kip100', '6P2:B20', 'Red Internet & Phone 100 Cable', 1999, 1, 3);
+insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(5, 4, 'PK_INTP_DSL50_1016', 'DSL 50 mbit/s', 2999, 1, 3);
 set identity_insert epm.Product off; 
 
 
