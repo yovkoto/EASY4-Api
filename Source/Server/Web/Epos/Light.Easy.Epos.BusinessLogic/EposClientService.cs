@@ -6,7 +6,9 @@
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Options;
     using System;
+    using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Net.Http;
     using System.Text;
     using System.Threading.Tasks;
@@ -39,6 +41,10 @@
 
             if (res.IsSuccessStatusCode)
             {
+                if (IsXmlResponse(res))
+                {
+                    return await res.Content.ReadAsStreamAsync();
+                }
                 return await this.WaitForResponse(requestSettings);
             }
 
@@ -166,6 +172,27 @@
             var bytes = Encoding.UTF8.GetBytes($"\r\n\r\n{Boundary}--\r\n");
             await networkStream.WriteAsync(bytes, 0, bytes.Length);
             await networkStream.FlushAsync();
+        }
+
+        private bool IsXmlResponse(HttpResponseMessage res)
+        {
+            if (int.TryParse(this.GetFirstHeaderValue(res, "Content-Type"), out int len) && len > 0)
+            {
+                return true;
+            }
+
+            return GetFirstHeaderValue(res, "isPdfResponse") == "true";
+        }
+
+        private string GetFirstHeaderValue(HttpResponseMessage res, string headerName)
+        {
+            IEnumerable<string> values;
+            if (res.Headers.TryGetValues(headerName, out values))
+            {
+                return values.FirstOrDefault();
+            }
+
+            return null;
         }
     }
 }
