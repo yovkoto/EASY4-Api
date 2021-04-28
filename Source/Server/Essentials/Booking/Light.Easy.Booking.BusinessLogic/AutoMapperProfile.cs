@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Models.DTO.Booking;
     using System.Collections.Generic;
@@ -74,7 +75,17 @@
                 .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
                 .ForMember(t => t.Id, s => s.Ignore());
 
-            this.CreateMap<MnpDTO, Mnp>();
+            this.CreateMap<MnpDTO, Mnp>()
+                .AfterMap((s, d) =>
+                {
+                    if (s.DifferentCustomer)
+                    {
+                        d.Firstname = s.Customer.Firstname;
+                        d.Surname = s.Customer.Surname;
+                        d.SalutationId = (int)s.Customer.Salutation;
+                        d.Birthday = s.Customer.Birthday;
+                    }
+                });
 
             this.CreateMap<Light.Easy.Domain.Shared.Models.PaymentDTO, Domain.Payment>();
 
@@ -104,7 +115,20 @@
 
             this.CreateMap<Option, OptionDTO>();
 
-            this.CreateMap<Mnp, MnpDTO>();
+            this.CreateMap<Mnp, MnpDTO>()
+                .AfterMap((s, d) =>
+                {
+                    if (s.DifferentCustomer)
+                    {
+                        d.Customer = new CustomerDTO()
+                        {
+                            Firstname = s.Firstname,
+                            Surname = s.Surname,
+                            Salutation = (ESalutation)s.SalutationId,
+                            Birthday = s.Birthday
+                        };
+                    }
+                });
 
             this.CreateMap<HardwareContract, HardwareContractDTO>()
                 .ForMember(t => t.StatusKey, s => s.MapFrom(d => System.Enum.Parse(typeof(EHardwareContractStatus), d.StatusKey)));

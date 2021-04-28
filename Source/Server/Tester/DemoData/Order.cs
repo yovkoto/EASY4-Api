@@ -75,9 +75,9 @@
 
         public static MnpDTO BelatedMnp => new MnpDTO() { 
             Customer = new CustomerDTO() { 
-                firstname = "CNE",
-                surname = "Vodafone",
-                birthday = new DateTime(1980,12,21)
+                Firstname = "CNE",
+                Surname = "Vodafone",
+                Birthday = new DateTime(1980,12,21)
             },
             Provider = "D1",
             Network = "CELL_Cellway",
@@ -87,11 +87,11 @@
         public static CustomerDTO CustomerExisting => new CustomerDTO()
         {
             Address = AddressMyCologne,
-            birthday = new DateTime(1976, 12, 21),
+            Birthday = new DateTime(1976, 12, 21),
             Password = "Wxo+12345",
             Email = "dummy@avarto.de",
-            firstname = "Fach",
-            surname = "Handel",
+            Firstname = "Fach",
+            Surname = "Handel",
             Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 Advertising = true,
@@ -125,11 +125,11 @@
         public static CustomerDTO CustomerBnt => new CustomerDTO()
         {
             Address = AddressMyCologne,
-            birthday = new DateTime(1976, 12, 21),
+            Birthday = new DateTime(1976, 12, 21),
             Password = "Wxo+12345",
             Email = "dummy@avarto.de",
-            firstname = "Fach",
-            surname = "Handel",
+            Firstname = "Fach",
+            Surname = "Handel",
             Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 Advertising = true,
@@ -154,11 +154,11 @@
         public static CustomerDTO CustomerBntInt => new CustomerDTO()
         {
             Address = AddressMagmaInt,
-            birthday = new DateTime(1976, 12, 21),
+            Birthday = new DateTime(1976, 12, 21),
             Password = "Wxo+12345",
             Email = "dummy@avarto.de",
-            firstname = "CNE",
-            surname = "Vodafone",
+            Firstname = "CNE",
+            Surname = "Vodafone",
             Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
             {
                 Advertising = true,
@@ -296,9 +296,9 @@
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
-                differentCustomer = false,
+                DifferentCustomer = false,
                 Customer = CustomerBntInt,
-                portingDateType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
+                PortingDateType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
             },
             Config = new OrderConfigDTO()
             {

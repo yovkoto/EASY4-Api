@@ -5,20 +5,21 @@
 
     public class Person
     {
-        public ESalutation salutation { get; set; }
+        public ESalutation Salutation { get; set; }
 
-        public string firstname { get; set; }
+        public string Firstname { get; set; }
 
-        public string surname { get; set; }
+        public string Surname { get; set; }
 
-        public DateTime? birthday { get; set; }
+        public DateTime? Birthday { get; set; }
     }
 
-    public class PersonAddress { 
-        public Person person { get; set; }
+    public class PersonAddress 
+    { 
+        public Person Person { get; set; }
 
-        public Address address { get; set; }
+        public Address Address { get; set; }
 
-        public string email { get; set; }
+        public string Email { get; set; }
     }
 }

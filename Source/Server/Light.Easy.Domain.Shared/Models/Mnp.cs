@@ -8,12 +8,12 @@
     /// </summary>
     public class Mnp
     {
-        public bool differentCustomer { get; set; }
+        public bool DifferentCustomer { get; set; }
 
-        public DateTime? cancellationDate { get; set; }
+        public DateTime? CancellationDate { get; set; }
 
-        public DateTime? contractEndDate { get; set; }
+        public DateTime? ContractEndDate { get; set; }
 
-        public EPortingDateType portingDateType { get; set; }
+        public EPortingDateType PortingDateType { get; set; }
     }
 }

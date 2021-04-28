@@ -133,7 +133,7 @@
 
             var p = await brandOtelo.Test(context);
 
-            (context.Model as ProcessDTO).Customer.firstname = "stevo";
+            (context.Model as ProcessDTO).Customer.Firstname = "stevo";
 
             p = await brandOtelo.Test(context);
 

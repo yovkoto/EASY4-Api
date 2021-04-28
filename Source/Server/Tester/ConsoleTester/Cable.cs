@@ -65,11 +65,11 @@
                                         { id = "FM2:024", name = "Mobile & Euro-Flatttt" })))),
                 Customer = new CustomerDTO()
                 {
-                    salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
-                    firstname = "Jon",
-                    surname = "Bon Jovi",
+                    Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
+                    Firstname = "Jon",
+                    Surname = "Bon Jovi",
                     Email = "dummy@avarto.de",
-                    birthday = new System.DateTime(1977, 2, 19),
+                    Birthday = new System.DateTime(1977, 2, 19),
                     MobilePhone = new Tel()
                     {
                         type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
@@ -90,13 +90,13 @@
                     {
                         billingAddress = new PersonAddress()
                         {
-                            person = new Person()
+                            Person = new Person()
                             {
-                                salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
-                                firstname = "Jon",
-                                surname = "Bon Jovi"
+                                Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
+                                Firstname = "Jon",
+                                Surname = "Bon Jovi"
                             },
-                            address = new Address()
+                            Address = new Address()
                             {
                                 zip = "38448",
                                 city = "Wolfsburg",
@@ -108,13 +108,13 @@
                         },
                         accountHolder = new PersonAddress()
                         {
-                            person = new Person()
+                            Person = new Person()
                             {
-                                salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
-                                firstname = "Jon",
-                                surname = "Bon Jovi"
+                                Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
+                                Firstname = "Jon",
+                                Surname = "Bon Jovi"
                             },
-                            address = new Address()
+                            Address = new Address()
                             {
                                 zip = "38448",
                                 city = "Wolfsburg",
@@ -123,7 +123,7 @@
                                 nr = "11",
                                 id = "4622098"
                             },
-                            email = "dummy@avarto.de"
+                            Email = "dummy@avarto.de"
                         },
                         payment = new PaymentDTO()
                         {
@@ -136,9 +136,9 @@
                         deliveryDate = new System.DateTime(2021, 2, 21),
                         person = new Person()
                         {
-                            salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
-                            firstname = "Jon",
-                            surname = "Bon Jovi"
+                            Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
+                            Firstname = "Jon",
+                            Surname = "Bon Jovi"
                         },
                         address = new Address()
                         {

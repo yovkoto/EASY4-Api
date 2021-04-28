@@ -46,9 +46,9 @@
             {
                 Customer = new Model.Customer.Customer()
                 {
-                    Firstname = data.Customer.firstname,
-                    Surname = data.Customer.surname,
-                    BirthDate = data.Customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso),
+                    Firstname = data.Customer.Firstname,
+                    Surname = data.Customer.Surname,
+                    BirthDate = data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso),
                     Email = data.Customer.Email,
                     Password = data.Customer.Password,
                     Address = new Model.Base.Address()
@@ -97,15 +97,22 @@
             {
                 order.Mnp = new Model.Mnp.Portation()
                 {
-                    PortingDateType = data.Mnp.portingDateType,
+                    PortingDateType = data.Mnp.PortingDateType,
                     Msisdn = data.Config.Msisdn,
                     Network = data.Mnp.Network,
                     Provider = data.Mnp.Provider,
                     PortingConsent = data.Mnp.PortingConsent,
-                    Firstname = data.Customer.firstname,
-                    Surname = data.Customer.surname,
-                    BirthDate = data.Customer.birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    Firstname = data.Customer.Firstname,
+                    Surname = data.Customer.Surname,
+                    BirthDate = data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
+
+                if (data.Mnp.DifferentCustomer)
+                {
+                    order.Mnp.Firstname = data.Mnp.Customer.Firstname;
+                    order.Mnp.Surname = data.Mnp.Customer.Surname;
+                    order.Mnp.BirthDate = data.Mnp.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
+                }
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
                 {
