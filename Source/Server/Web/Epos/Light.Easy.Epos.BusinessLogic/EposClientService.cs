@@ -4,14 +4,14 @@
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
-
-
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
     using System.Net.Http;
+    using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
 
@@ -31,13 +31,15 @@
 </Abholen>";
 
         private readonly EposSettings settings;
+        private readonly ILogger<EposClientService> logger;
 
-        public EposClientService(IOptionsMonitor<EposSettings> settings)
+        public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
         {
             this.settings = settings.CurrentValue;
+            this.logger = logger;
         }
 
-        public async Task<Stream> MakeRequest(Stream xmlStream, RequestSettings requestSettings)
+        public async Task<Stream> MakeRequest(Stream xmlStream, EposRequestSettings requestSettings)
         {
             var res = await this.MakeRequestInternal(xmlStream, Guid.NewGuid().ToString() + ".xml");
 
@@ -47,7 +49,23 @@
                 {
                     return await res.Content.ReadAsStreamAsync();
                 }
-                return await this.WaitForResponse(requestSettings);
+            }
+
+            return null;
+        }
+
+        public async Task<Stream> CheckForResponse(EposRequestSettings requestSettings)
+        {
+            var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
+            var ms = new MemoryStream(bytes);
+            var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
+
+            if (res.IsSuccessStatusCode)
+            {
+                if (IsXmlResponse(res))
+                {
+                    return await res.Content.ReadAsStreamAsync();
+                }
             }
 
             return null;
@@ -68,6 +86,9 @@
             await this.AddFormField(ms, "clientSoftwareId", settings.ClientSoftwareId);
             await this.AddFormField(ms, "clientIp", settings.ClientIp);
             await this.AddFormField(ms, "clientMacAddress", settings.ClientMacAddress);
+
+            this.logger.LogInformation("EposRequest" + xmlStream);
+
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 
@@ -93,31 +114,6 @@
 
             ms.Seek(0, SeekOrigin.Begin);
             return await httpClient.SendAsync(request);
-        }
-
-        private async Task<Stream> WaitForResponse(RequestSettings requestSettings)
-        {
-            while (true)
-            {
-                var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
-                var ms = new MemoryStream(bytes);
-                var res = await this.MakeRequestInternal(ms, ResponseRequestFileName);
-
-                if (res.IsSuccessStatusCode)
-                {
-                    if (res.Content.Headers.ContentLength > 0) // TODO check if we have content len and is not pdf
-                    {
-                        var xmlStream = await res.Content.ReadAsStreamAsync();
-                        return xmlStream;
-                    }
-
-                    await Task.Delay(requestSettings.DelaySecs * 1000);
-                }
-                else
-                {
-                    return await res.Content.ReadAsStreamAsync(); // TODO error here ?
-                }
-            }
         }
 
         private async Task AddFormField(Stream networkStream, string paramName, string paramValue)
@@ -178,18 +174,18 @@
 
         private bool IsXmlResponse(HttpResponseMessage res)
         {
-            if (int.TryParse(this.GetFirstHeaderValue(res, "Content-Type"), out int len) && len > 0)
+            if (int.TryParse(this.GetFirstHeaderValue(res.Content.Headers, "Content-Length"), out int len) && len > 0)
             {
                 return true;
             }
 
-            return GetFirstHeaderValue(res, "isPdfResponse") == "true";
+            return GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true";
         }
 
-        private string GetFirstHeaderValue(HttpResponseMessage res, string headerName)
+        private string GetFirstHeaderValue(HttpHeaders headers, string headerName)
         {
             IEnumerable<string> values;
-            if (res.Headers.TryGetValues(headerName, out values))
+            if (headers.TryGetValues(headerName, out values))
             {
                 return values.FirstOrDefault();
             }

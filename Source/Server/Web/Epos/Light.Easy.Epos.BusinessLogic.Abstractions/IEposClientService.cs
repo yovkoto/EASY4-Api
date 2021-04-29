@@ -6,6 +6,8 @@
 
     public interface IEposClientService
     {
-        Task<Stream> MakeRequest(Stream xmlStream, RequestSettings requestSettings);
+        Task<Stream> MakeRequest(Stream xmlStream, EposRequestSettings requestSettings);
+
+        Task<Stream> CheckForResponse(EposRequestSettings requestSettings);
     }
 }

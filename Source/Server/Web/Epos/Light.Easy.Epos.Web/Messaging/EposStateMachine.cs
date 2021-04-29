@@ -4,74 +4,147 @@
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
-    using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
     using System.IO;
+    using System.Xml.Linq;
+    using Domain.Xml.Extensions;
+    using Light.Easy.Epos.Domain;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Net.Http;
 
-    public class EposState : IEposRequest, SagaStateMachineInstance
+    public class EposState : SagaStateMachineInstance
     {
         public string CurrentState { get; set; }
 
-        public string OrderId { get; set; }
-
         public Guid CorrelationId { get; set; }
 
-        public MessageData<Stream> XmlStream { get; set; }
+        public Guid? ExpirationTokenId { get; set; }
 
-        public Domain.RequestSettings Settings { get; set; }
+        public string ResponseAddress { get; internal set; }
+
+        public EposRequestSettings Settings { get; set; }
+
+        public string OrderId { get; set; }
+
+        public Stream XmlRequest { get; set; }
+
+        public Stream XmlResponse { get; internal set; }
     }
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
+        // TODO SCHEDULER WITH DELAY AND TIMEOUT TO CHECK RESPONSE FROM EPOS
         public EposStateMachine(ILogger<EposStateMachine> logger, IOptions<EposSettings> settings)
         {
             InstanceState(x => x.CurrentState);
 
-            Event(() => this.EposStartRequest, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId).SelectId(x => NewId.NextGuid()));
+            Event(() => this.EposStartRequest, x =>
+            {
+                x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
+
+                x.SetSagaFactory(context =>
+               {
+                   string xmlRaw = context.Message.Xml.Value.GetAwaiter().GetResult();
+                   return new EposState
+                   {
+                       ResponseAddress = context.ResponseAddress?.ToString(),
+                       Settings = context.Message.Settings,
+                       OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests"),
+                       XmlRequest = new MemoryStream(Encoding.UTF8.GetBytes(xmlRaw))
+                   };
+               });
+            });
 
             Event(() => this.EposResponse, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
 
+            Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
+            {
+                x.Delay = TimeSpan.FromSeconds(30);
+            });
+
+            WhenEnter(Submitted, x=>x.ca) x => x.Then(c => new { }));
+
             Initially(
                         When(EposStartRequest)
-                            .Then(x =>
+                            .PublishAsync(x => x.Init<IEposRequestMessage<Stream>>(new
                             {
-                                x.Instance.OrderId = x.Data.OrderId;
-                                x.Instance.Settings = x.Data.Settings;
-                            })
-                            .PublishAsync(x => x.Init<IEposRequest>(new
-                            {
-                                x.Data.OrderId,
-                                x.Data.Settings,
-                                x.Instance.CorrelationId,
-                                XmlStream = x.Data.XmlStream.Value.GetAwaiter().GetResult()
+                                x.Instance.OrderId,
+                                x.Instance.Settings,
+                                Xml = x.Instance.XmlRequest
                             }))
+                             .Schedule(this.ProcessExpired,
+                        context => context.Init<IExpired>(new
+                        {
+                            context.Instance.CorrelationId,
+                            ExpirationTokenId = context.Instance.CorrelationId
+                        }))
                         .TransitionTo(Submitted));
 
             During(Submitted,
                 When(EposResponse)
-                .Then(x =>
+                .Then(c =>
                 {
-                    logger.LogInformation($"Recieved epos response: ({x.Instance.CorrelationId})");
-
-                    // TODO What we do HERE ? call callback?
-
-                }).If(c => settings.Value.CopyResponseFiles, c => c.PublishAsync(context =>
-                 context.Init<ISaveToFtp>(new
+                    Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
+                    c.Instance.XmlResponse = stream;
+                })
+                .ThenAsync(c => Task.Run(() =>
+                {
+                    using var ms = new MemoryStream();
+                    c.Instance.XmlResponse.CopyTo(ms);
+                    logger.LogInformation(Encoding.UTF8.GetString(ms.ToArray()));
+                    c.Instance.XmlResponse.Position = 0;
+                }))
+                .If(c => settings.Value.CopyResponseFiles, c => c.PublishAsync(context =>
+                 context.Init<ISaveToFtpMessage>(new
                  {
                      context.Instance.CorrelationId,
-                     XmlStream = context.Data.XmlStream.Value.GetAwaiter().GetResult()
+                     XmlStream = context.Instance.XmlRequest
                  })))
+                .If(c => !string.IsNullOrEmpty(c.Instance.ResponseAddress), c => c.ThenAsync(async c =>
+                {
+                    var responseEndpoint = await c.GetSendEndpoint(new Uri(c.Instance.ResponseAddress));
+                    await responseEndpoint.Send<IEposResponseMessage>(c.Data);
+                }))
+                .If(c => !string.IsNullOrEmpty(c.Instance.Settings.CallbackUrl), c => c.ThenAsync(async c =>
+                {
+                    using HttpClient httpClient = new HttpClient();
+                    await httpClient.PostAsync(c.Instance.Settings.CallbackUrl, new StreamContent(c.Instance.XmlResponse));
+                }))
+                .If(c => c.Instance.Settings.Callback != null, c => c.Then(c =>
+                {
+                    c.Instance.Settings.Callback(new EposResponse<Stream>()
+                    {
+                        Xml = c.Instance.XmlResponse
+                    });
+                }))
                 .Finalize());
+
+            DuringAny(
+              When(this.Expired)
+                   .Then(x =>
+                   {
+                       logger.LogWarning("timeout!!!!!" + x.Data.CorrelationId);
+                   })
+                   .Finalize());
 
             SetCompletedWhenFinalized();
         }
 
         public State Submitted { get; private set; }
 
-        public Event<IEposStartRequest> EposStartRequest { get; private set; }
+        public State Received { get; private set; }
 
-        public Event<IEposResponse> EposResponse { get; private set; }
+        // public Schedule<IExpired> EposExpired { get; }
+
+        public Event<IEposStartRequestMessage<string>> EposStartRequest { get; private set; }
+
+        public Event<IEposResponseMessage> EposResponse { get; private set; }
+
+        public Event<IExpired> Expired { get; }
+
+        public Schedule<EposState, IExpired> ProcessExpired { get; }
     }
 }

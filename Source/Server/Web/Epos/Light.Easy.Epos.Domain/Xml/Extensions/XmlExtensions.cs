@@ -1,14 +1,33 @@
 ﻿namespace Light.Easy.Epos.Domain.Xml.Extensions
 {
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Xml.Linq;
     using System.Xml.XPath;
 
     public static class XDocumentExtensions
     {
-        public static string GetOrderIdFromRequestDocument(this XDocument doc)
+        public static string GetOrderIdFromDocument(this XDocument doc, string parrentElement)
         {
-            string orderId = doc.XPathSelectElement("//requests//orderId").Value;
+            string orderId = doc.XPathSelectElement($"//{parrentElement}//orderId").Value;
             return orderId;
+        }
+
+        public static List<XDocument> ChunkDocument(this XDocument doc, int chunkSize, string rootElement)
+        {
+            var newResponses = new List<XDocument>();
+            var responses = doc.Root.Elements();
+
+            do
+            {
+                XDocument newResp = new XDocument(new XElement(rootElement));
+                var chunk = responses.Take(chunkSize);
+                newResp.Root.Add(chunk);
+                chunk.Remove();
+                newResponses.Add(newResp);
+            } while (responses.Any());
+
+            return newResponses;
         }
     }
 }

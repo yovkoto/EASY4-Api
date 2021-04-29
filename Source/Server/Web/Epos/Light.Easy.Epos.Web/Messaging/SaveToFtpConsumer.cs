@@ -10,7 +10,7 @@
     using System;
     using Microsoft.Extensions.Options;
 
-    public class SaveToFtpConsumer : IConsumer<ISaveToFtp>
+    public class SaveToFtpConsumer : IConsumer<ISaveToFtpMessage>
     {
         private readonly EposSettings settings;
 
@@ -19,9 +19,9 @@
             this.settings = settings.Value;
         }
 
-        public async Task Consume(ConsumeContext<ISaveToFtp> context)
+        public async Task Consume(ConsumeContext<ISaveToFtpMessage> context)
         {
-            var stream = await context.Message.XmlStream.Value;
+            var stream = await context.Message.Xml.Value;
 
             using var ms = new MemoryStream(Encoding.UTF8.GetBytes(this.settings.CopySettings.SftpPrivateKey));
 

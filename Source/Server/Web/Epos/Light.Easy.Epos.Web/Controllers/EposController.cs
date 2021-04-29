@@ -7,14 +7,11 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.IO;
-    using System.Text;
     using System.Threading.Tasks;
-    using System.Xml.Linq;
-    using System.Xml.XPath;
-    using Light.Easy.Epos.Domain.Xml.Extensions;
 
     [Route("[controller]")]
     [ApiController]
+    [AllowAnonymous] // TODO secure it
     public class EposController : ControllerBase
     {
         private readonly IBus bus;
@@ -26,21 +23,30 @@
             this.logger = logger;
         }
 
-        [HttpPost]
-        [AllowAnonymous] // TODO secure it
-        public async Task MakeRequest(string xmlRequest)
+        [HttpPost("[action]")]
+        public async Task MakeRequest(EposRequest<string> request)
         {
-            using var ms = new MemoryStream(Encoding.UTF8.GetBytes(xmlRequest));
-            await this.bus.Publish<IEposStartRequest>(new
+            await this.bus.Publish<IEposStartRequestMessage<string>>(new
             {
-                XmlStream = ms,
-                OrderId = XDocument.Parse(xmlRequest).GetOrderIdFromRequestDocument(),
-                Settings = new RequestSettings()
-                {
-                    DelaySecs = 2,
-                    TimeoutSec = 30
-                }
+                CorrelationId = NewId.NextGuid(),
+                request.Settings,
+                request.Xml
             });
+        }
+
+        [HttpPost("[action]")]
+        public async Task<Stream> MakeSyncRequest(EposRequest<string> request)
+        {
+            var client = this.bus.CreateRequestClient<IEposStartRequestMessage<string>>();
+            using var req = client.Create(new
+            {
+                CorrelationId = NewId.NextGuid(),
+                request.Settings,
+                request.Xml
+            });
+
+            var response = await req.GetResponse<IEposResponseMessage>();
+            return await response.Message.Xml.Value;
         }
     }
 }
