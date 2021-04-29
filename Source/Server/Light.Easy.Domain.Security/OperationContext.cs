@@ -35,6 +35,12 @@
             o.Model = this.model as T;
             return o;
         }
+
+        public OperationContext Unwrap(HttpContext http) {
+            var o = this.Unwrap();
+            o.Principal = EasyPrincipal.FromContext(http);
+            return o;
+        }
     }
 
     public class OperationContext

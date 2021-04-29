@@ -1,48 +1,24 @@
 ﻿{
-  "booked_tariff": {
-    "tariff_identifier": 1,
-    "name": "Internet-Flat Maxi 24 Mon",
-    "base_tariff_id": "2729518",
-    "base_tariff_name": "otelo Internet-Flat Maxi 24 Mon",
-    "basic_fee": 1999,
-    "phone_flat": "none",
-    "sms_flat": "none",
-    "contract_period": 24,
-    "runtime": {
-      "amount": 24,
-      "unit": "month"
-    },
-    "inclusive_min": 0,
-    "inclusive_sms": 0,
-    "inclusive_units": 0,
-    "bandwidth_up": 3.6,
-    "bandwidth_down": 21.6,
-    "bandwidth_up_down_unit": "MBIT_PER_SECOND",
-    "bandwidth_throttled": 64.0,
-    "bandwidth_throttled_unit": "KBIT_PER_SECOND",
-    "tech_standard": "LTE",
-    "inclusive_volume": 3.0,
-    "inclusive_volume_unit": "GB",
-    "status_key": "CDL",
-    "contract_start_date": "2015-05-04",
-    "tariff_change_possible": true,
-    "change_tariff_flag": false,
-    "change_tariff_date": null,
-    "renew_contract_flag": false,
-    "renew_contract_date": null,
-    "termination_date": null
-  },
-  "pending_tariff": null,
-  "hardware_contracts": [
-    {
-      "name": "Unbekannt",
-      "imei": null,
-      "basic_fee": 500,
-      "status_key": "ACT",
-      "contract_start_date": "2015-05-04",
-      "termination_date": null
+  "status": 422,
+  "title": "SumsFacade: ValidateAddress returned error",
+  "type": "http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html",
+  "detail": {
+    "code": 204,
+    "key": "ADDRESS_CORRECTED",
+    "title": "Adresse korrigiert",
+    "corrected_address": {
+      "street": "Bartenslebenring",
+      "house_number": "11",
+      "zip": "38448",
+      "city": "Wolfsburg"
     }
-  ],
-  "booked_tariffoptions": [],
-  "active_promotions": []
+  },
+  "context": {
+    "error_cause": "SumsFacadeServiceResult",
+    "error_cause_detail": "ValidateAddressResult: 204 ",
+    "error_translator": "ServiceExceptionTranslator",
+    "magma_transaction_id": "MA_NM30eBmq",
+    "transaction_id": "34024da6-8a79-4b96-b645-687002f3e778",
+    "error_cause_trace": { "SumsFacadeServiceResult": "ValidateAddressResult: 204 " }
+  }
 }

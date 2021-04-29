@@ -157,18 +157,27 @@
             var output = data;
             bool isfile = false;
 
-            if (e.Error == null)
+            HttpStatusCode customStatus = HttpStatusCode.OK;
+
+            if (data == null || e.Error == null)
             {
-                var ec = data as IEasyCompatible;
-
-                if (ec != null)
+                if (data == null)
                 {
-                    output = ec.GetData();
+                    customStatus = HttpStatusCode.NoContent;
                 }
-
-                if (data is IContainsBinary)
+                else
                 {
-                    isfile = true;
+                    var ec = data as IEasyCompatible;
+
+                    if (ec != null)
+                    {
+                        output = ec.GetData();
+                    }
+
+                    if (data is IContainsBinary)
+                    {
+                        isfile = true;
+                    }
                 }
             }
             else
@@ -188,9 +197,9 @@
             {
                 return new ContentResult()
                 {
-                    Content = JsonConvert.SerializeObject(output),
+                    Content = output == null ? "" : JsonConvert.SerializeObject(output),
                     ContentType = Constants.HttpContentType.ApplicationJson,
-                    StatusCode = (int)(e.Error == null ? HttpStatusCode.OK : HttpStatusCode.InternalServerError)
+                    StatusCode = (int)(data == null || e.Error == null ? (int) customStatus : e.Error.GetHttpStatus())
                 };
             }
         }

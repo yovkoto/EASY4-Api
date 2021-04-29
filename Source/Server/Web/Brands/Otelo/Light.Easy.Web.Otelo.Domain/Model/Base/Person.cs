@@ -1,12 +1,13 @@
 ﻿
 namespace Light.Easy.Web.Otelo.Domain.Model.Base
 {
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    public class Person : BaseModel<object>
+    public class Person : BaseModelContext<string>, IContainsError
     {
         [JsonConverter(typeof(StringEnumConverter))]
         public EGender Gender { get; set; }

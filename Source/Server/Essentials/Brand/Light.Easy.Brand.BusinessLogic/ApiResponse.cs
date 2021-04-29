@@ -3,7 +3,8 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using System.Linq;
-    
+    using Light.Easy.Domain.Shared.Utils;
+
     /// <summary>
     /// This class is used to manage the responses from remote apis
     /// </summary>
@@ -13,6 +14,8 @@
         public T Data { get; set; }
 
         public Dictionary<string, string> Headers { get; set; }
+
+        public NetResult Result { get; set; }
 
         public string GetHeaders()
         {

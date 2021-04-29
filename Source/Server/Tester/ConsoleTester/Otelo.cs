@@ -61,7 +61,7 @@
             };
 
             context.Model = new Light.Easy.Web.Otelo.Domain.Model.Validation.Address() { 
-                Model = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
+                AddressModel = new Light.Easy.Web.Otelo.Domain.Model.Base.Address() { 
                     Street = "Vogelsanger Str.",
                     Zip = "50823",
                     City = "Köln",
@@ -76,7 +76,7 @@
                 Market = Light.Easy.Domain.Common.Enums.EMarket.PUC
             };
 
-            var p = brandOtelo.ValidateAddress(context);
+            var p = brandOtelo.ValidateAddressAsync(context);
         }
 
         public async Task RunTest()

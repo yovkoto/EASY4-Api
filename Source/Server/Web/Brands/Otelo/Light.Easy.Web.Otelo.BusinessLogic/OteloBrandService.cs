@@ -360,14 +360,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return api.Data;
         }
 
-        public IApiResponse<Domain.Model.Validation.Address> ValidateAddress(OperationContext operation)
+        public async Task<Domain.Model.Validation.Address> ValidateAddressAsync(OperationContext operation)
         {
-            return this.brandApiService.Run<ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
+            var res = await this.brandApiService.RunAsync<ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
+
+            return res.Data;
         }
 
-        public IApiResponse<Domain.Model.Validation.Payment> ValidatePayment(OperationContext operation)
+        public async Task<Domain.Model.Validation.Payment> ValidatePaymentAsync(OperationContext operation)
         {
-            return this.brandApiService.Run<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
+            var res = await this.brandApiService.RunAsync<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
+
+            return res.Data;
         }
 
         private ContractDTO FinalizeConfirm() {

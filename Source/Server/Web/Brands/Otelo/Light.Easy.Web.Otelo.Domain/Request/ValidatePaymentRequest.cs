@@ -1,14 +1,28 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Context;
+    using System.Collections.Generic;
+    using System.Net;
 
     public class ValidatePaymentRequest : OteloBaseRequest
     {
         public ValidatePaymentRequest(OperationContext context) : base(context)
         {
-            this.Url = $"/address/validate?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/payment/validate?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;
-            this.Model = context.Model as Model.Validation.Payment;
+            var p = context.Model as Model.Validation.Payment;
+
+            this.SuccessCodes = new List<int>()
+            {
+                (int) HttpStatusCode.OK,
+                (int) HttpStatusCode.NoContent
+            };
+
+            p.TariffIdentifier = int.Parse(ContainerContext.Current.Configuration.GetProperty(Constants.ConfigurationProperties.DefaultTariff));
+
+            this.Model = p;
         }
     }
 }

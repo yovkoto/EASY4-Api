@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Models;
     using System;
+    using System.Net;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyException : Exception
@@ -14,9 +15,9 @@
 
         public new object InnerException { get; set; }
 
-        public ApiError ApiError { get; set; }
+        public IApiError ApiError { get; set; }
 
-        public ApiError GetError() {
+        public IApiError GetError() {
             if (this.ApiError != null)
                 return this.ApiError;
             else
@@ -32,6 +33,15 @@
                     Inner = this.InnerException
                 };
             }
+        }
+
+        public int GetHttpStatus() {
+            if (this.ApiError != null)
+            {
+                return this.ApiError.Status;
+            }
+
+            return (int) HttpStatusCode.InternalServerError;
         }
 
         public EasyException(Exception err)

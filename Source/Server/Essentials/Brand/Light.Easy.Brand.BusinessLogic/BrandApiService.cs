@@ -2,6 +2,7 @@
 {
     using System;
     using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
@@ -37,6 +38,18 @@
             this.logger = logger;
 
             this.bus = bus;
+        }
+
+        public async Task<IApiResponse<D>> RunAsync<T, D>(IApiRequest request)
+            where T : IApiResponse<D>, new()
+            where D : new()
+        {
+            var t = await Task.Run(() =>
+            {
+                return this.Run<T, D>(request);
+            });
+
+            return t;
         }
 
         public IApiResponse<D> Run<T, D>(IApiRequest request)
@@ -115,13 +128,21 @@
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
-                    response = JsonConvert.DeserializeObject<T>(result.Raw);
+                    if(result.StatusCode != System.Net.HttpStatusCode.NoContent)
+                        response = JsonConvert.DeserializeObject<T>(result.Raw);
 
                     response.Ok = true;
+                    response.Result = result;
+
                     //todo : solve smarter
                     if (response.Data == null)
                     {
-                        response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                        // ins some cases the response for a api is not the same and is being worked in ApplyAfter
+                        try
+                        {
+                            response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                        }
+                        catch { }
                     }
 
                     if (response is IApiAfterApply)

@@ -2,6 +2,7 @@
 {
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Shared.Utils;
 
     public interface IApiResponse<T>
     {
@@ -10,6 +11,8 @@
         ApiError Error { get; set; }
 
         bool Ok { get; set; }
+
+        NetResult Result { get; set; }
 
         Dictionary<string, string> Headers { get; set; }
 
