@@ -65,7 +65,7 @@
                 x.Delay = TimeSpan.FromSeconds(30);
             });
 
-            WhenEnter(Submitted, x=>x.ca) x => x.Then(c => new { }));
+           // WhenEnter(Submitted, x=>x.ca) x => x.Then(c => new { }));
 
             Initially(
                         When(EposStartRequest)
