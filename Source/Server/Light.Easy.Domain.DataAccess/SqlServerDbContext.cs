@@ -12,7 +12,7 @@
                            .EnableRetryOnFailure(
                                maxRetryCount: 10,
                                maxRetryDelay: TimeSpan.FromSeconds(30),
-                               errorNumbersToAdd: null));
+                               errorNumbersToAdd: null).MigrationsAssembly(this.MigrationsAssembly));
         }
     }
 }

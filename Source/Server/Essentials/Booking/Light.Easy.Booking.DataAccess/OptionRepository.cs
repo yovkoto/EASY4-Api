@@ -40,7 +40,8 @@
                 return await this.Query().Where(x => x.Id == key)
                     .FirstOrDefaultAsync();
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Console.WriteLine(e);
 
                 throw e;

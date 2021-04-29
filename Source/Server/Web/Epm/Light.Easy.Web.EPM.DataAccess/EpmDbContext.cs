@@ -15,6 +15,8 @@
             this.connectionString = configuration.GetConnectionString(typeof(EpmDbContext).Name);
         }
 
+        public override string MigrationsAssembly => "Light.Easy.Migrations.Epm";
+
         public override string ConnectionString
         {
             get

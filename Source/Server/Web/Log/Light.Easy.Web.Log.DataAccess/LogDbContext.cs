@@ -16,6 +16,8 @@
             this.connectionString = configuration.GetConnectionString(typeof(LogDbContext).Name);
         }
 
+        public override string MigrationsAssembly => "Light.Easy.Migrations.Log"; // TODO add it
+
         public override string ConnectionString
         {
             get

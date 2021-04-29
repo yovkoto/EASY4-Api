@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class BookingProductBase : BaseEntity<int>
     {
@@ -13,7 +12,6 @@
         public string HardwareId { get; set; }
     }
 
-    [Table("Product", Schema = EntityBase.DefaultSchema)]
     public class Product : BookingProductBase
     {
         public string CatId { get; set; }
@@ -25,7 +23,6 @@
         public virtual ICollection<Option> Options { get; set; }
     }
 
-    [Table("BookedProduct", Schema = EntityBase.DefaultSchema)]
     public class BookedProduct : BookingProductBase
     {
         public int? ContractId { get; set; }
@@ -51,7 +48,6 @@
     /// Represents the mobile phones a uses has booked during his contract period
     /// the one with status ACT is the last one
     /// </summary>
-    [Table("HardwareContract", Schema = EntityBase.DefaultSchema)]
     public class HardwareContract : BaseEntity<int>
     {
         public int? BasicFee { get; set; }
@@ -69,7 +65,6 @@
         public DateTime? TerminationDate { get; set; }
     }
 
-    [Table("BookableProduct", Schema = EntityBase.DefaultSchema)]
     public class BookableProduct : BookingProductBase
     {
         public int? ContractId { get; set; }
@@ -96,7 +91,6 @@
 
         public virtual ICollection<Hardware> BookableHardware { get; set; }
 
-        [NotMapped]
         public EBusinessCase BusinessCases
         {
             get { return (EBusinessCase)this.BusinessCasesId; }
@@ -104,7 +98,6 @@
         }
     }
 
-    [Table("BookableCondition", Schema = EntityBase.DefaultSchema)]
     public class BookableCondition : BaseEntity<int>
     {
         public int ProductId { get; set; }

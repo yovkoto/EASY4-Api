@@ -3,10 +3,8 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using System;
-    using System.ComponentModel.DataAnnotations.Schema;
     using System.Text.Json.Serialization;
 
-    [Table("Mnp", Schema = EntityBase.DefaultSchema)]
     public class Mnp : BaseEntity<int>
     {
         public Guid OrderId { get; set; }
@@ -29,7 +27,6 @@
 
         public virtual Order Order { get; set; }
 
-        [NotMapped]
         [JsonIgnore]
         public EPortationType Type { get { return (EPortationType)this.TypeId; } set { this.TypeId = (int)value; } }
     }

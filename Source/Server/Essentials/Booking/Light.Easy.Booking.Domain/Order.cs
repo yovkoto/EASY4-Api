@@ -4,9 +4,7 @@
     using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("Order", Schema = EntityBase.DefaultSchema)]
     public class Order : BaseEntityCreatedChanged<Guid>
     {
         public Order() : base() { }
@@ -39,7 +37,6 @@
 
         public virtual ICollection<Document> Documents { get; set; }
 
-        [NotMapped]
         public EActivationType ActivationType
         {
             get { return (EActivationType)this.ActivationTypeId; }

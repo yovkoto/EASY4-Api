@@ -2,9 +2,7 @@
 {
     using Light.Easy.Domain.Data.Base;
     using System;
-    using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("Option", Schema = EntityBase.DefaultSchema)]
     public class Option : BaseEntity<int>
     {
         public string OptionId { get; set; }

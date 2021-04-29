@@ -43,14 +43,15 @@
                     .Include(x => x.Contract)
                     .FirstOrDefaultAsync();
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Console.WriteLine(e);
 
                 throw e;
             }
         }
 
-        public async Task<Order> AddDocument(Guid orderId, 
+        public async Task<Order> AddDocument(Guid orderId,
             string username,
             Easy.Domain.Shared.Models.Document document)
         {

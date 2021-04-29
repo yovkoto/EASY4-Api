@@ -5,6 +5,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="BookingRepository.cs" />
+    <Compile Remove="ContractCancellationRepository.cs" />
+    <Compile Remove="ContractRepository.cs" />
+    <Compile Remove="CustomerRepository.cs" />
+    <Compile Remove="DocumentRepository.cs" />
+    <Compile Remove="OptionRepository.cs" />
+    <Compile Remove="OrderRepository.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="5.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

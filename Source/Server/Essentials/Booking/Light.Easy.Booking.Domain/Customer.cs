@@ -4,10 +4,8 @@
     using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
     using System.Text.Json.Serialization;
 
-    [Table("Customer", Schema = EntityBase.DefaultSchema)]
     public class Customer : BaseEntityPersonAddress<int>
     {
         public Guid ProcessId { get; set; }
@@ -24,7 +22,6 @@
 
         public virtual ICollection<Contract> Contracts { get; set; }
 
-        [NotMapped]
         [JsonIgnore]
         public ESalutation Salutation
         {

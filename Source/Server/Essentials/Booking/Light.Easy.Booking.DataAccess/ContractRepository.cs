@@ -39,7 +39,8 @@
 
         protected override int GetKey(Contract entity) => throw new NotImplementedException();
 
-        public Option AddOptionToContract(OptionDTO option) {
+        public Option AddOptionToContract(OptionDTO option)
+        {
             return this.optionRepository.Add(MappingProfile.MapperInstance.Map<Option>(option));
         }
     }

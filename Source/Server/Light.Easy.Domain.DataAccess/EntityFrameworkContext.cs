@@ -8,5 +8,7 @@
         /// Gets the connection string from the data base.
         /// </summary>
         public abstract string ConnectionString { get; }
+
+        public abstract string MigrationsAssembly { get; }
     }
 }

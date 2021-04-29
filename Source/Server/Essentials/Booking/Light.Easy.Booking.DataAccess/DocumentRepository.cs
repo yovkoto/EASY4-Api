@@ -33,7 +33,7 @@
             return this.dbContext;
         }
 
-        public async Task<Document> GetByName(string name) => 
+        public async Task<Document> GetByName(string name) =>
             await this.Query()
                 .Where(x => x.Name == name)
                 .FirstOrDefaultAsync();
