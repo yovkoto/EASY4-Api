@@ -44,16 +44,20 @@ namespace Light.Easy.Osf.Api.Controllers
         }
 
         [HttpGet(nameof(GetProduct))]
-        public async Task GetProduct(string id)
+        public async Task<IActionResult> GetProduct(string sku)
         {
-            throw new NotImplementedException(nameof(GetProduct));
+            var product = await this.jsonDataService.GetProduct(sku);
+
+            return product switch
+            {
+                null => this.NotFound(),
+                _ => this.Ok(product)
+            };
         }
 
         [HttpGet(nameof(GetAllProducts))]
-        public async Task GetAllProducts()
-        {
-            throw new NotImplementedException(nameof(GetAllProducts));
-        }
+        public async Task<IActionResult> GetAllProducts()
+            => this.Ok(await this.jsonDataService.GetAllProducts());
 
         [HttpGet(nameof(GetCompatibility))]
         public async Task GetCompatibility(string id)

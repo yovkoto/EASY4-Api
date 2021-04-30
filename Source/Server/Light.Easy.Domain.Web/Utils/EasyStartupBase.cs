@@ -43,7 +43,7 @@
         protected readonly IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
-        public EasyStartupBase(IConfiguration configuration, 
+        public EasyStartupBase(IConfiguration configuration,
             IWebHostEnvironment env)
         {
             this.configuration = configuration;
@@ -112,8 +112,7 @@
                 {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-                })
-                .AddXmlSerializerFormatters();
+                });
 
             JsonConvert.DefaultSettings = () => new JsonSerializerSettings
             {
@@ -185,8 +184,8 @@
             services.AddScoped<ICache, Cache>();
         }
 
-        private IBusControl ConfigureBus(IServiceCollection services, 
-            IBusRegistrationContext context, 
+        private IBusControl ConfigureBus(IServiceCollection services,
+            IBusRegistrationContext context,
             IEnumerable<Type> consumers)
         {
             this.InitContainer();
@@ -354,7 +353,7 @@
                         Headers = new Dictionary<string, string>() {
                                 { Constants.Security.Authorization, JwtBearerDefaults.AuthenticationScheme + " " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
                             }
-                        }
+                    }
                     );
 
                     ContainerContext.Current.Logger.Information($"get config :" + res.Raw);

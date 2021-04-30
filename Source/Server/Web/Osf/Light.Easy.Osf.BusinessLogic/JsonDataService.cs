@@ -1,6 +1,9 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
     using System.IO;
+    using System.Linq;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.JsonExportModels;
@@ -9,7 +12,7 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Newtonsoft.Json;
 
-    using Version = Domain.JsonExportModels.Version;
+    using Product = Domain.JsonExportModels.Product;
 
     internal class JsonDataService : IJsonDataService
     {
@@ -27,10 +30,24 @@
         public async Task<AllExportCatalogResponseModel> GetAll()
             => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
 
+        public async Task<Product> GetProduct(string sku)
+            => (await this.GetAll())
+                .ExportCatalogResponse
+                .Products
+                .FirstOrDefault(x => x.Sku == sku);
 
-        public async Task<Version> GetVersion(string id)
+        public async Task<IEnumerable<Product>> GetAllProducts()
         {
-            throw new NotImplementedException(nameof(GetVersion));
+            var products = (await this.GetAll())
+                .ExportCatalogResponse
+                .Products
+                .ToList();
+
+            return products switch
+            {
+                null => throw new Exception("Products are missing"),
+                _ => products
+            };
         }
 
         private async Task<T> GetModel<T>(string type)

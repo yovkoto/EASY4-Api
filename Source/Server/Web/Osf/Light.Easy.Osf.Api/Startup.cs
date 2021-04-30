@@ -28,9 +28,6 @@
                     .AddScoped<IJsonDataService, JsonDataService>()
                     .AddScoped<IOrderService, OrderService>()
                     .AddScoped<IHttpHelperService, HttpHelperService>();
-
-            services.AddControllers()
-                .AddXmlDataContractSerializerFormatters();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
