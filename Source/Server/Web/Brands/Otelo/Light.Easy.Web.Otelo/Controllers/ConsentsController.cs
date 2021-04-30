@@ -14,10 +14,12 @@
     public class ConsentsController : EasyBaseController
     {
         IBrandContainerService brandService;
+        BusinessLogic.Abstractions.ICustomerService customerService;
 
-        public ConsentsController(IBrandContainerService brandService)
+        public ConsentsController(IBrandContainerService brandService, BusinessLogic.Abstractions.ICustomerService customerService)
         {
             this.brandService = brandService;
+            this.customerService = customerService;
         }
 
         [HttpGet]
@@ -29,6 +31,17 @@
                 return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
             },
             null, null);
+        }
+
+        // TODO: REVIVE IT!!!!
+        [HttpPatch]
+        [Route(nameof(PatchConsents))]
+        public async Task<IActionResult> PatchConsents(OperationContextTyped<ConsentUpdate> context)
+        {
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            var t = await this.customerService.UpdateConsents(context.Unwrap());
+
+            return this.Ok(t);
         }
     }
 }

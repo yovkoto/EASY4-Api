@@ -7,4 +7,9 @@
     {
         public new ConsentsModel Data { get; set; }
     }
+
+    public class ConsentsUnpdateResponse : OteloBaseResponse, IApiResponse<object>
+    {
+        public new object Data { get; set; }
+    }
 }

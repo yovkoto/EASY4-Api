@@ -31,5 +31,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
         Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token);
 
         Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token);
+
+        Task<object> UpdateConsents(OperationContext operation);
     }
 }

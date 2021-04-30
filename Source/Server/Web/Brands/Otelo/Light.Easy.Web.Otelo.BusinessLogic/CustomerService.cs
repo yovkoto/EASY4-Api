@@ -213,7 +213,7 @@
                     if (consents.Error == null)
                     {
                         //MappingProfile.MapperInstance.Map(consents.Data, res.Customer.Consents);
-                        res.Customer.Consents = 
+                        res.Customer.Consents =
                             MappingProfile.MapperInstance.Map<CustomerConsentsModel, ConsentsDTO>(consents.Data, new ConsentsDTO());
                     }
 
@@ -250,6 +250,17 @@
             this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.Username);
 
             return res;
+        }
+
+        public async Task<object> UpdateConsents(OperationContext operation)
+        {
+            var token = await this.tokenRepository.Get(operation, true);
+
+            var consentsUpdate = base.brandApiService
+                .Run<ConsentsUnpdateResponse, object>(
+                    base.PrepareRequest(new ConsentsUpdateRequest(operation, ""), token)
+                );
+            return consentsUpdate;
         }
 
         public async Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token)
