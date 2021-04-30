@@ -3,13 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
 
     public class HardwareContractConfiguration : IEntityTypeConfiguration<HardwareContract>
     {
         public void Configure(EntityTypeBuilder<HardwareContract> builder)
         {
-            builder.ToTable("HardwareContract", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(HardwareContract), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

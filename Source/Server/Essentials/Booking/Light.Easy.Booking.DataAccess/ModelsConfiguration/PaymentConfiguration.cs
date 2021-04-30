@@ -3,15 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
     {
         public void Configure(EntityTypeBuilder<Payment> builder)
         {
-            builder.ToTable("Payment", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Payment), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

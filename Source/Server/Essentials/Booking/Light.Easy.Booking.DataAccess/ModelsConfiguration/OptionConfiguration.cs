@@ -3,14 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
-
 
     public class OptionConfiguration : IEntityTypeConfiguration<Option>
     {
         public void Configure(EntityTypeBuilder<Option> builder)
         {
-            builder.ToTable("Option", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Option), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                     .ValueGeneratedOnAdd();

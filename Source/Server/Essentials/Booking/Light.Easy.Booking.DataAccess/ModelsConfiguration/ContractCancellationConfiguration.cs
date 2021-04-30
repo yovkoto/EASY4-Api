@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<ContractCancellation> builder)
         {
-            builder.ToTable("ContractCancellation", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(ContractCancellation), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

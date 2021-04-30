@@ -3,13 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
 
     public class MnpConfiguration : IEntityTypeConfiguration<Mnp>
     {
         public void Configure(EntityTypeBuilder<Mnp> builder)
         {
-            builder.ToTable("Mnp", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Mnp), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

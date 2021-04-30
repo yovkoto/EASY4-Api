@@ -3,13 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
 
     public class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         public void Configure(EntityTypeBuilder<Order> builder)
         {
-            builder.ToTable("Order", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Order), EntityBase.DefaultSchema);
 
             builder.HasKey(x => x.Id);
 

@@ -3,13 +3,12 @@
     using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using System;
 
     public class InstallationSiteConfiguration : IEntityTypeConfiguration<InstallationSite>
     {
         public void Configure(EntityTypeBuilder<InstallationSite> builder)
         {
-            builder.ToTable("InstallationSite", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(InstallationSite), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

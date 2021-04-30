@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<Document> builder)
         {
-            builder.ToTable("Document", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Document), EntityBase.DefaultSchema);
             builder.HasKey(x => new { x.Id });
 
             builder.Property(x => x.Id).ValueGeneratedOnAdd();

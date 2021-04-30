@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<BookableCondition> builder)
         {
-            builder.ToTable("BookableCondition", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(BookableCondition), EntityBase.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

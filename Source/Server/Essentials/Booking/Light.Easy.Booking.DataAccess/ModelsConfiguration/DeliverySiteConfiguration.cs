@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<DeliverySite> builder)
         {
-            builder.ToTable("DeliverySite", EntityBase.DefaultSchema);
+            builder.ToTable(nameof(DeliverySite), EntityBase.DefaultSchema);
 
             builder.HasKey(x => x.Id);
 
