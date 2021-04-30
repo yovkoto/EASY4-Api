@@ -12,10 +12,8 @@
         private const string PathSeparator = "/";
         private const string Legacy = nameof(Legacy);
 
-
         private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);
         private const string GetSearchUrl = nameof(Search);
-
 
         private readonly ICustomerSearchService service;
 

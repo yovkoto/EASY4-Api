@@ -65,23 +65,23 @@
                 x.Delay = TimeSpan.FromSeconds(30);
             });
 
-           // WhenEnter(Submitted, x=>x.ca) x => x.Then(c => new { }));
+            // WhenEnter(Submitted, x=>x.ca) x => x.Then(c => new { }));
 
             Initially(
-                        When(EposStartRequest)
-                            .PublishAsync(x => x.Init<IEposRequestMessage<Stream>>(new
-                            {
-                                x.Instance.OrderId,
-                                x.Instance.Settings,
-                                Xml = x.Instance.XmlRequest
-                            }))
-                             .Schedule(this.ProcessExpired,
-                        context => context.Init<IExpired>(new
-                        {
-                            context.Instance.CorrelationId,
-                            ExpirationTokenId = context.Instance.CorrelationId
-                        }))
-                        .TransitionTo(Submitted));
+                When(EposStartRequest)
+                    .PublishAsync(x => x.Init<IEposRequestMessage<Stream>>(new
+                    {
+                        x.Instance.OrderId,
+                        x.Instance.Settings,
+                        Xml = x.Instance.XmlRequest
+                    }))
+                        .Schedule(this.ProcessExpired,
+                context => context.Init<IExpired>(new
+                {
+                    context.Instance.CorrelationId,
+                    ExpirationTokenId = context.Instance.CorrelationId
+                }))
+                .TransitionTo(Submitted));
 
             During(Submitted,
                 When(EposResponse)

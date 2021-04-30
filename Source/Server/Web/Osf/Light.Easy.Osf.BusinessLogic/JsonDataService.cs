@@ -9,6 +9,8 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Newtonsoft.Json;
 
+    using Version = Domain.JsonExportModels.Version;
+
     internal class JsonDataService : IJsonDataService
     {
         private const int PrefixLength = 3;
@@ -23,7 +25,13 @@
             => await this.GetModel<MobileExportCatalogResponseModel>(nameof(GetMobile)[PrefixLength..]);
 
         public async Task<AllExportCatalogResponseModel> GetAll()
-                    => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
+            => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
+
+
+        public async Task<Version> GetVersion(string id)
+        {
+            throw new NotImplementedException(nameof(GetVersion));
+        }
 
         private async Task<T> GetModel<T>(string type)
         {
