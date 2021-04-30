@@ -3,6 +3,7 @@
     using System.IO;
     using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.JsonExportModels;
     using Light.Easy.Osf.Domain.JsonExportModels.Cable;
     using Light.Easy.Osf.Domain.JsonExportModels.Fixed;
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
@@ -20,6 +21,9 @@
 
         public async Task<MobileExportCatalogResponseModel> GetMobile()
             => await this.GetModel<MobileExportCatalogResponseModel>(nameof(GetMobile)[PrefixLength..]);
+
+        public async Task<AllExportCatalogResponseModel> GetAll()
+                    => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
 
         private async Task<T> GetModel<T>(string type)
         {
