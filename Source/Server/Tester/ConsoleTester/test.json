@@ -1,24 +1,16 @@
 ﻿{
-  "status": 422,
-  "title": "SumsFacade: ValidateAddress returned error",
-  "type": "http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html",
-  "detail": {
-    "code": 204,
-    "key": "ADDRESS_CORRECTED",
-    "title": "Adresse korrigiert",
-    "corrected_address": {
-      "street": "Bartenslebenring",
-      "house_number": "11",
-      "zip": "38448",
-      "city": "Wolfsburg"
-    }
-  },
-  "context": {
-    "error_cause": "SumsFacadeServiceResult",
-    "error_cause_detail": "ValidateAddressResult: 204 ",
-    "error_translator": "ServiceExceptionTranslator",
-    "magma_transaction_id": "MA_NM30eBmq",
-    "transaction_id": "34024da6-8a79-4b96-b645-687002f3e778",
-    "error_cause_trace": { "SumsFacadeServiceResult": "ValidateAddressResult: 204 " }
-  }
+  "changed": "2021-04-30T09:16:10.985Z",
+  "started": "2021-04-30T09:16:10.985Z",
+  "ended": "2021-04-30T09:16:10.985Z",
+  "parentId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "container": "string",
+  "username": "string",
+  "request": "string",
+  "response": "string",
+  "requestHeaders": "string",
+  "responseHeaders": "string",
+  "httpCode": 0,
+  "method": "string",
+  "detailCode": "string",
+  "url": "string"
 }

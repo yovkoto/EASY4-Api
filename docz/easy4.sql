@@ -433,6 +433,25 @@ create table booking.Document (
 	orderId		uniqueidentifier null foreign key references booking.[Order](id)
 );
 
+create table epm.OsfPropertyMap 
+(
+	id int primary key identity(1,1),
+
+	created datetime default getdate()	,
+	changed datetime default getdate()	,
+
+	targetId varchar(63),
+
+	targetTypeId int	not null,
+
+	sourceId varchar(63),
+
+	sourceTypeId int not null	,
+
+	csType int
+);
+
+
 select * from booking.mnp;
 
 /*log*/
@@ -456,7 +475,7 @@ create table [log].[WebRequest]
     responseHeaders varchar(1024),
 
 	httpCode int,
-    detailCode int,
+    detailCode varchar(31),
     
 	request varchar(max),
 	response varchar(max)
@@ -773,7 +792,9 @@ select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-
 select top 20  * from [log].[Journal];
 select top 100 * from [log].[WebRequest] where url like '%tariff/initiate%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
-select top 20  * from [log].[WebRequest] where 1 = 1 order by id desc;
+select top 20  * from [log].[WebRequest] where 1 = 1 and id > 3719 order by id desc;
+select top 150 * from [log].[WebRequest] where 1 = 1 order by id desc;
+select top 150 * from [log].[Journal] where 1 = 1 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
@@ -802,5 +823,15 @@ select * from booking.HardwareContract;
 select top 100 * from booking.Contract;
 
 
-{    "address": {      "street": "Bartenslebenring",      "house_number": "11",      "zip": "38448",      "city": "Wolfsburg"    },    "tariff_identifier": 102787913,    "retailer_id": "Vorführkarten Fachhändler",    "market": "PUC",    "type": "DELIVERY",    "gender": "MALE",    "first_name": "Jon",    "last_name": "Bon Jovi",    "state": 0  }
+{    \"address\": {      \"street\": \"Bartenslebenring\",      \"house_number\": \"11\",      \"zip\": \"38448\",      \"city\": \"Wolfsburg\"    },    \"tariff_identifier\": 102787913,    \"retailer_id\": \"Vorführkarten Fachhändler\",    \"market\": \"PUC\",    \"type\": \"DELIVERY\",    \"gender\": \"MALE\",    \"first_name\": \"Jon\",    \"last_name\": \"Bon Jovi\",    \"state\": 0  }
 	https://devproxy-int-otelo.tradelight.net/api/brands/otelo/customers/491740334122/booked-products/tariff/initiate?channel=POS
+
+
+
+
+
+
+
+alter table log.WebRequest alter column detailCode varchar(31);
+
+"{\"changed\":\"2021-04-30T09:16:10.985Z\",\"started\":\"2021-04-30T09:16:10.985Z\",\"ended\":\"2021-04-30T09:16:10.985Z\",\"parentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"container\":\"string\",\"username\":\"string\",\"request\":\"string\",\"response\":\"string\",\"requestHeaders\":\"string\",\"responseHeaders\":\"string\",\"httpCode\":0,\"method\":\"string\",\"detailCode\":\"string\",\"url\":\"string\"}"

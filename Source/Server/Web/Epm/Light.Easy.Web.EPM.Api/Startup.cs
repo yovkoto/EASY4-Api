@@ -5,6 +5,7 @@ namespace Light.Easy.Web.EPM.Api
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.EPM.BusinessLogic;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -33,6 +34,7 @@ namespace Light.Easy.Web.EPM.Api
 
             services
                 .AddSqlServerDb<EpmDbContext, EpmDbContext>()
+                .AddScoped<OsfService, OsfService>()
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IProductRepository, ProductRepository>()

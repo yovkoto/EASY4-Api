@@ -16,21 +16,24 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using AutoMapper;
+    using Light.Easy.Web.Log.Domain;
 
     public class OteloTester : TesterBase
     {
         private readonly IBookingService bookingService;
         private readonly OteloBrandService brandOtelo;
-
+        private readonly IBus bus;
         public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache) : base("otelo", mapper)
         {
             this.bookingService = bookingService;
+            this.bus = bus;
             this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null);
         }
 
         public override async Task Run()
         {
-            await this.RunValidate();
+            this.Mass();
+            //await this.RunValidate();
             //await this.RunTest();
             //await this.RunMapper();
             //await this.RunBelated();
@@ -40,6 +43,25 @@
             //this.RunEC();
             //await this.RunBNT();
             //await this.RunLogin(DemoData.DemoOrder.OteloLoginPrepaid);
+        }
+
+        private void Mass()
+        {
+            try
+            {
+                string s = "{\"changed\":\"2021-04-30T09:16:10.985Z\",\"started\":\"2021-04-30T09:16:10.985Z\",\"ended\":\"2021-04-30T09:16:10.985Z\",\"parentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"container\":\"string\",\"username\":\"string\",\"request\":\"string\",\"response\":\"string\",\"requestHeaders\":\"string\",\"responseHeaders\":\"string\",\"httpCode\":0,\"method\":\"string\",\"detailCode\":\"string\",\"url\":\"string\"}";
+
+                string cnn = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
+
+                string que = "light.easy.web.log.messaging.logwebrequestconsumer";
+
+                this.bus.Send(s);
+                this.bus.Publish(s, new );
+            }
+            catch (Exception e)
+            {
+
+            }
         }
 
         public async Task RunValidate()

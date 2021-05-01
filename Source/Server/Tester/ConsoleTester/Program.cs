@@ -4,7 +4,9 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Models.DTO.Booking;
+    using Microsoft.Azure.ServiceBus;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.ServiceBus.Messaging;
     using Newtonsoft.Json;
     using System;
     using System.Threading.Tasks;
@@ -69,6 +71,7 @@
                    }
                }
            });
+
 
         //static new IHostBuilder CreateHostBuilder(string[] args)
         //{

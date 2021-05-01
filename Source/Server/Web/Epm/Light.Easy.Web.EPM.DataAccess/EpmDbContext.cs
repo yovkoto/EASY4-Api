@@ -25,13 +25,15 @@
             }
         }
 
+        public DbSet<OsfPropertyMap> OsfPropertyMaps { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(EpmDbContext).Assembly);
 
-            //modelBuilder.Entity<Brand>().HasMany(x => x.products).WithOne();
-            //modelBuilder.Entity<Brand>().HasMany(x => x.options).WithOne();
-            //modelBuilder.Entity<Brand>().HasMany(x => x.hardware).WithOne();
+            modelBuilder.Entity<OsfPropertyMap>()
+                .Property(x => x.Id)
+                .ValueGeneratedOnAdd();
 
             modelBuilder.Entity<OptionExclude>()
                 .HasKey(x => new { x.OptionId, x.ExcludeId });
