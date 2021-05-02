@@ -5,7 +5,8 @@
 
     public enum EBillType
     {
-        NO, COMPLETE, SHORTENED
+        // for mapping throug int with easy3
+        DUMMY, COMPLETE, SHORTENED, NO
     }
 
     public enum EBillSubscriptionType

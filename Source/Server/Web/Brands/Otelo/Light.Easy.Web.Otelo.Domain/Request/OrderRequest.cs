@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Web.Otelo.Domain.Model.Billing;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -87,8 +88,8 @@
                 },
                 Bill = new Model.Billing.Bill()
                 {
-                    Type = Domain.Model.Billing.EBillType.COMPLETE,
-                    SubscriptionType = Domain.Model.Billing.EBillSubscriptionType.MONTHLY
+                    Type = (EBillType)((int)data.Customer.Evn.EvnType), // Domain.Model.Billing.EBillType.COMPLETE,
+                    SubscriptionType = EBillSubscriptionType.MONTHLY
                 }
             };
 
