@@ -418,8 +418,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     {
         private readonly string key;
 
-
-
         public CustomerCache(string key)
         {
             this.key = key;

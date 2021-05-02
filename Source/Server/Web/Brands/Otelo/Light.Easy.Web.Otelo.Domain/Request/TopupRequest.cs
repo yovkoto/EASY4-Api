@@ -35,14 +35,23 @@
         }
     }
 
-    public class TopupSingleRequest : OteloBaseRequest
+    public class CustomerTopupSingleRequest : OteloBaseRequest
     {
-        public TopupSingleRequest(OperationContext context) : base(context)
+        public CustomerTopupSingleRequest(OperationContext context) : base(context)
         {
             CustomerLogin login = this.Operation.Model as CustomerLogin;
             this.Url = $"/customers/{login.Username}/topup/single?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Get;
             this.AuthRequired = true;
+        }
+    }
+
+    public class BrandTopupSingleRequest : OteloBaseRequest
+    {
+        public BrandTopupSingleRequest(OperationContext context) : base(context)
+        {
+            this.Url = $"/topup?channel={OteloBaseRequest.Channel}&market=PUA";
+            this.Method = System.Net.Http.HttpMethod.Get;
         }
     }
 

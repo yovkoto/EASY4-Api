@@ -53,6 +53,7 @@
             services.AddScoped<IBookingService, BookingService>();
 
             services.AddScoped<AuthTokenRepository>();
+            services.AddScoped<BrandCache, BrandCache>();
 
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<BusinessLogic.Abstractions.ICustomerService, CustomerService>();

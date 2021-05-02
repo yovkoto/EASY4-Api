@@ -152,7 +152,7 @@
 
                         var single = this.brandApiService
                             .Run<TopupSingleResponse, TopupSingleDTO>(
-                                this.PrepareRequest(new TopupSingleRequest(operation), token));
+                                this.PrepareRequest(new CustomerTopupSingleRequest(operation), token));
 
                         if (single.Ok)
                         {

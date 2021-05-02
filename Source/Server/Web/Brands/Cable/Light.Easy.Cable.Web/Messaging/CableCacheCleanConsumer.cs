@@ -24,7 +24,7 @@ namespace Light.Easy.Cable.Web.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await this.cache.Clear(brandName.GlobalClean());
+            await this.cache.Clear(brandName.GlobalCleanPattern());
         }
     }
 

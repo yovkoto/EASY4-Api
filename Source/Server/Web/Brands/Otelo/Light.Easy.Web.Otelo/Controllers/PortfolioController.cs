@@ -20,12 +20,15 @@
     {
         IBrandContainerService brandService;
         private readonly ILogger<CustomerController> logger;
+        private readonly BrandCache brandCache;
 
         public PortfolioController(IBrandContainerService brandService,
-            ILogger<CustomerController> logger)
+            ILogger<CustomerController> logger,
+            BrandCache brandCache)
         {
             this.brandService = brandService;
             this.logger = logger;
+            this.brandCache = brandCache;
         }
 
         [HttpGet]
@@ -73,6 +76,17 @@
                 });
 
                 return ((OteloBrandService)this.brandService).GetMnpProviders(oc).GetAwaiter().GetResult();
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        [Route("cache")]
+        public async Task<IActionResult> Cache()
+        {
+            return await EasyWrapper<OteloBrandCacheDTO>.RunAuto<OteloBrandCacheDTO, object>(() =>
+            {
+                return this.brandCache.Data;
             },
             null, null);
         }
