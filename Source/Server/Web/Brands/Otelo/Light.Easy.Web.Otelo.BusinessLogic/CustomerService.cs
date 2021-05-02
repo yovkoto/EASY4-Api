@@ -51,12 +51,8 @@
         {
             this.logger = logger;
             this.contractCancellationService = contractCancellationService;
-            //this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.customerRepository = customerRepository;
-            //this.cache = cache;
-            //this.bookingService = bookingService;
-            //this.tokenRepository = tokenRepository;
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
@@ -147,26 +143,7 @@
 
                     if (res.Customer.Market == EMarket.PUA)
                     {
-                        //load topups
-                        contract.Topup = new TopupDTO();
-
-                        var single = this.brandApiService
-                            .Run<TopupSingleResponse, TopupSingleDTO>(
-                                this.PrepareRequest(new CustomerTopupSingleRequest(operation), token));
-
-                        if (single.Ok)
-                        {
-                            contract.Topup.Single = single.Data;
-                        }
-
-                        var auto = this.brandApiService
-                            .Run<TopupAutoResponse, TopupAutoDTO>(
-                                this.PrepareRequest(new TopupAutoRequest(operation), token));
-
-                        if (auto.Ok)
-                        {
-                            contract.Topup.Auto = auto.Data;
-                        }
+                        contract.Topup = this.GetCustomerTopup(operation, token);
                     }
 
                     var payment = this.brandApiService
@@ -212,7 +189,6 @@
 
                     if (consents.Error == null)
                     {
-                        //MappingProfile.MapperInstance.Map(consents.Data, res.Customer.Consents);
                         res.Customer.Consents =
                             MappingProfile.MapperInstance.Map<CustomerConsentsModel, ConsentsDTO>(consents.Data, new ConsentsDTO());
                     }
@@ -230,11 +206,6 @@
 
                     //store it to DB
                     await this.bookingService.Auto(res);
-
-                    // temp disabled !!! dont delete
-                    await this.SetDismissalCancellation(operation, token);
-                    await this.SetTerminationCancellation(operation, token);
-
                 }
                 catch (Exception e)
                 {
@@ -252,71 +223,29 @@
             return res;
         }
 
-        public async Task<object> UpdateConsents(OperationContext operation)
-        {
-            var token = await this.tokenRepository.Get(operation, true);
+        TopupDTO GetCustomerTopup(OperationContext operation,
+            AuthToken token) {
+            var data = new TopupDTO();
 
-            var consentsUpdate = base.brandApiService
-                .Run<ConsentsUnpdateResponse, object>(
-                    base.PrepareRequest(new ConsentsUpdateRequest(operation, ""), token)
-                );
-            return consentsUpdate;
-        }
+            var single = this.brandApiService
+                .Run<TopupSingleResponse, TopupSingleDTO>(
+                    this.PrepareRequest(new CustomerTopupSingleRequest(operation), token));
 
-        public async Task<bool> SetTerminationCancellation(OperationContext operation, AuthToken token)
-        {
-            var customerContract = await this.GetCustomerContractsAsync(operation);
-
-            foreach (var contract in customerContract.Contracts)
+            if (single.Ok)
             {
-                var cancellationValue = base.brandApiService
-                    .Run<CustomerContractTerminationCancellationResponse, CustomerContractTerminationCancellation>(
-                        base.PrepareRequest(new CustomerContractTerminationCancellationRequest(operation, contract.Msisdn), token));
-
-                if (cancellationValue.Data is null || cancellationValue.Data.TerminationReasons is null || cancellationValue.Data.TerminationReasons.Length == 0)
-                {
-                    return false;
-                }
-
-                var contractCancellation = new ContractCancellation
-                {
-                    RemoteContractId = contract.ContractId,
-                    Model = JsonConvert.SerializeObject(cancellationValue.Data),
-                    ContractId = contract.Id
-                };
-
-                this.contractCancellationService.AddCancellation(contractCancellation);
+                data.Single = single.Data;
             }
 
-            return true;
-        }
+            var auto = this.brandApiService
+                .Run<TopupAutoResponse, TopupAutoDTO>(
+                    this.PrepareRequest(new TopupAutoRequest(operation), token));
 
-        public async Task<bool> SetDismissalCancellation(OperationContext operation, AuthToken token)
-        {
-            var customerContract = await this.GetCustomerContractsAsync(operation);
-
-            foreach (var contract in customerContract.Contracts)
+            if (auto.Ok)
             {
-                var cancellationValue = this.brandApiService
-                    .Run<CustomerContractDismissalCancellationResponse, CustomerContractDismissalCancellation>(
-                        base.PrepareRequest(new CustomerContractDismissalCancellationRequest(operation, contract.Msisdn), token));
-
-                if (cancellationValue.Data is null || cancellationValue?.Data?.PossibleDismissal?.PossibleDismissalReasons?.Length == 0)
-                {
-                    return false;
-                }
-
-                var contractCancellation = new ContractCancellation
-                {
-                    RemoteContractId = contract.ContractId,
-                    Model = JsonConvert.SerializeObject(cancellationValue.Data),
-                    ContractId = contract.Id
-                };
-
-                this.contractCancellationService.AddCancellation(contractCancellation);
+                data.Auto = auto.Data;
             }
 
-            return true;
+            return data;
         }
 
         public async Task<CustomerContractCancellationDTO> GetCustomerContractsAsync(OperationContext operation)
@@ -338,24 +267,28 @@
             return contracts;
         }
 
+        public async Task<CustomerContractDismissalCancellation> GetContractDismiss(OperationContext operation,
+            AuthToken token)
+        {
+            return await this.contractCancellationService.GetContractDismissal(operation, token);
+        }
+
+        public async Task<CustomerContractTerminationCancellation> GetContractTerminate(OperationContext operation,
+            AuthToken token)
+        {
+            return await this.contractCancellationService.GetContractTermination(operation, token);
+        }
+
         public ContractDismissalDTO ContractDismiss(OperationContext operation,
             AuthToken token)
         {
-            var api = this.brandApiService
-                .Run<ContractDismissalResponse, ContractDismissalDTO>(
-                    this.PrepareRequest(new ContractDismissalRequest(operation), token));
-
-            return api.Data;
+            return this.contractCancellationService.DismissContract(operation, token);
         }
 
         public ContractTerminateDTO ContractTerminate(OperationContext operation,
             AuthToken token)
         {
-            var api = this.brandApiService
-                .Run<ContractTerminateResponse, ContractTerminateDTO>(
-                    this.PrepareRequest(new ContractTerminateRequest(operation), token));
-
-            return api.Data;
+            return this.contractCancellationService.TerminateContract(operation, token);
         }
 
         public Easy.Domain.Data.DTO.PaymentDTO UpdatePayment(OperationContext operation,
@@ -366,6 +299,13 @@
                     this.PrepareRequest(new CustomerUpdatePaymentRequest(operation), token));
 
             return api.Data;
+        }
+
+        public EmptyDTO UpdateConsents(OperationContext operation, AuthToken token)
+        {
+            var consentsUpdate = base.brandApiService
+                .Run<ConsentsUnpdateResponse, EmptyDTO>(base.PrepareRequest(new ConsentsUpdateRequest(operation, ""), token));
+            return consentsUpdate.Data;
         }
 
         public PhoneDTO UpdatePhone(OperationContext operation,

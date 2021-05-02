@@ -9,10 +9,13 @@
     using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.Domain.Model;
     using MassTransit;
     using System;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BaseService
     {
@@ -62,7 +65,15 @@
             request.Headers.Add(Constants.Security.Authorization, "Bearer " + authorization.Token.AccessToken);
         }
 
-        public async Task<T> RunWithAuth<T>(OperationContext context,
+        /// <summary>
+        /// Will execute an api request with the context of the logged in user. 
+        /// The operationContext.id represents the id of the internal loggin process
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="context"></param>
+        /// <param name="runnable"></param>
+        /// <returns></returns>
+        public async Task<T> RunWithAuthLocal<T>(OperationContext context,
             Func<OperationContext, AuthToken, T> runnable)
         {
             //load the process for this customer
@@ -76,6 +87,28 @@
             {
                 ClientId = process.Customer.Contracts[0].Msisdn
             };
+
+            //run the function with auth
+            return runnable.Invoke(context, token);
+        }
+
+        /// <summary>
+        /// Will execute an api rtequest in the context of the customer. Customer should be provided within the context.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="context" see></param>
+        /// <param name="runnable"></param>
+        /// <returns></returns>
+        public async Task<T> RunWithAuthDirect<T>(OperationContext context,
+            Func<OperationContext, AuthToken, T> runnable)
+        {
+            if (context.ClientContext == null)
+                throw new EasyException(ErrorCodes.Internal.NoContext);
+
+            //get token
+            var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() { 
+                Username = context.ClientContext.ClientId
+            }));
 
             //run the function with auth
             return runnable.Invoke(context, token);

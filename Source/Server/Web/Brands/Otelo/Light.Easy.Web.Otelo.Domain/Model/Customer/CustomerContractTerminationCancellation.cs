@@ -1,8 +1,10 @@
 namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
     using Newtonsoft.Json;
 
-    public class CustomerContractTerminationCancellation
+    public class CustomerContractTerminationCancellation : BaseModelContext<object>, IContainsError
     {
         public bool Cancelable { get; set; }
 

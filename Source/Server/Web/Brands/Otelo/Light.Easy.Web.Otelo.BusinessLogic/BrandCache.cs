@@ -8,6 +8,7 @@ using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Services.Mapping;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Web.Otelo.Domain.Model;
+using Light.Easy.Web.Otelo.Domain.Model.Consent;
 using Light.Easy.Web.Otelo.Domain.Request;
 using Light.Easy.Web.Otelo.Domain.Response;
 using System;
@@ -86,6 +87,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this._data.MnpProviders = mnp.Data.ToDTO();
             }
 
+            var con = this.brandApiService.Run<ConsentsResponse, ConsentsModel>(new ConsentsRequest(dummy));
+
+            if (con.Ok)
+            {
+                this._data.Consents = con.Data;
+            }
+
             await this.cache.SetObjectAsync(this.Key, this._data);
 
             return this._data;
@@ -97,5 +105,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public TopupDTO Topup { get; set; }
 
         public MnpProviderDTO MnpProviders { get; set; }
+
+        public ConsentsModel Consents { get; set; }
     }
 }

@@ -36,9 +36,21 @@
             return o;
         }
 
-        public OperationContext Unwrap(HttpContext http) {
+        public OperationContext Unwrap(HttpContext http)
+        {
             var o = this.Unwrap();
             o.Principal = EasyPrincipal.FromContext(http);
+            return o;
+        }
+
+        public OperationContext UnwrapClient(HttpContext http, string msisdn)
+        {
+            var o = this.Unwrap();
+            o.Principal = EasyPrincipal.FromContext(http);
+            o.ClientContext = new ClientContext()
+            {
+                ClientId = msisdn
+            };
             return o;
         }
     }

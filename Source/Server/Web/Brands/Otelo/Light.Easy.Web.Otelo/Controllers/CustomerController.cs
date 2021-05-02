@@ -12,6 +12,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
 
     [ApiController]
     [Route("[controller]")]
@@ -129,16 +130,28 @@
             null);
         }
 
+        [HttpPatch]
+        [Route("{msisdn}/consents")]
+        public async Task<IActionResult> PatchConsents(OperationContextTyped<CustomerConsents> context,
+            string msisdn)
+        {
+            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsents>>(() =>
+            {
+                return ((OteloBrandService)this.brandService)
+                    .UpdateConsents(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
         [HttpPost("{msisdn}/[action]")]
         public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
             string msisdn)
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-                return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.Unwrap()).GetAwaiter().GetResult();
+                return ((OteloBrandService) this.brandService)
+                    .EmailValidation(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);

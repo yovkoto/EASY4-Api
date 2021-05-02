@@ -46,9 +46,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
 
-            this.customerService = customerService; 
-            
-            //new CustomerService(null, null, this.brandApiService, this.storeWebService, this.bookingService, this.cache, this.tokenRepository, this.bus);
+            this.customerService = customerService;
 
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
         }
@@ -60,38 +58,44 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<Easy.Domain.Data.DTO.PaymentDTO> UpdatePayment(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<Easy.Domain.Data.DTO.PaymentDTO>(context,
+            return await this.customerService.RunWithAuthLocal<Easy.Domain.Data.DTO.PaymentDTO>(context,
                 this.customerService.UpdatePayment);
         }
 
         public async Task<PhoneDTO> UpdatePhone(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<PhoneDTO>(context,
+            return await this.customerService.RunWithAuthLocal<PhoneDTO>(context,
                 this.customerService.UpdatePhone);
         }
 
         public async Task<PhoneDTO> ChangeOptions(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<PhoneDTO>(context,
+            return await this.customerService.RunWithAuthLocal<PhoneDTO>(context,
                 this.customerService.UpdatePhone);
         }
 
         public async Task<ContractDismissalDTO> CancellationBnt(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<ContractDismissalDTO>(context,
+            return await this.customerService.RunWithAuthLocal<ContractDismissalDTO>(context,
                 this.customerService.ContractDismiss);
         }
 
         public async Task<ContractTerminateDTO> CancellationVvlTw(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<ContractTerminateDTO>(context,
+            return await this.customerService.RunWithAuthLocal<ContractTerminateDTO>(context,
                 this.customerService.ContractTerminate);
         }
 
         public async Task<EmailConfirmation> EmailValidation(OperationContext context)
         {
-            return await this.customerService.RunWithAuth<EmailConfirmation>(context,
+            return await this.customerService.RunWithAuthDirect<EmailConfirmation>(context,
                 this.customerService.EmailValidation);
+        }
+
+        public async Task<EmptyDTO> UpdateConsents(OperationContext context)
+        {
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+                this.customerService.UpdateConsents);
         }
 
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)

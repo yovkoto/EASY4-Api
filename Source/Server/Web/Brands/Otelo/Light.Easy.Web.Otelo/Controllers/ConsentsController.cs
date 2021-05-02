@@ -9,39 +9,45 @@
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [ApiController]
-    [Route("[controller]")]
-    public class ConsentsController : EasyBaseController
-    {
-        IBrandContainerService brandService;
-        BusinessLogic.Abstractions.ICustomerService customerService;
+    /*
+     * 2021-05-02 sm subject for removal
+     * GetConsents moved to BrandCache
+     * Patch is a part from customer
+     */
 
-        public ConsentsController(IBrandContainerService brandService, BusinessLogic.Abstractions.ICustomerService customerService)
-        {
-            this.brandService = brandService;
-            this.customerService = customerService;
-        }
+    //[ApiController]
+    //[Route("[controller]")]
+    //public class ConsentsController : EasyBaseController
+    //{
+    //    IBrandContainerService brandService;
+    //    BusinessLogic.Abstractions.ICustomerService customerService;
 
-        [HttpGet]
-        [Route("consents")]
-        public async Task<IActionResult> GetConsents(string market)
-        {
-            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
-            {
-                return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
-            },
-            null, null);
-        }
+    //    public ConsentsController(IBrandContainerService brandService, BusinessLogic.Abstractions.ICustomerService customerService)
+    //    {
+    //        this.brandService = brandService;
+    //        this.customerService = customerService;
+    //    }
 
-        // TODO: REVIVE IT!!!!
-        [HttpPatch]
-        [Route(nameof(PatchConsents))]
-        public async Task<IActionResult> PatchConsents(OperationContextTyped<ConsentUpdate> context)
-        {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
-            var t = await this.customerService.UpdateConsents(context.Unwrap());
+    //    [HttpGet]
+    //    [Route("consents")]
+    //    public async Task<IActionResult> GetConsents(string market)
+    //    {
+    //        return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
+    //        {
+    //            return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
+    //        },
+    //        null, null);
+    //    }
 
-            return this.Ok(t);
-        }
-    }
+    //    // TODO: REVIVE IT!!!!
+    //    [HttpPatch]
+    //    [Route(nameof(PatchConsents))]
+    //    public async Task<IActionResult> PatchConsents(OperationContextTyped<CustomerConsents> context)
+    //    {
+    //        context.Principal = EasyPrincipal.FromContext(HttpContext);
+    //        var t = await this.customerService.UpdateConsents(context.Unwrap());
+
+    //        return this.Ok(t);
+    //    }
+    //}
 }

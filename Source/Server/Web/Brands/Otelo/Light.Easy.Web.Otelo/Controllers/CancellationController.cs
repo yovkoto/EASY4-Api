@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
@@ -10,32 +13,58 @@
     [Route("[controller]")]
     public class CancellationController : EasyBaseController
     {
-        private readonly Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService;
+        //private readonly BusinessLogic.Abstractions.ICustomerService customerService;
+        private readonly BusinessLogic.Abstractions.IContractCancellationService cancellationService;
 
-        public CancellationController(
-            Light.Easy.Web.Otelo.BusinessLogic.Abstractions.ICustomerService customerService)
+        public CancellationController(BusinessLogic.Abstractions.IContractCancellationService cancellationService)
         {
-            this.customerService = customerService;
+            this.cancellationService = cancellationService;
         }
 
-        [HttpPost(nameof(Termination))]
-        public async Task<object> Termination(OperationContextTyped<CustomerLogin> context)
+        [HttpGet]
+        [Route("{msisdn}/contract/termination")]
+        public async Task<IActionResult> GetContractTermination(OperationContextTyped<object> context,
+                string msisdn)
         {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-            var contractCancellation = await this.customerService.SetTerminationCancellation(context.Unwrap(), default);
-
-            return contractCancellation;
+            return await EasyWrapper<CustomerContractTerminationCancellation>.RunAutoAsync<CustomerContractTerminationCancellation, OperationContextTyped<object>>(async () =>
+            {
+                return await this.cancellationService.GetContractTermination(context.UnwrapClient(HttpContext, msisdn), default);
+            },
+            context,
+            null);
         }
 
-        [HttpPost(nameof(Dismissal))]
-        public async Task<object> Dismissal(OperationContextTyped<CustomerLogin> context)
+        [HttpGet]
+        [Route("{msisdn}/contract/dismissal")]
+        public async Task<IActionResult> GetContractDismissal(OperationContextTyped<object> context,
+        string msisdn)
         {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-            var contractCancellation = await this.customerService.SetDismissalCancellation(context.Unwrap(), default);
-
-            return contractCancellation;
+            return await EasyWrapper<CustomerContractDismissalCancellation>.RunAutoAsync<CustomerContractDismissalCancellation, OperationContextTyped<object>>(async () =>
+            {
+                return await this.cancellationService.GetContractDismissal(context.UnwrapClient(HttpContext, msisdn), default);
+            },
+            context,
+            null);
         }
+
+        //[HttpPost(nameof(Termination))]
+        //public async Task<object> Termination(OperationContextTyped<CustomerLogin> context)
+        //{
+        //    context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+        //    var contractCancellation = await this.customerService.SetTerminationCancellation(context.Unwrap(), default);
+
+        //    return contractCancellation;
+        //}
+
+        //[HttpPost(nameof(Dismissal))]
+        //public async Task<object> Dismissal(OperationContextTyped<CustomerLogin> context)
+        //{
+        //    context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+        //    var contractCancellation = await this.customerService.SetDismissalCancellation(context.Unwrap(), default);
+
+        //    return contractCancellation;
+        //}
     }
 }
