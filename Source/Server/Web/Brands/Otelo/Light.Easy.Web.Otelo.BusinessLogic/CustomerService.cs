@@ -216,7 +216,7 @@
                 res.AppendError(EasyException.FromApi(customer.Error));
             }
 
-            this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.Username);
+            await this.PublishJournalAsync(operation, res.Error == null ? ERequestState.done : ERequestState.failed, EJournalType.login, login.Username);
 
             return res;
         }
@@ -386,7 +386,7 @@
                 var prom = (List<Promotion>)JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
 
                 this.dealerCache
-                    .GetPortfolioForCustomer(res.Customer.Contracts[0], prom);
+                    .GetPortfolioForCustomer(res.Customer.Contracts[0], prom).GetAwaiter().GetResult();
 
                 var payment = (Domain.Model.Customer.Payment)JsonConvert.DeserializeObject<Domain.Model.Customer.Payment>(data["payment"]);
                 if (payment != null)

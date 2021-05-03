@@ -26,7 +26,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.brandApiService = brandApiService;
             this.cache = cache;
 
-            this.Init();
+            this.Init().GetAwaiter().GetResult();
         }
 
         public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }

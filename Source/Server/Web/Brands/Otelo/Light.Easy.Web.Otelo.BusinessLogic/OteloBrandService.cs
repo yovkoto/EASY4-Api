@@ -147,7 +147,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<PreactiveCard> ActivationCheck(OperationContext operation)
         {
-            var api = this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation)));
+            var api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation))));
 
             return api.Data;
         }
@@ -186,7 +186,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");
+                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");
             }
             else
                 throw EasyException.FromApi(resultConfirm.Error);
@@ -274,7 +274,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     doc
                 };
             }
-            catch (Exception e)
+            catch
             {
                 //throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
@@ -287,7 +287,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             currentOrder.Products = null;
 
-            this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType.ToString()}/{model.Config.Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType.ToString()}/{model.Config.Msisdn}");
 
             return currentOrder;
         }
@@ -387,11 +387,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<object> Test(object someData)
         {
 #if !DEBUG
-            return Task.CompletedTask;
+            return  await Task.CompletedTask;
 #else
             //var cnt = await this.bookingService.GetCountProcess();
             var oc = someData as OperationContext;
-            this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd");
+            await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
             return null;
             //var oc = someData as OperationContext;
 
