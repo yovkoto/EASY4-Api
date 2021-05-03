@@ -386,9 +386,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<object> Test(object someData)
         {
-#if !DEBUG
-            return  await Task.CompletedTask;
-#else
+
             //var cnt = await this.bookingService.GetCountProcess();
             var oc = someData as OperationContext;
             await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
@@ -397,7 +395,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             //return await this.bookingService.Auto(oc.model as ProcessDTO);
             //this.customerService.Test(someData);
-#endif
         }
     }
 }
