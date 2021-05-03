@@ -30,7 +30,7 @@ namespace Light.Easy.Web.Gateway.Controllers
         [Route("[action]/{id}")]
         public async Task<IActionResult> Remove(string id)
         {
-            await this.cache.RemoveAsync(id)
+            await this.cache.RemoveAsync(id);
 
             return NoContent();
         }
