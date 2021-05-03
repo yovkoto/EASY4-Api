@@ -1,11 +1,8 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Domain.Data.DTO
+﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+
     /// <summary>
     /// this object will be used as default reposne for apis returning 204
     /// </summary>

@@ -1,11 +1,8 @@
-﻿using Light.Easy.Domain.Data.Base;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-
-namespace Light.Easy.Domain.Data
+﻿namespace Light.Easy.Domain.Data
 {
+    using Light.Easy.Domain.Data.Base;
+    using System.ComponentModel.DataAnnotations.Schema;
+
     [Table("OsfPropertyMap", Schema = Brand.Schema)]
     public class OsfPropertyMap : BaseEntityCreatedChanged<int>
     {
