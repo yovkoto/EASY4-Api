@@ -1,5 +1,4 @@
-﻿
-namespace Light.Easy.Web.Otelo.Domain.Model.Delivery
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Delivery
 {
     public enum EDeliveryType
     {

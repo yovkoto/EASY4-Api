@@ -10,7 +10,6 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-
     public class OptionController : ReadController<Option, int>
     {
         private readonly ILogger<OptionController> logger;

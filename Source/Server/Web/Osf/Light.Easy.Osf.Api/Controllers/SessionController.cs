@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.SessionModels;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [ApiController]
-    [Route("[controller]")]
-    public class SessionController : ControllerBase
+    public class SessionController : ApiController
     {
         private readonly ISessionService sessionService;
 

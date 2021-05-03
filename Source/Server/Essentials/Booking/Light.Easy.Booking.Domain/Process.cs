@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class Process : BaseEntityCreatedChanged<Guid>
     {

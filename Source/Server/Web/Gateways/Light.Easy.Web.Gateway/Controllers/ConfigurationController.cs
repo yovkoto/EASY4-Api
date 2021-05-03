@@ -7,8 +7,6 @@
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
 
-    [Route("[controller]")]
-    [ApiController]
     public class ConfigurationController : ApiController
     {
         private readonly ILogger logger;

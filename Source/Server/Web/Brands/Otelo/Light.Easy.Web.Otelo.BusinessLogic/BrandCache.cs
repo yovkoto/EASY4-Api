@@ -1,19 +1,14 @@
 ﻿using Light.Easy.Brand.Abstractions;
 using Light.Easy.Cache.Redis;
 using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Data.DTO.Base;
 using Light.Easy.Domain.Security;
-using Light.Easy.Domain.Services.Mapping;
 using Light.Easy.Domain.Shared.Context;
 using Light.Easy.Web.Otelo.Domain.Model;
 using Light.Easy.Web.Otelo.Domain.Model.Consent;
 using Light.Easy.Web.Otelo.Domain.Request;
 using Light.Easy.Web.Otelo.Domain.Response;
 using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Otelo.BusinessLogic
@@ -36,9 +31,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }
 
-        public OteloBrandCacheDTO Data 
-        { 
-            get 
+        public OteloBrandCacheDTO Data
+        {
+            get
             {
                 if (this._data == null)
                 {
@@ -46,10 +41,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
 
                 return this._data;
-            } 
+            }
         }
 
-        async Task Init() {
+        async Task Init()
+        {
             var data = this.cache.GetObject<OteloBrandCacheDTO>(this.Key);
 
             if (data == null)
@@ -58,12 +54,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
         }
 
-        async Task<OteloBrandCacheDTO> Load() 
+        async Task<OteloBrandCacheDTO> Load()
         {
             this._data = new OteloBrandCacheDTO();
 
-            var dummy = new OperationContext() 
-            { 
+            var dummy = new OperationContext()
+            {
                 Id = Guid.NewGuid(),
                 Principal = EasyPrincipal.GetSystem()
             };

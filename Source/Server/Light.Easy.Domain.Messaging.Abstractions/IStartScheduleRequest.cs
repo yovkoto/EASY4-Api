@@ -2,7 +2,6 @@
 {
     using System;
 
-
     public interface IStartScheduleRequest
     {
         Guid ScheduleId { get; }

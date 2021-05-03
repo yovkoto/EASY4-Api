@@ -1,6 +1,4 @@
-﻿
-
-namespace Light.Easy.Web.Otelo.Domain.Model.Store
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
     using Light.Easy.Domain.Common.Attributes;
     using Newtonsoft.Json;

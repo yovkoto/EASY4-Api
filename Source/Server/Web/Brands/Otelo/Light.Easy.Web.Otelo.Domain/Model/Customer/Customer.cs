@@ -28,7 +28,7 @@
         public Contract Contract { get; set; }
 
         [JsonProperty("customer_context")]
-        public Context Context { get; set; }
+        public new Context Context { get; set; }
     }
 
     public class CustomerUpdate

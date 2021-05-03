@@ -6,13 +6,12 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    [ApiController]
-    [Route("[controller]")]
-    public class DocumentController : ControllerBase
+    public class DocumentController : ApiController
     {
         private readonly IDocumentRepository documentRepository;
         private readonly ILogger<DocumentController> logger;
@@ -20,7 +19,8 @@
 
         public DocumentController(IDocumentRepository documentRepository,
             IStorageService storageSerevice,
-            ILogger<DocumentController> logger) {
+            ILogger<DocumentController> logger)
+        {
             this.documentRepository = documentRepository;
             this.storageService = storageSerevice;
             this.logger = logger;

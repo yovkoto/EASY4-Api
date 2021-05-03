@@ -11,7 +11,6 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.EntityFrameworkCore;
     using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase

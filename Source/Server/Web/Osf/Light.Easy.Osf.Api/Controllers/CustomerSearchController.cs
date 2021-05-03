@@ -1,15 +1,13 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Microsoft.AspNetCore.Mvc;
 
-    [ApiController]
-    [Route("[controller]")]
-    public class CustomerSearchController : ControllerBase
+    public class CustomerSearchController : ApiController
     {
-        private const string PathSeparator = "/";
         private const string Legacy = nameof(Legacy);
 
         private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);

@@ -36,7 +36,6 @@
     using MassTransit.Azure.Storage.MessageData;
     using Newtonsoft.Json.Serialization;
     using Light.Easy.Domain.Web.Mvc.Controllers;
-    using Microsoft.Extensions.Logging;
 
     public class EasyStartupBase
     {

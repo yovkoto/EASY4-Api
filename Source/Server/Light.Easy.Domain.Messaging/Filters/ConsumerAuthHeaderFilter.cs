@@ -4,7 +4,6 @@
     using MassTransit;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using System;
 
     public class ConsumerAuthHeaderFilter<T> : IFilter<ConsumeContext<T>> where T : class
     {

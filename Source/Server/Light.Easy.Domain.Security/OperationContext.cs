@@ -19,7 +19,7 @@
         /// </summary>
         Callback = 2,
         /// <summary>
-        /// Direct delivery, should be the default 
+        /// Direct delivery, should be the default
         /// </summary>
         Return = 4
     }
@@ -27,7 +27,7 @@
     public class OperationContextTyped<T> : OperationContext
         where T : class, new()
     {
-        public new virtual T model { get; set; }
+        public virtual T model { get; set; }
 
         public OperationContext Unwrap()
         {

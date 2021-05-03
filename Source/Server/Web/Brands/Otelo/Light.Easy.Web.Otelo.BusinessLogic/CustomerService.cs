@@ -24,10 +24,8 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
-    using Light.Easy.Booking.Domain;
     using MassTransit;
     using Serilog;
-    using Light.Easy.Domain.Shared.Context;
 
     public class CustomerService : BaseService, Abstractions.ICustomerService
     {
@@ -224,7 +222,8 @@
         }
 
         TopupDTO GetCustomerTopup(OperationContext operation,
-            AuthToken token) {
+            AuthToken token)
+        {
             var data = new TopupDTO();
 
             var single = this.brandApiService

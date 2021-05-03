@@ -1,6 +1,4 @@
-﻿
-
-namespace Light.Easy.Web.Otelo.BusinessLogic
+﻿namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;

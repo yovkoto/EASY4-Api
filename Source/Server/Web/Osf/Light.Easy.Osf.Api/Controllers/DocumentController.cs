@@ -3,14 +3,13 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
 
-    [ApiController]
-    [Route("[controller]")]
-    public class DocumentController : ControllerBase
+    public class DocumentController : ApiController
     {
         private readonly ILigService ligService;
         private readonly ILogger<DocumentController> logger;
@@ -51,20 +50,20 @@
                                         MinimumRuntime = new RuntimeType()
                                         {
                                             //initial_period
-                                            Amount = "24", 
+                                            Amount = "24",
                                             PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         CancellationPeriod = new RuntimeType()
                                         {
                                             //init_cnl_notice_unit
-                                            Amount = "3", 
+                                            Amount = "3",
                                             //init_cnl_notice_prd
                                             PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         AutomaticProlongation = new RuntimeType()
                                         {
                                             //additional_period
-                                            Amount = "12", 
+                                            Amount = "12",
                                             PeriodType = RuntimeTypePeriodType.Month,
                                         },
                                         PriceInfo = new PriceInfoType()

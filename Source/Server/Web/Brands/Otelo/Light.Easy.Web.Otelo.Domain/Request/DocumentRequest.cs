@@ -4,7 +4,6 @@
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Document;
 
-
     public class DocumentRequest : OteloBaseRequest
     {
         public DocumentRequest(OperationContext context) : base(context)

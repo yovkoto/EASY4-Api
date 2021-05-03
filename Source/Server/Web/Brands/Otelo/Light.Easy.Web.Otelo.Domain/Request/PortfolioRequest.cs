@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.Domain.Model;

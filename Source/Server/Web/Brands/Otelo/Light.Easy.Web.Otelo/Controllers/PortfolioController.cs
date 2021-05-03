@@ -14,8 +14,6 @@
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
 
-    [ApiController]
-    [Route("[controller]")]
     public class PortfolioController : EasyBaseController
     {
         IBrandContainerService brandService;

@@ -8,21 +8,21 @@
     public class MassTransitConsoleHostedService :
         IHostedService
     {
-        readonly IBusControl _bus;
+        readonly IBusControl bus;
 
         public MassTransitConsoleHostedService(IBusControl bus)
         {
-            _bus = bus;
+            this.bus = bus;
         }
 
         public async Task StartAsync(CancellationToken cancellationToken)
         {
-            await _bus.StartAsync(cancellationToken).ConfigureAwait(false);
+            await this.bus.StartAsync(cancellationToken).ConfigureAwait(false);
         }
 
         public Task StopAsync(CancellationToken cancellationToken)
         {
-            return _bus.StopAsync(cancellationToken);
+            return this.bus.StopAsync(cancellationToken);
         }
     }
 }

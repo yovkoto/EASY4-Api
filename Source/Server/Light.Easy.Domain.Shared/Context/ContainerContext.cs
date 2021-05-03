@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Error;
-    using Serilog;
     using System.Collections.Generic;
 
     public class ContainerContext

@@ -1,16 +1,13 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Microsoft.AspNetCore.Mvc;
 
-    [ApiController]
-    [Route("[controller]")]
-    public class InstalledBaseController : ControllerBase
+    public class InstalledBaseController : ApiController
     {
-        private const string PathSeparator = "/";
-
         private const string Search = nameof(Search);
         private const string InstalledBase = nameof(InstalledBase);
 

@@ -1,16 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [ApiController]
-    [Route("[controller]")]
     public class CancellationController : EasyBaseController
     {
         //private readonly BusinessLogic.Abstractions.ICustomerService customerService;

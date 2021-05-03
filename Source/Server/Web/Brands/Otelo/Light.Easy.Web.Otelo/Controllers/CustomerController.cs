@@ -12,10 +12,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Otelo.Domain.Model.Consent;
 
-    [ApiController]
-    [Route("[controller]")]
     public class CustomerController : EasyBaseController
     {
         IBrandContainerService brandService;
@@ -44,7 +41,8 @@
 
         [HttpPut("{msisdn}/[action]")]
         public async Task<IActionResult> Payment(OperationContextTyped<CustomerUpdatePayment> context,
-            string msisdn) {
+            string msisdn)
+        {
             return await EasyWrapper<Easy.Domain.Data.DTO.PaymentDTO>.RunAuto<Easy.Domain.Data.DTO.PaymentDTO, OperationContextTyped<CustomerUpdatePayment>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
@@ -57,7 +55,7 @@
         }
 
         [HttpPut("{msisdn}/[action]")]
-        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context, 
+        public async Task<IActionResult> Phone(OperationContextTyped<CustomerUpdatePhone> context,
             string msisdn)
         {
             return await EasyWrapper<PhoneDTO>.RunAuto<PhoneDTO, OperationContextTyped<CustomerUpdatePhone>>(() =>
@@ -150,7 +148,7 @@
         {
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
             {
-                return ((OteloBrandService) this.brandService)
+                return ((OteloBrandService)this.brandService)
                     .EmailValidation(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,

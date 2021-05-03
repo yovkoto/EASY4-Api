@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using System.Net.Http;
 
     public class ConsentsRequest : OteloBaseRequest

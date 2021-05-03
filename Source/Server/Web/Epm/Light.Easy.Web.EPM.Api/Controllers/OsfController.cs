@@ -5,10 +5,8 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
     using Light.Easy.Web.EPM.BusinessLogic;
 
-    [Route("[controller]")]
     public class OsfController : EasyBaseController
     {
         private readonly ILogger<OsfController> logger;
@@ -24,9 +22,7 @@
 
         [HttpGet]
         [Route("propertymap")]
-        public async Task<ActionResult<IEnumerable<BrandDTO>>> GetOsfPropertyMaps()
-        {
-            return this.Ok(this.service.GetPropertyMaps());
-        }
+        public ActionResult<IEnumerable<BrandDTO>> GetOsfPropertyMaps()
+            => this.Ok(this.service.GetPropertyMaps());
     }
 }

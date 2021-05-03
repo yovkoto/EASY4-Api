@@ -8,8 +8,6 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Web.Otelo.Domain.Model.Billing;
 
     public class OrderRequest : OteloBaseRequest
@@ -17,7 +15,7 @@
         BrandDTO epmPortfolio;
         CustomerDTO customer;
 
-        public OrderRequest(OperationContext operation, 
+        public OrderRequest(OperationContext operation,
             BrandDTO epmPortfolio,
             CustomerDTO customer) : base(operation)
         {
@@ -177,7 +175,8 @@
 
         void ApplySelection(EActivationType activationType,
             Model.Store.Product target,
-            Tree tree) {
+            Tree tree)
+        {
 
             Tree options = null;
 
@@ -193,7 +192,7 @@
 
                 target.Id = int.Parse(tree.children[0].id);
 
-                if(tree.children[0].children[0].id != HardwareClasses.SIMONLY)
+                if (tree.children[0].children[0].id != HardwareClasses.SIMONLY)
                     target.HardwareInfo = new Model.Store.Hardware()
                     {
                         HardwareClass = tree.children[0].children[0].id
@@ -207,7 +206,7 @@
 #if !DEBUG
                 if (epm == null)
                     throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
-#else 
+#else
                 if (epm == null)
                     continue;
 #endif
@@ -235,9 +234,10 @@
             }
         }
 
-        EMarket GetMarket(string id) {
+        EMarket GetMarket(string id)
+        {
             return this.epmPortfolio.Products
-                .Where(x => x.Id == id).First().CreditDebitType == ECreditDebitType.postpaid ? 
+                .Where(x => x.Id == id).First().CreditDebitType == ECreditDebitType.postpaid ?
                     EMarket.PUC : EMarket.PUA;
         }
     }
