@@ -13,6 +13,8 @@
     using Newtonsoft.Json;
 
     using Product = Domain.JsonExportModels.Product;
+    using System.Diagnostics;
+    using System.Text;
 
     internal class JsonDataService : IJsonDataService
     {
@@ -32,9 +34,9 @@
 
         public async Task<Product> GetProduct(string sku)
             => (await this.GetAll())
-                .ExportCatalogResponse
-                .Products
-                .FirstOrDefault(x => x.Sku == sku);
+                           .ExportCatalogResponse
+                           .Products
+                           .FirstOrDefault(x => x.Sku == sku);
 
         public async Task<IEnumerable<Product>> GetAllProducts()
         {
@@ -52,10 +54,25 @@
 
         private async Task<T> GetModel<T>(string type)
         {
-            using var r = new StreamReader($".\\Data\\{type}_Retail.json");
-            var json = await r.ReadToEndAsync();
-            var model = JsonConvert.DeserializeObject<T>(json);
+            using var stream = new FileStream($".\\Data\\{type}_Retail.json", FileMode.Open, FileAccess.Read);
+            byte[] bytes = new byte[stream.Length];
+            int numBytesToRead = (int)stream.Length;
+            int numBytesRead = 0;
+            while (numBytesToRead > 0)
+            {
+                int n = await stream.ReadAsync(bytes, numBytesRead, numBytesToRead);
 
+                if (n == 0)
+                {
+                    break;
+                }
+
+                numBytesRead += n;
+                numBytesToRead -= n;
+            }
+
+            var json = Encoding.UTF8.GetString(bytes);
+            var model = JsonConvert.DeserializeObject<T>(json);
             return model;
         }
     }
