@@ -1,6 +1,7 @@
 namespace Light.Easy.Cache.Redis
 {
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
@@ -68,6 +69,11 @@ namespace Light.Easy.Cache.Redis
             var allkeys = await this.cache.SearchKeysAsync(pattern);
 
             await this.cache.RemoveAllAsync(allkeys);
+        }
+
+        public override async Task<IEnumerable<string>> GetKeys(string pattern)
+        {
+            return await this.cache.SearchKeysAsync(pattern);
         }
     }
 }

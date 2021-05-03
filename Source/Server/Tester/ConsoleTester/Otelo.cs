@@ -257,7 +257,7 @@
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.OteloBntProcess.Orders[0].Config.Msisdn,
 
-                ContractSummaryConfirmed = true,
+                ContractSummaryConfirmed = false,
                 Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
                 {
                     Advertising = true,
@@ -318,7 +318,7 @@
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.ContractExistingPostpaidVVL.Msisdn,
 
-                ContractSummaryConfirmed = true
+                ContractSummaryConfirmed = false
             };
 
             var resConf = brandOtelo.ActivationConfirm(context);
@@ -373,7 +373,7 @@
                 ProcessId = resAct.Data.ProcessId,
                 Msisdn = DemoOrder.OteloLoginPostpaidVVL.Username,
 
-                ContractSummaryConfirmed = true,
+                ContractSummaryConfirmed = false,
                 Consent = new Light.Easy.Web.Otelo.Domain.Model.Consent.OrderingConsent()
                 {
                     Advertising = true,

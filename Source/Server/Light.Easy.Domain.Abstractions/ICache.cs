@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Abstractions
 {
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface ICache
@@ -23,6 +24,8 @@
         Task Refresh(string key, int minutesExpiration = 0);
 
         Task Clear(string pattern);
+
+        Task<IEnumerable<string>> GetKeys(string pattern);
     }
 
     public interface ICacheable
