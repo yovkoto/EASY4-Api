@@ -3,6 +3,7 @@ namespace Light.Easy.Web.Otelo.Messaging
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
+    using Light.Easy.Domain.Shared.Context;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using MassTransit.Definition;
@@ -13,8 +14,6 @@ namespace Light.Easy.Web.Otelo.Messaging
 
     public class OteloCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {
-        private const string brandName = "Otelo";
-
         private readonly ICache cache;
 
         public OteloCacheCleanConsumer(ICache cache)
@@ -24,7 +23,7 @@ namespace Light.Easy.Web.Otelo.Messaging
 
         public async Task Consume(ConsumeContext<ICacheCleanRequest> context)
         {
-            await this.cache.Clear(brandName.GlobalClean());
+            await this.cache.Clear(ContainerContext.Current.Configuration.AppKey.GlobalClean());
         }
     }
 

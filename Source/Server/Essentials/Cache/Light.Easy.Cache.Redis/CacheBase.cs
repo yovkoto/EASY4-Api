@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Cache.Redis
 {
     using Light.Easy.Domain.Abstractions;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public abstract class CacheBase : ICache
@@ -26,5 +27,7 @@
         public abstract Task<T> GetAndRemoveObjectAsync<T>(ICacheable item);
 
         public abstract Task Clear(string pattern);
+
+        public abstract Task<IEnumerable<string>> GetKeys(string pattern);
     }
 }
