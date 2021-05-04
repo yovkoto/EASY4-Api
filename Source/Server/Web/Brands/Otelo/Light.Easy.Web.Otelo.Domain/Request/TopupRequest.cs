@@ -70,8 +70,11 @@
     {
         public TopupSingleUpdateRequest(OperationContext context) : base(context)
         {
-            this.Model = context.Model as TopupSingleUpdate;
-            this.Method = System.Net.Http.HttpMethod.Put;
+            var model = context.Model as TopupSingleUpdate;
+            this.Model = model;
+            this.Url = $"/customers/{context.ClientContext.ClientId}/topup/single?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Post;
+            this.AuthRequired = true;
         }
     }
 
