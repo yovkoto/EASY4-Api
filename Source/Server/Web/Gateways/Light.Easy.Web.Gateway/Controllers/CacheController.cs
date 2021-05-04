@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Light.Easy.Web.Gateway.Controllers
 {
     [Route("[controller]")]
-    [Authorize(Roles = Roles.PortalAdministrator)]
+    //[Authorize(Roles = Roles.PortalAdministrator)]
     public class CacheController : EasyBaseController
     {
         private readonly ICache cache;

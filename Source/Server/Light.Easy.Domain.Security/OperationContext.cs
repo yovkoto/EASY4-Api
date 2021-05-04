@@ -32,6 +32,12 @@
         public OperationContext Unwrap()
         {
             var o = this as OperationContext;
+
+            if (o.Id == Guid.Empty)
+            {
+                o.Id = Guid.NewGuid();
+            }
+
             o.Model = this.model as T;
             return o;
         }
