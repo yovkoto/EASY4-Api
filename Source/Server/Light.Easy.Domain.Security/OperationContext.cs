@@ -47,7 +47,7 @@
             return o;
         }
 
-        public OperationContext UnwrapClient(HttpContext http, string msisdn)
+        public OperationContext UnwrapTypedClient(HttpContext http, string msisdn)
         {
             var o = this.Unwrap();
             o.Principal = EasyPrincipal.FromContext(http);
@@ -108,6 +108,18 @@
 
             return ctx;
         }
+
+        public OperationContext UnwrapClient(HttpContext http, string msisdn)
+        {
+            var o = this;
+            o.Principal = EasyPrincipal.FromContext(http);
+            o.ClientContext = new ClientContext()
+            {
+                ClientId = msisdn
+            };
+            return o;
+        }
+
     }
 
     public class ClientContext
