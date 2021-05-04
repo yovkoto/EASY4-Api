@@ -13,7 +13,12 @@
         public new TopupAutoDTO Data { get; set; }
     }
 
-    public class TopupSingleUpdateResponse : OteloBaseResponse, IApiResponse<EmptyDTO>
+    public class TopupSingleCreateResponse : OteloBaseResponse, IApiResponse<EmptyDTO>
+    {
+        public new EmptyDTO Data { get; set; }
+    }
+
+    public class TopupAutoUpdateResponse : OteloBaseResponse, IApiResponse<EmptyDTO>
     {
         public new EmptyDTO Data { get; set; }
     }

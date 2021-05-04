@@ -154,6 +154,18 @@
             context,
             null);
 
+        [HttpPut("{msisdn}/topup/auto")]
+        public async Task<IActionResult> UpdateAuto(OperationContextTyped<TopupAutoUpdate> context,
+            string msisdn)
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupAutoUpdate>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                return ((OteloBrandService)this.brandService)
+                    .UpdateTopupAuto(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+
         [HttpPost("{msisdn}/[action]")]
         public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
             string msisdn)

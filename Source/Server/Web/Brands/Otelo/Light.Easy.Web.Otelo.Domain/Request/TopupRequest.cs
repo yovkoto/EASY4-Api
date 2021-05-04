@@ -66,15 +66,15 @@
         }
     }
 
-    public class TopupSingleUpdateRequest : OteloBaseRequest
+    public class TopupAutoUpdateRequest : OteloBaseRequest
     {
-        public TopupSingleUpdateRequest(OperationContext context) : base(context)
+        public TopupAutoUpdateRequest(OperationContext context) : base(context)
         {
-            // var model = context.Model as TopupSingleCreate;
-            // this.Model = model;
-            // this.Url = $"/customers/{context.ClientContext.ClientId}/topup/single?channel={OteloBaseRequest.Channel}";
-            // this.Method = System.Net.Http.HttpMethod.Put;
-            // this.AuthRequired = true;
+            var model = context.Model as TopupAutoUpdate;
+            this.Model = model;
+            this.Url = $"/customers/{context.ClientContext.ClientId}/topup/auto?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Put;
+            this.AuthRequired = true;
         }
     }
 

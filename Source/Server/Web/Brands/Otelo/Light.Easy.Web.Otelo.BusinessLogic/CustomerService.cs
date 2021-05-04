@@ -310,8 +310,17 @@
         public EmptyDTO CreateTopupSingle(OperationContext operation, AuthToken token)
         {
             var topUpUpdate = base.brandApiService
-                .Run<TopupSingleUpdateResponse, EmptyDTO>(
+                .Run<TopupSingleCreateResponse, EmptyDTO>(
                     base.PrepareRequest(new TopupSingleCreateRequest(operation), token));
+
+            return topUpUpdate.Data;
+        }
+
+        public EmptyDTO UpdateTopupAuto(OperationContext operation, AuthToken token)
+        {
+            var topUpUpdate = base.brandApiService
+                .Run<TopupAutoUpdateResponse, EmptyDTO>(
+                    base.PrepareRequest(new TopupAutoUpdateRequest(operation), token));
 
             return topUpUpdate.Data;
         }
