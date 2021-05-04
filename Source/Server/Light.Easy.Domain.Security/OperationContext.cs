@@ -34,7 +34,9 @@
             var o = this as OperationContext;
 
             if (o.Id == Guid.Empty)
+            {
                 o.Id = Guid.NewGuid();
+            }
 
             o.Model = this.model as T;
             return o;
@@ -47,7 +49,7 @@
             return o;
         }
 
-        public OperationContext UnwrapTypedClient(HttpContext http, string msisdn)
+        public OperationContext UnwrapClient(HttpContext http, string msisdn)
         {
             var o = this.Unwrap();
             o.Principal = EasyPrincipal.FromContext(http);
@@ -108,18 +110,6 @@
 
             return ctx;
         }
-
-        public OperationContext UnwrapClient(HttpContext http, string msisdn)
-        {
-            var o = this;
-            o.Principal = EasyPrincipal.FromContext(http);
-            o.ClientContext = new ClientContext()
-            {
-                ClientId = msisdn
-            };
-            return o;
-        }
-
     }
 
     public class ClientContext
