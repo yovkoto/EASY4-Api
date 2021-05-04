@@ -142,6 +142,17 @@
             null);
         }
 
+        [HttpPost("{msisdn}/topup/single")]
+        public async Task<IActionResult> SignelUpdate(OperationContextTyped<CustomerLogin> context,
+            string msisdn)
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerLogin>>(() =>
+            {
+                return ((OteloBrandService)this.brandService)
+                    .UpdateTopupSingle(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+
         [HttpPost("{msisdn}/[action]")]
         public async Task<IActionResult> EmailValidation(OperationContextTyped<EmailConfirmation> context,
             string msisdn)

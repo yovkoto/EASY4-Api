@@ -70,7 +70,16 @@
     {
         public TopupSingleUpdateRequest(OperationContext context) : base(context)
         {
-            this.Model = context.Model as TopupSingle;
+            this.Model = context.Model as TopupSingleUpdate;
+            this.Method = System.Net.Http.HttpMethod.Put;
+        }
+    }
+
+    public class TopupSingleCreateRequest : OteloBaseRequest
+    {
+        public TopupSingleCreateRequest(OperationContext context) : base(context)
+        {
+            this.Model = context.Model as TopupSingleUpdate;
             this.Method = System.Net.Http.HttpMethod.Post;
         }
     }

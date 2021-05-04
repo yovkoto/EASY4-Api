@@ -307,6 +307,15 @@
             return consentsUpdate.Data;
         }
 
+        public EmptyDTO TopupUpdateSingle(OperationContext operation, AuthToken token)
+        {
+            var topUpUpdate = base.brandApiService
+                .Run<TopupSingleUpdateResponse, EmptyDTO>(
+                    base.PrepareRequest(new TopupSingleUpdateRequest(operation), token));
+
+            return topUpUpdate.Data;
+        }
+
         public PhoneDTO UpdatePhone(OperationContext operation,
             AuthToken token)
         {
