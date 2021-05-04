@@ -95,10 +95,7 @@
                     };
                 });
 
-            services.AddAuthorization(options =>
-            {
-                options.DefaultPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
-            });
+            services.AddAuthorization();
 
             services
                 .AddCors()
@@ -111,14 +108,9 @@
                 {
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                    options.SerializerSettings.Formatting = Formatting.Indented;
+                    options.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
                 });
-
-            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
-            {
-                Formatting = Formatting.Indented,
-                NullValueHandling = NullValueHandling.Ignore,
-                ContractResolver = new CamelCasePropertyNamesContractResolver()
-            };
 
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
@@ -315,10 +307,11 @@
 
             app.UseExceptionMiddleware();
 
-            app.UseAuthentication();
-            app.UseAuthorization();
 
             app.UseRouting();
+
+            app.UseAuthorization();
+            app.UseAuthentication();
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {

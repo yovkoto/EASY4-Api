@@ -17,29 +17,25 @@
 
         public new IIdentity Identity { get { return this.identity; } }
 
-        public List<string> Roles { get; private set; }
-
         public new IEnumerable<Claim> Claims { get; private set; }
 
         public string Username
         {
-            get {
+            get
+            {
                 return this.identity != null ? this.identity.Name : null;
             }
         }
 
-        public new bool IsInRole(string role)
-        {
-            return this.Roles != null && this.Roles.Contains(role);
-        }
-
-        public string GetToken() 
+        public string GetToken()
         {
             return EasyPrincipal.GetToken(this);
         }
 
-        public static string GetToken(object input) {
-            if (input == null) throw new ArgumentNullException();
+        public static string GetToken(object input)
+        {
+            if (input == null)
+                throw new ArgumentNullException();
 
             var principal = input as EasyPrincipal;
 
@@ -78,7 +74,6 @@
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
                 },
-                Roles = roles ?? "user".Split(';').ToList()
             };
         }
 
@@ -96,8 +91,8 @@
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
+                    new Claim(ClaimTypes.Role, "PortalAdministrator"),
                 },
-                Roles = Common.Roles.PortalAdministrator.Split(';').ToList()
             };
         }
 
@@ -108,7 +103,6 @@
             EasyPrincipal p = new EasyPrincipal()
             {
                 identity = new EasyIdentity(),
-                Roles = new List<string>()
             };
 
             if (context.Request.Headers.ContainsKey(Constants.Security.Token))
@@ -126,7 +120,6 @@
             EasyPrincipal p = new EasyPrincipal()
             {
                 identity = new EasyIdentity(),
-                Roles = new List<string>()
             };
 
             var token = jwt.ReadJwtToken(input);
@@ -135,11 +128,6 @@
 
             foreach (var c in token.Claims)
             {
-                if (c.Type == ClaimTypes.Role)
-                {
-                    p.Roles.Add(c.Value);
-                }
-
                 if (c.Type == ClaimTypes.Name || c.Type == "unique_name")
                 {
                     p.identity.Name = c.Value;
@@ -147,15 +135,19 @@
                 }
             }
 
+            p.AddIdentity(
+                new ClaimsIdentity(
+                    p
+                    .Claims
+                    .Where(
+                        claimType => claimType.Type == ClaimTypes.Role)));
+
             return p;
         }
 
         public static EasyPrincipal Test(string name)
         {
-            var p = new EasyPrincipal()
-            {
-                Roles = "user".Split(';').ToList()
-            };
+            var p = new EasyPrincipal();
 
             p.identity = new EasyIdentity()
             {
