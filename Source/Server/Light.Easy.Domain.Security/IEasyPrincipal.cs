@@ -91,7 +91,7 @@
                     new Claim(EasyClaimTypes.Dealer.Void, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
-                    new Claim(ClaimTypes.Role, "PortalAdministrator"),
+                    new Claim(ClaimTypes.Role, Roles.PortalAdministrator),
                 },
             };
         }
