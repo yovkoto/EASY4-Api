@@ -9,7 +9,7 @@
         public int UpdateAmount { get; set; }
     }
 
-    public class TopupSingleUpdate
+    public class TopupSingleCreate
     {
         [JsonProperty("topup_amount")]
         public long TopupAmount { get; set; }

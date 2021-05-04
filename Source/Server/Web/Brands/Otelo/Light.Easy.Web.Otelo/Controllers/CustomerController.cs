@@ -143,13 +143,13 @@
         }
 
         [HttpPost("{msisdn}/topup/single")]
-        public async Task<IActionResult> SignelUpdate(OperationContextTyped<TopupSingleUpdate> context,
+        public async Task<IActionResult> CreateSingle(OperationContextTyped<TopupSingleCreate> context,
             string msisdn)
-            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleUpdate>>(() =>
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<TopupSingleCreate>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .UpdateTopupSingle(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .CreateTopupSingle(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);

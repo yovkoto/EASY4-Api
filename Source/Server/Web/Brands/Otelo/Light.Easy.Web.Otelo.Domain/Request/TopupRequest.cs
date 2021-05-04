@@ -70,11 +70,11 @@
     {
         public TopupSingleUpdateRequest(OperationContext context) : base(context)
         {
-            var model = context.Model as TopupSingleUpdate;
-            this.Model = model;
-            this.Url = $"/customers/{context.ClientContext.ClientId}/topup/single?channel={OteloBaseRequest.Channel}";
-            this.Method = System.Net.Http.HttpMethod.Post;
-            this.AuthRequired = true;
+            // var model = context.Model as TopupSingleCreate;
+            // this.Model = model;
+            // this.Url = $"/customers/{context.ClientContext.ClientId}/topup/single?channel={OteloBaseRequest.Channel}";
+            // this.Method = System.Net.Http.HttpMethod.Put;
+            // this.AuthRequired = true;
         }
     }
 
@@ -82,8 +82,11 @@
     {
         public TopupSingleCreateRequest(OperationContext context) : base(context)
         {
-            this.Model = context.Model as TopupSingleUpdate;
+            var model = context.Model as TopupSingleCreate;
+            this.Model = model;
+            this.Url = $"/customers/{context.ClientContext.ClientId}/topup/single?channel={OteloBaseRequest.Channel}";
             this.Method = System.Net.Http.HttpMethod.Post;
+            this.AuthRequired = true;
         }
     }
 }

@@ -307,11 +307,11 @@
             return consentsUpdate.Data;
         }
 
-        public EmptyDTO TopupUpdateSingle(OperationContext operation, AuthToken token)
+        public EmptyDTO CreateTopupSingle(OperationContext operation, AuthToken token)
         {
             var topUpUpdate = base.brandApiService
                 .Run<TopupSingleUpdateResponse, EmptyDTO>(
-                    base.PrepareRequest(new TopupSingleUpdateRequest(operation), token));
+                    base.PrepareRequest(new TopupSingleCreateRequest(operation), token));
 
             return topUpUpdate.Data;
         }

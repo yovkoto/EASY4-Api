@@ -36,6 +36,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 
         EmptyDTO UpdateConsents(OperationContext operation, AuthToken token);
 
-        EmptyDTO TopupUpdateSingle(OperationContext operation, AuthToken token);
+        EmptyDTO CreateTopupSingle(OperationContext operation, AuthToken token);
     }
 }
