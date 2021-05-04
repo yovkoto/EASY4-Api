@@ -325,6 +325,15 @@
             return topUpUpdate.Data;
         }
 
+        public EmptyDTO DeleteTopupAuto(OperationContext operation, AuthToken token)
+        {
+            var topUpUpdate = base.brandApiService
+                .Run<TopupAutoDeleteResponse, EmptyDTO>(
+                    base.PrepareRequest(new TopupAutoDeleteRequest(operation), token));
+
+            return topUpUpdate.Data;
+        }
+
         public PhoneDTO UpdatePhone(OperationContext operation,
             AuthToken token)
         {

@@ -108,6 +108,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.UpdateTopupAuto);
         }
 
+        public async Task<EmptyDTO> DeleteTopupAuto(OperationContext context)
+        {
+            return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
+                this.customerService.DeleteTopupAuto);
+        }
+
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
         {
             BookableProducts res = new BookableProducts();

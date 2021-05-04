@@ -22,4 +22,9 @@
     {
         public new EmptyDTO Data { get; set; }
     }
+
+    public class TopupAutoDeleteResponse : OteloBaseResponse, IApiResponse<EmptyDTO>
+    {
+        public new EmptyDTO Data { get; set; }
+    }
 }

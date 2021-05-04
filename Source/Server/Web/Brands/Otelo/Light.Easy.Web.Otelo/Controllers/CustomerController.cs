@@ -136,7 +136,7 @@
             return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsents>>(() =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .UpdateConsents(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .UpdateConsents(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -149,7 +149,7 @@
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .CreateTopupSingle(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .CreateTopupSingle(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -161,7 +161,19 @@
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
                 return ((OteloBrandService)this.brandService)
-                    .UpdateTopupAuto(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .UpdateTopupAuto(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+
+        [HttpDelete("{msisdn}/topup/auto")]
+        public async Task<IActionResult> DeleteAuto(OperationContext context,
+            string msisdn)
+            => await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContext>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                return ((OteloBrandService)this.brandService)
+                    .DeleteTopupAuto(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -173,7 +185,7 @@
             return await EasyWrapper<EmailConfirmation>.RunAuto<EmailConfirmation, OperationContextTyped<EmailConfirmation>>(() =>
             {
                 return ((OteloBrandService)this.brandService)
-                    .EmailValidation(context.UnwrapClient(HttpContext, msisdn)).GetAwaiter().GetResult();
+                    .EmailValidation(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
             },
             context,
             null);

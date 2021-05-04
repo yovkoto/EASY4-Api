@@ -78,6 +78,16 @@
         }
     }
 
+    public class TopupAutoDeleteRequest : OteloBaseRequest
+    {
+        public TopupAutoDeleteRequest(OperationContext context) : base(context)
+        {
+            this.Url = $"/customers/{context.ClientContext.ClientId}/topup/auto?channel={OteloBaseRequest.Channel}";
+            this.Method = System.Net.Http.HttpMethod.Delete;
+            this.AuthRequired = true;
+        }
+    }
+
     public class TopupSingleCreateRequest : OteloBaseRequest
     {
         public TopupSingleCreateRequest(OperationContext context) : base(context)
