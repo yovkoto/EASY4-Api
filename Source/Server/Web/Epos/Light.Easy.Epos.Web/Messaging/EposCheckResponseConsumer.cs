@@ -19,7 +19,7 @@
 
         public async Task Consume(ConsumeContext<IEposCheckResponseMessage> context)
         {
-            Stream res = await this.eposClientService.CheckForResponse(context.Message.Settings);
+            Stream res = await this.eposClientService.CheckForResponse();
 
             if (res != null)
             {
@@ -34,6 +34,7 @@
 
                     await context.Publish<IEposResponseMessage>(new
                     {
+                        IsOkey = !resp.ElementExistsAny("responses", "error"),
                         OrderId = orderId,
                         Xml = ms
                     });

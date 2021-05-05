@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Epos.Domain.Messaging
+namespace Light.Easy.Epos.Domain.Messaging
 {
     using System;
 

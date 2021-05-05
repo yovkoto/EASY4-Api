@@ -2,7 +2,6 @@
 {
     using Ionic.Zip;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -39,9 +38,11 @@
             this.logger = logger;
         }
 
-        public async Task<Stream> MakeRequest(Stream xmlStream, EposRequestSettings requestSettings)
+        public async Task<Stream> MakeRequest(Stream xmlStream)
         {
             var res = await this.MakeRequestInternal(xmlStream, Guid.NewGuid().ToString() + ".xml");
+
+            await Task.Delay(50 * 1000); // TODO REMOVE
 
             if (res.IsSuccessStatusCode)
             {
@@ -54,7 +55,7 @@
             return null;
         }
 
-        public async Task<Stream> CheckForResponse(EposRequestSettings requestSettings)
+        public async Task<Stream> CheckForResponse()
         {
             var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
             var ms = new MemoryStream(bytes);

@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
+    using System;
+
     public interface IEposCheckResponseMessage
     {
-        EposRequestSettings Settings { get; set; }
+        Guid CorrelationId { get; set; }
     }
 }

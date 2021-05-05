@@ -7,6 +7,12 @@
 
     public static class XDocumentExtensions
     {
+        public static bool ElementExistsAny(this XDocument doc, string parrentElement, string element)
+        {
+            var elements = doc.XPathSelectElements($"//{parrentElement}//{element}");
+            return elements != null;
+        }
+
         public static string GetOrderIdFromDocument(this XDocument doc, string parrentElement)
         {
             string orderId = doc.XPathSelectElement($"//{parrentElement}//orderId").Value;

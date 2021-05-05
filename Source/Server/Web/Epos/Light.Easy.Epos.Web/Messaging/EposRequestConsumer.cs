@@ -5948,8 +5948,10 @@
   </dslAvailability>
 </responses>
 ";
-            //var doc = XDocument.Parse(hardcodedResp);
-            Stream res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value, context.Message.Settings);
+
+            // var doc = XDocument.Parse(hardcodedResp);
+
+            Stream res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
 
             if (res != null)
             {

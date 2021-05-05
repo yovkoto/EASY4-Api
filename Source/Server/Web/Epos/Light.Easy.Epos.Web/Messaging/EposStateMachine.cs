@@ -23,6 +23,8 @@
 
         public Guid? ExpirationTokenId { get; set; }
 
+        public Guid? CheckResponseTokenId { get; set; }
+
         public string ResponseAddress { get; internal set; }
 
         public EposRequestSettings Settings { get; set; }
@@ -36,7 +38,6 @@
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
-        // TODO SCHEDULER WITH DELAY AND TIMEOUT TO CHECK RESPONSE FROM EPOS
         public EposStateMachine(ILogger<EposStateMachine> logger, IOptions<EposSettings> settings)
         {
             InstanceState(x => x.CurrentState);
@@ -62,10 +63,13 @@
 
             Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {
-                x.Delay = TimeSpan.FromSeconds(30);
+                x.Delay = TimeSpan.FromSeconds(Constants.EposTimeoutRequestSecs);
             });
 
-            // WhenEnter(Submitted, x=>x.ca) x => x.Then(c => new { }));
+            //Schedule(() => this.CheckResponseSchedule, x => x.CheckResponseTokenId, x =>
+            //{
+            //    x.Delay = TimeSpan.FromSeconds(Constants.EposDelayCheckResponseSecs);
+            //});
 
             Initially(
                 When(EposStartRequest)
@@ -75,16 +79,23 @@
                         x.Instance.Settings,
                         Xml = x.Instance.XmlRequest
                     }))
-                        .Schedule(this.ProcessExpired,
-                context => context.Init<IExpired>(new
-                {
-                    context.Instance.CorrelationId,
-                    ExpirationTokenId = context.Instance.CorrelationId
-                }))
+                    .Schedule(this.ProcessExpired,
+                        context => context.Init<IExpired>(new
+                        {
+                            context.Instance.CorrelationId,
+                            ExpirationTokenId = context.Instance.CorrelationId
+                        }))
+                    //.Schedule(this.CheckResponseSchedule,
+                    //    context => context.Init<IEposCheckResponseMessage>(new
+                    //    {
+                    //        CorrelationId = Guid.NewGuid()
+                    //    }))
                 .TransitionTo(Submitted));
 
             During(Submitted,
-                When(EposResponse)
+                // When(CheckResponseSchedule.Received)
+                //.PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })),
+                 When(EposResponse)
                 .Then(c =>
                 {
                     Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
@@ -137,8 +148,6 @@
 
         public State Received { get; private set; }
 
-        // public Schedule<IExpired> EposExpired { get; }
-
         public Event<IEposStartRequestMessage<string>> EposStartRequest { get; private set; }
 
         public Event<IEposResponseMessage> EposResponse { get; private set; }
@@ -146,5 +155,8 @@
         public Event<IExpired> Expired { get; }
 
         public Schedule<EposState, IExpired> ProcessExpired { get; }
+
+        // public Schedule<EposState, IEposCheckResponseMessage> CheckResponseSchedule { get; }
+
     }
 }

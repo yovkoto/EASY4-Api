@@ -11,9 +11,5 @@
     public class RequestCallbackSettings
     {
         public string CallbackUrl { get; set; }
-
-        public int TimeoutSec { get; set; }
-
-        public int DelaySecs { get; set; }
     }
 }
