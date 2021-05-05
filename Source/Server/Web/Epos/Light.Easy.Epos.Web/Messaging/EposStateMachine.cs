@@ -66,10 +66,10 @@
                 x.Delay = TimeSpan.FromSeconds(Constants.EposTimeoutRequestSecs);
             });
 
-            //Schedule(() => this.CheckResponseSchedule, x => x.CheckResponseTokenId, x =>
-            //{
-            //    x.Delay = TimeSpan.FromSeconds(Constants.EposDelayCheckResponseSecs);
-            //});
+            Schedule(() => this.CheckResponseSchedule, x => x.CheckResponseTokenId, x =>
+            {
+                x.Delay = TimeSpan.FromSeconds(Constants.EposDelayCheckResponseSecs);
+            });
 
             Initially(
                 When(EposStartRequest)
@@ -85,17 +85,18 @@
                             context.Instance.CorrelationId,
                             ExpirationTokenId = context.Instance.CorrelationId
                         }))
-                    //.Schedule(this.CheckResponseSchedule,
-                    //    context => context.Init<IEposCheckResponseMessage>(new
-                    //    {
-                    //        CorrelationId = Guid.NewGuid()
-                    //    }))
+                  .Schedule(this.CheckResponseSchedule,
+                context => context.Init<IEposCheckResponseMessage>(new
+                {
+                    CorrelationId = Guid.NewGuid()
+                }))
                 .TransitionTo(Submitted));
 
             During(Submitted,
-                // When(CheckResponseSchedule.Received)
-                //.PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })),
+                 When(CheckResponseSchedule.Received)
+                .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })),
                  When(EposResponse)
+                .Unschedule(this.CheckResponseSchedule)
                 .Then(c =>
                 {
                     Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
@@ -124,13 +125,13 @@
                     using HttpClient httpClient = new HttpClient();
                     await httpClient.PostAsync(c.Instance.Settings.CallbackUrl, new StreamContent(c.Instance.XmlResponse));
                 }))
-                .If(c => c.Instance.Settings.Callback != null, c => c.Then(c =>
-                {
-                    c.Instance.Settings.Callback(new EposResponse<Stream>()
-                    {
-                        Xml = c.Instance.XmlResponse
-                    });
-                }))
+                //.If(c => c.Instance.Settings.Callback != null, c => c.Then(c =>
+                //{
+                //    c.Instance.Settings.Callback(new EposResponse<Stream>()
+                //    {
+                //        Xml = c.Instance.XmlResponse
+                //    });
+                //}))
                 .Finalize());
 
             DuringAny(
@@ -156,7 +157,7 @@
 
         public Schedule<EposState, IExpired> ProcessExpired { get; }
 
-        // public Schedule<EposState, IEposCheckResponseMessage> CheckResponseSchedule { get; }
+        public Schedule<EposState, IEposCheckResponseMessage> CheckResponseSchedule { get; }
 
     }
 }
