@@ -66,34 +66,6 @@
         [JsonIgnore]
         public IEnumerable<BookableConditionDTO> Conditions { get; set; }
 
-        //[JsonIgnore]
-        //public bool RequiresContractRenewal {
-        //    get {
-        //        return this.conditions == null ? false : this.conditions.Where(x => x.requiresContractRenewal).Count() > 0;
-
-        //    }
-        //}
-
-        //[JsonIgnore]
-        //public bool DoesNotRequiresContractRenewal
-        //{
-        //    get
-        //    {
-        //        return this.conditions == null ? false : this.conditions.Where(x => !x.requiresContractRenewal).Count() > 0;
-
-        //    }
-        //}
-
-        //[JsonIgnore]
-        //public bool IncludesHardware
-        //{
-        //    get
-        //    {
-        //        return this.conditions == null ? false : this.conditions.Where(x => x.includesHardware).Count() > 0;
-
-        //    }
-        //}
-
         [JsonIgnore]
         public bool TariffChangePossible { get; set; }
 

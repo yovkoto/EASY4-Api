@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<versendeDokumentService version="002" xmlns="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:ns2="http://www.arcor.net/Globals/MasterData-002" xmlns:ns4="http://www.arcor.net/Globals/DomTypes-002" xmlns:ns3="http://www.arcor.net/EPSM-CommonTypes-Kontaktrufnummer-001" xmlns:ns6="http://www.vodafone.de/ESB/Service/SBUS/OM/om-customer-reaction" xmlns:ns5="http://www.arcor.net/Globals/DocSpecific-002" xmlns:ns8="http://www.arcor.net/EPSM-CommonTypes-Adresse-002" xmlns:ns7="http://www.arcor.net/EPSM-BaseTypes-001" xmlns:ns13="http://www.vodafone.de/ESB/Service/SBUS/CALLBACK/SendDocumentCallback-001" xmlns:ns9="http://www.arcor.net/EPSM-CommonTypes-Person-002" xmlns:ns12="http://www.arcor.net/EPSM-CommonTypes-Ansprechpartner-001" xmlns:ns11="http://www.arcor.net/EPSM-CommonTypes-JuristischePerson-002" xmlns:ns10="http://www.arcor.net/EPSM-CommonTypes-Kunde-002" xmlns:ns17="http://www.arcor.net/EPSM-CommonTypes-001" xmlns:ns16="http://www.arcor.net/EPSM-CommonTypes-APE-001" xmlns:ns15="http://www.arcor.net/Globals/VarBinding-002" xmlns:ns14="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001">
+    <versendeDokumentInput>
+        <kommunikationsKonfiguration>
+            <kommunikationsZeitpunkt>2021-04-12T08:47:11.958+02:00</kommunikationsZeitpunkt>
+            <dokumentenFormat>letter</dokumentenFormat>
+            <kommunikationsArt>esb</kommunikationsArt>
+            <mandant>KD</mandant>
+            <useCase>FixedNetCS</useCase>
+            <archiv>false</archiv>
+            <kommunikationDurchfuehren>true</kommunikationDurchfuehren>
+            <quellenId>WSS_test1b</quellenId>
+            <auftraggeber>eShop</auftraggeber>
+            <externeId>6IsqCqJfscOeUuItr9oY46EvbniBX1GjTSAb</externeId>
+            <kostenTraeger>eShop</kostenTraeger>
+            <suppressionBestaetigeVersandEvent>false</suppressionBestaetigeVersandEvent>
+        </kommunikationsKonfiguration>
+        <kommunikationsAuftrag version="01.00" applikationsId="WSS_test1b">
+            <ns2:MasterData>
+                <ns2:Identification>
+                    <ns2:DocumentType>3100_Gen_ContractSummary</ns2:DocumentType>
+                </ns2:Identification>
+                <ns2:DispatchInfo>
+                    <ns2:Receiver>
+                        <ns2:Kundennummer>000000000000</ns2:Kundennummer>
+                        <ns2:KundennummerArt>CCB</ns2:KundennummerArt>
+                        <ns2:Kundenklasse>KDR</ns2:Kundenklasse>
+                        <ns2:Sprache>ger</ns2:Sprache>
+                        <ns2:Anrede></ns2:Anrede>
+                        <ns2:Nachname>UNBEKANNT</ns2:Nachname>
+                        <ns2:Ort>UNBEKANNT</ns2:Ort>
+                    </ns2:Receiver>
+                    <ns2:Briefdatum>2021-04-12</ns2:Briefdatum>
+                </ns2:DispatchInfo>
+            </ns2:MasterData>
+            <ns5:Inhalt mitRueckantwort="false"/>
+            <orderModell>
+                <cs:cs xmlns="http://vodafone.de/outputmgmt/eecc" xmlns:ns0="http://www.vodafone.de/ESB/Service/SBUS/OM/OM-001" xmlns:ns1="http://www.arcor.net/outputmgmt/EPSM-OutputMgmt-002" xmlns:cs="http://vodafone.de/outputmgmt/eecc" xmlns:SOAP-ENV="http://www.w3.org/2003/05/soap-envelope">
+                    <FixedNet>
+                        <Package>
+                            <Tariff> <!-->source: PCAT; CHECK "attribute_set" = "FN_SalesPackage" <!-->
+                                <TechType>Dummy</TechType> <!-->source: column osf_id in epm_prodcut table <!-->
+                                <Name>Red Internet &amp; Phone 1000 Glasfaser</Name> <!-->source: PCAT; element: "name" <!-->
+                                <Feature>Telefonie Flatrate ins deutsche Festnetz, Internet Flatrate</Feature> <!-->source: PCAT; element: "summary_text" splittet; each element within should be a own Featrure Element "," as seperator <!-->
+								<MinimumRuntime>
+                                    <Amount>24</Amount>   <!-->source: PCAT; element: "minimum_contract_duration" <!-->
+                                    <PeriodType>Month</PeriodType>  <!-->source: PCAT; element: "minimum_contract_duration_unit" <!-->
+                                </MinimumRuntime>
+                                <CancellationPeriod>
+                                    <Amount>3</Amount>  <!-->source: PCAT; element: "cancellation_period" <!-->
+                                    <PeriodType>Month</PeriodType> <!-->source: PCAT; element: "cancellation_period_unit" <!-->
+                                </CancellationPeriod>
+                                <PriceInfo> <!-->ONLY SLIDING PRICE FOR TARIFF; new mapping table tbd<!-->
+                                    <SlidingPrice>
+                                        <StartingMonth>1</StartingMonth>
+                                        <EndMonth>12</EndMonth>
+                                        <MonthlyPriceIncTax>19.99</MonthlyPriceIncTax> <!-->source: PCAT; element: "maf" <!-->
+                                    </SlidingPrice>
+                                    <SlidingPrice>
+                                        <StartingMonth>13</StartingMonth>
+                                        <MonthlyPriceIncTax>39.99</MonthlyPriceIncTax> <!-->source: PCAT; element: "maf" <!-->
+                                    </SlidingPrice>
+                                    <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                </PriceInfo>
+                                <Bandwidth> <!-->source: PCAT; CHECK "attribute_set" = "FN_Options": ,new mapping table tbd <!-->
+                                    <Bandwidth> <!--> source: Pcat, column Source_Id is related to Target_Id in new mapping table, which based on epm_act_service -> Osf_id <!--> 
+                                        <Upstream>
+                                            <Min>125.0</Min>
+                                            <Max>250.0</Max>
+                                            <Avg>187.0</Avg>
+                                        </Upstream>
+                                        <Downstream>
+                                            <Min>500.0</Min>
+                                            <Max>1000.0</Max>
+                                            <Avg>750.0</Avg>
+                                        </Downstream>
+                                        <Unit>Mbit/s</Unit>
+                                    </Bandwidth>
+                                </Bandwidth>
+                                <Option> <!--> source: PCAT; CHECK "attribute_set" = "FN_Options" <!-->
+                                    <TechType>Dummy</TechType> <!--> source:  column osf_id epm_prodcut table <!-->
+                                    <Name>Komfort-Anschluss</Name>  <!-->source: PCAT; element: "name" <!-->
+                                    <Feature>Telefonie Anschluss mit 2 Leitungen und 3-10 Rufnummern</Feature>  <!-->source: PCAT; element: "summary_text" splittet; each element within should be a own Featrure Element "," as seperator <!-->
+                                    <PriceInfo> <!--> source: Pcat, column Source_Id is related to Target_Id in new mapping table, which based on Osf_id <!-->
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>4.00</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                                <Option> <!-->source: PCAT; CHECK "attribute_set" = "FN_Options" <!-->
+                                    <TechType>Dummy</TechType> <!-->source: Hardcoded; always Dummy / Other option is column osf_Id in epm_act_serivce <!-->
+											<Name>Sicherheitspaket</Name> <!-->source: PCAT; element: "name" <!-->
+											<Feature>Sicherheits-Software für PC und MAC, mit 2 Lizenzen</Feature>  <!-->source: PCAT; element: "summary_text" splittet; each element within should be a own Featrure Element "," as seperator <!-->
+											<MinimumRuntime>
+												<Amount>1</Amount>  <!-->source: PCAT; element: "minimum_contract_duration" <!-->
+												<PeriodType>Month</PeriodType>  <!-->source: PCAT; element: "minimum_contract_duration_unit" <!-->
+											</MinimumRuntime>
+											<CancellationPeriod>
+												<Amount>0</Amount>  <!-->source: PCAT; element: "cancellation_period" <!-->
+												<PeriodType>Month</PeriodType>  <!-->source: PCAT; element: "cancellation_period_unit" <!-->
+											</CancellationPeriod>
+											<PriceInfo> <!--> source: Pcat, column Source_Id is related to Target_Id in new mapping table, which based on Osf_id <!-->
+												<SlidingPrice>
+													<StartingMonth>1</StartingMonth> 
+													<EndMonth>2</EndMonth>
+													<MonthlyPriceIncTax>0.00</MonthlyPriceIncTax> 
+												</SlidingPrice>
+												<SlidingPrice>
+													<StartingMonth>3</StartingMonth>
+													<MonthlyPriceIncTax>3.99</MonthlyPriceIncTax> <!-->source: PCAT; element: "maf" <!-->
+												</SlidingPrice>
+												<OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                                <Option> <!-->source: PCAT; CHECK "attribute_set" = "FN_Options" <!-->
+                                    <TechType>Dummy</TechType>
+                                    <Name>Vodafone-Flat</Name>
+                                    <Feature>Telefonie Flatrate ins Mobilfunknetz von Vodafone</Feature>
+                                    <PriceInfo>
+                                        <SlidingPrice>
+                                            <StartingMonth>1</StartingMonth>
+                                            <MonthlyPriceIncTax>0.00</MonthlyPriceIncTax>
+                                        </SlidingPrice>
+                                        <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax>
+                                    </PriceInfo>
+                                </Option>
+                            </Tariff>
+                            <Hardware> <!-->source: PCAT; CHECK "attribute_set" = "FN_Hardware" <!--> 
+                                <Name>FRITZ!Box 7530 (Mietgerät)</Name> <!-->source: PCAT; element: "name" <!-->
+                                <PriceInfo> 
+                                    <SlidingPrice>
+                                        <StartingMonth>1</StartingMonth>
+                                        <MonthlyPriceIncTax>2.99</MonthlyPriceIncTax> <!-->PCAT maf if hardware is rented<!-->
+                                    </SlidingPrice>
+                                    <OneTimeTotalIncTax>0.00</OneTimeTotalIncTax> <!-->PCAT price if hardware is not rented<!-->
+                                </PriceInfo>
+                            </Hardware>
+                            <Hardware>
+                                <Name>FRITZ!Powerline 1240E WLAN Set</Name>
+                                <PriceInfo>
+                                    <OneTimeTotalIncTax>114.90</OneTimeTotalIncTax> 
+                                </PriceInfo>
+                            </Hardware>
+                            <Hardware>
+                                <Name>FRITZ!WLAN Repeater 2400</Name>
+                                <PriceInfo>
+                                    <OneTimeTotalIncTax>74.90</OneTimeTotalIncTax>
+                                </PriceInfo>
+                            </Hardware>
+                            <Fees>  <!-->source: PCAT; CHECK "attribute_set" = "FN_Options":'IP071V0083',new mapping table tbd <!-->
+                                <Name>Bereitstellungsentgelt Glasfaser</Name>  <!-->source: PCAT; CHECK "name": "Bereitstellungsentgelt", --> 
+                                <PriceInfo>
+                                    <OneTimeTotalIncTax>49.99</OneTimeTotalIncTax>  <!-->source: PCAT; CHECK "price": 49.99, --> 
+                                </PriceInfo>
+                            </Fees>
+                            <Fees>
+                                <Name>Installationspaket Glasfaser</Name>
+                                <PriceInfo>
+                                    <OneTimeTotalIncTax>99.00</OneTimeTotalIncTax>
+                                </PriceInfo>
+                            </Fees>
+                            <Totals> <!-->NEEDS TO BE CALCULATED BY OWER OWN<!-->
+                                <SlidingPrice>
+                                    <StartingMonth>1</StartingMonth> 
+                                    <EndMonth>2</EndMonth>
+                                    <MonthlyPriceIncTax>46.98</MonthlyPriceIncTax> <!-->SUMs up all monthlyprices in a possible grouped time range<!-->
+                                </SlidingPrice>
+                                <SlidingPrice>
+                                    <StartingMonth>3</StartingMonth> <!-->SUMs up all monthlyprices in a possible grouped time range<!-->
+                                    <EndMonth>12</EndMonth>
+                                    <MonthlyPriceIncTax>50.97</MonthlyPriceIncTax>
+                                </SlidingPrice>
+                                <SlidingPrice>
+                                    <StartingMonth>13</StartingMonth>
+                                    <MonthlyPriceIncTax>85.97</MonthlyPriceIncTax>
+                                </SlidingPrice>
+                                <OneTimeTotalIncTax>338.79</OneTimeTotalIncTax> <!-->SUMs up all one time prices<!-->
+                            </Totals>
+                        </Package>
+                    </FixedNet>
+                </cs:cs>
+            </orderModell>
+        </kommunikationsAuftrag>
+    </versendeDokumentInput>
+</versendeDokumentService>
