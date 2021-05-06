@@ -16,7 +16,7 @@ namespace Light.Easy.Osf.Api.Controllers
         }
 
         [HttpGet]
-        [Route("product")]
+        [Route("product/{id}")]
         public async Task<IActionResult> GetProduct(string id)
         {
             var product = await this.jsonDataService.GetProduct(id);

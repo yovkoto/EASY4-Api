@@ -13,7 +13,7 @@ namespace Light.Easy.Osf.BusinessLogic
             var cs = new cs() {
                 ContractSummaryId = process.Id.ToString()
             };
-            
+
             return cs;
         }
     }

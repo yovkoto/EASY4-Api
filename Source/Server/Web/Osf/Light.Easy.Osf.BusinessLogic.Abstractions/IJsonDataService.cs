@@ -14,8 +14,8 @@
 
         Task<MobileExportCatalogResponseModel> GetMobile();
 
-        Task<Domain.JsonExportModels.Product> GetProduct(string sku);
-
         Task<IEnumerable<Domain.JsonExportModels.Product>> GetAllProducts();
+
+        Task<Domain.JsonExportModels.Product> GetProduct(string sku);
     }
 }

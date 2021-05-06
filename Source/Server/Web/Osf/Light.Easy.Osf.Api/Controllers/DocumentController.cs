@@ -500,6 +500,31 @@
             return await this.ligService.SendDocumentCable(cs);
         }
 
+        [HttpGet("[action]")]
+        public async Task<string> SendTestFixed()
+        {
+            var cs = new cs()
+            {
+                ContractSummaryId = "1231234",
+                FixedNet = new csFixedNet() { 
+                    Package = new FixedNetContractType[1]
+                    { 
+                        new FixedNetContractType() 
+                        {
+                            Tariff = new FixedNetContractTypeTariff[1] {
+                                new FixedNetContractTypeTariff()
+                            },
+                            Hardware = new MobileContractTypeHardware[1]{ 
+                                new MobileContractTypeHardware()
+                            }
+                        }
+                    }
+                }
+            };
+
+            return await this.ligService.SendDocumentFixed(cs);
+        }
+
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(ProcessDTO process)
         {
