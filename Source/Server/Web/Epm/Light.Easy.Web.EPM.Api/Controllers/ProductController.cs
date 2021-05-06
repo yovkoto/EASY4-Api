@@ -48,7 +48,7 @@
 
                 foreach (var cc in c.children[0].children)
                 {
-                    var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.productService.GetByKey(cc.id));
+                    var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.id));
 
                     p.Options.Add(o);
                 }

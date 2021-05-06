@@ -5,6 +5,7 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Mvc;
 
+    [Route("[controller]")]
     public class PcatController : ApiController
     {
         private readonly IJsonDataService jsonDataService;
@@ -14,10 +15,11 @@ namespace Light.Easy.Osf.Api.Controllers
             this.jsonDataService = jsonDataService;
         }
 
-        [HttpGet(nameof(GetProduct))]
-        public async Task<IActionResult> GetProduct(string sku)
+        [HttpGet]
+        [Route("product")]
+        public async Task<IActionResult> GetProduct(string id)
         {
-            var product = await this.jsonDataService.GetProduct(sku);
+            var product = await this.jsonDataService.GetProduct(id);
 
             return product switch
             {

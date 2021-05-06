@@ -500,7 +500,7 @@
             return await this.ligService.SendDocumentCable(cs);
         }
 
-        [HttpGet("[action]")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Process(ProcessDTO process)
         {
             return Ok((new ContractSummaryHelper()).Prepare(process));
