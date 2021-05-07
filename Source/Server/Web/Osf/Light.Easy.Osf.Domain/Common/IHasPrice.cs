@@ -13,7 +13,7 @@ namespace Light.Easy.Osf.Domain.Common
     }
 
     public class PriceArray
-    { 
+    {
         public int[] Values { get; set; }
 
         public PriceArray(int contractPeriod) {

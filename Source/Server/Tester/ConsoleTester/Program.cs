@@ -1,5 +1,6 @@
 ﻿namespace ConsoleTester
 {
+    using Azure.Messaging.ServiceBus;
     using ConsoleTester.Tests;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
@@ -21,6 +22,8 @@
             Task.Run(() => MainBase(args));
 
             Task.Delay(10 * 1000).Wait();
+
+            SendAzure();
 
             MainAsync().Wait();
         }
@@ -71,6 +74,27 @@
                    }
                }
            });
+
+        static async Task SendAzure()
+        {
+            try
+            {
+                string connectionString = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
+                string topicName = "Light.Easy.Web.Log.Messaging.LogWebRequestConsumer";
+                string msg = "{\"message\":{\"changed\":\"2021-05-07T08:42:45.21Z\",\"started\":\"2021-05-07T08:42:45.21Z\",\"ended\":\"2021-05-07T08:42:45.21Z\",\"parentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"container\":\"string\",\"username\":\"string\",\"request\":\"string\",\"response\":\"string\",\"requestHeaders\":\"string\",\"responseHeaders\":\"string\",\"httpCode\":0,\"method\":\"string\",\"detailCode\":\"string\",\"url\":\"string\"},\"messageType\":[\"urn:message:MassTransit.Tests:ValueMessage\"]}";
+                
+                await using (ServiceBusClient client = new ServiceBusClient(connectionString))
+                {
+                    // create a sender for the topic
+                    ServiceBusSender sender = client.CreateSender(topicName);
+                    await sender.SendMessageAsync(new ServiceBusMessage(msg));
+                    Console.WriteLine($"Sent a single message to the topic: {topicName}");
+                }
+            }
+            catch (Exception e) {
+                Console.WriteLine(e);
+            }
+        }
 
 
         //static new IHostBuilder CreateHostBuilder(string[] args)

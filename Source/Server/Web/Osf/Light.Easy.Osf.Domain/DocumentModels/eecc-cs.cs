@@ -96,7 +96,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class csMobilePostPaid
+    public partial class csMobilePostPaid : IOsfContainer
     {
 
         private MobileContractType[] subscriberField;
@@ -137,7 +137,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractType
+    public partial class MobileContractType : IOsfOrder
     {
 
         private string mSISDNField;
@@ -241,9 +241,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeTariff : MobileProductType
+    public partial class MobileContractTypeTariff : MobileProductType, IOsfProduct
     {
-
         private MobileProductType[] optionField;
 
         /// <remarks/>
@@ -269,7 +268,6 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class MobileProductType : ProductType
     {
-
         private MobileProductTypeBandwidth bandwidthField;
 
         /// <remarks/>
@@ -392,7 +390,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetContractType
+    public partial class FixedNetContractType : IOsfOrder
     {
 
         private FixedNetContractTypePackageType packageTypeField;
@@ -561,7 +559,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetContractTypeTariff : FixedNetProductType
+    public partial class FixedNetContractTypeTariff : FixedNetProductType, IOsfProduct
     {
 
         private FixedNetProductType[] optionField;
@@ -1543,7 +1541,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeDiscount
+    public partial class MobileContractTypeDiscount : IOsfDiscount, IHasPrice
     {
 
         private string nameField;
@@ -1596,6 +1594,9 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.priceInfoField = value;
             }
         }
+
+        [XmlIgnore]
+        public PriceArray Prices { get; set; }
     }
 
     /// <remarks/>
@@ -1604,7 +1605,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeHardware : IHasPrice
+    public partial class MobileContractTypeHardware : IHasPrice, IOsfHardware
     {
 
         private string itemNoField;
@@ -1744,7 +1745,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class CableContractType
+    public partial class CableContractType : IOsfContainer
     {
 
         private CableContractTypePackageType packageTypeField;
@@ -1919,7 +1920,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class CableContractTypeTariff : CableProductType
+    public partial class CableContractTypeTariff : CableProductType, IOsfProduct
     {
 
         private CableProductType[] optionField;
@@ -1945,7 +1946,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class csFixedNet
+    public partial class csFixedNet : IOsfContainer
     {
 
         private string orderNumberField;

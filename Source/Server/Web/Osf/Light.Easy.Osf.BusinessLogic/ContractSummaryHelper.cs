@@ -8,7 +8,7 @@ namespace Light.Easy.Osf.BusinessLogic
 {
     public class ContractSummaryHelper
     {
-        public cs Prepare(ProcessDTO process) 
+        public cs Prepare(ProcessDTO process)
         {
             var cs = new cs() {
                 ContractSummaryId = process.Id.ToString()
@@ -16,5 +16,12 @@ namespace Light.Easy.Osf.BusinessLogic
 
             return cs;
         }
+    }
+
+    public class ContractSummaryResult
+    {
+        public cs cs { get; set; }
+
+        public List<string> DebugInformation { get; set; } = new List<string>();
     }
 }
