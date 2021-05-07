@@ -219,7 +219,7 @@
                     {
                         consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
-                            endpoint.UseRawJsonSerializer();
+                            //endpoint.UseRawJsonSerializer();
 
                             endpoint.ConfigureConsumer(context, consumer);
                         }));
@@ -270,7 +270,7 @@
                     {
                         consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
-                            endpoint.UseRawJsonSerializer();
+                            //endpoint.UseRawJsonSerializer();
 
                             endpoint.ConfigureConsumer(context, consumer);
                         }));
