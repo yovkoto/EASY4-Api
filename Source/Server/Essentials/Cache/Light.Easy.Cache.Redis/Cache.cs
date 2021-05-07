@@ -62,7 +62,12 @@ namespace Light.Easy.Cache.Redis
             return data;
         }
 
-        public override T GetObject<T>(string key) => throw new NotImplementedException();
+        public override T GetObject<T>(string key)
+        {
+            var t = this.cache.GetAsync<T>(key);
+            t.Wait();
+            return t.Result;
+        }
 
         public override async Task Clear(string pattern)
         {
