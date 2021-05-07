@@ -221,6 +221,8 @@
                         {
                             //endpoint.UseRawJsonSerializer();
 
+                            endpoint.RethrowFaultedMessages();
+
                             endpoint.ConfigureConsumer(context, consumer);
                         }));
                     }
@@ -271,6 +273,8 @@
                         consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
                             //endpoint.UseRawJsonSerializer();
+
+                            endpoint.RethrowFaultedMessages();
 
                             endpoint.ConfigureConsumer(context, consumer);
                         }));

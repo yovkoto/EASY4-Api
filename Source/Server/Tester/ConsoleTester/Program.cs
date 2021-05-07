@@ -79,16 +79,16 @@
         {
             try
             {
-                string connectionString = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=BlrhQSPsb/OG8WQ+Yyl7w19YxFa5LI4Fp1TpY4pK6aQ=";
+                string connectionString = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=9jyhQ+E5NjHDtvRCq9/w/49j1velWs+hb4armb4gKO4=";
                 string topicName = "Light.Easy.Web.Log.Messaging.LogWebRequestConsumer";
-                string msg = "{\"changed\":\"2021-05-07T08:42:45.21Z\",\"started\":\"2021-05-07T08:42:45.21Z\",\"ended\":\"2021-05-07T08:42:45.21Z\",\"parentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"container\":\"string\",\"username\":\"stevoooooooooooooooooo\",\"request\":\"string\",\"response\":\"string\",\"requestHeaders\":\"string\",\"responseHeaders\":\"string\",\"httpCode\":0,\"method\":\"string\",\"detailCode\":\"string\",\"url\":\"string\"}";
+                string msg = "{\"messageType\": [ \"urn:message:MassTransit.Tests:ValueMessage\" ], \"message\": {     \"changed\": \"2021-05-07T08:42:45.21Z\",    \"started\": \"2021-05-07T08:42:45.21Z\",    \"ended\": \"2021-05-07T08:42:45.21Z\",    \"parentId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",    \"container\": \"string\",    \"username\": \"stevoooooooooooooooooo\",    \"request\": \"string\",    \"response\": \"string\",    \"requestHeaders\": \"string\",    \"responseHeaders\": \"string\",    \"httpCode\": 0,    \"method\": \"string\",    \"detailCode\": \"string\",    \"url\": \"string\"  }}";
 
                 await using (ServiceBusClient client = new ServiceBusClient(connectionString))
                 {
                     // create a sender for the topic
                     ServiceBusSender sender = client.CreateSender(topicName);
                     var m = new ServiceBusMessage(msg);
-                    m.ContentType = "application/json";
+                    m.ContentType = "application/vnd.masstransit+json";
                     await sender.SendMessageAsync(m);
                     Console.WriteLine($"Sent a single message to the topic: {topicName}");
                 }
