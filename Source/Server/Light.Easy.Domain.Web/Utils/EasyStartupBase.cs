@@ -259,7 +259,7 @@
                     var settings = new HostSettings
                     {
                         ServiceUri = new Uri(ContainerContext.Current.Configuration.Global.Bus.Connection.Url),
-                        TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}")
+                        TokenProvider = TokenProvider.CreateAzureActiveDirectoryTokenProvider(authCallback, $"https://login.windows.net/{ContainerContext.Current.Configuration.Global.Bus.Connection.TenantId}"),
                     };
 
                     asb.Host(settings);
