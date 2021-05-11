@@ -36,6 +36,9 @@
         public Stream XmlResponse { get; internal set; }
     }
 
+    /// <summary>
+    /// TODO: FIX content type of message not supported application/json
+    /// </summary>
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
         public EposStateMachine(ILogger<EposStateMachine> logger, IOptions<EposSettings> settings)
@@ -51,6 +54,7 @@
                    string xmlRaw = context.Message.Xml.Value.GetAwaiter().GetResult();
                    return new EposState
                    {
+                       CorrelationId = context.Message.CorrelationId,
                        ResponseAddress = context.ResponseAddress?.ToString(),
                        Settings = context.Message.Settings,
                        OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests"),
@@ -87,15 +91,16 @@
                   .Schedule(this.CheckResponseSchedule,
                 context => context.Init<IEposCheckResponseMessage>(new
                 {
-                    CorrelationId = Guid.NewGuid()
+                    context.Instance.CorrelationId,
+                    CheckResponseTokenId = Guid.NewGuid()
                 }))
                 .TransitionTo(Submitted));
 
             During(Submitted,
-                 When(CheckResponseSchedule.Received)
-                .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })),
+                 When(CheckResponseSchedule.Received).PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })),
                  When(EposResponse)
                 .Unschedule(this.CheckResponseSchedule)
+                .Unschedule(this.ProcessExpired)
                 .Then(c =>
                 {
                     Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
@@ -111,8 +116,8 @@
                 .If(c => settings.Value.CopyResponseFiles, c => c.PublishAsync(context =>
                  context.Init<ISaveToFtpMessage>(new
                  {
-                     context.Instance.CorrelationId,
-                     XmlStream = context.Instance.XmlRequest
+                     context.Instance.OrderId,
+                     Xml = context.Instance.XmlRequest
                  })))
                 .If(c => !string.IsNullOrEmpty(c.Instance.ResponseAddress), c => c.ThenAsync(async c =>
                 {
