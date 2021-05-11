@@ -76,7 +76,6 @@
                     .PublishAsync(x => x.Init<IEposRequestMessage<Stream>>(new
                     {
                         x.Instance.OrderId,
-                        x.Instance.Settings,
                         Xml = x.Instance.XmlRequest
                     }))
                     .Schedule(this.ProcessExpired,

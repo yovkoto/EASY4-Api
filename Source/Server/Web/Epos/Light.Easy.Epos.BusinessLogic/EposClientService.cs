@@ -42,7 +42,7 @@
         {
             var res = await this.MakeRequestInternal(xmlStream, Guid.NewGuid().ToString() + ".xml");
 
-            await Task.Delay(50 * 1000); // TODO REMOVE
+            await Task.Delay(2 * 1000); // TODO REMOVE
 
             if (res.IsSuccessStatusCode)
             {

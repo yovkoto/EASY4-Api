@@ -22,7 +22,7 @@ namespace Light.Easy.Epos.Web
         {
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
-            this.ConfigureServicesBase(services, new Type[] { typeof(EposRequestConsumer), typeof(SaveToFtpConsumer) }, new Type[] { typeof(EposStateMachine) });
+            this.ConfigureServicesBase(services, new Type[] { typeof(EposRequestConsumer), typeof(EposCheckResponseConsumer), typeof(SaveToFtpConsumer) }, new Type[] { typeof(EposStateMachine) });
 
             services.AddScoped<IEposClientService, EposClientService>();
             services.AddSingleton<ISagaRepository<EposState>, InMemorySagaRepository<EposState>>();
