@@ -29,7 +29,7 @@
             this.logger = logger;
         }
 
-        public Task Consume(ConsumeContext<JournalBusRequest> context)
+        public async Task Consume(ConsumeContext<JournalBusRequest> context)
         {
             this.logger.LogInformation($"Logger:Journal for {context.Message.username}");
 
@@ -54,7 +54,7 @@
                 this.logger.LogError(e.ToDetailedString());
             }
 
-            return null;
+            //return null;
         }
 
         public static string FromConsumerContext(ConsumeContext context)

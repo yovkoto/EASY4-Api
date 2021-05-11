@@ -36,6 +36,7 @@
     using MassTransit.Azure.Storage.MessageData;
     using Newtonsoft.Json.Serialization;
     using Light.Easy.Domain.Web.Mvc.Controllers;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class EasyStartupBase
     {
@@ -106,12 +107,14 @@
                 })
                 .AddNewtonsoftJson(options =>
                 {
+                    //options.SerializerSettings = JsonHelper.Default;
                     options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
                     options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
                     options.SerializerSettings.Formatting = Formatting.Indented;
-                    options.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+                    options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
                 });
 
+            JsonConvert.DefaultSettings = JsonHelper.GetDefault;
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
@@ -369,6 +372,30 @@
                     }
                 }
             }
+        }
+    }
+
+    public class OurContractResolver : CamelCasePropertyNamesContractResolver
+    {
+        public OurContractResolver() : base() {
+            NamingStrategy = new OurNamingStrategy();
+        }
+    }
+
+    public class OurNamingStrategy : CamelCaseNamingStrategy
+    {
+        protected override string ResolvePropertyName(string propertyName)
+        {
+            //if (propertyName.Equals("ID"))
+            //    return "id";
+
+            // return the camelCase
+            propertyName = base.ResolvePropertyName(propertyName);
+
+            //if (propertyName.EndsWith("ID"))
+            //    propertyName = propertyName.Substring(0, propertyName.Length - 1) + "d";
+
+            return propertyName;
         }
     }
 }

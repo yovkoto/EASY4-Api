@@ -22,7 +22,7 @@
             this.logger = logger;
         }
 
-        public Task Consume(ConsumeContext<LogWebRequest> context)
+        public async Task Consume(ConsumeContext<LogWebRequest> context)
         {
             this.logger.LogInformation($"Logger:WebRequest for {context.Message.Username}");
 
@@ -35,7 +35,7 @@
                 this.logger.LogError(ex.ToDetailedString());
             }
 
-            return null;
+            //return new object();
         }
     }
 }
