@@ -4,6 +4,6 @@
 
     public interface IEposCheckResponseMessage
     {
-        Guid CorrelationId { get; set; }
+        Guid CheckResponseTokenId { get; set; }
     }
 }

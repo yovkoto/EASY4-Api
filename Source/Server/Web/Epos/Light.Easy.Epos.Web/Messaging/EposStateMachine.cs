@@ -36,9 +36,6 @@
         public Stream XmlResponse { get; internal set; }
     }
 
-    /// <summary>
-    /// TODO: FIX content type of message not supported application/json
-    /// </summary>
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
         public EposStateMachine(ILogger<EposStateMachine> logger, IOptions<EposSettings> settings)
@@ -62,7 +59,6 @@
                    };
                });
             });
-
             Event(() => this.EposResponse, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
 
             Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
@@ -70,9 +66,11 @@
                 x.Delay = TimeSpan.FromSeconds(Constants.EposTimeoutRequestSecs);
             });
 
-            Schedule(() => this.CheckResponseSchedule, x => x.CheckResponseTokenId, x =>
+            Schedule(() => CheckResponseSchedule, instance => instance.CheckResponseTokenId, s =>
             {
-                x.Delay = TimeSpan.FromSeconds(Constants.EposDelayCheckResponseSecs);
+                s.Delay = TimeSpan.FromSeconds(Constants.EposDelayCheckResponseSecs);
+
+                s.Received = r => r.CorrelateById(context => context.Message.CheckResponseTokenId);
             });
 
             Initially(
@@ -88,19 +86,28 @@
                             context.Instance.CorrelationId,
                             ExpirationTokenId = context.Instance.CorrelationId
                         }))
-                  .Schedule(this.CheckResponseSchedule,
-                context => context.Init<IEposCheckResponseMessage>(new
-                {
-                    context.Instance.CorrelationId,
-                    CheckResponseTokenId = Guid.NewGuid()
-                }))
+                         .Schedule(this.CheckResponseSchedule, context => context.Init<IEposCheckResponseMessage>(new { CheckResponseTokenId = context.Instance.CorrelationId }))
                 .TransitionTo(Submitted));
 
             During(Submitted,
-                 When(CheckResponseSchedule.Received).PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })),
-                 When(EposResponse)
-                .Unschedule(this.CheckResponseSchedule)
-                .Unschedule(this.ProcessExpired)
+                 When(CheckResponseSchedule.Received)
+                 .Schedule(this.CheckResponseSchedule, context => context.Init<IEposCheckResponseMessage>(new { CheckResponseTokenId = context.Instance.CorrelationId }))
+                 .Then(c =>
+                 {
+                     var debug = 2;
+                 })
+                 .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })));
+
+            DuringAny(
+              When(this.Expired)
+                   .TransitionTo(this.Received)
+                   .Then(x =>
+                   {
+                       logger.LogWarning("timeout!!!!!" + x.Data.CorrelationId);
+                   })
+                   .Finalize(),
+              When(EposResponse)
+                .TransitionTo(this.Received)
                 .Then(c =>
                 {
                     Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
@@ -138,30 +145,18 @@
                 //}))
                 .Finalize());
 
-            DuringAny(
-              When(this.Expired)
-                   .Then(x =>
-                   {
-                       logger.LogWarning("timeout!!!!!" + x.Data.CorrelationId);
-                   })
-                   .Finalize());
-
             SetCompletedWhenFinalized();
         }
 
         public State Submitted { get; private set; }
-
         public State Received { get; private set; }
 
         public Event<IEposStartRequestMessage<string>> EposStartRequest { get; private set; }
-
         public Event<IEposResponseMessage> EposResponse { get; private set; }
+        public Event<IExpired> Expired { get; private set; }
 
-        public Event<IExpired> Expired { get; }
-
-        public Schedule<EposState, IExpired> ProcessExpired { get; }
-
-        public Schedule<EposState, IEposCheckResponseMessage> CheckResponseSchedule { get; }
+        public Schedule<EposState, IExpired> ProcessExpired { get; private set; }
+        public Schedule<EposState, IEposCheckResponseMessage> CheckResponseSchedule { get; private set; }
 
     }
 }
