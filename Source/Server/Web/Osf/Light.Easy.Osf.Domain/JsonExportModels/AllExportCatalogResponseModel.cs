@@ -217,7 +217,7 @@ namespace Light.Easy.Osf.Domain.JsonExportModels
         public bool Prepaid { get; set; }
 
         [JsonProperty("minimum_contract_duration")]
-        public long MinimumContractDuration { get; set; }
+        public int MinimumContractDuration { get; set; }
 
         [JsonProperty("display_price_repeated")]
         public long DisplayPriceRepeated { get; set; }

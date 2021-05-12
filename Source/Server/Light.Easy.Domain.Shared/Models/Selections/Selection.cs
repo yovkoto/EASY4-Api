@@ -9,54 +9,20 @@ namespace Light.Easy.Domain.Shared.Models.Selections
 
         public string Description { get; set; }
 
-        public PriceInfoType Prices { get; set; } = new PriceInfoType();
+        public SelectionPrice Price { get; set; } = new SelectionPrice();
     }
 
-    public class PriceInfoType
+    public class SelectionPrice
     {
-        public List<SlidingPriceType> SlidingPrice { get; set; } = new List<SlidingPriceType>();
-
-        public decimal OneTimeTotalNoTax { get; set; }
-
-        public bool OneTimeTotalNoTaxSpecified { get; set; }
-
-        public decimal OneTimeTotalIncTax { get; set; }
+        public decimal SinglePrice { get; set; }
+        public PricePerMonth PricePerMonth { get; set; }
+        public List<PricePerMonth> TotalPrices { get; set; }
     }
 
-    public class SlidingPriceType
+    public class PricePerMonth
     {
-        public string StartingMonth { get; set; }
-
-        public string EndMonth { get; set; }
-
-        public decimal MonthlyPriceNoTax { get; set; }
-
-        public bool MonthlyPriceNoTaxSpecified { get; set; }
-
-        public decimal MonthlyPriceIncTax { get; set; }
-    }
-
-    public class RawPriceInfoType
-    {
-        public List<RawSlidingPriceType> SlidingPrice { get; set; } = new List<RawSlidingPriceType>();
-
-        public decimal OneTimeTotalNoTax { get; set; }
-
-        public bool OneTimeTotalNoTaxSpecified { get; set; }
-
-        public decimal OneTimeTotalIncTax { get; set; }
-    }
-
-    public class RawSlidingPriceType
-    {
-        public Month StartingMonth { get; set; } = Month.notSet;
-
-        public Month EndMonth { get; set; } = Month.notSet;
-
-        public decimal MonthlyPriceNoTax { get; set; }
-
-        public bool MonthlyPriceNoTaxSpecified { get; set; }
-
-        public decimal MonthlyPriceIncTax { get; set; }
+        public decimal Price { get; set; }
+        public int Start { get; set; }
+        public int End { get; set; }
     }
 }

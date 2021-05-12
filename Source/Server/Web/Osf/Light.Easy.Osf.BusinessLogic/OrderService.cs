@@ -49,296 +49,20 @@
         {
             var rawData = await this.GetRawData(order.Selections);
 
-            var repeatebleRawData = rawData
-                .Where(x => x.priceRepeated != default)
-                .ToList();
+            var priceByperiod = GeneratePrices(rawData);
 
-            var fixedRawData = rawData
-                .Where(x => x.priceRepeated == default)
-                .ToList();
+            UpdateDFS(order.Selections, rawData);
 
-            var repeatebleData =
-                this.MapRepeatebleData(repeatebleRawData);
-
-            var fixexData =
-                this.MapFixedData(fixedRawData);
-
-            var concatData = repeatebleData
-                .Concat(fixexData)
-                .ToDictionary(k => k.Key, v => v.Value);
-
-            var totalData = this.GetTotalData(concatData);
-
-            this.UpdateDFS(order.Selections, concatData, rawData);
-
-            order.TotalPrices = totalData;
+            order.TotalPrices = priceByperiod.TotalPrices;
 
             return order;
-        }
-
-        private PriceInfoType GetTotalData(IDictionary<string, RawPriceInfoType> data)
-        {
-            var prices = new RawPriceInfoType();
-
-            var rawTotalSliding = new List<RawSlidingPriceType>();
-
-            foreach (var item in data.Values)
-            {
-                rawTotalSliding.AddRange(item.SlidingPrice);
-            }
-
-            var output = new PriceInfoType();
-
-            if (rawTotalSliding.Count == 0)
-            {
-                return output;
-            }
-
-            var updateSlidingPrices = rawTotalSliding
-                .Where(x => x.EndMonth == Month.notSet && x.StartingMonth == Month.notSet)
-                .Sum(x => x.MonthlyPriceIncTax);
-
-            rawTotalSliding = rawTotalSliding
-                .Where(x => x.StartingMonth != Month.notSet)
-                .OrderBy(x => x.EndMonth)
-                .ThenBy(x => x.StartingMonth)
-                .ToList();
-
-            var count = rawTotalSliding.Where(x => x.EndMonth != Month.notSet).Count();
-            var sortedRawSlidingWithEndMonth = rawTotalSliding
-                .GetRange(0, count)
-                .OrderBy(x => x.EndMonth);
-
-            rawTotalSliding
-                .RemoveRange(0, count);
-
-            rawTotalSliding = sortedRawSlidingWithEndMonth.Concat(rawTotalSliding).ToList();
-
-            prices.OneTimeTotalIncTax = data.Sum(x => x.Value.OneTimeTotalIncTax);
-
-            prices.SlidingPrice.Add(rawTotalSliding.First());
-
-            for (var i = 0; i < rawTotalSliding.Count; i++)
-            {
-                RawSlidingPriceType value;
-
-                if (i == rawTotalSliding.Count - 1)
-                {
-                    value = rawTotalSliding[i];
-                }
-                else
-                {
-                    value = rawTotalSliding[i + 1];
-                }
-
-                var priceType = new RawSlidingPriceType();
-
-                var valueSliding = prices.SlidingPrice
-                    .FirstOrDefault(x => x.StartingMonth == value.StartingMonth);
-
-                var matches = prices.SlidingPrice
-                    .Where(x => x.StartingMonth >= value.StartingMonth || x.StartingMonth <= value.EndMonth)
-                    .ToList();
-
-                if (matches.Count != 0)
-                {
-                    // maybe in future we have bug in constraints in this loop
-                    for (var j = 0; j < matches.Count; j++)
-                    {
-                        var item = matches[j];
-
-                        priceType = null;
-
-                        if (item.StartingMonth >= value.StartingMonth)
-                        {
-                            item.MonthlyPriceIncTax += value.MonthlyPriceIncTax;
-                        }
-
-                        if (item.EndMonth < value.EndMonth && item.EndMonth >= value.StartingMonth) // <= maybe HERE
-                        {
-                            value.StartingMonth = (item.EndMonth + 1);
-                            priceType = value;
-                        }
-                        else if (item.EndMonth < value.EndMonth
-                            && item.EndMonth < value.StartingMonth
-                            && !prices.SlidingPrice.Any(x => x.EndMonth == value.StartingMonth || x.StartingMonth == value.StartingMonth)) // <= maybe HERE
-                        {
-                            priceType = new RawSlidingPriceType
-                            {
-                                EndMonth = value.EndMonth,
-                                StartingMonth = value.StartingMonth,
-                                MonthlyPriceIncTax = value.MonthlyPriceIncTax
-                            };
-
-                            prices.SlidingPrice.Add(priceType); // <= maybe HERE
-
-                            continue;
-                        }
-
-                        if (priceType != null && j == matches.Count - 1) // <= maybe HERE
-                        {
-                            prices.SlidingPrice.Add(priceType);
-
-                            matches = prices.SlidingPrice
-                                .Where(x => x.StartingMonth >= value.StartingMonth || x.StartingMonth <= value.EndMonth)
-                                .ToList();
-
-                            break; // <= maybe HERE
-                        }
-                    }
-                }
-            }
-
-            foreach (var item in prices.SlidingPrice)
-            {
-                item.MonthlyPriceIncTax += updateSlidingPrices;
-            }
-
-            output = new PriceInfoType
-            {
-                OneTimeTotalIncTax = prices.OneTimeTotalIncTax,
-                OneTimeTotalNoTax = prices.OneTimeTotalNoTax,
-                OneTimeTotalNoTaxSpecified = prices.OneTimeTotalNoTaxSpecified,
-                SlidingPrice = this.MapToSlidingPrice(prices.SlidingPrice)
-            };
-
-            return output;
-        }
-
-        private void UpdateDFS(TreeK<Selection> selections, IDictionary<string, RawPriceInfoType> data, IList<SelectionRawData> rawData)
-        {
-            var tempData = new Dictionary<string, PriceInfoType>();
-            foreach (var key in data.Keys)
-            {
-                var value = new PriceInfoType
-                {
-                    OneTimeTotalIncTax = data[key].OneTimeTotalIncTax,
-                    OneTimeTotalNoTax = data[key].OneTimeTotalNoTax,
-                    OneTimeTotalNoTaxSpecified = data[key].OneTimeTotalNoTaxSpecified,
-                    SlidingPrice = this.MapToSlidingPrice(data[key].SlidingPrice)
-                };
-
-                tempData.Add(key, value);
-            }
-
-            DFS(selections);
-
-            void DFS(TreeK<Selection> node)
-            {
-                foreach (TreeK<Selection> child in node.children)
-                {
-                    DFS(child);
-                }
-
-                if (node.value.id != "root" && tempData.ContainsKey(node.value.id))
-                {
-                    node.value.Prices = tempData[node.value.id];
-
-                    var modelWithUpdatedProps = rawData.FirstOrDefault(x => x.id == node.value.id);
-
-                    node.value.Type = modelWithUpdatedProps.packageSubtypeId;
-                    node.value.name = modelWithUpdatedProps.displayNameCart;
-                }
-            }
-        }
-
-        private IDictionary<string, RawPriceInfoType> MapFixedData(IEnumerable<SelectionRawData> data)
-        {
-            var fixedPriceByProduct = new Dictionary<string, RawPriceInfoType>();
-
-            foreach (var orderValue in data)
-            {
-                var priceInfoType = new RawPriceInfoType
-                {
-                    OneTimeTotalIncTax = orderValue.price.HasValue ? orderValue.price.Value : 0
-                };
-
-                fixedPriceByProduct.Add(orderValue.id, priceInfoType);
-            }
-
-            return fixedPriceByProduct;
-        }
-
-        private IDictionary<string, RawPriceInfoType> MapRepeatebleData(IEnumerable<SelectionRawData> data)
-        {
-            var slidingPriceByProduct = new Dictionary<string, List<RawSlidingPriceType>>();
-
-            foreach (var orderValue in data.OrderBy(x => x.priceSliding))
-            {
-                slidingPriceByProduct.Add(orderValue.id, new List<RawSlidingPriceType>());
-
-                RawSlidingPriceType slidingPriceType;
-
-                if (orderValue.priceSliding == null)
-                {
-                    var price = decimal.Parse(orderValue.priceRepeated.Replace(',', '.'));
-                    slidingPriceType = new RawSlidingPriceType
-                    {
-                        MonthlyPriceIncTax = price
-                    };
-
-                    AddValue(slidingPriceByProduct[orderValue.id], slidingPriceType);
-
-                    continue;
-                }
-
-                var sliding = orderValue.priceSliding
-                    .Split(':')
-                    .Select(x => x == string.Empty ? Month.notSet : Enum.Parse<Month>(x))
-                    .ToList();
-
-                var pricing = orderValue.priceRepeated
-                     .Split(':', StringSplitOptions.RemoveEmptyEntries)
-                     .Select(x => x.Replace(',', '.'))
-                     .Select(x => decimal.Parse(x))
-                     .ToList();
-
-
-                for (var i = 0; i < sliding.Count; i++)
-                {
-                    var startingMonth = Month.one;
-
-                    slidingPriceType = new RawSlidingPriceType
-                    {
-                        StartingMonth = startingMonth,
-                        MonthlyPriceIncTax = pricing[i]
-                    };
-
-                    if (slidingPriceByProduct[orderValue.id].Count == 0)
-                    {
-                        slidingPriceType.EndMonth = sliding[i];
-
-                        AddValue(slidingPriceByProduct[orderValue.id], slidingPriceType);
-
-                        continue;
-                    }
-
-                    startingMonth = (sliding[i - 1] + 1);
-                    slidingPriceType.StartingMonth = startingMonth;
-
-                    if (i != sliding.Count - 1)
-                    {
-                        slidingPriceType.EndMonth = sliding[i];
-                    }
-
-                    AddValue(slidingPriceByProduct[orderValue.id], slidingPriceType);
-                }
-            }
-
-            var output = slidingPriceByProduct
-                .ToDictionary(k => k.Key, v => new RawPriceInfoType { SlidingPrice = v.Value });
-
-            return output;
-
-            void AddValue(IList<RawSlidingPriceType> model, RawSlidingPriceType value)
-                => model.Add(value);
         }
 
         private async Task<IList<SelectionRawData>> GetRawData(TreeK<Selection> selections)
         {
             var result = new List<SelectionRawData>();
 
-            var data = await this.dataService.GetCable();
+            var data = await this.dataService.GetAllProducts();
 
             DFS(selections);
 
@@ -354,45 +78,155 @@
                 if (node.value.id != "root")
                 {
                     var model = data
-                    .ExportCatalogResponse
-                    .Products
-                    .Select(x => new SelectionRawData
-                    {
-                        id = x.Sku,
-                        priceSliding = x.PriceSliding,
-                        priceRepeated = x.PriceRepeated,
-                        description = x.AdditionalText,
-                        packageSubtypeId = x.PackageSubtypeId,
-                        displayNameCart = x.DisplayNameCart,
-                        price = x.Price
-                    })
-                    .FirstOrDefault(x => x.id == node.value.id);
+                   .Where(x => x.Sku.Contains(node.value.id))
+                   .Select(x => new SelectionRawData
+                   {
+                       id = x.Sku,
+                       maf = x.Maf,
+                       price = x.Price,
+                       packageSubtypeId = x.PackageSubtypeId,
+                       minimumContractDuration = x.MinimumContractDuration,
+                       description = x.Name,
+                       displayNameCart = x.DisplayNameCart,
+                   })
+                   .FirstOrDefault();
 
                     result.Add(model);
                 }
             }
         }
 
-        private List<SlidingPriceType> MapToSlidingPrice(IList<RawSlidingPriceType> data)
-            => data
-                .Select(x =>
-                {
-                    return new SlidingPriceType
-                    {
-                        EndMonth = ConvertMonth(x.EndMonth),
-                        StartingMonth = ConvertMonth(x.StartingMonth),
-                        MonthlyPriceIncTax = x.MonthlyPriceIncTax,
-                        MonthlyPriceNoTax = x.MonthlyPriceNoTax,
-                        MonthlyPriceNoTaxSpecified = x.MonthlyPriceNoTaxSpecified,
-                    };
+        private SelectionPrice GeneratePrices(IEnumerable<SelectionRawData> data)
+        {
+            var total = new SelectionPrice();
 
-                    string ConvertMonth(Month month)
-                            => month switch
+            var totalPerMonth = new Dictionary<int, decimal>();
+
+            foreach (var orderValue in data.OrderBy(x => x.minimumContractDuration))
+            {
+                if (orderValue.minimumContractDuration == 0 && orderValue.price != 0)
+                {
+                    total.SinglePrice += orderValue.price.Value;
+
+                    continue;
+                }
+
+                foreach (var i in totalPerMonth)
+                {
+                    totalPerMonth[i.Key] += orderValue.maf;
+                }
+
+                totalPerMonth.TryAdd(orderValue.minimumContractDuration, orderValue.maf);
+            }
+
+            var list = totalPerMonth.Select(x => new { x.Key, x.Value }).ToList();
+
+            var index = 0;
+
+            var range = new List<(int Month, decimal Price)>();
+
+            for (int i = 0; i < list.Max(x => x.Key); i++)
+            {
+                range.Add((i + 1, list[index].Value));
+                var month = list[index].Key;
+
+                if (i == month)
+                {
+                    index++;
+                }
+            }
+
+            total.TotalPrices = range.GroupBy(
+                 x => x.Price,
+                 x => x.Month,
+                 (price, months) => new PricePerMonth
+                 {
+                     Price = price,
+                     Start = months.Min(),
+                     End = months.Max()
+                 })
+                 .ToList();
+
+            return total;
+        }
+
+        private void UpdateDFS(TreeK<Selection> selections, IList<SelectionRawData> rawData)
+        {
+            var tempData = this.GetTempData(rawData);
+
+            DFS(selections);
+
+            void DFS(TreeK<Selection> node)
+            {
+                foreach (var child in node.children)
+                {
+                    DFS(child);
+                }
+
+                if (node.value.id != "root" && rawData.Any(x => x.id.Contains(node.value.id)))
+                {
+                    node.value.id = rawData.FirstOrDefault(x => x.id.Contains(node.value.id)).id;
+                    node.value.Price = tempData[node.value.id];
+
+                    var modelWithUpdatedProps = rawData.FirstOrDefault(x => x.id.Contains(node.value.id));
+
+                    node.value.Type = modelWithUpdatedProps.packageSubtypeId;
+                    node.value.name = modelWithUpdatedProps.displayNameCart;
+                }
+            }
+        }
+
+        private IDictionary<string, SelectionPrice> GetTempData(IList<SelectionRawData> rawData)
+        {
+            var temp = new Dictionary<string, List<(int Month, decimal Maf, decimal SinglePirce)>>();
+
+            for (int i = 0; i < rawData.Count; i++)
+            {
+                var list = rawData[i];
+
+                temp.Add(list.id, new List<(int Month, decimal Maf, decimal SinglePirce)>());
+
+                if (list.price != 0)
+                {
+                    temp[list.id].Add((default, default, list.price.Value));
+                }
+
+
+                for (int j = 0; j < list.minimumContractDuration + 1; j++)
+                {
+                    temp[list.id].Add((j + 1, list.maf, default));
+                    if (j == 23)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            var tempData = temp
+                .ToDictionary(
+                    k => k.Key,
+                    v => v.Value.GroupBy(
+                        y => (Maf: y.Maf, Price: y.SinglePirce),
+                        y => y.Month,
+                        (prices, months) => (prices.Price != 0) switch
                             {
-                                Month.notSet => null,
-                                _ => ((int)month).ToString(),
-                            };
-                })
-                .ToList();
+                                true => new SelectionPrice
+                                {
+                                    SinglePrice = prices.Price,
+                                },
+                                _ => new SelectionPrice
+                                {
+                                    PricePerMonth = new PricePerMonth
+                                    {
+                                        Price = prices.Maf,
+                                        Start = months.Min(),
+                                        End = months.Max()
+                                    }
+                                }
+                            })
+                        .First());
+
+            return tempData;
+        }
     }
 }
