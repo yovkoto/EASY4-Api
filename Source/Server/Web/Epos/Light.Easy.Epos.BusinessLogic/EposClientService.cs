@@ -175,7 +175,7 @@
 
         private bool IsXmlResponse(HttpResponseMessage res)
         {
-            if (int.TryParse(this.GetFirstHeaderValue(res.Content.Headers, "Content-Length"), out int len) && len > 0)
+            if (res.Content.Headers.ContentLength.HasValue && res.Content.Headers.ContentLength.Value > 0)
             {
                 return true;
             }
