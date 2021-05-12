@@ -5964,21 +5964,30 @@
                 foreach (var resp in responses)
                 {
                     string orderId = resp.GetOrderIdFromDocument("responses");
-                    var ms = new MemoryStream();
-                    resp.Save(ms);
-                    ms.Position = 0;
-
-                    await context.Publish<IEposResponseMessage>(new
+                    if (orderId != null)
                     {
-                        OrderId = orderId,
-                        Xml = ms
-                    });
+                        var ms = new MemoryStream();
+                        resp.Save(ms);
+                        ms.Position = 0;
 
-                    string respId = resp.GetResponseIdFromDocument("responses");
-                    respIds.Add(respId);
+                        await context.Publish<IEposResponseMessage>(new
+                        {
+                            OrderId = orderId,
+                            Xml = ms
+                        });
+
+                        string respId = resp.GetResponseIdFromDocument("responses");
+                        if (respId != null)
+                        {
+                            respIds.Add(respId);
+                        }
+                    }
                 }
 
-                await this.eposClientService.AckResponses(respIds);
+                if (respIds.Count > 0)
+                {
+                    await this.eposClientService.AckResponses(respIds);
+                }
             }
         }
     }

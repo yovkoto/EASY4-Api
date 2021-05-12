@@ -15,14 +15,24 @@
 
         public static string GetResponseIdFromDocument(this XDocument doc, string parrentElement)
         {
-            string orderId = doc.XPathSelectElement($"//{parrentElement}//orderId//@responseId").Value;
-            return orderId;
+            var el = doc.XPathSelectElement($"//{parrentElement}//orderId").Attribute("responseId");
+            if (el != null && !string.IsNullOrEmpty(el.Value))
+            {
+                return el.Value;
+            }
+
+            return null;
         }
 
         public static string GetOrderIdFromDocument(this XDocument doc, string parrentElement)
         {
-            string orderId = doc.XPathSelectElement($"//{parrentElement}//orderId").Value;
-            return orderId;
+            var el = doc.XPathSelectElement($"//{parrentElement}//orderId");
+            if (el != null && !string.IsNullOrEmpty(el.Value))
+            {
+                return el.Value;
+            }
+
+            return null;
         }
 
         public static List<XDocument> ChunkDocument(this XDocument doc, int chunkSize, string rootElement)

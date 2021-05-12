@@ -31,6 +31,9 @@
 </Abholen>";
 
         const string AckFileName = "AcknowledeXmlFile";
+        const string AckRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
+<Auftraege xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_ANTWORTBESTAETIGUNG_001_2004.xsd"">
+</Auftraege>";
 
         private readonly EposSettings settings;
         private readonly ILogger<EposClientService> logger;
@@ -77,23 +80,24 @@
         {
             if (responseIds != null)
             {
-                XNamespace xsi = "http://www.w3.org/2001/XMLSchema-instance";
+                var doc = XDocument.Parse(AckRequest, LoadOptions.PreserveWhitespace);
 
-                var root = new XElement("Auftraege",
-                    new XAttribute(XNamespace.Xmlns + "xsi", xsi),
-                    new XAttribute("noNamespaceSchemaLocation", "DEU_ANTWORTBESTAETIGUNG_001_2004.xsd")
-                    );
+                var root = doc.Root;
+
+                var answerEl = new XElement("Antwortbestaetigung");
 
                 foreach (string respId in responseIds)
                 {
-                    root.Add(new XElement("AntwortId", respId));
+                    answerEl.Add(new XElement("AntwortId", respId));
                 }
 
-                XDocument doc = new XDocument(new XDeclaration("1.0", "utf-8", "yes"));
-                doc.Add(root);
+                root.Add(answerEl);
 
-                Stream stream = new MemoryStream();
-                doc.Save(stream);
+
+                string rawXml = doc.ToString();
+                rawXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + rawXml;
+
+                Stream stream = new MemoryStream(Encoding.UTF8.GetBytes(rawXml));
                 // Rewind the stream ready to read from it elsewhere
                 stream.Position = 0;
 

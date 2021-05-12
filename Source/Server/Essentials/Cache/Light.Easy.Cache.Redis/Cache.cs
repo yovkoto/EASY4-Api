@@ -64,9 +64,8 @@ namespace Light.Easy.Cache.Redis
 
         public override T GetObject<T>(string key)
         {
-            var t = this.cache.GetAsync<T>(key);
-            t.Wait();
-            return t.Result;
+            var t = this.cache.GetAsync<T>(key).GetAwaiter().GetResult();
+            return t;
         }
 
         public override async Task Clear(string pattern)
