@@ -13,6 +13,12 @@
             return elements != null;
         }
 
+        public static string GetResponseIdFromDocument(this XDocument doc, string parrentElement)
+        {
+            string orderId = doc.XPathSelectElement($"//{parrentElement}//orderId//@responseId").Value;
+            return orderId;
+        }
+
         public static string GetOrderIdFromDocument(this XDocument doc, string parrentElement)
         {
             string orderId = doc.XPathSelectElement($"//{parrentElement}//orderId").Value;

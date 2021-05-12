@@ -13,6 +13,7 @@
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
+    using System.Xml.Linq;
 
     public class EposClientService : IEposClientService
     {
@@ -28,6 +29,8 @@
     <MaximaleAnzahlAntworten>100</MaximaleAnzahlAntworten>
   </Antworten>
 </Abholen>";
+
+        const string AckFileName = "AcknowledeXmlFile";
 
         private readonly EposSettings settings;
         private readonly ILogger<EposClientService> logger;
@@ -68,6 +71,34 @@
             }
 
             return null;
+        }
+
+        public async Task AckResponses(IEnumerable<string> responseIds)
+        {
+            if (responseIds != null && responseIds.Length > 0)
+            {
+                XNamespace xsi = "http://www.w3.org/2001/XMLSchema-instance";
+
+                var root = new XElement("Auftraege",
+                    new XAttribute(XNamespace.Xmlns + "xsi", xsi),
+                    new XAttribute("noNamespaceSchemaLocation", "DEU_ANTWORTBESTAETIGUNG_001_2004.xsd")
+                    );
+
+                foreach (string respId in responseIds)
+                {
+                    root.Add(new XElement("AntwortId", respId));
+                }
+
+                XDocument doc = new XDocument(new XDeclaration("1.0", "utf-8", "yes"));
+                doc.Add(root);
+
+                Stream stream = new MemoryStream();
+                doc.Save(stream);
+                // Rewind the stream ready to read from it elsewhere
+                stream.Position = 0;
+
+                var resp = await this.MakeRequestInternal(stream, AckFileName);
+            }
         }
 
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)

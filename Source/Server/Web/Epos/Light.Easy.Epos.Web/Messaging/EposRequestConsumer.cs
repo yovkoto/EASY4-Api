@@ -7,6 +7,7 @@
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
+    using System.Collections.Generic;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage<Stream>>
     {
@@ -5957,6 +5958,9 @@
             {
                 var doc = XDocument.Load(res);
                 var responses = doc.ChunkDocument(1, "responses");
+
+                List<string> respIds = new List<string>();
+
                 foreach (var resp in responses)
                 {
                     string orderId = resp.GetOrderIdFromDocument("responses");
@@ -5969,7 +5973,12 @@
                         OrderId = orderId,
                         Xml = ms
                     });
+
+                    string respId = resp.GetResponseIdFromDocument("responses");
+                    respIds.Add(respId);
                 }
+
+                await this.eposClientService.AckResponses(respIds);
             }
         }
     }
