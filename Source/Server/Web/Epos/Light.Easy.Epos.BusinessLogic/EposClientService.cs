@@ -75,7 +75,7 @@
 
         public async Task AckResponses(IEnumerable<string> responseIds)
         {
-            if (responseIds != null && responseIds.Length > 0)
+            if (responseIds != null)
             {
                 XNamespace xsi = "http://www.w3.org/2001/XMLSchema-instance";
 
