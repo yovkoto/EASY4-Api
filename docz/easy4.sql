@@ -842,22 +842,27 @@ select top 10 * from booking.customer where id = 18;
 select top 10 * from booking.[order] where processid = '1DF052E3-4166-48C7-B51C-A9E3DE395085' order by created desc;
 
 
+delete from [log].[WebRequest] where username is null;
+
 select top 20  * from [log].[Journal];
 select top 100 * from [log].[WebRequest] where url like '%tariff/initiate%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
-select top 20  * from [log].[WebRequest] where 1 = 1 and id > 3719 order by id desc;
-select top 150 * from [log].[WebRequest] where 1 = 1 order by id desc;
+select top 20  * from [log].[WebRequest] where 1 = 1 and id > 270 order by id desc;
+select top 10 * from [log].[WebRequest] where 1 = 1 order by id desc;
 select top 150 * from [log].[Journal] where 1 = 1 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
 
+select * from epm.product
 select * from booking.process;
 select * from booking.[order];
 select * from booking.mnp;
 
 select * from easy4_raw.epm.osfpropertymap;
+
+select * from otelo_portaldataneu..sys_login where username = '99999999-284' order by l_changed desc;
 
 select * from otelo_Raw..activation_order order by l_changed desc;
 where process_id = 'ApplyHardware';
@@ -872,6 +877,8 @@ where
 	--and httpCode = 200
 order by id desc
 ;
+
+select * from v_account_hierarchy
 
 select * from booking.BookedProduct order by id desc;
 select * from booking.HardwareContract;

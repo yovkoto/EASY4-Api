@@ -26,6 +26,7 @@ echo "------------------------------------------------------ search / installedb
 #KS_687917961
 #KS_109536207
 #KS_108005682 must work but it wont
+#KD_931965829
 
 $res = ''
 $uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KD_931965829&originator=easyportal&correlationId=123456")

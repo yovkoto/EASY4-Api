@@ -222,7 +222,7 @@
                     {
                         consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
-                            // endpoint.UseRawJsonSerializer();
+                            //endpoint.UseRawJsonSerializer();
 
                             endpoint.RethrowFaultedMessages();
 
@@ -275,7 +275,7 @@
                     {
                         consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
-                            endpoint.UseRawJsonSerializer();
+                            //endpoint.UseRawJsonSerializer();
 
                             endpoint.RethrowFaultedMessages();
 
