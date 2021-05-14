@@ -13,6 +13,7 @@
     using System;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
 
     public class PortfolioController : EasyBaseController
     {
@@ -31,21 +32,31 @@
 
         [HttpGet]
         [Route("bookable-products")]
-        public async Task<IActionResult> GetBookableProducts(string market)
+        public async Task<IActionResult> GetBookableProducts(OperationContextTyped<Portfolio> context, string market)
         {
-            return await EasyWrapper<BookableProducts>.RunAuto<BookableProducts, object>(() =>
-            {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    c.Model = new Portfolio()
-                    {
-                        Market = (EMarket)Enum.Parse(typeof(EMarket), market)
-                    };
-                });
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                return ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc).GetAwaiter().GetResult();
-            },
-            null, null);
+            var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(context.Unwrap(HttpContext));
+
+            return this.Ok(res);
+            //return await EasyWrapper<List<ProductDTO>>.RunAuto<List<ProductDTO>, object>(() =>
+            //{ 
+                
+            //    OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+            //    {
+            //        c.Model = new Portfolio()
+            //        {
+            //            // Market = (EMarket)Enum.Parse(typeof(EMarket), market)
+            //            Market = Enum.Parse<EMarket>(market)
+            //        };
+            //    });
+
+            //    context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+            //    var res = ((OteloBrandService)this.brandService).GetBookableProductsAsync(context.Unwrap(HttpContext)).GetAwaiter().GetResult();
+            //    return res;
+            //},
+            //context, null);
         }
 
         [HttpGet]

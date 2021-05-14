@@ -237,7 +237,7 @@
 
             completer?.Invoke(rapi);
 
-            return EasyWrapper<S>.GetResult(rapi);
+            return EasyWrapper<S>. GetResult(rapi);
         }
     }
 }

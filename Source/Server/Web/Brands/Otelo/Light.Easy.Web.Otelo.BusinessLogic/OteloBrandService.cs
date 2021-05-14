@@ -24,6 +24,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using static Light.Easy.Domain.Common.Constants;
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
+    using System.Collections.Generic;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -114,9 +115,22 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.DeleteTopupAuto);
         }
 
-        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
+        public async Task<List<ProductDTO>> GetBookableProductsAsync(OperationContext context)
         {
             BookableProducts res = new BookableProducts();
+            var prRes = new List<ProductDTO>();
+
+            await Task.Run(() =>
+            {
+                prRes = ((PortfolioService)this.portfolioService).GetBookableProductsTest(context);
+            });
+
+            return prRes;
+        }
+
+        public async Task<BookableProducts> GetBookableProductsAsyncTest(OperationContext context)
+        {
+            var res = new BookableProducts();
 
             await Task.Run(() =>
             {
