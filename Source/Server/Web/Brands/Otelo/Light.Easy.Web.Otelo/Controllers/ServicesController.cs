@@ -8,6 +8,7 @@
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Data.DTO;
 
     public class ServicesController : EasyBaseController
     {
@@ -39,6 +40,21 @@
             return await EasyWrapper<Domain.Model.Validation.Payment>.RunAutoAsync<Domain.Model.Validation.Payment, object>(async () =>
             {
                 return await ((OteloBrandService)this.brandService).ValidatePaymentAsync(context.Unwrap(HttpContext));
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        [Route("mnp-providers")]
+        public async Task<IActionResult> MnpProviders()
+        {
+            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
+            {
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                });
+
+                return ((OteloBrandService)this.brandService).GetMnpProviders(oc).GetAwaiter().GetResult();
             },
             null, null);
         }

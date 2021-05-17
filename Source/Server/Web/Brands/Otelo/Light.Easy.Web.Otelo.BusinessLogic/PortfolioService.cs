@@ -54,8 +54,6 @@
             return s;
         }
 
-
-
         public PromotionList GetPromotions(OperationContext context)
         {
             var api = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));

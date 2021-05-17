@@ -27,7 +27,6 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Xml.Serialization.XmlRootAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc", IsNullable = false)]
     public partial class cs
     {
-
         private string contractSummaryIdField;
 
         private csMobilePostPaid mobilePostPaidField;

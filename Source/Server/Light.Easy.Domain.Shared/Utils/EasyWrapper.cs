@@ -227,7 +227,7 @@
         public static async Task<IActionResult> RunAutoAsync<S, V>(
             Func<Task<S>> runnable,
             V model,
-            Action<S> completer,
+            Action<S> completer = null,
             string compatibility = null)
             where S : new()
         {
@@ -237,7 +237,7 @@
 
             completer?.Invoke(rapi);
 
-            return EasyWrapper<S>. GetResult(rapi);
+            return EasyWrapper<S>.GetResult(rapi);
         }
     }
 }

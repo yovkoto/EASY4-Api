@@ -17,7 +17,7 @@
     }
 
     public class MnpNetwork : BaseModel<string>
-    { 
+    {
         public List<MnpProvider> Providers { get; set; }
     }
 }

@@ -506,7 +506,7 @@
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
-                FixedNet = new csFixedNet() { 
+                FixedNet = new csFixedNet() {
                     Package = new FixedNetContractType[1]
                     { 
                         new FixedNetContractType() 

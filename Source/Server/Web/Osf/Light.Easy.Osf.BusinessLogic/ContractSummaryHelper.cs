@@ -10,7 +10,8 @@ namespace Light.Easy.Osf.BusinessLogic
     {
         public cs Prepare(ProcessDTO process)
         {
-            var cs = new cs() {
+            var cs = new cs()
+            {
                 ContractSummaryId = process.Id.ToString()
             };
 

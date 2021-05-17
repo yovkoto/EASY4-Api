@@ -45,6 +45,7 @@
                         {
                             network = new MnpNetwork() {
                                 Id = n,
+                                Name = network.Name,
                                 Providers = new List<MnpProvider>()
                             };
 

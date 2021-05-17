@@ -32,31 +32,29 @@
 
         [HttpGet]
         [Route("bookable-products")]
-        public async Task<IActionResult> GetBookableProducts(OperationContextTyped<Portfolio> context, string market)
+        public async Task<IActionResult> GetBookableProducts(string market)
         {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            //context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-            var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(context.Unwrap(HttpContext));
+            //var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(context.Unwrap(HttpContext));
 
-            return this.Ok(res);
-            //return await EasyWrapper<List<ProductDTO>>.RunAuto<List<ProductDTO>, object>(() =>
-            //{ 
-                
-            //    OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-            //    {
-            //        c.Model = new Portfolio()
-            //        {
-            //            // Market = (EMarket)Enum.Parse(typeof(EMarket), market)
-            //            Market = Enum.Parse<EMarket>(market)
-            //        };
-            //    });
+            //return this.Ok(res);
+            return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(async () =>
+            {
 
-            //    context.Principal = EasyPrincipal.FromContext(HttpContext);
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                    c.Model = new Portfolio()
+                    {
+                        // Market = (EMarket)Enum.Parse(typeof(EMarket), market)
+                        Market = Enum.Parse<EMarket>(market)
+                    };
+                });
 
-            //    var res = ((OteloBrandService)this.brandService).GetBookableProductsAsync(context.Unwrap(HttpContext)).GetAwaiter().GetResult();
-            //    return res;
-            //},
-            //context, null);
+                var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(oc);
+
+                return res;
+            }, null);
         }
 
         [HttpGet]
@@ -70,21 +68,6 @@
                 });
 
                 return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
-            },
-            null, null);
-        }
-
-        [HttpGet]
-        [Route("mnp-providers")]
-        public async Task<IActionResult> MnpProviders()
-        {
-            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
-            {
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                });
-
-                return ((OteloBrandService)this.brandService).GetMnpProviders(oc).GetAwaiter().GetResult();
             },
             null, null);
         }

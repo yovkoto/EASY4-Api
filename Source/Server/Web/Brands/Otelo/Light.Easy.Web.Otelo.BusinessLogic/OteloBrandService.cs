@@ -25,6 +25,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
     using System.Collections.Generic;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -115,17 +116,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.customerService.DeleteTopupAuto);
         }
 
-        public async Task<List<ProductDTO>> GetBookableProductsAsync(OperationContext context)
+        public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
         {
             BookableProducts res = new BookableProducts();
-            var prRes = new List<ProductDTO>();
 
             await Task.Run(() =>
             {
-                prRes = ((PortfolioService)this.portfolioService).GetBookableProductsTest(context);
+                res = ((PortfolioService)this.portfolioService).GetBookableProducts(context);
             });
 
-            return prRes;
+            return res;
         }
 
         public async Task<BookableProducts> GetBookableProductsAsyncTest(OperationContext context)
@@ -271,14 +271,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.Data.Type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
 
-            /* !!!!! dont deelte !!!!!!!!
+            /* !!!!! dont deelte !!!!!!!! */
             var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-            var bytes = Convert.FromBase64String(resultDocument.data.document);
+            var bytes = Convert.FromBase64String(resultDocument.Data.Content);
 
             using var request = client.Create(new
             {
                 ContainerName = BlobContainers.Contracts,
-                BlobName = resultDocument.data.name,
+                BlobName = resultDocument.Data.Name,
                 ContentType = "application/pdf",
                 Data = bytes
             });
@@ -292,7 +292,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
             }
-            */
+            /**/
 
             try
             {
