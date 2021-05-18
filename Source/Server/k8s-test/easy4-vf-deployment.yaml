@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    co.elastic.logs/json.keys_under_root: "true"
+    kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+      convert -o k8s-test
+    kompose.image-pull-policy: Always
+    kompose.version: 1.21.0 (992df58d8)
+  creationTimestamp: null
+  labels:
+    io.kompose.service: easy4-vf
+  name: easy4-vf
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: easy4-vf
+  strategy: {}
+  template:
+    metadata:
+      annotations:
+        co.elastic.logs/json.keys_under_root: "true"
+        kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+          convert -o k8s-test
+        kompose.image-pull-policy: Always
+        kompose.version: 1.21.0 (992df58d8)
+      creationTimestamp: null
+      labels:
+        io.kompose.network/backend: "true"
+        io.kompose.service: easy4-vf
+    spec:
+      containers:
+      - env:
+        - name: ASPNETCORE_ENVIRONMENT
+        - name: ASPNETCORE_URLS
+          value: http://+:5004
+        - name: Easy__Global__Bus__BrokerType
+        - name: Easy__Global__Bus__Connection__ClientId
+        - name: Easy__Global__Bus__Connection__ClientSecret
+        - name: Easy__Global__Bus__Connection__TenantId
+        - name: Easy__Global__Bus__Connection__Url
+        - name: Easy__Global__Bus__MessageData__ConString
+        - name: Easy__Global__Bus__MessageData__ContainerName
+        - name: Easy__Global__Bus__MessageData__Type
+          value: AzureBlob
+        - name: Easy__Global__Cache__Connection__Password
+        - name: Easy__Global__Cache__Connection__Url
+        image: lightds.azurecr.io/easy4-vf:latest
+        imagePullPolicy: Always
+        name: easy4-vf
+        ports:
+        - containerPort: 5004
+        resources: {}
+      restartPolicy: Always
+      serviceAccountName: ""
+      volumes: null
+status: {}
