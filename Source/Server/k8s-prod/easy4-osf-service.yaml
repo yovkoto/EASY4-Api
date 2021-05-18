@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    co.elastic.logs/json.keys_under_root: "true"
+    kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+      convert -o k8s-test
+    kompose.image-pull-policy: Always
+    kompose.version: 1.21.0 (992df58d8)
+  creationTimestamp: null
+  labels:
+    io.kompose.service: easy4-osf
+  name: easy4-osf
+spec:
+  ports:
+  - name: "5006"
+    port: 5006
+    targetPort: 5006
+  selector:
+    io.kompose.service: easy4-osf
+status:
+  loadBalancer: {}

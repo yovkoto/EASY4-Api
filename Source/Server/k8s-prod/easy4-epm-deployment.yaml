@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    co.elastic.logs/json.keys_under_root: "true"
+    kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+      convert -o k8s-test
+    kompose.image-pull-policy: Always
+    kompose.version: 1.21.0 (992df58d8)
+  creationTimestamp: null
+  labels:
+    io.kompose.service: easy4-epm
+  name: easy4-epm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: easy4-epm
+  strategy: {}
+  template:
+    metadata:
+      annotations:
+        co.elastic.logs/json.keys_under_root: "true"
+        kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+          convert -o k8s-test
+        kompose.image-pull-policy: Always
+        kompose.version: 1.21.0 (992df58d8)
+      creationTimestamp: null
+      labels:
+        io.kompose.network/backend: "true"
+        io.kompose.service: easy4-epm
+    spec:
+      containers:
+      - env:
+        - name: ASPNETCORE_URLS
+          value: http://+:5001
+        - name: ASPNETCORE_ENVIRONMENT
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: ASPNETCORE_ENVIRONMENT
+        - name: Easy__Global__Bus__BrokerType
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_TYPE
+        - name: Easy__Global__Bus__Connection__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_CLIENT_ID
+        - name: Easy__Global__Bus__Connection__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_CLIENT_SECRET
+        - name: Easy__Global__Bus__Connection__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_TENANT_ID
+        - name: Easy__Global__Bus__Connection__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_URL
+        - name: Easy__Global__Bus__MessageData__ConString
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_MSGDATA_CONSTR
+        - name: Easy__Global__Bus__MessageData__ContainerName
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: BUS_MSGDATA_CONTAINERNAME
+        - name: Easy__Global__Bus__MessageData__Type
+          value: AzureBlob
+        - name: Easy__Global__Cache__Connection__Password
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: REDIS_PASS
+        - name: Easy__Global__Cache__Connection__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: CACHE_URL
+        - name: ConnectionStrings__EpmDbContext
+          valueFrom:
+            secretKeyRef:
+              name: easy4-prod-secrets
+              key: EASY_DB_CON_STR
+        image: lightds.azurecr.io/easy4-epm
+        imagePullPolicy: Always
+        name: easy4-epm
+        ports:
+        - containerPort: 5001
+        resources: {}
+      restartPolicy: Always
+      serviceAccountName: ""
+      volumes: null
+status: {}
