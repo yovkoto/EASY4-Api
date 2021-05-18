@@ -27,6 +27,6 @@
 
         [HttpGet(Search)]
         public async Task<object> GetSearch([FromQuery] InstalledBaseRequestModel model)
-        => await this.service.GetCustomers(model, PathSeparator + GetSearchInstalledBase.ToLower());
+            => await this.service.GetCustomers(model, PathSeparator + GetSearchInstalledBase.ToLower());
     }
 }

@@ -377,7 +377,8 @@
 
     public class OurContractResolver : CamelCasePropertyNamesContractResolver
     {
-        public OurContractResolver() : base() {
+        public OurContractResolver() : base()
+        {
             NamingStrategy = new OurNamingStrategy();
         }
     }

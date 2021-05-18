@@ -5,18 +5,13 @@
     using System.Linq;
 
     public class Tree : BaseModel<string>
-    { 
-        public List<Tree> children { get; set; }
-
-        public Tree() {
-            this.id = "root";
-        }
-
-        public Tree(string id) {
+    {
+        public Tree(string id = "root")
+        {
             this.id = id;
-
-            children = new List<Tree>();
         }
+
+        public List<Tree> children { get; set; } = new List<Tree>();
     }
 
     public class TreeK<T>

@@ -12,12 +12,13 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Newtonsoft.Json;
     using Product = Domain.JsonExportModels.Product;
+    using System.Collections.Concurrent;
 
     internal class JsonDataService : IJsonDataService
     {
         private const int PrefixLength = 3;
 
-        static Dictionary<string, Product> _products;
+        static ConcurrentDictionary<string, Product> _products = new ConcurrentDictionary<string, Product>(StringComparer.OrdinalIgnoreCase);
 
         public async Task<CableExportCatalogResponseModel> GetCable()
             => await this.GetModel<CableExportCatalogResponseModel>(nameof(GetCable)[PrefixLength..]);
@@ -32,24 +33,33 @@
             => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
 
         public async Task<Product> GetProduct(string sku)
-            => (await this.GetMemProducts()).Where(x => x.Key == sku).Select(x => x.Value).FirstOrDefault();
-            //=> (await this.GetAll())
-            //               .ExportCatalogResponse
-            //               .Products
-            //               .FirstOrDefault(x => x.Sku == sku);
+            => (await this.GetMemProducts())
+                .Where(x => x.Key == sku)
+                .FirstOrDefault().Value;
 
-        
-
-        public async Task<Dictionary<string, Product>> GetMemProducts()
+        public async Task<IDictionary<string, Product>> GetMemProducts()
         {
             if (_products != null)
             {
                 return _products;
             }
 
-            var data = (await this.GetAllProducts()).ToList();
+            await foreach (var item in ProductsAsync())
+            {
+                _products.TryAdd(item.Sku, item);
+            }
 
-            return _products = data.ToDictionary(k => k.Sku, v => v);
+            return _products;
+
+            async IAsyncEnumerable<Product> ProductsAsync()
+            {
+                var products = (await this.GetAllProducts()).ToArray();
+
+                for (int i = 0; i < products.Length; i++)
+                {
+                    yield return products[i];
+                }
+            }
         }
 
         public async Task<IEnumerable<Product>> GetAllProducts()
@@ -67,30 +77,6 @@
         }
 
         private async Task<T> GetModel<T>(string type)
-        {
-            return JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($".\\Data\\{type}_Retail.json"));
-            /*
-            using var stream = new FileStream($".\\Data\\{type}_Retail.json", FileMode.Open, FileAccess.Read);
-            byte[] bytes = new byte[stream.Length];
-            int numBytesToRead = (int)stream.Length;
-            int numBytesRead = 0;
-            while (numBytesToRead > 0)
-            {
-                int n = await stream.ReadAsync(bytes, numBytesRead, numBytesToRead);
-
-                if (n == 0)
-                {
-                    break;
-                }
-
-                numBytesRead += n;
-                numBytesToRead -= n;
-            }
-
-            var json = Encoding.UTF8.GetString(bytes);
-            var model = JsonConvert.DeserializeObject<T>(json);
-            return model;
-            */
-        }
+            => JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($".\\Data\\{type}_Retail.json"));
     }
 }
