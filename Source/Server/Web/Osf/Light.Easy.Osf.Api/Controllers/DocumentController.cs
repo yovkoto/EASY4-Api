@@ -539,7 +539,7 @@
         // public async Task<IActionResult> Process(ProcessDTO process)
         public async Task<IActionResult> Process(Tree selection)
         {
-            var t = this.contractSummaryService.PrepareForParty(selection);
+            var t = await this.contractSummaryService.PrepareForParty(selection);
             return Ok(t);
         }
 

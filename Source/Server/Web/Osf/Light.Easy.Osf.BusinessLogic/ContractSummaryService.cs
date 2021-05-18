@@ -14,6 +14,7 @@
     using System.Linq;
     using System.Net;
     using System.Net.Http;
+    using System.Threading.Tasks;
 
     internal class ContractSummaryService : IContractSummaryService
     {
@@ -36,7 +37,7 @@
             return cs;
         }
 
-        public object PrepareForParty(Tree selection)
+        public async Task<object> PrepareForParty(Tree selection)
         {
             var basketResponse = NetHelper.Run(new NetRequest()
             {
@@ -85,7 +86,7 @@
                 {
                     foreach (var x in keys)
                     {
-                        var obj = this.jsonDataService.GetProduct(x.OsfKey).GetAwaiter().GetResult();
+                        var obj = await this.jsonDataService.GetProduct(x.OsfKey);
 
                         wwwww.Add(obj);
                     }

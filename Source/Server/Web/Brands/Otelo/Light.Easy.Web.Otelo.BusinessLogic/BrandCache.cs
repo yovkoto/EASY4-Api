@@ -46,7 +46,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         async Task Init()
         {
-            var data = this.cache.GetObject<OteloBrandCacheDTO>(this.Key);
+            var data = await this.cache.GetObjectAsync<OteloBrandCacheDTO>(this.Key);
 
             if (data == null)
             {
