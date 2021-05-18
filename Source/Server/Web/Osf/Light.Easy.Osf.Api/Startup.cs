@@ -27,7 +27,8 @@
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IJsonDataService, JsonDataService>()
                     .AddScoped<IOrderService, OrderService>()
-                    .AddScoped<IHttpHelperService, HttpHelperService>();
+                    .AddScoped<IHttpHelperService, HttpHelperService>()
+                    .AddScoped<IContractSummaryService, ContractSummaryService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -1,9 +1,12 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
     using System;
+    using System.Text.Json.Serialization;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -16,12 +19,18 @@
         private readonly ILigService ligService;
         private readonly ILogger<DocumentController> logger;
         private readonly IOrderService orderService;
+        private readonly IContractSummaryService contractSummaryService;
 
-        public DocumentController(ILigService ligService, IOrderService orderService, ILogger<DocumentController> logger)
+        public DocumentController(
+            ILigService ligService,
+            IOrderService orderService,
+            IContractSummaryService contractSummaryService,
+            ILogger<DocumentController> logger)
         {
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
+            this.contractSummaryService = contractSummaryService;
         }
 
         [HttpGet("[action]")]
@@ -506,15 +515,16 @@
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
-                FixedNet = new csFixedNet() {
+                FixedNet = new csFixedNet()
+                {
                     Package = new FixedNetContractType[1]
-                    { 
-                        new FixedNetContractType() 
+                    {
+                        new FixedNetContractType()
                         {
                             Tariff = new FixedNetContractTypeTariff[1] {
                                 new FixedNetContractTypeTariff()
                             },
-                            Hardware = new MobileContractTypeHardware[1]{ 
+                            Hardware = new MobileContractTypeHardware[1]{
                                 new MobileContractTypeHardware()
                             }
                         }
@@ -526,9 +536,11 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Process(ProcessDTO process)
+        // public async Task<IActionResult> Process(ProcessDTO process)
+        public async Task<IActionResult> Process(Tree selection)
         {
-            return Ok((new ContractSummaryHelper()).Prepare(process));
+            var t = this.contractSummaryService.PrepareForParty(selection);
+            return Ok(t);
         }
 
         [HttpPost("[action]")]
