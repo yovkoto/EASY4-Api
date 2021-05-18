@@ -34,11 +34,11 @@ spec:
       - env:
         - name: ASPNETCORE_URLS
           value: http://+:5005
-        - name: ASPNETCORE_ENVIRONMENT
+        - name: ASPNETCORE_ENV
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
-              key: ASPNETCORE_ENVIRONMENT
+              key: ASPNETCORE_ENV
         - name: Easy__Global__Bus__BrokerType
           valueFrom:
             secretKeyRef:

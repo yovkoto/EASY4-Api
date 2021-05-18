@@ -49,11 +49,11 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: EASY_DB_CON_STR
-        - name: ASPNETCORE_ENVIRONMENT
+        - name: ASPNETCORE_ENV
           valueFrom:
             secretKeyRef:
               name: easy4-test-secrets
-              key: ASPNETCORE_ENVIRONMENT
+              key: ASPNETCORE_ENV
         - name: Easy__Global__Bus__BrokerType
           valueFrom:
             secretKeyRef:

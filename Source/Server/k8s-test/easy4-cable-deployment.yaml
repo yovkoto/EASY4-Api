@@ -32,11 +32,11 @@ spec:
     spec:
       containers:
       - env:
-        - name: ASPNETCORE_ENVIRONMENT
+        - name: ASPNETCORE_ENV
           valueFrom:
             secretKeyRef:
               name: easy4-test-secrets
-              key: ASPNETCORE_ENVIRONMENT
+              key: ASPNETCORE_ENV
         - name: ASPNETCORE_URLS
           value: http://+:5008
         - name: Easy__Global__Bus__BrokerType

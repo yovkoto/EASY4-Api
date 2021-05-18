@@ -49,9 +49,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5010
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -76,9 +76,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5002
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -86,7 +86,7 @@ services:
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
-      - ConnectionStrings__BookingDbContext=${EASY_DB_CON_STR}
+      - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       
   easy4-osf-load:
     image: localhost:5000/easy4-osf-load:latest
@@ -119,9 +119,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5006
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -144,9 +144,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5009
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -169,9 +169,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5011
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -194,9 +194,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5008
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -219,9 +219,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5004
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -259,10 +259,10 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5003
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
-      - Easy__Global__Bus__MessageData__Type=AzureBlob
+      - Easy__Global__Bus__BrokerType=Rabbit
+      - Rabbit=AzureBlob
       - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
       - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
@@ -271,7 +271,7 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__BookingDbContext=${EASY_DB_CON_STR}
+      - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
@@ -306,9 +306,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5005
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -346,15 +346,15 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5001
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__EpmDbContext=${EASY_DB_CON_STR}
+      - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-epos-load:
     image: localhost:5000/easy4-epos-load:latest
@@ -387,9 +387,9 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5012
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
@@ -412,15 +412,15 @@ services:
       kompose.image-pull-policy: IfNotPresent
       co.elastic.logs/json.keys_under_root: 'true'
     environment:
-      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENV}
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:5007
-      - Easy__Global__Bus__BrokerType=${BUS_TYPE}
+      - Easy__Global__Bus__BrokerType=Rabbit
       - Easy__Global__Bus__Connection__Url=${BUS_URL}
       - Easy__Global__Bus__Connection__Username=${BUS_USER}
       - Easy__Global__Bus__Connection__Password=${BUS_PASSWORD}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
-      - ConnectionStrings__LogDbContext=${EASY_DB_CON_STR}
+      - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
 networks:
   backend:
