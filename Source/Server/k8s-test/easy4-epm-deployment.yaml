@@ -32,21 +32,65 @@ spec:
     spec:
       containers:
       - env:
-        - name: ASPNETCORE_ENVIRONMENT
         - name: ASPNETCORE_URLS
           value: http://+:5001
-        - name: ConnectionStrings__EpmDbContext
+        - name: ASPNETCORE_ENVIRONMENT
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: ASPNETCORE_ENVIRONMENT
         - name: Easy__Global__Bus__BrokerType
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_TYPE
         - name: Easy__Global__Bus__Connection__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_CLIENT_ID
         - name: Easy__Global__Bus__Connection__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_CLIENT_SECRET
         - name: Easy__Global__Bus__Connection__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_TENANT_ID
         - name: Easy__Global__Bus__Connection__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_URL
         - name: Easy__Global__Bus__MessageData__ConString
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_MSGDATA_CONSTR
         - name: Easy__Global__Bus__MessageData__ContainerName
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: BUS_MSGDATA_CONTAINERNAME
         - name: Easy__Global__Bus__MessageData__Type
           value: AzureBlob
         - name: Easy__Global__Cache__Connection__Password
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: REDIS_PASS
         - name: Easy__Global__Cache__Connection__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: CACHE_URL
+        - name: ConnectionStrings__EpmDbContext
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: EASY_DB_CON_STR
         image: lightds.azurecr.io/easy4-epm
         imagePullPolicy: Always
         name: easy4-epm
