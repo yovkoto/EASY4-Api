@@ -36,12 +36,12 @@ spec:
           value: Test
         - name: ASPNETCORE_URLS
           value: http://+:5002
-        - name: STORAGE_BLOB_KEY
+        - name: BlobStorageSettings__BlobKey
           valueFrom:
             secretKeyRef:
               name: easy4-test-secrets
               key: STORAGE_BLOB_KEY
-        - name: STORAGE_BLOB_NAME
+        - name: BlobStorageSettings__BlobName
           valueFrom:
             secretKeyRef:
               name: easy4-test-secrets
