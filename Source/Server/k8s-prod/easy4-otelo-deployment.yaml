@@ -32,14 +32,12 @@ spec:
     spec:
       containers:
       - env:
-        - name: ASPNETCORE_URLS
-          value: http://+:5003
-        - name: BlobStorageSettings__BlobKey
+        - name: STORAGE_BLOB_KEY
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: STORAGE_BLOB_KEY
-        - name: BlobStorageSettings__BlobName
+        - name: STORAGE_BLOB_NAME
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
@@ -49,54 +47,42 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: EASY_DB_CON_STR
-        - name: ASPNETCORE_ENV
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: ASPNETCORE_ENV
-        - name: Easy__Global__Bus__BrokerType
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: BUS_TYPE
-        - name: Easy__Global__Bus__Connection__ClientId
+        - name: BUS_CLIENT_ID
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: BUS_CLIENT_ID
-        - name: Easy__Global__Bus__Connection__ClientSecret
+        - name: BUS_CLIENT_SECRET
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: BUS_CLIENT_SECRET
-        - name: Easy__Global__Bus__Connection__TenantId
+        - name: BUS_TENANT_ID
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: BUS_TENANT_ID
-        - name: Easy__Global__Bus__Connection__Url
+        - name: BUS_URL
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: BUS_URL
-        - name: Easy__Global__Bus__MessageData__ConString
+        - name: BUS_MSGDATA_CONSTR
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: BUS_MSGDATA_CONSTR
-        - name: Easy__Global__Bus__MessageData__ContainerName
+        - name: BUS_MSGDATA_CONTAINERNAME
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: BUS_MSGDATA_CONTAINERNAME
-        - name: Easy__Global__Bus__MessageData__Type
-          value: AzureBlob
-        - name: Easy__Global__Cache__Connection__Password
+        - name: REDIS_PASS
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
               key: REDIS_PASS
-        - name: Easy__Global__Cache__Connection__Url
+        - name: CACHE_URL
           valueFrom:
             secretKeyRef:
               name: easy4-prod-secrets
