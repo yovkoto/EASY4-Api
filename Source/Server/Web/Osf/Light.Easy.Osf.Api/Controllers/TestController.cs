@@ -107,6 +107,7 @@
                     {
                         Url = res.Request.Url,
                         Result = res.Raw,
+                        ApiKey = api.ApiKeyIB,
                         Status = res.StatusCode.ToString()
                     });
 
@@ -124,6 +125,7 @@
                     r.Results.Add(new CheckResultEnv()
                     {
                         Url = res.Request.Url,
+                        ApiKey = api.ApiKeySC,
                         Result = res.Raw,
                         Status = res.StatusCode.ToString()
                     });
@@ -171,6 +173,8 @@
     public class CheckResultEnv : ApiConfig
     { 
         public string Result { get; set; }
+
+        public string ApiKey { get; set; }
 
         public string Status { get; set; }
     }

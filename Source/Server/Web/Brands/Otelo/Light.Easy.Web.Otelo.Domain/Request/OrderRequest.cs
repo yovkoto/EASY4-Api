@@ -11,6 +11,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Billing;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
+    using System;
 
     public class OrderRequest : OteloBaseRequest
     {
@@ -68,10 +69,10 @@
                 },
                 Identification = new Model.Customer.Identification()
                 {
-                    Authority = data.Customer.Ident.authority,
+                    Authority = data.Customer.Ident.Authority,
                     Medium = Domain.Model.Customer.EIdCardMedium.IDC,
-                    Number = data.Customer.Ident.number,
-                    Nationality = data.Customer.Ident.nationality
+                    Number = data.Customer.Ident.Number,
+                    Nationality = data.Customer.Ident.Nationality
                 },
                 Consent = new Model.Consent.OrderingConsent()
                 {
@@ -152,37 +153,37 @@
                 {
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
-                        Nationality = "DEU",
-                        Medium = Domain.Model.Customer.EIdCardMedium.IDC
+                        Nationality = data.Customer.Ident.Nationality,
+                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium)
                     };
 
                     order.RetailerIdentification = new Model.Customer.Identification()
                     {
-                        Authority = data.Customer.Ident.authority,
-                        Medium = Domain.Model.Customer.EIdCardMedium.IDC,
-                        Number = data.Customer.Ident.number,
-                        Nationality = data.Customer.Ident.nationality,
-                        ValidFrom = "2020-01-01",
-                        ValidTo = "2030-01-01",
-                        IdentPerson = "Stefan",
+                        Authority = data.Customer.Ident.Authority,
+                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium),
+                        Number = data.Customer.Ident.Number,
+                        Nationality = data.Customer.Ident.Nationality,
+                        ValidFrom = data.Customer.Ident.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
+                        ValidTo = data.Customer.Ident.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
+                        IdentPerson = data.Customer.Ident.IdentPerson,
                         Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }
             }
 
-            this.ApplySelection(data.ActivationType, order.Product, data.Selection);
+            this.ApplySelection(data, order.Product, data.Selection);
 
             return order;
         }
 
-        void ApplySelection(EActivationType activationType,
+        void ApplySelection(OrderDTO order,
             Model.Store.Product target,
             Tree tree)
         {
 
             Tree options = null;
 
-            if (activationType == EActivationType.bookService)
+            if (order.ActivationType == EActivationType.bookService)
             {
                 // directly
                 options = tree;
@@ -197,7 +198,8 @@
                 if (tree.children[0].children[0].id != HardwareClasses.SIMONLY)
                     target.HardwareInfo = new Model.Store.Hardware()
                     {
-                        HardwareClass = tree.children[0].children[0].id
+                        HardwareClassName = tree.children[0].children[0].id,
+                        Imei = order.Config.Imei
                     };
             }
 
@@ -205,13 +207,8 @@
             {
                 var epm = this.epmPortfolio.Options.Where(x => x.Id == o.id).FirstOrDefault();
 
-#if !DEBUG
                 if (epm == null)
                     throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
-#else
-                if (epm == null)
-                    continue;
-#endif
 
                 if (epm.Type == EServiceType.promotion)
                 {

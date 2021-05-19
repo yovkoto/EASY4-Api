@@ -12,6 +12,10 @@
         [JsonProperty("hardware_class")]
         public string HardwareClass { get; set; }
 
+        // used for magma api calls
+        [JsonProperty("hardware_class_name")]
+        public string HardwareClassName { get; set; }
+
         public string Imei { get; set; }
 
         [JsonProperty("monthly_subsidy_fee")]

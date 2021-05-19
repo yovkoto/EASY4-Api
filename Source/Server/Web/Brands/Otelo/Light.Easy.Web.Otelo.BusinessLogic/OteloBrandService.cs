@@ -282,7 +282,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ContentType = "application/pdf",
                 Data = bytes
             });
-
+            /*
             try
             {
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
@@ -292,7 +292,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
             }
-            /**/
+            */
 
             try
             {

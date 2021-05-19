@@ -106,10 +106,10 @@
             },
             Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
-                authority = "Bonn",
-                number = "1234567891",
-                medium = "IDC",
-                nationality = "DEU"
+                Authority = "Bonn",
+                Number = "1234567891",
+                Medium = "IDC",
+                Nationality = "DEU"
             }
         };
 
@@ -144,10 +144,10 @@
             },
             Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
-                authority = "Bonn",
-                number = "1234567891",
-                medium = "IDC",
-                nationality = "DEU"
+                Authority = "Bonn",
+                Number = "1234567891",
+                Medium = "IDC",
+                Nationality = "DEU"
             }
         };
 
@@ -173,10 +173,10 @@
             },
             Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
-                authority = "Bonn",
-                number = "1234567891",
-                medium = "IDC",
-                nationality = "DEU"
+                Authority = "Bonn",
+                Number = "1234567891",
+                Medium = "IDC",
+                Nationality = "DEU"
             }
         };
 

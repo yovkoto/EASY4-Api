@@ -10,21 +10,21 @@
         /// <summary>
         /// Represents the number of the ID card or passport
         /// </summary>
-        public string number { get; set; }
+        public string Number { get; set; }
 
         /// <summary>
         /// For german residents its nortmal the name of the city where the idcard was issued
         /// </summary>
-        public string authority { get; set; }
+        public string Authority { get; set; }
 
-        public string medium { get; set; }
+        public string Medium { get; set; }
 
-        public string nationality { get; set; }
+        public string Nationality { get; set; }
 
-        public DateTime? validTo { get; set; }
+        public DateTime? ValidTo { get; set; }
 
-        public DateTime? validFrom { get; set; }
+        public DateTime? ValidFrom { get; set; }
 
-        public string identPerson { get; set; }
+        public string IdentPerson { get; set; }
     }
 }
