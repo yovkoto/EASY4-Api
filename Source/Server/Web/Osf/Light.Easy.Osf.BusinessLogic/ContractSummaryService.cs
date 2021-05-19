@@ -93,8 +93,6 @@
                 }
             }
 
-
-
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Get,

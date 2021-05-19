@@ -45,17 +45,21 @@
                         {
                             network = new MnpNetwork() {
                                 Id = n,
-                                Name = network.Name,
+                                Name = n,
                                 Providers = new List<MnpProvider>()
                             };
 
                             d.Networks.Add(network);
                         }
 
-                        network.Providers.Add(new MnpProvider() { 
-                            Id = p.ProviderKey,
-                            Name = p.ContractPartner
-                        });
+                        if (network.Providers.FirstOrDefault(x => x.Id == p.ProviderKey) == null)
+                        {
+                            network.Providers.Add(new MnpProvider()
+                            {
+                                Id = p.ProviderKey,
+                                Name = p.ContractPartner
+                            });
+                        }
                     }
                 }
 
