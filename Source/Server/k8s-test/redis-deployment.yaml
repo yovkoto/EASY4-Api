@@ -37,7 +37,7 @@ spec:
               key: REDIS_PASS
       - args:
         - redis-server
-        - '--requirepass ${REDIS_PASS}'
+        - '--requirepass $(REDIS_PASS)'
         image: redis:latest
         imagePullPolicy: ""
         livenessProbe:
