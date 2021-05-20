@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Osf.Api.Controllers
+namespace Light.Easy.Osf.Api.Controllers
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Controllers;
@@ -17,16 +17,18 @@
     public class TestController : EasyBaseController
     {
         private readonly ISessionService sessionService;
-        private readonly List<string> environments = new List<string>() { "test", "dev", "preprod" };
-        private readonly Dictionary<string, RemoteAuth> auth = new Dictionary<string, RemoteAuth>();
-        private readonly Dictionary<string, RemoteApi> api = new Dictionary<string, RemoteApi>();
+
+        private List<string> environments = new List<string>() { "test" , "dev" , "preprod" };
+
+        private Dictionary<string, RemoteAuth> auth = new Dictionary<string, RemoteAuth>();
+
+        private Dictionary<string, RemoteApi> api = new Dictionary<string, RemoteApi>();
 
         public TestController(ISessionService sessionService)
         {
             this.sessionService = sessionService;
 
-            this.auth.Add(environments[0], new RemoteAuth()
-            {
+            this.auth.Add(environments[0], new RemoteAuth() { 
                 Url = "https://dxl-test.auth.eu-central-1.amazoncognito.com/oauth2/token",
                 ClientId = "2u9l40tk1qgs2i0d1e1bba7ctu",
                 Auth = "Basic MnU5bDQwdGsxcWdzMmkwZDFlMWJiYTdjdHU6MXZpNjhlaGFtZ2F1bjVuYjZ0MWk5OGltMDBza21zbjQyODhzOGRhdmh2a21kYWdrMTB0aQ=="
@@ -46,31 +48,29 @@
                 Auth = "Basic NWNvcTdxN3VncnB1MGNwMWM0aTQzYTRoaDpwNmF0c25yczF2c250cHA5NjRybjhlb3V1ZG02Ym1tb3A2Nmo5ZjkwZjBycW52bTg1dDY="
             });
 
-            this.api.Add(environments[0], new RemoteApi()
-            {
-                Url = "https://devproxy-int-osf.tradelight.net/",
+            this.api.Add(environments[0], new RemoteApi() { 
+                Url = "https://proxy.tradelight.net/dxl/test/", //"https://devproxy-int-osf.tradelight.net/",
                 ApiKeyIB = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
                 ApiKeySC = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
             });
 
             this.api.Add(environments[1], new RemoteApi()
             {
-                Url = "https://devproxy-dev-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net/dxl/dev/", //"https://devproxy-dev-osf.tradelight.net/",
                 ApiKeyIB = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
                 ApiKeySC = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
             });
 
             this.api.Add(environments[2], new RemoteApi()
             {
-                Url = "https://devproxy-preprod-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net/dxl/preprod/", //https://devproxy-preprod-osf.tradelight.net/",
                 ApiKeyIB = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
                 ApiKeySC = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
             });
         }
 
-        [HttpPost("[action]")]
-        public async Task<IActionResult> Check(string values)
-        {
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Check(string values) { 
             List<string> ids = values.Split(';').ToList();
 
             List<CheckResult> results = new List<CheckResult>();
@@ -82,8 +82,7 @@
 
             foreach (var id in ids)
             {
-                CheckResult r = new CheckResult()
-                {
+                CheckResult r = new CheckResult() { 
                     Id = id,
                     Results = new List<CheckResultEnv>()
                 };
@@ -137,7 +136,7 @@
             return Ok(results);
         }
 
-        private async Task<ResponseCacheModel> GetToken(RemoteAuth env)
+        public async Task<ResponseCacheModel> GetToken(RemoteAuth env)
         {
             var res = NetHelper.Run(new NetRequest()
             {
@@ -162,14 +161,14 @@
     }
 
     public class CheckResult
-    {
+    { 
         public string Id { get; set; }
 
         public List<CheckResultEnv> Results { get; set; }
     }
 
     public class CheckResultEnv : ApiConfig
-    {
+    { 
         public string Result { get; set; }
 
         public string ApiKey { get; set; }
@@ -178,7 +177,7 @@
     }
 
     public class RemoteApi : ApiConfig
-    {
+    { 
         public string ApiKeyIB { get; set; }
 
         public string ApiKeySC { get; set; }
