@@ -26,33 +26,33 @@ echo $ac
 
 echo "------------------------------------------------------ giga ------------------------------------------------------"
 $res = ''
-#### $uri =  [string]::Format("https://devproxy-preprod-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=stevo&originator=easyportal&correlationId=123456")
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/bundle/eligibility/gigakombitv?originator=telesales&correlationId=as2edqxin")
+$uri =  [string]::Format("https://devproxy-preprod-osf.tradelight.net/osfinstalledbase/v3/bundle/eligibility/gigakombitv?originator=telesales&correlationId=as2edqxi")
+#### $uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/bundle/eligibility/gigakombitv?originator=telesales&correlationId=as2edqxin")
 #### $uri =  [string]::Format("https://devproxy-dev-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=GSM15200487776&originator=easyportal&correlationId=123456")
 $headers = @{}
 $headers["Accept"]  = "application/json"
 $headers["Authorization"] = "Bearer " + $ac
 
-#### $headers["x-api-key"]	  =  "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8"
-$headers["x-api-key"]	  =  "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
+$headers["x-api-key"]	  =  "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8"
+#### $headers["x-api-key"]	  =  "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
 #### $headers["x-api-key"]	  =  "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2"
 
 echo "Url:" $uri
-$res=(Invoke-WebRequest -TimeoutSec 60 -Method GET -Uri $uri -Headers $headers)
+#### $res=(Invoke-WebRequest -TimeoutSec 60 -Method GET -Uri $uri -Headers $headers)
 echo "Response:"
 echo $res
 
 echo "------------------------------------------------------ search / installedbase ------------------------------------------------------"
 $res = ''
-#### $uri =  [string]::Format("https://devproxy-preprod-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=stevo&originator=easyportal&correlationId=123456")
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KD_931965829&originator=easyportal&correlationId=123456")
+$uri =  [string]::Format("https://devproxy-preprod-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KS_113782936&originator=easyportal&correlationId=123456")
+#### $uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=KD_931965829&originator=easyportal&correlationId=123456")
 #### $uri =  [string]::Format("https://devproxy-dev-osf.tradelight.net/osfinstalledbase/v3/search/installedbase?id=GSM15200487776&originator=easyportal&correlationId=123456")
 $headers = @{}
 $headers["Accept"]  = "application/json"
 $headers["Authorization"] = "Bearer " + $ac
 
-#### $headers["x-api-key"]	  =  "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8"
-$headers["x-api-key"]	  =  "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
+$headers["x-api-key"]	  =  "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8"
+#### $headers["x-api-key"]	  =  "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
 #### $headers["x-api-key"]	  =  "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2"
 
 echo "Url:" $uri
@@ -63,16 +63,16 @@ echo $res
 
 echo "------------------------------------------------------ osfcustomersearch/v3/search ------------------------------------------------------"#932095909
 $res = ''
-#### $uri =  [string]::Format("https://devproxy-preprod-osf.tradelight.net/osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id=stevo")
-$uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id=KD_931965829")
+$uri =  [string]::Format("https://devproxy-preprod-osf.tradelight.net/osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id=stevo")
+#### $uri =  [string]::Format("https://devproxy-int-osf.tradelight.net/osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id=KD_931965829")
 #### $uri =  [string]::Format("https://devproxy-dev-osf.tradelight.net/osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id=GSM15200487776")
 
 $headers = @{}
 $headers["Accept"]  = "application/json"
 $headers["Authorization"] = "Bearer " + $ac
 
-#### $headers["x-api-key"]	  =  "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
-$headers["x-api-key"]	  =  "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
+$headers["x-api-key"]	  =  "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
+#### $headers["x-api-key"]	  =  "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
 #### $headers["x-api-key"]	  =  "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
 
 echo "Url:" $uri

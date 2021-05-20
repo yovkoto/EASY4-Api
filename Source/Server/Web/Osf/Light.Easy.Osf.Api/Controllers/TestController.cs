@@ -49,21 +49,21 @@ namespace Light.Easy.Osf.Api.Controllers
             });
 
             this.api.Add(environments[0], new RemoteApi() { 
-                Url = "https://proxy.tradelight.net/dxl/test/", //"https://devproxy-int-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net/dxl/test/", 
                 ApiKeyIB = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
                 ApiKeySC = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
             });
 
             this.api.Add(environments[1], new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net/dxl/dev/", //"https://devproxy-dev-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net/dxl/dev/", 
                 ApiKeyIB = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
                 ApiKeySC = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
             });
 
             this.api.Add(environments[2], new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net/dxl/preprod/", //https://devproxy-preprod-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net/dxl/preprod/", 
                 ApiKeyIB = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
                 ApiKeySC = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
             });
@@ -75,15 +75,22 @@ namespace Light.Easy.Osf.Api.Controllers
 
             List<CheckResult> results = new List<CheckResult>();
 
+            List<string> searchApiSC = new List<string>() { "search", "search/legacy", "search/legacy/mobile", "search/legacy/cable", "search/legacy/fixed" };
+
+            List<string> searchApiIB = new List<string>() { "installedbase", "search/installedbase", "legacy/mobile/search/installedbase" };
+
+            NetResult res = null;
+
             foreach (var a in this.auth)
             {
-                await this.GetToken(a.Value);
+                await this.GetToken(a.Value, results);
             }
 
             foreach (var id in ids)
             {
                 CheckResult r = new CheckResult() { 
                     Id = id,
+                    
                     Results = new List<CheckResultEnv>()
                 };
 
@@ -91,43 +98,57 @@ namespace Light.Easy.Osf.Api.Controllers
                 {
                     var api = this.api[a.Key];
 
-                    var res = NetHelper.Run(new NetRequest()
+                    foreach (var s in searchApiIB)
                     {
-                        Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfinstalledbase/v3/search/installedbase?id={id}&originator=easyportal&correlationId=123456",
-                        Headers = new Dictionary<string, string>() {
+                        res = NetHelper.Run(new NetRequest()
+                        {
+                            Method = HttpMethod.Get,
+                            Url = $"{api.Url}osfinstalledbase/v3/{s}?id={id}&originator=easyportal&correlationId=123456",
+                            Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
                             { "x-api-key", api.ApiKeyIB }
                         },
-                        ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                    });
+                            ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
+                        });
 
-                    r.Results.Add(new CheckResultEnv()
-                    {
-                        Url = res.Request.Url,
-                        Result = res.Raw,
-                        ApiKey = api.ApiKeyIB,
-                        Status = res.StatusCode.ToString()
-                    });
+                        r.Results.Add(new CheckResultEnv()
+                        {
+                            Url = res.Request.Url,
+                            Result = res.Raw,
+                            ApiKey = api.ApiKeyIB,
+                            Status = res.StatusCode.ToString(),
+                            Data = res
+                        });
 
-                    res = NetHelper.Run(new NetRequest()
+                        if (res.StatusCode == System.Net.HttpStatusCode.OK)
+                            break;
+                    }
+
+                    foreach (var s in searchApiSC)
                     {
-                        Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id={id}",
-                        Headers = new Dictionary<string, string>() {
+                        res = NetHelper.Run(new NetRequest()
+                        {
+                            Method = HttpMethod.Get,
+                            Url = $"{api.Url}osfcustomersearch/v3/{s}?originator=easyportal&correlationId=1233321123321&id={id}",
+                            Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
                             { "x-api-key", api.ApiKeySC }
                         },
-                        ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                    });
+                            ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
+                        });
 
-                    r.Results.Add(new CheckResultEnv()
-                    {
-                        Url = res.Request.Url,
-                        ApiKey = api.ApiKeySC,
-                        Result = res.Raw,
-                        Status = res.StatusCode.ToString()
-                    });
+                        r.Results.Add(new CheckResultEnv()
+                        {
+                            Url = res.Request.Url,
+                            ApiKey = api.ApiKeySC,
+                            Result = res.Raw,
+                            Status = res.StatusCode.ToString(),
+                            Data = res
+                        });
+
+                        if (res.StatusCode == System.Net.HttpStatusCode.OK)
+                            break;
+                    }
                 }
 
                 results.Add(r);
@@ -136,8 +157,19 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(results);
         }
 
-        public async Task<ResponseCacheModel> GetToken(RemoteAuth env)
+        private async Task<ResponseCacheModel> GetToken(RemoteAuth env, List<CheckResult> results)
         {
+            CheckResult r = new CheckResult()
+            {
+                Id = "auth",
+                Results = new List<CheckResultEnv>()
+            };
+
+            bool isfirst = results.Count == 0;
+
+            if (!isfirst)
+                r = results[0];
+
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Post,
@@ -149,12 +181,17 @@ namespace Light.Easy.Osf.Api.Controllers
                 Data = $"grant_type=client_credentials&client_id={env.ClientId}"
             });
 
+            r.Results.Add(new CheckResultEnv() { Data = res });
+
             if (res.Response == default)
             {
                 return default;
             }
 
             env.Token = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
+
+            if(isfirst)
+                results.Add(r);
 
             return env.Token;
         }
@@ -174,6 +211,8 @@ namespace Light.Easy.Osf.Api.Controllers
         public string ApiKey { get; set; }
 
         public string Status { get; set; }
+
+        public NetResult Data { get; set; }
     }
 
     public class RemoteApi : ApiConfig

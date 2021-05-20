@@ -137,6 +137,8 @@
                 res.Headers.Add(Constants.HttpHeaders.ReadHeaderCrashed, e.Message);
             }
 
+            res.Ended = DateTime.UtcNow;
+
             return res;
         }
 
@@ -255,6 +257,9 @@
 
     public class NetResult
     {
+        public DateTime Started { get; set; } = DateTime.UtcNow;
+        public DateTime Ended { get; set; }
+
         public NetRequest Request { get; set; }
 
         public string Raw { get; set; }
