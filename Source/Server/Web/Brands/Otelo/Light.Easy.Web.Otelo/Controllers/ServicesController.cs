@@ -22,8 +22,7 @@
             this.logger = logger;
         }
 
-        [HttpPost]
-        [Route("[action]")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> ValidateAddress(OperationContextTyped<Domain.Model.Validation.Address> context)
         {
             return await EasyWrapper<Domain.Model.Validation.Address>.RunAutoAsync<Domain.Model.Validation.Address, object>(async () =>
@@ -33,8 +32,7 @@
             null, null);
         }
 
-        [HttpPost]
-        [Route("[action]")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> ValidatePayment(OperationContextTyped<Domain.Model.Validation.Payment> context)
         {
             return await EasyWrapper<Domain.Model.Validation.Payment>.RunAutoAsync<Domain.Model.Validation.Payment, object>(async () =>

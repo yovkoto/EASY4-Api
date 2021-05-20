@@ -31,8 +31,7 @@
             this.optionService = optionService;
         }
 
-        [HttpPost]
-        [Route("[action]")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Basket(Tree selection) {
             List<ProductDTO> products = new List<ProductDTO>();
 

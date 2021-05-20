@@ -16,8 +16,7 @@
             this.logger = logger;
         }
 
-        [HttpGet]
-        [Route("[action]/{id}")]
+        [HttpGet("[action]/{id}")]
         public async Task<ActionResult<ContainerConfiguration>> Containers(string id)
         {
             this.logger.LogInformation($"get config: {id}");

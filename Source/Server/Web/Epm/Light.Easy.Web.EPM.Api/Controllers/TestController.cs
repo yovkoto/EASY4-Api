@@ -7,7 +7,7 @@
     public class TestController : ControllerBase
     {
         [HttpGet]
-        public object Get() 
+        public object Get()
         {
             return new { msg = "hi" };
         }

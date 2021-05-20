@@ -14,6 +14,8 @@
             {
                 services.AddSwaggerGen(c =>
                 {
+                    c.CustomSchemaIds(type => type.ToString());
+
                     c.SwaggerDoc(settings.Version, settings);
 
                     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme

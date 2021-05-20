@@ -17,18 +17,16 @@
     public class TestController : EasyBaseController
     {
         private readonly ISessionService sessionService;
-
-        private List<string> environments = new List<string>() { "test" , "dev" , "preprod" };
-
-        private Dictionary<string, RemoteAuth> auth = new Dictionary<string, RemoteAuth>();
-
-        private Dictionary<string, RemoteApi> api = new Dictionary<string, RemoteApi>();
+        private readonly List<string> environments = new List<string>() { "test", "dev", "preprod" };
+        private readonly Dictionary<string, RemoteAuth> auth = new Dictionary<string, RemoteAuth>();
+        private readonly Dictionary<string, RemoteApi> api = new Dictionary<string, RemoteApi>();
 
         public TestController(ISessionService sessionService)
         {
             this.sessionService = sessionService;
 
-            this.auth.Add(environments[0], new RemoteAuth() { 
+            this.auth.Add(environments[0], new RemoteAuth()
+            {
                 Url = "https://dxl-test.auth.eu-central-1.amazoncognito.com/oauth2/token",
                 ClientId = "2u9l40tk1qgs2i0d1e1bba7ctu",
                 Auth = "Basic MnU5bDQwdGsxcWdzMmkwZDFlMWJiYTdjdHU6MXZpNjhlaGFtZ2F1bjVuYjZ0MWk5OGltMDBza21zbjQyODhzOGRhdmh2a21kYWdrMTB0aQ=="
@@ -48,7 +46,8 @@
                 Auth = "Basic NWNvcTdxN3VncnB1MGNwMWM0aTQzYTRoaDpwNmF0c25yczF2c250cHA5NjRybjhlb3V1ZG02Ym1tb3A2Nmo5ZjkwZjBycW52bTg1dDY="
             });
 
-            this.api.Add(environments[0], new RemoteApi() { 
+            this.api.Add(environments[0], new RemoteApi()
+            {
                 Url = "https://devproxy-int-osf.tradelight.net/",
                 ApiKeyIB = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
                 ApiKeySC = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
@@ -69,9 +68,9 @@
             });
         }
 
-        [HttpGet]
-        [Route("[action]")]
-        public async Task<IActionResult> Check(string values) { 
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Check(string values)
+        {
             List<string> ids = values.Split(';').ToList();
 
             List<CheckResult> results = new List<CheckResult>();
@@ -83,7 +82,8 @@
 
             foreach (var id in ids)
             {
-                CheckResult r = new CheckResult() { 
+                CheckResult r = new CheckResult()
+                {
                     Id = id,
                     Results = new List<CheckResultEnv>()
                 };
@@ -137,9 +137,7 @@
             return Ok(results);
         }
 
-
-
-        public async Task<ResponseCacheModel> GetToken(RemoteAuth env)
+        private async Task<ResponseCacheModel> GetToken(RemoteAuth env)
         {
             var res = NetHelper.Run(new NetRequest()
             {
@@ -164,14 +162,14 @@
     }
 
     public class CheckResult
-    { 
+    {
         public string Id { get; set; }
 
         public List<CheckResultEnv> Results { get; set; }
     }
 
     public class CheckResultEnv : ApiConfig
-    { 
+    {
         public string Result { get; set; }
 
         public string ApiKey { get; set; }
@@ -180,7 +178,7 @@
     }
 
     public class RemoteApi : ApiConfig
-    { 
+    {
         public string ApiKeyIB { get; set; }
 
         public string ApiKeySC { get; set; }

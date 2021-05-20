@@ -9,16 +9,14 @@
     [Route("[controller]")]
     public class ContainerController : EasyBaseController
     {
-        [HttpGet]
-        [Route("[action]")]
+        [HttpGet("[action]")]
         [AllowAnonymous]
         public IActionResult Version()
         {
             return Ok(ContainerInfo.Get());
         }
 
-        [HttpGet]
-        [Route("[action]")]
+        [HttpGet("[action]")]
         public IActionResult Context()
         {
             return Ok(ContainerContext.Current);

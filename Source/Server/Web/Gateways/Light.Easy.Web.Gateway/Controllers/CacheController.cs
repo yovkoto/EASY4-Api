@@ -24,8 +24,7 @@ namespace Light.Easy.Web.Gateway.Controllers
             return Ok(await this.cache.GetKeys("*"));
         }
 
-        [HttpDelete]
-        [Route("[action]/{id}")]
+        [HttpDelete("[action]/{id}")]
         public async Task<IActionResult> Remove(string id)
         {
             await this.cache.RemoveAsync(id);

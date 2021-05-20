@@ -25,8 +25,7 @@
             this.bookingService = bookingService;
         }
 
-        [HttpGet]
-        [Route("[action]")]
+        [HttpGet("[action]")]
         public Task<OperationResponse> Login()
         {
             var o = DemoOrder.OteloBntProcess;
