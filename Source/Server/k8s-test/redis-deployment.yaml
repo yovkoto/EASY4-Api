@@ -3,7 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     co.elastic.logs/json.keys_under_root: "true"
-    kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+    kompose.cmd:
+      D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
       convert -o k8s-test
     kompose.version: 1.21.0 (992df58d8)
   creationTimestamp: null
@@ -20,7 +21,8 @@ spec:
     metadata:
       annotations:
         co.elastic.logs/json.keys_under_root: "true"
-        kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
+        kompose.cmd:
+          D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.test.yml
           convert -o k8s-test
         kompose.version: 1.21.0 (992df58d8)
       creationTimestamp: null
@@ -29,29 +31,27 @@ spec:
         io.kompose.service: redis
     spec:
       containers:
-      - env:
-        - name: REDIS_PASS
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: REDIS_PASS
-      - args:
-        - redis-server
-        - '--requirepass $(REDIS_PASS)'
-        image: redis:latest
-        imagePullPolicy: ""
-        livenessProbe:
-          exec:
-            command:
-            - redis-cli
-            - ping
-          failureThreshold: 3
-          periodSeconds: 30
-          timeoutSeconds: 10
-        name: redis
-        ports:
-        - containerPort: 6379
-        resources: {}
+       - name: redis
+         image: redis:latest
+         env:
+           - name: REDIS_PASS
+             valueFrom:
+               secretKeyRef:
+                 name: easy4-test-secrets
+                 key: REDIS_PASS
+         args: ["redis-server", "--requirepass $(REDIS_PASS)"]
+         imagePullPolicy: Always
+         livenessProbe:
+            exec:
+              command:
+                - redis-cli
+                - ping
+            failureThreshold: 3
+            periodSeconds: 30
+            timeoutSeconds: 10
+         ports:
+          - containerPort: 6379
+         resources: {}
       restartPolicy: Always
       serviceAccountName: ""
       volumes: null
