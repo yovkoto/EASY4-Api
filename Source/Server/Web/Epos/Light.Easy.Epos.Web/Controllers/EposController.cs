@@ -11,7 +11,6 @@
 
     [Route("[controller]")]
     [ApiController]
-    [AllowAnonymous] // TODO secure it
     public class EposController : ControllerBase
     {
         private readonly IBus bus;
