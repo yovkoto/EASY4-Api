@@ -51,21 +51,21 @@ namespace Light.Easy.Osf.Api.Controllers
 
             this.api.Add(environments[0], new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net/dxl/test/", //"https://devproxy-int-osf.tradelight.net/",
+                Url = "https://83.169.48.67:8000/dxlproxy/test/", //"https://devproxy-int-osf.tradelight.net/",
                 ApiKeyIB = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
                 ApiKeySC = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
             });
 
             this.api.Add(environments[1], new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net/dxl/dev/", //"https://devproxy-dev-osf.tradelight.net/",
+                Url = "https://83.169.48.67:8000/dxlproxy/dev/", //"https://devproxy-dev-osf.tradelight.net/",
                 ApiKeyIB = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
                 ApiKeySC = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
             });
 
             this.api.Add(environments[2], new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net/dxl/preprod/", //https://devproxy-preprod-osf.tradelight.net/",
+                Url = "https://83.169.48.67:8000/dxlproxy/stage/", //https://devproxy-preprod-osf.tradelight.net/",
                 ApiKeyIB = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
                 ApiKeySC = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
             });
