@@ -132,6 +132,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             var res = new BookableProducts();
 
+           // await this.dealerCache.Init(context.Principal);
+
+            //var r = this.dealerCache.GetBrandTest();
+
             await Task.Run(() =>
             {
                 res = ((PortfolioService)this.portfolioService).GetBookableProducts(context);
@@ -139,6 +143,16 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             return res;
         }
+
+        public async Task<BrandDTO> TransferTarriffstoProduct(OperationContext context, List<BookableProducts> products)
+        {
+            await this.dealerCache.Init(context.Principal);
+
+            var r = this.dealerCache.GetBrandTest(products);
+
+            return r;
+        }
+
 
         public async Task<PromotionList> GetPromotionsAsync(OperationContext context)
         {

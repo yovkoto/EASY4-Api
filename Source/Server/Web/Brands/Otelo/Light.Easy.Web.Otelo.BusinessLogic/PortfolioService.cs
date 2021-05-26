@@ -46,14 +46,12 @@
             return api.Data;
         }
 
-        public List<ProductDTO> GetBookableProductsTest(OperationContext context)
-        {
-            var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
+        //public List<ProductDTO> GetBookableProductsTest(OperationContext context)
+        //{
+        //    var api = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
             
-            var s = MappingProfile.MapperInstance
-                        .Map(api.Data.Tariffs, new List<ProductDTO>());
-            return s;
-        }
+        //    return ь;
+        //}
 
         public PromotionList GetPromotions(OperationContext context)
         {
