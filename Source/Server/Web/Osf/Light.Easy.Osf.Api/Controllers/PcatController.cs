@@ -8,9 +8,9 @@ namespace Light.Easy.Osf.Api.Controllers
     [Route("[controller]")]
     public class PcatController : ApiController
     {
-        private readonly IJsonDataService jsonDataService;
+        private readonly IPCatService jsonDataService;
 
-        public PcatController(IJsonDataService jsonDataService)
+        public PcatController(IPCatService jsonDataService)
         {
             this.jsonDataService = jsonDataService;
         }
@@ -19,7 +19,7 @@ namespace Light.Easy.Osf.Api.Controllers
         [Route("product/{id}")]
         public async Task<IActionResult> GetProduct(string id)
         {
-            var product = await this.jsonDataService.GetProduct(id);
+            var product = await this.jsonDataService.GetProductAsync(id);
 
             return product switch
             {

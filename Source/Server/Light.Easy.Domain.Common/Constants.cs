@@ -65,6 +65,17 @@
                 public static string EpmProductsMissing = "1x0000100";
             }
 
+            public static class Container
+            {
+                public static class Osf
+                {
+                    public static string OsfLoadBasket = "7x0100001-500";
+                    public static string OsfLoadPCatProduct = "7x0100002-500";
+                    public static string OsfMapsNull = "7x0100003-500";
+                    public static string OsfUnsupportedDocument = "7x0100004-400";
+                }
+            }
+
             public static class Customer
             {
                 public static string AtuhTokenFailed = "4x0000001";
@@ -76,6 +87,7 @@
                 public static string DocumentFailed = "5x0000002";
                 public static string DocumentOrder = "5x0000003";
                 public static string OptionMissingEpm = "5x0000004";
+                public static string InvalidLigType = "5x0000005";
             }
 
             public static class Storage
@@ -134,6 +146,7 @@
             public static string Store => "store";
             public static string Booking => "booking";
             public static string EPM => "epm";
+            public static string OSF => "osf";
             public static string Gateway => "gateway";
             public static string Log => "log";
             public static string TesterMvc => "testerMvc";
@@ -165,6 +178,12 @@
             public static string ReadHeaderCrashed = "InvalidHeader";
 
             public static string XTransaction = "X-Transaction-ID";
+        }
+
+        public static class AuthTypes
+        {
+            public static string Bearer = "Bearer";
+            public static string Basic = "Basic";
         }
 
         public static class Otelo

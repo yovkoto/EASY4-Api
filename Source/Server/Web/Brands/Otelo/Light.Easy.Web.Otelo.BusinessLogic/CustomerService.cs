@@ -132,12 +132,15 @@
                         .Run<CustomerPromotionsResponse, PromotionList>(
                             this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
 
-                    if (promotions.Ok)
+                    // not ok so reset and continue
+                    if (!promotions.Ok)
                     {
-                        contract = await this.dealerCache
-                            .GetPortfolioForCustomer(
-                                contract, (List<Promotion>)promotions.Data.GetData());
+                        promotions.Data = new PromotionList();
                     }
+
+                    contract = await this.dealerCache
+                        .GetPortfolioForCustomer(
+                            contract, (List<Promotion>)promotions.Data.GetData());
 
                     if (res.Customer.Market == EMarket.PUA)
                     {

@@ -1,0 +1,108 @@
+﻿using Light.Easy.Domain.Common.Extensions;
+using Light.Easy.Osf.Domain.Common;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Xml.Serialization;
+
+namespace Light.Easy.Osf.Domain.DocumentModels
+{
+    public class OsfOrder
+    {
+        protected MobileContractTypeDiscount[] discountField;
+
+        protected MobileContractTypeHardware[] hardwareField;
+
+        protected MobileContractTypeFees[] feesField;
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("Discount")]
+        public MobileContractTypeDiscount[] Discount
+        {
+            get
+            {
+                return this.discountField;
+            }
+            set
+            {
+                this.discountField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("Hardware")]
+        public MobileContractTypeHardware[] Hardware
+        {
+            get
+            {
+                return this.hardwareField;
+            }
+            set
+            {
+                this.hardwareField = value;
+            }
+        }
+
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute("Fees")]
+        public MobileContractTypeFees[] Fees
+        {
+            get
+            {
+                return this.feesField;
+            }
+            set
+            {
+                this.feesField = value;
+            }
+        }
+
+        [XmlIgnore]
+        public PriceArray Prices { get; set; }
+
+        public void AddFee(IOsfFee fee) {
+            ArrayExtension.Append<MobileContractTypeFees>(ref this.feesField, new MobileContractTypeFees()
+            {
+                Name = fee.Name,
+                PriceInfo = new PriceInfoType()
+                {
+                    OneTimeTotalIncTax = fee.Price
+                }
+            });
+        }
+
+        public void AddHardware(IOsfHardware hardware)
+        {
+            ArrayExtension.Append<MobileContractTypeHardware>(ref this.hardwareField, new MobileContractTypeHardware()
+            {
+                Name = hardware.Name,
+                PriceInfo = hardware.PriceInfo
+            });
+        }
+
+        public void AddDiscount(IOsfDiscount discount)
+        {
+            ArrayExtension.Append<MobileContractTypeDiscount>(ref this.discountField, new MobileContractTypeDiscount()
+            {
+                Name = discount.Name,
+                PriceInfo = discount.PriceInfo
+            });
+        }
+
+        public IOsfWithPrice Find(string key) {
+            if (this.hardwareField != null)
+                foreach (var i in this.hardwareField)
+                    if (i.Key == key)
+                        return i;
+
+            return null;
+        }
+    }
+
+    public class OsfFee : IOsfFee
+    {
+        public string Name { get; set; }
+
+        public decimal Price { get; set; }
+    }
+}

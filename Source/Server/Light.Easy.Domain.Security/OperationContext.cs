@@ -95,6 +95,10 @@
             Model = newModel
         };
 
+        protected void LoadPrincipal(HttpContext httpContext) {
+            this.Principal = EasyPrincipal.FromContext(httpContext);
+        }
+
         public static OperationContext CreateInstanceFromHttp(HttpContext httpContext, Action<OperationContext> apply = null)
         {
             OperationContext ctx = new OperationContext();

@@ -15,12 +15,12 @@
 
     internal class OrderService : IOrderService
     {
-        private readonly IJsonDataService dataService;
+        private readonly IPCatService dataService;
         private readonly ILigService ligService;
         private readonly IMapper mapper;
         private readonly ICache cache;
 
-        public OrderService(IJsonDataService dataService, ILigService ligService, IMapper mapper, ICache cache)
+        public OrderService(IPCatService dataService, ILigService ligService, IMapper mapper, ICache cache)
         {
             this.dataService = dataService;
             this.ligService = ligService;
@@ -37,7 +37,7 @@
 
             var cs = this.mapper.Map<OrderDTO, Domain.DocumentModels.cs>(orderModel); // map to lig document request model
 
-            string contractId = await this.ligService.SendDocumentCable(cs); // TODO SUPPORT ALL TYPES NOT ONLY CABLE HERE
+            string contractId = (await this.ligService.SendDocumentCable(cs)).ContractId; // TODO SUPPORT ALL TYPES NOT ONLY CABLE HERE
 
             // save to cache so we can get it when we recieve the document in document-callback from LIG
             await this.cache.SetObjectAsync(contractId, orderModel);

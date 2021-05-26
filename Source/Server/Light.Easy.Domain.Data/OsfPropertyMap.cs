@@ -15,5 +15,40 @@
         public int SourceTypeId { get; set; }
 
         public int CsType { get; set; }
+
+        [NotMapped]
+        public EOsfMapType TargetType
+        {
+            get { return (EOsfMapType)this.TargetTypeId; }
+            set { this.TargetTypeId = (int)value; }
+        }
+
+        [NotMapped]
+        public EOsfMapType SourceType
+        {
+            get { return (EOsfMapType)this.SourceTypeId; }
+            set { this.SourceTypeId = (int)value; }
+        }
+
+        [NotMapped]
+        public EOsfContractSummaryType ContractSummaryType
+        {
+            get { return (EOsfContractSummaryType)this.CsType; }
+            set { this.CsType = (int)value; }
+        }
+    }
+
+    public enum EOsfMapType
+    { 
+        Undeined = 0, Product = 1, Option = 2, Promotion = 3
+    }
+
+    public enum EOsfContractSummaryType
+    { 
+        Undefined = 0,
+        SetPrice = 1,
+        Fee = 2,
+        Bandwidth = 3,
+        Discount = 4
     }
 }

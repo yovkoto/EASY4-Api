@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Api
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.BusinessLogic;
@@ -25,7 +26,7 @@
                     .AddScoped<ISessionService, SessionService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
-                    .AddScoped<IJsonDataService, JsonDataService>()
+                    .AddScoped<IPCatService, PCatService>()
                     .AddScoped<IOrderService, OrderService>()
                     .AddScoped<IHttpHelperService, HttpHelperService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>();

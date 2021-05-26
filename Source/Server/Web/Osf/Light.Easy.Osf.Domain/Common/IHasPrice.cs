@@ -2,22 +2,16 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Light.Easy.Domain.Common.Extensions;
 
 namespace Light.Easy.Osf.Domain.Common
 {
-    public interface IHasPrice
-    {
-        PriceInfoType PriceInfo { get; set; }
-
-        PriceArray Prices { get; set; }
-    }
-
     public class PriceArray
     {
-        public int[] Values { get; set; }
+        public decimal[] Values { get; set; }
 
-        public PriceArray(int contractPeriod) {
-            this.Values = new int[contractPeriod];
+        public PriceArray(int contractPeriod, decimal value = 0) {
+            this.Values = ArrayExtension.Initialize<decimal>(contractPeriod, value);
         }
     }
 }

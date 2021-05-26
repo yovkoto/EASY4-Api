@@ -6,7 +6,7 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Fixed;
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
 
-    public interface IJsonDataService
+    public interface IPCatService
     {
         Task<FixedExportCatalogResponseModel> GetFixed();
 
@@ -14,8 +14,8 @@
 
         Task<MobileExportCatalogResponseModel> GetMobile();
 
-        Task<IEnumerable<Domain.JsonExportModels.Product>> GetAllProducts();
+        Task<IEnumerable<Domain.PCat.Product>> GetAllProducts();
 
-        Task<Domain.JsonExportModels.Product> GetProduct(string sku);
+        Task<Domain.PCat.Product> GetProductAsync(string sku);
     }
 }

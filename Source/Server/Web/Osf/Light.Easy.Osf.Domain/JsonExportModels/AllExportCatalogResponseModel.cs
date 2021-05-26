@@ -1,4 +1,4 @@
-namespace Light.Easy.Osf.Domain.JsonExportModels
+namespace Light.Easy.Osf.Domain.PCat
 {
     using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
@@ -127,10 +127,13 @@ namespace Light.Easy.Osf.Domain.JsonExportModels
         public DateTimeOffset ExpirationDate { get; set; }
 
         [JsonProperty("maf")]
-        public long Maf { get; set; }
+        public decimal Maf { get; set; }
 
         [JsonProperty("price")]
-        public long Price { get; set; }
+        public decimal Price { get; set; }
+
+        [JsonProperty("discount_period_amount")]
+        public int DiscountPeriodAmount { get; set; }
 
         [JsonProperty("initial_period")]
         public long InitialPeriod { get; set; }
@@ -219,6 +222,9 @@ namespace Light.Easy.Osf.Domain.JsonExportModels
         [JsonProperty("minimum_contract_duration")]
         public int MinimumContractDuration { get; set; }
 
+        [JsonProperty("cancellation_period")]
+        public int CancellationPeriod { get; set; }
+
         [JsonProperty("display_price_repeated")]
         public long DisplayPriceRepeated { get; set; }
 
@@ -230,6 +236,28 @@ namespace Light.Easy.Osf.Domain.JsonExportModels
 
         [JsonProperty("selectable")]
         public bool Selectable { get; set; }
+
+        [JsonProperty("summary_text")]
+        public string SummaryText { get; set; }
+
+        [JsonProperty("bandwidth_downstream_min")]
+        public decimal BandwidthDownMin { get; set; }
+
+        [JsonProperty("bandwidth_downstream_max")]
+        public decimal BandwidthDownMax { get; set; }
+
+        [JsonProperty("bandwidth_downstream_avg")]
+        public decimal BandwidthDownAvg { get; set; }
+
+        [JsonProperty("bandwidth_upstream_min")]
+        public decimal BandwidthUpMin { get; set; }
+
+        [JsonProperty("bandwidth_upstream_max")]
+        public decimal BandwidthUpMax { get; set; }
+
+        [JsonProperty("bandwidth_upstream_avg")]
+        public decimal BandwidthUpAvg { get; set; }
+
     }
 
     class SingleOrArrayConverter<T> : JsonConverter

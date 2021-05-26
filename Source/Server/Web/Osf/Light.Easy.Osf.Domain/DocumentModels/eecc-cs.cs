@@ -1,5 +1,8 @@
 ﻿using Light.Easy.Osf.Domain.Common;
+using System;
 using System.Xml.Serialization;
+using Light.Easy.Domain.Common.Extensions;
+using System.Linq;
 
 namespace Light.Easy.Osf.Domain.DocumentModels
 {
@@ -87,6 +90,24 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.fixedNetField = value;
             }
         }
+
+
+        public void AddContainer(IOsfContainer container) {
+            if (container is csFixedNet)
+                this.fixedNetField = container as csFixedNet;
+            else if (container is csMobilePostPaid)
+                this.mobilePostPaidField = container as csMobilePostPaid;
+            else if (container is CableProductType)
+            {
+                if (this.cableField == null)
+                    this.cableField = new CableContractType[0];
+
+                if (this.cableField.Length > 0)
+                    Array.Resize(ref this.cableField, this.cableField.Length + 1);
+
+                this.cableField[this.cableField.Length] = container as CableContractType;
+            }
+        }
     }
 
     /// <remarks/>
@@ -128,6 +149,25 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.skeletonContractNoField = value;
             }
         }
+
+
+        #region IOsfContainer
+        public IOsfContainer Create()
+        {
+            csMobilePostPaid t = new csMobilePostPaid()
+            {
+                subscriberField = new MobileContractType[1] { 
+                    new MobileContractType()
+                }
+            };
+
+            return t;
+        }
+
+        public IOsfOrder GetOrder() {
+            return this.subscriberField[0];
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -136,18 +176,17 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractType : IOsfOrder
+    public partial class MobileContractType : OsfOrder, IOsfOrder
     {
-
         private string mSISDNField;
 
         private MobileContractTypeTariff[] tariffField;
 
-        private MobileContractTypeDiscount[] discountField;
+        //private MobileContractTypeDiscount[] discountField;
 
-        private MobileContractTypeHardware[] hardwareField;
+        //private MobileContractTypeHardware[] hardwareField;
 
-        private MobileContractTypeFees[] feesField;
+        //private MobileContractTypeFees[] feesField;
 
         private PriceInfoType totalsField;
 
@@ -178,47 +217,47 @@ namespace Light.Easy.Osf.Domain.DocumentModels
             }
         }
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Discount")]
-        public MobileContractTypeDiscount[] Discount
-        {
-            get
-            {
-                return this.discountField;
-            }
-            set
-            {
-                this.discountField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Discount")]
+        //public MobileContractTypeDiscount[] Discount
+        //{
+        //    get
+        //    {
+        //        return this.discountField;
+        //    }
+        //    set
+        //    {
+        //        this.discountField = value;
+        //    }
+        //}
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Hardware")]
-        public MobileContractTypeHardware[] Hardware
-        {
-            get
-            {
-                return this.hardwareField;
-            }
-            set
-            {
-                this.hardwareField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Hardware")]
+        //public MobileContractTypeHardware[] Hardware
+        //{
+        //    get
+        //    {
+        //        return this.hardwareField;
+        //    }
+        //    set
+        //    {
+        //        this.hardwareField = value;
+        //    }
+        //}
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Fees")]
-        public MobileContractTypeFees[] Fees
-        {
-            get
-            {
-                return this.feesField;
-            }
-            set
-            {
-                this.feesField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Fees")]
+        //public MobileContractTypeFees[] Fees
+        //{
+        //    get
+        //    {
+        //        return this.feesField;
+        //    }
+        //    set
+        //    {
+        //        this.feesField = value;
+        //    }
+        //}
 
         /// <remarks/>
         public PriceInfoType Totals
@@ -232,6 +271,41 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.totalsField = value;
             }
         }
+
+
+        #region IOsfOrder
+        public void AddProduct(IOsfProduct product)
+        {
+            if (this.tariffField == null)
+                this.tariffField = new MobileContractTypeTariff[0];
+
+            Array.Resize(ref this.tariffField, this.tariffField.Length + 1);
+
+            this.tariffField[this.tariffField.Length - 1] = product as MobileContractTypeTariff;
+        }
+
+        public IOsfWithPrice Find(string tariff, string key) {
+            var res = base.Find(key);
+
+            if (res != null)
+                return res;
+
+            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+
+            if (t != null)
+            {
+                if (t.Key == key)
+                    return t;
+
+                if (t.Option != null)
+                    foreach (var o in t.Option)
+                        if (o.Key == key)
+                            return o;
+            }
+
+            return null;
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -257,6 +331,17 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.optionField = value;
             }
         }
+
+        #region IOsfProduct
+        public void AddOption(IOsfOption option) {
+            ArrayExtension.Append<MobileProductType>(ref this.optionField, new MobileProductType() { 
+                Name = option.Name,
+                Feature = option.Feature,
+                PriceInfo = option.PriceInfo,
+                Prices = option.Prices
+            });
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -265,7 +350,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileProductType : ProductType
+    public partial class MobileProductType : ProductType, IOsfOption
     {
         private MobileProductTypeBandwidth bandwidthField;
 
@@ -389,9 +474,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetContractType : IOsfOrder
+    public partial class FixedNetContractType : OsfOrder, IOsfOrder
     {
-
         private FixedNetContractTypePackageType packageTypeField;
 
         private bool packageTypeFieldSpecified;
@@ -402,11 +486,11 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         private FixedNetContractTypeTariff[] tariffField;
 
-        private MobileContractTypeDiscount[] discountField;
+        //private MobileContractTypeDiscount[] discountField;
 
-        private MobileContractTypeHardware[] hardwareField;
+        //private MobileContractTypeHardware[] hardwareField;
 
-        private MobileContractTypeFees[] feesField;
+        //private MobileContractTypeFees[] feesField;
 
         private PriceInfoType totalsField;
 
@@ -478,47 +562,47 @@ namespace Light.Easy.Osf.Domain.DocumentModels
             }
         }
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Discount")]
-        public MobileContractTypeDiscount[] Discount
-        {
-            get
-            {
-                return this.discountField;
-            }
-            set
-            {
-                this.discountField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Discount")]
+        //public MobileContractTypeDiscount[] Discount
+        //{
+        //    get
+        //    {
+        //        return this.discountField;
+        //    }
+        //    set
+        //    {
+        //        this.discountField = value;
+        //    }
+        //}
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Hardware")]
-        public MobileContractTypeHardware[] Hardware
-        {
-            get
-            {
-                return this.hardwareField;
-            }
-            set
-            {
-                this.hardwareField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Hardware")]
+        //public MobileContractTypeHardware[] Hardware
+        //{
+        //    get
+        //    {
+        //        return this.hardwareField;
+        //    }
+        //    set
+        //    {
+        //        this.hardwareField = value;
+        //    }
+        //}
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Fees")]
-        public MobileContractTypeFees[] Fees
-        {
-            get
-            {
-                return this.feesField;
-            }
-            set
-            {
-                this.feesField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Fees")]
+        //public MobileContractTypeFees[] Fees
+        //{
+        //    get
+        //    {
+        //        return this.feesField;
+        //    }
+        //    set
+        //    {
+        //        this.feesField = value;
+        //    }
+        //}
 
         /// <remarks/>
         public PriceInfoType Totals
@@ -532,6 +616,42 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.totalsField = value;
             }
         }
+
+
+
+        #region IOsfOrder
+        public void AddProduct(IOsfProduct product) {
+            if (this.tariffField == null)
+                this.tariffField = new FixedNetContractTypeTariff[0];
+
+            Array.Resize(ref this.tariffField, this.tariffField.Length + 1);
+
+            this.tariffField[this.tariffField.Length - 1] = product as FixedNetContractTypeTariff;
+        }
+
+        public IOsfWithPrice Find(string tariff, string key)
+        {
+            var res = base.Find(key);
+
+            if (res != null)
+                return res;
+
+            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+
+            if (t != null)
+            {
+                if (t.Key == key)
+                    return t;
+
+                if (t.Option != null)
+                    foreach (var o in t.Option)
+                        if (o.Key == key)
+                            return o;
+            }
+
+            return null;
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -560,7 +680,6 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class FixedNetContractTypeTariff : FixedNetProductType, IOsfProduct
     {
-
         private FixedNetProductType[] optionField;
 
         /// <remarks/>
@@ -576,6 +695,19 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.optionField = value;
             }
         }
+
+        #region IOsfProduct
+        public void AddOption(IOsfOption option)
+        {
+            ArrayExtension.Append<FixedNetProductType>(ref this.optionField, new FixedNetProductType()
+            {
+                Name = option.Name,
+                Feature = option.Feature,
+                PriceInfo = option.PriceInfo,
+                Prices = option.Prices
+            });
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -584,9 +716,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetProductType : ProductType
+    public partial class FixedNetProductType : ProductType, IOsfOption, IOsfBandwidth
     {
-
         private FixedNetProductTypeBandwidth bandwidthField;
 
         /// <remarks/>
@@ -601,6 +732,28 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.bandwidthField = value;
             }
         }
+
+        #region IOsfBandwidth
+        public void SetBandwidth(OsfBandWidth bandwidth) {
+            this.bandwidthField = new FixedNetProductTypeBandwidth();
+
+            this.bandwidthField.ItemsElementName = new ItemsChoiceType[] { ItemsChoiceType.Bandwidth };
+            this.bandwidthField.Items = new object[1];
+            this.bandwidthField.Items[0] = new BandwidthType() { 
+                Upstream = new BandwidthTypeUpstream() { 
+                    Min = bandwidth.UpMin,
+                    Max = bandwidth.UpMax,
+                    Avg = bandwidth.UpAvg,
+                },
+                Downstream = new BandwidthTypeDownstream()
+                {
+                    Min = bandwidth.DownMin,
+                    Max = bandwidth.DownMax,
+                    Avg = bandwidth.DownAvg,
+                }
+            };
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -844,7 +997,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class ProductType : IHasPrice
+    public partial class ProductType : IOsfWithPrice
     {
 
         private string techTypeField;
@@ -992,6 +1145,9 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         [XmlIgnore]
         public PriceArray Prices { get; set; }
+
+        [XmlIgnore]
+        public string Key { get; set; }
     }
 
     /// <remarks/>
@@ -1262,6 +1418,14 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         private RuntimeTypePeriodType periodTypeField;
 
+        public RuntimeType() { }
+
+        public RuntimeType(int amount, RuntimeTypePeriodType period = RuntimeTypePeriodType.Month) {
+            this.amountField = amount.ToString();
+
+            this.periodTypeField = period;
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType = "nonNegativeInteger")]
         public string Amount
@@ -1288,6 +1452,9 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.periodTypeField = value;
             }
         }
+
+        [XmlIgnore]
+        public int Runtime { get { return int.Parse(this.amountField); } }
     }
 
     /// <remarks/>
@@ -1394,6 +1561,14 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.oneTimeTotalIncTaxField = value;
             }
         }
+
+        public void AddSliding(int start, int? end, decimal value) {
+            ArrayExtension.Append<SlidingPriceType>(ref this.slidingPriceField, new SlidingPriceType() { 
+                StartingMonth = start.ToString(),
+                EndMonth = end.HasValue ? end.ToString() : null,
+                MonthlyPriceIncTax = value
+            });
+        }
     }
 
     /// <remarks/>
@@ -1490,7 +1665,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class CableProductType : ProductType
+    public partial class CableProductType : ProductType, IOsfOption
     {
 
         private CableProductTypeBandwidth bandwidthField;
@@ -1540,7 +1715,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeDiscount : IOsfDiscount, IHasPrice
+    public partial class MobileContractTypeDiscount : IOsfDiscount, IOsfWithPrice
     {
 
         private string nameField;
@@ -1596,6 +1771,9 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         [XmlIgnore]
         public PriceArray Prices { get; set; }
+
+        [XmlIgnore]
+        public string Key { get; set; }
     }
 
     /// <remarks/>
@@ -1604,7 +1782,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeHardware : IHasPrice, IOsfHardware
+    public partial class MobileContractTypeHardware : IOsfWithPrice, IOsfHardware
     {
 
         private string itemNoField;
@@ -1675,6 +1853,9 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         [XmlIgnore]
         public PriceArray Prices { get; set; }
+
+        [XmlIgnore]
+        public string Key { get; set; }
     }
 
     /// <remarks/>
@@ -1683,7 +1864,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeFees
+    public partial class MobileContractTypeFees : IOsfWithPrice
     {
 
         private string nameField;
@@ -1736,6 +1917,12 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.priceInfoField = value;
             }
         }
+
+        /// <summary>
+        /// dummy for interface noty needed for fees
+        /// </summary>
+        [XmlIgnore]
+        public PriceArray Prices { get; set; }
     }
 
     /// <remarks/>
@@ -1744,9 +1931,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class CableContractType : IOsfContainer
+    public partial class CableContractType : OsfOrder, IOsfContainer, IOsfOrder
     {
-
         private CableContractTypePackageType packageTypeField;
 
         private bool packageTypeFieldSpecified;
@@ -1755,11 +1941,11 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         private CableContractTypeTariff[] tariffField;
 
-        private MobileContractTypeDiscount[] discountField;
+        //private MobileContractTypeDiscount[] discountField;
 
-        private MobileContractTypeHardware[] hardwareField;
+        //private MobileContractTypeHardware[] hardwareField;
 
-        private MobileContractTypeFees[] feesField;
+        //private MobileContractTypeFees[] feesField;
 
         private PriceInfoType totalsField;
 
@@ -1817,47 +2003,47 @@ namespace Light.Easy.Osf.Domain.DocumentModels
             }
         }
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Discount")]
-        public MobileContractTypeDiscount[] Discount
-        {
-            get
-            {
-                return this.discountField;
-            }
-            set
-            {
-                this.discountField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Discount")]
+        //public MobileContractTypeDiscount[] Discount
+        //{
+        //    get
+        //    {
+        //        return this.discountField;
+        //    }
+        //    set
+        //    {
+        //        this.discountField = value;
+        //    }
+        //}
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Hardware")]
-        public MobileContractTypeHardware[] Hardware
-        {
-            get
-            {
-                return this.hardwareField;
-            }
-            set
-            {
-                this.hardwareField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Hardware")]
+        //public MobileContractTypeHardware[] Hardware
+        //{
+        //    get
+        //    {
+        //        return this.hardwareField;
+        //    }
+        //    set
+        //    {
+        //        this.hardwareField = value;
+        //    }
+        //}
 
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute("Fees")]
-        public MobileContractTypeFees[] Fees
-        {
-            get
-            {
-                return this.feesField;
-            }
-            set
-            {
-                this.feesField = value;
-            }
-        }
+        ///// <remarks/>
+        //[System.Xml.Serialization.XmlElementAttribute("Fees")]
+        //public MobileContractTypeFees[] Fees
+        //{
+        //    get
+        //    {
+        //        return this.feesField;
+        //    }
+        //    set
+        //    {
+        //        this.feesField = value;
+        //    }
+        //}
 
         /// <remarks/>
         public PriceInfoType Totals
@@ -1871,6 +2057,62 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.totalsField = value;
             }
         }
+
+
+
+
+        #region IOsfContainer
+        public IOsfContainer Create()
+        {
+            CableContractType t = new CableContractType()
+            {
+                PackageType = CableContractTypePackageType.KAI,
+                LegalPartnerId = CableContractTypeLegalPartnerId.VKD
+            };
+
+            return t;
+        }
+
+        public IOsfOrder GetOrder()
+        {
+            return this;
+        }
+
+        public IOsfWithPrice Find(string tariff, string key)
+        {
+            var res = base.Find(key);
+
+            if (res != null)
+                return res;
+
+            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+
+            if (t != null)
+            {
+                if (t.Key == key)
+                    return t;
+
+                if (t.Option != null)
+                    foreach (var o in t.Option)
+                        if (o.Key == key)
+                            return o;
+            }
+
+            return null;
+        }
+        #endregion
+
+        #region IOsfOrder
+        public void AddProduct(IOsfProduct product)
+        {
+            if (this.tariffField == null)
+                this.tariffField = new CableContractTypeTariff[0];
+
+            Array.Resize(ref this.tariffField, this.tariffField.Length + 1);
+
+            this.tariffField[this.tariffField.Length - 1] = product as CableContractTypeTariff;
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -1919,7 +2161,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class CableContractTypeTariff : CableProductType, IOsfProduct
+    public partial class CableContractTypeTariff : CableProductType, IOsfProduct, IOsfBandwidth
     {
 
         private CableProductType[] optionField;
@@ -1937,6 +2179,39 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.optionField = value;
             }
         }
+
+        #region IOsfProduct
+        public void AddOption(IOsfOption option)
+        {
+            ArrayExtension.Append<CableProductType>(ref this.optionField, new CableProductType()
+            {
+                Name = option.Name,
+                Feature = option.Feature,
+                PriceInfo = option.PriceInfo,
+                Prices = option.Prices
+            });
+        }
+        #endregion
+
+        #region IOsfBandwidth
+        public void SetBandwidth(OsfBandWidth bandwidth)
+        {
+            this.Bandwidth = new CableProductTypeBandwidth() { 
+                Upstream = new BandwidthTypeUpstream()
+                {
+                    Min = bandwidth.UpMin,
+                    Max = bandwidth.UpMax,
+                    Avg = bandwidth.UpAvg,
+                },
+                Downstream = new BandwidthTypeDownstream()
+                {
+                    Min = bandwidth.DownMin,
+                    Max = bandwidth.DownMax,
+                    Avg = bandwidth.DownAvg,
+                }
+            };
+        }
+        #endregion
     }
 
     /// <remarks/>
@@ -1947,7 +2222,6 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class csFixedNet : IOsfContainer
     {
-
         private string orderNumberField;
 
         private FixedNetContractType[] packageField;
@@ -2008,6 +2282,26 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.agreementNoField = value;
             }
         }
+
+
+        #region IOsfContainer
+        public IOsfContainer Create()
+        {
+            csFixedNet t = new csFixedNet()
+            {
+                agreementTypeField = csFixedNetAgreementType.AdditionalAgreement,
+                packageField = new FixedNetContractType[1] { 
+                    new FixedNetContractType()
+                }
+            };
+
+            return t;
+        }
+        public IOsfOrder GetOrder()
+        {
+            return this.packageField[0];
+        }
+        #endregion
     }
 
     /// <remarks/>

@@ -11,14 +11,14 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Fixed;
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Newtonsoft.Json;
-    using Product = Domain.JsonExportModels.Product;
+    using Domain.PCat;
     using System.Collections.Concurrent;
 
-    internal class JsonDataService : IJsonDataService
+    internal class PCatService : IPCatService
     {
         private const int PrefixLength = 3;
 
-        static ConcurrentDictionary<string, Product> _products = new ConcurrentDictionary<string, Product>(StringComparer.OrdinalIgnoreCase);
+        static ConcurrentDictionary<string, Domain.PCat.Product> _products = new ConcurrentDictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
 
         public async Task<CableExportCatalogResponseModel> GetCable()
             => await this.GetModel<CableExportCatalogResponseModel>(nameof(GetCable)[PrefixLength..]);
@@ -32,14 +32,14 @@
         public async Task<AllExportCatalogResponseModel> GetAll()
             => await this.GetModel<AllExportCatalogResponseModel>(nameof(GetAll)[PrefixLength..]);
 
-        public async Task<Product> GetProduct(string sku)
+        public async Task<Domain.PCat.Product> GetProductAsync(string sku)
             => (await this.GetMemProducts())
                 .Where(x => x.Key == sku)
                 .FirstOrDefault().Value;
 
-        public async Task<IDictionary<string, Product>> GetMemProducts()
+        public async Task<IDictionary<string, Domain.PCat.Product>> GetMemProducts()
         {
-            if (_products != null)
+            if (_products != null && _products.Count > 0)
             {
                 return _products;
             }
@@ -51,7 +51,7 @@
 
             return _products;
 
-            async IAsyncEnumerable<Product> ProductsAsync()
+            async IAsyncEnumerable<Domain.PCat.Product> ProductsAsync()
             {
                 var products = (await this.GetAllProducts()).ToArray();
 
@@ -62,7 +62,7 @@
             }
         }
 
-        public async Task<IEnumerable<Product>> GetAllProducts()
+        public async Task<IEnumerable<Domain.PCat.Product>> GetAllProducts()
         {
             var products = (await this.GetAll())
                 .ExportCatalogResponse

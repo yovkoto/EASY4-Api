@@ -5,32 +5,102 @@ using System.Text;
 
 namespace Light.Easy.Osf.Domain.Common
 {
-    public interface IOsfContainer
+    public enum EOsfContainerType
     { 
-    
+        undefined, Fixed, Cable, Mobile 
+    }
+
+    public interface IOsfContainer
+    {
+        IOsfContainer Create();
+
+        IOsfOrder GetOrder();
     }
 
     public interface IOsfOrder
     {
+        PriceInfoType Totals { get; set; }
+
+        void AddProduct(IOsfProduct product);
+
+        void AddHardware(IOsfHardware hardware);
+
+        void AddFee(IOsfFee fee);
+
+        PriceArray Prices { get; set; }
+
+        IOsfWithPrice Find(string tariff, string key);
     }
 
-    public interface IOsfProduct
+    public interface IOsfFee
+    { 
+        string Name { get; set; }
+
+        decimal Price { get; set; }
+    }
+
+    public interface IOsfHardware : IOsfItem, IOsfWithPrice
+    { 
+        
+    }
+
+    public interface IOsfOption : IOsfItemWithFeature, IOsfWithPrice
+    { 
+        
+    }
+
+    public interface IOsfItem
+    {
+        string Name { get; set; }
+
+        string Key { get; set; }
+    }
+
+    public interface IOsfItemWithFeature : IOsfItem
+    {
+        string[] Feature { get; set; }
+    }
+
+    public interface IOsfWithPrice
+    { 
+        PriceInfoType PriceInfo { get; set; }
+
+        PriceArray Prices { get; set; }
+    }
+
+    public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice
     {
         RuntimeType MinimumRuntime { get; set; }
 
         RuntimeType CancellationPeriod { get; set; }
+
+        string TechType { get; set; }
+
+        void AddOption(IOsfOption option);
     }
 
-    public interface IOsfHardware
+    public interface IOsfBandwidth
     {
+        void SetBandwidth(OsfBandWidth bandwidth);
     }
 
-    public interface IOsfOption
+    public class OsfBandWidth
     {
+        public decimal UpMin { get; set; }
+
+        public decimal UpMax { get; set; }
+
+        public decimal UpAvg { get; set; }
+
+        public decimal DownMin { get; set; }
+
+        public decimal DownMax { get; set; }
+
+        public decimal DownAvg { get; set; }
     }
 
-    public interface IOsfDiscount
+    public interface IOsfDiscount : IOsfItem, IOsfWithPrice
     { 
-    
+        
     }
 }

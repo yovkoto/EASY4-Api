@@ -14,6 +14,7 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -23,6 +24,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using static Light.Easy.Domain.Common.Constants;
 
     internal class LigService : ILigService
     {
@@ -70,7 +72,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<string> SendDocumentMobile(cs cs)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -115,7 +117,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<string> SendDocumentFixed(cs cs)
+        public async Task<LigDataModel> SendDocumentFixed(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -145,7 +147,7 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "001935812822",
-                            Kundenklasse = "E",
+                            Kundenklasse = "KDR",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = "krastan.petrov@lightds.de",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
@@ -254,7 +256,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<string> SendDocumentCable(cs cs)
+        public async Task<LigDataModel> SendDocumentCable(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -300,7 +302,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<string> SendDocumentTv(cs cs)
+        public async Task<LigDataModel> SendDocumentTv(cs cs)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -412,6 +414,17 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
+        public async Task<LigDataModel> SendDocument(cs cs) {
+            if (cs.FixedNet != null)
+                return await this.SendDocumentFixed(cs);
+            else if (cs.MobilePostPaid != null)
+                return await this.SendDocumentMobile(cs);
+            else if (cs.Cable != null)
+                return await this.SendDocumentCable(cs);
+            else
+                throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
+        }
+
         public async Task<string> SaveDocument(XmlElement xmlElement)
         {
             var sb = new StringBuilder(@"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
@@ -479,7 +492,7 @@
             return sb.ToString();
         }
 
-        private async Task<string> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        private async Task<string> SendRequestToLigKyci(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             OperationContextScope scope = null;
             try
@@ -546,13 +559,100 @@
                 var res = await client.SendDocumentAsync(sh, am, documentRequest);
                 return res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                throw;
+                throw e;
             }
             finally
             {
                 scope.Dispose();
+            }
+        }
+
+        private async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        {
+            LigDataModel inner = new LigDataModel();
+            try
+            {
+                Task<SendDocumentResponse1> task;
+
+                var client = await this.InitClientAsync();
+
+                using (var scope = new OperationContextScope(client.InnerChannel))
+                {
+                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                    {
+                        Headers =
+                        {
+                            { "CallbackName", this.callbackUrl },
+                            { "CallbackServiceName", this.callbackUrl },
+                            { "quellenId", "EASYPORTAL" },
+                            { "Auftraggeber", "99999999" },
+                        },
+                    };
+
+                    XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
+                    StringBuilder sb = new StringBuilder();
+                    using XmlWriter writer = XmlWriter.Create(sb);
+                    xmlserializer.Serialize(writer, cs);
+                    writer.Close();
+
+                    inner.Xml = sb.ToString();
+
+                    var doc = new XmlDocument();
+                    doc.LoadXml(sb.ToString());
+                    var el = doc.DocumentElement;
+                    var versendeDokumentInput = new VersendeDokumentInput()
+                    {
+                        kommunikationsKonfiguration = kommunikationsKonfiguration,
+                        kommunikationsAuftrag = new KommunikationsAuftrag()
+                        {
+                            version = kommunikationsAuftrag.version,
+                            applikationsId = kommunikationsAuftrag.applikationsId,
+                            MasterData = kommunikationsAuftrag.MasterData,
+                            Inhalt = kommunikationsAuftrag.Inhalt,
+                            orderModell = new OrderModellType()
+                            {
+                                Any = new XmlElement[] { el },
+                            },
+                        },
+                    };
+
+                    var documentRequest = new sendDocumentRequest()
+                    {
+                        VersendeDokumentInput = versendeDokumentInput,
+                        CallbackServiceName = this.callbackUrl,
+                    };
+
+                    var sh = new SecurityHeaderType()
+                    {
+                    };
+
+                    var am = new AppMonDetailsType()
+                    {
+                        bpId = "AAA",
+                        bpName = "BBB",
+                        callingApp = "EASYPORTAL",
+                        initiator = "ME",
+                        boId = "0",
+                    };
+
+                    task = client.SendDocumentAsync(sh, am, documentRequest);
+                }
+
+                var res = await task;
+
+                inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+
+                return inner;
+                //res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+            finally
+            {
             }
         }
 

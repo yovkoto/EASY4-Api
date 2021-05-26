@@ -6,16 +6,25 @@
 
     public interface ILigService
     {
-        Task<string> SendDocumentMobile(cs cs);
+        Task<LigDataModel> SendDocumentMobile(cs cs);
 
-        Task<string> SendDocumentFixed(cs cs);
+        Task<LigDataModel> SendDocumentFixed(cs cs);
 
-        Task<string> SendDocumentCable(cs cs);
+        Task<LigDataModel> SendDocumentCable(cs cs);
 
-        Task<string> SendDocumentTv(cs cs);
+        Task<LigDataModel> SendDocumentTv(cs cs);
+
+        Task<LigDataModel> SendDocument(cs cs);
 
         Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId);
 
         Task<string> SaveDocument(XmlElement element);
+    }
+
+    public class LigDataModel
+    {
+        public string ContractId { get; set; }
+
+        public string Xml { get; set; }
     }
 }

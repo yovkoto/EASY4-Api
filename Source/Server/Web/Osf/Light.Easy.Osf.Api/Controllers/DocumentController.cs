@@ -3,6 +3,7 @@
     using System;
     using System.Text.Json.Serialization;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Models;
@@ -17,6 +18,7 @@
     public class DocumentController : ApiController
     {
         private readonly ILigService ligService;
+        private readonly ICache cache;
         private readonly ILogger<DocumentController> logger;
         private readonly IOrderService orderService;
         private readonly IContractSummaryService contractSummaryService;
@@ -24,12 +26,14 @@
         public DocumentController(
             ILigService ligService,
             IOrderService orderService,
+            ICache cache,
             IContractSummaryService contractSummaryService,
             ILogger<DocumentController> logger)
         {
             this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
+            this.cache = cache;
             this.contractSummaryService = contractSummaryService;
         }
 
@@ -40,7 +44,7 @@
         }
 
         [HttpGet("[action]")]
-        public async Task<string> SendTestMobile()
+        public async Task<LigDataModel> SendTestMobile()
         {
             var cs = new cs()
             {
@@ -251,7 +255,7 @@
         }
 
         [HttpGet("[action]")]
-        public async Task<string> SendTestCable()
+        public async Task<LigDataModel> SendTestCable()
         {
             var cs = new cs()
             {
@@ -510,7 +514,7 @@
         }
 
         [HttpGet("[action]")]
-        public async Task<string> SendTestFixed()
+        public async Task<LigDataModel> SendTestFixed()
         {
             var cs = new cs()
             {
@@ -536,11 +540,20 @@
         }
 
         [HttpPost("[action]")]
-        // public async Task<IActionResult> Process(ProcessDTO process)
-        public async Task<IActionResult> Process(Tree selection)
+        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false)
         {
-            var t = await this.contractSummaryService.PrepareForParty(selection);
-            return Ok(t);
+            var res = await this.contractSummaryService.Prepare(context.Unwrap(HttpContext));
+
+            if (go)
+            {
+                var output = await this.ligService.SendDocument(res.cs);
+
+                res.Lig = output;
+            }
+
+            return Ok(res);
+            //var t = await this.contractSummaryService.PrepareForParty(selection);
+            //return Ok(t);
         }
 
         [HttpPost("[action]")]

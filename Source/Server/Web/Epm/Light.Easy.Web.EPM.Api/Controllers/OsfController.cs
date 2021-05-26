@@ -6,6 +6,7 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using Light.Easy.Web.EPM.BusinessLogic;
+    using Light.Easy.Domain.Data;
 
     public class OsfController : EasyBaseController
     {
@@ -22,7 +23,7 @@
 
         [HttpGet]
         [Route("propertymap")]
-        public ActionResult<IEnumerable<BrandDTO>> GetOsfPropertyMaps()
+        public ActionResult<IEnumerable<OsfPropertyMap>> GetOsfPropertyMaps()
             => this.Ok(this.service.GetPropertyMaps());
     }
 }

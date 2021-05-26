@@ -148,26 +148,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return brand;
         }
 
-        //public async Task<BrandDTO> GetBrandCustomer(ContractDTO contract,
-        //    List<Promotion> promotions)
-        //{
-        //    BrandDTO brand = await this.cache.GetObjectAsync<BrandDTO>(this.GetKeyCustomer(contract.msisdn));
-
-        //    if (brand != null)
-        //        return brand;
-
-        //    if (contract != null)
-        //        foreach (var t in contract.bookableProducts)
-        //            this.ProcessNewCustomerProduct(brand, t);
-
-        //    foreach (var p in promotions)
-        //        this.ProcessPromotion(brand, p);
-
-        //    await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.msisdn), brand);
-
-        //    return brand;
-        //}
-
         void PrepareNewCustomerProducts(BrandDTO brand,
             List<ProductDTO> tariffs)
         {
@@ -193,10 +173,36 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         });
                     }
 
+                    ProductDTO prod = null;
+
+                    if (t.CreditDebitType == ECreditDebitType.prepaid)
+                    {
+                        prod = new ProductDTO()
+                        {
+                            Id = t.Id,
+                            Bookable = true,
+                            CreditDebitType = t.CreditDebitType,
+                            BusinessCases = EBusinessCase.bnt,
+                            ActivationType = EActivationType.actDefault,
+                            ActivationFee = t.ActivationFee,
+                            MonthlyFee = t.MonthlyFee,
+                            Options = epm.Options,
+                            Hardware = new List<HardwareDTO>()
+                        };
+
+                        // is suitable for portation 
+                        if (t.Mnp)
+                            prod.ActivationType |= EActivationType.portDefault;
+
+                        brand.Products.Add(prod);
+
+                        continue;
+                    }
+
                     // iterate through hardware
                     foreach (var h in hardware)
                     {
-                        var prod = brand.Products.Where(x => x.Id == t.Id && x.HardwareIds.Contains(h.Id)).FirstOrDefault();
+                        prod = brand.Products.Where(x => x.Id == t.Id && x.HardwareIds.Contains(h.Id)).FirstOrDefault();
 
                         // product is not added, so create a new one
                         if (prod == null)
@@ -218,6 +224,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                                 prod.ActivationType |= EActivationType.portDefault;
 
                             brand.Products.Add(prod);
+                        }
+                        else
+                        {
+                            prod.Hardware.Add(h);
                         }
 
                         // not given for booking of any kind in epm so 
