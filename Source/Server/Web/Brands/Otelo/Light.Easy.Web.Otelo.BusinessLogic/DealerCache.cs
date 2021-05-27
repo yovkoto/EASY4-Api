@@ -210,7 +210,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                             ActivationType = EActivationType.actDefault,
                             ActivationFee = t.ActivationFee,
                             MonthlyFee = t.MonthlyFee,
-                            Options = epm.Options,
+                            Options = t.Options,
                             Hardware = new List<HardwareDTO>()
                         };
 
@@ -226,7 +226,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     foreach (var h in hardware)
                     {
                         var prod = brand.Products.Where(x => x.Id == t.Id && x.HardwareIds.Contains(h.Id)).FirstOrDefault();
-
+                        h.Options = t.Options;
                         // product is not added, so create a new one
                         if (prod == null)
                         {
