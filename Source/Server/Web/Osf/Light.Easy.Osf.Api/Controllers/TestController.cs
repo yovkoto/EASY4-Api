@@ -72,7 +72,7 @@ namespace Light.Easy.Osf.Api.Controllers
         }
 
         [HttpGet("[action]")]
-        public async Task<IActionResult> Check(string values)
+        public async Task<IActionResult> Check(string values, string originator = "EasyPortal")
         {
             List<string> ids = values.Split(';').ToList();
 
@@ -98,7 +98,7 @@ namespace Light.Easy.Osf.Api.Controllers
                     var res = NetHelper.Run(new NetRequest()
                     {
                         Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfinstalledbase/v3/search/installedbase?id={id}&originator=easyportal&correlationId=123456",
+                        Url = $"{api.Url}osfinstalledbase/v3/search/installedbase?id={id}&originator={originator}&correlationId=123456",
                         Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
                             { "x-api-key", api.ApiKeyIB }
@@ -117,7 +117,7 @@ namespace Light.Easy.Osf.Api.Controllers
                     res = NetHelper.Run(new NetRequest()
                     {
                         Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfcustomersearch/v3/search/legacy/mobile?originator=easyportal&correlationId=1233321123321&id={id}",
+                        Url = $"{api.Url}osfcustomersearch/v3/search/legacy/mobile?originator={originator}&correlationId=1233321123321&id={id}",
                         Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
                             { "x-api-key", api.ApiKeySC }
