@@ -72,7 +72,7 @@ namespace Light.Easy.Osf.Api.Controllers
         }
 
         [HttpGet("[action]")]
-        public async Task<IActionResult> Check(string values, string originator = "EasyPortal")
+        public async Task<IActionResult> Check(string values, string originator = "easyportal")
         {
             List<string> ids = values.Split(';').ToList();
 
@@ -82,6 +82,9 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 this.GetToken(a.Value);
             }
+
+            NetResult res = null;
+            List<string> urls = new List<string>();
 
             foreach (var id in ids)
             {
@@ -95,43 +98,53 @@ namespace Light.Easy.Osf.Api.Controllers
                 {
                     var api = this.api[a.Key];
 
-                    var res = NetHelper.Run(new NetRequest()
+                    urls = "search/installedbase;legacy/search/installedbase;installedbase".Split(';').ToList();
+
+                    foreach (var url in urls)
                     {
-                        Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfinstalledbase/v3/search/installedbase?id={id}&originator={originator}&correlationId=123456",
-                        Headers = new Dictionary<string, string>() {
+                        res = NetHelper.Run(new NetRequest()
+                        {
+                            Method = HttpMethod.Get,
+                            Url = $"{api.Url}osfinstalledbase/v3/{url}?id={id}&originator={originator}&correlationId=123456",
+                            Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
                             { "x-api-key", api.ApiKeyIB }
                         },
-                        ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                    });
+                            ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
+                        });
 
-                    r.Results.Add(new CheckResultEnv()
-                    {
-                        Url = res.Request.Url,
-                        Result = res.Raw,
-                        ApiKey = api.ApiKeyIB,
-                        Status = res.StatusCode.ToString()
-                    });
+                        r.Results.Add(new CheckResultEnv()
+                        {
+                            Url = res.Request.Url,
+                            Result = res.Raw,
+                            ApiKey = api.ApiKeyIB,
+                            Status = res.StatusCode.ToString()
+                        });
+                    }
 
-                    res = NetHelper.Run(new NetRequest()
+                    urls = "search;search/legacy;search/legacy/mobile;search/legacy/cable;search/legacy/fixed".Split(';').ToList();
+
+                    foreach (var url in urls)
                     {
-                        Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfcustomersearch/v3/search/legacy/mobile?originator={originator}&correlationId=1233321123321&id={id}",
-                        Headers = new Dictionary<string, string>() {
+                        res = NetHelper.Run(new NetRequest()
+                        {
+                            Method = HttpMethod.Get,
+                            Url = $"{api.Url}osfcustomersearch/v3/{url}?originator={originator}&correlationId=1233321123321&id={id}",
+                            Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
                             { "x-api-key", api.ApiKeySC }
                         },
-                        ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                    });
+                            ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
+                        });
 
-                    r.Results.Add(new CheckResultEnv()
-                    {
-                        Url = res.Request.Url,
-                        ApiKey = api.ApiKeySC,
-                        Result = res.Raw,
-                        Status = res.StatusCode.ToString()
-                    });
+                        r.Results.Add(new CheckResultEnv()
+                        {
+                            Url = res.Request.Url,
+                            ApiKey = api.ApiKeySC,
+                            Result = res.Raw,
+                            Status = res.StatusCode.ToString()
+                        });
+                    }
                 }
 
                 results.Add(r);
