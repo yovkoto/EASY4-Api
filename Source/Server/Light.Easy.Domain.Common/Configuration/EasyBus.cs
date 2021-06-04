@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Shared.Configuration
+﻿namespace Light.Easy.Domain.Common.Configuration
 {
     public class EasyBus : ConfigWithConnection
     {
@@ -6,4 +6,12 @@
 
         public MessageData MessageData { get; set; }
     }
+
+    public enum EBrokerType
+    {
+        NotConfigurated,
+        Rabbit,
+        AzureServiceBus
+    }
+
 }

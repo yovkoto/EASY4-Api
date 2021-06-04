@@ -3,7 +3,7 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using MassTransit;
     using System;
     using System.Threading.Tasks;

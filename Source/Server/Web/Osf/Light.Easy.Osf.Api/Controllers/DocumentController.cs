@@ -552,8 +552,6 @@
             }
 
             return Ok(res);
-            //var t = await this.contractSummaryService.PrepareForParty(selection);
-            //return Ok(t);
         }
 
         [HttpPost("[action]")]

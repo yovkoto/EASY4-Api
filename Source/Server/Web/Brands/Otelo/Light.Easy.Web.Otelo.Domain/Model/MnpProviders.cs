@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model
 {
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Linq;

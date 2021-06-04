@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Context
 {
+    /*
     using Light.Easy.Domain.Shared.Configuration;
     using Light.Easy.Domain.Shared.Error;
     using System.Collections.Generic;
@@ -24,4 +25,5 @@
             this.Configuration = config;
         }
     }
+    */
 }

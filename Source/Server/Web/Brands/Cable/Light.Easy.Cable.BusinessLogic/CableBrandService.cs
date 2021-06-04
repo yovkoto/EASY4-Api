@@ -5,7 +5,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
     using Light.Easy.Cable.Domain.Model;

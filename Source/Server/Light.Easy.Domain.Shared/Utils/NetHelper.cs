@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    /*
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Context;
     using Newtonsoft.Json;
@@ -272,4 +273,5 @@
 
         public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
     }
+    */
 }

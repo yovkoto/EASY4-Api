@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models.Info
 {
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Context;
     using System.Reflection;
 

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Shared.Configuration
+﻿namespace Light.Easy.Domain.Common.Configuration
 {
     using Light.Easy.Domain.Common;
     using System.Collections.Generic;

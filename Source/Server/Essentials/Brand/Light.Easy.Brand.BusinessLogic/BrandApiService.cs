@@ -8,7 +8,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;

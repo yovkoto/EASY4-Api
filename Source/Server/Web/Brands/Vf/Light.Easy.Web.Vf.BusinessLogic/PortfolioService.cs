@@ -4,7 +4,7 @@
     using System.Security.Principal;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
 
     public class PortfolioService : IPortfolioService
     {

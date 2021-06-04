@@ -3,7 +3,7 @@ namespace Light.Easy.Web.Otelo.Messaging
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using MassTransit.Definition;

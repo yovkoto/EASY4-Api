@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using System.Collections.Generic;
 
     public class PortfolioProperty

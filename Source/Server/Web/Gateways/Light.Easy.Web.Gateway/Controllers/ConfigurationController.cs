@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Web.Gateway.Controllers
 {
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Controllers;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
+    using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
 
     public class ConfigurationController : ApiController
     {

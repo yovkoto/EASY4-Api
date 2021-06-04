@@ -6,8 +6,8 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Infrastructure;
-    using Light.Easy.Domain.Shared.Configuration;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Middleware;
     using MassTransit;
@@ -18,7 +18,6 @@
     using Microsoft.Extensions.Hosting;
     using Newtonsoft.Json;
     using Light.Easy.Domain.Web.Extensions;
-    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
     using Serilog;
     using MassTransit.MessageData;
     using MassTransit.Azure.ServiceBus.Core.Configurators;
@@ -37,6 +36,9 @@
     using Newtonsoft.Json.Serialization;
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Configuration;
+    using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
 
     public class EasyStartupBase
     {

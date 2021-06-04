@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
     using System;
 
@@ -124,6 +125,19 @@
                 ClientId = msisdn
             };
             return o;
+        }
+
+        public void React(object data) {
+            if (this.Reaction.Type == EOperationResponse.Callback)
+            {
+                NetHelper.Run(new NetRequest()
+                {
+                    Method = System.Net.Http.HttpMethod.Post,
+                    Url = this.Reaction.Url,
+                    ContentType = Constants.HttpContentType.ApplicationJson,
+                    Data = data
+                });
+            }
         }
     }
 

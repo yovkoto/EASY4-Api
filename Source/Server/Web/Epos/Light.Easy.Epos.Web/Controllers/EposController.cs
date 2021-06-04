@@ -14,6 +14,7 @@
     public class EposController : ControllerBase
     {
         private readonly IBus bus;
+
         private readonly ILogger<EposController> logger;
 
         public EposController(IBus bus, ILogger<EposController> logger)
@@ -37,6 +38,7 @@
         public async Task<Stream> MakeSyncRequest(EposRequest<string> request)
         {
             var client = this.bus.CreateRequestClient<IEposStartRequestMessage<string>>();
+
             using var req = client.Create(new
             {
                 CorrelationId = NewId.NextGuid(),
@@ -45,6 +47,7 @@
             });
 
             var response = await req.GetResponse<IEposResponseMessage>();
+            
             return await response.Message.Xml.Value;
         }
     }

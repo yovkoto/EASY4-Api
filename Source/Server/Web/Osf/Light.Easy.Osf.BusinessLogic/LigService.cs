@@ -466,22 +466,32 @@
                 });
 
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
                 var savedId = response.Message.Id;
 
-                var orderDto = await this.cache.GetAndRemoveObjectAsync<OrderDTO>(contractId);
-                if (orderDto != null)
+                var csCache = new ContractSummaryCache(contractId);
+
+                csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
+
+                if(csCache == null)
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
+
+                if (csCache != null)
                 {
-                    await this.bus.Send<IAddDocumentToOrder>(new
+                    var document = new Document()
                     {
-                        orderId = orderDto.Id,
-                        document = new Document()
-                        {
-                            Name = docName,
-                            Content = base64Pdf,
-                            ContentType = "application/pdf",
-                            Type = Easy.Domain.Common.Enums.EDocumentType.contract
-                        }
-                    });
+                        Name = docName,
+                        Content = base64Pdf,
+                        ContentType = "application/pdf",
+                        Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                    };
+
+                    await this.bus.Send<IAddDocumentToOrder>(document);
+
+                    if (csCache.Context.Reaction != null)
+                    {
+                        csCache.Context.React(document);
+                    }
                 }
             }
             catch (Exception ex)
@@ -572,6 +582,7 @@
         private async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             LigDataModel inner = new LigDataModel();
+
             try
             {
                 Task<SendDocumentResponse1> task;
@@ -645,7 +656,6 @@
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
                 return inner;
-                //res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
             }
             catch (Exception e)
             {

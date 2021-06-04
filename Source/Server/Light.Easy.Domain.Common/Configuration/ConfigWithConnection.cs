@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Shared.Configuration
+﻿namespace Light.Easy.Domain.Common.Configuration
 {
     public class ConfigWithConnection
     {

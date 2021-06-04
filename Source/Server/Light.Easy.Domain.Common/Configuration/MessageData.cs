@@ -1,5 +1,11 @@
-﻿namespace Light.Easy.Domain.Shared.Configuration
+﻿namespace Light.Easy.Domain.Common.Configuration
 {
+    public enum EMessageDataType
+    {
+        InMemory,
+        AzureBlob
+    }
+
     public class MessageData
     {
         public EMessageDataType Type { get; set; }

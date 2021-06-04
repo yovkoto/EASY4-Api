@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Context;
@@ -69,7 +70,7 @@
             }
             catch (EasyException aex)
             {
-                ContainerContext.Current.Logger.Error(aex,"");
+                ContainerContext.Current.Logger.Error(aex, "");
 
                 e = aex;
             }

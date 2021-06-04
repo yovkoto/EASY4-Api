@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Messaging;
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Shared.Context;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;

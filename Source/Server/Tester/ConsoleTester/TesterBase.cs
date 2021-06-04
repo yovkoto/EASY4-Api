@@ -1,10 +1,8 @@
 ﻿namespace ConsoleTester
 {
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using System.Collections.Generic;
-    using static Light.Easy.Domain.Shared.Configuration.EasyConfiguration;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using System.Reflection;
@@ -12,6 +10,8 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Light.Easy.Domain.Common.Context;
+    using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
 
     public abstract class TesterBase
     {
@@ -34,9 +34,9 @@
                     { ConfigurationProperties.DefaultSurname, "Bovi" },
                     { ConfigurationProperties.DefaultTariff, "55" },
                 };
-            config.Global.Containers = new List<Light.Easy.Domain.Shared.Configuration.EasyContainer>
+            config.Global.Containers = new List<Light.Easy.Domain.Common.Configuration.EasyContainer>
                     {
-                        new Light.Easy.Domain.Shared.Configuration.EasyContainer() { Key = "epm", Url = "http://localhost:5001" }
+                        new Light.Easy.Domain.Common.Configuration.EasyContainer() { Key = "epm", Url = "http://localhost:5001" }
                     };
             config.Local = new ContainerConfiguration()
             {
@@ -61,9 +61,9 @@
                         clientSecret = "87BZfmQ4YBvNKBvN"
 
                 */
-                Interfaces = new List<Light.Easy.Domain.Shared.Configuration.EasyConnection>() {
+                Interfaces = new List<Light.Easy.Domain.Common.Configuration.EasyConnection>() {
                         key == BrandKeys.Otelo ?
-                        new Light.Easy.Domain.Shared.Configuration.EasyConnection() {
+                        new Light.Easy.Domain.Common.Configuration.EasyConnection() {
                             Id = InterfaceKeys.ApiBrand,
                             Url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
                             Username = "otelo-easy",
@@ -72,7 +72,7 @@
                             ClientSecret = "sxUtTU6NvUbTFzSS"
                         }
                         :
-                        new Light.Easy.Domain.Shared.Configuration.EasyConnection() {
+                        new Light.Easy.Domain.Common.Configuration.EasyConnection() {
                             Id = InterfaceKeys.ApiBrand,
                             Url = "https://devproxy-int-kabel.tradelight.net",
                             Username = "PM019501",

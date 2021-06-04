@@ -452,7 +452,8 @@ create table epm.OsfPropertyMap
 );
 
 
-select * from booking.mnp;
+select * from epm.OsfPropertyMap;
+select * from epm.[option];
 
 /*log*/
 create table [log].[WebRequest]
@@ -518,8 +519,6 @@ delete from [easy4_raw].epm.[ProductProperty] where productId in (select id from
 delete from [easy4_raw].epm.[hardware] where brandId  = @brandId;
 delete from [easy4_raw].epm.[option] where brandId  = @brandId;
 delete from [easy4_raw].epm.product where brandId  = @brandId;
-
-
 
 insert into [easy4_raw].epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType ) 
 select l_key, name, monthly_fee, activation_fee, @brandId, CreditDebit_id from otelo_Raw..epm_act_product where brand_id = @brandId;
@@ -714,7 +713,7 @@ insert into epm.Brand(id, [key], name) values(4, 'dsl', 'DSL');
 insert into epm.Brand(id, [key], name) values(5, 'unity', 'Unity media');
 set identity_insert epm.Brand off; 
 
-
+o
 set identity_insert epm.Product on; 
 insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(1, 1, 't_1', 'Tariff 1', 1999, 1, 3);
 insert into epm.Product(id, brandId, [key], name, activationFee, creditDebitType, businessCases) values(2, 1, 't_2', 'Tariff 2', 2999, 1, 3);
@@ -848,31 +847,22 @@ select top 20  * from [log].[Journal];
 select top 100 * from [log].[WebRequest] where url like '%tariff/initiate%' order by id desc;
 select top 10  * from [log].[WebRequest] where id > 1051 and url like '%auth%' order by id desc;
 select top 20  * from [log].[WebRequest] where 1 = 1 and id > 270 order by id desc;
-select top 10 * from [log].[WebRequest] where 1 = 1 order by id desc;
+select top 20 * from [log].[WebRequest] where 1 = 1 and url like '%initiate%' order by id desc;
+select top 10 * from otelo_portaldataneu..sys_log_middleware_daily order by l_changed desc;
 select top 150 * from [log].[Journal] where 1 = 1 order by id desc;
 select top 10 * from [log].[WebRequest] where operationId = '8A537B3D-9F6A-4999-9745-ABFB45B4F4B7' order by id desc;
 select top 10 * from [log].[WebRequest] where id > 179 and httpCode <> 200 order by id desc;
 select top 10 * from [log].[WebRequest] where id in (187, 191) order by id desc;
 select top 10 * from [log].[WebRequest] where id > 45 and id < 49 order by id desc;
-
-select * from epm.product
-select * from booking.process;
-select * from booking.[order];
-select * from booking.mnp;
-
-select * from easy4_raw.epm.osfpropertymap;
-
-select * from otelo_portaldataneu..sys_login where username = '99999999-284' order by l_changed desc;
-
-select * from otelo_Raw..activation_order order by l_changed desc;
-where process_id = 'ApplyHardware';
+select * from otelo_Raw..epm_act_product where brand_id = 1;
 
 select top 20  * 
 from [log].[WebRequest] w
 where 
 		1 = 1 
 	--and id > 3150
-	and url like '%topup%'
+	and url like '%initiate%'
+	and request like '%hardware[_]class%'
 	--and response like '%HW%'
 	--and httpCode = 200
 order by id desc

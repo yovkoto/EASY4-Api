@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -30,6 +31,7 @@
         private readonly IOrderService orderService;
         private readonly ICache cache;
         private readonly IPCatService pcatService;
+        private readonly ILigService ligService;
 
         private ContainerCache containerCache;
 
@@ -40,13 +42,31 @@
 
         public ContractSummaryService(IOrderService orderService,
             IPCatService pcatService,
-            ICache cache)
+            ICache cache,
+            ILigService ligService)
         {
             this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
             this.cache = cache;
+            this.ligService = ligService;
 
             this.containerCache = new ContainerCache(this.cache);
+        }
+
+        public async Task<ContractSummaryResult> Process(OperationContext context, bool sendToLig)
+        {
+            var result = await this.Prepare(context);
+
+            if (sendToLig)
+            {
+                var data = await this.ligService.SendDocument(result.cs);
+
+                await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
+
+                result.Lig = data;
+            }
+
+            return result;
         }
 
         public async Task<ContractSummaryResult> Prepare(OperationContext context)
@@ -83,7 +103,6 @@
                 Headers = new Dictionary<string, string>
                 {
                     {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
-                    //{Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                 },
                 Data = order.Selection
             });
@@ -144,9 +163,9 @@
             };
 
         async Task Process(IOsfContainer container, OrderDTO order) {
-            var basket = this.LoadBasket(order);
+            this.basket = this.LoadBasket(order);
 
-            foreach (var product in basket)
+            foreach (var product in this.basket)
             {
                 var csOrder = container.GetOrder();
 
@@ -353,100 +372,6 @@
                     DownMax = source.BandwidthDownMax,
                     DownAvg = source.BandwidthDownAvg,
                 });
-            }
-        }
-
-        public async Task<object> PrepareForParty(Tree selection)
-        {
-            var basketResponse = NetHelper.Run(new NetRequest()
-            {
-                Method = HttpMethod.Post,
-                Url = "http://localhost:5001/product/basket",
-                Headers = new Dictionary<string, string>
-                {
-                    {"Authorization","Bearer eyJhbGciOiJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGRzaWctbW9yZSNobWFjLXNoYTI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic3lzIiwiaHR0cDovL3NjaGVtYXMub3RlbG8uZGUvY2xhaW1zL3Byb2ZpbGUvdm8vcmV0YWlsZXJOYW1lIjoibGlnaHRkcyIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3ZvaWQiOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3Zwa24iOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL2Zudm9pZCI6Ijk5OTk5OTk5IiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiUG9ydGFsQWRtaW5pc3RyYXRvciJ9.sY6ioMuD6DolvtS7HJubtTcSYLY-odPlUT6tW2fQo0s"}
-                },
-                Data = selection
-            });
-
-            SelectionsTree selectionsTree;
-            List<List<(string OsfKey, string Id)>> osfKeys;
-            if (basketResponse.StatusCode == HttpStatusCode.OK)
-            {
-                var deserialized = JsonConvert.DeserializeObject<IEnumerable<ProductDTO>>(basketResponse.Raw);
-
-                osfKeys = deserialized
-                    .Select(x => x.Hardware
-                        .Select(h => (
-                            h.OsfKey,
-                            h.Id
-                        ))
-                        .Concat(x.Options
-                            .Select(h => (
-                            h.OsfKey,
-                            h.Id
-                        )))
-                        .Append((
-                            x.OsfKey,
-                            x.Id
-                        )).ToList())
-                        .ToList();
-
-                selectionsTree = JsonConvert.DeserializeObject<SelectionsTree>("{\"Selections\": " + JsonConvert.SerializeObject(selection) + "}");
-
-                // UpdateSelection(selectionsTree, osfKeys);
-                // var updateSelection = this.orderService.UpdateOrder(selection);
-
-                var t1 = selectionsTree.Selections.OrderBFS().ToList();
-                var t2 = selectionsTree.Selections.OrderDFS().ToList();
-
-                List<object> wwwww = new List<object>();
-                foreach (var keys in osfKeys)
-                {
-                    foreach (var x in keys)
-                    {
-                        var obj = await this.pcatService.GetProductAsync(x.OsfKey);
-
-                        wwwww.Add(obj);
-                    }
-                }
-            }
-
-            var res = NetHelper.Run(new NetRequest()
-            {
-                Method = HttpMethod.Get,
-                Url = "http://localhost:5001/osf/propertymap",
-                Headers = new Dictionary<string, string>
-                {
-                    {"Authorization","Bearer eyJhbGciOiJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGRzaWctbW9yZSNobWFjLXNoYTI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic3lzIiwiaHR0cDovL3NjaGVtYXMub3RlbG8uZGUvY2xhaW1zL3Byb2ZpbGUvdm8vcmV0YWlsZXJOYW1lIjoibGlnaHRkcyIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3ZvaWQiOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3Zwa24iOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL2Zudm9pZCI6Ijk5OTk5OTk5IiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiUG9ydGFsQWRtaW5pc3RyYXRvciJ9.sY6ioMuD6DolvtS7HJubtTcSYLY-odPlUT6tW2fQo0s"}
-                },
-            });
-
-            OsfPropertyMapModel[] propertyMap;
-            if (res.StatusCode == HttpStatusCode.OK)
-            {
-                propertyMap = JsonConvert.DeserializeObject<OsfPropertyMapModel[]>(res.Raw);
-                // return default;
-            }
-
-            return default;
-
-            void UpdateSelection(SelectionsTree selections, IEnumerable<(string OsfKey, string Id)> data)
-            {
-                DFS(selections.Selections);
-
-                void DFS(TreeK<Selection> node)
-                {
-                    foreach (var child in node.children)
-                    {
-                        DFS(child);
-                    }
-
-                    if (node.value.id != "root")
-                    {
-                        node.value.id = data.FirstOrDefault(x => x.Id.Contains(node.value.id)).OsfKey;
-                    }
-                }
             }
         }
     }
