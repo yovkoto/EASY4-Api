@@ -200,13 +200,17 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Epos.BusinessLog
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Epos.BusinessLogic.Abstractions", "Web\Epos\Light.Easy.Epos.BusinessLogic.Abstractions\Light.Easy.Epos.BusinessLogic.Abstractions.csproj", "{4C0FB7F2-0658-44D1-982C-FF6D66C17A40}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Booking", "Data\Migrations\Light.Easy.Migrations.Booking\Light.Easy.Migrations.Booking.csproj", "{E185A3B9-62BC-46BD-8801-791C582B2BEA}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Booking", "Data\Migrations\Light.Easy.Migrations.Booking\Light.Easy.Migrations.Booking.csproj", "{E185A3B9-62BC-46BD-8801-791C582B2BEA}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Migrations", "Migrations", "{E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Epm", "Data\Migrations\Light.Easy.Migrations.Epm\Light.Easy.Migrations.Epm.csproj", "{B92BEDC5-13EB-48D7-BF36-D30883E47C00}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Epm", "Data\Migrations\Light.Easy.Migrations.Epm\Light.Easy.Migrations.Epm.csproj", "{B92BEDC5-13EB-48D7-BF36-D30883E47C00}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Executor", "Data\Migrations\Light.Easy.Migrations.Executor\Light.Easy.Migrations.Executor.csproj", "{733B517A-2A3E-45F3-A09F-A224C1165F6E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Executor", "Data\Migrations\Light.Easy.Migrations.Executor\Light.Easy.Migrations.Executor.csproj", "{733B517A-2A3E-45F3-A09F-A224C1165F6E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Connectivity", "Connectivity", "{94C211A6-3915-4120-812E-9A2D7C694BAB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Connectivity.Domain", "Essentials\Connectivity\Light.Easy.Connectivity.Domain\Light.Easy.Connectivity.Domain.csproj", "{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -522,6 +526,10 @@ Global
 		{733B517A-2A3E-45F3-A09F-A224C1165F6E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{733B517A-2A3E-45F3-A09F-A224C1165F6E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{733B517A-2A3E-45F3-A09F-A224C1165F6E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -609,6 +617,8 @@ Global
 		{E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE} = {9E5F104F-4245-4D4B-81D9-2D182F09318C}
 		{B92BEDC5-13EB-48D7-BF36-D30883E47C00} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
 		{733B517A-2A3E-45F3-A09F-A224C1165F6E} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
+		{94C211A6-3915-4120-812E-9A2D7C694BAB} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
