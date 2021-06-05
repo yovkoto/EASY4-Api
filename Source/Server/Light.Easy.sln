@@ -212,6 +212,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Connectivity", "Connectivit
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Connectivity.Domain", "Essentials\Connectivity\Light.Easy.Connectivity.Domain\Light.Easy.Connectivity.Domain.csproj", "{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Connectivity.BusinessLogic", "Essentials\Connectivity\Light.Easy.Connectivity.BusinessLogic\Light.Easy.Connectivity.BusinessLogic.csproj", "{3ACFC473-7E52-4D31-937D-74F231501B41}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -530,6 +532,10 @@ Global
 		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3ACFC473-7E52-4D31-937D-74F231501B41}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3ACFC473-7E52-4D31-937D-74F231501B41}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3ACFC473-7E52-4D31-937D-74F231501B41}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3ACFC473-7E52-4D31-937D-74F231501B41}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -619,6 +625,7 @@ Global
 		{733B517A-2A3E-45F3-A09F-A224C1165F6E} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
 		{94C211A6-3915-4120-812E-9A2D7C694BAB} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
 		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
+		{3ACFC473-7E52-4D31-937D-74F231501B41} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
