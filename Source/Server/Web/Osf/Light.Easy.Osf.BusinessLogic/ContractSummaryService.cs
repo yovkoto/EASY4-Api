@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Context;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Selections;

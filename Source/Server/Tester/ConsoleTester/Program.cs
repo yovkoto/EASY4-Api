@@ -80,17 +80,39 @@
             try
             {
                 string connectionString = "Endpoint=sb://easy4-test.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=BlrhQSPsb/OG8WQ+Yyl7w19YxFa5LI4Fp1TpY4pK6aQ=";
-                string topicName = "internal.post.transactionhistory";
+                string topicName = "internal.post.transaction";
+                //"internal.post.transactionhistory";
                 //string msg = "{\"messageType\": [ \"urn:message:MassTransit.Tests:ValueMessage\" ], \"message\": {     \"changed\": \"2021-05-07T08:42:45.21Z\",    \"started\": \"2021-05-07T08:42:45.21Z\",    \"ended\": \"2021-05-07T08:42:45.21Z\",    \"parentId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",    \"container\": \"string\",    \"username\": \"masssssss\",    \"request\": \"string\",    \"response\": \"string\",    \"requestHeaders\": \"string\",    \"responseHeaders\": \"string\",    \"httpCode\": 0,    \"method\": \"string\",    \"detailCode\": \"string\",    \"url\": \"string\"  }}";
 
                 var msg = new ServiceBusModel()
                 {
-                    Message = new Light.Easy.Connectivity.Domain.ContractManager.CreateTransactionHistory() { 
-                        Date = DateTime.Now,
-                        HistoryTypeId = 1,
-                        Text = "Oje"
+                    Message = new Light.Easy.Connectivity.Domain.ContractManager.CreateTransaction()
+                    {
+                        Market = "Postpaid",
+                        MSISDN = "01771231233",
+                        AccountId = "99999999",
+                        Stack = "Mobile",
+                        ProcessId = Guid.NewGuid(),
+                        OrderId = Guid.NewGuid(),
+                        Status = "ok",
+                        Brand = "vf",
+                        ContractId = "123",
+                        LastUpdateDateTime = DateTime.Now,
+                        CustomerName = "Stevo",
+                        TransDateTime = DateTime.Now,
+                        UserId = Guid.NewGuid(),
+                        TransDisplayName = "test"
                     }
                 };
+
+                //var msg1 = new ServiceBusModel()
+                //{
+                //    Message = new Light.Easy.Connectivity.Domain.ContractManager.PostTransactionHistoryModel() { 
+                //        Date = DateTime.Now,
+                //        HistoryTypeId = 1,
+                //        Text = "Sofia"
+                //    }
+                //};
 
                 await using (ServiceBusClient client = new ServiceBusClient(connectionString))
                 {
@@ -100,7 +122,7 @@
                     //m.TimeToLive = TimeSpan.FromMinutes(15);
                     //m.ContentType = "application/json";
                     //m.ContentType = "application/vnd.masstransit+json";
-                    for (int i = 0; i < 5; i++)
+                    for (int i = 0; i < 50; i++)
                     {
                         await sender.SendMessageAsync(m);
                     }

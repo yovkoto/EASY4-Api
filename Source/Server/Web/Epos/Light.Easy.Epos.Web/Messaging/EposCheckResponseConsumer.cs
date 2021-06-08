@@ -30,6 +30,7 @@
                 if (!isLocked)
                 {
                     await this.cache.SetObjectAsync(EposCheckResponseConsumerLock, true);
+
                     Stream res = await this.eposClientService.CheckForResponse();
 
                     if (res != null)
