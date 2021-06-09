@@ -91,7 +91,7 @@
             return this.result;
         }
 
-        List<ProductDTO> LoadBasket(OrderDTO order) 
+        List<ProductDTO> LoadBasket(OrderDTO order)
         {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
@@ -161,7 +161,8 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        async Task Process(IOsfContainer container, OrderDTO order) {
+        async Task Process(IOsfContainer container, OrderDTO order)
+        {
             this.basket = this.LoadBasket(order);
 
             foreach (var product in this.basket)
@@ -182,8 +183,10 @@
 
                     await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
 
-                    if(this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                    if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                    {
                         csProduct.AddOption(csOption);
+                    }
                 }
 
                 csOrder.AddHardware(csHardware);
@@ -191,10 +194,16 @@
                 csOrder.AddProduct(csProduct);
 
                 foreach (var m in this.containerCache.Maps)
+                {
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
+                    {
                         this.ApplyPrice(csOrder, csProduct.Key, m);
+                    }
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth)
+                    {
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
+                    }
+                }
 
                 this.Calculate(csOrder);
 
@@ -202,7 +211,8 @@
             }
         }
 
-        private void Calculate(IOsfOrder order, object entry = null) {
+        private void Calculate(IOsfOrder order, object entry = null)
+        {
             if (entry == null)
             {
                 order.Totals = new PriceInfoType();
@@ -229,6 +239,7 @@
                             var all = current as object[];
 
                             if (all != null)
+                            {
                                 for (int i = 0; i < all.Length; i++)
                                 {
                                     if (all[i] is IOsfWithPrice)
@@ -238,6 +249,7 @@
                                         this.Calculate(order, all[i]);
                                     }
                                 }
+                            }
                         }
                         else
                         {
@@ -250,19 +262,22 @@
                         }
                     }
                 }
-                catch (Exception e) {
+                catch (Exception e)
+                {
                     System.Diagnostics.Trace.WriteLine(e);
                 }
             }
         }
 
-        private void CalculateObject(IOsfOrder order, IOsfWithPrice price) {
+        private void CalculateObject(IOsfOrder order, IOsfWithPrice price)
+        {
             this.ApplySlidingPrices(price.PriceInfo, price.Prices);
 
             this.ApplyTotals(order, price.PriceInfo, price.Prices);
         }
 
-        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items) {
+        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
+        {
             if (source != null)
             {
                 target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
@@ -276,12 +291,17 @@
             }
         }
 
-        private void ApplySlidingPrices(PriceInfoType price, PriceArray items) {
+        private void ApplySlidingPrices(PriceInfoType price, PriceArray items)
+        {
             if (price == null)
+            {
                 price = new PriceInfoType();
+            }
 
             if (items == null)
+            {
                 return;
+            }
 
             decimal prev = decimal.MinValue;
             decimal cur = 0;
@@ -307,16 +327,20 @@
             IOsfOrder order,
             string targetId,
             string sourceId,
-            IOsfOption option) 
+            IOsfOption option)
         {
 
             if (this.containerCache.Maps == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfMapsNull);
+            }
 
             var map = this.containerCache.Maps.Where(x => x.TargetId == targetId && x.SourceId == sourceId).FirstOrDefault();
 
             if (map == null)
+            {
                 return true;
+            }
 
             if (map.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
             {
@@ -342,12 +366,16 @@
 
             //tyarget not found - probably not booked at all
             if (target == null)
+            {
                 return;
+            }
 
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
             for (int i = 0; i < source.DiscountPeriodAmount; i++)
+            {
                 target.Prices.Values[i] += source.Maf;
+            }
 
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
         }
@@ -363,7 +391,8 @@
             if (target is IOsfBandwidth)
             {
                 var i = target as IOsfBandwidth;
-                i.SetBandwidth(new OsfBandWidth() { 
+                i.SetBandwidth(new OsfBandWidth()
+                {
                     UpMin = source.BandwidthUpMin,
                     UpMax = source.BandwidthUpMax,
                     UpAvg = source.BandwidthUpAvg,
@@ -387,7 +416,9 @@
             var pcat = await pcatService.GetProductAsync(osfKey);
 
             if (pcat == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
+            }
 
             if (item is IOsfItem)
             {
@@ -428,11 +459,17 @@
         public static EOsfContainerType GetContainerType(this IOsfContainer container)
         {
             if (container is csFixedNet)
+            {
                 return EOsfContainerType.Fixed;
+            }
             else if (container is csMobilePostPaid)
+            {
                 return EOsfContainerType.Mobile;
+            }
             else
+            {
                 return EOsfContainerType.Cable;
+            }
         }
     }
 }

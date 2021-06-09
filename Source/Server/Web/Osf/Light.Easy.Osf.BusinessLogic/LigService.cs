@@ -22,6 +22,7 @@
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
     using MassTransit;
+    using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using static Light.Easy.Domain.Common.Constants;
@@ -34,8 +35,9 @@
         private readonly ILogger<LigService> logger;
         private readonly IBus bus;
         private readonly ICache cache;
+        private readonly IHostingEnvironment hostingEnv;
 
-        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
         {
             this.settings = settings.CurrentValue;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
@@ -44,6 +46,7 @@
             this.logger = logger;
             this.bus = bus;
             this.cache = cache;
+            this.hostingEnv = hostingEnv;
         }
 
         public async Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId)
@@ -414,15 +417,24 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<LigDataModel> SendDocument(cs cs) {
+        public async Task<LigDataModel> SendDocument(cs cs)
+        {
             if (cs.FixedNet != null)
+            {
                 return await this.SendDocumentFixed(cs);
+            }
             else if (cs.MobilePostPaid != null)
+            {
                 return await this.SendDocumentMobile(cs);
+            }
             else if (cs.Cable != null)
+            {
                 return await this.SendDocumentCable(cs);
+            }
             else
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
+            }
         }
 
         public async Task<string> SaveDocument(XmlElement xmlElement)
@@ -469,28 +481,33 @@
 
                 var savedId = response.Message.Id;
 
-                var csCache = new ContractSummaryCache(contractId);
-
-                csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
-
-                if(csCache == null)
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
-
-                if (csCache != null)
+                if (!this.hostingEnv.IsEnvironment("PreTest"))
                 {
-                    var document = new Document()
-                    {
-                        Name = docName,
-                        Content = base64Pdf,
-                        ContentType = "application/pdf",
-                        Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
-                    };
+                    var csCache = new ContractSummaryCache(contractId);
 
-                    await this.bus.Send<IAddDocumentToOrder>(document);
+                    csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
 
-                    if (csCache.Context.Reaction != null)
+                    if (csCache == null)
                     {
-                        csCache.Context.React(document);
+                        throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
+                    }
+
+                    if (csCache != null)
+                    {
+                        var document = new Document()
+                        {
+                            Name = docName,
+                            Content = base64Pdf,
+                            ContentType = "application/pdf",
+                            Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                        };
+
+                        await this.bus.Send<IAddDocumentToOrder>(document);
+
+                        if (csCache.Context.Reaction != null)
+                        {
+                            csCache.Context.React(document);
+                        }
                     }
                 }
             }

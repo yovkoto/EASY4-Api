@@ -10,7 +10,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
         public string ContractId { get; set; }
 
-        public ContractSummaryCache(string contractId, OperationContext context = null) {
+        public ContractSummaryCache(string contractId, OperationContext context = null)
+        {
             this.ContractId = contractId;
             this.Context = context;
         }

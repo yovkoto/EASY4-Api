@@ -23,26 +23,32 @@
 
         private readonly ICache cache;
 
-        public ContainerCache(ICache cache) 
+        public ContainerCache(ICache cache)
         {
             this.cache = cache;
 
-            if(this.cache != null)
+            if (this.cache != null)
+            {
                 this.Init();
+            }
         }
 
-        void Init() {
+        void Init()
+        {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
             if (c == null)
             {
                 this.LoadPropertyMap();
             }
-            else 
+            else
+            {
                 this.Maps = c.Maps;
+            }
         }
 
-        void LoadPropertyMap() {
+        void LoadPropertyMap()
+        {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
             var res = NetHelper.Run(new NetRequest()
@@ -63,7 +69,8 @@
             }
         }
 
-        void Save() {
+        void Save()
+        {
             this.cache.SetObjectAsync(this);
         }
     }
