@@ -30,6 +30,8 @@
                     .AddScoped<IOrderService, OrderService>()
                     .AddScoped<IHttpHelperService, HttpHelperService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>();
+            
+            services.AddControllers().AddXmlDataContractSerializerFormatters();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
