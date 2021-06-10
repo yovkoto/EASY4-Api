@@ -118,7 +118,7 @@
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
 
-            if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
+            if (this.env.IsDevelopment() || this.env.IsEnvironment("Test") || this.env.IsEnvironment("PreTest"))
             {
                 services.AddSwaggerSetup(this.configuration);
             }
