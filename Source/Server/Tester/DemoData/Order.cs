@@ -31,18 +31,18 @@
          */
 
         public static Address AddressMyCologne => new Address() {
-            street = "Vogelsanger Str.",
-            nr = "126",
-            zip = "50823",
-            city = "Köln"
+            Street = "Vogelsanger Str.",
+            Nr = "126",
+            Zip = "50823",
+            City = "Köln"
         };
 
         public static Address AddressMagmaInt => new Address()
         {
-            street = "Ferdinand-Braun-Platz",
-            nr = "1",
-            zip = "40549",
-            city = "Düsseldorf"
+            Street = "Ferdinand-Braun-Platz",
+            Nr = "1",
+            Zip = "40549",
+            City = "Düsseldorf"
         };
 
         public static CustomerLogin OteloLoginPrepaid => new CustomerLogin
@@ -191,12 +191,12 @@
                    var root = new TreeK<Selection>(new Selection());
                    {
                        var node0 = root.AddChild(new Selection
-                       { id = "5" });
+                       { Id = "5" });
                        {
                            var node1 = node0.AddChild(new Selection
-                           { id = HardwareClasses.items[0].id });
+                           { Id = HardwareClasses.items[0].Id });
 
-                           node1.AddChild(new Selection() { id = "3030631" });
+                           node1.AddChild(new Selection() { Id = "3030631" });
                        }
                    }
                    return root;
@@ -214,12 +214,12 @@
                    var root = new TreeK<Selection>(new Selection());
                    {
                        var node0 = root.AddChild(new Selection
-                       { id = "4" });
+                       { Id = "4" });
                        {
                            var node1 = node0.AddChild(new Selection
-                           { id = HardwareClasses.items[4].id });
+                           { Id = HardwareClasses.items[4].Id });
 
-                           node1.AddChild(new Selection() { id = "3030631" });
+                           node1.AddChild(new Selection() { Id = "3030631" });
                        }
                    }
                    return root;
@@ -234,8 +234,8 @@
             Selections =
                ((Func<TreeK<Selection>>)(() =>
                {
-                   var root = new TreeK<Selection>(new Selection() { id = "root" });
-                   root.AddChild(new Selection() { id = "3031131" });
+                   var root = new TreeK<Selection>(new Selection() { Id = "root" });
+                   root.AddChild(new Selection() { Id = "3031131" });
                    //root.AddChild(new Selection() { id = "3030631" });
                    return root;
                }))()
@@ -258,7 +258,7 @@
                var root = new TreeK<Selection>(new Selection());
                {
                    var node0 = root.AddChild(new Selection
-                   { id = "8" });
+                   { Id = "8" });
                }
                return root;
            }))()
@@ -276,11 +276,11 @@
             Created = DateTime.Now,
             Customer = CustomerBntInt,
             Selection = new Tree() { 
-                children= new List<Tree>() {
+                Children= new List<Tree>() {
                     new Tree("55") {
-                        children = new List<Tree>() {
-                            new Tree(HardwareClasses.items[0].id) {
-                                children = new List<Tree>() {
+                        Children = new List<Tree>() {
+                            new Tree(HardwareClasses.items[0].Id) {
+                                Children = new List<Tree>() {
                                     new Tree("3031131")
                                 }
                             }
@@ -314,10 +314,10 @@
                            var root = new TreeK<Selection>(new Selection());
                            {
                                var node0 = root.AddChild(new Selection
-                               { id = "55" });
+                               { Id = "55" });
                                {
                                    node0.AddChild(new Selection
-                                   { id = HardwareClasses.items[0].id, name = "Sub " });
+                                   { Id = HardwareClasses.items[0].Id, Name = "Sub " });
                                }
                            }
                            return root;
@@ -340,13 +340,13 @@
                            var root = new TreeK<Selection>(new Selection());
                            {
                                var node0 = root.AddChild(new Selection
-                               { id = "kip100" });
+                               { Id = "kip100" });
                                {
                                    var node1 = node0.AddChild(new Selection
-                                   { id = "homebox", name = "HomeBox Fritz!Box 6490" });
+                                   { Id = "homebox", Name = "HomeBox Fritz!Box 6490" });
                                    {
-                                       node1.AddChild(new Selection() { id = "option-premium-2mon" });
-                                       node1.AddChild(new Selection() { id = "mobile-euro-flat" });
+                                       node1.AddChild(new Selection() { Id = "option-premium-2mon" });
+                                       node1.AddChild(new Selection() { Id = "mobile-euro-flat" });
                                    }
                                }
                            }

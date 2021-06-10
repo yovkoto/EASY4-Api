@@ -26,9 +26,9 @@
             {
                 Model = new Easy.Domain.Shared.Models.Address()
                 {
-                    city = context.Message.City,
-                    zip = context.Message.Zip,
-                    street = context.Message.Street
+                    City = context.Message.City,
+                    Zip = context.Message.Zip,
+                    Street = context.Message.Street
                 }
             });
 

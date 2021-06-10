@@ -74,6 +74,7 @@
                     public static string OsfMapsNull = "7x0100003-500";
                     public static string OsfUnsupportedDocument = "7x0100004-400";
                     public static string OsfCacheProblem = "7x0100005-500";
+                    public static string OsfEmptyData = "7x0100006-500";
                 }
             }
 

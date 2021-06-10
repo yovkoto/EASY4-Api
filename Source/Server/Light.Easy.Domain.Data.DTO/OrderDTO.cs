@@ -93,8 +93,8 @@
             var value = serializer.Deserialize(reader) as JObject;
             var v1 = new Selection
             {
-                id = (string)value["id"],
-                name = (string)value["name"],
+                Id = (string)value["id"],
+                Name = (string)value["name"],
             };
 
             var tree = new TreeK<Selection>(v1);
@@ -115,8 +115,8 @@
                 {
                     var selection = new Selection
                     {
-                        id = (string)child["id"],
-                        name = (string)child["name"],
+                        Id = (string)child["id"],
+                        Name = (string)child["name"],
                     };
 
                     ReadChilds(node.AddChild(selection), child as JObject);
@@ -138,12 +138,12 @@
             void WriteChilds(JsonWriter node, TreeK<Selection> tree)
             {
                 writer.WriteStartObject();
-                writer.WritePropertyName(nameof(tree.value.id));
-                writer.WriteValue(tree.value.id);
-                if (tree.value.id != "root")
+                writer.WritePropertyName(nameof(tree.value.Id));
+                writer.WriteValue(tree.value.Id);
+                if (tree.value.Id != "root")
                 {
-                    writer.WritePropertyName(nameof(tree.value.name));
-                    writer.WriteValue(tree.value.name);
+                    writer.WritePropertyName(nameof(tree.value.Name));
+                    writer.WriteValue(tree.value.Name);
 
                     writer.WritePropertyName(nameof(tree.value.Description));
                     writer.WriteValue(tree.value.Description);

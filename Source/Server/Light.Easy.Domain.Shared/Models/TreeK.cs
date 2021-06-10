@@ -8,10 +8,10 @@
     {
         public Tree(string id = "root")
         {
-            this.id = id;
+            this.Id = id;
         }
 
-        public List<Tree> children { get; set; } = new List<Tree>();
+        public List<Tree> Children { get; set; } = new List<Tree>();
     }
 
     public class TreeK<T>

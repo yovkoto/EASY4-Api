@@ -518,7 +518,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 {
                     // if null then for all
                     var criteriaHardware = p.CriteriaHardware == null || p.CriteriaHardware.Count() == 0 ?
-                        HardwareClasses.items.Select(x => x.id).ToList() : p.CriteriaHardware;
+                        HardwareClasses.items.Select(x => x.Id).ToList() : p.CriteriaHardware;
 
                     foreach (var h in criteriaHardware)
                     {

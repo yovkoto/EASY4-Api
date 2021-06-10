@@ -75,10 +75,10 @@
                     DFS(child);
                 }
 
-                if (node.value.id != "root")
+                if (node.value.Id != "root")
                 {
                     var model = data
-                   .Where(x => x.Sku.Contains(node.value.id))
+                   .Where(x => x.Sku.Contains(node.value.Id))
                    .Select(x => new SelectionRawData
                    {
                        id = x.Sku,
@@ -163,15 +163,15 @@
                     DFS(child);
                 }
 
-                if (node.value.id != "root" && rawData.Any(x => x.id.Contains(node.value.id)))
+                if (node.value.Id != "root" && rawData.Any(x => x.id.Contains(node.value.Id)))
                 {
-                    node.value.id = rawData.FirstOrDefault(x => x.id.Contains(node.value.id)).id;
-                    node.value.Price = tempData[node.value.id];
+                    node.value.Id = rawData.FirstOrDefault(x => x.id.Contains(node.value.Id)).id;
+                    node.value.Price = tempData[node.value.Id];
 
-                    var modelWithUpdatedProps = rawData.FirstOrDefault(x => x.id.Contains(node.value.id));
+                    var modelWithUpdatedProps = rawData.FirstOrDefault(x => x.id.Contains(node.value.Id));
 
                     node.value.Type = modelWithUpdatedProps.packageSubtypeId;
-                    node.value.name = modelWithUpdatedProps.displayNameCart;
+                    node.value.Name = modelWithUpdatedProps.displayNameCart;
                 }
             }
         }

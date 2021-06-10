@@ -32,7 +32,7 @@
 
                 var tariff = new CableContractTypeTariff()
                 {
-                    Name = prodVal.name,
+                    Name = prodVal.Name,
                     TechType = "Dummy",// TODO
                     CancellationPeriod = new RuntimeType() // TODO
                     {
@@ -76,7 +76,7 @@
                     }
                 }
 
-                tariff.Feature = opts.Select(x => x.name).ToArray();
+                tariff.Feature = opts.Select(x => x.Name).ToArray();
 
                 tariff.Option = new CableProductType[opts.Count];
 
@@ -86,8 +86,8 @@
                     tariff.Option[optIdx] = new CableProductType()
                     {
                         TechType = "Dummy",
-                        Name = opt.name,
-                        Feature = new string[] { opt.name },
+                        Name = opt.Name,
+                        Feature = new string[] { opt.Name },
                         MinimumRuntime = new RuntimeType() // TODO
                         {
                             Amount = "0",
@@ -121,7 +121,7 @@
                 cableContractType.Hardware = allHardware
                     .Select(x => new MobileContractTypeHardware()
                     {
-                        Name = x.name
+                        Name = x.Name
                     })
                     .ToArray();
             }

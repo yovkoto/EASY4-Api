@@ -42,10 +42,10 @@
 
             op.Model = new Address()
             {
-                zip = "66113",
-                street = "Schillstr.",
-                nr = "3",
-                city = "Saarbrücken"
+                Zip = "66113",
+                Street = "Schillstr.",
+                Nr = "3",
+                City = "Saarbrücken"
             };
 
             var address = brand.GetAddress(op);
@@ -54,15 +54,15 @@
             {
                 Selections =
                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                        { id = "root", name = "root" },
+                        { Id = "root", Name = "root" },
                                 new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                { id = "04G", name = "Red Internet & Phone 100 Cableeee" },
+                                { Id = "04G", Name = "Red Internet & Phone 100 Cableeee" },
                                     new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                    { id = "H3B", name = "HomeBox Fritz!Box 649000" },
+                                    { Id = "H3B", Name = "HomeBox Fritz!Box 649000" },
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                        { id = "DV2:BON", name = "HD Premium Cable" }),
+                                        { Id = "DV2:BON", Name = "HD Premium Cable" }),
                                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection
-                                        { id = "FM2:024", name = "Mobile & Euro-Flatttt" })))),
+                                        { Id = "FM2:024", Name = "Mobile & Euro-Flatttt" })))),
                 Customer = new CustomerDTO()
                 {
                     Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
@@ -79,12 +79,12 @@
                     },
                     Address = new Address()
                     {
-                        zip = "38448",
-                        city = "Wolfsburg",
-                        street = "Bartenslebenring",
-                        district = "Tiergartenbreite",
-                        nr = "11",
-                        id = "4622098"
+                        Zip = "38448",
+                        City = "Wolfsburg",
+                        Street = "Bartenslebenring",
+                        District = "Tiergartenbreite",
+                        Nr = "11",
+                        Id = "4622098"
                     },
                     Billing = new OrderBilling()
                     {
@@ -98,12 +98,12 @@
                             },
                             Address = new Address()
                             {
-                                zip = "38448",
-                                city = "Wolfsburg",
-                                street = "Bartenslebenring",
-                                district = "Tiergartenbreite",
-                                nr = "11",
-                                id = "4622098"
+                                Zip = "38448",
+                                City = "Wolfsburg",
+                                Street = "Bartenslebenring",
+                                District = "Tiergartenbreite",
+                                Nr = "11",
+                                Id = "4622098"
                             }
                         },
                         accountHolder = new PersonAddress()
@@ -116,12 +116,12 @@
                             },
                             Address = new Address()
                             {
-                                zip = "38448",
-                                city = "Wolfsburg",
-                                street = "Bartenslebenring",
-                                district = "Tiergartenbreite",
-                                nr = "11",
-                                id = "4622098"
+                                Zip = "38448",
+                                City = "Wolfsburg",
+                                Street = "Bartenslebenring",
+                                District = "Tiergartenbreite",
+                                Nr = "11",
+                                Id = "4622098"
                             },
                             Email = "dummy@avarto.de"
                         },
@@ -142,12 +142,12 @@
                         },
                         address = new Address()
                         {
-                            zip = "38448",
-                            city = "Wolfsburg",
-                            street = "Bartenslebenring",
-                            district = "Tiergartenbreite",
-                            nr = "11",
-                            id = "4622098"
+                            Zip = "38448",
+                            City = "Wolfsburg",
+                            Street = "Bartenslebenring",
+                            District = "Tiergartenbreite",
+                            Nr = "11",
+                            Id = "4622098"
                         }
                     }
                 },

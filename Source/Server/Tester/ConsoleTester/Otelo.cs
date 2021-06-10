@@ -162,7 +162,7 @@
 
             p = await brandOtelo.Test(context);
 
-            (context.Model as ProcessDTO).Orders[0].Selection.children[0].children[0].children.Add(new Tree("1111"));
+            (context.Model as ProcessDTO).Orders[0].Selection.Children[0].Children[0].Children.Add(new Tree("1111"));
 
             p = await brandOtelo.Test(context);
         }

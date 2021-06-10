@@ -11,6 +11,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.BusinessLogic.Models;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -542,7 +543,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false)
         {
-            var res = await this.contractSummaryService.Prepare(context.Unwrap(HttpContext));
+            var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             if (go)
             {

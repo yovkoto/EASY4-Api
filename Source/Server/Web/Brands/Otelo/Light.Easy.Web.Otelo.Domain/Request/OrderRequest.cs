@@ -40,7 +40,7 @@
 
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault)
-                market = this.GetMarket(data.Selection.children[0].id);
+                market = this.GetMarket(data.Selection.Children[0].Id);
             else
                 market = this.customer.Market;
 
@@ -55,10 +55,10 @@
                     Password = data.Customer.Password,
                     Address = new Model.Base.Address()
                     {
-                        Nr = data.Customer.Address.nr,
-                        Street = data.Customer.Address.street,
-                        Zip = data.Customer.Address.zip,
-                        City = data.Customer.Address.city
+                        Nr = data.Customer.Address.Nr,
+                        Street = data.Customer.Address.Street,
+                        Zip = data.Customer.Address.Zip,
+                        City = data.Customer.Address.City
                     }
                 },
                 Payment = new Model.Base.Payment()
@@ -191,21 +191,21 @@
             else
             {
                 // product/hardware
-                options = tree.children[0].children[0];
+                options = tree.Children[0].Children[0];
 
-                target.Id = int.Parse(tree.children[0].id);
+                target.Id = int.Parse(tree.Children[0].Id);
 
-                if (tree.children[0].children[0].id != HardwareClasses.SIMONLY)
+                if (tree.Children[0].Children[0].Id != HardwareClasses.SIMONLY)
                     target.HardwareInfo = new Model.Store.Hardware()
                     {
-                        HardwareClassName = tree.children[0].children[0].id,
+                        HardwareClassName = tree.Children[0].Children[0].Id,
                         Imei = order.Config.Imei
                     };
             }
 
-            foreach (var o in options.children)
+            foreach (var o in options.Children)
             {
-                var epm = this.epmPortfolio.Options.Where(x => x.Id == o.id).FirstOrDefault();
+                var epm = this.epmPortfolio.Options.Where(x => x.Id == o.Id).FirstOrDefault();
 
                 if (epm == null)
                     throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
@@ -217,7 +217,7 @@
 
                     target.Promotions.Add(new Model.Promotion()
                     {
-                        Id = int.Parse(o.id)
+                        Id = int.Parse(o.Id)
                     });
                 }
                 else
@@ -227,7 +227,7 @@
 
                     target.Options.Add(new Model.Store.TariffOption()
                     {
-                        Id = o.id
+                        Id = o.Id
                     });
                 }
             }

@@ -14,7 +14,7 @@
 
         Task<LigDataModel> SendDocumentTv(cs cs);
 
-        Task<LigDataModel> SendDocument(cs cs);
+        Task<LigDataModel> SendDocument(object csModel);
 
         Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId);
 

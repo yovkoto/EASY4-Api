@@ -104,26 +104,26 @@
                     {
                         var p = oo.Products.ElementAt(i);
 
-                        var stillOrdered = order.Selection.children.Where(x => x.id == p.ProductId).FirstOrDefault();
+                        var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
 
                         if (stillOrdered == null)
                             oo.Products.Remove(p);
                     }
 
-                foreach (var product in order.Selection.children)
+                foreach (var product in order.Selection.Children)
                 {
                     if (oo.Products == null)
                         oo.Products = new List<Product>();
 
-                    var targetProduct = oo.Products.Where(x => x.ProductId == product.id).FirstOrDefault();
+                    var targetProduct = oo.Products.Where(x => x.ProductId == product.Id).FirstOrDefault();
 
                     // product is not present
                     if (targetProduct == null)
                     {
                         targetProduct = new Product()
                         {
-                            ProductId = product.id,
-                            HardwareId = product.children[0].id,
+                            ProductId = product.Id,
+                            HardwareId = product.Children[0].Id,
                             Options = new List<Option>()
                         };
 
@@ -137,22 +137,22 @@
                             {
                                 var p = targetProduct.Options.ElementAt(i);
 
-                                var stillOrdered = product.children[0].children.Where(x => x.id == p.OptionId).FirstOrDefault();
+                                var stillOrdered = product.Children[0].Children.Where(x => x.Id == p.OptionId).FirstOrDefault();
 
                                 if (stillOrdered == null)
                                     targetProduct.Options.Remove(p);
                             }
                     }
 
-                    foreach (var option in product.children[0].children)
+                    foreach (var option in product.Children[0].Children)
                     {
-                        var targetOption = targetProduct.Options.Where(x => x.OptionId == option.id).FirstOrDefault();
+                        var targetOption = targetProduct.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
 
                         // not found so add
                         if (targetOption == null)
                             targetProduct.Options.Add(new Option()
                             {
-                                OptionId = option.id
+                                OptionId = option.Id
                             });
                     }
                 }

@@ -8,17 +8,8 @@ namespace Light.Easy.Osf.BusinessLogic.Abstractions
 
     public interface IContractSummaryService
     {
-        Task<ContractSummaryResult> Process(OperationContext context, bool sendToLig);
+        Task<object> Process(OperationContext context, bool sendToLig);
 
-        Task<ContractSummaryResult> Prepare(OperationContext context);
-    }
-
-    public class ContractSummaryResult
-    {
-        public LigDataModel Lig { get; set; }
-
-        public List<string> DebugInformation { get; set; } = new List<string>();
-
-        public cs cs { get; set; }
+        Task<object> Prepare(OperationContext context);
     }
 }

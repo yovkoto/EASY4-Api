@@ -12,9 +12,11 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.BusinessLogic.Models;
     using Light.Easy.Osf.Domain.Common;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using LigReference;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -27,6 +29,8 @@
 
     internal class ContractSummaryService : IContractSummaryService
     {
+        const string easyPortal = "EASYPORTAL";
+
         private readonly IOrderService orderService;
         private readonly ICache cache;
         private readonly IPCatService pcatService;
@@ -37,7 +41,7 @@
         private IEnumerable<ProductDTO> basket;
 
         private OperationContext context;
-        private ContractSummaryResult result = new ContractSummaryResult();
+        private ContractSummaryModel result = new ContractSummaryModel();
 
         public ContractSummaryService(IOrderService orderService,
             IPCatService pcatService,
@@ -52,13 +56,13 @@
             this.containerCache = new ContainerCache(this.cache);
         }
 
-        public async Task<ContractSummaryResult> Process(OperationContext context, bool sendToLig)
+        public async Task<object> Process(OperationContext context, bool sendToLig)
         {
-            var result = await this.Prepare(context);
+            var result = (await this.Prepare(context)) as ContractSummaryModel;
 
             if (sendToLig)
             {
-                var data = await this.ligService.SendDocument(result.cs);
+                var data = await this.ligService.SendDocument(result);
 
                 await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
 
@@ -68,7 +72,7 @@
             return result;
         }
 
-        public async Task<ContractSummaryResult> Prepare(OperationContext context)
+        public async Task<object> Prepare(OperationContext context)
         {
             this.context = context;
 
@@ -88,10 +92,86 @@
                 this.result.cs.AddContainer(container);
             }
 
+            this.ConfigureCommunication(this.result, process);
+
             return this.result;
         }
 
-        List<ProductDTO> LoadBasket(OrderDTO order)
+        void ConfigureCommunication(ContractSummaryModel data, ProcessDTO process) {
+            // in the first version we support only single order
+            var order = process.Orders.First();
+            var product = this.basket.Where(x => x.Id == order.Selection.Children[0].Id).First();
+
+            data.communicationConfiguration = new KommunikationsKonfiguration()
+            {
+                kommunikationsZeitpunkt = DateTime.Now,
+                dokumentenFormat = DokumentenFormat.letter,
+                Item = KommunikationsArt.esb,
+                //mandant = Mandant.KD,
+                //useCase = "CableCS",
+                archiv = false, //ToDo: <!-->var: Bei der erstellen der CS auf "false" setzen, wenn der Auftrag erfolgreich durchgegangen ist auf "true" <!-->  
+                kommunikationDurchfuehren = true,
+                quellenId = ContractSummaryService.easyPortal,
+                auftraggeber = ContractSummaryService.easyPortal,
+                externeId = order.Id.ToString(),
+                kostenTraeger = ContractSummaryService.easyPortal,
+                suppressionBestaetigeVersandEvent = false
+            };
+
+            if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.postpaid)
+                data.communicationConfiguration.mandant = Mandant.MMC;
+            else if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.prepaid)
+                data.communicationConfiguration.mandant = Mandant.MMO;
+            else if(order.BrandId == BrandKeys.Dsl)
+                data.communicationConfiguration.mandant = Mandant.A;
+            else 
+                data.communicationConfiguration.mandant = Mandant.KD;
+
+            data.communicationOrder = new KommunikationsAuftrag()
+            {
+                version = "01.00",
+                applikationsId = ContractSummaryService.easyPortal,
+                MasterData = new MasterData()
+                {
+                    Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
+                    DispatchInfo = new DispatchInfoType()
+                    {
+                        Receiver = new DispatchInfoTypeReceiver()
+                        {
+                            Kundennummer = "000000000", //for BNT allways Zeros
+                            //KundennummerArt = "VKD",
+                            //Kundenklasse = "KDR",
+                            Sprache = DispatchInfoTypeReceiverSprache.ger,
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
+                            Items = new string[] { string.Empty, order.Customer.Surname },
+                            Ort = order.Customer.Address.City,
+                        },
+                        Briefdatum = DateTime.Now.Date,
+                    },
+                },
+                Inhalt = new Inhalt() { mitRueckantwort = false },
+            };
+
+            this.ApplyCustomerType(data.communicationOrder, order);
+        }
+
+        void ApplyCustomerType(KommunikationsAuftrag data, OrderDTO order)
+        {
+            EContractSummaryCustomerType type = EContractSummaryCustomerType.NULL;
+
+            if (order.BrandId == BrandKeys.Vodafone)
+                type = EContractSummaryCustomerType.BAN;
+            else if (order.BrandId == BrandKeys.Cable)
+                type = EContractSummaryCustomerType.VKD;
+            else if (order.BrandId == BrandKeys.Dsl)
+                type = EContractSummaryCustomerType.CCB;
+
+            data.MasterData.DispatchInfo.Receiver.KundennummerArt = type.ToString();
+
+            data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KAD";
+        }
+
+        List<ProductDTO> LoadBasket(OrderDTO order) 
         {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
@@ -161,8 +241,7 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        async Task Process(IOsfContainer container, OrderDTO order)
-        {
+        async Task Process(IOsfContainer container, OrderDTO order) {
             this.basket = this.LoadBasket(order);
 
             foreach (var product in this.basket)
@@ -183,10 +262,8 @@
 
                     await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
 
-                    if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
-                    {
+                    if(this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                         csProduct.AddOption(csOption);
-                    }
                 }
 
                 csOrder.AddHardware(csHardware);
@@ -194,16 +271,10 @@
                 csOrder.AddProduct(csProduct);
 
                 foreach (var m in this.containerCache.Maps)
-                {
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
-                    {
                         this.ApplyPrice(csOrder, csProduct.Key, m);
-                    }
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth)
-                    {
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
-                    }
-                }
 
                 this.Calculate(csOrder);
 
@@ -211,8 +282,7 @@
             }
         }
 
-        private void Calculate(IOsfOrder order, object entry = null)
-        {
+        private void Calculate(IOsfOrder order, object entry = null) {
             if (entry == null)
             {
                 order.Totals = new PriceInfoType();
@@ -239,7 +309,6 @@
                             var all = current as object[];
 
                             if (all != null)
-                            {
                                 for (int i = 0; i < all.Length; i++)
                                 {
                                     if (all[i] is IOsfWithPrice)
@@ -249,7 +318,6 @@
                                         this.Calculate(order, all[i]);
                                     }
                                 }
-                            }
                         }
                         else
                         {
@@ -262,22 +330,19 @@
                         }
                     }
                 }
-                catch (Exception e)
-                {
+                catch (Exception e) {
                     System.Diagnostics.Trace.WriteLine(e);
                 }
             }
         }
 
-        private void CalculateObject(IOsfOrder order, IOsfWithPrice price)
-        {
+        private void CalculateObject(IOsfOrder order, IOsfWithPrice price) {
             this.ApplySlidingPrices(price.PriceInfo, price.Prices);
 
             this.ApplyTotals(order, price.PriceInfo, price.Prices);
         }
 
-        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
-        {
+        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items) {
             if (source != null)
             {
                 target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
@@ -291,17 +356,12 @@
             }
         }
 
-        private void ApplySlidingPrices(PriceInfoType price, PriceArray items)
-        {
+        private void ApplySlidingPrices(PriceInfoType price, PriceArray items) {
             if (price == null)
-            {
                 price = new PriceInfoType();
-            }
 
             if (items == null)
-            {
                 return;
-            }
 
             decimal prev = decimal.MinValue;
             decimal cur = 0;
@@ -327,20 +387,16 @@
             IOsfOrder order,
             string targetId,
             string sourceId,
-            IOsfOption option)
+            IOsfOption option) 
         {
 
             if (this.containerCache.Maps == null)
-            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfMapsNull);
-            }
 
             var map = this.containerCache.Maps.Where(x => x.TargetId == targetId && x.SourceId == sourceId).FirstOrDefault();
 
             if (map == null)
-            {
                 return true;
-            }
 
             if (map.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
             {
@@ -366,16 +422,12 @@
 
             //tyarget not found - probably not booked at all
             if (target == null)
-            {
                 return;
-            }
 
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
             for (int i = 0; i < source.DiscountPeriodAmount; i++)
-            {
                 target.Prices.Values[i] += source.Maf;
-            }
 
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
         }
@@ -391,8 +443,7 @@
             if (target is IOsfBandwidth)
             {
                 var i = target as IOsfBandwidth;
-                i.SetBandwidth(new OsfBandWidth()
-                {
+                i.SetBandwidth(new OsfBandWidth() { 
                     UpMin = source.BandwidthUpMin,
                     UpMax = source.BandwidthUpMax,
                     UpAvg = source.BandwidthUpAvg,
@@ -416,9 +467,7 @@
             var pcat = await pcatService.GetProductAsync(osfKey);
 
             if (pcat == null)
-            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
-            }
 
             if (item is IOsfItem)
             {
@@ -459,17 +508,44 @@
         public static EOsfContainerType GetContainerType(this IOsfContainer container)
         {
             if (container is csFixedNet)
-            {
                 return EOsfContainerType.Fixed;
-            }
             else if (container is csMobilePostPaid)
-            {
                 return EOsfContainerType.Mobile;
-            }
             else
-            {
                 return EOsfContainerType.Cable;
-            }
         }
+    }
+
+    public enum EContractSummaryCustomerType
+    {
+        NULL,
+        /// <summary>
+        /// Festnetz-Kundennummer/DSL
+        /// </summary>
+        CCB,
+        /// <summary>
+        /// KIAS-Kundennummer/VF Mobile
+        /// </summary>
+        BAN,
+        /// <summary>
+        /// Vodafone Kabel Deutschland Kunden
+        /// </summary>
+        VKD,
+        /// <summary>
+        /// Mehrere Kundennummern folgen in MultiKundennummern
+        /// </summary>
+        MULTI,
+        /// <summary>
+        /// UnityMedia-Kunden Baden-Württemberg
+        /// </summary>
+        UnityBW,
+        /// <summary>
+        /// UnityMedia-Kunden Hessen
+        /// </summary>
+        UnityHE,
+        /// <summary>
+        /// UnityMedia-Kunden Nordrhein-Westfalen
+        /// </summary>
+        UnityNW
     }
 }

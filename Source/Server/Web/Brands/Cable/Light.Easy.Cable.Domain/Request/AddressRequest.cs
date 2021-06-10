@@ -8,7 +8,7 @@
         {
             var model = context.Model as Easy.Domain.Shared.Models.Address;
             this.Operation = context;
-            this.Url = $"/serviceaddresses?zipcode={model.zip}&street={model.street}&houseNumber={model.nr}&city={model.city}";
+            this.Url = $"/serviceaddresses?zipcode={model.Zip}&street={model.Street}&houseNumber={model.Nr}&city={model.City}";
         }
     }
 }
