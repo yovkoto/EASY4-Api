@@ -4,7 +4,7 @@
 
 ---
 
-## Runing on localhost (needs docker for win with linux containers) 
+## Runing on localhost (needs docker for win with linux containers)
 1. Requirements:
 
 
