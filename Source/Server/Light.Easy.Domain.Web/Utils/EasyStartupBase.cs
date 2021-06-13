@@ -322,7 +322,7 @@
             app.UseAuthorization();
             app.UseAuthentication();
 
-            if (env.IsDevelopment() || env.IsEnvironment("Test"))
+            if (env.IsDevelopment() || env.IsEnvironment("Test") || env.IsEnvironment("PreTest"))
             {
                 app.SetupSwaggerUi(this.configuration);
             }
