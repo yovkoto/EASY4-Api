@@ -51,21 +51,24 @@
         {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
-            var res = NetHelper.Run(new NetRequest()
+            if (epm != null)
             {
-                Method = HttpMethod.Get,
-                Url = NetPath.Combine(epm.Url, "osf/propertymap"),
-                Headers = new Dictionary<string, string>
+                var res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "osf/propertymap"),
+                    Headers = new Dictionary<string, string>
                 {
                     {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
                 },
-            });
+                });
 
-            if (res.StatusCode == HttpStatusCode.OK)
-            {
-                this.Maps = JsonConvert.DeserializeObject<List<OsfPropertyMap>>(res.Raw);
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.Maps = JsonConvert.DeserializeObject<List<OsfPropertyMap>>(res.Raw);
 
-                this.Save();
+                    this.Save();
+                }
             }
         }
 
