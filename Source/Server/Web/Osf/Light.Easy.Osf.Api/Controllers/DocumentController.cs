@@ -547,7 +547,7 @@
 
             if (go)
             {
-                var output = await this.ligService.SendDocument(res.cs);
+                var output = await this.ligService.SendDocument(res);
 
                 res.Lig = output;
             }

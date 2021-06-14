@@ -425,7 +425,7 @@
             if(data == null)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfEmptyData);
 
-            if (data.cs.FixedNet == null || data.cs.MobilePostPaid == null || data.cs.Cable == null)
+            if (data.cs.FixedNet == null && data.cs.MobilePostPaid == null && data.cs.Cable == null)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
 
             return await this.SendRequestToLig(data.communicationConfiguration, 
