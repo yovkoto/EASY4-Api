@@ -36,10 +36,18 @@ spec:
       - image: lightds.azurecr.io/easy4-gateway-load:latest
         imagePullPolicy: Always
         name: easy4-gateway-load
+        volumeMounts:
+          - mountPath: "/etc/nginx/ssl"
+            name: nginx-ssl
+            readOnly: true
         ports:
         - containerPort: 443
         resources: {}
       restartPolicy: Always
       serviceAccountName: ""
-      volumes: null
+      volumes:
+      volumes:
+        - name: nginx-ssl
+          secret:
+            secretName: easy4-cert
 status: {}
