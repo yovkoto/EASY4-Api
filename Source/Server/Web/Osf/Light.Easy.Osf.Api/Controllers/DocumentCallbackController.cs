@@ -7,6 +7,7 @@
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
 
     [AllowAnonymous]
     [ApiController]
@@ -14,15 +15,18 @@
     public class DocumentCallbackController : ControllerBase
     {
         private readonly ILigService ligService;
+        private readonly ILogger<DocumentCallbackController> logger;
 
-        public DocumentCallbackController(ILigService ligService)
+        public DocumentCallbackController(ILigService ligService, ILogger<DocumentCallbackController> logger)
         {
-            this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
+            this.ligService = ligService;
+            this.logger = logger;
         }
 
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {
+            this.logger.LogInformation("Recieved callback");
             return new ContentResult
             {
                 Content = await ligService.SaveDocument(xmlElement),
