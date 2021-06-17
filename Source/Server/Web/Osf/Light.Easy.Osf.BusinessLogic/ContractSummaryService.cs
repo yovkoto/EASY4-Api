@@ -97,7 +97,8 @@
             return this.result;
         }
 
-        void ConfigureCommunication(ContractSummaryModel data, ProcessDTO process) {
+        void ConfigureCommunication(ContractSummaryModel data, ProcessDTO process)
+        {
             // in the first version we support only single order
             var order = process.Orders.First();
             var product = this.basket.Where(x => x.Id == order.Selection.Children[0].Id).First();
@@ -122,9 +123,9 @@
                 data.communicationConfiguration.mandant = Mandant.MMC;
             else if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.prepaid)
                 data.communicationConfiguration.mandant = Mandant.MMO;
-            else if(order.BrandId == BrandKeys.Dsl)
+            else if (order.BrandId == BrandKeys.Dsl)
                 data.communicationConfiguration.mandant = Mandant.A;
-            else 
+            else
                 data.communicationConfiguration.mandant = Mandant.KD;
 
             data.communicationOrder = new KommunikationsAuftrag()
@@ -143,8 +144,8 @@
                             //Kundenklasse = "KDR",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { string.Empty, order.Customer.Surname },
-                            Ort = order.Customer.Address.City,
+                            Items = new string[] { string.Empty, order.Customer == null ? process.Customer.Surname : order.Customer.Surname },
+                            Ort = order.Customer == null ? process.Customer.Address.City : order.Customer.Address.City,
                         },
                         Briefdatum = DateTime.Now.Date,
                     },
@@ -171,7 +172,7 @@
             data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KAD";
         }
 
-        List<ProductDTO> LoadBasket(OrderDTO order) 
+        List<ProductDTO> LoadBasket(OrderDTO order)
         {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
@@ -241,7 +242,8 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        async Task Process(IOsfContainer container, OrderDTO order) {
+        async Task Process(IOsfContainer container, OrderDTO order)
+        {
             this.basket = this.LoadBasket(order);
 
             foreach (var product in this.basket)
@@ -250,7 +252,14 @@
 
                 var csProduct = this.InitializeProduct(container);
 
-                await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService);
+                if (order.BrandId == BrandKeys.Vodafone)
+                {
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService);
+                }
+                else
+                {
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService);
+                }
 
                 var csHardware = this.InitializeHardware(container);
 
@@ -262,7 +271,7 @@
 
                     await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
 
-                    if(this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                    if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                         csProduct.AddOption(csOption);
                 }
 
@@ -282,7 +291,8 @@
             }
         }
 
-        private void Calculate(IOsfOrder order, object entry = null) {
+        private void Calculate(IOsfOrder order, object entry = null)
+        {
             if (entry == null)
             {
                 order.Totals = new PriceInfoType();
@@ -330,33 +340,40 @@
                         }
                     }
                 }
-                catch (Exception e) {
+                catch (Exception e)
+                {
                     System.Diagnostics.Trace.WriteLine(e);
                 }
             }
         }
 
-        private void CalculateObject(IOsfOrder order, IOsfWithPrice price) {
+        private void CalculateObject(IOsfOrder order, IOsfWithPrice price)
+        {
             this.ApplySlidingPrices(price.PriceInfo, price.Prices);
 
             this.ApplyTotals(order, price.PriceInfo, price.Prices);
         }
 
-        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items) {
+        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
+        {
             if (source != null)
             {
                 target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
             }
             else
             {
-                for (int i = 0; i < items.Values.Length; i++)
+                if (items != null)
                 {
-                    target.Prices.Values[i] += items.Values[i];
+                    for (int i = 0; i < items.Values.Length; i++)
+                    {
+                        target.Prices.Values[i] += items.Values[i];
+                    }
                 }
             }
         }
 
-        private void ApplySlidingPrices(PriceInfoType price, PriceArray items) {
+        private void ApplySlidingPrices(PriceInfoType price, PriceArray items)
+        {
             if (price == null)
                 price = new PriceInfoType();
 
@@ -387,7 +404,7 @@
             IOsfOrder order,
             string targetId,
             string sourceId,
-            IOsfOption option) 
+            IOsfOption option)
         {
 
             if (this.containerCache.Maps == null)
@@ -443,7 +460,8 @@
             if (target is IOsfBandwidth)
             {
                 var i = target as IOsfBandwidth;
-                i.SetBandwidth(new OsfBandWidth() { 
+                i.SetBandwidth(new OsfBandWidth()
+                {
                     UpMin = source.BandwidthUpMin,
                     UpMax = source.BandwidthUpMax,
                     UpAvg = source.BandwidthUpAvg,

@@ -8,10 +8,12 @@
     {
         public string TargetId { get; set; }
 
+        [NotMapped]
         public int TargetTypeId { get; set; }
 
         public string SourceId { get; set; }
 
+        [NotMapped]
         public int SourceTypeId { get; set; }
 
         public int CsType { get; set; }
