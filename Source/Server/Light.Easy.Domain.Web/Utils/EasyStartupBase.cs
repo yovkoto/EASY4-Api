@@ -224,7 +224,7 @@
                     {
                         consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
                         {
-                            endpoint.UseRawJsonSerializer();
+                            // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
                             endpoint.RethrowFaultedMessages();
 
