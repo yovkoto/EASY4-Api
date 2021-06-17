@@ -425,7 +425,7 @@
             if(data == null)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfEmptyData);
 
-            if (data.cs.FixedNet == null || data.cs.MobilePostPaid == null || data.cs.Cable == null)
+            if (data.cs.FixedNet == null && data.cs.MobilePostPaid == null && data.cs.Cable == null)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
 
             return await this.SendRequestToLig(data.communicationConfiguration, 
@@ -446,7 +446,6 @@
 ");
             try
             {
-                this.logger.LogInformation("Recieved callback");
                 XmlDocument doc = new XmlDocument();
                 doc.LoadXml(xmlElement.OuterXml);
 
@@ -667,6 +666,8 @@
                 var res = await task;
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+
+                this.logger.LogInformation("Created new Request to LIG");
 
                 return inner;
             }
