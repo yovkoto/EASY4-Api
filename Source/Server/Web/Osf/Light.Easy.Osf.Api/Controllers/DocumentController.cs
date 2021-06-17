@@ -549,6 +549,11 @@
             {
                 var output = await this.ligService.SendDocument(res);
 
+                string contractId = output.ContractId;
+                var obj = new ContractSummaryCache(contractId, context);
+
+                await this.cache.SetObjectAsync(contractId, obj);
+
                 res.Lig = output;
             }
 
