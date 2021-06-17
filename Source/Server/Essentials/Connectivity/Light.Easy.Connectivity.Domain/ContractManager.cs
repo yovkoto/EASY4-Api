@@ -26,6 +26,15 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
         public DateTime TransDateTime { get; set; }
         public DateTime LastUpdateDateTime { get; set; }
         public Guid UserId { get; set; }
+        public string Fnvoid { get; set; }
+        public string Vpkn { get; set; }
+        public string UnitySalesId { get; set; }
+        public string Imei { get; set; }
+        public string Street { get; set; }
+        public string City { get; set; }
+        public string Zip { get; set; }
+        public string FreeText { get; set; }
+        public string Hausnr { get; set; }
         public string Brand { get; set; }
         public string Stack { get; set; }
         public string Market { get; set; }
