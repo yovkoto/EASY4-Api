@@ -36,6 +36,7 @@
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
+    using Light.Easy.Domain.Web.Utils;
 
     public class EasyStartupBase
     {
@@ -190,7 +191,7 @@
 
             if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
             {
-                messageDataRepository = new InMemoryMessageDataRepository();
+                messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
             }
             else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
             {
