@@ -59,7 +59,7 @@ spec:
         - name: Easy__Global__Bus__BrokerType
           value: AzureServiceBus
         - name: Easy__Global__Bus__MessageData__Type
-          value: AzureBlob
+          value: InMemory
         - name: Easy__Global__Bus__Connection__ClientSecret
           valueFrom:
             secretKeyRef:
