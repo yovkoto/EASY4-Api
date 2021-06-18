@@ -95,6 +95,61 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: DXL_CLIENT_SECRET
+        - name: OsfSettings__Lig__LigUrl
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: LIG_URL
+        - name: OsfSettings__Lig__CallbackUrl
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: LIG_CALLBACK_URL
+        - name: OsfSettings__Session__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_SESS_URL
+        - name: OsfSettings__Session__Headers__Authorization
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_SESS_AUTH
+        - name: OsfSettings__Session__Data
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_SESS_DATA
+        - name: OsfSettings__CustomerSearch__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_CS_URL
+        - name: OsfSettings__CustomerSearch__Headers__Authorization
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_CS_AUTH
+        - name: OsfSettings__CustomerSearch__Headers__x-api-key
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_CS_APIKEY
+        - name: OsfSettings__InstalledBase__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_IB_URL
+        - name: OsfSettings__InstalledBase__Headers__Authorization
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_IB_AUTH
+        - name: OsfSettings__InstalledBase__Headers__x-api-key
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OSF_IB_APIKEY
         image: lightds.azurecr.io/easy4-osf:latest
         imagePullPolicy: Always
         name: easy4-osf
