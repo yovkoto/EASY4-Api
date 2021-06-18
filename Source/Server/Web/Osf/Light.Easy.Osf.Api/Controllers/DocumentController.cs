@@ -548,8 +548,6 @@
 
             if (go)
             {
-
-              
                 var output = await this.ligService.SendDocument(res);
 
                 string contractId = output.ContractId;
@@ -558,17 +556,14 @@
                 var obj = new ContractSummaryCache(contractId, context);
                 try
                 {
-
                     await this.cache.SetObjectAsync(obj);
                 }
                 catch (Exception e)
                 {
-                    var test = e;
-                    throw;
+                    throw new Exception();
                 }
 
-
-                //  res.Lig = output;
+                res.Lig = output;
             }
 
             return Ok(null);

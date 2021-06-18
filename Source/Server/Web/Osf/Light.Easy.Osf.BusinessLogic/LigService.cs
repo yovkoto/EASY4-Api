@@ -495,16 +495,15 @@
                             Name = docName,
                             Content = base64Pdf,
                             ContentType = "application/pdf",
-                            Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary                      
+                            Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
                         };
 
                         await this.bus.Publish<IAddDocumentToOrder>(document);
 
                         if (csCache.Context.Reaction != null)
-                        {                           
-                          var test = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
-
-                            document.OrderId = test.Id;
+                        {
+                            var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
+                            document.OrderId = order.Id;
 
                             csCache.Context.React(document);
                         }
