@@ -15,6 +15,7 @@
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     public class DocumentController : ApiController
     {
@@ -547,17 +548,30 @@
 
             if (go)
             {
+
+              
                 var output = await this.ligService.SendDocument(res);
 
                 string contractId = output.ContractId;
+                context.Principal = null;
+
                 var obj = new ContractSummaryCache(contractId, context);
+                try
+                {
 
-                await this.cache.SetObjectAsync(contractId, obj);
+                    await this.cache.SetObjectAsync(obj);
+                }
+                catch (Exception e)
+                {
+                    var test = e;
+                    throw;
+                }
 
-                res.Lig = output;
+
+                //  res.Lig = output;
             }
 
-            return Ok(res);
+            return Ok(null);
         }
 
         [HttpPost("[action]")]

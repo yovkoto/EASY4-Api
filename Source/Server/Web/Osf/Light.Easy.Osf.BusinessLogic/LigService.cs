@@ -26,6 +26,7 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class LigService : ILigService
@@ -494,13 +495,17 @@
                             Name = docName,
                             Content = base64Pdf,
                             ContentType = "application/pdf",
-                            Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                            Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary                      
                         };
 
-                        await this.bus.Send<IAddDocumentToOrder>(document);
+                        await this.bus.Publish<IAddDocumentToOrder>(document);
 
                         if (csCache.Context.Reaction != null)
-                        {
+                        {                           
+                          var test = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
+
+                            document.OrderId = test.Id;
+
                             csCache.Context.React(document);
                         }
                     }

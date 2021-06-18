@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
+    using System;
 
     public class Document
     {
@@ -18,5 +19,11 @@
         public string Content { get; set; }
 
         public EDocumentType Type { get; set; }
+
+        /// <summary>
+        /// will be used in contractsummaryLig response
+        /// </summary>
+        public Guid? OrderId { get; set; }
     }
+ 
 }

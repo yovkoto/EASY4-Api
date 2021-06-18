@@ -7,7 +7,9 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
+    using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
 
     public enum EOperationResponse
     {
@@ -134,12 +136,15 @@
                 {
                     Method = System.Net.Http.HttpMethod.Post,
                     Url = this.Reaction.Url,
-                    ContentType = Constants.HttpContentType.ApplicationJson,
-                    Data = data
+                    Data = JsonConvert.SerializeObject(data),
+                    Headers = new Dictionary<string, string>() {
+                      { "content-type", Constants.HttpContentType.ApplicationJson }
+                    }
                 });
             }
         }
     }
+   
 
     public class ClientContext
     {
