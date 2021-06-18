@@ -44,7 +44,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
@@ -75,7 +74,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
@@ -123,7 +121,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-unity:
     image: lightdsprod.azurecr.io/easy4-unity:latest
@@ -152,7 +149,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-dsl:
     image: lightdsprod.azurecr.io/easy4-dsl:latest
@@ -181,7 +177,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-cable:
     image: lightdsprod.azurecr.io/easy4-cable:latest
@@ -210,7 +205,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-vf:
     image: lightdsprod.azurecr.io/easy4-vf:latest
@@ -239,7 +233,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-otelo-load:
     image: lightdsprod.azurecr.io/easy4-otelo-load:latest
@@ -283,7 +276,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
@@ -330,7 +322,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-epm-load:
     image: lightdsprod.azurecr.io/easy4-epm-load:latest
@@ -374,7 +365,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-epos-load:
@@ -419,7 +409,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
 
   easy4-log:
     image: lightdsprod.azurecr.io/easy4-log
@@ -448,7 +437,6 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-      - Easy__Global__Cache__Connection__Password=${REDIS_PASS}
       - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
 networks:

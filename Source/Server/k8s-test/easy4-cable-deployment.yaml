@@ -60,11 +60,6 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: BUS_URL
-        - name: Easy__Global__Cache__Connection__Password
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: REDIS_PASS
         - name: Easy__Global__Cache__Connection__Url
           valueFrom:
             secretKeyRef:
