@@ -85,6 +85,31 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: CACHE_URL
+        - name: Easy__Local__Interfaces__0__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OTELO_URL
+        - name: Easy__Local__Interfaces__0__Username
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OTELO_USERNAME
+        - name: Easy__Local__Interfaces__0__Password
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OTELO_PASSWORD
+        - name: Easy__Local__Interfaces__0__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OTELO_CLIENT_ID
+        - name: Easy__Local__Interfaces__0__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: OTELO_CLIENT_SECRET
         image: lightds.azurecr.io/easy4-otelo:latest
         imagePullPolicy: Always
         name: easy4-otelo
