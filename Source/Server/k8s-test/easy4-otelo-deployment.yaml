@@ -75,16 +75,6 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: BUS_URL
-        - name: Easy__Global__Bus__MessageData__ConString
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_MSGDATA_CONSTR
-        - name: Easy__Global__Bus__MessageData__ContainerName
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_MSGDATA_CONTAINERNAME
         - name: Easy__Global__Cache__Connection__Password
           valueFrom:
             secretKeyRef:

@@ -60,16 +60,6 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: BUS_URL
-        - name: Easy__Global__Bus__MessageData__ConString
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_MSGDATA_CONSTR
-        - name: Easy__Global__Bus__MessageData__ContainerName
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_MSGDATA_CONTAINERNAME
         - name: Easy__Global__Cache__Connection__Password
           valueFrom:
             secretKeyRef:
@@ -80,6 +70,31 @@ spec:
             secretKeyRef:
               name: easy4-test-secrets
               key: CACHE_URL
+        - name: Easy__Local__Interfaces__0__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: DXL_URL
+        - name: Easy__Local__Interfaces__0__Username
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: DXL_USERNAME
+        - name: Easy__Local__Interfaces__0__Password
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: DXL_PASSWORD
+        - name: Easy__Local__Interfaces__0__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: DXL_CLIENT_ID
+        - name: Easy__Local__Interfaces__0__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: DXL_CLIENT_SECRET
         image: lightds.azurecr.io/easy4-osf:latest
         imagePullPolicy: Always
         name: easy4-osf
