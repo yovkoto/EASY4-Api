@@ -230,7 +230,7 @@
                         }));
                     }
 
-                    rmq.UseDelayedExchangeMessageScheduler();
+                    rmq.UseDelayedMessageScheduler();
                     rmq.Lazy = true;
                     rmq.UseInMemoryOutbox();
                     rmq.ConfigureEndpoints(context);
