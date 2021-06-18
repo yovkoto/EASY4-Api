@@ -33,13 +33,7 @@ spec:
       containers:
        - name: redis
          image: redis:latest
-         env:
-           - name: REDIS_PASS
-             valueFrom:
-               secretKeyRef:
-                 name: easy4-test-secrets
-                 key: REDIS_PASS
-         args: ["redis-server", "--requirepass $(REDIS_PASS)"]
+         args: ["redis-server"]
          imagePullPolicy: Always
          livenessProbe:
             exec:
