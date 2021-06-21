@@ -22,7 +22,28 @@
         {
             var transaction = context.Model as CreateTransaction;
 
+            if (transaction == null)
+            {
+                return BadRequest();
+            }
+
             await this.bus.Publish<CreateTransaction>(transaction);
+
+            return Ok();
+        }
+
+
+        [HttpPost("history")]
+        public async Task<IActionResult> PostTransactionHistory(OperationContextTyped<PostTransactionHistoryModel> context)
+        {
+            var transactionHistory = context.Model as PostTransactionHistoryModel;
+
+            if (transactionHistory == null)
+            {
+                return BadRequest();
+            }
+
+            await this.bus.Publish<PostTransactionHistoryModel>(transactionHistory);
 
             return Ok();
         }
