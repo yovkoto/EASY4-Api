@@ -89,7 +89,7 @@
                     Message = new Light.Easy.Connectivity.Domain.ContractManager.CreateTransaction()
                     {
                         Market = "Postpaid",
-                        MSISDN = "01771231233",
+                        MSISDN = "017712312333",
                         AccountId = "99999999",
                         Stack = "Mobile",
                         ProcessId = Guid.NewGuid(),
@@ -101,9 +101,12 @@
                         CustomerName = "Stevo",
                         TransDateTime = DateTime.Now,
                         UserId = Guid.NewGuid(),
-                        TransDisplayName = "test"
+                        TransDisplayName = "test",
+                        TransactionTypeId = 1
                     }
                 };
+
+                var test = JsonConvert.SerializeObject(msg);
 
                 //var msg1 = new ServiceBusModel()
                 //{
@@ -126,7 +129,13 @@
                     {
                         await sender.SendMessageAsync(m);
                     }
-                    
+
+                  //  ServiceBusReceiver receiver = client.CreateReceiver(topicName);
+                  //  ServiceBusReceivedMessage receivedMessage = await receiver.ReceiveMessageAsync();
+
+                    // get the message body as a string
+                   // string body = receivedMessage.Body.ToString();
+
                     Console.WriteLine($"Sent a single message to the topic: {topicName}");
                 }
 

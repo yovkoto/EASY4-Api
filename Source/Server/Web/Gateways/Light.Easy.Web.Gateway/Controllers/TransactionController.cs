@@ -17,10 +17,10 @@
             this.bus = bus;
         }
 
-        [HttpPost]
+        [HttpPost("[action]")]
         public async Task<IActionResult> ConfirmContract(OperationContextTyped<CreateTransaction> context)
         {
-            var transaction = context.Model as CreateTransaction;
+            var transaction = context.model as CreateTransaction;
 
             if (transaction == null)
             {
