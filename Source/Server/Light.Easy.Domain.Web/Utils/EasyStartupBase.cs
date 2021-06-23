@@ -37,6 +37,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
     using Light.Easy.Domain.Web.Utils;
+    using Light.Easy.Connectivity.Domain.ContractManager;
 
     public class EasyStartupBase
     {
@@ -122,7 +123,8 @@
             }
         }
 
-        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines, IEnumerable<(Type consumer, Type definition)> definitions = null)
+        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines,
+            IEnumerable<(Type consumer, Type definition)> definitions = null)
         {
             services
                 .AddMassTransit(mt =>
@@ -203,6 +205,11 @@
             {
                 bus = Bus.Factory.CreateUsingRabbitMq(rmq =>
                 {
+                    rmq.Message<CreateTransaction>(x =>
+                    {
+                        x.SetEntityName("internal.post.transaction");
+                    });
+
                     if (messageDataRepository != null)
                     {
                         rmq.UseMessageData(messageDataRepository);
@@ -240,6 +247,11 @@
             {
                 bus = Bus.Factory.CreateUsingAzureServiceBus(asb =>
                 {
+                    asb.Message<CreateTransaction>(x =>
+                    {
+                        x.SetEntityName("createtransaction");
+                    });
+
                     if (messageDataRepository != null)
                     {
                         asb.UseMessageData(messageDataRepository);
