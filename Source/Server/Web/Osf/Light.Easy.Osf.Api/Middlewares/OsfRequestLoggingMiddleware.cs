@@ -20,11 +20,12 @@
 
         public async Task InvokeAsync(HttpContext context)
         {
+            StringBuilder sb = new StringBuilder();
+
             try
             {
                 var request = context.Request;
 
-                StringBuilder sb = new StringBuilder();
                 sb.AppendLine($"Begin request logging: {DateTime.Now}");
                 foreach (var header in request.Headers)
                 {
@@ -54,14 +55,22 @@
                     sb.AppendLine($"Body: {body}");
                 }
 
-                this.logger.LogInformation(sb.ToString());
-
                 await this.next(context);
+
+                sb.AppendLine($"StatusCode: {context.Response?.StatusCode}");
             }
             catch (Exception ex)
             {
+                sb.Clear();
                 this.logger.LogError(ex.ToString());
                 throw;
+            }
+            finally
+            {
+                if (sb.Length > 0)
+                {
+                    this.logger.LogInformation(sb.ToString());
+                }
             }
         }
     }
