@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api
 {
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.BusinessLogic;

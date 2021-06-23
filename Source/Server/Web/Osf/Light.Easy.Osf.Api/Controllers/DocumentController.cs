@@ -1,13 +1,10 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
     using System;
-    using System.Text.Json.Serialization;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -15,7 +12,6 @@
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
 
     public class DocumentController : ApiController
     {

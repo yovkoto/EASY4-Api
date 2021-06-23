@@ -58,6 +58,11 @@
                 await this.next(context);
 
                 sb.AppendLine($"StatusCode: {context.Response?.StatusCode}");
+
+                if (context.Response?.StatusCode > 299)
+                {
+                    throw new Domain.Exceptions.OsfException(sb.ToString());
+                }
             }
             catch (Exception ex)
             {

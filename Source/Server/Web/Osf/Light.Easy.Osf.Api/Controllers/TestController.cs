@@ -1,7 +1,6 @@
 namespace Light.Easy.Osf.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
