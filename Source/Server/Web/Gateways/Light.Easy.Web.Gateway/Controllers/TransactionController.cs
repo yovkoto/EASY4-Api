@@ -27,7 +27,6 @@
                 return BadRequest();
             }
 
-           
             var endpoint = await this.bus.GetSendEndpoint(new System.Uri("queue:internal.post.transaction"));
             await endpoint.Send(transaction);
             return Ok();
