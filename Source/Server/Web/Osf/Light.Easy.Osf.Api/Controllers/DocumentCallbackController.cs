@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System;
     using System.Net;
     using System.Threading.Tasks;
     using System.Xml;
