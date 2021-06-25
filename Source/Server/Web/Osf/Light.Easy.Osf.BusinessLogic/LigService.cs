@@ -490,6 +490,11 @@
 
                     if (csCache != null)
                     {
+                        var op = new Light.Easy.Domain.Security.OperationContext()
+                        {
+                            Id = csCache.Context.Id
+                        };
+
                         var document = new Document()
                         {
                             Name = docName,
@@ -499,6 +504,10 @@
                         };
 
                         await this.bus.Publish<IAddDocumentToOrder>(document);
+
+                        op.Model = document;
+
+                        await this.bus.Send<IAddDocumentToOrder>(document);
 
                         if (csCache.Context.Reaction != null)
                         {
