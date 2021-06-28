@@ -77,6 +77,6 @@
         }
 
         private async Task<T> GetModel<T>(string type)
-            => JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($".\\Data\\{type}_Retail.json"));
+            => JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
     }
 }
