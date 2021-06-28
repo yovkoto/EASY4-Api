@@ -61,7 +61,8 @@
 
                 if (context.Response?.StatusCode > 299)
                 {
-                    throw new Domain.Exceptions.OsfException(sb.ToString());
+                    this.logger.LogError(sb.ToString());
+                    sb.Clear();
                 }
             }
             catch (Exception ex)
