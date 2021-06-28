@@ -544,8 +544,18 @@
 
             if (go)
             {
-                var output = await this.ligService.SendDocument(res);
+                var output = new LigDataModel();
 
+                if (res.cs.MobilePostPaid != null)
+                {
+                    output = await this.ligService.SendDocumentMobile(res.cs);
+                }
+                else
+                {
+                    output = await this.ligService.SendDocument(res);
+                }
+
+               
                 string contractId = output.ContractId;
                 context.Principal = null;
 
