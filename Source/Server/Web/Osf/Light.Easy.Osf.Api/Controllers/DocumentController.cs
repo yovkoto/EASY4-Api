@@ -546,6 +546,7 @@
             {
                 var output = new LigDataModel();
 
+
                 if (res.cs.MobilePostPaid != null)
                 {
                     output = await this.ligService.SendDocumentMobile(res.cs);
