@@ -174,22 +174,28 @@
 
         List<ProductDTO> LoadBasket(OrderDTO order)
         {
-            var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
-
-            var basketResponse = NetHelper.Run(new NetRequest()
+            try
             {
-                Method = HttpMethod.Post,
-                Url = NetPath.Combine(epm.Url, "product/basket"),
-                Headers = new Dictionary<string, string>
+                var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
+
+                var basketResponse = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Post,
+                    Url = NetPath.Combine(epm.Url, "product/basket"),
+                    Headers = new Dictionary<string, string>
                 {
                     {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
                 },
-                Data = order.Selection
-            });
+                    Data = order.Selection
+                });
 
-            if (basketResponse.StatusCode == HttpStatusCode.OK)
-            {
-                return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
+                if (basketResponse.StatusCode == HttpStatusCode.OK)
+                {
+                    return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
+                }
+            }
+            catch (Exception ex) {
+                throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
             }
 
             return null;
