@@ -507,8 +507,6 @@
 
                         op.Model = document;
 
-                        await this.bus.Send<IAddDocumentToOrder>(document);
-
                         if (csCache.Context.Reaction != null)
                         {
                             var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
