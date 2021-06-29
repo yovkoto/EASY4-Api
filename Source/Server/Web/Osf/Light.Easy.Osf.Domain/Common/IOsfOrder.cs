@@ -45,8 +45,8 @@ namespace Light.Easy.Osf.Domain.Common
     }
 
     public interface IOsfOption : IOsfItemWithFeature, IOsfWithPrice
-    { 
-        
+    {
+        string TechType { get; set; }
     }
 
     public interface IOsfItem
@@ -77,6 +77,8 @@ namespace Light.Easy.Osf.Domain.Common
         string TechType { get; set; }
 
         void AddOption(IOsfOption option);
+        RuntimeType AutomaticProlongation { get; set; }
+
     }
 
     public interface IOsfBandwidth

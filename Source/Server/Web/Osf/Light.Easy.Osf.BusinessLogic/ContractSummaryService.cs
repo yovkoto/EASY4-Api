@@ -94,6 +94,8 @@
 
             this.ConfigureCommunication(this.result, process);
 
+            var test = JsonConvert.SerializeObject(this.result.cs);
+
             return this.result;
         }
 
@@ -260,7 +262,7 @@
 
                 if (order.BrandId == BrandKeys.Vodafone)
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService,0,order);
                 }
                 else
                 {
@@ -275,7 +277,7 @@
                 {
                     var csOption = this.InitializeOption(container);
 
-                    await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
+                    await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime,order);
 
                     if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                         csProduct.AddOption(csOption);
@@ -486,7 +488,7 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0)
+            int runtime = 0,OrderDTO orderDTO = null)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -514,6 +516,33 @@
                 i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
 
                 i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
+                if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
+                {
+                    i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
+                    i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
+                }
+            }
+
+            if (item is IOsfOption)
+            {
+                var i = item as IOsfOption;
+                if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
+                {
+                    i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
+                    i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                    i.PriceInfo = new PriceInfoType()
+                    {
+                        SlidingPrice = new SlidingPriceType[]
+                        {
+                            new SlidingPriceType()
+                            {
+                                StartingMonth = "1",
+                                MonthlyPriceIncTax = pcat.Price //add the vat?
+                            }
+                        }
+                    };
+                }
             }
 
             if (item is IOsfWithPrice && runtime > 0)
