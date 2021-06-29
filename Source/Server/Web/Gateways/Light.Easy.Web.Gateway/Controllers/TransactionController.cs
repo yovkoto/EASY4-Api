@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Gateway.Controllers
 {
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Security;
     using MassTransit;
@@ -11,10 +12,12 @@
     public class TransactionController : ControllerBase
     {
         private readonly IBus bus;
+        private readonly IContractManager contractManagerService;
 
-        public TransactionController(IBus bus)
+        public TransactionController(IBus bus, IContractManager contractManagerService)
         {
             this.bus = bus;
+            this.contractManagerService = contractManagerService;
         }
 
         [HttpPost("[action]")]
@@ -27,8 +30,10 @@
                 return BadRequest();
             }
 
-            var endpoint = await this.bus.GetSendEndpoint(new System.Uri("queue:internal.post.transaction"));
-            await endpoint.Send(transaction);
+            await this.contractManagerService.Run<CreateTransaction>(transaction);
+
+            //var endpoint = await this.bus.GetSendEndpoint(new System.Uri("queue:internal.post.transaction"));
+            //await endpoint.Send(transaction);
             return Ok();
         }
 
