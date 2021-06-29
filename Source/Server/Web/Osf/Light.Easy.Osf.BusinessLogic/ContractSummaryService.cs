@@ -169,7 +169,7 @@
 
             data.MasterData.DispatchInfo.Receiver.KundennummerArt = type.ToString();
 
-            data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KAD";
+            data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; //KAD ist kein CommonLayout zugeordnet. v.g.
         }
 
         List<ProductDTO> LoadBasket(OrderDTO order)
