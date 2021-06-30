@@ -475,9 +475,9 @@
 
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
-                return "";
-
                 var savedId = response.Message.Id;
+
+                return savedId;
 
                 if (!this.hostingEnv.IsEnvironment("PreTest"))
                 {
