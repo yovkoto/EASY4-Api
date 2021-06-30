@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.Gateway
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
@@ -22,7 +24,10 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
+            
+
             this.ConfigureServicesBase(services);
+            services.AddScoped<IContractManager, ContractManagerService>();
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
