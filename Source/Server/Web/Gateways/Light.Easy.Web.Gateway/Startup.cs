@@ -29,6 +29,8 @@
             this.ConfigureServicesBase(services);
             services.AddScoped<IContractManager, ContractManagerService>();
 
+            services.AddScoped<IContractManager, ContractManagerService>();
+
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
             Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");

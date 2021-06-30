@@ -14,7 +14,8 @@
         private readonly IBus bus;
         private readonly IContractManager contractManagerService;
 
-        public TransactionController(IBus bus, IContractManager contractManagerService)
+        public TransactionController(IBus bus, 
+            IContractManager contractManagerService)
         {
             this.bus = bus;
             this.contractManagerService = contractManagerService;
