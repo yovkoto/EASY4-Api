@@ -50,6 +50,7 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
         public Guid ProcessId { get; set; }
         public Guid OrderId { get; set; }
         public int? TransactionTypeId { get; set; }
+        public string Username { get; set; }
         public virtual List<CreateTransactionDetailsWithoutTrId> TransactionDetails { get; set; }
         public virtual List<TransactionHistoryPostTransaction> TransactionHistory { get; set; }
     }
