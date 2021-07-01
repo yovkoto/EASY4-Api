@@ -34,7 +34,7 @@
                 StatusCode = (int)HttpStatusCode.OK
             };
 
-            return Ok(cs.Content);
+            return Ok();
         }
     }
 }
