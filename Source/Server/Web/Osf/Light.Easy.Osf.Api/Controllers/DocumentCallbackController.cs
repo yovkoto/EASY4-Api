@@ -27,14 +27,14 @@
         {
             this.logger.LogInformation("Recieved callback");
             // 2021-06-30 for Test disabled
-            var cs = new ContentResult
+            return new ContentResult
             {
                 Content = await ligService.SaveDocument(xmlElement),
                 ContentType = "application/soap+xml",
                 StatusCode = (int)HttpStatusCode.OK
             };
 
-            return Ok(cs.Content);
+            //return Ok(cs.Content);
         }
     }
 } 
