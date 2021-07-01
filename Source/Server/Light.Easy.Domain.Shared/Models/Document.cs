@@ -24,6 +24,8 @@
         /// will be used in contractsummaryLig response
         /// </summary>
         public Guid? OrderId { get; set; }
+
+        public string ContractSummaryId { get; set; }
     }
  
 }

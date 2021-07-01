@@ -500,6 +500,7 @@
                         var document = new Document()
                         {
                             Name = docName,
+                            ContractSummaryId = csCache.ContractId,
                             Content = base64Pdf,
                             ContentType = "application/pdf",
                             Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
