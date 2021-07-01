@@ -477,7 +477,7 @@
 
                 var savedId = response.Message.Id;
 
-                return "";
+                //return "";
 
                 if (!this.hostingEnv.IsEnvironment("PreTest"))
                 {
