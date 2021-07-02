@@ -26,17 +26,17 @@
         public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {
             this.logger.LogInformation("Recieved callback");
-            return new ContentResult
+
+            var cs = new ContentResult
             {
                 Content = await ligService.SaveDocument(xmlElement),
                 ContentType = "application/soap+xml",
-                StatusCode = (int)HttpStatusCode.OK
+                StatusCode = (int) HttpStatusCode.OK
             };
-            /*
+
             cs.Content = null;
 
             return cs;
-            */
         }
     }
 } 
