@@ -550,6 +550,9 @@
                 if (res.cs.MobilePostPaid != null)
                 {
                     output = await this.ligService.SendDocumentMobile(res.cs);
+                }else if (res.cs.FixedNet != null)
+                {
+                    output = await this.ligService.SendDocumentFixed(res.cs);
                 }
                 else
                 {

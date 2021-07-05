@@ -12,6 +12,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
 
     public class CustomerController : EasyBaseController
     {
@@ -126,6 +127,17 @@
             },
             context,
             null);
+        }
+
+        [HttpGet]
+        [Route("consents")]
+        public async Task<IActionResult> GetConsents(string market)
+        {
+            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
+            {
+                return ((OteloBrandService)this.brandService).GetConsents(OperationContext.CreateInstanceFromHttp(HttpContext));
+            },
+            null, null);
         }
 
         [HttpPatch]

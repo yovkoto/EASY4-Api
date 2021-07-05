@@ -131,7 +131,7 @@
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.A,
                 useCase = "FixedNetCS",
-                archiv = true,
+                archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "COM",
                 auftraggeber = "dkeller",
