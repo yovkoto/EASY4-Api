@@ -14,6 +14,7 @@
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
+    using Light.Easy.Web.Otelo.Domain.Model.Consent;
 
     public class PortfolioController : EasyBaseController
     {
@@ -91,7 +92,6 @@
         }
 
         [HttpGet]
-        //[Route("portfolio")]
         public async Task<IActionResult> Get()
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>
@@ -101,6 +101,17 @@
                 });
 
                 return ((OteloBrandService)this.brandService).GetPortfolioAsync(oc).GetAwaiter().GetResult();
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        [Route("consents")]
+        public async Task<IActionResult> GetConsents(string market)
+        {
+            return await EasyWrapper<ConsentsModel>.RunAuto<ConsentsModel, object>(() =>
+            {
+                return this.brandCache.Data.Consents;
             },
             null, null);
         }
