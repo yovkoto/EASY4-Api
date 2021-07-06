@@ -305,6 +305,7 @@
 
         public EmptyDTO UpdateConsents(OperationContext operation, AuthToken token)
         {
+          
             var consentsUpdate = base.brandApiService
                 .Run<ConsentsUnpdateResponse, EmptyDTO>(base.PrepareRequest(new ConsentsUpdateRequest(operation, ""), token));
             return consentsUpdate.Data;
