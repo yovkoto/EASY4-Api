@@ -538,7 +538,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false)
+        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false,string contractId=null)
         {
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
@@ -549,7 +549,7 @@
 
                 if (res.cs.MobilePostPaid != null)
                 {
-                    output = await this.ligService.SendDocumentMobile(res.cs);
+                    output = await this.ligService.SendDocumentMobile(res.cs, contractId);
                 }else if (res.cs.FixedNet != null)
                 {
                     output = await this.ligService.SendDocumentFixed(res.cs);
@@ -560,10 +560,10 @@
                 }
 
                
-                string contractId = output.ContractId;
+                string contractIdRes = output.ContractId;
                 context.Principal = null;
 
-                var obj = new ContractSummaryCache(contractId, context);
+                var obj = new ContractSummaryCache(contractIdRes, context);
                 try
                 {
                     await this.cache.SetObjectAsync(obj);
@@ -585,5 +585,6 @@
             this.logger.LogInformation("New order recieved via Osf.Api");
             return await this.orderService.MakeOrder(operationContext);
         }
+
     }
 }

@@ -6,7 +6,7 @@
 
     public interface ILigService
     {
-        Task<LigDataModel> SendDocumentMobile(cs cs);
+        Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null);
 
         Task<LigDataModel> SendDocumentFixed(cs cs);
 

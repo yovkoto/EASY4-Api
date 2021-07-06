@@ -77,7 +77,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -85,7 +85,7 @@
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.MMC,
-                archiv = false,
+                archiv = contractId == null ? false : true,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
@@ -105,7 +105,7 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer = "000000000",
+                            Kundennummer =  contractId==null? "000000000": contractId,
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",
                             EmailAddress = "krastan.petrov@lightds.de",
@@ -482,9 +482,9 @@
                 if (!this.hostingEnv.IsEnvironment("PreTest"))
                 {
                     var csCache = new ContractSummaryCache(contractId);
-
+       
                     csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
-
+                   
                     if (csCache == null)
                     {
                         throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
@@ -514,6 +514,8 @@
                         {
                             var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
                             document.OrderId = order.Id;
+
+                            var test = JsonConvert.SerializeObject(document);
 
                             csCache.Context.React(document);
                         }

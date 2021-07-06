@@ -6,6 +6,7 @@
         {
             public const string CallbackDocuments = "callback-documents";
             public const string Contracts = "contracts";
+            public const string ContractSummaryXMLs = "contract-summary-xmls";
         }
     }
 }
