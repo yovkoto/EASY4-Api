@@ -6,14 +6,16 @@ data:
   cleanup.sh: |
     #!/bin/bash
     apt update
-    apt install python pip curl  -y
+    apt install python pip curl redis-tools -y
     pip install -U elasticsearch-curator
 
-    /root/.local/bin/curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{\"filtertype\":\"age\",\"source\":\"name\",\"timestring\":\"logstash-%Y.%m.%d\",\"unit\":\"days\",\"unit_count\":7,\"direction\":\"older\"}'
+    /root/.local/bin/curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":7,"direction":"older"}'
     
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
     az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
     az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 3" -r $ACR_REGISTRY /dev/null
+
+    redis-cli -h redis --scan --pattern 'urn:redis:*' | xargs -I% redis-cli -h redis del %
 ---
 apiVersion: batch/v1beta1
 kind: CronJob
