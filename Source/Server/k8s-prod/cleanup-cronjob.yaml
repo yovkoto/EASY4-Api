@@ -1,0 +1,60 @@
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: cleanup
+  namespace: easy4
+  labels:
+    k8s-app: cleanup
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          name: cleanup
+          labels:
+            k8s-app: cleanup
+        spec:
+          restartPolicy: "Never"
+          containers:
+          - name: ingestor
+            image: ubuntu
+            env:
+            - name: ELASTIC_USERNAME
+              value: "elastic"
+            - name: ELASTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: ELASTIC_PASSWORD
+            - name: TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: TENANT_ID
+            - name: APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: APP_ID
+            - name: APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: APP_SECRET
+            - name: ACR_REGISTRY
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-prod-secrets
+                  key: ACR_REGISTRY
+            args: ["bash", "-c", "
+apt update \
+&& apt install python pip curl  -y \
+&& pip install -U elasticsearch-curator \
+&& curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{\"filtertype\":\"age\",\"source\":\"name\",\"timestring\":\"logstash-%Y.%m.%d\",\"unit\":\"days\",\"unit_count\":7,\"direction\":\"older\"}' \
+&& curl -sL https://aka.ms/InstallAzureCLIDeb | bash \
+&& az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID \
+&& az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd \"acr purge --filter '%:.*' --untagged --ago 0d --keep 3\" -r $ACR_REGISTRY /dev/null
+"]
+           
+      backoffLimit: 1
