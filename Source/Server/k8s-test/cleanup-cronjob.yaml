@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: static-files
+data:
+  cleanup.sh: |
+    #!/bin/bash
+    apt update
+    apt install python pip curl  -y
+    pip install -U elasticsearch-curator
+
+    /root/.local/bin/curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{\"filtertype\":\"age\",\"source\":\"name\",\"timestring\":\"logstash-%Y.%m.%d\",\"unit\":\"days\",\"unit_count\":7,\"direction\":\"older\"}'
+    
+    curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+    az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
+    az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 3" -r $ACR_REGISTRY /dev/null
+---
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: cleanup
+  namespace: easy4
+  labels:
+    k8s-app: cleanup
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          name: cleanup
+          labels:
+            k8s-app: cleanup
+        spec:
+          restartPolicy: "Never"
+          volumes:
+          - name: static-files
+            configMap:
+              name: static-files
+          containers:
+          - name: ingestor
+            volumeMounts:
+            - name: static-files
+              mountPath: /usr/local
+            image: ubuntu
+            env:
+            - name: ELASTIC_USERNAME
+              value: "elastic"
+            - name: ELASTIC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: ELASTIC_PASSWORD
+            - name: TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: TENANT_ID
+            - name: APP_ID
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: APP_ID
+            - name: APP_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: APP_SECRET
+            - name: ACR_REGISTRY
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: ACR_REGISTRY
+            args: ["/bin/bash", "/usr/local/cleanup.sh"]
+      backoffLimit: 1
