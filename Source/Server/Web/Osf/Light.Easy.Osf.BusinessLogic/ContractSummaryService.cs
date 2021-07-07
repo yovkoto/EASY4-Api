@@ -45,6 +45,7 @@
 
         private OperationContext context;
         private ContractSummaryModel result = new ContractSummaryModel();
+        private object logger;
 
         public ContractSummaryService(IOrderService orderService,
             IPCatService pcatService,
@@ -182,6 +183,8 @@
             try
             {
                 var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
+
+                ContainerContext.Current.Logger.Information($"test for logging into the az cli--> :" + epm.ToString());
 
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
