@@ -709,10 +709,11 @@
                 XmlWriter writer = XmlWriter.Create(sb);
                 xmlserializer.Serialize(writer, data);
                 writer.Close();
-                string rawXMLForBlob = sb.ToString();
-
+                
                 var client2 = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
                 System.Random random = new System.Random(); //temporary
+                var encoding = new UnicodeEncoding();             
+                var rawXMLForBlob = encoding.GetBytes(sb.ToString());
 
                 using var request = client2.Create(new
                 {
