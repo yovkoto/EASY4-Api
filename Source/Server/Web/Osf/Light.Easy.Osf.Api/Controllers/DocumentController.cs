@@ -538,7 +538,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false,string contractId=null)
+        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
@@ -546,11 +546,11 @@
             {
                 var output = new LigDataModel();
 
-
                 if (res.cs.MobilePostPaid != null)
                 {
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId);
-                }else if (res.cs.FixedNet != null)
+                }
+                else if (res.cs.FixedNet != null)
                 {
                     output = await this.ligService.SendDocumentFixed(res.cs);
                 }
@@ -559,7 +559,6 @@
                     output = await this.ligService.SendDocument(res);
                 }
 
-               
                 string contractIdRes = output.ContractId;
                 context.Principal = null;
 

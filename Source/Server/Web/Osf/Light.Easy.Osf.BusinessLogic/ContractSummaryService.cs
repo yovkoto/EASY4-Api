@@ -24,7 +24,10 @@
     using System.Net;
     using System.Net.Http;
     using System.Reflection;
+    using System.Text;
     using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -245,8 +248,8 @@
             container.GetContainerType() switch
             {
                 EOsfContainerType.Cable => new CableProductType(),
-                EOsfContainerType.Fixed => new MobileProductType(),
-                EOsfContainerType.Mobile => new FixedNetProductType(),
+                EOsfContainerType.Mobile => new MobileProductType(),
+                EOsfContainerType.Fixed => new FixedNetProductType(),
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
@@ -277,13 +280,16 @@
                 {
                     var csOption = this.InitializeOption(container);
 
-                    await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime,order);
+                    await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order,true);
 
                     if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                         csProduct.AddOption(csOption);
                 }
 
-                csOrder.AddHardware(csHardware);
+                if (order.BrandId != BrandKeys.Vodafone)
+                {
+                    csOrder.AddHardware(csHardware);
+                }
 
                 csOrder.AddProduct(csProduct);
 
@@ -296,6 +302,15 @@
                 this.Calculate(csOrder);
 
                 this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+
+                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+
+                //StringBuilder sb = new StringBuilder();
+                //using XmlWriter writer = XmlWriter.Create(sb);
+                //xmlserializer.Serialize(writer, csOrder);
+                //writer.Close();
+
+                //string test = sb.ToString();
             }
         }
 
@@ -406,6 +421,8 @@
             }
 
             price.AddSliding(startMonth + 1, null, prev);
+
+            
         }
 
         private bool ApplyMap(
@@ -488,7 +505,7 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0,OrderDTO orderDTO = null)
+            int runtime = 0,OrderDTO orderDTO = null,bool isService = false)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -508,14 +525,19 @@
                 i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
             }
 
-            if (item is IOsfProduct)
+            if (item is IOsfProduct && !isService)
             {
                 var i = item as IOsfProduct;
 
-                i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration);
+                i.MinimumRuntime = new RuntimeType((int)pcat.InitialPeriod); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
                 i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
 
-                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+                i.PriceInfo = new PriceInfoType()
+                {
+                    OneTimeTotalIncTax = pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m))
+                };
+
+                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m))); // for now include the tax too
 
                 if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
                 {
@@ -524,24 +546,13 @@
                 }
             }
 
-            if (item is IOsfOption)
+            if (item is IOsfOption && isService)
             {
                 var i = item as IOsfOption;
                 if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
                 {
                     i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
-                    i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
-                    i.PriceInfo = new PriceInfoType()
-                    {
-                        SlidingPrice = new SlidingPriceType[]
-                        {
-                            new SlidingPriceType()
-                            {
-                                StartingMonth = "1",
-                                MonthlyPriceIncTax = pcat.Price //add the vat?
-                            }
-                        }
-                    };
+                    i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;                  
                 }
             }
 
@@ -551,10 +562,10 @@
 
                 i.PriceInfo = new PriceInfoType()
                 {
-                    OneTimeTotalIncTax = pcat.Price
+                    OneTimeTotalIncTax = pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m))
                 };
 
-                i.Prices = new PriceArray(runtime, pcat.Maf);
+                i.Prices = new PriceArray(runtime, pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m)));
             }
         }
 

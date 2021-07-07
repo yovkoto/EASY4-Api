@@ -184,7 +184,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         //private MobileContractTypeDiscount[] discountField;
 
-        //private MobileContractTypeHardware[] hardwareField;
+       // private MobileContractTypeHardware[] hardwareField;
 
         //private MobileContractTypeFees[] feesField;
 

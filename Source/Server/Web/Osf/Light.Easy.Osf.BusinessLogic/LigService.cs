@@ -663,6 +663,8 @@
                         CallbackServiceName = this.callbackUrl,
                     };
 
+                    this.SaveXMLtoBlob(documentRequest);
+                  
                     var sh = new SecurityHeaderType()
                     {
                     };
@@ -683,6 +685,8 @@
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
+                this.SaveXMLtoBlob(res);
+
                 this.logger.LogInformation("Created new Request to LIG");
 
                 return inner;
@@ -693,6 +697,37 @@
             }
             finally
             {
+            }
+        }
+
+        public void SaveXMLtoBlob(object data)
+        {
+            try
+            {
+                XmlSerializer xmlserializer = new XmlSerializer(data.GetType());
+                StringBuilder sb = new StringBuilder();
+                XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, data);
+                writer.Close();
+                string rawXMLForBlob = sb.ToString();
+
+                var client2 = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+                System.Random random = new System.Random(); //temporary
+
+                using var request = client2.Create(new
+                {
+                    ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
+                    BlobName = "testForCSreqSave_" + random.Next().ToString(),
+                    ContentType = "application/soap+xml",
+                    Data = rawXMLForBlob
+                });
+
+                //var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                //var savedId = response.Message.Id;
+            }
+            catch (Exception e)
+            {
+                throw e;
             }
         }
 
