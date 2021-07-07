@@ -6,14 +6,28 @@ data:
   cleanup.sh: |
     #!/bin/bash
     apt update
-    apt install python pip curl  -y
+    apt install python pip curl redis-tools -y
     pip install -U elasticsearch-curator
 
-    /root/.local/bin/curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{\"filtertype\":\"age\",\"source\":\"name\",\"timestring\":\"logstash-%Y.%m.%d\",\"unit\":\"days\",\"unit_count\":7,\"direction\":\"older\"}'
+    export PATH=/root/.local/bin:$PATH
+
+    # Clean elasticsearch
+    curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":7,"direction":"older"}'
     
+    # Clean Azure Container Repository
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
     az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
     az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 3" -r $ACR_REGISTRY /dev/null
+
+    # Clean redis
+    redis-cli -h redis --scan --pattern 'urn:redis:*' | xargs -I% redis-cli -h redis del %
+
+    # Clean sql server tables
+    pip install mssql-cli
+    export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+    command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
+  cleanup.sql: |
+    delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(month, -3, getdate()) as date);
 ---
 apiVersion: batch/v1beta1
 kind: CronJob
@@ -44,32 +58,52 @@ spec:
               mountPath: /usr/local
             image: ubuntu
             env:
-            - name: ELASTIC_USERNAME
-              value: "elastic"
-            - name: ELASTIC_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: easy4-prod-secrets
-                  key: ELASTIC_PASSWORD
-            - name: TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: easy4-prod-secrets
-                  key: TENANT_ID
-            - name: APP_ID
-              valueFrom:
-                secretKeyRef:
-                  name: easy4-prod-secrets
-                  key: APP_ID
-            - name: APP_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: easy4-prod-secrets
-                  key: APP_SECRET
-            - name: ACR_REGISTRY
-              valueFrom:
-                secretKeyRef:
-                  name: easy4-prod-secrets
-                  key: ACR_REGISTRY
+              - name: MSSQL_CLI_SERVER
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: MSSQL_CLI_SERVER
+              - name: MSSQL_CLI_DATABASE
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: MSSQL_CLI_DATABASE
+              - name: MSSQL_CLI_USER
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: MSSQL_CLI_USER
+              - name: MSSQL_CLI_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: MSSQL_CLI_PASSWORD
+              - name: ELASTIC_USERNAME
+                value: "elastic"
+              - name: ELASTIC_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: ELASTIC_PASSWORD
+              - name: TENANT_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: TENANT_ID
+              - name: APP_ID
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: APP_ID
+              - name: APP_SECRET
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: APP_SECRET
+              - name: ACR_REGISTRY
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: ACR_REGISTRY
             args: ["/bin/bash", "/usr/local/cleanup.sh"]
       backoffLimit: 1

@@ -142,10 +142,10 @@
 
         [HttpPatch]
         [Route("{msisdn}/consents")]
-        public async Task<IActionResult> PatchConsents(OperationContextTyped<CustomerConsents> context,
+        public async Task<IActionResult> PatchConsents(OperationContextTyped<CustomerConsentsUpdate> context,
             string msisdn)
         {
-            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsents>>(() =>
+            return await EasyWrapper<EmptyDTO>.RunAuto<EmptyDTO, OperationContextTyped<CustomerConsentsUpdate>>(() =>
             {
                 return ((OteloBrandService)this.brandService)
                     .UpdateConsents(context.UnwrapTypedClient(HttpContext, msisdn)).GetAwaiter().GetResult();
