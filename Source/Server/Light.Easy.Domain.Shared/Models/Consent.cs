@@ -72,6 +72,13 @@
         public List<ConsentChannels> UpdateConsents { get; set; }
     }
 
+    public class CustomerConsentsUpdate : CustomerConsents
+    {
+        [JsonProperty(PropertyName = "update_consents")]
+        public List<ConsentChannelsUpdate> UpdateConsents { get; set; }
+    }
+
+
     public class ConsentChannels
     {
         [JsonProperty(PropertyName = "consent_type")]
@@ -89,6 +96,16 @@
         [JsonProperty(PropertyName = "consent_text_hash")]
         public string Hash { get; set; }
     }
+
+    public class ConsentChannelsUpdate : ConsentChannels
+    {
+        [JsonProperty(PropertyName = "selected_ad_channels")]
+        public new List<string> SelectedAdChannels { get; set; }
+
+        [JsonProperty(PropertyName = "not_selected_ad_channels")]
+        public new List<string> NotSelectedAdChannels { get; set; }
+    }
+
 
     public class AddChanel
     {
