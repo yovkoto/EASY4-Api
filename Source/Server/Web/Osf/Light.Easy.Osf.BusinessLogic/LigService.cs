@@ -663,7 +663,7 @@
                         CallbackServiceName = this.callbackUrl,
                     };
 
-                    this.SaveXMLtoBlob(documentRequest);
+                    this.SaveXMLtoBlob(documentRequest,true,cs.ContractSummaryId);
                   
                     var sh = new SecurityHeaderType()
                     {
@@ -685,7 +685,7 @@
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
-                this.SaveXMLtoBlob(res);
+                this.SaveXMLtoBlob(res,false,cs.ContractSummaryId);
 
                 this.logger.LogInformation("Created new Request to LIG");
 
@@ -700,7 +700,7 @@
             }
         }
 
-        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data)
+        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data,bool request,string processId)
         {
             try
             {
@@ -715,15 +715,15 @@
                 var encoding = new UnicodeEncoding();             
                 var rawXMLForBlob = encoding.GetBytes(sb.ToString());
 
-                using var request = client2.Create(new
+                using var req = client2.Create(new
                 {
                     ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                    BlobName = "csRequest_"+random.Next().ToString(),
+                    BlobName = (request ? "csRequest_" : "csResponse_") + processId,
                     ContentType = "application/soap+xml",
                     Data = rawXMLForBlob
                 });
 
-                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                var response = await req.GetResponse<IBlobFileUploadResponse<string>>();
                 var savedId = response.Message.Id;
 
                 return client2;
