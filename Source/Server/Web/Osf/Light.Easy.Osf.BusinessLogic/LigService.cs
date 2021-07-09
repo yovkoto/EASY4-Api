@@ -711,7 +711,7 @@
                 writer.Close();
                 
                 var client2 = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-                System.Random random = new System.Random(); //temporary
+              
                 var encoding = new UnicodeEncoding();             
                 var rawXMLForBlob = encoding.GetBytes(sb.ToString());
 
