@@ -718,7 +718,7 @@
                 using var request = client2.Create(new
                 {
                     ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                    BlobName = "testForCSreqSave_" + random.Next().ToString(),
+                    BlobName = "testForCSreqSave" + random.Next().ToString()+".xml",
                     ContentType = "application/soap+xml",
                     Data = rawXMLForBlob
                 });
