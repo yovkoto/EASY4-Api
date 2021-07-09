@@ -279,17 +279,21 @@
 
                 await csHardware.ApplyPcat(csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
 
-                foreach (var option in product.Options)
+                if (product.Options != null)
                 {
-                    var csOption = this.InitializeOption(container);
 
-                    await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order,true);
+                    foreach (var option in product.Options)
+                    {
+                        var csOption = this.InitializeOption(container);
 
-                    if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
-                        csProduct.AddOption(csOption);
+                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true);
+
+                        if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                            csProduct.AddOption(csOption);
+                    }
                 }
 
-                if (order.BrandId != BrandKeys.Vodafone)
+                if (order.BrandId != BrandKeys.Vodafone) //v.g. open later for vf only in VVL case as an example
                 {
                     csOrder.AddHardware(csHardware);
                 }
@@ -537,10 +541,10 @@
 
                 i.PriceInfo = new PriceInfoType()
                 {
-                    OneTimeTotalIncTax = pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m))
+                    OneTimeTotalIncTax = pcat.Maf
                 };
 
-                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m))); // for now include the tax too
+                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf); 
 
                 if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
                 {
@@ -565,10 +569,10 @@
 
                 i.PriceInfo = new PriceInfoType()
                 {
-                    OneTimeTotalIncTax = pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m))
+                    OneTimeTotalIncTax = pcat.Maf
                 };
 
-                i.Prices = new PriceArray(runtime, pcat.Maf + (pcat.Maf * (Int16.Parse(pcat.Vat) / 100m)));
+                i.Prices = new PriceArray(runtime, pcat.Maf);
             }
         }
 

@@ -32,7 +32,8 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Basket(Tree selection) {
+        public async Task<IActionResult> Basket(Tree selection)
+        {
             List<ProductDTO> products = new List<ProductDTO>();
 
             foreach (var c in selection.Children)
@@ -43,16 +44,19 @@
 
                 p.Hardware = new List<HardwareDTO>() { h };
 
-                p.Options = new List<OptionDTO>();
-
-                foreach (var cc in c.Children[0].Children)
+                if (c.Children[0].Children.Count > 0)
                 {
-                    var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
+                    p.Options = new List<OptionDTO>();
 
-                    p.Options.Add(o);
+                    foreach (var cc in c.Children[0].Children)
+                    {
+                        var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
+
+                        p.Options.Add(o);
+                    }
                 }
-
-                products.Add(p);
+                    products.Add(p);
+                
             }
 
             return Ok(products);

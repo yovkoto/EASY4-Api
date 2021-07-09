@@ -700,7 +700,7 @@
             }
         }
 
-        public void SaveXMLtoBlob(object data)
+        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data)
         {
             try
             {
@@ -718,13 +718,15 @@
                 using var request = client2.Create(new
                 {
                     ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                    BlobName = "testForCSreqSave" + random.Next().ToString()+".xml",
+                    BlobName = "csRequest_"+random.Next().ToString(),
                     ContentType = "application/soap+xml",
                     Data = rawXMLForBlob
                 });
 
-                //var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
-                //var savedId = response.Message.Id;
+                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                var savedId = response.Message.Id;
+
+                return client2;
             }
             catch (Exception e)
             {
