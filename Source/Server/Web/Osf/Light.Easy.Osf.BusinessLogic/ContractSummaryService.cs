@@ -247,6 +247,15 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
+        IOsfBandwidthDynamic InitializeBandwidth(IOsfContainer container) =>
+          container.GetContainerType() switch
+          {
+             // EOsfContainerType.Cable => new MobileContractTypeHardware(), v.g. find and fix cable!!!!!!
+              EOsfContainerType.Fixed => new FixedNetProductTypeBandwidth(),
+              EOsfContainerType.Mobile => new MobileProductTypeBandwidth(),
+              _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
+          };
+
         IOsfOption InitializeOption(IOsfContainer container) =>
             container.GetContainerType() switch
             {
@@ -266,18 +275,24 @@
 
                 var csProduct = this.InitializeProduct(container);
 
+                var csBandwidth = this.InitializeBandwidth(container); //since this info is part of the product call
+
                 if (order.BrandId == BrandKeys.Vodafone)
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService,0,order);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, csBandwidth);
                 }
                 else
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, csBandwidth);
                 }
 
                 var csHardware = this.InitializeHardware(container);
 
                 await csHardware.ApplyPcat(csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
+
+
+
+
 
                 if (product.Options != null)
                 {
@@ -303,21 +318,24 @@
                 foreach (var m in this.containerCache.Maps)
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
                         this.ApplyPrice(csOrder, csProduct.Key, m);
-                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth)
+                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this probably is not needed in the osfmap table,because we dont have a targetid unlike type fee where is very logical
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
+                    //else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee) // we have in osfmap table just assign it to xml
+                        
+
 
                 this.Calculate(csOrder);
 
                 this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
 
-                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+                XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 
-                //StringBuilder sb = new StringBuilder();
-                //using XmlWriter writer = XmlWriter.Create(sb);
-                //xmlserializer.Serialize(writer, csOrder);
-                //writer.Close();
+                StringBuilder sb = new StringBuilder();
+                using XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, csOrder);
+                writer.Close();
 
-                //string test = sb.ToString();
+                string test = sb.ToString();
             }
         }
 
@@ -512,7 +530,7 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0,OrderDTO orderDTO = null,bool isService = false)
+            int runtime = 0,OrderDTO orderDTO = null,bool isService = false, IOsfBandwidthDynamic bandwithContainer = null)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -551,6 +569,19 @@
                     i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
                     i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                 }
+            }
+
+            if (bandwithContainer != null)
+            {
+                if(bandwithContainer is MobileProductTypeBandwidth)
+                {
+                    var bandwidth = bandwithContainer as MobileProductTypeBandwidth;
+
+                    bandwidth.UpstreamMax = pcat.BandwidthUpMax;
+                    bandwidth.DownstreamMax = pcat.BandwidthDownMax;
+                    bandwidth.Unit = BandwidthUnitType.Mbits;
+
+                }//do dsl too and kabel
             }
 
             if (item is IOsfOption && isService)

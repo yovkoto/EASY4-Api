@@ -374,7 +374,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileProductTypeBandwidth : MobileBandwidthType
+    public partial class MobileProductTypeBandwidth : MobileBandwidthType, IOsfBandwidthDynamic
     {
 
         private MobileBandwidthType throttleField;
@@ -762,7 +762,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetProductTypeBandwidth
+    public partial class FixedNetProductTypeBandwidth: IOsfBandwidthDynamic
     {
 
         private object[] itemsField;

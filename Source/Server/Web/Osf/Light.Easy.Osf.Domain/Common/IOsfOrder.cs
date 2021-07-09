@@ -86,6 +86,11 @@ namespace Light.Easy.Osf.Domain.Common
         void SetBandwidth(OsfBandWidth bandwidth);
     }
 
+    public interface IOsfBandwidthDynamic
+    {
+        
+    }
+
     public class OsfBandWidth
     {
         public decimal UpMin { get; set; }

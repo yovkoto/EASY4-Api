@@ -88,20 +88,15 @@
                                             //hardcoded 0 maybe VAT
                                             OneTimeTotalIncTax = 0.00m,
                                         },
-                                        /* try without it
+                                        // try without it
                                         Bandwidth = new MobileProductTypeBandwidth()
                                         {
                                             UpstreamMax = 100,
                                             DownstreamMax = 500,
                                             Unit = BandwidthUnitType.Mbits,
-                                            Throttle = new MobileBandwidthType()
-                                            {
-                                                UpstreamMax = 32,
-                                                DownstreamMax = 32,
-                                                Unit = BandwidthUnitType.kbits,
-                                            },
+
                                         },
-                                        */
+                                        
                                         Option = new MobileProductType[]
                                         {
                                             /* maybe not needed */
