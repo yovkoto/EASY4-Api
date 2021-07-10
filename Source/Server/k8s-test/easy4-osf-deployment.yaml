@@ -21,27 +21,16 @@ spec:
     matchLabels:
       app: easy4-osf # has to match .spec.template.metadata.labels
   serviceName: "easy4-osf"
-  volumeClaimTemplates:
-    - metadata:
-        name: osf-static-data
-      spec:
-        accessModes: ["ReadOnlyMany"]
-        storageClassName: azurefile #please refer to this settings to see if you are using default storage class. In other case you should spceify this parameter manually
-        resources:
-          requests:
-            storage: 150Mi
   replicas: 2
   template:
     metadata:
       labels:
         app: easy4-osf # has to match .spec.selector.matchLabels
     spec:
-      volumes:
-        - name: osf-static-data
       containers:
         - env:
             - name: ASPNETCORE_ENVIRONMENT
-              value: Test
+              value: Production
             - name: ASPNETCORE_URLS
               value: http://+:5006
             - name: Easy__Global__Bus__Connection__ClientId
@@ -155,8 +144,9 @@ spec:
                   key: OSF_IB_APIKEY
           image: lightds.azurecr.io/easy4-osf:latest
           volumeMounts:
-            - name: osf-static-data
+            - name: static-data
               mountPath: /build2/Data
+              subPath: osf
           imagePullPolicy: Always
           name: easy4-osf
           ports:
@@ -164,4 +154,8 @@ spec:
             name: web
           resources: {}
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""
