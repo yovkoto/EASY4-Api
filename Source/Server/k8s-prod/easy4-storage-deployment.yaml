@@ -1,34 +1,31 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: v1
+kind: Service
 metadata:
-  annotations:
-    co.elastic.logs/json.keys_under_root: "true"
-    kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.prod.yml
-      convert -o k8s-prod
-    kompose.image-pull-policy: Always
-    kompose.version: 1.21.0 (992df58d8)
-  creationTimestamp: null
+  name: easy4-storage
   labels:
-    io.kompose.service: easy4-storage
+    app: easy4-storage
+spec:
+  clusterIP: None # <= Don't forget!!
+  ports:
+  - port: 5010
+    name: web
+  selector:
+    app: easy4-storage
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
   name: easy4-storage
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      io.kompose.service: easy4-storage
-  strategy: {}
+      app: easy4-storage # has to match .spec.template.metadata.labels
+  serviceName: "easy4-storage"
+  replicas: 1
   template:
     metadata:
-      annotations:
-        co.elastic.logs/json.keys_under_root: "true"
-        kompose.cmd: D:\WindowsPrograms\kompose\kompose.exe -f .\docker-compose.prod.yml
-          convert -o k8s-prod
-        kompose.image-pull-policy: Always
-        kompose.version: 1.21.0 (992df58d8)
-      creationTimestamp: null
       labels:
-        io.kompose.network/backend: "true"
-        io.kompose.service: easy4-storage
+        app: easy4-storage # has to match .spec.selector.matchLabels
     spec:
       containers:
       - env:
@@ -75,13 +72,12 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: CACHE_URL
-        image: lightdsprod.azurecr.io/easy4-storage:latest
+        image: lightds.azurecr.io/easy4-storage:latest
         imagePullPolicy: Always
         name: easy4-storage
         ports:
         - containerPort: 5010
+          name: web
         resources: {}
       restartPolicy: Always
       serviceAccountName: ""
-      volumes: null
-status: {}
