@@ -109,7 +109,7 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: UNITY_SALES_ID
-        image: lightds.azurecr.io/easy4-unity:latest
+        image: lightdsprod.azurecr.io/easy4-unity:latest
         imagePullPolicy: Always
         name: easy4-unity
         ports:

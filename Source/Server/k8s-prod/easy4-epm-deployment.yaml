@@ -67,7 +67,7 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: EASY_DB_CON_STR
-        image: lightds.azurecr.io/easy4-epm
+        image: lightdsprod.azurecr.io/easy4-epm
         imagePullPolicy: Always
         name: easy4-epm
         ports:

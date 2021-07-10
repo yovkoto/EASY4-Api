@@ -72,7 +72,7 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: CACHE_URL
-        image: lightds.azurecr.io/easy4-storage:latest
+        image: lightdsprod.azurecr.io/easy4-storage:latest
         imagePullPolicy: Always
         name: easy4-storage
         ports:

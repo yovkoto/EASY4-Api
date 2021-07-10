@@ -62,7 +62,7 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: CACHE_URL
-        image: lightds.azurecr.io/easy4-vf:latest
+        image: lightdsprod.azurecr.io/easy4-vf:latest
         imagePullPolicy: Always
         name: easy4-vf
         ports:

@@ -87,7 +87,7 @@ spec:
             secretKeyRef:
               name: easy4-prod-secrets
               key: EPOS_CLIENT_MAC
-        image: lightds.azurecr.io/easy4-epos:latest
+        image: lightdsprod.azurecr.io/easy4-epos:latest
         imagePullPolicy: Always
         name: easy4-epos
         ports:
