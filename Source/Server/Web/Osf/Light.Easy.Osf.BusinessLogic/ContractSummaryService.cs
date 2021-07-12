@@ -322,7 +322,6 @@
                          
                 if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
                 {
-
                     this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 }
 
