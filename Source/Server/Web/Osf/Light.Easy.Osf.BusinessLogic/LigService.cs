@@ -458,7 +458,7 @@
 
                 string errorText = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr).Value;
 
-                if (string.IsNullOrEmpty(errorText))
+                if (!string.IsNullOrEmpty(errorText))
                 {
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
                 }
