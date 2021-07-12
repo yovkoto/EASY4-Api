@@ -202,7 +202,8 @@
                     return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
             }
 
@@ -247,14 +248,14 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        IOsfBandwidthDynamic InitializeBandwidth(IOsfContainer container) =>
-          container.GetContainerType() switch
-          {
-             // EOsfContainerType.Cable => new MobileContractTypeHardware(), v.g. find and fix cable!!!!!!
-              EOsfContainerType.Fixed => new FixedNetProductTypeBandwidth(),
-              EOsfContainerType.Mobile => new MobileProductTypeBandwidth(),
-              _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
-          };
+        object InitializeBandwidth(IOsfContainer container) =>
+           container.GetContainerType() switch
+           {
+               // EOsfContainerType.Cable => new MobileContractTypeHardware(),
+               // EOsfContainerType.Fixed => new MobileContractTypeHardware(),
+               EOsfContainerType.Mobile => new MobileProductTypeBandwidth(),
+               _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
+           };
 
         IOsfOption InitializeOption(IOsfContainer container) =>
             container.GetContainerType() switch
@@ -274,25 +275,19 @@
                 var csOrder = container.GetOrder();
 
                 var csProduct = this.InitializeProduct(container);
-
-                var csBandwidth = this.InitializeBandwidth(container); //since this info is part of the product call
-
+             
                 if (order.BrandId == BrandKeys.Vodafone)
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, csBandwidth);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false);
                 }
                 else
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, csBandwidth);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false);
                 }
 
                 var csHardware = this.InitializeHardware(container);
 
                 await csHardware.ApplyPcat(csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
-
-
-
-
 
                 if (product.Options != null)
                 {
@@ -320,9 +315,7 @@
                         this.ApplyPrice(csOrder, csProduct.Key, m);
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this probably is not needed in the osfmap table,because we dont have a targetid unlike type fee where is very logical
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
-                    //else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee) // we have in osfmap table just assign it to xml
-                        
-
+                //else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee) // we have in osfmap table just assign it to xml
 
                 this.Calculate(csOrder);
 
@@ -447,7 +440,7 @@
 
             price.AddSliding(startMonth + 1, null, prev);
 
-            
+
         }
 
         private bool ApplyMap(
@@ -530,7 +523,7 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0,OrderDTO orderDTO = null,bool isService = false, IOsfBandwidthDynamic bandwithContainer = null)
+            int runtime = 0, OrderDTO orderDTO = null, bool isService = false)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -559,29 +552,21 @@
 
                 i.PriceInfo = new PriceInfoType()
                 {
-                    OneTimeTotalIncTax = pcat.Maf
+                    OneTimeTotalIncTax = pcat.Price
                 };
 
-                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf); 
+                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
                 if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
                 {
                     i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
                     i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                 }
-            }
 
-            if (bandwithContainer != null)
-            {
-                if(bandwithContainer is MobileProductTypeBandwidth)
-                {
-                    var bandwidth = bandwithContainer as MobileProductTypeBandwidth;
-
-                    bandwidth.UpstreamMax = pcat.BandwidthUpMax;
-                    bandwidth.DownstreamMax = pcat.BandwidthDownMax;
-                    bandwidth.Unit = BandwidthUnitType.Mbits;
-
-                }//do dsl too and kabel
+                OsfBandWidth bandwidth = new OsfBandWidth();
+                bandwidth.UpMax = pcat.BandwidthUpMax;
+                bandwidth.DownMax = pcat.BandwidthDownMax;
+                i.SetBandwidth(bandwidth);
             }
 
             if (item is IOsfOption && isService)
@@ -590,7 +575,7 @@
                 if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
                 {
                     i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
-                    i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;                  
+                    i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                 }
             }
 
@@ -600,7 +585,7 @@
 
                 i.PriceInfo = new PriceInfoType()
                 {
-                    OneTimeTotalIncTax = pcat.Maf
+                    OneTimeTotalIncTax = pcat.Price
                 };
 
                 i.Prices = new PriceArray(runtime, pcat.Maf);
