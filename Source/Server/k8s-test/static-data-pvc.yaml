@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: static-data
+spec:
+    accessModes: ["ReadWriteOnce"]
+    storageClassName: azurefile #please refer to this settings to see if you are using default storage class. In other case you should spceify this parameter manually
+    resources:
+      requests:
+        storage: 1Gi
