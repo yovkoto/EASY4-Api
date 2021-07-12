@@ -88,20 +88,15 @@
                                             //hardcoded 0 maybe VAT
                                             OneTimeTotalIncTax = 0.00m,
                                         },
-                                        /* try without it
+                                        // try without it
                                         Bandwidth = new MobileProductTypeBandwidth()
                                         {
                                             UpstreamMax = 100,
                                             DownstreamMax = 500,
                                             Unit = BandwidthUnitType.Mbits,
-                                            Throttle = new MobileBandwidthType()
-                                            {
-                                                UpstreamMax = 32,
-                                                DownstreamMax = 32,
-                                                Unit = BandwidthUnitType.kbits,
-                                            },
+
                                         },
-                                        */
+                                        
                                         Option = new MobileProductType[]
                                         {
                                             /* maybe not needed */
@@ -231,6 +226,14 @@
                                         },
                                     },
                                 },
+                                //Fees =  new MobileContractTypeFees[]
+                                //{
+                                //    new MobileContractTypeFees()
+                                //    {
+                                //        Name = "Anschlusspreis Tarif",
+                                        
+                                //    }
+                                //},
                                 Totals = new PriceInfoType()
                                 {
                                     SlidingPrice = new SlidingPriceType[]
@@ -538,19 +541,21 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false,string contractId=null)
+        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
+
+            var naturalOrder = context.model as ProcessDTO;
 
             if (go)
             {
                 var output = new LigDataModel();
 
-
                 if (res.cs.MobilePostPaid != null)
                 {
-                    output = await this.ligService.SendDocumentMobile(res.cs, contractId);
-                }else if (res.cs.FixedNet != null)
+                    output = await this.ligService.SendDocumentMobile(res.cs, contractId,naturalOrder);
+                }
+                else if (res.cs.FixedNet != null)
                 {
                     output = await this.ligService.SendDocumentFixed(res.cs);
                 }
@@ -559,7 +564,6 @@
                     output = await this.ligService.SendDocument(res);
                 }
 
-               
                 string contractIdRes = output.ContractId;
                 context.Principal = null;
 

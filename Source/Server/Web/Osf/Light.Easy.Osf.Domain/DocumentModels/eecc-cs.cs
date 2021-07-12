@@ -184,7 +184,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         //private MobileContractTypeDiscount[] discountField;
 
-        //private MobileContractTypeHardware[] hardwareField;
+       // private MobileContractTypeHardware[] hardwareField;
 
         //private MobileContractTypeFees[] feesField;
 
@@ -341,6 +341,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 Prices = option.Prices
             });
         }
+        
         #endregion
     }
 
@@ -350,7 +351,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileProductType : ProductType, IOsfOption
+    public partial class MobileProductType : ProductType, IOsfOption, IOsfBandwidth
     {
         private MobileProductTypeBandwidth bandwidthField;
 
@@ -365,6 +366,15 @@ namespace Light.Easy.Osf.Domain.DocumentModels
             {
                 this.bandwidthField = value;
             }
+        }
+
+     
+        public void SetBandwidth(OsfBandWidth bandwidth)
+        {
+            this.Bandwidth = new MobileProductTypeBandwidth();
+            this.Bandwidth.DownstreamMax = bandwidth.DownMax;
+            this.Bandwidth.UpstreamMax = bandwidth.UpMax;
+            this.Bandwidth.Unit = BandwidthUnitType.Mbits;
         }
     }
 
@@ -707,6 +717,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 Prices = option.Prices
             });
         }
+
         #endregion
     }
 
@@ -735,6 +746,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         #region IOsfBandwidth
         public void SetBandwidth(OsfBandWidth bandwidth) {
+
+            
             this.bandwidthField = new FixedNetProductTypeBandwidth();
 
             this.bandwidthField.ItemsElementName = new ItemsChoiceType[] { ItemsChoiceType.Bandwidth };
@@ -2191,11 +2204,14 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 Prices = option.Prices
             });
         }
+
         #endregion
 
         #region IOsfBandwidth
         public void SetBandwidth(OsfBandWidth bandwidth)
         {
+            
+
             this.Bandwidth = new CableProductTypeBandwidth() { 
                 Upstream = new BandwidthTypeUpstream()
                 {
@@ -2211,6 +2227,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 }
             };
         }
+
+    
         #endregion
     }
 

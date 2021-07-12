@@ -2,6 +2,8 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
+    using System.Collections.Generic;
+    using System.Net;
     using System.Net.Http;
 
     public class ConsentsRequest : OteloBaseRequest
@@ -22,6 +24,7 @@
             this.Method = HttpMethod.Patch;
             this.Model = context.Model as CustomerConsents;
             this.AuthRequired = true;
+            this.SuccessCodes = new List<int> { (int )HttpStatusCode.NoContent };
         }
     }
 }

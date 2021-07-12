@@ -17,6 +17,7 @@
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
     using LigReference;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -24,7 +25,10 @@
     using System.Net;
     using System.Net.Http;
     using System.Reflection;
+    using System.Text;
     using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -42,16 +46,15 @@
 
         private OperationContext context;
         private ContractSummaryModel result = new ContractSummaryModel();
+        private readonly ILogger logger;
 
-        public ContractSummaryService(IOrderService orderService,
-            IPCatService pcatService,
-            ICache cache,
-            ILigService ligService)
+        public ContractSummaryService(IOrderService orderService, IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger)
         {
             this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
             this.cache = cache;
             this.ligService = ligService;
+            this.logger = logger;
 
             this.containerCache = new ContainerCache(this.cache);
         }
@@ -180,6 +183,11 @@
             {
                 var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
+                if (epm == null)
+                {
+                    this.logger.LogWarning("Epm container not found");
+                }
+
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
                     Method = HttpMethod.Post,
@@ -196,7 +204,9 @@
                     return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
+                this.logger.LogError($"Cannot load basket: {ex}");
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
             }
 
@@ -241,12 +251,21 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
+        object InitializeBandwidth(IOsfContainer container) =>
+           container.GetContainerType() switch
+           {
+               // EOsfContainerType.Cable => new MobileContractTypeHardware(),
+               // EOsfContainerType.Fixed => new MobileContractTypeHardware(),
+               EOsfContainerType.Mobile => new MobileProductTypeBandwidth(),
+               _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
+           };
+
         IOsfOption InitializeOption(IOsfContainer container) =>
             container.GetContainerType() switch
             {
                 EOsfContainerType.Cable => new CableProductType(),
-                EOsfContainerType.Fixed => new MobileProductType(),
-                EOsfContainerType.Mobile => new FixedNetProductType(),
+                EOsfContainerType.Mobile => new MobileProductType(),
+                EOsfContainerType.Fixed => new FixedNetProductType(),
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
@@ -259,43 +278,64 @@
                 var csOrder = container.GetOrder();
 
                 var csProduct = this.InitializeProduct(container);
-
+             
                 if (order.BrandId == BrandKeys.Vodafone)
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService,0,order);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false);
                 }
                 else
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false);
                 }
 
                 var csHardware = this.InitializeHardware(container);
 
                 await csHardware.ApplyPcat(csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
 
-                foreach (var option in product.Options)
+                if (product.Options != null)
                 {
-                    var csOption = this.InitializeOption(container);
 
-                    await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime,order);
+                    foreach (var option in product.Options)
+                    {
+                        var csOption = this.InitializeOption(container);
 
-                    if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
-                        csProduct.AddOption(csOption);
+                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true);
+
+                        if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                            csProduct.AddOption(csOption);
+                    }
                 }
 
-                csOrder.AddHardware(csHardware);
+                if (order.BrandId != BrandKeys.Vodafone) //v.g. open later for vf only in VVL case as an example
+                {
+                    csOrder.AddHardware(csHardware);
+                }
 
                 csOrder.AddProduct(csProduct);
 
                 foreach (var m in this.containerCache.Maps)
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
                         this.ApplyPrice(csOrder, csProduct.Key, m);
-                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth)
+                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this probably is not needed in the osfmap table,because we dont have a targetid unlike type fee where is very logical
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
+                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
+                        this.ApplyFee(csOrder, csProduct.Key, m);
 
                 this.Calculate(csOrder);
+                         
+                if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
+                {
+                    this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                }
 
-                this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+
+                //StringBuilder sb = new StringBuilder();
+                //using XmlWriter writer = XmlWriter.Create(sb);
+                //xmlserializer.Serialize(writer, csOrder);
+                //writer.Close();
+
+                //string test = sb.ToString();
             }
         }
 
@@ -365,8 +405,26 @@
         private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
         {
             if (source != null)
-            {
+            {             
                 target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
+
+                //make this dynamic for multiple elements --> 1-3months-> 1 slid price , 4-5months -> another sliding price
+                if (target.Totals.SlidingPrice == null)
+                {
+                    target.Totals.SlidingPrice = new SlidingPriceType[]
+                    {
+                        new SlidingPriceType()
+                        {
+                            StartingMonth = "1",
+                            MonthlyPriceIncTax = 0
+                        }
+                    };
+                }
+
+                if (source.SlidingPrice != null)
+                {
+                    target.Totals.SlidingPrice[0].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
+                }
             }
             else
             {
@@ -406,6 +464,8 @@
             }
 
             price.AddSliding(startMonth + 1, null, prev);
+
+
         }
 
         private bool ApplyMap(
@@ -479,6 +539,23 @@
                 });
             }
         }
+
+        private void ApplyFee(IOsfOrder order,
+         string productKey,
+         OsfPropertyMap map)
+        {
+            var target = order.Find(productKey, map.TargetId);
+
+            if (target != null)
+            {
+                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+                order.AddFee(new OsfFee()
+                {
+                    Name = source.Name,
+                    Price = source.Price
+                });
+            }
+        }
     }
 
     public static class ContractSummaryExtensions
@@ -488,7 +565,7 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0,OrderDTO orderDTO = null)
+            int runtime = 0, OrderDTO orderDTO = null, bool isService = false)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -508,12 +585,17 @@
                 i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
             }
 
-            if (item is IOsfProduct)
+            if (item is IOsfProduct && !isService)
             {
                 var i = item as IOsfProduct;
 
-                i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration);
+                i.MinimumRuntime = new RuntimeType((int)pcat.InitialPeriod); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
                 i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
+
+                i.PriceInfo = new PriceInfoType()
+                {
+                    OneTimeTotalIncTax = pcat.Price
+                };
 
                 i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
@@ -522,26 +604,20 @@
                     i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
                     i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                 }
+
+                OsfBandWidth bandwidth = new OsfBandWidth();
+                bandwidth.UpMax = pcat.BandwidthUpMax;
+                bandwidth.DownMax = pcat.BandwidthDownMax;
+                i.SetBandwidth(bandwidth);
             }
 
-            if (item is IOsfOption)
+            if (item is IOsfOption && isService)
             {
                 var i = item as IOsfOption;
                 if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
                 {
                     i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
                     i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
-                    i.PriceInfo = new PriceInfoType()
-                    {
-                        SlidingPrice = new SlidingPriceType[]
-                        {
-                            new SlidingPriceType()
-                            {
-                                StartingMonth = "1",
-                                MonthlyPriceIncTax = pcat.Price //add the vat?
-                            }
-                        }
-                    };
                 }
             }
 

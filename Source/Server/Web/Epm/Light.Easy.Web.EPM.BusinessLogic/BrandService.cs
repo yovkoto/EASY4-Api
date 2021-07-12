@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
     using DataAccess.Abstractions;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Microsoft.EntityFrameworkCore;
     using System;
@@ -16,6 +17,13 @@
         {
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
+
+        public async Task Add(Brand entity)
+        {
+            await this.mainRepository.Add(entity);
+        }
+
+        public IEnumerable<Brand> AddRange(IEnumerable<Brand> entities) => throw new NotImplementedException();
 
         public async Task<Brand> All()
         {
@@ -34,6 +42,7 @@
             return b;
         }
 
+        public void Clear() => throw new NotImplementedException();
         public async Task<IEnumerable<Brand>> Get()
             => await this.mainRepository.Query().ToListAsync();
 
@@ -59,6 +68,31 @@
             b.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return b;
+        }
+
+        public Task Remove(Brand entity) => throw new NotImplementedException();
+        public async Task RemoveByKey(int key)
+        {
+            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Brand does not exist!");
+            }
+
+            await this.mainRepository.Remove(existing);
+        }
+
+        public async Task Update(Brand entity)
+        {
+            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Brand does not exist!");
+            }
+
+            await this.mainRepository.Update(entity);
         }
     }
 }

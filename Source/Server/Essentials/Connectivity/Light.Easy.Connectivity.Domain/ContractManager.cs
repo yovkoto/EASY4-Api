@@ -61,6 +61,7 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
         public string Type { get; set; }
         public string Name { get; set; }
         public Guid? ParentId { get; set; }
+        public List<CreateTransactionDetailsSubDetails> SubDetails { get; set; }
     }
 
     public class TransactionHistoryPostTransaction
@@ -68,5 +69,13 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
         public string Text { get; set; }
         public DateTime Date { get; set; }
         public int? HistoryTypeId { get; set; }
+    }
+
+    public class CreateTransactionDetailsSubDetails
+    {
+        public string Value { get; set; }
+        public string Type { get; set; }
+        public string Name { get; set; }
+        public Guid? ParentId { get; set; }
     }
 }

@@ -78,21 +78,6 @@ services:
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       
-  easy4-osf-load:
-    image: lightdsprod.azurecr.io/easy4-osf-load:latest
-    build:
-      context: ./Docker
-      dockerfile: ./osf-load/Dockerfile
-    container_name: "easy4-osf-load"
-    networks:
-      load:
-    ports:
-      - "443"
-    labels:
-      kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-
   easy4-osf:
     image: lightdsprod.azurecr.io/easy4-osf:latest
     build:
@@ -234,21 +219,6 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
-  easy4-otelo-load:
-    image: lightdsprod.azurecr.io/easy4-otelo-load:latest
-    build:
-      context: ./Docker
-      dockerfile: ./otelo-load/Dockerfile
-    container_name: "easy4-otelo-load"
-    networks:
-      load:
-    ports:
-      - "443"
-    labels:
-      kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-
   easy4-otelo:
     image: lightdsprod.azurecr.io/easy4-otelo:latest
     build:
@@ -279,22 +249,7 @@ services:
       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       - BlobStorageSettings__BlobName=${STORAGE_BLOB_NAME}
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
-
-  easy4-gateway-load:
-    image: lightdsprod.azurecr.io/easy4-gateway-load:latest
-    build:
-      context: ./Docker
-      dockerfile: ./gateway-load/Dockerfile
-    container_name: "easy4-gateway-load"
-    networks:
-      load:
-    ports:
-      - "443"
-    labels:
-      kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-
+      
   easy4-gateway:
     image: lightdsprod.azurecr.io/easy4-gateway
     container_name: easy4-gateway
@@ -322,22 +277,7 @@ services:
       - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
-
-  easy4-epm-load:
-    image: lightdsprod.azurecr.io/easy4-epm-load:latest
-    build:
-      context: ./Docker
-      dockerfile: ./epm-load/Dockerfile
-    container_name: "easy4-epm-load"
-    networks:
-      load:
-    ports:
-      - "443"
-    labels:
-      kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
-
+      
   easy4-epm:
     image: lightdsprod.azurecr.io/easy4-epm
     container_name: easy4-epm
@@ -366,21 +306,6 @@ services:
       - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
-
-  easy4-epos-load:
-    image: lightdsprod.azurecr.io/easy4-epos-load:latest
-    build:
-      context: ./Docker
-      dockerfile: ./epos-load/Dockerfile
-    container_name: "easy4-epos-load"
-    networks:
-      load:
-    ports:
-      - "443"
-    labels:
-      kompose.service.type: LoadBalancer
-      kompose.image-pull-policy: Always
-      co.elastic.logs/json.keys_under_root: 'true'
 
   easy4-epos:
     image: lightdsprod.azurecr.io/easy4-epos:latest

@@ -77,7 +77,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null,ProcessDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -108,8 +108,8 @@
                             Kundennummer =  contractId==null? "000000000": contractId,
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",
-                            EmailAddress = "krastan.petrov@lightds.de",
-                            Sprache = DispatchInfoTypeReceiverSprache.eng,
+                            EmailAddress = order!=null? order.Customer.Email : "",
+                            Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = "UNBEKANNT",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
                             Items = new string[] { "UNBEKANNT" },
@@ -456,6 +456,13 @@
                 string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
                 string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
+                string errorText = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr).Value;
+
+                if (!string.IsNullOrEmpty(errorText))
+                {
+                    this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
+                }
+
                 string xPathPrefixDocument = xPathPrefixOutput + "/*[local-name() = 'ausgabeDokumente']/*[local-name() = 'dokument']";
                 string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'inhaltBase64']", nsmgr).Value;
                 string docName = contractId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'name']", nsmgr).Value;
@@ -482,9 +489,9 @@
                 if (!this.hostingEnv.IsEnvironment("PreTest"))
                 {
                     var csCache = new ContractSummaryCache(contractId);
-       
+
                     csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
-                   
+
                     if (csCache == null)
                     {
                         throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
@@ -663,6 +670,8 @@
                         CallbackServiceName = this.callbackUrl,
                     };
 
+                    this.SaveXMLtoBlob(documentRequest,true,cs.ContractSummaryId);
+                  
                     var sh = new SecurityHeaderType()
                     {
                     };
@@ -683,6 +692,8 @@
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
+                this.SaveXMLtoBlob(res,false,cs.ContractSummaryId);
+
                 this.logger.LogInformation("Created new Request to LIG");
 
                 return inner;
@@ -693,6 +704,40 @@
             }
             finally
             {
+            }
+        }
+
+        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data,bool request,string processId)
+        {
+            try
+            {
+                XmlSerializer xmlserializer = new XmlSerializer(data.GetType());
+                StringBuilder sb = new StringBuilder();
+                XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, data);
+                writer.Close();
+                
+                var client2 = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+              
+                var encoding = new UnicodeEncoding();             
+                var rawXMLForBlob = encoding.GetBytes(sb.ToString());
+
+                using var req = client2.Create(new
+                {
+                    ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
+                    BlobName = (request ? "csRequest_" : "csResponse_") + processId,
+                    ContentType = "application/soap+xml",
+                    Data = rawXMLForBlob
+                });
+
+                var response = await req.GetResponse<IBlobFileUploadResponse<string>>();
+                var savedId = response.Message.Id;
+
+                return client2;
+            }
+            catch (Exception e)
+            {
+                throw e;
             }
         }
 

@@ -77,6 +77,9 @@ namespace Light.Easy.Osf.Domain.Common
         string TechType { get; set; }
 
         void AddOption(IOsfOption option);
+
+        void SetBandwidth(OsfBandWidth bandwidth);
+
         RuntimeType AutomaticProlongation { get; set; }
 
     }
@@ -84,6 +87,11 @@ namespace Light.Easy.Osf.Domain.Common
     public interface IOsfBandwidth
     {
         void SetBandwidth(OsfBandWidth bandwidth);
+    }
+
+    public interface IOsfBandwidthDynamic
+    {
+        void SetBandwidth(MobileProductTypeBandwidth bandwidth);
     }
 
     public class OsfBandWidth
