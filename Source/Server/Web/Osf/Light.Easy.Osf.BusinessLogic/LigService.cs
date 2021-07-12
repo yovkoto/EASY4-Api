@@ -456,6 +456,13 @@
                 string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
                 string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
+                string errorText = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr).Value;
+
+                if (string.IsNullOrEmpty(errorText))
+                {
+                    this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
+                }
+
                 string xPathPrefixDocument = xPathPrefixOutput + "/*[local-name() = 'ausgabeDokumente']/*[local-name() = 'dokument']";
                 string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'inhaltBase64']", nsmgr).Value;
                 string docName = contractId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'name']", nsmgr).Value;
@@ -482,9 +489,9 @@
                 if (!this.hostingEnv.IsEnvironment("PreTest"))
                 {
                     var csCache = new ContractSummaryCache(contractId);
-       
+
                     csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
-                   
+
                     if (csCache == null)
                     {
                         throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
