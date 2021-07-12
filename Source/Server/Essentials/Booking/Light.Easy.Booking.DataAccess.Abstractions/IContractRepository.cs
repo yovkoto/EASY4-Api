@@ -9,6 +9,6 @@
     {
         Task<Contract> GetEntityAsync(int id);
 
-        Option AddOptionToContract(OptionDTO option);
+        Task AddOptionToContract(OptionDTO option);
     }
 }

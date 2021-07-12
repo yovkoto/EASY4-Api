@@ -183,7 +183,10 @@
             {
                 var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
-                // ContainerContext.Current.Logger.Information($"test for logging into the az cli--> :" + epm.ToString());
+                if (epm == null)
+                {
+                    this.logger.LogWarning("Epm container not found");
+                }
 
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {

@@ -16,10 +16,19 @@
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
+        public async Task Add(Hardware entity)
+        {
+            await this.mainRepository.Add(entity);
+        }
+
+        public IEnumerable<Hardware> AddRange(IEnumerable<Hardware> entities) => throw new NotImplementedException();
+
         public async Task<Hardware> All()
         {
             return await this.mainRepository.Query().FirstOrDefaultAsync();
         }
+
+        public void Clear() => throw new NotImplementedException();
 
         public async Task<IEnumerable<Hardware>> Get()
         {
@@ -38,6 +47,31 @@
         public async Task<Hardware> GetByKey(string key)
         {
             return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == key);
+        }
+
+        public Task Remove(Hardware entity) => throw new NotImplementedException();
+        public async Task RemoveByKey(int key)
+        {
+            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Hardware does not exist!");
+            }
+
+            await this.mainRepository.Remove(existing);
+        }
+
+        public async Task Update(Hardware entity)
+        {
+            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Hardware does not exist!");
+            }
+
+            await this.mainRepository.Update(entity);
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Abstractions
 {
     using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Defines methods for a read write business logic layer service.
@@ -53,7 +54,7 @@
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to  add to the <see cref="IReadWriteService{TEntity, TKey}"/></param>
         /// <returns>The added <typeparamref name="TEntity"/>.</returns>
-        TEntity Add(TEntity entity);
+        Task Add(TEntity entity);
 
         /// <summary>
         /// Adds <typeparamref name="TEntity"/>s to the <see cref="IReadWriteService{TEntity, TKey}"/>.
@@ -67,7 +68,7 @@
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to update to the <see cref="IReadWriteService{TEntity, TKey}"/>.</param>
         /// <returns>The updated <typeparamref name="TEntity"/></returns>
-        TEntity Update(TEntity entity);
+        Task Update(TEntity entity);
 
         /// <summary>
         /// Removes an <typeparamref name="TEntity"/>s from the <see cref="IReadWriteService{TEntity, TKey}"/>.
@@ -78,12 +79,12 @@
         /// Remove a <typeparamref name="TEntity"/> from the <see cref="IReadWriteService{TEntity, TKey}"/>.
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to remove from the <see cref="IReadWriteService{TEntity, TKey}"/>.</param>
-        void Remove(TEntity entity);
+        Task Remove(TEntity entity);
 
         /// <summary>
         /// Remove a <typeparamref name="TEntity"/> from the <see cref="IReadWriteService{TEntity, TKey}"/> by the given <typeparamref name="TKey"/>.
         /// </summary>
         /// <param name="key">The <typeparamref name="TKey"/> from the <typeparamref name="TEntity"/>.</param>
-        void RemoveByKey(TKey key);
+        Task RemoveByKey(TKey key);
     }
 }

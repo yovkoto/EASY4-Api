@@ -6,7 +6,7 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class ProductRepository : EntityFrameworkReadRepository<Product, int, DbContext>, IProductRepository
+    public class ProductRepository : EntityFrameworkReadWriteRepository<Product, int, DbContext>, IProductRepository
     {
         private readonly DbContext dbContext;
 

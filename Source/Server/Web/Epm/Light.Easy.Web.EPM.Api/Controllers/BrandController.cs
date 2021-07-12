@@ -12,7 +12,9 @@
     using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data;
 
+    [Route("[controller]")]
     public class BrandController : EasyBaseController
     {
         private readonly ILogger<BrandController> logger;
@@ -78,6 +80,36 @@
                 return MappingProfile.MapperInstance.Map<ProductDTO>(p);
             },
             null, null);
+        }
+
+
+        [HttpPost]
+        [Route("{action}")]
+        public async Task<IActionResult> Create(BrandDTO model)
+        {
+            var brand = MappingProfile.MapperInstance.Map<Brand>(model);
+            await this.brandService.Add(brand);
+
+            return Ok();
+        }
+
+
+        [HttpPut]
+        [Route("{action}")]
+        public async Task<IActionResult> Update(BrandDTO model)
+        {
+            await this.brandService.Update(MappingProfile.MapperInstance.Map<Brand>(model));
+
+            return Ok();
+        }
+
+        [HttpDelete]
+        [Route("{action}/{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await this.brandService.RemoveByKey(id);
+
+            return Ok();
         }
     }
 }

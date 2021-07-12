@@ -6,7 +6,7 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class BrandRepository : EntityFrameworkReadRepository<Brand, int, DbContext>, IBrandRepository
+    public class BrandRepository : EntityFrameworkReadWriteRepository<Brand, int, DbContext>, IBrandRepository
     {
         private readonly DbContext dbContext;
 

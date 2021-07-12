@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
 
-    public interface IOptionService : IReadService<Option, int>
+    public interface IOptionService : IReadWriteService<Option, int>
     {
         //        Task<IQueryable<Option>> All();
     }

@@ -61,5 +61,34 @@
 
             return Ok(products);
         }
+
+
+        [HttpPost]
+        [Route("{action}")]
+        public async Task<IActionResult> Create(ProductDTO model)
+        {
+            var product = MappingProfile.MapperInstance.Map<Product>(model);
+            await this.productService.Add(product);
+
+            return Ok();
+        }
+
+        [HttpPut]
+        [Route("{action}")]
+        public async Task<IActionResult> Update(ProductDTO model)
+        {
+            await this.productService.Update(MappingProfile.MapperInstance.Map<Product>(model));
+
+            return Ok();
+        }
+
+        [HttpDelete]
+        [Route("{action}/{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await this.productService.RemoveByKey(id);
+
+            return Ok();
+        }
     }
 }
