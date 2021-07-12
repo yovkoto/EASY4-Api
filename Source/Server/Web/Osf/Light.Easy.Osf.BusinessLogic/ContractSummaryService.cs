@@ -318,20 +318,22 @@
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
                         this.ApplyFee(csOrder, csProduct.Key, m);
 
-
-
                 this.Calculate(csOrder);
+                         
+                if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
+                {
 
-                this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                    this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                }
 
-                XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 
-                StringBuilder sb = new StringBuilder();
-                using XmlWriter writer = XmlWriter.Create(sb);
-                xmlserializer.Serialize(writer, csOrder);
-                writer.Close();
+                //StringBuilder sb = new StringBuilder();
+                //using XmlWriter writer = XmlWriter.Create(sb);
+                //xmlserializer.Serialize(writer, csOrder);
+                //writer.Close();
 
-                string test = sb.ToString();
+                //string test = sb.ToString();
             }
         }
 
@@ -401,8 +403,26 @@
         private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
         {
             if (source != null)
-            {
+            {             
                 target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
+
+                //make this dynamic for multiple elements --> 1-3months-> 1 slid price , 4-5months -> another sliding price
+                if (target.Totals.SlidingPrice == null)
+                {
+                    target.Totals.SlidingPrice = new SlidingPriceType[]
+                    {
+                        new SlidingPriceType()
+                        {
+                            StartingMonth = "1",
+                            MonthlyPriceIncTax = 0
+                        }
+                    };
+                }
+
+                if (source.SlidingPrice != null)
+                {
+                    target.Totals.SlidingPrice[0].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
+                }
             }
             else
             {
