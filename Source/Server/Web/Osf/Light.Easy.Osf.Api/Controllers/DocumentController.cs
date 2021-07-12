@@ -226,6 +226,14 @@
                                         },
                                     },
                                 },
+                                //Fees =  new MobileContractTypeFees[]
+                                //{
+                                //    new MobileContractTypeFees()
+                                //    {
+                                //        Name = "Anschlusspreis Tarif",
+                                        
+                                //    }
+                                //},
                                 Totals = new PriceInfoType()
                                 {
                                     SlidingPrice = new SlidingPriceType[]
@@ -537,13 +545,15 @@
         {
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
+            var naturalOrder = context.model as ProcessDTO;
+
             if (go)
             {
                 var output = new LigDataModel();
 
                 if (res.cs.MobilePostPaid != null)
                 {
-                    output = await this.ligService.SendDocumentMobile(res.cs, contractId);
+                    output = await this.ligService.SendDocumentMobile(res.cs, contractId,naturalOrder);
                 }
                 else if (res.cs.FixedNet != null)
                 {

@@ -77,7 +77,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null,ProcessDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -108,8 +108,8 @@
                             Kundennummer =  contractId==null? "000000000": contractId,
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",
-                            EmailAddress = "krastan.petrov@lightds.de",
-                            Sprache = DispatchInfoTypeReceiverSprache.eng,
+                            EmailAddress = order!=null? order.Customer.Email : "",
+                            Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = "UNBEKANNT",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
                             Items = new string[] { "UNBEKANNT" },

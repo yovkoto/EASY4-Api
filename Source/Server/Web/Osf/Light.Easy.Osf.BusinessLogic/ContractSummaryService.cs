@@ -315,7 +315,10 @@
                         this.ApplyPrice(csOrder, csProduct.Key, m);
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this probably is not needed in the osfmap table,because we dont have a targetid unlike type fee where is very logical
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
-                //else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee) // we have in osfmap table just assign it to xml
+                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
+                        this.ApplyFee(csOrder, csProduct.Key, m);
+
+
 
                 this.Calculate(csOrder);
 
@@ -511,6 +514,23 @@
                     DownMin = source.BandwidthDownMin,
                     DownMax = source.BandwidthDownMax,
                     DownAvg = source.BandwidthDownAvg,
+                });
+            }
+        }
+
+        private void ApplyFee(IOsfOrder order,
+         string productKey,
+         OsfPropertyMap map)
+        {
+            var target = order.Find(productKey, map.TargetId);
+
+            if (target != null)
+            {
+                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+                order.AddFee(new OsfFee()
+                {
+                    Name = source.Name,
+                    Price = source.Price
                 });
             }
         }
