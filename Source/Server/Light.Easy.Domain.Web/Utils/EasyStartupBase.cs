@@ -373,6 +373,7 @@
 
                     ContainerContext.Current.Logger.Information($"get config :" + res.Raw);
 
+
                     if (res.StatusCode == System.Net.HttpStatusCode.OK)
                     {
                         config.Initialized = true;
