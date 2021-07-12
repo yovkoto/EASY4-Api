@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.DataAccess.Abstractions
 {
     using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Defines methods for a read write data access layer repository.
@@ -59,7 +60,7 @@
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to  add to the <see cref="IReadWriteRepository{TEntity, TKey}"/></param>
         /// <returns>The added <typeparamref name="TEntity"/>.</returns>
-        TEntity Add(TEntity entity);
+        Task Add(TEntity entity);
 
         /// <summary>
         /// Adds <typeparamref name="TEntity"/>s to the <see cref="IReadWriteRepository{TEntity, TKey}"/>.
@@ -73,9 +74,9 @@
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to update to the <see cref="IReadWriteRepository{TEntity, TKey}"/>.</param>
         /// <returns>The updated <typeparamref name="TEntity"/></returns>
-        TEntity Update(TEntity entity);
+        Task Update(TEntity entity);
 
-        TEntity Save(TEntity entity);
+        Task Save(TEntity entity);
 
         void Flush();
 
@@ -88,7 +89,7 @@
         /// Remove a <typeparamref name="TEntity"/> from the <see cref="IReadWriteRepository{TEntity, TKey}"/>.
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to remove from the <see cref="IReadWriteRepository{TEntity, TKey}"/>.</param>
-        void Remove(TEntity entity);
+        Task Remove(TEntity entity);
 
         /// <summary>
         /// Remos <typeparamref name="TEntity"/>s from the <see cref="IReadWriteRepository{TEntity, TKey}"/>.

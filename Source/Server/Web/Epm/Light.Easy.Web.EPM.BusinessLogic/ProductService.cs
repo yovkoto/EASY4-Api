@@ -16,10 +16,19 @@
         {
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
+
+        public async Task Add(Product entity)
+        {
+            await this.mainRepository.Add(entity);
+        }
+        public IEnumerable<Product> AddRange(IEnumerable<Product> entities) => throw new NotImplementedException();
+
         public async Task<Product> All()
         {
             return await this.mainRepository.Query().FirstOrDefaultAsync();
         }
+
+        public void Clear() => throw new NotImplementedException();
 
         public async Task<IEnumerable<Product>> Get()
         {
@@ -39,6 +48,30 @@
                     .ThenInclude(z => z.Property)
                 .Include(x => x.Brand)
                 .FirstOrDefaultAsync();
+        }
+
+        public Task Remove(Product entity) => throw new NotImplementedException();
+        public async Task RemoveByKey(int key)
+        {
+            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Product does not exist!");
+            }
+
+            await this.mainRepository.Remove(existing);
+        }
+        public async Task Update(Product entity)
+        {
+            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
+
+            if (existing == null)
+            {
+                throw new ArgumentNullException("Product does not exist!");
+            }
+
+            await this.mainRepository.Update(entity);
         }
     }
 }

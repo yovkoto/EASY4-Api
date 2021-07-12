@@ -6,7 +6,7 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class OptionRepository : EntityFrameworkReadRepository<Option, int, DbContext>, IOptionRepository
+    public class OptionRepository : EntityFrameworkReadWriteRepository<Option, int, DbContext>, IOptionRepository
     {
         private readonly DbContext dbContext;
 

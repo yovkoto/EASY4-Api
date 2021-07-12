@@ -10,6 +10,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
+    [Route("[controller]")]
     public class OptionController : ReadController<Option, int>
     {
         private readonly ILogger<OptionController> logger;
@@ -28,6 +29,35 @@
         {
             this.logger.LogInformation("log list");
             return this.Ok((await this.optionService.All()).To<OptionDTO>());
+        }
+
+        [HttpPost]
+        [Route("{action}")]
+        public async Task<IActionResult> Create(OptionDTO model)
+        {
+            var option = MappingProfile.MapperInstance.Map<Option>(model);
+            await this.optionService.Add(option);
+
+            return Ok();
+        }
+
+
+        [HttpPut]
+        [Route("{action}")]
+        public async Task<IActionResult> Update(OptionDTO model)
+        {
+            await this.optionService.Update(MappingProfile.MapperInstance.Map<Option>(model));
+
+            return Ok();
+        }
+
+        [HttpDelete]
+        [Route("{action}/{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await this.optionService.RemoveByKey(id);
+
+            return Ok();
         }
     }
 }

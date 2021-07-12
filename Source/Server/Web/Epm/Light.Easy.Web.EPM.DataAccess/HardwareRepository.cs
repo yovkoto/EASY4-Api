@@ -6,7 +6,7 @@
     using Microsoft.EntityFrameworkCore;
     using System;
 
-    public class HardwareRepository : EntityFrameworkReadRepository<Hardware, int, DbContext>, IHardwareRepository
+    public class HardwareRepository : EntityFrameworkReadWriteRepository<Hardware, int, DbContext>, IHardwareRepository
     {
         private readonly DbContext dbContext;
 

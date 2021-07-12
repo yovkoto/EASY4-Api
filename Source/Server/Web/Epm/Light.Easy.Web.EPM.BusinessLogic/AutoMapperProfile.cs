@@ -26,6 +26,14 @@
 
             this.CreateMap<int, FeeDTO>()
                 .ForMember(t => t.Price, s => s.MapFrom(d => d));
+
+
+            this.CreateMap<BrandDTO, Brand>();
+            this.CreateMap<ProductDTO, Product>()
+                .ForMember(t => t.ActivationFee, s => s.MapFrom(d => d.ActivationFee.Price));
+
+            this.CreateMap<OptionDTO, Option>();
+            this.CreateMap<HardwareDTO, Hardware>();
         }
     }
 }

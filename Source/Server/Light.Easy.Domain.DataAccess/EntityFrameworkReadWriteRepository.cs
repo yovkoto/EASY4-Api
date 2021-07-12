@@ -4,6 +4,7 @@
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Provides an <see cref="IReadWriteRepository{TEntity, TKey}"/> implementation with EntityFramework data access.
@@ -17,14 +18,12 @@
         where TContext : DbContext
     {
         /// <inheritdoc/>
-        public virtual TEntity Add(TEntity entity)
+        public virtual async Task Add(TEntity entity)
         {
             var dbContext = this.GetDbContext();
             this.GetEntities(dbContext).Add(entity);
 
-            dbContext.SaveChanges();
-            
-            return entity;
+            await this.Save(entity);
         }
 
         /// <inheritdoc/>
@@ -47,12 +46,12 @@
         }
 
         /// <inheritdoc/>
-        public virtual void Remove(TEntity entity)
+        public virtual async Task Remove(TEntity entity)
         {
             using var dbContext = this.GetDbContext();
             this.GetEntities(dbContext).Remove(entity);
 
-            dbContext.SaveChanges();
+            await this.Save(entity);
         }
 
         /// <inheritdoc/>
@@ -64,13 +63,11 @@
             dbContext.SaveChanges();
         }
 
-        public virtual TEntity Save(TEntity entity)
+        public virtual async Task Save(TEntity entity)
         {
             var dbContext = this.GetDbContext();
 
-            dbContext.SaveChanges();
-
-            return entity;
+            await dbContext.SaveChangesAsync();
         }
 
         public virtual void Flush()
@@ -79,13 +76,12 @@
         }
 
         /// <inheritdoc/>
-        public virtual TEntity Update(TEntity entity)
+        public virtual async Task Update(TEntity entity)
         {
             var dbContext = this.GetDbContext();
             dbContext.Attach(entity).State = EntityState.Modified;
-            dbContext.SaveChanges();
 
-            return entity;
+            await this.Save(entity);
         }
     }
 }

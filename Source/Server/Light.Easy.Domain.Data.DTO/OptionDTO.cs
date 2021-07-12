@@ -15,6 +15,8 @@
 
         public new string Context { get; set; }
 
+        public int BrandId { get; set; }
+
         public IEnumerable<string> excludes { get; set; }
 
         public EBusinessCase businessCase { get; set; }

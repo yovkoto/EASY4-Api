@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Threading.Tasks;
@@ -39,9 +40,9 @@
 
         protected override int GetKey(Contract entity) => throw new NotImplementedException();
 
-        public Option AddOptionToContract(OptionDTO option)
+        public async Task AddOptionToContract(OptionDTO option)
         {
-            return this.optionRepository.Add(MappingProfile.MapperInstance.Map<Option>(option));
+            await this.optionRepository.Add(MappingProfile.MapperInstance.Map<Option>(option));
         }
     }
 }

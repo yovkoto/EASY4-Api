@@ -11,6 +11,7 @@
     public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>
     {
         public string OsfKey { get; set; }
+        public int BrandId { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
 
