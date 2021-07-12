@@ -17,6 +17,7 @@
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.DocumentModels;
     using LigReference;
+    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -45,17 +46,15 @@
 
         private OperationContext context;
         private ContractSummaryModel result = new ContractSummaryModel();
-        private object logger;
+        private readonly ILogger logger;
 
-        public ContractSummaryService(IOrderService orderService,
-            IPCatService pcatService,
-            ICache cache,
-            ILigService ligService)
+        public ContractSummaryService(IOrderService orderService, IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger)
         {
             this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
             this.cache = cache;
             this.ligService = ligService;
+            this.logger = logger;
 
             this.containerCache = new ContainerCache(this.cache);
         }
@@ -184,7 +183,7 @@
             {
                 var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
-                ContainerContext.Current.Logger.Information($"test for logging into the az cli--> :" + epm.ToString());
+                // ContainerContext.Current.Logger.Information($"test for logging into the az cli--> :" + epm.ToString());
 
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
@@ -204,6 +203,7 @@
             }
             catch (Exception ex)
             {
+                this.logger.LogError($"Cannot load basket: {ex}");
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
             }
 
