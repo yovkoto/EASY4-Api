@@ -21,7 +21,7 @@ spec:
     matchLabels:
       app: easy4-osf # has to match .spec.template.metadata.labels
   serviceName: "easy4-osf"
-  replicas: 2
+  replicas: 1
   template:
     metadata:
       labels:
@@ -30,7 +30,7 @@ spec:
       containers:
         - env:
             - name: ASPNETCORE_ENVIRONMENT
-              value: Production
+              value: Test
             - name: ASPNETCORE_URLS
               value: http://+:5006
             - name: Easy__Global__Bus__Connection__ClientId
