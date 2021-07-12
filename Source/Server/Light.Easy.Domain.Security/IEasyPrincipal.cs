@@ -10,6 +10,8 @@
     using System.Security.Principal;
     using System.Text;
     using System.Linq;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Shared.Error;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
@@ -100,17 +102,23 @@
         {
             var jwt = new JwtSecurityTokenHandler();
 
-            EasyPrincipal p = new EasyPrincipal()
+            try
             {
-                identity = new EasyIdentity(),
-            };
+                EasyPrincipal p = new EasyPrincipal()
+                {
+                    identity = new EasyIdentity(),
+                };
 
-            if (context.Request.Headers.ContainsKey(Constants.Security.Token))
-            {
-                return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
+                if (context.Request.Headers.ContainsKey(Constants.Security.Token))
+                {
+                    return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
+                }
+                else
+                    throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
             }
-
-            return p;
+            catch (Exception e) {
+                throw new EasyException(ErrorCodes.Internal.AuthorizationTokenError);
+            }
         }
 
         public static EasyPrincipal FromToken(string input)

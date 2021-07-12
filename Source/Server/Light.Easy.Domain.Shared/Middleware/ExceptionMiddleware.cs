@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Logging;
@@ -42,6 +43,8 @@
             var statusCode = 500;
             var message = string.Empty;
             string debug = null;
+            string errorCode = null;
+
             message = exception switch
             {
                 _ => "Internal Server Error from the custom middleware.",
@@ -50,10 +53,18 @@
 #if DEBUG
             debug = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";
 #endif
+
+            if (exception is EasyException)
+            {
+                var ex = exception as EasyException;
+                errorCode = ex.ErrorCode;
+                statusCode = ex.GetStatusCodeFromException();
+            }
+
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsync(JsonSerializer.Serialize(
-                new { message, debug },
+                new { errorCode, message, debug },
                 new JsonSerializerOptions { IgnoreNullValues = true }));
         }
     }

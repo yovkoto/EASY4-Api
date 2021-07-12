@@ -11,12 +11,17 @@
 
         public string Gateway { get; set; }
 
+        // todo: should be removed in next versions
+        public object Config { get; set; }
+
         public static ContainerInfo Get() {
             var asm = Assembly.GetEntryAssembly().GetName();
-            return new ContainerInfo() { 
+            return new ContainerInfo() 
+            { 
                 Name = ContainerContext.Current.Configuration.AppKey,
                 Version = $"{asm.Version.Major}.{asm.Version.Minor}.{asm.Version.Build}",
-                Gateway = ContainerContext.Current.Configuration.Gateway.Url
+                Gateway = ContainerContext.Current.Configuration.Gateway.Url,
+                Config = ContainerContext.Current.Configuration
             };
         }
     }
