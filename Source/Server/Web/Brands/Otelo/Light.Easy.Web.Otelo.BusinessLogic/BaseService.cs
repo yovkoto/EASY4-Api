@@ -103,7 +103,7 @@
             Func<OperationContext, AuthToken, T> runnable)
         {
             if (context.ClientContext == null)
-                throw new EasyException(ErrorCodes.Internal.NoContext);
+                throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
 
             //get token
             var token = await this.tokenRepository.Get(context.Clone(new CustomerLogin() { 
