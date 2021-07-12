@@ -456,8 +456,13 @@
                 string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
                 string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
-                string errorText = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr).Value;
-
+                var errorCheck = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr);
+                string errorText = "";
+                if (errorCheck != null)
+                {
+                    errorText = errorCheck.Value;
+                }
+                
                 if (!string.IsNullOrEmpty(errorText))
                 {
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
