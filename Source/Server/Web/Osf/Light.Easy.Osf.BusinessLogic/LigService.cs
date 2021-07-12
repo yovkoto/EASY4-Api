@@ -458,6 +458,7 @@
 
                 var errorCheck = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr);
                 string errorText = "";
+
                 if (errorCheck != null)
                 {
                     errorText = errorCheck.Value;
