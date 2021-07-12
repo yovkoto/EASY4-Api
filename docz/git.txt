@@ -2,3 +2,15 @@ git add .
 git commit -m "aaa"
 git pull --rebase
 git checkout Test && git rebase Dev && git push && git checkout Dev
+
+git checkout Prod && git rebase Test && git push && git checkout Dev
+
+
+
+
+
+
+
+kubectl config use-context k8s-prod
+kubectl get pods
+kubectl logs -f easy4-epm-0

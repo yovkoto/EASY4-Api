@@ -106,7 +106,6 @@
         public new List<string> NotSelectedAdChannels { get; set; }
     }
 
-
     public class AddChanel
     {
         [JsonProperty(PropertyName = "channel")]
@@ -136,5 +135,4 @@
         [JsonIgnore]
         public bool IsSelected { get; set; }
     }
-
 }

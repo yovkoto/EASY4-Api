@@ -55,7 +55,8 @@
                 public static string GatewayNotAccessible = "0x0000101";
                 public static string EpmNotAccessible = "0x0000102";
 
-                public static string NoContext = "0x4010001";
+                public static string AuthorizationNoContext = "0x0000004-401";
+                public static string AuthorizationTokenError = "0x0000005-401";
             }
 
             public static class Brand

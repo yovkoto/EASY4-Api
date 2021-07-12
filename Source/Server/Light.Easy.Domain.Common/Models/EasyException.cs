@@ -94,5 +94,16 @@
             this.InnerException = exception;
             this.ApiError = exception.ApiError;
         }
+
+        public int GetStatusCodeFromException() {
+            if (this.ErrorCode.IndexOf("-") > 0)
+            {
+                var sa = this.ErrorCode.Split('-');
+                if (sa.Length > 0)
+                    return int.Parse(sa[1]);
+            }
+
+            return (int) HttpStatusCode.InternalServerError;
+        }
     }
 }
