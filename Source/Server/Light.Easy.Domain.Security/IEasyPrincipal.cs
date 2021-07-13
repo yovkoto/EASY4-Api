@@ -100,6 +100,7 @@
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
+            // TODO: DO WE HAVE PROBLEM WITH SECURITY IN THIS METHOD HERE
             var jwt = new JwtSecurityTokenHandler();
 
             try
@@ -113,10 +114,17 @@
                 {
                     return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
                 }
+                else if (context.Request.Path.HasValue && context.Request.Path.Value.StartsWith("/swagger"))
+                {
+                    return null;
+                }
                 else
+                {
                     throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+                }
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 throw new EasyException(ErrorCodes.Internal.AuthorizationTokenError);
             }
         }
