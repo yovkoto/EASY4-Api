@@ -64,10 +64,18 @@ spec:
               key: CACHE_URL
         image: lightds.azurecr.io/easy4-dsl:latest
         imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
         name: easy4-dsl
         ports:
         - containerPort: 5011
           name: web
         resources: {}
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""

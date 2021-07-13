@@ -79,10 +79,18 @@ spec:
               key: CABLE_PASSWORD
         image: lightds.azurecr.io/easy4-cable:latest
         imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
         name: easy4-cable
         ports:
         - containerPort: 5008
           name: web
         resources: {}
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""

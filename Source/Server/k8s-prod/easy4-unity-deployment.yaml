@@ -111,10 +111,18 @@ spec:
               key: UNITY_SALES_ID
         image: lightdsprod.azurecr.io/easy4-unity:latest
         imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
         name: easy4-unity
         ports:
         - containerPort: 5009
           name: web
         resources: {}
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""

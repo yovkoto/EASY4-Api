@@ -89,9 +89,17 @@ spec:
               key: EPOS_CLIENT_MAC
         image: lightds.azurecr.io/easy4-epos:latest
         imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
         name: easy4-epos
         ports:
         - containerPort: 5012
         resources: {}
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""

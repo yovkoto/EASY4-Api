@@ -143,6 +143,7 @@ spec:
                   name: easy4-test-secrets
                   key: OSF_IB_APIKEY
           image: lightds.azurecr.io/easy4-osf:latest
+          imagePullPolicy: Always
           volumeMounts:
             - name: static-data
               mountPath: /build2/Data
@@ -150,7 +151,6 @@ spec:
             - name: static-data
               mountPath: /build2/Shared
               subPath: shared
-          imagePullPolicy: Always
           name: easy4-osf
           ports:
           - containerPort: 5006

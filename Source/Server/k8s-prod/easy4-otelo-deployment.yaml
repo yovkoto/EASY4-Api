@@ -104,10 +104,18 @@ spec:
               key: OTELO_CLIENT_SECRET
         image: lightdsprod.azurecr.io/easy4-otelo:latest
         imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
         name: easy4-otelo
         ports:
         - containerPort: 5003
           name: web
         resources: {}
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""

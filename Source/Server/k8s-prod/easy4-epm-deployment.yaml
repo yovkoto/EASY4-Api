@@ -69,9 +69,17 @@ spec:
               key: EASY_DB_CON_STR
         image: lightdsprod.azurecr.io/easy4-epm
         imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
         name: easy4-epm
         ports:
         - containerPort: 5001
           name: web
       restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
       serviceAccountName: ""
