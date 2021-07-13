@@ -149,7 +149,7 @@ spec:
               mountPath: /build2/Data
               subPath: osf
             - name: static-data
-              mountPath: /build2/Shared
+              mountPath: /build2/shared
               subPath: shared
           name: easy4-osf
           ports:

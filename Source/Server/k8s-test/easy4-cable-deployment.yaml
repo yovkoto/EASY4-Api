@@ -81,7 +81,7 @@ spec:
         imagePullPolicy: Always
         volumeMounts:
             - name: static-data
-              mountPath: /build2/Shared
+              mountPath: /build2/shared
               subPath: shared
         name: easy4-cable
         ports:
