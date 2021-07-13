@@ -24,8 +24,6 @@
 
         public bool UseBus { get; set; }
 
-        public bool UseGateway { get; set; }
-
         public bool Initialized { get; set; }
 
         public ContainerConfiguration Global { get; set; }

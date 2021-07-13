@@ -35,13 +35,12 @@
     using Newtonsoft.Json.Serialization;
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Common.Extensions;
-    using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Connectivity.Domain.ContractManager;
 
     public class EasyStartupBase
     {
-        protected readonly IConfiguration configuration;
+        protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
         public EasyStartupBase(IConfiguration configuration,
@@ -57,11 +56,32 @@
             IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
+            IConfigurationBuilder cfgBuilder = null;
+
+            if (this.env.IsDevelopment())
+            {
+                cfgBuilder = new ConfigurationBuilder()
+                            // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
+                            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                            .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json"), optional: false, reloadOnChange: true);
+            }
+            else
+            {
+                cfgBuilder = new ConfigurationBuilder()
+                    .SetBasePath(env.ContentRootPath)
+                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                    .AddJsonFile("./Shared/appsettings.Shared.json", optional: false, reloadOnChange: true);
+            }
+
+            this.configuration = cfgBuilder
+                .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true)
+                .Build();
+
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(this.configuration)
                 .CreateLogger();
 
-            this.InitContainer();
+            this.InitContainer(); // not used anymore we use mapped shared config
 
             this.AddCache(services);
 
@@ -355,34 +375,13 @@
                 var config = section.Get<EasyConfiguration>();
 
                 ContainerContext.Current = new ContainerContext(config);
-                Log.Logger.Information($"Init container: {config.AppKey}");
 
+                var cfg = JsonConvert.SerializeObject(ContainerContext.Current);
+
+                Log.Logger.Information($"Inited container: {config.AppKey} -> {cfg}");
                 ContainerContext.Current.Logger = Log.Logger;
 
-                if (config.AppKey != Constants.Containers.Gateway && config.UseGateway)
-                {
-                    var res = NetHelper.Run(new NetRequest()
-                    {
-                        Url = NetPath.Combine(config.Gateway.Url, "configuration/containers/", config.AppKey),
-                        Headers = new Dictionary<string, string>() {
-                                { Constants.Security.Authorization, JwtBearerDefaults.AuthenticationScheme + " " + EasyPrincipal.GetToken(EasyPrincipal.GetSystem()) }
-                            }
-                    }
-                    );
-
-                    ContainerContext.Current.Logger.Information($"get config :" + res.Raw);
-
-
-                    if (res.StatusCode == System.Net.HttpStatusCode.OK)
-                    {
-                        config.Initialized = true;
-                        config.Global = JsonConvert.DeserializeObject<ContainerConfiguration>(res.Raw);
-                    }
-                    else
-                    {
-                        Log.Logger.Error($"Unable to get config: {res.Raw}");
-                    }
-                }
+                config.Initialized = true;
             }
         }
     }

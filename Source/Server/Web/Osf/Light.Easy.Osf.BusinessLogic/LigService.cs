@@ -24,6 +24,7 @@
     using LigReference;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -39,7 +40,7 @@
         private readonly ICache cache;
         private readonly IHostingEnvironment hostingEnv;
 
-        public LigService(IOptionsMonitor<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
+        public LigService(IOptionsMonitor<OsfSettings> settings, IConfiguration configuration, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
         {
             this.settings = settings.CurrentValue;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
@@ -49,6 +50,7 @@
             this.bus = bus;
             this.cache = cache;
             this.hostingEnv = hostingEnv;
+            var arr = configuration.GetValue<Dictionary<string, string>>("Easy:Global:Containers");
         }
 
         public async Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId)
