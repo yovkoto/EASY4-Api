@@ -33,14 +33,14 @@
                     {
                         config
                                     // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
-                                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                                    .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
                                     .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json"), optional: true, reloadOnChange: true);
                     }
                     else
                     {
                         config
                             .SetBasePath(hostingContext.HostingEnvironment.ContentRootPath)
-                            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
                             .AddJsonFile("./shared/appsettings.Shared.json", optional: true, reloadOnChange: true);
                     }
 
