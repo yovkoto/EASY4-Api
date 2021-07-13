@@ -57,6 +57,10 @@
             IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
+            Log.Logger = new LoggerConfiguration()
+                .ReadFrom.Configuration(this.configuration)
+                .CreateLogger();
+
             this.InitContainer();
 
             this.AddCache(services);
@@ -351,7 +355,6 @@
                 var config = section.Get<EasyConfiguration>();
 
                 ContainerContext.Current = new ContainerContext(config);
-
                 Log.Logger.Information($"Init container: {config.AppKey}");
 
                 ContainerContext.Current.Logger = Log.Logger;
