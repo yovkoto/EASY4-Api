@@ -41,7 +41,7 @@
                         config
                             .SetBasePath(hostingContext.HostingEnvironment.ContentRootPath)
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                            .AddJsonFile("./Shared/appsettings.Shared.json", optional: true, reloadOnChange: true);
+                            .AddJsonFile("./shared/appsettings.Shared.json", optional: true, reloadOnChange: true);
                     }
 
                     config
