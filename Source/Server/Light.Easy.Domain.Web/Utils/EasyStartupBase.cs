@@ -8,7 +8,6 @@
     using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Middleware;
     using MassTransit;
     using Microsoft.AspNetCore.Builder;
@@ -27,7 +26,6 @@
     using Microsoft.IdentityModel.Tokens;
     using System.Text;
     using Microsoft.AspNetCore.Mvc.Authorization;
-    using Light.Easy.Domain.Security;
     using StackExchange.Redis.Extensions.Newtonsoft;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -56,26 +54,7 @@
             IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
-            IConfigurationBuilder cfgBuilder = null;
-
-            if (this.env.IsDevelopment())
-            {
-                cfgBuilder = new ConfigurationBuilder()
-                            // .SetBasePath(env.ContentRootPath) // dont set the base path if we want to have *.json in parent directories
-                            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                            .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json"), optional: false, reloadOnChange: true);
-            }
-            else
-            {
-                cfgBuilder = new ConfigurationBuilder()
-                    .SetBasePath(env.ContentRootPath)
-                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                    .AddJsonFile("./Shared/appsettings.Shared.json", optional: false, reloadOnChange: true);
-            }
-
-            this.configuration = cfgBuilder
-                .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true)
-                .Build();
+           
 
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(this.configuration)

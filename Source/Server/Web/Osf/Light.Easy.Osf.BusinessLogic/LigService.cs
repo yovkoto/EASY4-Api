@@ -40,9 +40,9 @@
         private readonly ICache cache;
         private readonly IHostingEnvironment hostingEnv;
 
-        public LigService(IOptionsMonitor<OsfSettings> settings, IConfiguration configuration, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
+        public LigService(IOptions<OsfSettings> settings, IConfiguration configuration, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
         {
-            this.settings = settings.CurrentValue;
+            this.settings = settings.Value;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
 
             this.serviceProvider = serviceProvider;
@@ -50,7 +50,6 @@
             this.bus = bus;
             this.cache = cache;
             this.hostingEnv = hostingEnv;
-            var arr = configuration.GetValue<Dictionary<string, string>>("Easy:Global:Containers");
         }
 
         public async Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId)
