@@ -76,7 +76,8 @@ namespace Light.Easy.Osf.Domain.DocumentModels
             ArrayExtension.Append<MobileContractTypeHardware>(ref this.hardwareField, new MobileContractTypeHardware()
             {
                 Name = hardware.Name,
-                PriceInfo = hardware.PriceInfo
+                PriceInfo = hardware.PriceInfo,
+                Prices = hardware.Prices
             });
         }
 

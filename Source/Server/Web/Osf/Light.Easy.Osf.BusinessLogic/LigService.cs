@@ -122,7 +122,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<LigDataModel> SendDocumentFixed(cs cs)
+        public async Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -151,16 +151,16 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer = "001935812822",
+                            Kundennummer = "000000000000",
                             Kundenklasse = "KDR",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = "krastan.petrov@lightds.de",
+                            EmailAddress = order != null ? order.Customer.Email : "",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { "Frau", "Peter", "Amoah" },
-                            Strasse = "Untere Mühle",
-                            Hausnummer = "17",
-                            Ort = "Hürth",
-                            PLZ = "50354",
+                            Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male? "Herr":"Frau", order.Customer.Firstname, order.Customer.Surname },
+                            Strasse = order.Customer.Address.Street,
+                            Hausnummer = order.Customer.Address.Nr,
+                            Ort = order.Customer.Address.City,
+                            PLZ = order.Customer.Address.Zip,
                             Land = "Deutschland",
                         },
                     },

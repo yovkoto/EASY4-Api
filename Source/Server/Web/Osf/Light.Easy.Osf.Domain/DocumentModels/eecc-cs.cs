@@ -765,6 +765,7 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                     Avg = bandwidth.DownAvg,
                 }
             };
+           
         }
         #endregion
     }

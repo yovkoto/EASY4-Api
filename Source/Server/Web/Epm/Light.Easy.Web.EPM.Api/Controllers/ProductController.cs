@@ -52,7 +52,13 @@
                     {
                         var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
 
-                        p.Options.Add(o);
+                        if (o != null)
+                        {
+                            if (o.OsfKey != null)
+                            {
+                                p.Options.Add(o);
+                            }                       
+                        }                 
                     }
                 }
                     products.Add(p);

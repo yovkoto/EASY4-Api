@@ -557,7 +557,7 @@
                 }
                 else if (res.cs.FixedNet != null)
                 {
-                    output = await this.ligService.SendDocumentFixed(res.cs);
+                    output = await this.ligService.SendDocumentFixed(res.cs,naturalOrder);
                 }
                 else
                 {

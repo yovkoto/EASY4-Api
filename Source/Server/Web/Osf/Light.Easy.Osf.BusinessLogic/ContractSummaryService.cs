@@ -279,13 +279,13 @@
 
                 var csProduct = this.InitializeProduct(container);
              
-                if (order.BrandId == BrandKeys.Vodafone)
+                if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, container);
                 }
                 else
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false);
+                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
                 }
 
                 var csHardware = this.InitializeHardware(container);
@@ -305,18 +305,17 @@
                             csProduct.AddOption(csOption);
                     }
                 }
+                 csOrder.AddProduct(csProduct);
 
-                if (order.BrandId != BrandKeys.Vodafone) //v.g. open later for vf only in VVL case as an example
+                if (container.GetContainerType() != EOsfContainerType.Mobile) //v.g. open later for vf only in VVL case as an example
                 {
                     csOrder.AddHardware(csHardware);
                 }
-
-                csOrder.AddProduct(csProduct);
-
+             
                 foreach (var m in this.containerCache.Maps)
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
                         this.ApplyPrice(csOrder, csProduct.Key, m);
-                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this probably is not needed in the osfmap table,because we dont have a targetid unlike type fee where is very logical
+                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
                         this.ApplyFee(csOrder, csProduct.Key, m);
@@ -328,14 +327,14 @@
                     this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 }
 
-                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+                XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 
-                //StringBuilder sb = new StringBuilder();
-                //using XmlWriter writer = XmlWriter.Create(sb);
-                //xmlserializer.Serialize(writer, csOrder);
-                //writer.Close();
+                StringBuilder sb = new StringBuilder();
+                using XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, csOrder);
+                writer.Close();
 
-                //string test = sb.ToString();
+                string test = sb.ToString();
             }
         }
 
@@ -565,7 +564,7 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0, OrderDTO orderDTO = null, bool isService = false)
+            int runtime = 0, OrderDTO orderDTO = null, bool isService = false, IOsfContainer container = null)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -585,11 +584,23 @@
                 i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
             }
 
+            if(item is IOsfHardware)
+            {
+                var i = item as IOsfHardware;
+
+                i.PriceInfo = new PriceInfoType()
+                {
+                    OneTimeTotalIncTax = pcat.Price
+                };
+
+                i.Prices = new PriceArray(runtime, pcat.Maf);
+            }
+
             if (item is IOsfProduct && !isService)
             {
                 var i = item as IOsfProduct;
 
-                i.MinimumRuntime = new RuntimeType((int)pcat.InitialPeriod); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
+                i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration==0? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
                 i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
 
                 i.PriceInfo = new PriceInfoType()
@@ -599,22 +610,29 @@
 
                 i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
-                if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
+                if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                 {
                     i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
                     i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                 }
+                else
+                {
+                    i.TechType = orderDTO.Selection.Children[0].Id;
+                }
 
-                OsfBandWidth bandwidth = new OsfBandWidth();
-                bandwidth.UpMax = pcat.BandwidthUpMax;
-                bandwidth.DownMax = pcat.BandwidthDownMax;
-                i.SetBandwidth(bandwidth);
+                if (container.GetContainerType() == EOsfContainerType.Mobile)
+                {
+                    OsfBandWidth bandwidth = new OsfBandWidth();
+                    bandwidth.UpMax = pcat.BandwidthUpMax;
+                    bandwidth.DownMax = pcat.BandwidthDownMax;
+                    i.SetBandwidth(bandwidth);
+                }
             }
 
             if (item is IOsfOption && isService)
             {
                 var i = item as IOsfOption;
-                if (orderDTO != null && orderDTO.BrandId == BrandKeys.Vodafone)
+                if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                 {
                     i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
                     i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
