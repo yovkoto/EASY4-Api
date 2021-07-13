@@ -147,6 +147,9 @@ spec:
             - name: static-data
               mountPath: /build2/Data
               subPath: osf
+            - name: static-data
+              mountPath: /build2/Shared
+              subPath: shared
           imagePullPolicy: Always
           name: easy4-osf
           ports:
