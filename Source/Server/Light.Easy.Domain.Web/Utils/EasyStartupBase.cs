@@ -184,10 +184,6 @@
             IBusRegistrationContext context,
             IEnumerable<Type> consumers)
         {
-            this.InitContainer();
-
-            this.AddCache(services);
-
             // init messagedata repo
             IMessageDataRepository messageDataRepository = null;
 
