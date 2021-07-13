@@ -214,11 +214,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.Dom
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.BusinessLogic", "Essentials\Connectivity\Light.Easy.Connectivity.BusinessLogic\Light.Easy.Connectivity.BusinessLogic.csproj", "{3ACFC473-7E52-4D31-937D-74F231501B41}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SharedData", "SharedData", "{633B6976-593B-4D2F-8449-CDA3104FA013}"
-	ProjectSection(SolutionItems) = preProject
-		Web\SharedData\appsettings.Shared.json = Web\SharedData\appsettings.Shared.json
-	EndProjectSection
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -631,7 +626,6 @@ Global
 		{94C211A6-3915-4120-812E-9A2D7C694BAB} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
 		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
 		{3ACFC473-7E52-4D31-937D-74F231501B41} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
-		{633B6976-593B-4D2F-8449-CDA3104FA013} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
