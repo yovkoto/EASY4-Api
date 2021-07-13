@@ -327,14 +327,14 @@
                     this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 }
 
-                XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+               // XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 
-                StringBuilder sb = new StringBuilder();
-                using XmlWriter writer = XmlWriter.Create(sb);
-                xmlserializer.Serialize(writer, csOrder);
-                writer.Close();
+                //StringBuilder sb = new StringBuilder();
+                //using XmlWriter writer = XmlWriter.Create(sb);
+                //xmlserializer.Serialize(writer, csOrder);
+                //writer.Close();
 
-                string test = sb.ToString();
+                //string test = sb.ToString();
             }
         }
 
