@@ -114,7 +114,7 @@
                 {
                     return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
                 }
-                else if (context.Request.Path.HasValue && context.Request.Path.Value.StartsWith("/swagger"))
+                else if (context.Request.Path.HasValue && (context.Request.Path.Value.StartsWith("/swagger") || context.Request.Path.Value.StartsWith("/lig/eecc")))
                 {
                     return null;
                 }
