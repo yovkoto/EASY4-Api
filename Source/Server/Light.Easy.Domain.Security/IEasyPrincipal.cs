@@ -120,12 +120,14 @@
                 }
                 else
                 {
-                    throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+                    return null;
+                   // throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
                 }
             }
             catch (Exception e)
             {
-                throw new EasyException(ErrorCodes.Internal.AuthorizationTokenError);
+                return null;
+                // throw new EasyException(ErrorCodes.Internal.AuthorizationTokenError);
             }
         }
 

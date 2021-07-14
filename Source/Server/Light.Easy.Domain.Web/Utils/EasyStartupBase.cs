@@ -35,6 +35,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Connectivity.Domain.ContractManager;
+    using Light.Easy.Domain.Web.Middlewares;
 
     public class EasyStartupBase
     {
@@ -324,7 +325,7 @@
             }
 
             app.UseExceptionMiddleware();
-
+            app.UseMiddleware<HandleUnauthMiddleware>();
 
             app.UseRouting();
 
