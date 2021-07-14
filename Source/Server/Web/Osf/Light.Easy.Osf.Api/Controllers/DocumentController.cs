@@ -252,7 +252,7 @@
                 },
             };
 
-            return await this.ligService.SendDocumentMobile(cs);
+            return await this.ligService.SendDocumentMobile(cs); // add dummy data for customer object
         }
 
         [HttpGet("[action]")]
