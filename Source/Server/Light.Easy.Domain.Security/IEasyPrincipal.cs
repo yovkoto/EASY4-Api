@@ -100,32 +100,13 @@
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
-            // TODO: DO WE HAVE PROBLEM WITH SECURITY IN THIS METHOD HERE
-            var jwt = new JwtSecurityTokenHandler();
-
-            try
+            if (context.Request.Headers.ContainsKey(Security.Token))
             {
-                EasyPrincipal p = new EasyPrincipal()
-                {
-                    identity = new EasyIdentity(),
-                };
-
-                if (context.Request.Headers.ContainsKey(Constants.Security.Token))
-                {
-                    return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
-                }
-                else if (context.Request.Path.HasValue && (context.Request.Path.Value.StartsWith("/swagger") || context.Request.Path.Value.StartsWith("/lig/eecc")))
-                {
-                    return null;
-                }
-                else
-                {
-                    throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
-                }
+                return FromToken(context.Request.Headers[Security.Token].ToString().Replace("Bearer ", ""));
             }
-            catch (Exception e)
+            else
             {
-                throw new EasyException(ErrorCodes.Internal.AuthorizationTokenError);
+                return null; // throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
             }
         }
 
