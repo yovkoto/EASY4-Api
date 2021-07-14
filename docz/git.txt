@@ -14,3 +14,9 @@ git checkout Prod && git rebase Test && git push && git checkout Dev
 kubectl config use-context k8s-prod
 kubectl get pods
 kubectl logs -f easy4-epm-0
+
+
+
+
+run rabbit on localhost
+docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit masstransit/rabbitmq:latest

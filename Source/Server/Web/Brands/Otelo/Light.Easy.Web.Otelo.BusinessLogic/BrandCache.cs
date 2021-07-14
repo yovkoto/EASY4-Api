@@ -24,6 +24,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             ICache cache)
         {
             this.brandApiService = brandApiService;
+
             this.cache = cache;
 
             this.Init().GetAwaiter().GetResult();

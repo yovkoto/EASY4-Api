@@ -12,6 +12,8 @@
     using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Shared.Error;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http.Abstractions;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
@@ -102,7 +104,34 @@
         {
             if (context.Request.Headers.ContainsKey(Security.Token))
             {
+<<<<<<< HEAD
                 return FromToken(context.Request.Headers[Security.Token].ToString().Replace("Bearer ", ""));
+=======
+                EasyPrincipal p = new EasyPrincipal()
+                {
+                    identity = new EasyIdentity(),
+                };
+
+                if (context.Request.Headers.ContainsKey(Constants.Security.Token))
+                {
+                    return FromToken(context.Request.Headers[Constants.Security.Token].ToString().Replace("Bearer ", ""));
+                }
+                else
+                {
+                    if (context.Request.Path.Value.ToLower().StartsWith("/swagger/"))
+                        return null;
+
+                    /*
+                    Microsoft.AspNetCore.Http.Endpoint endpoint = context.GetEndpoint();
+
+                    if (endpoint?.Metadata?.GetMetadata<IAllowAnonymous>() is object)
+                    {
+                        return null;
+                    }
+                    */
+                    throw new EasyException(ErrorCodes.Internal.AuthorizationNoContext);
+                }
+>>>>>>> IEasyPrincipal
             }
             else
             {
