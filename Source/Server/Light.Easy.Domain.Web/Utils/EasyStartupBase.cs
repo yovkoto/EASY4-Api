@@ -36,6 +36,7 @@
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Web.Middlewares;
+    using Microsoft.AspNetCore.Http;
 
     public class EasyStartupBase
     {
@@ -324,6 +325,7 @@
                 app.UseDeveloperExceptionPage();
             }
 
+            app.UseMiddleware<EnrichSerilogMiddleware>();
             app.UseExceptionMiddleware();
             app.UseMiddleware<HandleUnauthMiddleware>();
 
@@ -341,6 +343,17 @@
             {
                 endpoints.MapControllers();
             });
+
+            app.UseSerilogRequestLogging(options =>
+            {
+                options.EnrichDiagnosticContext = PushSeriLogProperties;
+            });
+
+        }
+
+        public void PushSeriLogProperties(IDiagnosticContext diagnosticContext, HttpContext httpContext)
+        {
+            diagnosticContext.Set("Username", "test username");
         }
 
         /// <summary>
