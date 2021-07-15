@@ -9,7 +9,7 @@ spec:
 kind: Service
 apiVersion: v1
 metadata:
-  name: grafana-logging
+  name: kibana-logging
 spec:
   type: ExternalName
   externalName: kibana-logging.easy4-log.svc.cluster.local
