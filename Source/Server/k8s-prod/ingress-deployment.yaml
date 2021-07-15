@@ -97,6 +97,8 @@ spec:
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
+            - grafana.vf-easy.de
+            - kibana.vf-easy.de
             - osf.vf-easy.de
             - gate.vf-easy.de
             - epos.vf-easy.de

@@ -97,6 +97,8 @@ spec:
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
+            - grafana.tradelight.net
+            - kibana.tradelight.net
             - osf.tradelight.net
             - easy4-gate.tradelight.net
             - easy4-epos.tradelight.net
