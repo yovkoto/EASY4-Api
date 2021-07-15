@@ -1,3 +1,19 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: prometheus-grafana
+spec:
+  type: ExternalName
+  externalName: prometheus-grafana.prometheus.svc.cluster.local
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: grafana-logging
+spec:
+  type: ExternalName
+  externalName: kibana-logging.easy4-log.svc.cluster.local
+---
   apiVersion: networking.k8s.io/v1
   kind: Ingress
   metadata:
@@ -8,6 +24,26 @@
     name: load
   spec:
     rules:
+    - host: grafana.tradelight.net
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: prometheus-grafana
+              port: 
+                number: 80
+    - host: kibana.tradelight.net
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: kibana-logging
+              port: 
+                number: 5601
     - host: osf.tradelight.net
       http:
         paths:
