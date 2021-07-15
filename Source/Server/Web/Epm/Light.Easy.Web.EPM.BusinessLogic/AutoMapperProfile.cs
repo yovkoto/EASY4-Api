@@ -34,6 +34,8 @@
 
             this.CreateMap<OptionDTO, Option>();
             this.CreateMap<HardwareDTO, Hardware>();
+
+            this.CreateMap<OsfPropertyMapDTO, OsfPropertyMap>();
         }
     }
 }
