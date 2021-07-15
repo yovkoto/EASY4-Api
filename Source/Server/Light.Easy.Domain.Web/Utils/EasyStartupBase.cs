@@ -325,7 +325,11 @@
                 app.UseDeveloperExceptionPage();
             }
 
-            app.UseMiddleware<EnrichSerilogMiddleware>();
+            if (Assembly.GetEntryAssembly().GetName().Name != "Light.Easy.Web.Log")
+            {
+                app.UseMiddleware<EnrichSerilogMiddleware>();
+            }
+
             app.UseExceptionMiddleware();
             app.UseMiddleware<HandleUnauthMiddleware>();
 
@@ -343,17 +347,6 @@
             {
                 endpoints.MapControllers();
             });
-
-            app.UseSerilogRequestLogging(options =>
-            {
-                options.EnrichDiagnosticContext = PushSeriLogProperties;
-            });
-
-        }
-
-        public void PushSeriLogProperties(IDiagnosticContext diagnosticContext, HttpContext httpContext)
-        {
-            diagnosticContext.Set("Username", "test username");
         }
 
         /// <summary>
