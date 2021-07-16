@@ -18,7 +18,7 @@
 
 ---
 
-## Build / Deploy Docker Images for minikube or kubernetes (k8s)
+## Build / Deploy Docker Images for minikube or kubernetes (k8s) 
 
 1. Prepare Env Variables + generate config files
 
