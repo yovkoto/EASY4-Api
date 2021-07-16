@@ -26,6 +26,7 @@
         {
             var transaction = context.model as CreateTransaction;
 
+
             if (transaction == null)
             {
                 return BadRequest();
