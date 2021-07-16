@@ -15,7 +15,6 @@
         {
             LogContext.PushProperty("EnvName", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"));
             LogContext.PushProperty("Username", context.User?.Identity?.Name);
-            LogContext.PushProperty("MachineName", Environment.MachineName);
             if (context.Request != null && context.Request.Headers.ContainsKey("X-Forwarded-For"))
             {
                 string val = context.Request.Headers["X-Forwarded-For"].ToString();
