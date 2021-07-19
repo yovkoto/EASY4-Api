@@ -109,7 +109,7 @@
                             Kundennummer =  contractId==null? "000000000": contractId,
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",
-                            EmailAddress = order!=null? order.Customer.Email : "",
+                            EmailAddress = order!=null? order.Customer.Email : "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = "UNBEKANNT",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
