@@ -149,24 +149,25 @@
             }
             else
             {
+                // 2021-07-20 sm for PUc and PUA
+                order.RetailerIdentification = new Model.Customer.Identification()
+                {
+                    Authority = data.Customer.Ident.Authority,
+                    Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium),
+                    Number = data.Customer.Ident.Number,
+                    Nationality = data.Customer.Ident.Nationality,
+                    ValidFrom = data.Customer.Ident.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
+                    ValidTo = data.Customer.Ident.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
+                    IdentPerson = data.Customer.Ident.IdentPerson,
+                    Method = Domain.Model.Customer.EIdMethodType.store
+                };
+
                 if (market == EMarket.PUA)
                 {
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
                         Nationality = data.Customer.Ident.Nationality,
                         Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium)
-                    };
-
-                    order.RetailerIdentification = new Model.Customer.Identification()
-                    {
-                        Authority = data.Customer.Ident.Authority,
-                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium),
-                        Number = data.Customer.Ident.Number,
-                        Nationality = data.Customer.Ident.Nationality,
-                        ValidFrom = data.Customer.Ident.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
-                        ValidTo = data.Customer.Ident.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
-                        IdentPerson = data.Customer.Ident.IdentPerson,
-                        Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }
             }
