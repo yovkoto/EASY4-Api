@@ -9,6 +9,8 @@
     {
         Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null,ProcessDTO order=null);
 
+        Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO order = null);
+
         Task<LigDataModel> SendDocumentFixed(cs cs,ProcessDTO order = null);
 
         Task<LigDataModel> SendDocumentCable(cs cs);

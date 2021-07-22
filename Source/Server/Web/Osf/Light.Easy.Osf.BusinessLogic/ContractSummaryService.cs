@@ -95,7 +95,10 @@
                 this.result.cs.AddContainer(container);
             }
 
-            this.ConfigureCommunication(this.result, process);
+            if (process.Orders.Count == 1) //v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
+            {
+                this.ConfigureCommunication(this.result, process);
+            }
 
             var test = JsonConvert.SerializeObject(this.result.cs);
 

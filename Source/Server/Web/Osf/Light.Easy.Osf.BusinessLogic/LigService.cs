@@ -123,6 +123,8 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
+        
+
         public async Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -688,7 +690,7 @@
                         bpId = "AAA",
                         bpName = "BBB",
                         callingApp = "EASYPORTAL",
-                        initiator = "ME",
+                        initiator = "83.169.48.67",//??????
                         boId = "0",
                     };
 
@@ -807,6 +809,96 @@
             }
 
             return result;
+        }
+
+        public async Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO order = null)
+        {
+            var kommunikationsKonfiguration = new KommunikationsKonfiguration()
+            {
+                kommunikationsZeitpunkt = DateTime.Now,
+                dokumentenFormat = DokumentenFormat.letter,
+                Item = KommunikationsArt.esb,
+                mandant = Mandant.MMC,
+                useCase = "ConvergedCS",
+                archiv = contractId == null ? false : true,
+                kommunikationDurchfuehren = true,
+                quellenId = "EASYPORTAL",
+                auftraggeber = "EASYPORTAL",
+                externeId = "666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
+                kostenTraeger = " EASYPORTAL"
+               // suppressionBestaetigeVersandEvent = false,
+            };
+
+            var kommunikationsAuftrag = new KommunikationsAuftrag()
+            {
+                version = "01.00",
+                applikationsId = "EASYPORTAL", 
+                MasterData = new MasterData()
+                {
+                    Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
+                    DispatchInfo = new DispatchInfoType()
+                    {
+                        Receiver = new DispatchInfoTypeReceiver()
+                        {
+                            Kundennummer = "0", //always zero since we have multicustomerid
+                            KundennummerArt = "MULTI",
+                            MultiKundennummern = new DispatchInfoTypeReceiverMultiKundennummern()
+                            {
+                                Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[order.Orders.Count]                               
+                            },
+                           // MSISDN = "GSM15770087258",
+                            Kundenklasse = "MFR",
+                           // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
+                            Sprache = DispatchInfoTypeReceiverSprache.ger,                         
+                            Ort = "UNBEKANNT",
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
+                            Items = new string[] { "UNBEKANNT" },
+                        },
+                        Briefdatum = DateTime.Now
+                    },
+                },
+                Inhalt = new Inhalt() { mitRueckantwort = false },
+            };
+
+            for (int i = 0; i < order.Orders.Count; i++)
+            {
+                kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
+                {
+                    art = FindCustomerType(order.Orders[i]),
+                    Value = AssignDummyCustomerNumber(order.Orders[i])                // fix eventually for activation
+                };
+            }
+
+
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+        }
+
+        public string FindCustomerType(OrderDTO order)
+        {
+            var type = EContractSummaryCustomerType.BAN;
+
+            if (order.BrandId == BrandKeys.Vodafone)
+                type = EContractSummaryCustomerType.BAN;
+            else if (order.BrandId == BrandKeys.Cable)
+                type = EContractSummaryCustomerType.VKD;
+            else if (order.BrandId == BrandKeys.Dsl)
+                type = EContractSummaryCustomerType.CCB;
+
+            return type.ToString();
+        }  
+
+        public string AssignDummyCustomerNumber(OrderDTO order)
+        {
+            var customerId = "";
+
+            if (order.BrandId == BrandKeys.Vodafone)
+                customerId = "000000000";
+            else if (order.BrandId == BrandKeys.Cable)
+                customerId = "000000000"; //check this
+            else if (order.BrandId == BrandKeys.Dsl)
+                customerId = "000000000000";
+
+            return customerId;
         }
     }
 }
