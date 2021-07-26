@@ -28,7 +28,7 @@
 
             try
             {
-                this.repository.Add(context.Message);
+                await this.repository.Add(context.Message);
             }
             catch (Exception ex)
             {
