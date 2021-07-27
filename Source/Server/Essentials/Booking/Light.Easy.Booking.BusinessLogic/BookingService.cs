@@ -180,6 +180,8 @@
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookedProduct)
                             .ThenInclude(x => x.Options)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Payment)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 

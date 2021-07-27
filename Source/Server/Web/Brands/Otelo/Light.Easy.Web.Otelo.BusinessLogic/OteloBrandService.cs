@@ -310,7 +310,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             try
             {
-                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.Id, document = resultDocument.Data });
+                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.Id, 
+                    document = resultDocument.Data,
+                    username = context.Principal.Username});
 
                 // for easy3 we have to deliver the document as base64
                 var doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
@@ -320,9 +322,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     doc
                 };
             }
-            catch
+            catch(Exception e)
             {
-                //throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
+                throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
             await this.bookingService.AddContractToOrder(currentOrder, (c) =>
