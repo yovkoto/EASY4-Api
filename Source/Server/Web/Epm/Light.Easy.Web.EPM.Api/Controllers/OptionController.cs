@@ -9,6 +9,7 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using System.Linq;
 
     [Route("[controller]")]
     public class OptionController : ReadController<Option, int>
@@ -28,7 +29,7 @@
         public async Task<ActionResult<IEnumerable<OptionDTO>>> List()
         {
             this.logger.LogInformation("log list");
-            return this.Ok((await this.optionService.All()).To<OptionDTO>());
+            return this.Ok((await this.optionService.Get()).ToList().Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)));
         }
 
         [HttpPost]

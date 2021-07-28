@@ -142,7 +142,9 @@
                         {
                             response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
                         }
-                        catch { }
+                        catch(Exception ex) {
+                            System.Diagnostics.Trace.WriteLine(ex);
+                        }
                     }
 
                     if (response is IApiAfterApply)

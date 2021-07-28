@@ -17,13 +17,15 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 
         public string Name { get; set; }
 
+        public List<Incentive> Incentives { get; set; }
+
         /// <summary>
         /// e.g. registerMemeber
         /// </summary>
         [JsonConverter(typeof(StringEnumConverter))]
         public EPromotionContext Context { get; set; }
 
-        [JsonIgnore]
+        //[JsonIgnore]
         public EPromotionType PromotionType { get; set; }
 
         [JsonProperty("criteria_tariff_identifiers")]

@@ -5,6 +5,6 @@
 
     public interface IOptionService : IReadWriteService<Option, int>
     {
-        //        Task<IQueryable<Option>> All();
+        //Task<IQueryable<Option>> All();
     }
 }

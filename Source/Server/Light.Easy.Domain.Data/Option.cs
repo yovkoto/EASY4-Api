@@ -13,6 +13,8 @@
 
         public virtual Brand Brand { get; set; }
 
+        public int Type { get; set; }
+
         public virtual ICollection<OptionExclude> ExcludesOptions { get; set; }
 
         public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }

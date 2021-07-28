@@ -5,6 +5,7 @@
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
 
     public class OptionService : IOptionService
@@ -47,6 +48,7 @@
         }
 
         public Task Remove(Option entity) => throw new NotImplementedException();
+
         public async Task RemoveByKey(int key)
         {
             var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
