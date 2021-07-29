@@ -4,10 +4,13 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
     using System.Collections.Generic;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Document : DocumentDownload
     {
@@ -24,6 +27,28 @@
         public EOrderType orderType { get; set; }
 
         public string processId { get; set; }
+
+        public Document() { }
+
+        public Document(OrderDTO order) {
+            switch (order.ActivationType)
+            {
+                case EActivationType.belatedPorting:
+                    this.orderType = EOrderType.belatedMnp;
+                    break;
+                case EActivationType.actDefault:
+                    this.orderType = EOrderType.preactive;
+                    break;
+                case EActivationType.portDefault:
+                    this.orderType = EOrderType.mnp;
+                    break;
+                case EActivationType.bookService:
+                    this.orderType = EOrderType.service;
+                    break;
+                default:
+                    throw new EasyException(ErrorCodes.Booking.InvalidOrderType);
+            }
+        }
     }
 
     public class DocumentList : BaseModelContext<string>, IContainsError

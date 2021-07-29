@@ -89,8 +89,9 @@
                 public static string InitiateFailed = "5x0000001";
                 public static string DocumentFailed = "5x0000002";
                 public static string DocumentOrder = "5x0000003";
-                public static string OptionMissingEpm = "5x0000004";
-                public static string InvalidLigType = "5x0000005";
+                public static string OptionMissingEpm = "5x0000004-400";
+                public static string InvalidLigType = "5x0000005-400";
+                public static string InvalidOrderType = "5x0000006-400";
             }
 
             public static class Storage

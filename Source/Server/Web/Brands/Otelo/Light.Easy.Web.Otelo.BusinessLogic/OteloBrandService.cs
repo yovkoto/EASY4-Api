@@ -266,9 +266,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             if (!resultInitiate.Ok)
                 throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.Error);
 
-            context.Model = new Domain.Model.Document.Document()
+            context.Model = new Domain.Model.Document.Document(currentOrder)
             {
-                orderType = EOrderType.mnp, //todo: sm => set correct
                 processId = resultInitiate.Data.ProcessId,
                 login = new CustomerLogin()
                 {
