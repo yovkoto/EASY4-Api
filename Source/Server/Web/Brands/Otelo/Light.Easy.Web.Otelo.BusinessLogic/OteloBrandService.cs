@@ -268,7 +268,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             context.Model = new Domain.Model.Document.Document()
             {
-                orderType = EOrderType.preactive, //todo: sm => set correct
+                orderType = EOrderType.mnp, //todo: sm => set correct
                 processId = resultInitiate.Data.ProcessId,
                 login = new CustomerLogin()
                 {

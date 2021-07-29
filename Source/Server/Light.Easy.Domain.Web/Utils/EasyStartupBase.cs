@@ -56,8 +56,6 @@
             IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
-           
-
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(this.configuration)
                 .CreateLogger();

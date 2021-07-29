@@ -159,7 +159,7 @@
                     ValidFrom = data.Customer.Ident.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
                     ValidTo = data.Customer.Ident.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
                     IdentPerson = data.Customer.Ident.IdentPerson,
-                    Method = Domain.Model.Customer.EIdMethodType.store
+                    //Method = Domain.Model.Customer.EIdMethodType.store
                 };
 
                 if (market == EMarket.PUA)
@@ -167,6 +167,7 @@
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
                         Nationality = data.Customer.Ident.Nationality,
+                        Method = Domain.Model.Customer.EIdMethodType.store,
                         Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium)
                     };
                 }

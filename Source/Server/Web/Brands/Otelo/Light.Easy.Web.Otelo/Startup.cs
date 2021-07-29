@@ -36,7 +36,6 @@
                 (typeof(OteloCacheCleanConsumer), typeof(OteloCacheCleanConsumerDefinition))
             });
 
-
             services.AddScoped<IPortfolioService, PortfolioService>();
             services.AddScoped<IBrandContainerService, OteloBrandService>();
 
