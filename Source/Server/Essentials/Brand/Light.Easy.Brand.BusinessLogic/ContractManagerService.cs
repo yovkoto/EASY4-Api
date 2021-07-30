@@ -12,9 +12,10 @@
             this.bus = bus;
         }
 
-        public async Task Run<T>(T obj)
+        public async Task Run<T>(T obj,string url)
+           
         {
-            var endpoint = await this.bus.GetSendEndpoint(new System.Uri("queue:internal.post.transaction"));
+            var endpoint = await this.bus.GetSendEndpoint(new System.Uri(url));
             await endpoint.Send(obj);
         }
 

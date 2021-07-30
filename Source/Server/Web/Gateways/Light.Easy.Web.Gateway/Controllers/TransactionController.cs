@@ -32,9 +32,25 @@
                 return BadRequest();
             }
 
-            await this.contractManagerService.Run<CreateTransaction>(transaction);
+            await this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
 
             return Ok();
         }
-    }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> ConfirmContractHistory(OperationContextTyped<PostTransactionHistoryModel> context)
+        {
+            var transaction = context.model as PostTransactionHistoryModel;
+
+
+            if (transaction == null)
+            {
+                return BadRequest();
+            }
+
+            await this.contractManagerService.Run<PostTransactionHistoryModel>(transaction, "queue:internal.post.transactionhistory");
+
+            return Ok();
+        }
+    } 
 }
