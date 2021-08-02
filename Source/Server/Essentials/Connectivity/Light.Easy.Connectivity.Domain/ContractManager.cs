@@ -15,7 +15,7 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
 
     public class CreateTransactionHistory
     {
-        public string Text { get; set; }
+        public string Status { get; set; }
         public DateTime Date { get; set; }
         public int HistoryTypeId { get; set; }
     }
