@@ -27,6 +27,8 @@ namespace Light.Easy.Osf.Domain.Common
 
         void AddFee(IOsfFee fee);
 
+        void AddDiscount(IOsfDiscount discount);
+
         PriceArray Prices { get; set; }
 
         IOsfWithPrice Find(string tariff, string key);

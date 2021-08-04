@@ -106,4 +106,12 @@ namespace Light.Easy.Osf.Domain.DocumentModels
 
         public decimal Price { get; set; }
     }
+
+    public class OsfDiscount : IOsfDiscount
+    {
+        public string Name { get; set; }
+        public string Key { get; set; }
+        public PriceInfoType PriceInfo { get; set; }
+        public PriceArray Prices { get; set; }
+    }
 }

@@ -314,7 +314,7 @@
                 {
                     csOrder.AddHardware(csHardware);
                 }
-             
+
                 foreach (var m in this.containerCache.Maps)
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
                         this.ApplyPrice(csOrder, csProduct.Key, m);
@@ -322,15 +322,17 @@
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
                         this.ApplyFee(csOrder, csProduct.Key, m);
+                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Discount)
+                        this.ApplyDiscount(csOrder, csProduct.Key, m);
 
                 this.Calculate(csOrder);
-                         
-                if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
-                {
-                    this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
-                }
+                // CHECK IF THIS WILL AFFECT VF MOBILE!!!!!!!!!!!    
+                //  if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
+                //  {
+                // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                // }
 
-               // XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 
                 //StringBuilder sb = new StringBuilder();
                 //using XmlWriter writer = XmlWriter.Create(sb);
@@ -407,25 +409,36 @@
         private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
         {
             if (source != null)
-            {             
+            {
                 target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
 
-                //make this dynamic for multiple elements --> 1-3months-> 1 slid price , 4-5months -> another sliding price
                 if (target.Totals.SlidingPrice == null)
                 {
-                    target.Totals.SlidingPrice = new SlidingPriceType[]
-                    {
-                        new SlidingPriceType()
-                        {
-                            StartingMonth = "1",
-                            MonthlyPriceIncTax = 0
-                        }
-                    };
-                }
+                    target.Totals.SlidingPrice = new SlidingPriceType[source.SlidingPrice.Length];
 
-                if (source.SlidingPrice != null)
-                {
-                    target.Totals.SlidingPrice[0].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
+                    for (int i = 0; i < source.SlidingPrice.Length; i++)
+                    {
+                        //only for the product/tariff area executed once
+                        target.Totals.SlidingPrice[i] = new SlidingPriceType()
+                        {
+                            StartingMonth = source.SlidingPrice[i].StartingMonth,
+                            EndMonth = (source.SlidingPrice[i].EndMonth != null || source.SlidingPrice[i].EndMonth != "0") ? source.SlidingPrice[i].EndMonth : null,
+                            MonthlyPriceIncTax = source.SlidingPrice[i].MonthlyPriceIncTax
+                        };
+                    }
+                }
+                else
+                { //executed after the tariff base is created
+                    if (source.SlidingPrice != null)
+                    {
+                        for (int i = 0; i < target.Totals.SlidingPrice.Length; i++)
+                        {
+                            //v.g. for now always take the first element since the tariff base price is already created and we need to add the additional perks
+                            // like services ,fees, hardware etc
+                            //things will change when the service might also has a sliding price then the calc will change
+                            target.Totals.SlidingPrice[i].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
+                        }
+                    }
                 }
             }
             else
@@ -466,8 +479,6 @@
             }
 
             price.AddSliding(startMonth + 1, null, prev);
-
-
         }
 
         private bool ApplyMap(
@@ -513,6 +524,7 @@
 
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
+         
             for (int i = 0; i < source.DiscountPeriodAmount; i++)
                 target.Prices.Values[i] += source.Maf;
 
@@ -556,6 +568,42 @@
                     Name = source.Name,
                     Price = source.Price
                 });
+            }
+        }
+
+        private void ApplyDiscount(IOsfOrder order,
+        string productKey,
+        OsfPropertyMap map)
+        {
+            var target = order.Find(productKey, map.TargetId);
+
+            if (target != null)
+            {
+                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+
+                for (int i = 0; i < source.DiscountPeriodAmount; i++)
+                {
+                    target.Prices.Values[i] = target.Prices.Values[i] + source.Maf;
+                }
+                    
+
+                //v.g. very very wrong but keep it as a reffernce that a discount as a xml tag is possible
+                // if we give this xml tag it will be visible in the pdf but it will not work in the sliding price precalc correctly, it will just substract itself from the monthy payment
+                //without caring for the whole contract duration period
+                //if (source.DiscountPeriodAmount > 0)
+                //{
+                //    PriceInfoType priceInfo = new PriceInfoType();
+                //    priceInfo.AddSliding(1, source.DiscountPeriodAmount, source.Maf);
+                //    priceInfo.OneTimeTotalIncTax = 0;
+
+
+                //    order.AddDiscount(new OsfDiscount
+                //    {
+                //        Name = source.Name,
+                //        PriceInfo = priceInfo
+                //    });
+                //}
+
             }
         }
     }

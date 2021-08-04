@@ -78,7 +78,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null,ProcessDTO order = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null,OrderDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -125,7 +125,7 @@
 
         
 
-        public async Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO order = null)
+        public async Task<LigDataModel> SendDocumentFixed(cs cs, OrderDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
