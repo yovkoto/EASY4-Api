@@ -302,7 +302,7 @@
                     {
                         var csOption = this.InitializeOption(container);
 
-                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true);
+                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true,container);
 
                         if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                             csProduct.AddOption(csOption);
@@ -326,11 +326,11 @@
                         this.ApplyDiscount(csOrder, csProduct.Key, m);
 
                 this.Calculate(csOrder);
-                // CHECK IF THIS WILL AFFECT VF MOBILE!!!!!!!!!!!    
+                //CHECK IF THIS WILL AFFECT VF MOBILE!!!!!!!!!!!
                 //  if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
-                //  {
-                // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
-                // }
+                //{
+                //    this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                //}
 
                 //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 

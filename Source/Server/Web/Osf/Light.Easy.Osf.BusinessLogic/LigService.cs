@@ -90,7 +90,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
+                externeId = "EP-666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
                 kostenTraeger = " EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
@@ -136,10 +136,10 @@
                 useCase = "FixedNetCS",
                 archiv = false,
                 kommunikationDurchfuehren = true,
-                quellenId = "COM",
-                auftraggeber = "dkeller",
-                externeId = "dkeller",
-                kostenTraeger = string.Empty,
+                quellenId = "EASYPORTAL",
+                auftraggeber = "EASYPORTAL",
+                externeId = "EP-666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
+                kostenTraeger = " EASYPORTAL",      
                 suppressionBestaetigeVersandEvent = false,
             };
 
@@ -824,7 +824,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
+                externeId = "EP-666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
                 kostenTraeger = " EASYPORTAL"
                // suppressionBestaetigeVersandEvent = false,
             };
