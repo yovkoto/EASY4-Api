@@ -4,6 +4,6 @@
 
     public interface IContractManager
     {
-        Task Run<T>(T obj);
+        Task Run<T>(T obj, string url);
     }
 }

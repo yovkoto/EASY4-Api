@@ -12,9 +12,10 @@
             this.bus = bus;
         }
 
-        public async Task Run<T>(T obj)
+        public async Task Run<T>(T obj,string url)         
         {
-            var endpoint = await this.bus.GetSendEndpoint(new System.Uri("queue:internal.post.transaction"));
+            //v.g. a reference can not be made thus we can not identify the url by obj type
+            var endpoint = await this.bus.GetSendEndpoint(new System.Uri(url));
             await endpoint.Send(obj);
         }
 

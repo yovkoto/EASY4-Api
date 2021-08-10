@@ -553,11 +553,11 @@
                 //fix eventually when kabel is around all cases 
                 if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null)
                 {
-                    output = await this.ligService.SendDocumentMobile(res.cs, contractId, naturalOrder);
+                    output = await this.ligService.SendDocumentMobile(res.cs, contractId, naturalOrder.Orders[0]);
                 }
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null)
                 {
-                    output = await this.ligService.SendDocumentFixed(res.cs, naturalOrder);
+                    output = await this.ligService.SendDocumentFixed(res.cs, naturalOrder.Orders[0]);
                 }
                 else if (res.cs.FixedNet!=null && res.cs.MobilePostPaid != null)
                 {
