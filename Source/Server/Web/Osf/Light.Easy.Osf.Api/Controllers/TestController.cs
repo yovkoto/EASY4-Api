@@ -17,7 +17,7 @@ namespace Light.Easy.Osf.Api.Controllers
     {
         private readonly ISessionService sessionService;
 
-        private List<string> environments = new List<string>() { "test", "dev", "preprod" };
+        private List<string> environments = new List<string>() { "test", "dev", "preprod", "prod" };
 
         private Dictionary<string, RemoteAuth> auth = new Dictionary<string, RemoteAuth>();
 
@@ -67,6 +67,13 @@ namespace Light.Easy.Osf.Api.Controllers
                 Url = "https://83.169.48.67:8000/dxlproxy/stage/", //https://devproxy-preprod-osf.tradelight.net/",
                 ApiKeyIB = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
                 ApiKeySC = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
+            });
+
+            this.api.Add(environments[3], new RemoteApi()
+            {
+                Url = "https://83.169.48.67:8000/dxlproxy/prod/", 
+                ApiKeyIB = "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7",
+                ApiKeySC = "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
             });
         }
 
