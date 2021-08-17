@@ -7,6 +7,12 @@
     {
         Task<object> GetCustomers(CustomerRequestModel model, string sharedUrl);
 
-        Task<object> GetLegacyMobile(CustomerRequestModel model);
+        Task<object> GetCustomerLegacy(CustomerLegacyRequestModel model, string sharedUrl);
+
+        Task<object> GetCustomerLegacyMobile(CustomerLegacyMobileRequestModel model, string sharedUrl);
+
+        Task<object> GetCustomerLegacyFixed(CustomerLegacyFixedRequestModel model, string sharedUrl);
+
+        Task<object> GetCustomerLegacyCable(CustomerLegacyCableRequestModel model, string sharedUrl);
     }
 }

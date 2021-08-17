@@ -1,0 +1,29 @@
+﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
+{
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+
+    public class CustomerLegacyMobileRequestModel : IOsfRequestModel
+    {
+        public string id { get; set; }
+
+        public string correlationId { get; set; }
+
+        public string originator { get; set; }
+
+        public string subscriberNumber { get; set; }
+
+        public string equipmentNumber { get; set; }
+
+        public string givenName { get; set; }
+
+        public string familyName { get; set; }
+
+        public string birthDate { get; set; }
+
+        public string street { get; set; }
+
+        public string city { get; set; }
+
+        public string postalCode { get; set; }
+    }
+}

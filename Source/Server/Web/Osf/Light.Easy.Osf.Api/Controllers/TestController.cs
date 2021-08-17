@@ -47,31 +47,37 @@ namespace Light.Easy.Osf.Api.Controllers
                 ClientId = "5coq7q7ugrpu0cp1c4i43a4hh",
                 Auth = "Basic NWNvcTdxN3VncnB1MGNwMWM0aTQzYTRoaDpwNmF0c25yczF2c250cHA5NjRybjhlb3V1ZG02Ym1tb3A2Nmo5ZjkwZjBycW52bTg1dDY="
             });
+            this.auth.Add(environments[3], new RemoteAuth()
+            {
+                Url = "https://dxl-prod.auth.eu-central-1.amazoncognito.com/oauth2/token",
+                ClientId = "65k6fejq4i3nimidt136up2muh",
+                Auth = "Basic NjVrNmZlanE0aTNuaW1pZHQxMzZ1cDJtdWg6b29xaTZmbzQxOGtlNjd1bGppc2lkYTRvanE2cnVvNmM1M2EzZm1wNmFwaDA4anBiYzNi"
+            });
 
             this.api.Add(environments[0], new RemoteApi()
             {
-                Url = "https://83.169.48.67:8000/dxlproxy/test/", //"https://devproxy-int-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net:443/dxlproxy/test/", //"https://devproxy-int-osf.tradelight.net/",
                 ApiKeyIB = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
                 ApiKeySC = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
             });
 
             this.api.Add(environments[1], new RemoteApi()
             {
-                Url = "https://83.169.48.67:8000/dxlproxy/dev/", //"https://devproxy-dev-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net:443/dxlproxy/dev/", //"https://devproxy-dev-osf.tradelight.net/",
                 ApiKeyIB = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
                 ApiKeySC = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
             });
 
             this.api.Add(environments[2], new RemoteApi()
             {
-                Url = "https://83.169.48.67:8000/dxlproxy/stage/", //https://devproxy-preprod-osf.tradelight.net/",
+                Url = "https://proxy.tradelight.net:443/dxlproxy/stage/", //https://devproxy-preprod-osf.tradelight.net/",
                 ApiKeyIB = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
                 ApiKeySC = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
             });
 
             this.api.Add(environments[3], new RemoteApi()
             {
-                Url = "https://83.169.48.67:8000/dxlproxy/prod/", 
+                Url = "https://proxy.tradelight.net:443/dxlproxy/prod/", 
                 ApiKeyIB = "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7",
                 ApiKeySC = "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
             });

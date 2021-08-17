@@ -14,6 +14,27 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "applicationUrl": "http://localhost:5006"
+    },
+    "Light.Easy.Osf.Api_Test": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "PreTest"
+      },
+      "applicationUrl": "http://localhost:5006"
+    },
+    "Light.Easy.Osf.Api_PreProd": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Test"
+      },
+      "applicationUrl": "http://localhost:5006"
+    },
+    "Light.Easy.Osf.Api_Prod": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Production"
+      },
+      "applicationUrl": "http://localhost:5006"
     }
   }
 }

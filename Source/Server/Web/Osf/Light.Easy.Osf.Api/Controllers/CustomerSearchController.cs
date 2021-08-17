@@ -8,10 +8,11 @@
 
     public class CustomerSearchController : ApiController
     {
-        private const string Legacy = nameof(Legacy);
-
-        private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);
         private const string GetSearchUrl = nameof(Search);
+        private const string GetLegacyUrl = nameof(Legacy);
+        private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);
+        private const string GetLegacyFixedUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Fixed);
+        private const string GetLegacyCableUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Cable);
 
         private readonly ICustomerSearchService service;
 
@@ -24,8 +25,20 @@
         public async Task<object> Search([FromQuery] CustomerRequestModel model)
             => await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
 
+        [HttpGet(GetLegacyUrl)] // /customersearch/search/legacy?
+        public async Task<object> Legacy([FromQuery] CustomerLegacyRequestModel model)
+            => await this.service.GetCustomerLegacy(model, PathSeparator + GetSearchUrl.ToLower());
+
         [HttpGet(GetLegacyMobileUrl)] // /customersearch/search/legacy/mobile?
-        public async Task<object> Mobile([FromQuery] CustomerRequestModel model)
-            => await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());
+        public async Task<object> Mobile([FromQuery] CustomerLegacyMobileRequestModel model)
+            => await this.service.GetCustomerLegacyMobile(model, PathSeparator + GetSearchUrl.ToLower());
+
+        [HttpGet(GetLegacyFixedUrl)] // /customersearch/search/legacy/fixed?
+        public async Task<object> Fixed([FromQuery] CustomerLegacyFixedRequestModel model)
+          => await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetSearchUrl.ToLower());
+
+        [HttpGet(GetLegacyCableUrl)] // /customersearch/search/legacy/cable?
+        public async Task<object> Cable([FromQuery] CustomerLegacyCableRequestModel model)
+          => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetSearchUrl.ToLower());
     }
 }
