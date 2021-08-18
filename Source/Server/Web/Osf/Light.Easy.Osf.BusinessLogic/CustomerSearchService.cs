@@ -23,12 +23,12 @@
         public async Task<object> GetCustomers(CustomerRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerResponseModel>(model, settings.CustomerSearch, sharedUrl);
         public async Task<object> GetCustomerLegacy(CustomerLegacyRequestModel model, string sharedUrl)
-           => await this.httpHelperService.MakeRequest<CustomerLegacyRequestModel>(model, settings.CustomerSearch, sharedUrl);
+           => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
         public async Task<object> GetCustomerLegacyMobile(CustomerLegacyMobileRequestModel model, string sharedUrl)
-            => await this.httpHelperService.MakeRequest<CustomerLegacyMobileRequestModel>(model, settings.CustomerSearch, sharedUrl);
+            => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
         public async Task<object> GetCustomerLegacyFixed(CustomerLegacyFixedRequestModel model, string sharedUrl)
-            => await this.httpHelperService.MakeRequest<CustomerLegacyFixedRequestModel>(model, settings.CustomerSearch, sharedUrl);
+            => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
         public async Task<object> GetCustomerLegacyCable(CustomerLegacyCableRequestModel model, string sharedUrl)
-        => await this.httpHelperService.MakeRequest<CustomerLegacyCableRequestModel>(model, settings.CustomerSearch, sharedUrl);
+        => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
     }
 }

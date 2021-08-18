@@ -11,6 +11,8 @@
 
         public string correlationId { get; set; }
 
+        public string originator { get; set; }
+
         public string accountName { get; set; }
 
         public string subscriberNumber { get; set; }

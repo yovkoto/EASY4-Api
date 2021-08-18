@@ -17,6 +17,8 @@
         public IEnumerable<ContactMedium> contactMedium { get; set; }
 
         public IEnumerable<EngagedParty> engagedParty { get; set; }
+
+        public IEnumerable<PaymentMethod> paymentMethod { get; set; }
     }
 
     public class ContactMedium
@@ -48,6 +50,12 @@
         public string id { get; set; }
         public string name { get; set; }
         public string accountType { get; set; }
+    }
+
+    public class PaymentMethod
+    {
+        public string id { get; set; }
+        public string name { get; set; }
     }
 
 }
