@@ -169,8 +169,15 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(results);
         }
 
+        public async Task<IActionResult> CheckSingle(CheckModel model)
+        {
+            return null;
+        }
+
         [HttpGet("[action]")]
-        public async Task<IActionResult> CheckWithEnv(string values, string originator = "easyportal", Environments env = Environments.dev)
+        public async Task<IActionResult> CheckWithEnv(string values,
+            string originator = "easyportal", 
+            Environments env = Environments.dev)
         {
             List<string> ids = values.Split(';').ToList();
 
@@ -267,6 +274,28 @@ namespace Light.Easy.Osf.Api.Controllers
 
             return env.Token;
         }
+    }
+
+    public class CheckModel
+    {
+        // e.g. customersearch or installedbase
+        public string Endpoint { get; set; }
+
+        // remote path e.g. search/legacy/mobile
+        public string Path { get; set; } = "";
+
+        // prod, preprod, dev or test
+        public string Env { get; set; }
+
+        // id to be checked
+        public string Value { get; set; }
+
+        public string Originator { get; set; } = "easyportal";
+
+        public string CorrelationId { get; set; }
+
+        //search/installedbase;legacy/search/installedbase;installedbase
+        //search;search/legacy;search/legacy/mobile;search/legacy/cable;search/legacy/fixed
     }
 
     public class CheckResult
