@@ -23,12 +23,17 @@ namespace Light.Easy.Osf.Api.Controllers
             preprod = 3,
             prod = 4
         }
+        public enum EndPoints
+        {
+            CustomerSearch = 1,
+            InstalledBase = 2,
+        }
+
         private readonly ISessionService sessionService;
 
         private Dictionary<Environments, RemoteAuth> auth = new Dictionary<Environments, RemoteAuth>();
 
-        private Dictionary<Environments, RemoteApi> api = new Dictionary<Environments, RemoteApi>();
-
+        private Dictionary<Tuple<Environments, EndPoints>, RemoteApi> api = new Dictionary<Tuple<Environments, EndPoints>, RemoteApi>();
 
         public TestController(ISessionService sessionService)
         {
@@ -62,32 +67,56 @@ namespace Light.Easy.Osf.Api.Controllers
                 Auth = "Basic NjVrNmZlanE0aTNuaW1pZHQxMzZ1cDJtdWg6b29xaTZmbzQxOGtlNjd1bGppc2lkYTRvanE2cnVvNmM1M2EzZm1wNmFwaDA4anBiYzNi"
             });
 
-            this.api.Add(Environments.test, new RemoteApi()
+            //---api--
+            this.api.Add(Tuple.Create(Environments.test, EndPoints.CustomerSearch), new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net:443/dxl/test/", //"https://devproxy-int-osf.tradelight.net/",
-                ApiKeyIB = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
-                ApiKeySC = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
+                Url = "https://proxy.tradelight.net:443/dxl/test/osfcustomersearch/v3",
+                ApiKey = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
             });
 
-            this.api.Add(Environments.dev, new RemoteApi()
+            this.api.Add(Tuple.Create(Environments.test, EndPoints.InstalledBase), new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net:443/dxl/dev/", //"https://devproxy-dev-osf.tradelight.net/",
-                ApiKeyIB = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
-                ApiKeySC = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
+                Url = "https://proxy.tradelight.net:443/dxl/test/osfinstalledbase/v3",
+                ApiKey = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
             });
 
-            this.api.Add(Environments.preprod, new RemoteApi()
+
+            this.api.Add(Tuple.Create(Environments.dev, EndPoints.CustomerSearch), new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net:443/dxl/preprod/", //https://devproxy-preprod-osf.tradelight.net/",
-                ApiKeyIB = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
-                ApiKeySC = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
+                Url = "https://proxy.tradelight.net:443/dxl/dev/osfcustomersearch/v3",
+                ApiKey = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
             });
 
-            this.api.Add(Environments.prod, new RemoteApi()
+            this.api.Add(Tuple.Create(Environments.dev, EndPoints.InstalledBase), new RemoteApi()
             {
-                Url = "https://proxy.vf-easy.de:443/dxl/prod/",
-                ApiKeyIB = "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7",
-                ApiKeySC = "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
+                Url = "https://proxy.tradelight.net:443/dxl/dev/osfinstalledbase/v3",
+                ApiKey = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
+            });
+
+
+            this.api.Add(Tuple.Create(Environments.preprod, EndPoints.CustomerSearch), new RemoteApi()
+            {
+                Url = "https://proxy.tradelight.net:443/dxl/preprod/osfcustomersearch/v3",
+                ApiKey = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
+            });
+
+            this.api.Add(Tuple.Create(Environments.preprod, EndPoints.InstalledBase), new RemoteApi()
+            {
+                Url = "https://proxy.tradelight.net:443/dxl/preprod/osfinstalledbase/v3",
+                ApiKey = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
+            });
+
+
+            this.api.Add(Tuple.Create(Environments.prod, EndPoints.CustomerSearch), new RemoteApi()
+            {
+                Url = "https://proxy.vf-easy.de:443/dxl/prod/osfcustomersearch/v3",
+                ApiKey = "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
+            });
+
+            this.api.Add(Tuple.Create(Environments.prod, EndPoints.InstalledBase), new RemoteApi()
+            {
+                Url = "https://proxy.vf-easy.de:443/dxl/prod/osfinstalledbase/v3",
+                ApiKey = "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7"
             });
         }
 
@@ -116,8 +145,7 @@ namespace Light.Easy.Osf.Api.Controllers
 
                 foreach (var a in this.auth)
                 {
-                    var api = this.api[a.Key];
-
+                    var api = this.api[Tuple.Create(a.Key, EndPoints.InstalledBase)];
                     urls = "search/installedbase;legacy/search/installedbase;installedbase".Split(';').ToList();
 
                     foreach (var url in urls)
@@ -125,10 +153,10 @@ namespace Light.Easy.Osf.Api.Controllers
                         res = NetHelper.Run(new NetRequest()
                         {
                             Method = HttpMethod.Get,
-                            Url = $"{api.Url}osfinstalledbase/v3/{url}?id={id}&originator={originator}&correlationId=123456",
+                            Url = $"{api.Url}/{url}?id={id}&originator={originator}&correlationId=123456",
                             Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
-                            { "x-api-key", api.ApiKeyIB }
+                            { "x-api-key", api.ApiKey }
                         },
                             ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
                         });
@@ -137,11 +165,13 @@ namespace Light.Easy.Osf.Api.Controllers
                         {
                             Url = res.Request.Url,
                             Result = res.Raw,
-                            ApiKey = api.ApiKeyIB,
+                            ApiKey = api.ApiKey,
                             Status = res.StatusCode.ToString()
                         });
                     }
 
+
+                    api = this.api[Tuple.Create(a.Key, EndPoints.CustomerSearch)];
                     urls = "search;search/legacy;search/legacy/mobile;search/legacy/cable;search/legacy/fixed".Split(';').ToList();
 
                     foreach (var url in urls)
@@ -149,10 +179,10 @@ namespace Light.Easy.Osf.Api.Controllers
                         res = NetHelper.Run(new NetRequest()
                         {
                             Method = HttpMethod.Get,
-                            Url = $"{api.Url}osfcustomersearch/v3/{url}?originator={originator}&correlationId=1233321123321&id={id}",
+                            Url = $"{api.Url}/{url}?id={id}&originator={originator}&correlationId=1233321123321",
                             Headers = new Dictionary<string, string>() {
                             { "Authorization", $"Bearer {a.Value.Token.Token}" },
-                            { "x-api-key", api.ApiKeySC }
+                            { "x-api-key", api.ApiKey }
                         },
                             ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
                         });
@@ -160,7 +190,7 @@ namespace Light.Easy.Osf.Api.Controllers
                         r.Results.Add(new CheckResultEnv()
                         {
                             Url = res.Request.Url,
-                            ApiKey = api.ApiKeySC,
+                            ApiKey = api.ApiKey,
                             Result = res.Raw,
                             Status = res.StatusCode.ToString()
                         });
@@ -177,9 +207,6 @@ namespace Light.Easy.Osf.Api.Controllers
         public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
         {
             var id = model.Value;
-            var env = (Environments)Enum.Parse(typeof(Environments), model.Env);
-            var a = this.auth[env];
-            this.GetToken(a);
 
             CheckResult result = new CheckResult()
             {
@@ -187,20 +214,24 @@ namespace Light.Easy.Osf.Api.Controllers
                 Results = new List<CheckResultEnv>()
             };
 
-            var api = this.api[env];
+            var env = (Environments)Enum.Parse(typeof(Environments), model.Env);
+            var a = this.auth[env];
+            this.GetToken(a);
+
+            var endpoint = (EndPoints)Enum.Parse(typeof(EndPoints), model.Endpoint);
+            var api = this.api[Tuple.Create(env, endpoint)];
             var url = model.Path;
-            var endpoint = $"osf{model.Endpoint.ToLower()}";
             var originator = model.Originator;
             var correlationId = model.CorrelationId;
 
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Get,
-                Url = $"{api.Url}{endpoint}/v3/{url}?id={id}&originator={originator}&correlationId={correlationId}",
+                Url = $"{api.Url}/{url}?id={id}&originator={originator}&correlationId={correlationId}",
 
                 Headers = new Dictionary<string, string>() {
                 { "Authorization", $"Bearer {a.Token.Token}" },
-                { "x-api-key", api.ApiKeyIB }
+                { "x-api-key", api.ApiKey }
                 },
                 ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
             });
@@ -209,89 +240,11 @@ namespace Light.Easy.Osf.Api.Controllers
             {
                 Url = res.Request.Url,
                 Result = res.Raw,
-                ApiKey = api.ApiKeyIB,
+                ApiKey = api.ApiKey,
                 Status = res.StatusCode.ToString()
             });
 
             return Ok(result);
-        }
-
-        [HttpGet("[action]")]
-        public async Task<IActionResult> CheckWithEnv(string values,
-            string originator = "easyportal",
-            Environments env = Environments.dev)
-        {
-            List<string> ids = values.Split(';').ToList();
-
-            List<CheckResult> results = new List<CheckResult>();
-
-            var a = this.auth[env];
-            this.GetToken(a);
-
-            NetResult res = null;
-            List<string> urls = new List<string>();
-
-            foreach (var id in ids)
-            {
-                CheckResult r = new CheckResult()
-                {
-                    Id = id,
-                    Results = new List<CheckResultEnv>()
-                };
-
-                var api = this.api[env];
-
-                urls = "search/installedbase;legacy/search/installedbase;installedbase".Split(';').ToList();
-
-                foreach (var url in urls)
-                {
-                    res = NetHelper.Run(new NetRequest()
-                    {
-                        Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfinstalledbase/v3/{url}?id={id}&originator={originator}&correlationId=123456",
-                        Headers = new Dictionary<string, string>() {
-                        { "Authorization", $"Bearer {a.Token.Token}" },
-                        { "x-api-key", api.ApiKeyIB }
-                    },
-                        ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                    });
-
-                    r.Results.Add(new CheckResultEnv()
-                    {
-                        Url = res.Request.Url,
-                        Result = res.Raw,
-                        ApiKey = api.ApiKeyIB,
-                        Status = res.StatusCode.ToString()
-                    });
-                }
-
-                urls = "search;search/legacy;search/legacy/mobile;search/legacy/cable;search/legacy/fixed".Split(';').ToList();
-
-                foreach (var url in urls)
-                {
-                    res = NetHelper.Run(new NetRequest()
-                    {
-                        Method = HttpMethod.Get,
-                        Url = $"{api.Url}osfcustomersearch/v3/{url}?originator={originator}&correlationId=1233321123321&id={id}",
-                        Headers = new Dictionary<string, string>() {
-                        { "Authorization", $"Bearer {a.Token.Token}" },
-                        { "x-api-key", api.ApiKeySC }
-                    },
-                        ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                    });
-
-                    r.Results.Add(new CheckResultEnv()
-                    {
-                        Url = res.Request.Url,
-                        ApiKey = api.ApiKeySC,
-                        Result = res.Raw,
-                        Status = res.StatusCode.ToString()
-                    });
-                }
-                results.Add(r);
-            }
-
-            return Ok(results);
         }
 
         private ResponseCacheModel GetToken(RemoteAuth env)
@@ -358,6 +311,8 @@ namespace Light.Easy.Osf.Api.Controllers
 
     public class RemoteApi : ApiConfig
     {
+        public string ApiKey { get; set; }
+
         public string ApiKeyIB { get; set; }
 
         public string ApiKeySC { get; set; }
