@@ -11,13 +11,17 @@ namespace Light.Easy.Osf.Api.Controllers
     using System.Net.Http;
     using System.Threading.Tasks;
     using System.Linq;
+    using System;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
     {
         public enum Environments
         {
-            test = 1, dev = 2, preprod = 3, prod = 4
+            test = 1,
+            dev = 2,
+            preprod = 3,
+            prod = 4
         }
         private readonly ISessionService sessionService;
 
@@ -81,7 +85,7 @@ namespace Light.Easy.Osf.Api.Controllers
 
             this.api.Add(Environments.prod, new RemoteApi()
             {
-                Url = "https://proxy.tradelight.net:443/dxlproxy/prod/",
+                Url = "https://proxy.vf-easy.de:443/dxl/prod/",
                 ApiKeyIB = "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7",
                 ApiKeySC = "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
             });
@@ -169,14 +173,52 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(results);
         }
 
-        public async Task<IActionResult> CheckSingle(CheckModel model)
+        [HttpGet("[action]")]
+        public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
         {
-            return null;
+            var id = model.Value;
+            var env = (Environments)Enum.Parse(typeof(Environments), model.Env);
+            var a = this.auth[env];
+            this.GetToken(a);
+
+            CheckResult result = new CheckResult()
+            {
+                Id = id,
+                Results = new List<CheckResultEnv>()
+            };
+
+            var api = this.api[env];
+            var url = model.Path;
+            var endpoint = $"osf{model.Endpoint.ToLower()}";
+            var originator = model.Originator;
+            var correlationId = model.CorrelationId;
+
+            var res = NetHelper.Run(new NetRequest()
+            {
+                Method = HttpMethod.Get,
+                Url = $"{api.Url}{endpoint}/v3/{url}?id={id}&originator={originator}&correlationId={correlationId}",
+
+                Headers = new Dictionary<string, string>() {
+                { "Authorization", $"Bearer {a.Token.Token}" },
+                { "x-api-key", api.ApiKeyIB }
+                },
+                ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
+            });
+
+            result.Results.Add(new CheckResultEnv()
+            {
+                Url = res.Request.Url,
+                Result = res.Raw,
+                ApiKey = api.ApiKeyIB,
+                Status = res.StatusCode.ToString()
+            });
+
+            return Ok(result);
         }
 
         [HttpGet("[action]")]
         public async Task<IActionResult> CheckWithEnv(string values,
-            string originator = "easyportal", 
+            string originator = "easyportal",
             Environments env = Environments.dev)
         {
             List<string> ids = values.Split(';').ToList();
