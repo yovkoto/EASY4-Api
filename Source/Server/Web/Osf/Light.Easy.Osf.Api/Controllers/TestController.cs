@@ -26,7 +26,6 @@ namespace Light.Easy.Osf.Api.Controllers
         public enum EndPoints
         {
             CustomerSearch = 1,
-
             InstalledBase = 2,
         }
 
