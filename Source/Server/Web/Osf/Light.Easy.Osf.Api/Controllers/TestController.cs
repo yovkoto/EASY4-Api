@@ -19,6 +19,7 @@ namespace Light.Easy.Osf.Api.Controllers
         public enum Environments
         {
             test = 1,
+
             dev = 2,
             preprod = 3,
             prod = 4
