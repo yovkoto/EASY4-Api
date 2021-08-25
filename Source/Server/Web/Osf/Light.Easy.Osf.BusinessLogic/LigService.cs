@@ -466,7 +466,7 @@
                 {
                     errorText = errorCheck.Value;
                 }
-                
+
                 if (!string.IsNullOrEmpty(errorText))
                 {
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
@@ -494,49 +494,46 @@
                 var savedId = response.Message.Id;
 
                 //return "";
+                var csCache = new ContractSummaryCache(contractId);
 
-                if (!this.hostingEnv.IsEnvironment("PreTest"))
+                csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
+
+                if (csCache == null)
                 {
-                    var csCache = new ContractSummaryCache(contractId);
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
+                }
 
-                    csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
-
-                    if (csCache == null)
+                if (csCache != null)
+                {
+                    var op = new Light.Easy.Domain.Security.OperationContext()
                     {
-                        throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
-                    }
+                        Id = csCache.Context.Id
+                    };
 
-                    if (csCache != null)
+                    var document = new Document()
                     {
-                        var op = new Light.Easy.Domain.Security.OperationContext()
-                        {
-                            Id = csCache.Context.Id
-                        };
+                        Name = docName,
+                        ContractSummaryId = csCache.ContractId,
+                        Content = base64Pdf,
+                        ContentType = "application/pdf",
+                        Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                    };
 
-                        var document = new Document()
-                        {
-                            Name = docName,
-                            ContractSummaryId = csCache.ContractId,
-                            Content = base64Pdf,
-                            ContentType = "application/pdf",
-                            Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
-                        };
+                    await this.bus.Publish<IAddDocumentToOrder>(document);
 
-                        await this.bus.Publish<IAddDocumentToOrder>(document);
+                    op.Model = document;
 
-                        op.Model = document;
+                    if (csCache.Context.Reaction != null)
+                    {
+                        var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
+                        document.OrderId = order.Id;
 
-                        if (csCache.Context.Reaction != null)
-                        {
-                            var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
-                            document.OrderId = order.Id;
+                        var test = JsonConvert.SerializeObject(document);
 
-                            var test = JsonConvert.SerializeObject(document);
-
-                            csCache.Context.React(document);
-                        }
+                        csCache.Context.React(document);
                     }
                 }
+
             }
             catch (Exception ex)
             {

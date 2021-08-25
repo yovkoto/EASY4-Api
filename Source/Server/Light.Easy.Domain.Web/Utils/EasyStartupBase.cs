@@ -120,7 +120,7 @@
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
 
-            if (this.env.IsDevelopment() || this.env.IsEnvironment("Test") || this.env.IsEnvironment("PreTest") || this.env.IsEnvironment("Production")) // TODO remove swagger for Prodction
+            if (this.env.IsDevelopment() || this.env.IsEnvironment("Test") || this.env.IsEnvironment("Production")) // TODO remove swagger for Prodction
             {
                 services.AddSwaggerSetup(this.configuration);
             }
@@ -339,7 +339,7 @@
             app.UseAuthorization();
             app.UseAuthentication();
 
-            if (env.IsDevelopment() || env.IsEnvironment("Test") || env.IsEnvironment("PreTest") || this.env.IsEnvironment("Production")) // TODO remove swagger for Prodction
+            if (env.IsDevelopment() || env.IsEnvironment("Test") || this.env.IsEnvironment("Production")) // TODO remove swagger for Prodction
             {
                 app.SetupSwaggerUi(this.configuration);
             }
