@@ -12,13 +12,23 @@
 
     public class Startup : EasyStartupBase
     {
+        private readonly IWebHostEnvironment env;
         public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
+            this.env = env;
         }
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
+            var section = this.configuration.GetSection($"Osf:{this.env.EnvironmentName}:{nameof(OsfSettings)}");
+            if (section.Exists())
+            {
+                services.Configure<OsfSettings>(section);
+            }
+            else
+            {
+                services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
+            }
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddScoped<ILigService, LigService>()
