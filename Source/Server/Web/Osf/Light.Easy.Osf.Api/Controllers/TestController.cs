@@ -12,6 +12,9 @@ namespace Light.Easy.Osf.Api.Controllers
     using System.Threading.Tasks;
     using System.Linq;
     using System;
+    using System.IO;
+    using Newtonsoft.Json.Linq;
+    using Light.Easy.Osf.Domain.Settings;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
@@ -19,7 +22,6 @@ namespace Light.Easy.Osf.Api.Controllers
         public enum Environments
         {
             test = 1,
-
             dev = 2,
             preprod = 3,
             prod = 4
@@ -40,85 +42,113 @@ namespace Light.Easy.Osf.Api.Controllers
         {
             this.sessionService = sessionService;
 
-            this.auth.Add(Environments.test, new RemoteAuth()
+            //var fName = "appsettings.Shared.json";
+            var fName = "Ntest.json";
+            var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./shared/{fName}");
+            if (!System.IO.File.Exists(path))
             {
-                Url = "https://dxl-test.auth.eu-central-1.amazoncognito.com/oauth2/token",
-                ClientId = "2u9l40tk1qgs2i0d1e1bba7ctu",
-                Auth = "Basic MnU5bDQwdGsxcWdzMmkwZDFlMWJiYTdjdHU6MXZpNjhlaGFtZ2F1bjVuYjZ0MWk5OGltMDBza21zbjQyODhzOGRhdmh2a21kYWdrMTB0aQ=="
-            });
+                throw new Exception($"File Not found {fName}");
+            }
 
-            this.auth.Add(Environments.dev, new RemoteAuth()
+            using StreamReader r = new StreamReader(path);
+            string json = r.ReadToEnd();
+            JObject jsonX = JObject.Parse(json);
+
+            var results = jsonX["Osf"]["Production"]?["OsfSettings"];
+            if (results != null)
             {
-                Url = "https://dxl-dev.auth.eu-central-1.amazoncognito.com/oauth2/token",
-                ClientId = "5ds3qn7d0p7qm94oemgs3u92op",
-                Auth = "Basic NWRzM3FuN2QwcDdxbTk0b2VtZ3MzdTkyb3A6M2phZmNhYjk1dnZrZWI3YWs1MThqdTY3NXRnZGYyYnN0YmxuNTlvMDNlaHJpaW5zOGZv"
-            });
+                var obj = results.ToObject<OsfSettings>();
+                this.auth.Add(Environments.prod, new RemoteAuth()
+                {
+                    Url = obj.Session.Url,
+                    ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
+                    Auth = obj.Session.Headers["Authorization"]
+                });
 
-            this.auth.Add(Environments.preprod, new RemoteAuth()
+                this.api.Add(Tuple.Create(Environments.prod, EndPoints.CustomerSearch), new RemoteApi()
+                {
+                    Url = obj.CustomerSearch.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+
+                this.api.Add(Tuple.Create(Environments.prod, EndPoints.InstalledBase), new RemoteApi()
+                {
+                    Url = obj.InstalledBase.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+            }
+
+            results = jsonX["Osf"]["Test"]?["OsfSettings"];
+            if (results != null)
             {
-                Url = "https://dxl-preprod.auth.eu-central-1.amazoncognito.com/oauth2/token",
-                ClientId = "5coq7q7ugrpu0cp1c4i43a4hh",
-                Auth = "Basic NWNvcTdxN3VncnB1MGNwMWM0aTQzYTRoaDpwNmF0c25yczF2c250cHA5NjRybjhlb3V1ZG02Ym1tb3A2Nmo5ZjkwZjBycW52bTg1dDY="
-            });
+                var obj = results.ToObject<OsfSettings>();
+                this.auth.Add(Environments.test, new RemoteAuth()
+                {
+                    Url = obj.Session.Url,
+                    ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
+                    Auth = obj.Session.Headers["Authorization"]
+                });
 
-            this.auth.Add(Environments.prod, new RemoteAuth()
+                this.api.Add(Tuple.Create(Environments.test, EndPoints.CustomerSearch), new RemoteApi()
+                {
+                    Url = obj.CustomerSearch.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+
+                this.api.Add(Tuple.Create(Environments.test, EndPoints.InstalledBase), new RemoteApi()
+                {
+                    Url = obj.InstalledBase.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+            }
+
+            results = jsonX["Osf"]["Development"]?["OsfSettings"];
+            if (results != null)
             {
-                Url = "https://dxl-prod.auth.eu-central-1.amazoncognito.com/oauth2/token",
-                ClientId = "65k6fejq4i3nimidt136up2muh",
-                Auth = "Basic NjVrNmZlanE0aTNuaW1pZHQxMzZ1cDJtdWg6b29xaTZmbzQxOGtlNjd1bGppc2lkYTRvanE2cnVvNmM1M2EzZm1wNmFwaDA4anBiYzNi"
-            });
+                var obj = results.ToObject<OsfSettings>();
+                this.auth.Add(Environments.dev, new RemoteAuth()
+                {
+                    Url = obj.Session.Url,
+                    ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
+                    Auth = obj.Session.Headers["Authorization"]
+                });
 
-            //---api--
-            this.api.Add(Tuple.Create(Environments.test, EndPoints.CustomerSearch), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.dev, EndPoints.CustomerSearch), new RemoteApi()
+                {
+                    Url = obj.CustomerSearch.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+
+                this.api.Add(Tuple.Create(Environments.dev, EndPoints.InstalledBase), new RemoteApi()
+                {
+                    Url = obj.InstalledBase.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+            }
+
+            results = jsonX["Osf"]["PreProd"]?["OsfSettings"];
+            if (results != null)
             {
-                Url = "https://proxy.tradelight.net:443/dxl/test/osfcustomersearch/v3",
-                ApiKey = "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
-            });
+                var obj = results.ToObject<OsfSettings>();
+                this.auth.Add(Environments.preprod, new RemoteAuth()
+                {
+                    Url = obj.Session.Url,
+                    ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
+                    Auth = obj.Session.Headers["Authorization"]
+                });
 
-            this.api.Add(Tuple.Create(Environments.test, EndPoints.InstalledBase), new RemoteApi()
-            {
-                Url = "https://proxy.tradelight.net:443/dxl/test/osfinstalledbase/v3",
-                ApiKey = "jceyWANN0Rltj3IS6REeBF5pngKbCMbb",
-            });
+                this.api.Add(Tuple.Create(Environments.preprod, EndPoints.CustomerSearch), new RemoteApi()
+                {
+                    Url = obj.CustomerSearch.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
 
-
-            this.api.Add(Tuple.Create(Environments.dev, EndPoints.CustomerSearch), new RemoteApi()
-            {
-                Url = "https://proxy.tradelight.net:443/dxl/dev/osfcustomersearch/v3",
-                ApiKey = "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
-            });
-
-            this.api.Add(Tuple.Create(Environments.dev, EndPoints.InstalledBase), new RemoteApi()
-            {
-                Url = "https://proxy.tradelight.net:443/dxl/dev/osfinstalledbase/v3",
-                ApiKey = "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2",
-            });
-
-
-            this.api.Add(Tuple.Create(Environments.preprod, EndPoints.CustomerSearch), new RemoteApi()
-            {
-                Url = "https://proxy.tradelight.net:443/dxl/preprod/osfcustomersearch/v3",
-                ApiKey = "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
-            });
-
-            this.api.Add(Tuple.Create(Environments.preprod, EndPoints.InstalledBase), new RemoteApi()
-            {
-                Url = "https://proxy.tradelight.net:443/dxl/preprod/osfinstalledbase/v3",
-                ApiKey = "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8",
-            });
-
-
-            this.api.Add(Tuple.Create(Environments.prod, EndPoints.CustomerSearch), new RemoteApi()
-            {
-                Url = "https://proxy.vf-easy.de:443/dxl/prod/osfcustomersearch/v3",
-                ApiKey = "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
-            });
-
-            this.api.Add(Tuple.Create(Environments.prod, EndPoints.InstalledBase), new RemoteApi()
-            {
-                Url = "https://proxy.vf-easy.de:443/dxl/prod/osfinstalledbase/v3",
-                ApiKey = "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7"
-            });
+                this.api.Add(Tuple.Create(Environments.preprod, EndPoints.InstalledBase), new RemoteApi()
+                {
+                    Url = obj.InstalledBase.Url,
+                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                });
+            }
         }
 
         [HttpGet("[action]")]
