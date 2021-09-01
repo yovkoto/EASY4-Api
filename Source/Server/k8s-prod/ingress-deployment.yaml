@@ -94,6 +94,16 @@ spec:
               name: easy4-otelo
               port:
                 name: web
+    - host: cable.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-cable
+              port:
+                name: web
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
@@ -104,4 +114,5 @@ spec:
             - epos.vf-easy.de
             - epm.vf-easy.de
             - otelo.vf-easy.de
+            - cable.vf-easy.de
           secretName: easy4-cert
