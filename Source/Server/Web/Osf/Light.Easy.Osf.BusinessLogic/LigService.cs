@@ -639,7 +639,7 @@
                             { "CallbackName", this.callbackUrl },
                             { "CallbackServiceName", this.callbackUrl },
                             { "quellenId", "EASYPORTAL" },
-                            { "Auftraggeber", "99999999" },
+                            { "Auftraggeber", "99999999" }, // DO NOT HARD CODE VOID dynamic
                         },
                     };
 

@@ -329,7 +329,7 @@
                 //CHECK IF THIS WILL AFFECT VF MOBILE!!!!!!!!!!!
                 //  if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
                 //{
-                //    this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
+                // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 //}
 
                 //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
