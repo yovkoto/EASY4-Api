@@ -70,12 +70,17 @@
             {
                 public static class Osf
                 {
-                    public static string OsfLoadBasket = "7x0100001-500";
-                    public static string OsfLoadPCatProduct = "7x0100002-500";
-                    public static string OsfMapsNull = "7x0100003-500";
-                    public static string OsfUnsupportedDocument = "7x0100004-400";
-                    public static string OsfCacheProblem = "7x0100005-500";
-                    public static string OsfEmptyData = "7x0100006-500";
+                    public static string OsfLoadBasket = "7x0600001-500";
+                    public static string OsfLoadPCatProduct = "7x0600002-500";
+                    public static string OsfMapsNull = "7x0600003-500";
+                    public static string OsfUnsupportedDocument = "7x0600004-400";
+                    public static string OsfCacheProblem = "7x0600005-500";
+                    public static string OsfEmptyData = "7x0600006-500";
+                }
+
+                public static class Otelo
+                {
+                    public static string OteloInvalidMarket = "7x0300001-400";
                 }
             }
 

@@ -15,6 +15,8 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class PortfolioController : EasyBaseController
     {
@@ -135,11 +137,31 @@
             {
                 return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
-                    c.Model = new Portfolio()
+                    try
                     {
-                        Market = (EMarket)Enum.Parse(typeof(EMarket), market)
-                    };
+                        c.Model = new Portfolio()
+                        {
+                            Market = (EMarket)Enum.Parse(typeof(EMarket), market)
+                        };
+                    }
+                    catch (Exception ex) {
+                        throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidMarket, ex);
+                    }
                 })).GetAwaiter().GetResult();
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        [Route("mnp-providers")]
+        public async Task<IActionResult> GetMnpProviders()
+        {
+            return await EasyWrapper<MnpProviderDTO>.RunAuto<MnpProviderDTO, object>(() =>
+            {
+                return ((OteloBrandService)this.brandService)
+                    .GetMnpProvidersAsync(OperationContext.CreateInstanceFromHttp(HttpContext))
+                    .GetAwaiter()
+                    .GetResult();
             },
             null, null);
         }

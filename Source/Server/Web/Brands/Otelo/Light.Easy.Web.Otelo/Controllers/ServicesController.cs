@@ -52,7 +52,7 @@
                 {
                 });
 
-                return ((OteloBrandService)this.brandService).GetMnpProviders(oc).GetAwaiter().GetResult();
+                return ((OteloBrandService)this.brandService).GetMnpProvidersAsync(oc).GetAwaiter().GetResult();
             },
             null, null);
         }
