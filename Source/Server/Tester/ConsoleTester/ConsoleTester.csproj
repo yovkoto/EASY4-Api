@@ -22,7 +22,6 @@
     <PackageReference Include="MassTransit.Azure.Storage" Version="7.1.8" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="5.0.1" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.27.0" />
-    <PackageReference Include="WindowsAzure.ServiceBus" Version="6.1.0" />
   </ItemGroup>
 
   <ItemGroup>

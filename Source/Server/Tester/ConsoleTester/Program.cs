@@ -5,10 +5,8 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Models.DTO.Booking;
-    using Microsoft.Azure.ServiceBus;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.ServiceBus.Messaging;
     using Newtonsoft.Json;
     using System;
     using System.Threading.Tasks;
@@ -63,7 +61,8 @@
                    try
                    {
                        Console.Write("Command: ");
-                       var s = Console.ReadLine();
+                       var cmdArgs = Console.ReadLine().Split();
+                       var s = cmdArgs[0];
 
                        if (s == "c")
                        {
@@ -88,6 +87,10 @@
                        else if (s == "storage-save")
                        {
                            await serviceProvider.GetRequiredService<StorageTester>().Run();
+                       }
+                       else if (s == "queue-clear")
+                       {
+                           await serviceProvider.GetRequiredService<QueueCleanerService>().Run(cmdArgs[1], cmdArgs[2]);
                        }
                        else
                        {

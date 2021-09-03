@@ -35,6 +35,7 @@
             services.AddScoped<WebLogTester>();
             services.AddScoped<CableTester>();
             services.AddScoped<StorageTester>();
+            services.AddScoped<QueueCleanerService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
