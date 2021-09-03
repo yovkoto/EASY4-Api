@@ -44,7 +44,7 @@ namespace Light.Easy.Connectivity.Domain.ContractManager
         public string CustomerName { get; set; }
         public string TransDisplayName { get; set; }
         public string ContractId { get; set; }
-        public int ConvergedId { get; set; }
+        public int Converged { get; set; }
         public string MSISDN { get; set; }
         public string Status { get; set; }
         public Guid ProcessId { get; set; }
