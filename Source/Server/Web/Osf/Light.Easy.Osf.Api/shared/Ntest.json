@@ -1,0 +1,122 @@
+﻿{
+  "Osf": {
+    "Production": {
+      "OsfSettings": {
+        "Session": {
+          "Url": "https://dxl-prod.auth.eu-central-1.amazoncognito.com/oauth2/token",
+          "Headers": {
+            "Authorization": "Basic NjVrNmZlanE0aTNuaW1pZHQxMzZ1cDJtdWg6b29xaTZmbzQxOGtlNjd1bGppc2lkYTRvanE2cnVvNmM1M2EzZm1wNmFwaDA4anBiYzNi"
+          },
+          "Data": "grant_type=client_credentials&client_id=65k6fejq4i3nimidt136up2muh"
+        },
+        "CustomerSearch": {
+          "Url": "https://proxy.vf-easy.de:443/dxl/prod/osfcustomersearch/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "1otYx0iHf7GCon0l9ZCMI2S2EhZLv1KV"
+          }
+        },
+        "InstalledBase": {
+          "Url": "https://proxy.vf-easy.de:443/dxl/prod/osfinstalledbase/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "7KAmXAA8bSrBYhXFUuFMWdbZU3boeXP7"
+          }
+        }
+      }
+    },
+    "Development": {
+      "OsfSettings": {
+        "Lig": {
+          "LigUrl": "https://proxy.tradelight.net:443/ligproxy/test/vf/de/lig3/eecc/om",
+          "CallbackUrl": "/CALLBACK-001/SendDocumentCallbackLIG-EP",
+          "Certificate": {
+            "UseCert": false,
+            "CertName": "",
+            "CertPass": ""
+          }
+        },
+        "Session": {
+          "Url": "https://dxl-dev.auth.eu-central-1.amazoncognito.com/oauth2/token",
+          "Headers": {
+            "Authorization": "Basic NWRzM3FuN2QwcDdxbTk0b2VtZ3MzdTkyb3A6M2phZmNhYjk1dnZrZWI3YWs1MThqdTY3NXRnZGYyYnN0YmxuNTlvMDNlaHJpaW5zOGZv"
+          },
+          "Data": "grant_type=client_credentials&client_id=5ds3qn7d0p7qm94oemgs3u92op"
+        },
+        "CustomerSearch": {
+          "Url": "https://proxy.tradelight.net:443/dxl/dev/osfcustomersearch/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
+          }
+        },
+        "InstalledBase": {
+          "Url": "https://proxy.tradelight.net:443/dxl/dev/osfinstalledbase/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2"
+          }
+        }
+      }
+    },
+    "PreProd": {
+      "OsfSettings": {
+        "Lig": {
+          "LigUrl": "",
+          "CallbackUrl": "",
+          "Certificate": {
+            "UseCert": false,
+            "CertName": "",
+            "CertPass": ""
+          }
+        },
+        "Session": {
+          "Url": "https://dxl-preprod.auth.eu-central-1.amazoncognito.com/oauth2/token",
+          "Headers": {
+            "Authorization": "Basic NWNvcTdxN3VncnB1MGNwMWM0aTQzYTRoaDpwNmF0c25yczF2c250cHA5NjRybjhlb3V1ZG02Ym1tb3A2Nmo5ZjkwZjBycW52bTg1dDY="
+          },
+          "Data": "grant_type=client_credentials&client_id=5coq7q7ugrpu0cp1c4i43a4hh"
+        },
+        "CustomerSearch": {
+          "Url": "https://proxy.tradelight.net:443/dxl/preprod/osfcustomersearch/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
+          }
+        },
+        "InstalledBase": {
+          "Url": "https://proxy.tradelight.net:443/dxl/preprod/osfinstalledbase/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8"
+          }
+        }
+      }
+    },
+    "Test": {
+      "OsfSettings": {
+        "Session": {
+          "Url": "https://dxl-test.auth.eu-central-1.amazoncognito.com/oauth2/token",
+          "Headers": {
+            "Authorization": "Basic MnU5bDQwdGsxcWdzMmkwZDFlMWJiYTdjdHU6MXZpNjhlaGFtZ2F1bjVuYjZ0MWk5OGltMDBza21zbjQyODhzOGRhdmh2a21kYWdrMTB0aQ=="
+          },
+          "Data": "grant_type=client_credentials&client_id=2u9l40tk1qgs2i0d1e1bba7ctu"
+        },
+        "CustomerSearch": {
+          "Url": "https://proxy.tradelight.net:443/dxl/test/osfcustomersearch/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
+          }
+        },
+        "InstalledBase": {
+          "Url": "https://proxy.tradelight.net:443/dxl/test/osfinstalledbase/v3",
+          "Headers": {
+            "Authorization": "Bearer ",
+            "x-api-key": "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
+          }
+        }
+      }
+    }
+  }
+}
