@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.Azure.ServiceBus;
+    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.ServiceBus.Messaging;
     using Newtonsoft.Json;
@@ -14,18 +15,43 @@
 
     public class Program : ProgramBase
     {
-        // public static Microsoft.Extensions.Hosting.IHost host;
         internal static IServiceProvider serviceProvider;
+        public static Microsoft.Extensions.Hosting.IHost host;
+        public static IConfiguration configuration;
 
         static void Main(string[] args)
         {
-            Task.Run(() => MainBase(args));
+            Program.configuration = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                .AddEnvironmentVariables()
+                .Build();
 
-            Task.Delay(10 * 1000).Wait();
+            using Microsoft.Extensions.Hosting.IHost host = CreateHostBuilder(args).Build();
 
-            SendAzure().Wait();
+            Program.host = host;
 
-            MainAsync().Wait();
+            JsonConvert.DefaultSettings = () => new JsonSerializerSettings
+            {
+                //Formatting = Formatting.Indented,
+                //TypeNameHandling = TypeNameHandling.Objects,
+                NullValueHandling = NullValueHandling.Ignore
+            };
+
+            //Task.Run(() => MainBase(args));
+
+            //Task.Delay(10 * 1000).Wait();
+
+            //SendAzure().Wait();
+
+            MainAsync();
+
+            host.StartAsync().Wait();
+
+            while (true)
+            {
+                Task.Delay(2000).Wait();
+            }
+
         }
 
         private static Task MainAsync() => Task.Run(async () =>
