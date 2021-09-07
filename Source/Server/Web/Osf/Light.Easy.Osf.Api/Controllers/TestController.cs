@@ -15,6 +15,9 @@ namespace Light.Easy.Osf.Api.Controllers
     using System.IO;
     using Newtonsoft.Json.Linq;
     using Light.Easy.Osf.Domain.Settings;
+    using Light.Easy.Osf.Domain.CustomerSearchModels;
+    using System.Reflection;
+    using Light.Easy.Osf.Domain.InstalledBaseModels;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
@@ -74,7 +77,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 this.api.Add(Tuple.Create(Environments.prod, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
-                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                    ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
             }
 
@@ -98,7 +101,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 this.api.Add(Tuple.Create(Environments.test, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
-                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                    ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
             }
 
@@ -122,7 +125,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 this.api.Add(Tuple.Create(Environments.dev, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
-                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                    ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
             }
 
@@ -146,7 +149,7 @@ namespace Light.Easy.Osf.Api.Controllers
                 this.api.Add(Tuple.Create(Environments.preprod, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
-                    ApiKey = obj.CustomerSearch.Headers["x-api-key"]
+                    ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
             }
         }
@@ -237,11 +240,16 @@ namespace Light.Easy.Osf.Api.Controllers
         [HttpGet("[action]")]
         public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
         {
-            var id = model.Value;
+            var fields = model.Value.Split(';');
+            var fd = new Dictionary<string, string>();
+            foreach (var f in fields)
+            {
+                var arr = f.Split(":");
+                fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+            }
 
             CheckResult result = new CheckResult()
             {
-                Id = id,
                 Results = new List<CheckResultEnv>()
             };
 
@@ -255,10 +263,37 @@ namespace Light.Easy.Osf.Api.Controllers
             var originator = model.Originator;
             var correlationId = model.CorrelationId;
 
+            var query = string.Empty;
+           // string fullpath = $"{url}";
+            dynamic obj = url switch
+            {
+                ("search") => new CustomerRequestModel(),
+                ("search/legacy") => new CustomerLegacyRequestModel(),
+                ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
+                ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
+                ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+
+                ("search/installedbase") => new InstalledBaseSearchRequestModel(),
+                ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
+                ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
+                ("installedbase") => new InstalledBaseRequestModel(),
+                _ => throw new Exception($"Not expected direction value: {url}"),
+            };
+
+            foreach (PropertyInfo propertyInfo in obj.GetType().GetProperties())
+            {
+                var propertyName = propertyInfo.Name;
+                if (fd.Any(x => x.Key == propertyName))
+                {
+                    query += $"{propertyName}={fd[propertyName]}&";
+                }
+            }
+            //query = query.Remove(query.LastIndexOf("&"));
+
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Get,
-                Url = $"{api.Url}/{url}?id={id}&originator={originator}&correlationId={correlationId}",
+                Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
 
                 Headers = new Dictionary<string, string>() {
                 { "Authorization", $"Bearer {a.Token.Token}" },
@@ -320,8 +355,6 @@ namespace Light.Easy.Osf.Api.Controllers
 
         public string CorrelationId { get; set; }
 
-        //search/installedbase;legacy/search/installedbase;installedbase
-        //search;search/legacy;search/legacy/mobile;search/legacy/cable;search/legacy/fixed
     }
 
     public class CheckResult
