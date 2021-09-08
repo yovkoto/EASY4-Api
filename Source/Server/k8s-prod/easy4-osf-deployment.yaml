@@ -29,6 +29,8 @@ spec:
     spec:
       containers:
         - env:
+            - name: TZ
+              value: Europe/Berlin
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
             - name: ASPNETCORE_URLS

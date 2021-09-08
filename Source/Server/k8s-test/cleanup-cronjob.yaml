@@ -59,6 +59,8 @@ spec:
               mountPath: /usr/local
             image: ubuntu
             env:
+              - name: TZ
+                value: Europe/Berlin  
               - name: MSSQL_CLI_SERVER
                 valueFrom:
                   secretKeyRef:
