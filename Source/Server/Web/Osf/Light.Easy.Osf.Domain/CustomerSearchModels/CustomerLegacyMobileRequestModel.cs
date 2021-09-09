@@ -1,9 +1,16 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
+    using Light.Easy.Osf.Domain.Common;
+    using Light.Easy.Osf.Domain.Common.Enums;
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using System.Collections.Generic;
+    using System.Runtime.Serialization;
 
     public class CustomerLegacyMobileRequestModel : IOsfRequestModel
     {
+        [IgnoreDataMember]
+        public string Uid { get; set; } = nameof(CustomerLegacyMobileRequestModel);
+
         public string id { get; set; }
 
         public string correlationId { get; set; }

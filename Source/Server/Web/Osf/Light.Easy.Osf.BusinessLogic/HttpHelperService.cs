@@ -21,7 +21,8 @@
 
         public async Task<object> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl)
         {
-            var token = await this.service.FindSession(model.id);
+            var uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
+            var token = await this.service.FindSession(uid);
 
             settings.Headers[Constants.HttpHeaders.Authorization] = token.ToString();
 

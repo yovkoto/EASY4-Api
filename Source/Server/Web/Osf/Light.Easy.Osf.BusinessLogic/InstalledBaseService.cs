@@ -20,7 +20,10 @@
             this.httpHelperService = httpHelperService;
         }
 
-        public async Task<object> GetCustomers(InstalledBaseRequestModel model, string sharedUrl)
+        public async Task<object> GetCustomersInstalledBase(InstalledBaseRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, settings.InstalledBase, sharedUrl);
+        public async Task<object> GetCustomerInstalledBaseSearch(InstalledBaseSearchRequestModel model, string sharedUrl)
+          => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, settings.InstalledBase, sharedUrl);
+
     }
 }

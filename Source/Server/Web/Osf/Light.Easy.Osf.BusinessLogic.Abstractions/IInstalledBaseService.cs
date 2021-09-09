@@ -5,6 +5,7 @@
 
     public interface IInstalledBaseService
     {
-        Task<object> GetCustomers(InstalledBaseRequestModel model, string sharedUrl);
+        Task<object> GetCustomersInstalledBase(InstalledBaseRequestModel model, string sharedUrl);
+        Task<object> GetCustomerInstalledBaseSearch(InstalledBaseSearchRequestModel model, string sharedUrl);
     }
 }
