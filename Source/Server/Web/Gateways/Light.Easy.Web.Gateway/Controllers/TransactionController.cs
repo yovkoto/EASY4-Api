@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -13,12 +14,13 @@
     {
         private readonly IBus bus;
         private readonly IContractManager contractManagerService;
+        private readonly ILogger logger;
 
-        public TransactionController(IBus bus, 
-            IContractManager contractManagerService)
+        public TransactionController(IBus bus, IContractManager contractManagerService, ILogger<TransactionController> logger)
         {
             this.bus = bus;
             this.contractManagerService = contractManagerService;
+            this.logger = logger;
         }
 
         [HttpPost("[action]")]
@@ -31,6 +33,8 @@
             {
                 return BadRequest();
             }
+
+            this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transaction));
 
             await this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
 
