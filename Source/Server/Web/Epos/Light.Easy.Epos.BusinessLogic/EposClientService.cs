@@ -2,6 +2,7 @@
 {
     using Ionic.Zip;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -44,7 +45,7 @@
             this.logger = logger;
         }
 
-        public async Task<Stream> MakeRequest(Stream xmlStream)
+        public async Task<EposResponse<Stream>> MakeRequest(Stream xmlStream)
         {
             var res = await this.MakeRequestInternal(xmlStream, Guid.NewGuid().ToString() + ".xml");
 
@@ -52,14 +53,19 @@
             {
                 if (IsXmlResponse(res))
                 {
-                    return await res.Content.ReadAsStreamAsync();
+                    return new EposResponse<Stream>()
+                    {
+                        IsOkey = res.IsSuccessStatusCode,
+                        IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        Xml = await res.Content.ReadAsStreamAsync()
+                    };
                 }
             }
 
             return null;
         }
 
-        public async Task<Stream> CheckForResponse()
+        public async Task<EposResponse<Stream>> CheckForResponse()
         {
             var bytes = Encoding.UTF8.GetBytes(ResponseRequest);
             var ms = new MemoryStream(bytes);
@@ -69,7 +75,12 @@
             {
                 if (IsXmlResponse(res))
                 {
-                    return await res.Content.ReadAsStreamAsync();
+                    return new EposResponse<Stream>()
+                    {
+                        IsOkey = res.IsSuccessStatusCode,
+                        IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        Xml = await res.Content.ReadAsStreamAsync()
+                    };
                 }
             }
 

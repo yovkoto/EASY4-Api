@@ -4,5 +4,6 @@
     {
         public const int EposDelayCheckResponseSecs = 2;
         public const int EposTimeoutRequestSecs = 30;
+        public const string EposIsPdfHeaderName = "isPdf";
     }
 }

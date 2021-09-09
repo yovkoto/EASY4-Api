@@ -5,5 +5,7 @@
     public interface IEposResponseMessage : IBigXmlMessage<Stream>, IEposWithOrderIdMessage<string>
     {
         bool IsFirst { get; set; }
+
+        bool IsPdf { get; set; }
     }
 }

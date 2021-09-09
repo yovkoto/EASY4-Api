@@ -30,14 +30,13 @@
                 if (!isLocked)
                 {
                     await this.cache.SetObjectAsync(EposCheckResponseConsumerLock, true);
-
-                    Stream res = await this.eposClientService.CheckForResponse();
+                    var res = await this.eposClientService.CheckForResponse();
 
                     if (res != null)
                     {
                         List<string> respIds = new List<string>();
 
-                        var doc = XDocument.Load(res);
+                        var doc = XDocument.Load(res.Xml);
                         var responses = doc.ChunkDocument(1, "responses");
                         foreach (var resp in responses)
                         {
@@ -52,6 +51,7 @@
                                 {
                                     IsOkey = !resp.ElementExistsAny("responses", "error"),
                                     OrderId = orderId,
+                                    IsPdf = res.IsPdf,
                                     Xml = ms
                                 });
 

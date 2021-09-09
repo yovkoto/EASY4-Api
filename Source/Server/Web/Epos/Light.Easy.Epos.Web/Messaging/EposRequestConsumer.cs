@@ -5952,11 +5952,11 @@
 
             // var doc = XDocument.Parse(hardcodedResp);
 
-            Stream res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
+            var res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
 
             if (res != null)
             {
-                var doc = XDocument.Load(res);
+                var doc = XDocument.Load(res.Xml);
                 var responses = doc.ChunkDocument(1, "responses");
 
                 List<string> respIds = new List<string>();
@@ -5973,6 +5973,7 @@
                         await context.Publish<IEposResponseMessage>(new
                         {
                             OrderId = orderId,
+                            IsPdf = res.IsPdf,
                             Xml = ms
                         });
 
