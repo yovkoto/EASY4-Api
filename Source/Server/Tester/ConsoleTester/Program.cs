@@ -76,6 +76,10 @@
                        {
                            // await new BookingTester().Run();
                        }
+                       else if (s == "send-test-tran")
+                       {
+                           SendAzure().Wait();
+                       }
                        else if (s == "log")
                        {
                            await serviceProvider.GetRequiredService<WebLogTester>().Run();
@@ -127,8 +131,8 @@
                         Brand = "vf",
                         ContractId = "123",
                         LastUpdateDateTime = DateTime.Now,
-                        CustomerName = "Stevo",
                         TransDateTime = DateTime.Now,
+                        CustomerName = "Kyci",
                         UserId = Guid.NewGuid(),
                         TransDisplayName = "test",
                         TransactionTypeId = 1
