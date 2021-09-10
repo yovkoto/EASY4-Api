@@ -84,6 +84,10 @@
                        {
                            await serviceProvider.GetRequiredService<WebLogTester>().Run();
                        }
+                       else if (s == "log-cm")
+                       {
+                           await serviceProvider.GetRequiredService<WebLogTester>().Run1();
+                       }
                        else if (s == "token")
                        {
                            Console.WriteLine(EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
