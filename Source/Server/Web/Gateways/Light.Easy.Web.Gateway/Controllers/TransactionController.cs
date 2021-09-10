@@ -2,10 +2,13 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Connectivity.Domain.ContractManager;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -36,8 +39,34 @@
 
             this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transaction));
 
-            await this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
+            LogWebRequest logWebRequest = new LogWebRequest()
+            {
+                Container = ContainerContext.Current.Configuration.AppKey,
+                OperationId = context.Id, //this is actually our usual easy3 processId
+                ParentId = transaction.OrderId, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
+                Changed = DateTime.Now,
+                Started = DateTime.Now,
+                Username = transaction.Username,
+                Request = System.Text.Json.JsonSerializer.Serialize(transaction),
+            };
 
+            //make this better v.g.
+            var reqBus = this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
+
+            await reqBus;
+
+            if (reqBus.Exception == null)
+            {              
+                logWebRequest.Response = reqBus.Status.ToString();
+            }
+            else
+            {
+                logWebRequest.Response = reqBus.Exception.Message;
+            }
+         
+            logWebRequest.Ended = DateTime.Now;
+
+            await bus.Publish(logWebRequest);
             return Ok();
         }
 
