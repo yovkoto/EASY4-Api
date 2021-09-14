@@ -33,9 +33,17 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
+
+[Ll]og/
+!Source/Server/Data/Migrations/Light.Easy.Migrations.Log/
+!Source/Server/Data/Migrations/Light.Easy.Migrations.Log/*
+!Source/Server/Data/Migrations/Light.Easy.Migrations.Log/**/*
+!Source/Server/Web/Log/
+!Source/Server/Web/Log/*
+!Source/Server/Web/Log/**/*
+
 [Bb]in/
 [Oo]bj/
-[Ll]og/
 [Ll]ogs/
 [Dd]ist/
 
@@ -96,8 +104,11 @@ StyleCopReport.xml
 *.tmp
 *.tmp_proj
 *_wpftmp.csproj
+
+
+
 *.log
-!Light.Easy.Migrations.Log
+
 *.vspscc
 *.vssscc
 .builds

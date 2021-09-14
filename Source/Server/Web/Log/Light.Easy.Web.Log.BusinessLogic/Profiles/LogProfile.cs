@@ -1,0 +1,14 @@
+﻿namespace Light.Easy.Web.Log.BusinessLogic.Profiles
+{
+    using AutoMapper;
+    using Light.Easy.Domain.Shared.Messaging;
+    using Light.Easy.Web.Log.Domain;
+
+    public class LogProfile : Profile
+    {
+        public LogProfile()
+        {
+            this.CreateMap<JournalBusRequest, LogJournal>().ReverseMap();
+        }
+    }
+}
