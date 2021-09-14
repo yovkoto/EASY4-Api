@@ -26,6 +26,7 @@
         {
             try
             {
+                // await Task.Delay(15_000); // for test multiple responses at once
                 bool isLocked = this.cache.GetObject<bool>(EposCheckResponseConsumerLock);
                 if (!isLocked)
                 {
