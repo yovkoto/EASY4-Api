@@ -5,16 +5,16 @@
 
     public class JournalBusRequest
     {
-        public Guid operationId { get; set; }
+        public Guid OperationId { get; set; }
 
-        public string container { get; set; }
+        public string Container { get; set; }
 
-        public string username { get; set; }
+        public string Username { get; set; }
 
-        public string text { get; set; }
+        public string Text { get; set; }
 
-        public ERequestState status { get; set; }
+        public ERequestState Status { get; set; }
 
-        public EJournalType type { get; set; }
+        public EJournalType Type { get; set; }
     }
 }

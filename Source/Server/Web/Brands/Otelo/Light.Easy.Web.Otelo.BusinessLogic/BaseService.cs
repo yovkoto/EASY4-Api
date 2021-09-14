@@ -132,12 +132,12 @@
 
             this.journalService.Publish(context.Principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
             {
-                username = context.Principal.Username,
-                container = ContainerContext.Current.Configuration.AppKey,
-                status = status,
-                operationId = context.Id,
-                type = type,
-                text = text
+                Username = context.Principal.Username,
+                Container = ContainerContext.Current.Configuration.AppKey,
+                Status = status,
+                OperationId = context.Id,
+                Type = type,
+                Text = text
             });
         }
     }

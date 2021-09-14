@@ -20,9 +20,7 @@
         private readonly ILogJournalService repository;
         private readonly ILogger<LogJournalConsumer> logger;
 
-        public LogJournalConsumer(IBus bus, 
-            ILogJournalService repository,
-            ILogger<LogJournalConsumer> logger)
+        public LogJournalConsumer(IBus bus, ILogJournalService repository, ILogger<LogJournalConsumer> logger)
         {
             this.bus = bus;
             this.repository = repository;
@@ -31,9 +29,9 @@
 
         public async Task Consume(ConsumeContext<JournalBusRequest> context)
         {
-            this.logger.LogInformation($"Logger:Journal for {context.Message.username}");
+            this.logger.LogInformation($"Logger:Journal for {context.Message.Username}");
 
-            this.repository.Add(MappingProfile.MapperInstance.Map<LogJournal>(context.Message));
+            await this.repository.Add(MappingProfile.MapperInstance.Map<LogJournal>(context.Message));
 
             try
             {
