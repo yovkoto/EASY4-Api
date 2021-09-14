@@ -36,7 +36,8 @@
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Web.Middlewares;
-    using Microsoft.AspNetCore.Http;
+    using Light.Easy.Domain.Shared.Models.Auth;
+    using Light.Easy.Domain.Web.Filters;
 
     public class EasyStartupBase
     {
@@ -61,6 +62,13 @@
                 .CreateLogger();
 
             this.InitContainer(); // not used anymore we use mapped shared config
+
+            var ipSafeListConfig = this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>();
+            if (ipSafeListConfig != null)
+            {
+                services.AddSingleton(this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>());
+                services.AddScoped<ClientIpCheckActionFilter>();
+            }
 
             this.AddCache(services);
 

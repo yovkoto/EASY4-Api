@@ -9,7 +9,7 @@
     using Microsoft.Extensions.Logging;
 
     [AllowAnonymous]
-    // [Authorize(Policy = "AllowedIpsPolicy")] // TODO IP AUTH
+    // [ServiceFilter(typeof(ClientIpCheckActionFilter))] // TODO ALLOW ONLY THE NEEDED IPS HERE VIA APPSETTINGS.JSON
     [ApiController]
     [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase
@@ -26,6 +26,8 @@
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] XmlElement xmlElement)
         {
+            this.logger.LogInformation($"Client IP: {HttpContext.Connection.RemoteIpAddress}");
+
             this.logger.LogInformation("Recieved callback");
 
             var cs = new ContentResult
