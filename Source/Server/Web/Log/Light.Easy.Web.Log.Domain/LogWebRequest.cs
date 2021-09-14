@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
     using System;
-    using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("WebRequest", Schema = LogEntityBase.DefaultSchema)]
     public class LogWebRequest : LogEntityBase
     {
         public LogWebRequest()

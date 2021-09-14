@@ -179,23 +179,3 @@ inner join storeHardware h on h.id = ph.hardwareId
 inner join type.businesscase bc on bc.id = m.businesscaseId
 inner join type.activationtype ac on ac.id = m.activationtypeId;
 
-create table [log].[WebRequest]
-(
-	id int identity(1,1) primary key,
-	changed datetime,
-
-	operationId uniqueidentifier,
-	username varchar(31),
-
-    url varchar(255),
-
-	started datetime,
-	ended datetime,
-
-	httpCode int,
-    detailCode int,
-    
-	request varchar(max),
-	response varchar(max)
-);
-

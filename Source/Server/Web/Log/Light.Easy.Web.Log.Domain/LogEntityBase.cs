@@ -5,7 +5,5 @@
     public class LogEntityBase : BaseEntity<int>
     {
         public const string DefaultSchema = "log";
-
-
     }
 }

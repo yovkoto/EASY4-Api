@@ -1,16 +1,13 @@
 ﻿namespace Light.Easy.Web.Log.Domain
 {
     using System;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     /// <summary>
     /// Journal entries will be used to provide to specific user live-time overview about the system
     /// </summary>
-    [Table("Journal", Schema = LogEntityBase.DefaultSchema)]
     public class LogJournal : LogEntityBase
     {
-        public LogJournal() {
-        }
+        public LogJournal() { }
 
         public Guid OperationId { get; set; }
 

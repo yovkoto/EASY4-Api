@@ -1,13 +1,9 @@
 ﻿namespace Light.Easy.Migrations.Executor
 {
     using Light.Easy.Booking.DataAccess;
-    using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
-    using System;
-    using System.Collections.Generic;
     using System.IO;
-    using System.Text;
 
     class BookingContextFactory : IDesignTimeDbContextFactory<BookingDbContext>
     {

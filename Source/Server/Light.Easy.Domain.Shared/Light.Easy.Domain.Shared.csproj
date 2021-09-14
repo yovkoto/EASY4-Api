@@ -6,8 +6,11 @@
 
   <ItemGroup>
     <Compile Remove="Enums\**" />
+    <Compile Remove="Error\**" />
     <EmbeddedResource Remove="Enums\**" />
+    <EmbeddedResource Remove="Error\**" />
     <None Remove="Enums\**" />
+    <None Remove="Error\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,10 +43,6 @@
     <ProjectReference Include="..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Services.Mapping\Light.Easy.Domain.Services.Mapping.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Error\" />
   </ItemGroup>
 
 </Project>

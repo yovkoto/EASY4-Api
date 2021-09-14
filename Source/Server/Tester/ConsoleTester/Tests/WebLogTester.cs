@@ -23,7 +23,7 @@
                 Changed = DateTime.Now,
                 Started = DateTime.Now,
                 Ended = DateTime.Now,
-                // Username = "None",
+                Username = "None",
                 Request = "test request"
             });
         }

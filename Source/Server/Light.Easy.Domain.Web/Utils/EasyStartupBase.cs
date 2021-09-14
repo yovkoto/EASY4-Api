@@ -100,23 +100,23 @@
                     };
                 });
 
-            services.AddAuthorization();
+            // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
 
             services
-                .AddCors()
-                .AddHttpContextAccessor()
-                .AddControllers(options =>
-                {
-                    options.Filters.Add(new AuthorizeFilter());
-                })
-                .AddNewtonsoftJson(options =>
-                {
-                    //options.SerializerSettings = JsonHelper.Default;
-                    options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-                    options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
-                    options.SerializerSettings.Formatting = Formatting.Indented;
-                    options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
-                });
+            .AddCors()
+            .AddHttpContextAccessor()
+            .AddControllers(options =>
+            {
+                options.Filters.Add(new AuthorizeFilter());
+            })
+            .AddNewtonsoftJson(options =>
+            {
+                //options.SerializerSettings = JsonHelper.Default;
+                options.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
+                options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
+                options.SerializerSettings.Formatting = Formatting.Indented;
+                options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
+            });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
 
@@ -209,7 +209,7 @@
                         x.SetEntityName("internal.post.transaction");
                     });
 
-                  
+
 
 
                     if (messageDataRepository != null)

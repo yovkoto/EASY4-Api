@@ -9,6 +9,7 @@
     using Microsoft.Extensions.Logging;
 
     [AllowAnonymous]
+    // [Authorize(Policy = "AllowedIpsPolicy")] // TODO IP AUTH
     [ApiController]
     [Route("/lig/eecc/omc")]
     public class DocumentCallbackController : ControllerBase

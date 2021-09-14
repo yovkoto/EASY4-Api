@@ -16,7 +16,7 @@
             this.connectionString = configuration.GetConnectionString(typeof(LogDbContext).Name);
         }
 
-        public override string MigrationsAssembly => "Light.Easy.Migrations.Log"; // TODO add it
+        public override string MigrationsAssembly => "Light.Easy.Migrations.Log";
 
         public override string ConnectionString
         {
@@ -29,5 +29,10 @@
         public DbSet<LogWebRequest> WebRequests { get; set; }
 
         public DbSet<LogJournal> LogJournals { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(LogDbContext).Assembly);
+        }
     }
 }
