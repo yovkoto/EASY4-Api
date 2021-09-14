@@ -12,6 +12,7 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Web.Log.BusinessLogic.Profiles;
 
     public class Startup : EasyStartupBase
     {
@@ -29,8 +30,8 @@ namespace Light.Trustlight.Web.Log
             this.ConfigureServicesBase(services, new List<Type> {
                 typeof(LogWebRequestConsumer),
                 typeof(LogJournalConsumer)
-            }, ,
-            profileAssemblyMarkerTypes: typeof(LogProfile)););
+            },
+            profileAssemblyMarkerTypes: typeof(LogProfile));
 
             services
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
