@@ -84,6 +84,10 @@
                        {
                            await serviceProvider.GetRequiredService<WebLogTester>().Run();
                        }
+                       else if (s == "log-journal")
+                       {
+                           await serviceProvider.GetRequiredService<WebLogTester>().LogJournal();
+                       }
                        else if (s == "log-cm")
                        {
                            await serviceProvider.GetRequiredService<WebLogTester>().Run1();

@@ -1,6 +1,7 @@
 ﻿namespace ConsoleTester.Tests
 {
     using Azure.Messaging.ServiceBus;
+    using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using System;
@@ -105,5 +106,12 @@
             var sender = client.CreateSender(_queueName);
             await sender.SendMessageAsync(message);
         }
+
+        internal async Task LogJournal() => await bus.Publish(new JournalBusRequest()
+        {
+            Container = "ConsoleTester",
+            Username = "None",
+            Text = "test from ConsoleTester"
+        });
     }
 }
