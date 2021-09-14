@@ -13,25 +13,28 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Extensions;
+    using AutoMapper;
 
     public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {
         private readonly IBus bus;
         private readonly ILogJournalService repository;
         private readonly ILogger<LogJournalConsumer> logger;
+        private readonly IMapper mapper;
 
-        public LogJournalConsumer(IBus bus, ILogJournalService repository, ILogger<LogJournalConsumer> logger)
+        public LogJournalConsumer(IBus bus, ILogJournalService repository, ILogger<LogJournalConsumer> logger, IMapper mapper)
         {
             this.bus = bus;
             this.repository = repository;
             this.logger = logger;
+            this.mapper = mapper;
         }
 
         public async Task Consume(ConsumeContext<JournalBusRequest> context)
         {
             this.logger.LogInformation($"Logger:Journal for {context.Message.Username}");
 
-            await this.repository.Add(MappingProfile.MapperInstance.Map<LogJournal>(context.Message));
+            await this.repository.Add(this.mapper.Map<LogJournal>(context.Message));
 
             try
             {
