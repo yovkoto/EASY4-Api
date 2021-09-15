@@ -34,7 +34,10 @@
         public Stream XmlRequest { get; set; }
 
         public Stream XmlResponse { get; internal set; }
+
         public bool IsPdf { get; internal set; }
+
+        public bool HasError { get; internal set; }
     }
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
@@ -113,6 +116,7 @@
                 {
                     Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
                     c.Instance.IsPdf = c.Data.IsPdf;
+                    c.Instance.HasError = !c.Data.IsOkey;
                     c.Instance.XmlResponse = stream;
                 })
                 .ThenAsync(c => Task.Run(() =>
@@ -138,8 +142,18 @@
                     using HttpClient httpClient = new HttpClient();
                     if (c.Instance.IsPdf)
                     {
-                        httpClient.DefaultRequestHeaders.Add(Domain.Constants.EposIsPdfHeaderName, "true");
+                        httpClient.DefaultRequestHeaders.Add(Constants.EposIsPdfHeaderName, "true");
                     }
+
+                    if (c.Instance.HasError)
+                    {
+                        httpClient.DefaultRequestHeaders.Add(Constants.EposHasErrorHeaderName, "true");
+                    }
+                    else
+                    {
+                        httpClient.DefaultRequestHeaders.Add(Constants.EposHasErrorHeaderName, "false");
+                    }
+
                     await httpClient.PostAsync(c.Instance.Settings.CallbackUrl, new StreamContent(c.Instance.XmlResponse));
                 }))
                 //.If(c => c.Instance.Settings.Callback != null, c => c.Then(c =>

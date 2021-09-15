@@ -52,7 +52,7 @@
                                 {
                                     IsOkey = !resp.ElementExistsAny("responses", "error"),
                                     OrderId = orderId,
-                                    IsPdf = res.IsPdf,
+                                    res.IsPdf,
                                     Xml = ms
                                 });
 

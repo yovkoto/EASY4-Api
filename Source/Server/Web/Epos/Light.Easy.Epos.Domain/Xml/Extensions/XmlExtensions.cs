@@ -10,7 +10,7 @@
         public static bool ElementExistsAny(this XDocument doc, string parrentElement, string element)
         {
             var elements = doc.XPathSelectElements($"//{parrentElement}//{element}");
-            return elements != null;
+            return elements != null && elements.Count() > 0;
         }
 
         public static string GetResponseIdFromDocument(this XDocument doc, string parrentElement)

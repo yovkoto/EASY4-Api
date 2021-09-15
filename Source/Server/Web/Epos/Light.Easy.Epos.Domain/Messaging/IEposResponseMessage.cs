@@ -6,6 +6,8 @@
     {
         bool IsFirst { get; set; }
 
+        bool IsOkey { get; set; }
+
         bool IsPdf { get; set; }
     }
 }
