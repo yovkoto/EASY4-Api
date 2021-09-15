@@ -28,7 +28,7 @@
     "Development": {
       "OsfSettings": {
         "Lig": {
-          "LigUrl": "https://proxy.tradelight.net:443/ligproxy/test/vf/de/lig3/eecc/om",
+          "LigUrl": "https://83.169.48.67:8000/ligproxy/test/vf/de/lig3/eecc/om",
           "CallbackUrl": "/CALLBACK-001/SendDocumentCallbackLIG-EP",
           "Certificate": {
             "UseCert": false,
@@ -44,14 +44,14 @@
           "Data": "grant_type=client_credentials&client_id=5ds3qn7d0p7qm94oemgs3u92op"
         },
         "CustomerSearch": {
-          "Url": "https://proxy.tradelight.net:443/dxl/dev/osfcustomersearch/v3",
+          "Url": "https://83.169.48.67:8000/dxlproxy/dev/osfcustomersearch/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "fVJcmCUtTDI4B5jsR2Rz1dE9vj6ISWML"
           }
         },
         "InstalledBase": {
-          "Url": "https://proxy.tradelight.net:443/dxl/dev/osfinstalledbase/v3",
+          "Url": "https://83.169.48.67:8000/dxlproxy/dev/osfinstalledbase/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "6qzLskMfWggMh6V6yXa3seGCpOhWQKP2"
@@ -78,14 +78,14 @@
           "Data": "grant_type=client_credentials&client_id=5coq7q7ugrpu0cp1c4i43a4hh"
         },
         "CustomerSearch": {
-          "Url": "https://proxy.tradelight.net:443/dxl/preprod/osfcustomersearch/v3",
+          "Url": "https://83.169.48.67:8000/dxlproxy/preprod/osfcustomersearch/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "FfufPAtnhzZxfPdE1UVJaS7T6USXJjrB"
           }
         },
         "InstalledBase": {
-          "Url": "https://proxy.tradelight.net:443/dxl/preprod/osfinstalledbase/v3",
+          "Url": "https://83.169.48.67:8000/dxlproxy/preprod/osfinstalledbase/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "51mjQDjnpYXqo5tZ6mPUTXP20HxWzVf8"
@@ -103,14 +103,14 @@
           "Data": "grant_type=client_credentials&client_id=2u9l40tk1qgs2i0d1e1bba7ctu"
         },
         "CustomerSearch": {
-          "Url": "https://proxy.tradelight.net:443/dxl/test/osfcustomersearch/v3",
+          "Url": "https://83.169.48.67:8000/dxlproxy/test/osfcustomersearch/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "LXVi5rutkatPaR87wYjaYRf0kF9ey0qc"
           }
         },
         "InstalledBase": {
-          "Url": "https://proxy.tradelight.net:443/dxl/test/osfinstalledbase/v3",
+          "Url": "https://83.169.48.67:8000/dxlproxy/test/osfinstalledbase/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "jceyWANN0Rltj3IS6REeBF5pngKbCMbb"
