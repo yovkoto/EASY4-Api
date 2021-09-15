@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Api
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.BusinessLogic;
@@ -20,7 +21,7 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            var section = this.configuration.GetSection($"Osf:{this.env.EnvironmentName}:{nameof(OsfSettings)}");
+            var section = this.configuration.GetSection($"{EContainerNames.Osf}:{this.env.EnvironmentName}:{nameof(OsfSettings)}");
             if (section.Exists())
             {
                 services.Configure<OsfSettings>(section);
@@ -38,7 +39,8 @@
                     .AddScoped<IPCatService, PCatService>()
                     .AddScoped<IOrderService, OrderService>()
                     .AddScoped<IHttpHelperService, HttpHelperService>()
-                    .AddScoped<IContractSummaryService, ContractSummaryService>();
+                    .AddScoped<IContractSummaryService, ContractSummaryService>()
+                    .AddScoped<IBundleService, BundleService>();
 
             services.AddControllers().AddXmlDataContractSerializerFormatters();
         }

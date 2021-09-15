@@ -10,9 +10,6 @@
 
     public class CustomerLegacyRequestModel : IOsfRequestModel
     {
-        [IgnoreDataMember]
-        public string Uid { get; set; } = nameof(CustomerLegacyRequestModel);
-
         public string id { get; set; }
 
         public string correlationId { get; set; }

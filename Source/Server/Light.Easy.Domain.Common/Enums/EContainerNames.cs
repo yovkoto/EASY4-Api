@@ -6,7 +6,7 @@
 
     public enum EContainerNames
     {
-        osf = 0,
+        Osf = 0,
         otelo = 1,
         epm = 2,
         epos = 3,

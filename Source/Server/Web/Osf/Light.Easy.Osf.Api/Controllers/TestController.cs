@@ -18,6 +18,7 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using System.Reflection;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
+    using Light.Easy.Osf.Domain.BundleModels;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
@@ -237,17 +238,10 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(results);
         }
 
-        [HttpGet("[action]")]
-        public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
-        {
-            var fields = model.Value.Split(';');
-            var fd = new Dictionary<string, string>();
-            foreach (var f in fields)
-            {
-                var arr = f.Split(":");
-                fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
-            }
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model, [FromBody] dynamic postModel)
+        {
             CheckResult result = new CheckResult()
             {
                 Results = new List<CheckResultEnv>()
@@ -262,44 +256,70 @@ namespace Light.Easy.Osf.Api.Controllers
             var url = model.Path;
             var originator = model.Originator;
             var correlationId = model.CorrelationId;
-
             var query = string.Empty;
-           // string fullpath = $"{url}";
-            dynamic obj = url switch
-            {
-                ("search") => new CustomerRequestModel(),
-                ("search/legacy") => new CustomerLegacyRequestModel(),
-                ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
-                ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
-                ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+            var jsonPostModel = JsonConvert.SerializeObject(postModel);
 
-                ("search/installedbase") => new InstalledBaseSearchRequestModel(),
-                ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
-                ("installedbase") => new InstalledBaseRequestModel(),
-                _ => throw new Exception($"Not expected direction value: {url}"),
-            };
-
-            foreach (PropertyInfo propertyInfo in obj.GetType().GetProperties())
+            if (!String.IsNullOrEmpty(model.Value))  //for header params model
             {
-                var propertyName = propertyInfo.Name;
-                if (fd.Any(x => x.Key == propertyName))
+                var fields = model.Value.Split(';');
+                var fd = new Dictionary<string, string>();
+                foreach (var f in fields)
                 {
-                    query += $"{propertyName}={fd[propertyName]}&";
+                    var arr = f.Split(":");
+                    fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+                }
+
+                dynamic obj = url switch
+                {
+                    ("search") => new CustomerRequestModel(),
+                    ("search/legacy") => new CustomerLegacyRequestModel(),
+                    ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
+                    ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
+                    ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+
+                    ("search/installedbase") => new InstalledBaseSearchRequestModel(),
+                    ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
+                    ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
+                    ("installedbase") => new InstalledBaseRequestModel(),
+                    _ => throw new Exception($"Not expected direction value: {url}"),
+                };
+
+                foreach (PropertyInfo propertyInfo in obj.GetType().GetProperties())
+                {
+                    var propertyName = propertyInfo.Name;
+                    if (fd.Any(x => x.Key == propertyName))
+                    {
+                        query += $"{propertyName}={fd[propertyName]}&";
+                    }
                 }
             }
-            //query = query.Remove(query.LastIndexOf("&"));
+
+            dynamic postObj = null;
+            if (!string.IsNullOrEmpty(postModel.ToString()))// for Post body model
+            {
+                postObj = url switch
+                {
+                    ("bundle/eligibility") =>
+                        JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                    ("bundle/eligibility/gigakombi") =>
+                        JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                    ("bundle/eligibility/gigakombitv") =>
+                   JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                    ("bundle/eligibility/gigacube") =>
+                    JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                    _ => throw new Exception($"there is not such a body requestModel: {nameof(postModel)}")
+                };
+            }
 
             var res = NetHelper.Run(new NetRequest()
             {
-                Method = HttpMethod.Get,
+                Method = (string.IsNullOrEmpty(postModel.ToString()) ? HttpMethod.Get : HttpMethod.Post),
                 Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
-
                 Headers = new Dictionary<string, string>() {
                 { "Authorization", $"Bearer {a.Token.Token}" },
                 { "x-api-key", api.ApiKey }
                 },
-                ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
+                Data = postObj
             });
 
             result.Results.Add(new CheckResultEnv()
@@ -354,6 +374,8 @@ namespace Light.Easy.Osf.Api.Controllers
         public string Originator { get; set; } = "easyportal";
 
         public string CorrelationId { get; set; }
+
+        public string Data { get; set; }
 
     }
 

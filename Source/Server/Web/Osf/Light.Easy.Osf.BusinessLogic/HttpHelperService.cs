@@ -19,17 +19,19 @@
             this.service = service;
         }
 
-        public async Task<object> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl)
+        public async Task<object> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data)
         {
-            var uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
+            var uid = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
             var token = await this.service.FindSession(uid);
 
             settings.Headers[Constants.HttpHeaders.Authorization] = token.ToString();
 
             var res = NetHelper.Run(new NetRequest
             {
+                Method = (data == null ? System.Net.Http.HttpMethod.Get : System.Net.Http.HttpMethod.Post),
                 Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
                 Headers = settings.Headers,
+                Data = data,
             });
 
             return res.Response switch

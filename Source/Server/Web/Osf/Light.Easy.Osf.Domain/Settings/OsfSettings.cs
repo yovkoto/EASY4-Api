@@ -9,5 +9,6 @@
         public APIsSettings CustomerSearch { get; set; }
 
         public APIsSettings InstalledBase { get; set; }
+
     }
 }

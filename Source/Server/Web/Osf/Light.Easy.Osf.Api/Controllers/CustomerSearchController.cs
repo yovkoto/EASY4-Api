@@ -27,18 +27,18 @@
 
         [HttpGet(GetLegacyUrl)] // /customersearch/search/legacy?
         public async Task<object> Legacy([FromQuery] CustomerLegacyRequestModel model)
-            => await this.service.GetCustomerLegacy(model, PathSeparator + GetSearchUrl.ToLower());
+            => await this.service.GetCustomerLegacy(model, PathSeparator + GetLegacyUrl.ToLower());
 
         [HttpGet(GetLegacyMobileUrl)] // /customersearch/search/legacy/mobile?
         public async Task<object> Mobile([FromQuery] CustomerLegacyMobileRequestModel model)
-            => await this.service.GetCustomerLegacyMobile(model, PathSeparator + GetSearchUrl.ToLower());
+            => await this.service.GetCustomerLegacyMobile(model, PathSeparator + GetLegacyMobileUrl.ToLower());
 
         [HttpGet(GetLegacyFixedUrl)] // /customersearch/search/legacy/fixed?
         public async Task<object> Fixed([FromQuery] CustomerLegacyFixedRequestModel model)
-          => await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetSearchUrl.ToLower());
+          => await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetLegacyFixedUrl.ToLower());
 
         [HttpGet(GetLegacyCableUrl)] // /customersearch/search/legacy/cable?
         public async Task<object> Cable([FromQuery] CustomerLegacyCableRequestModel model)
-          => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetSearchUrl.ToLower());
+          => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
     }
 }

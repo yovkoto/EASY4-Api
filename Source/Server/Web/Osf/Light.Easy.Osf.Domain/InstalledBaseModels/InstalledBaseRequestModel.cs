@@ -9,9 +9,6 @@
 
     public class InstalledBaseRequestModel : IOsfRequestModel
     {
-        [IgnoreDataMember]
-        public string Uid { get; set; } = nameof(InstalledBaseRequestModel);
-
         public string originator { get; set; }
 
         public string correlationId { get; set; }

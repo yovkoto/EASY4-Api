@@ -11,8 +11,6 @@
 
     public class InstalledBaseSearchRequestModel : IOsfRequestModel
     {
-        [IgnoreDataMember]
-        public string Uid { get; set; } = nameof(InstalledBaseSearchRequestModel);
 
         public string id { get; set; }
 
