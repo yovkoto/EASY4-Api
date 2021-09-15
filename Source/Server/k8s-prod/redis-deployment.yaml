@@ -32,14 +32,14 @@ spec:
         - name: TZ
           value: Europe/Berlin
         name: redis
-      image: redis:latest
-      args: ["redis-server"]
-      imagePullPolicy: IfNotPresent
-      volumeMounts:
-        - name: static-data
-          mountPath: /data
-          subPath: redis
-      livenessProbe:
+        image: redis:latest
+        args: ["redis-server"]
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+           - name: static-data
+             mountPath: /data
+             subPath: redis
+        livenessProbe:
             exec:
               command:
                 - redis-cli
@@ -47,9 +47,9 @@ spec:
             failureThreshold: 3
             periodSeconds: 30
             timeoutSeconds: 10
-      ports:
-        - containerPort: 6379
-      resources: {}
+        ports:
+         - containerPort: 6379
+        resources: {}
       restartPolicy: Always
       volumes:
           - name: static-data
