@@ -33,8 +33,8 @@ spec:
         - name: TZ
           value: Europe/Berlin
         name: redis-ui
-      image: node:latest
-      imagePullPolicy: IfNotPresent
-      args: ["sh", "-c", "npm install -g npm && npm config set registry http://registry.npmjs.org/ && npm install -g redis-commander && redis-commander --redis-host redis --redis-port 6379 -p 80"]
-      ports:
-      - containerPort: 80
+        image: node:latest
+        imagePullPolicy: IfNotPresent
+        args: ["sh", "-c", "npm install -g npm && npm config set registry http://registry.npmjs.org/ && npm install -g redis-commander && redis-commander --redis-host redis --redis-port 6379 -p 80"]
+        ports:
+          - containerPort: 80
