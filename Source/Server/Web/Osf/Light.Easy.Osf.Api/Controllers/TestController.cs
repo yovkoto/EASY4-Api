@@ -197,6 +197,10 @@ namespace Light.Easy.Osf.Api.Controllers
                     ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
                     ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
                     ("installedbase") => new InstalledBaseRequestModel(),
+                    ("bundle/eligibility") => new InstalledBaseRequestModel(),
+                    ("bundle/eligibility/gigakombi") => new InstalledBaseRequestModel(),
+                    ("bundle/eligibility/gigakombitv") => new InstalledBaseRequestModel(),
+                    ("bundle/eligibility/gigacube") => new InstalledBaseRequestModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 

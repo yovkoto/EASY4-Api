@@ -316,7 +316,7 @@
         public CustomerOrderTariffDocuments(OperationContext context) : base(context)
         {
             var data = this.Operation.Model as OrderConfirm;
-            this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/documents/initiate?channel={OteloBaseRequest.Channel}";
+            this.Url = $"/customers/{data.Msisdn}/booked-products/tariff/{data.ProcessId}/documents?channel={OteloBaseRequest.Channel}";
             this.Method = HttpMethod.Get;
         }
     }

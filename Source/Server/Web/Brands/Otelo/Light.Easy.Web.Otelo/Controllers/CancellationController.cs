@@ -33,7 +33,7 @@
         [HttpGet]
         [Route("{msisdn}/contract/dismissal")]
         public async Task<IActionResult> GetContractDismissal(OperationContextTyped<object> context,
-        string msisdn)
+            string msisdn)
         {
             return await EasyWrapper<CustomerContractDismissalCancellation>.RunAutoAsync<CustomerContractDismissalCancellation, OperationContextTyped<object>>(async () =>
             {

@@ -22,7 +22,7 @@
                 return this.ApiError;
             else
             {
-                return new ApiError()
+                var res = new ApiError()
                 {
                     Status = (int) (HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
                     Title = this.Message,
@@ -32,14 +32,24 @@
                     },
                     Inner = this.InnerException
                 };
+
+                if (this.ErrorCode != null && this.ErrorCode.Contains("-"))
+                {
+                    res.Status = int.Parse(this.ErrorCode.Split('-')[1]);
+                }
+
+                return res;
             }
         }
 
         public int GetHttpStatus() {
-            if (this.ApiError != null)
+            if (this.ApiError == null)
             {
-                return this.ApiError.Status;
+                this.ApiError = GetError();
             }
+
+            if (this.ApiError != null)
+                return this.ApiError.Status;
 
             return (int) HttpStatusCode.InternalServerError;
         }
@@ -86,6 +96,11 @@
             if (item != null && item is ApiError)
             {
                 this.ApiError = (item as ApiError);
+            }
+
+            if (item is Exception)
+            {
+                this.InnerException = item;
             }
         }
 
