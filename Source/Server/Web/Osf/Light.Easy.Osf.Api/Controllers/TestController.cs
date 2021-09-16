@@ -155,91 +155,7 @@ namespace Light.Easy.Osf.Api.Controllers
             }
         }
 
-        [HttpGet("[action]")]
-        public async Task<IActionResult> Check(string values, string originator = "easyportal")
-        {
-            List<string> ids = values.Split(';').ToList();
-
-            List<CheckResult> results = new List<CheckResult>();
-
-            foreach (var a in this.auth)
-            {
-                this.GetToken(a.Value);
-            }
-
-            NetResult res = null;
-            List<string> urls = new List<string>();
-
-            foreach (var id in ids)
-            {
-                CheckResult r = new CheckResult()
-                {
-                    Id = id,
-                    Results = new List<CheckResultEnv>()
-                };
-
-                foreach (var a in this.auth)
-                {
-                    var api = this.api[Tuple.Create(a.Key, EndPoints.InstalledBase)];
-                    urls = "search/installedbase;legacy/search/installedbase;installedbase".Split(';').ToList();
-
-                    foreach (var url in urls)
-                    {
-                        res = NetHelper.Run(new NetRequest()
-                        {
-                            Method = HttpMethod.Get,
-                            Url = $"{api.Url}/{url}?id={id}&originator={originator}&correlationId=123456",
-                            Headers = new Dictionary<string, string>() {
-                            { "Authorization", $"Bearer {a.Value.Token.Token}" },
-                            { "x-api-key", api.ApiKey }
-                        },
-                            ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                        });
-
-                        r.Results.Add(new CheckResultEnv()
-                        {
-                            Url = res.Request.Url,
-                            Result = res.Raw,
-                            ApiKey = api.ApiKey,
-                            Status = res.StatusCode.ToString()
-                        });
-                    }
-
-
-                    api = this.api[Tuple.Create(a.Key, EndPoints.CustomerSearch)];
-                    urls = "search;search/legacy;search/legacy/mobile;search/legacy/cable;search/legacy/fixed".Split(';').ToList();
-
-                    foreach (var url in urls)
-                    {
-                        res = NetHelper.Run(new NetRequest()
-                        {
-                            Method = HttpMethod.Get,
-                            Url = $"{api.Url}/{url}?id={id}&originator={originator}&correlationId=1233321123321",
-                            Headers = new Dictionary<string, string>() {
-                            { "Authorization", $"Bearer {a.Value.Token.Token}" },
-                            { "x-api-key", api.ApiKey }
-                        },
-                            ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded
-                        });
-
-                        r.Results.Add(new CheckResultEnv()
-                        {
-                            Url = res.Request.Url,
-                            ApiKey = api.ApiKey,
-                            Result = res.Raw,
-                            Status = res.StatusCode.ToString()
-                        });
-                    }
-                }
-
-                results.Add(r);
-            }
-
-            return Ok(results);
-        }
-
-
-        [HttpGet("[action]")]
+        [HttpPost("[action]")]
         public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model, [FromBody] dynamic postModel)
         {
             CheckResult result = new CheckResult()
@@ -294,32 +210,103 @@ namespace Light.Easy.Osf.Api.Controllers
                 }
             }
 
-            dynamic postObj = null;
-            if (!string.IsNullOrEmpty(postModel.ToString()))// for Post body model
+            dynamic postObj = url switch
             {
-                postObj = url switch
-                {
-                    ("bundle/eligibility") =>
-                        JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                    ("bundle/eligibility/gigakombi") =>
-                        JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                    ("bundle/eligibility/gigakombitv") =>
-                   JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                    ("bundle/eligibility/gigacube") =>
+                ("bundle/eligibility") =>
                     JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
-                    _ => throw new Exception($"there is not such a body requestModel: {nameof(postModel)}")
+                ("bundle/eligibility/gigakombi") =>
+                    JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                ("bundle/eligibility/gigakombitv") =>
+                JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                ("bundle/eligibility/gigacube") =>
+                JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(jsonPostModel),
+                _ => throw new Exception($"there is not such a body requestModel: {nameof(postModel)}")
+            };
+
+            var res = NetHelper.Run(new NetRequest()
+            {
+                Method = HttpMethod.Post,
+                Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
+                Headers = new Dictionary<string, string>() {
+                    { "Authorization", $"Bearer {a.Token.Token}" },
+                    { "x-api-key", api.ApiKey }
+                    },
+                Data = postObj
+            });
+
+            result.Results.Add(new CheckResultEnv()
+            {
+                Url = res.Request.Url,
+                Result = res.Raw,
+                ApiKey = api.ApiKey,
+                Status = res.StatusCode.ToString()
+            });
+
+            return Ok(result);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> CheckSingle ([FromQuery] CheckModel model)
+        {
+            CheckResult result = new CheckResult()
+            {
+                Results = new List<CheckResultEnv>()
+            };
+
+            var env = (Environments)Enum.Parse(typeof(Environments), model.Env);
+            var a = this.auth[env];
+            this.GetToken(a);
+
+            var endpoint = (EndPoints)Enum.Parse(typeof(EndPoints), model.Endpoint);
+            var api = this.api[Tuple.Create(env, endpoint)];
+            var url = model.Path;
+            var originator = model.Originator;
+            var correlationId = model.CorrelationId;
+            var query = string.Empty;
+
+            if (!String.IsNullOrEmpty(model.Value))  //for header params model
+            {
+                var fields = model.Value.Split(';');
+                var fd = new Dictionary<string, string>();
+                foreach (var f in fields)
+                {
+                    var arr = f.Split(":");
+                    fd.Add(arr[0], arr[1]);//.ToLowerInvariant().Trim()
+                }
+
+                dynamic obj = url switch
+                {
+                    ("search") => new CustomerRequestModel(),
+                    ("search/legacy") => new CustomerLegacyRequestModel(),
+                    ("search/legacy/mobile") => new CustomerLegacyMobileRequestModel(),
+                    ("search/legacy/fixed") => new CustomerLegacyFixedRequestModel(),
+                    ("search/legacy/cable") => new CustomerLegacyCableRequestModel(),
+
+                    ("search/installedbase") => new InstalledBaseSearchRequestModel(),
+                    ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
+                    ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
+                    ("installedbase") => new InstalledBaseRequestModel(),
+                    _ => throw new Exception($"Not expected direction value: {url}"),
                 };
+
+                foreach (PropertyInfo propertyInfo in obj.GetType().GetProperties())
+                {
+                    var propertyName = propertyInfo.Name;
+                    if (fd.Any(x => x.Key == propertyName))
+                    {
+                        query += $"{propertyName}={fd[propertyName]}&";
+                    }
+                }
             }
 
             var res = NetHelper.Run(new NetRequest()
             {
-                Method = (string.IsNullOrEmpty(postModel.ToString()) ? HttpMethod.Get : HttpMethod.Post),
+                Method = HttpMethod.Get,
                 Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
                 Headers = new Dictionary<string, string>() {
                 { "Authorization", $"Bearer {a.Token.Token}" },
                 { "x-api-key", api.ApiKey }
                 },
-                Data = postObj
             });
 
             result.Results.Add(new CheckResultEnv()
