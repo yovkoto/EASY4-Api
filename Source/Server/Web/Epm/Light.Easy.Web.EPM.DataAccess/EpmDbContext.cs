@@ -27,6 +27,8 @@
 
         public DbSet<OsfPropertyMap> OsfPropertyMaps { get; set; }
 
+        public DbSet<Product> Products { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(EpmDbContext).Assembly);

@@ -1,15 +1,20 @@
 ﻿namespace ConsoleTester
 {
     using Azure.Messaging.ServiceBus;
+    using Bibeto.Sql.Bulk;
     using ConsoleTester.Tests;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.EntityFrameworkCore;
     using Newtonsoft.Json;
     using System;
     using System.Threading.Tasks;
+    using System.Linq;
 
     public class Program : ProgramBase
     {
@@ -35,13 +40,56 @@
                 NullValueHandling = NullValueHandling.Ignore
             };
 
-            //Task.Run(() => MainBase(args));
+            using (var db = new EpmDbContext(configuration))
+            {
+                
+                //var prod = db.Products.Take(5);
 
-            //Task.Delay(10 * 1000).Wait();
+                var con = db.Database.GetDbConnection();
+                var cmd = con.CreateCommand();
+                cmd.CommandText = "DELETE FROM epm.Product WHERE id > 100";
+                con.Open();
+                cmd.ExecuteNonQuery();
 
-            //SendAzure().Wait();
+                Console.WriteLine("Start:" + DateTime.Now.ToString());
 
-            MainAsync();
+                var t = db.Model.FindEntityType("Product");
+
+                var prod = db.Products.ToList();
+
+                foreach (var pr in prod)
+                {
+                    pr.Demo = DateTime.Now.ToString(Defaults.DateTimeFormatIso);
+                }
+
+                for (int i = 0; i < 2000; i++)
+                {
+                    var p = new Product()
+                    {
+                        Name = $"Test {i}",
+                        Changed = DateTime.Now
+                    };
+
+
+                    db.Products.Add(p);
+                }
+
+                var tab = (new BulkManager()).Run<Product>(db);
+                
+                Console.WriteLine("Inserts " + tab.Inserts.Count);
+                Console.WriteLine("Updates " + tab.Updates.Count);
+
+                Console.WriteLine("Finish:" + DateTime.Now.ToString());
+                Console.WriteLine("key");
+            }
+
+                //Task.Run(() => MainBase(args));
+
+                //Task.Delay(10 * 1000).Wait();
+
+                //SendAzure().Wait();
+
+                MainAsync();
 
             host.StartAsync().Wait();
 

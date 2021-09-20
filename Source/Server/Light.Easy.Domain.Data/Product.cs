@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Newtonsoft.Json;
+    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
@@ -21,6 +22,14 @@
         public int FamilyId { get; set; }
 
         public virtual ProductFamily Family { get; set; }
+
+        /// <summary>
+        /// demo filed for bulk operations
+        /// </summary>
+        [Column("demo_field")]
+        public string Demo { get; set; }
+
+        public DateTime Changed { get; set; }
 
         public ICollection<ProductHardware> ProductHardware { get; set; }
 
