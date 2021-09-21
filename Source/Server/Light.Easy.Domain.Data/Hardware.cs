@@ -3,8 +3,6 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("Hardware", Schema = Brand.Schema)]
-
     public class Hardware : BaseEntityNameKey<int>
     {
         public string OsfKey { get; set; }
@@ -12,5 +10,9 @@
         public int BrandId { get; set; }
 
         public virtual Brand Brand { get; set; }
+
+        public int? ActivationFee { get; set; }
+
+        public int? MonthlyFee { get; set; }
     }
 }

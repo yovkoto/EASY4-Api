@@ -1,0 +1,30 @@
+﻿namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
+{
+    using Light.Easy.Domain.Data;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+    public class HardwareConfiguration : IEntityTypeConfiguration<Hardware>
+    {
+        public void Configure(EntityTypeBuilder<Hardware> builder)
+        {
+            builder.ToTable(nameof(Hardware), Brand.Schema);
+
+            builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Id)
+                   .ValueGeneratedOnAdd();
+
+            builder.HasOne(x => x.Brand)
+                   .WithMany(x => x.Hardware)
+                   .HasForeignKey(x => x.BrandId);
+
+            builder.Property(x => x.ActivationFee)
+                   .IsRequired(false);
+
+            builder.Property(x => x.MonthlyFee)
+                  .IsRequired(false);
+        }
+
+    }
+}

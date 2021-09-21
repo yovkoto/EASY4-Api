@@ -3,36 +3,29 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("OsfPropertyMap", Schema = Brand.Schema)]
     public class OsfPropertyMap : BaseEntityCreatedChanged<int>
     {
         public string TargetId { get; set; }
 
-        [NotMapped]
         public int TargetTypeId { get; set; }
 
         public string SourceId { get; set; }
-
-        [NotMapped]
         public int SourceTypeId { get; set; }
 
         public int CsType { get; set; }
 
-        [NotMapped]
         public EOsfMapType TargetType
         {
             get { return (EOsfMapType)this.TargetTypeId; }
             set { this.TargetTypeId = (int)value; }
         }
 
-        [NotMapped]
         public EOsfMapType SourceType
         {
             get { return (EOsfMapType)this.SourceTypeId; }
             set { this.SourceTypeId = (int)value; }
         }
 
-        [NotMapped]
         public EOsfContractSummaryType ContractSummaryType
         {
             get { return (EOsfContractSummaryType)this.CsType; }
@@ -41,12 +34,12 @@
     }
 
     public enum EOsfMapType
-    { 
+    {
         Undeined = 0, Product = 1, Option = 2, Promotion = 3
     }
 
     public enum EOsfContractSummaryType
-    { 
+    {
         Undefined = 0,
         SetPrice = 1,
         Fee = 2,

@@ -205,6 +205,9 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Migrations", "Migrations", "{E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Epm", "Data\Migrations\Light.Easy.Migrations.Epm\Light.Easy.Migrations.Epm.csproj", "{B92BEDC5-13EB-48D7-BF36-D30883E47C00}"
+	ProjectSection(ProjectDependencies) = postProject
+		{55273855-CFB3-4A90-8F67-5AABDEEF2DBB} = {55273855-CFB3-4A90-8F67-5AABDEEF2DBB}
+	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Executor", "Data\Migrations\Light.Easy.Migrations.Executor\Light.Easy.Migrations.Executor.csproj", "{733B517A-2A3E-45F3-A09F-A224C1165F6E}"
 EndProject
@@ -214,7 +217,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.Dom
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.BusinessLogic", "Essentials\Connectivity\Light.Easy.Connectivity.BusinessLogic\Light.Easy.Connectivity.BusinessLogic.csproj", "{3ACFC473-7E52-4D31-937D-74F231501B41}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Log", "Data\Migrations\Light.Easy.Migrations.Log\Light.Easy.Migrations.Log.csproj", "{3077A4E1-6CF9-43FE-8366-EC92BBE03620}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Log", "Data\Migrations\Light.Easy.Migrations.Log\Light.Easy.Migrations.Log.csproj", "{3077A4E1-6CF9-43FE-8366-EC92BBE03620}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

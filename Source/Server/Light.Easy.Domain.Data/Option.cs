@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("Option", Schema = Brand.Schema)]
     public class Option : BaseEntityNameKey<int>
     {
         public string OsfKey { get; set; }
@@ -15,11 +14,14 @@
 
         public int Type { get; set; }
 
+        public int? ActivationFee { get; set; }
+
+        public int? MonthlyFee { get; set; }
+
         public virtual ICollection<OptionExclude> ExcludesOptions { get; set; }
 
         public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }
 
-        [NotMapped]
         public IEnumerable<string> Excludes { get; set; }
     }
 }
