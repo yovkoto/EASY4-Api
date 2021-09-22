@@ -58,6 +58,16 @@ spec:
               name: kibana-logging
               port: 
                 number: 5601
+    - host: easy4-sso.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-sso
+              port:
+                name: web
     - host: osf.vf-easy.de
       http:
         paths:
@@ -123,6 +133,7 @@ spec:
         - hosts:
             - grafana.vf-easy.de
             - kibana.vf-easy.de
+            - easy4-sso.vf-easy.de
             - osf.vf-easy.de
             - gate.vf-easy.de
             - epos.vf-easy.de
