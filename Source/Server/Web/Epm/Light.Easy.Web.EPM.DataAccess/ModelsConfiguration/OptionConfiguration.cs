@@ -1,0 +1,27 @@
+﻿namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
+{
+    using Light.Easy.Domain.Data;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+    public class OptionConfiguration : IEntityTypeConfiguration<Option>
+    {
+        public void Configure(EntityTypeBuilder<Option> builder)
+        {
+            builder.ToTable(nameof(Option), Brand.Schema);
+
+            builder.HasKey(x => x.Id);
+
+            builder.Property(x => x.Id)
+                   .ValueGeneratedOnAdd();
+
+            builder.HasOne(x => x.Brand)
+                   .WithMany(x => x.Options)
+                   .HasForeignKey(x => x.BrandId);
+
+            builder.HasMany(x => x.ExcludesOptions);
+
+            builder.Ignore(x => x.Excludes);
+        }
+    }
+}

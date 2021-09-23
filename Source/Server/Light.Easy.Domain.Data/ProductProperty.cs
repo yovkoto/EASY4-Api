@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("ProductProperty", Schema = Brand.Schema)]
     public class ProductProperty : PropertyBase
     {
         public virtual PropertyType Property { get; set; }

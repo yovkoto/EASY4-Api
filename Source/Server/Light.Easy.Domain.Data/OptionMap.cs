@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Common.Enums;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("OptionMap", Schema = Brand.Schema)]
     public class OptionMap : BusinesscaseActivationBase
     {
         public int ProductHardwareId { get; set; }
@@ -25,8 +24,6 @@
         public int BusinessCaseId { get; set; }
 
         public int ActivationTypeId { get; set; }
-
-        [NotMapped]
         public EBusinessCase BusinessCase
         {
             get
@@ -38,8 +35,6 @@
                 this.BusinessCaseId = (int)value;
             }
         }
-
-        [NotMapped]
         public EActivationType ActivationType
         {
             get

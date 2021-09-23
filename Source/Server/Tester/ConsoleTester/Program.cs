@@ -59,7 +59,7 @@
 
                 foreach (var pr in prod)
                 {
-                    pr.Demo = DateTime.Now.ToString(Defaults.DateTimeFormatIso);
+                    //pr.Demo = DateTime.Now.ToString(Defaults.DateTimeFormatIso);
                 }
 
                 for (int i = 0; i < 2000; i++)

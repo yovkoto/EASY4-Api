@@ -58,6 +58,16 @@ spec:
               name: kibana-logging
               port: 
                 number: 5601
+    - host: easy4-sso.tradelight.net
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-sso
+              port:
+                name: web
     - host: osf.tradelight.net
       http:
         paths:
@@ -123,6 +133,7 @@ spec:
         - hosts:
             - grafana.tradelight.net
             - kibana.tradelight.net
+            - easy4-sso.tradelight.ne
             - osf.tradelight.net
             - easy4-gate.tradelight.net
             - easy4-epos.tradelight.net

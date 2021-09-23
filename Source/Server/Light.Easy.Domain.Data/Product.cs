@@ -7,7 +7,6 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    [Table("Product", Schema = Brand.Schema)]
     public class Product : BaseEntityNameKey<int>
     {
         public string OsfKey { get; set; }
@@ -26,7 +25,6 @@
         /// <summary>
         /// demo filed for bulk operations
         /// </summary>
-        //[Column("demo_field")]
         //public string Demo { get; set; }
 
         //public DateTime Changed { get; set; }
@@ -36,7 +34,6 @@
         public ICollection<ProductProperty> Properties { get; set; }
 
         [JsonIgnore]
-        [NotMapped]
         public ECreditDebitType CreditDebit {
             get { return (ECreditDebitType)this.CreditDebitType; }
             set { this.CreditDebitType = (int)value; }
