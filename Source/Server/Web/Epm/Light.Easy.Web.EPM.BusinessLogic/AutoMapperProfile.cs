@@ -12,7 +12,6 @@
 
             this.CreateMap<Product, ProductDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
-                .ForMember(t => t.CreditDebitType, s => s.MapFrom(d => d.CreditDebit))
                 .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
            
             this.CreateMap<Option, OptionDTO>()
