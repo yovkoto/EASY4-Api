@@ -35,7 +35,7 @@
                    .WithMany(x => x.Products)
                    .HasForeignKey(x => x.FamilyId);
 
-            builder.Ignore(x => x.CreditDebitType);
+            //builder.Ignore(x => x.CreditDebitType);
 
             builder.Ignore(x => x.CreditDebit);
         }

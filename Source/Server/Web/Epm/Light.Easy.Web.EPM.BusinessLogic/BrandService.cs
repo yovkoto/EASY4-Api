@@ -60,7 +60,7 @@
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();
-
+            
             b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
 
             b.Maps = this.mainRepository.GetMaps().ToList();
