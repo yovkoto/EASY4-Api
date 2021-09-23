@@ -38,9 +38,6 @@
             builder.Ignore(x => x.CreditDebitType);
 
             builder.Ignore(x => x.CreditDebit);
-
-            builder.Property(x => x.Demo)
-                   .HasColumnName("demo_field");
         }
     }
 }
