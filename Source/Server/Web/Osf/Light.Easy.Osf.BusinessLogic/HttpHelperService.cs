@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Osf.BusinessLogic
+namespace Light.Easy.Osf.BusinessLogic
 {
     using System.Collections.Generic;
     using System.Linq;
