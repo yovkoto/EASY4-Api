@@ -26,10 +26,10 @@
         /// <summary>
         /// demo filed for bulk operations
         /// </summary>
-        [Column("demo_field")]
-        public string Demo { get; set; }
+        //[Column("demo_field")]
+        //public string Demo { get; set; }
 
-        public DateTime Changed { get; set; }
+        //public DateTime Changed { get; set; }
 
         public ICollection<ProductHardware> ProductHardware { get; set; }
 
