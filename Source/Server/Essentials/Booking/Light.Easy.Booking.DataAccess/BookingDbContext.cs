@@ -65,6 +65,12 @@
 
         public DbSet<ContractCancellation> ContractCancellation { get; set; }
 
+        public DbSet<ActivationType> ActivationType { get; set; }
+
+        public DbSet<BusinessCase> BusinessCase { get; set; }
+
+        public DbSet<PortationType> PortationType { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);

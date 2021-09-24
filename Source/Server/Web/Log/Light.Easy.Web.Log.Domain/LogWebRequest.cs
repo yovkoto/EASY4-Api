@@ -1,9 +1,12 @@
-﻿namespace Light.Easy.Web.Log.Domain
-{
-    using System;
+﻿
+using System;
 
+namespace Light.Easy.Web.Log.Domain
+{
+    
     public class LogWebRequest : LogEntityBase
     {
+
         public LogWebRequest()
         {
             this.Started = DateTime.Now;
