@@ -1,5 +1,9 @@
 echo "------------------------------------------------------ TOKEN ------------------------------------------------------"
 
+#### $uri =  [string]::Format("https://auth.preprod.api.vodafone.de/oauth2/token")
+
+
+
 $uri =  [string]::Format("https://dxl-preprod.auth.eu-central-1.amazoncognito.com/oauth2/token")
 #### $uri =  [string]::Format("https://dxl-test.auth.eu-central-1.amazoncognito.com/oauth2/token")
 #### $uri =  [string]::Format("https://dxl-dev.auth.eu-central-1.amazoncognito.com/oauth2/token")

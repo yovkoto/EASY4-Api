@@ -239,8 +239,14 @@
 
         EMarket GetMarket(string id)
         {
-            return this.epmPortfolio.Products
-                .Where(x => x.Id == id).First().CreditDebitType == ECreditDebitType.postpaid ?
+            var prod = this.epmPortfolio.Products
+                .Where(x => x.Id == id)
+                .First();
+
+            if (prod.CreditDebitType == ECreditDebitType.undefined)
+                throw new EasyException(ErrorCodes.Container.Epm.InvalidCreditDebitType);
+
+            return prod.CreditDebitType == ECreditDebitType.postpaid ?
                     EMarket.PUC : EMarket.PUA;
         }
     }

@@ -82,6 +82,11 @@
                 {
                     public static string OteloInvalidMarket = "7x0300001-400";
                 }
+
+                public static class Epm
+                {
+                    public static string InvalidCreditDebitType = "7x0100001-400";
+                }
             }
 
             public static class Customer
