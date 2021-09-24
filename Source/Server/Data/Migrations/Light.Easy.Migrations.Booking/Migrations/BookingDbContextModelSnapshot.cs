@@ -19,6 +19,21 @@ namespace Light.Easy.Migrations.Booking.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.1");
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.ActivationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ActivationType", "type");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.BookableCondition", b =>
                 {
                     b.Property<int>("Id")
@@ -109,6 +124,21 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasFilter("[ContractId] IS NOT NULL");
 
                     b.ToTable("BookedProduct", "booking");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.BusinessCase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BusinessCase", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Contract", b =>
@@ -529,6 +559,21 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .IsUnique();
 
                     b.ToTable("Payment", "booking");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.PortationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PortationType", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Process", b =>
