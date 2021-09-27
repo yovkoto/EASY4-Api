@@ -28,48 +28,45 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> ConfirmContract(OperationContextTyped<List<CreateTransaction>> context)
+        public async Task<IActionResult> ConfirmContract(OperationContextTyped<CreateTransaction> context)
         {
-            var transactions = context.model as List<CreateTransaction>;
-          
-            if (transactions == null)
+            var transaction = context.model as CreateTransaction;
+
+
+            if (transaction == null)
             {
                 return BadRequest();
             }
 
-            this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transactions));
+            this.logger.LogInformation("ConfirmContract recieved transaction: " + System.Text.Json.JsonSerializer.Serialize(transaction));
 
-            foreach (var transaction in transactions)
+            LogWebRequest logWebRequest = new LogWebRequest()
             {
-                LogWebRequest logWebRequest = new LogWebRequest()
-                {
-                    Container = ContainerContext.Current.Configuration.AppKey,
-                    OperationId = context.Id, //this is actually our usual easy3 processId
-                    ParentId = transaction.OrderId, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
-                    Changed = DateTime.Now,
-                    Started = DateTime.Now,
-                    Username = transaction.Username,
-                    Request = System.Text.Json.JsonSerializer.Serialize(transaction),
-                };
+                Container = ContainerContext.Current.Configuration.AppKey,
+                OperationId = context.Id, //this is actually our usual easy3 processId
+                ParentId = transaction.OrderId, // ask stefanm CLEARLY this can not be the parent, but lets add it for easy search
+                Changed = DateTime.Now,
+                Started = DateTime.Now,
+                Username = transaction.Username,
+                Request = System.Text.Json.JsonSerializer.Serialize(transaction),
+            };
 
-                //make this better v.g.
-                var reqBus = this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
+            //make this better v.g.
+            var reqBus = this.contractManagerService.Run<CreateTransaction>(transaction, "queue:internal.post.transaction");
 
-                await reqBus;
+            await reqBus;
 
-                if (reqBus.Exception == null)
-                {
-                    logWebRequest.Response = reqBus.Status.ToString();
-                }
-                else
-                {
-                    logWebRequest.Response = reqBus.Exception.Message;
-                }
-
-                logWebRequest.Ended = DateTime.Now;
-
-                await bus.Publish(logWebRequest);
+            if (reqBus.Exception == null)
+            {
+                logWebRequest.Response = reqBus.Status.ToString();
             }
+            else
+            {
+                logWebRequest.Response = reqBus.Exception.Message;
+            }
+            logWebRequest.Ended = DateTime.Now;
+
+            await bus.Publish(logWebRequest);
             return Ok();
         }
 

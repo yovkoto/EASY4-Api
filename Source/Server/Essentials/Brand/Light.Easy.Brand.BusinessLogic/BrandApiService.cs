@@ -128,8 +128,10 @@
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))
                 {
-                    if(result.StatusCode != System.Net.HttpStatusCode.NoContent)
+                    if (result.StatusCode != System.Net.HttpStatusCode.NoContent)
+                    {
                         response = JsonConvert.DeserializeObject<T>(result.Raw);
+                    }
 
                     response.Ok = true;
                     response.Result = result;
