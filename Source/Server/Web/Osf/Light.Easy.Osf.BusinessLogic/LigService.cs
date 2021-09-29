@@ -85,20 +85,21 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.MMC,
+                useCase = "MobileCS", //check this it was not there before
+                mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not           
                 archiv = contractId == null ? false : true,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
+                externeId = "EP-" + order.Id.ToString() + "-CS",
                 kostenTraeger = " EASYPORTAL",
-                suppressionBestaetigeVersandEvent = false,
+                suppressionBestaetigeVersandEvent = false, //this is ok
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
             {
                 version = "01.00",
-                applikationsId = "?",
+                applikationsId = "EASYPORTAL", // check it !!!
                 MasterData = new MasterData()
                 {
                     Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
@@ -108,12 +109,13 @@
                         {
                             Kundennummer =  contractId==null? "000000000": contractId,
                             KundennummerArt = "BAN",
-                            Kundenklasse = "MFR",
-                            EmailAddress = order!=null? order.Customer.Email : "krastan.petrov@lightds.de",
+                            Kundenklasse = "MFR",// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
+                            EmailAddress = order!=null? order.Customer.Email : "krastan.petrov@lightds.de", //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            Ort = "UNBEKANNT",
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
-                            Items = new string[] { "UNBEKANNT" },
+                            Ort = order.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },//check if this can be gone or modified
+                            Items = new string[] { order.Customer.Address.City },// here the city is needed it can not be null at least in the array area
+                            //check how this section is done in dsl !!!!!
                         },
                     },
                 },
@@ -132,21 +134,21 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.A,
+                mandant = Mandant.A, // this is correct but it needs to be dynamic based on the if it is an exsiting customer or not 
                 useCase = "FixedNetCS",
-                archiv = false,
+                archiv = false, // here we  check in easy3 parser for the customer/contractid value
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
-                kostenTraeger = " EASYPORTAL",      
+                externeId = "EP-" + order.Id.ToString() + "-contractSummary",
+                kostenTraeger = " EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
             {
                 version = "01.00",
-                applikationsId = "COM",
+                applikationsId = "EASYPORTAL", //used to be COM
                 MasterData = new MasterData()
                 {
                     Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
@@ -155,9 +157,10 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "000000000000",
-                            Kundenklasse = "KDR",
+                            KundennummerArt = "CCB", //it was missing
+                            Kundenklasse = "VE", //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = order != null ? order.Customer.Email : "",
+                            EmailAddress = order != null ? order.Customer.Email : "", // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male? "Herr":"Frau", order.Customer.Firstname, order.Customer.Surname },
                             Strasse = order==null? "Street" : order.Customer.Address.Street,
@@ -271,21 +274,21 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.KD,
+                mandant = Mandant.KD, // another case for unity make it dynamic
                 useCase = "CableCS",
-                archiv = false,
+                archiv = false, // fix this after u get the contract
                 kommunikationDurchfuehren = true,
-                quellenId = "WSS_dev2b",
-                auftraggeber = "CSC",
-                externeId = "1da152c6-2aa4-45d5-acb3-6926797e155a",
-                kostenTraeger = "CSC",
+                quellenId = "EASYPORTAL",
+                auftraggeber = "EASYPORTAL",
+                externeId = "EP-1da152c6-2aa4-45d5-acb3-6926797e155a-cs", // add the order in the method too so we can have the orderid
+                kostenTraeger = "EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
             {
                 version = "01.00",
-                applikationsId = "WSS_dev2b",
+                applikationsId = "EASYPORTAL",
                 MasterData = new MasterData()
                 {
                     Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
@@ -293,15 +296,15 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer = "933386615",
-                            KundennummerArt = "VKD",
-                            Kundenklasse = "KDR",
+                            Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
+                            KundennummerArt = "VKD", // here IN UNITY CASE we need a different value ---> UM
+                            Kundenklasse = "KDR", // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { string.Empty, "UNBEKANNT" },
-                            Ort = "UNBEKANNT",
+                            Items = new string[] { string.Empty, "DUMMY" }, //check dsl
+                            Ort = "DUMMY", //once w ehave the order in the method add city otherwise "DUMMY"
                         },
-                        Briefdatum = new DateTime(2020, 12, 10),
+                        //Briefdatum = new DateTime(2020, 12, 10), check docu text --> if not present OM takes the date of document generation.
                     },
                 },
                 Inhalt = new Inhalt() { mitRueckantwort = false },
@@ -815,13 +818,13 @@
                 kommunikationsZeitpunkt = DateTime.Now,
                 dokumentenFormat = DokumentenFormat.letter,
                 Item = KommunikationsArt.esb,
-                mandant = Mandant.MMC,
+                mandant = Mandant.MMC, //  currently in their system for converged cs this is not correct
                 useCase = "ConvergedCS",
                 archiv = contractId == null ? false : true,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-666AC7B8581643618787BF32081CD93387F1158F-contractSummary",
+                externeId = "EP-" + order != null ? order.Id.ToString() : "" + "-cs-multi", //check in easy3, it can not be the orderid we have more than1
                 kostenTraeger = " EASYPORTAL"
                // suppressionBestaetigeVersandEvent = false,
             };
@@ -844,12 +847,12 @@
                                 Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[order.Orders.Count]                               
                             },
                            // MSISDN = "GSM15770087258",
-                            Kundenklasse = "MFR",
+                            Kundenklasse = "MFR", //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
                            // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,                         
-                            Ort = "UNBEKANNT",
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Firmenname },
-                            Items = new string[] { "UNBEKANNT" },
+                            Ort = order!= null? order.Customer.Address.City : "DUMMY",
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
+                            Items = new string[] { "DUMMY" }, //CHECK DSL FOR THE LAST TWO PROPS
                         },
                         Briefdatum = DateTime.Now
                     },
@@ -862,7 +865,7 @@
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
                 {
                     art = FindCustomerType(order.Orders[i]),
-                    Value = AssignDummyCustomerNumber(order.Orders[i])                // fix eventually for activation
+                    Value = AssignDummyCustomerNumber(order.Orders[i])  // fix eventually for activation
                 };
             }
 
