@@ -19,6 +19,7 @@ namespace Light.Easy.Osf.Api.Controllers
     using System.Reflection;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.BundleModels;
+    using Light.Easy.Osf.Domain.PcatEx;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
@@ -34,6 +35,7 @@ namespace Light.Easy.Osf.Api.Controllers
         {
             CustomerSearch = 1,
             InstalledBase = 2,
+            PcatExport = 3
         }
 
         private readonly ISessionService sessionService;
@@ -80,6 +82,12 @@ namespace Light.Easy.Osf.Api.Controllers
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
+
+                this.api.Add(Tuple.Create(Environments.prod, EndPoints.PcatExport), new RemoteApi()
+                {
+                    Url = obj.PcatExport.Url,
+                    ApiKey = obj.PcatExport.Headers["x-api-key"]
+                });
             }
 
             results = jsonX["Osf"]["Test"]?["OsfSettings"];
@@ -103,6 +111,12 @@ namespace Light.Easy.Osf.Api.Controllers
                 {
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
+                });
+
+                this.api.Add(Tuple.Create(Environments.test, EndPoints.PcatExport), new RemoteApi()
+                {
+                    Url = obj.PcatExport.Url,
+                    ApiKey = obj.PcatExport.Headers["x-api-key"]
                 });
             }
 
@@ -128,6 +142,12 @@ namespace Light.Easy.Osf.Api.Controllers
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
+
+                this.api.Add(Tuple.Create(Environments.dev, EndPoints.PcatExport), new RemoteApi()
+                {
+                    Url = obj.PcatExport.Url,
+                    ApiKey = obj.PcatExport.Headers["x-api-key"]
+                });
             }
 
             results = jsonX["Osf"]["PreProd"]?["OsfSettings"];
@@ -152,6 +172,12 @@ namespace Light.Easy.Osf.Api.Controllers
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
+
+                this.api.Add(Tuple.Create(Environments.preprod, EndPoints.PcatExport), new RemoteApi()
+                {
+                    Url = obj.PcatExport.Url,
+                    ApiKey = obj.PcatExport.Headers["x-api-key"]
+                });
             }
         }
 
@@ -174,6 +200,17 @@ namespace Light.Easy.Osf.Api.Controllers
             var correlationId = model.CorrelationId;
             var query = string.Empty;
             var jsonPostModel = JsonConvert.SerializeObject(postModel);
+            var target = string.Empty;
+
+            if (!String.IsNullOrEmpty(model.Target))
+            {
+                var urlarr = api.Url.Split("/");
+                target = api.Url.Replace(urlarr[2], model.Target.Split("/")[2]);
+            }
+            else
+            {
+                target = api.Url;
+            }
 
             if (!String.IsNullOrEmpty(model.Value))  //for header params model
             {
@@ -197,10 +234,16 @@ namespace Light.Easy.Osf.Api.Controllers
                     ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
                     ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
                     ("installedbase") => new InstalledBaseRequestModel(),
+
                     ("bundle/eligibility") => new InstalledBaseRequestModel(),
                     ("bundle/eligibility/gigakombi") => new InstalledBaseRequestModel(),
                     ("bundle/eligibility/gigakombitv") => new InstalledBaseRequestModel(),
                     ("bundle/eligibility/gigacube") => new InstalledBaseRequestModel(),
+
+                    ("version") => new PcatExVersionRequestModel(),
+                    ("version/mobile") => new PcatExVersionRequestModel(),
+                    ("version/cable") => new PcatExVersionRequestModel(),
+                    ("version/fixed") => new PcatExVersionRequestModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 
@@ -230,7 +273,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Post,
-                Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
+                Url = $"{target}/{url}?{query}originator={originator}&correlationId={correlationId}",
                 Headers = new Dictionary<string, string>() {
                     { "Authorization", $"Bearer {a.Token.Token}" },
                     { "x-api-key", api.ApiKey }
@@ -250,7 +293,7 @@ namespace Light.Easy.Osf.Api.Controllers
         }
 
         [HttpGet("[action]")]
-        public async Task<IActionResult> CheckSingle ([FromQuery] CheckModel model)
+        public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
         {
             CheckResult result = new CheckResult()
             {
@@ -267,6 +310,17 @@ namespace Light.Easy.Osf.Api.Controllers
             var originator = model.Originator;
             var correlationId = model.CorrelationId;
             var query = string.Empty;
+            var target = string.Empty;
+
+            if (!String.IsNullOrEmpty(model.Target))
+            {
+                var urlarr = api.Url.Split("/");
+                target = api.Url.Replace(urlarr[2], model.Target.Split("/")[2]);
+            }
+            else
+            {
+                target = api.Url;
+            }
 
             if (!String.IsNullOrEmpty(model.Value))  //for header params model
             {
@@ -290,6 +344,12 @@ namespace Light.Easy.Osf.Api.Controllers
                     ("legacy/mobile/search/installedbase") => new InstalledBaseSearchRequestModel(),
                     ("legacy/search/installedbase") => new InstalledBaseSearchRequestModel(),
                     ("installedbase") => new InstalledBaseRequestModel(),
+
+                    ("version") => new PcatExVersionRequestModel(),
+                    ("version/mobile") => new PcatExVersionRequestModel(),
+                    ("version/cable") => new PcatExVersionRequestModel(),
+                    ("version/fixed") => new PcatExVersionRequestModel(),
+
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 
@@ -306,7 +366,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Get,
-                Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
+                Url = $"{target}/{url}?{query}originator={originator}&correlationId={correlationId}",
                 Headers = new Dictionary<string, string>() {
                 { "Authorization", $"Bearer {a.Token.Token}" },
                 { "x-api-key", api.ApiKey }
@@ -358,6 +418,8 @@ namespace Light.Easy.Osf.Api.Controllers
 
         // prod, preprod, dev or test
         public string Env { get; set; }
+
+        public string Target { get; set; }
 
         // id to be checked
         public string Value { get; set; }

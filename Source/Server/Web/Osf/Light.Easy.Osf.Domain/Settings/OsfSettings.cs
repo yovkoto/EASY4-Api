@@ -10,5 +10,7 @@
 
         public APIsSettings InstalledBase { get; set; }
 
+        public APIsSettings PcatExport { get; set; }
+
     }
 }

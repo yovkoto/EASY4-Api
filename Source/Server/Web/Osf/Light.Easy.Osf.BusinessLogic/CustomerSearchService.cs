@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
@@ -20,15 +21,15 @@
             this.httpHelperService = httpHelperService;
         }
 
-        public async Task<object> GetCustomers(CustomerRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomers(CustomerRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerResponseModel>(model, settings.CustomerSearch, sharedUrl);
-        public async Task<object> GetCustomerLegacy(CustomerLegacyRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomerLegacy(CustomerLegacyRequestModel model, string sharedUrl)
            => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
-        public async Task<object> GetCustomerLegacyMobile(CustomerLegacyMobileRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomerLegacyMobile(CustomerLegacyMobileRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
-        public async Task<object> GetCustomerLegacyFixed(CustomerLegacyFixedRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomerLegacyFixed(CustomerLegacyFixedRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
-        public async Task<object> GetCustomerLegacyCable(CustomerLegacyCableRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomerLegacyCable(CustomerLegacyCableRequestModel model, string sharedUrl)
         => await this.httpHelperService.MakeRequest<CustomerLegacyResponseModel>(model, settings.CustomerSearch, sharedUrl);
     }
 }

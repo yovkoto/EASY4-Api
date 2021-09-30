@@ -48,12 +48,25 @@
             return brand;
         }
 
+        public ApiPortfolio GetPortfolio(OperationContext context)
+        {
+            var prod = this.brandApiService.Run<PortfolioApiResponse, ApiPortfolio>(this.PrepareRequest(new PortfolioRequest() { Operation = context }));
+            return prod.Data;
+        }
         public ServiceAddresses GetAddress(OperationContext context)
         {
             var adr = this.brandApiService.Run<AddressResponse, ServiceAddresses>(this.PrepareRequest(new AddressRequest(context)));
 
             return adr.Data;
         }
+
+        public Marketability GetMarketability(OperationContext context)
+        {
+            var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
+
+            return adr.Data;
+        }
+
 
         public DocumentDTO ContractSummary(OperationContext context)
         {

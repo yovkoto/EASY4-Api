@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
+    using System;
+    using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
@@ -37,8 +39,25 @@
         public async Task<object> Fixed([FromQuery] CustomerLegacyFixedRequestModel model)
           => await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetLegacyFixedUrl.ToLower());
 
+        //[HttpGet(GetLegacyCableUrl)]
+        //[ProducesResponseType((int)HttpStatusCode.NotFound)]// /customersearch/search/legacy/cable?
+        //public async Task<object> Cable([FromQuery] CustomerLegacyCableRequestModel model)
+        //  => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
+
         [HttpGet(GetLegacyCableUrl)] // /customersearch/search/legacy/cable?
-        public async Task<object> Cable([FromQuery] CustomerLegacyCableRequestModel model)
-          => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
+        public async Task<IActionResult> Cable([FromQuery] CustomerLegacyCableRequestModel model)
+        {
+            var res = await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
+            if (res == null)
+            {
+                return BadRequest(); // Here is one return type
+            }
+            if (res.Error != null)
+            {
+                return StatusCode(Int32.Parse(res.Error.code), $"{res.Error.message}{res.Error.reason}");
+            }
+            return Ok(res.ActionResult);
+        }
     }
+
 }

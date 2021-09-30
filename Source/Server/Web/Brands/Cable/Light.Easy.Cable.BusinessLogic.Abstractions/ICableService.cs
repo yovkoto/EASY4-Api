@@ -7,5 +7,7 @@
     public interface ICableService : IBrandContainerService
     {
         ServiceAddresses GetAddress(OperationContext context);
+        ApiPortfolio GetPortfolio(OperationContext context);
+        Marketability GetMarketability(OperationContext context);
     }
 }
