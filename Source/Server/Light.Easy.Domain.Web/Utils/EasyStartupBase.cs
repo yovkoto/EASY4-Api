@@ -38,6 +38,8 @@
     using Light.Easy.Domain.Web.Middlewares;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Web.Filters;
+    using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+    using Microsoft.AspNetCore.Http;
 
     public class EasyStartupBase
     {
@@ -72,12 +74,6 @@
 
             this.AddCache(services);
 
-            var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
-            services
-                .AddControllers()
-                .AddApplicationPart(globalControllers)
-                .AddControllersAsServices();
-
             services.AddAutoMapper(profileAssemblyMarkerTypes);
 
             services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
@@ -90,33 +86,73 @@
                     definitions);
             }
 
-            services
-                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(x =>
-                {
-                    x.RequireHttpsMetadata = false;
-                    x.SaveToken = false;
-                    x.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+            //services.Configure<CookiePolicyOptions>(options =>
+            //{
+            //    // This lambda determines whether user consent for non-essential cookies is needed for a given request.
+            //    options.CheckConsentNeeded = context => true;
+            //    options.MinimumSameSitePolicy = SameSiteMode.None;
+            //});
 
-                        // TODO SECURE IT MORE
-                        ValidateIssuer = false,
-                        ValidateAudience = false,
-                        ValidateLifetime = false // else token has no expiration error
-                    };
+            services.AddAuthentication(opt =>
+            {
+                opt.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme; // JwtBearerDefaults.AuthenticationScheme;
+            })
+           .AddJwtBearer("jwtoidc", options =>
+            {
+                string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
+                string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
+
+                options.Authority = authority;
+
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuerSigningKey = true,
+                    ValidateLifetime = true,
+                    ValidateAudience = true,
+                    ValidateIssuer = true,
+                    ValidAudiences = new string[] { clientId },
+                    ValidIssuer = authority
+                };
+            })
+            .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, x =>
+            {
+                x.RequireHttpsMetadata = false;
+                x.SaveToken = false;
+                x.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
+
+                    // TODO SECURE IT MORE
+                    ValidateIssuer = false,
+                    ValidateAudience = false,
+                    ValidateLifetime = false // else token has no expiration error
+                };
+            });
+
+            services
+                .AddAuthorization(options =>
+                {
+                    options.DefaultPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+                        .RequireAuthenticatedUser()
+                        .AddAuthenticationSchemes("jwtoidc", JwtBearerDefaults.AuthenticationScheme)
+                        .Build();
                 });
 
-            // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
+            services.AddAuthorization();
 
+            // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
+            var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors()
+            .AddCors() // TODO from config
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
                 options.Filters.Add(new AuthorizeFilter());
             })
+            .AddApplicationPart(globalControllers)
+            .AddControllersAsServices()
             .AddNewtonsoftJson(options =>
             {
                 //options.SerializerSettings = JsonHelper.Default;
@@ -340,12 +376,14 @@
             }
 
             app.UseExceptionMiddleware();
-            app.UseMiddleware<HandleUnauthMiddleware>();
+            // app.UseMiddleware<HandleUnauthMiddleware>();
 
             app.UseRouting();
 
-            app.UseAuthorization();
-            app.UseAuthentication();
+            app.UseCors(); // TODO from config
+
+            app.UseAuthentication(); // 1 order is important
+            app.UseAuthorization();  // 2 order is important
 
             if (env.IsDevelopment() || env.IsEnvironment("Test") || this.env.IsEnvironment("Production")) // TODO remove swagger for Prodction
             {
