@@ -58,5 +58,6 @@
         public IEnumerable<int> SuccessCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK };
 
         public OperationContext Operation { get; set; }
+        public bool IsLegacy { get; set; } = false;
     }
 }

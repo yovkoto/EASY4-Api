@@ -26,6 +26,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Domain.Common.Enums;
     using System.Collections.Generic;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using Light.Easy.Web.Otelo.Domain.Model.Legacy;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -35,16 +37,22 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         readonly Abstractions.ICustomerService customerService;
 
+        readonly ILegacyService legacyService;
+
         public OteloBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             ICache cache,
             IBookingService bookingService,
             IBus bus,
-            Abstractions.ICustomerService customerService) : base(brandApiService, bookingService, cache, bus)
+            Abstractions.ICustomerService customerService,
+            ILegacyService legacyService
+            ) : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
 
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
+
+            this.legacyService = legacyService;
 
             this.customerService = customerService;
 
@@ -114,6 +122,18 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             return await this.customerService.RunWithAuthDirect<EmptyDTO>(context,
                 this.customerService.DeleteTopupAuto);
+        }
+
+        public async Task<ImeiRegister> ImeiRegister(OperationContext context)
+        {
+            ImeiRegister res = new ImeiRegister();
+
+            await Task.Run(() =>
+            {
+                res = this.legacyService.ImeiRegister(context);
+            });
+
+            return res;
         }
 
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
@@ -194,6 +214,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         public async Task<PreactiveCard> ActivationCheck(OperationContext operation)
         {
             var api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation))));
+
+            return api.Data;
+        }
+
+        public async Task<PreactiveCard> ImeiRegistration(OperationContext operation)
+        {
+            var api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ImeiRegisterRequest(operation))));
 
             return api.Data;
         }
