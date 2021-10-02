@@ -6,6 +6,6 @@
 
     public interface IHttpHelperService
     {
-        Task<object> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data = null);
+        Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data = null);
     }
 }

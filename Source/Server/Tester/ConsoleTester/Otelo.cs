@@ -27,7 +27,7 @@
         {
             this.bookingService = bookingService;
             this.bus = bus;
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null, null);
         }
 
         public override async Task Run()

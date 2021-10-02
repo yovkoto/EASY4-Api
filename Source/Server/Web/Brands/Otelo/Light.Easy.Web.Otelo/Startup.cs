@@ -50,7 +50,7 @@
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
             services.AddScoped<IBookingService, BookingService>();
-
+            services.AddScoped<ILegacyService, LegacyService>();
             services.AddScoped<AuthTokenRepository>();
             services.AddScoped<BrandCache, BrandCache>();
 

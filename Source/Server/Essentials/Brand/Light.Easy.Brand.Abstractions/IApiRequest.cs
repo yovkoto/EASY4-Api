@@ -30,5 +30,7 @@
         Guid RequestId { get; set; }
 
         string GetHeaders();
+
+        bool IsLegacy { get; set; }
     }
 }

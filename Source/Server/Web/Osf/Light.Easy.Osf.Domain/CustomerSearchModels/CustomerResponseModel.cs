@@ -3,7 +3,7 @@
     using System.Collections.Generic;
     using Light.Easy.Osf.Domain.Common;
 
-    public class CustomerResponseModel
+    public class CustomerResponseModel : OsfErrorRequestModel
     {
         public IEnumerable<Customer> customers { get; set; }
     }

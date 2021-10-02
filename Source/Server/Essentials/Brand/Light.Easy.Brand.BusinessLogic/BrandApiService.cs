@@ -102,6 +102,11 @@
             var brandApi = ContainerContext.Current.Configuration
                 .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
+            if (request.IsLegacy)
+            {
+                brandApi.Url = brandApi.Url.Replace("api/brands/otelo", "magma/integration/api/mw-api/otelo-easy");
+            }
+
             var nr = new NetRequest()
             {
                 Url = NetPath.Combine(brandApi.Url, request.Url),

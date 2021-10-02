@@ -40,7 +40,8 @@
                     .AddScoped<IOrderService, OrderService>()
                     .AddScoped<IHttpHelperService, HttpHelperService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>()
-                    .AddScoped<IBundleService, BundleService>();
+                    .AddScoped<IBundleService, BundleService>()
+                    .AddScoped<IPcatExService, PcatExService>();
 
             services.AddControllers().AddXmlDataContractSerializerFormatters();
         }

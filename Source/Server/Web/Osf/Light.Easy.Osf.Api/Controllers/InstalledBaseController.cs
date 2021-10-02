@@ -23,7 +23,6 @@
         public InstalledBaseController(IInstalledBaseService service)
         {
             this.service = service;
- 
         }
 
         [HttpGet(GetInstalledBase)] // /installedbase

@@ -3,13 +3,18 @@
     using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.OpenApi.Any;
+    using Microsoft.OpenApi.Interfaces;
     using Microsoft.OpenApi.Models;
+    using System;
+    using System.Collections.Generic;
 
     public static class SwaggerExtensions
     {
         public static IServiceCollection AddSwaggerSetup(this IServiceCollection services, IConfiguration config)
         {
             var settings = GetSwaggerSettings(config);
+            string disco = config.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument") + "/.well-known/openid-configuration";
             if (settings.Version != null)
             {
                 services.AddSwaggerGen(c =>
@@ -17,14 +22,33 @@
                     c.CustomSchemaIds(type => type.ToString());
 
                     c.SwaggerDoc(settings.Version, settings);
-
-                    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                    var scheme = new OpenApiSecurityScheme()
                     {
                         In = ParameterLocation.Header,
                         Description = "Please insert JWT with Bearer into field",
                         Name = "Authorization",
-                        Type = SecuritySchemeType.ApiKey
-                    });
+                        Type = SecuritySchemeType.OpenIdConnect,
+                        OpenIdConnectUrl = new Uri(disco), // https://accounts.google.com/.well-known/openid-configuration
+                        //Flows = new OpenApiOAuthFlows()
+                        //{
+                        //    Implicit = new OpenApiOAuthFlow()
+                        //    {
+                        //        AuthorizationUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/authorize.php?response_type=token id_token"),
+                        //        TokenUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/access_token.php"),
+                        //        Scopes = new Dictionary<string, string>
+                        //        {
+                        //            {"openid", "Oidc standard"},
+                        //            {"vodafone", "Vodafone"}
+                        //        }
+                        //    }
+                        //}
+                        Extensions = new Dictionary<string, IOpenApiExtension>
+                        {
+                            { "x-tokenName", new OpenApiString("id_token") }
+                        },
+                    };
+
+                    c.AddSecurityDefinition("Bearer", scheme);
 
                     c.AddSecurityRequirement(new OpenApiSecurityRequirement {
                     {
@@ -50,11 +74,21 @@
             if (settings.Version != null)
             {
                 app.UseSwagger();
+
                 app.UseSwaggerUI(c =>
                 {
                     c.SwaggerEndpoint($"/swagger/{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
                     c.DefaultModelsExpandDepth(-1);
+
+
+                    c.OAuthClientId(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId"));
+                    c.OAuthClientSecret(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientSecret"));
+                    c.OAuthScopeSeparator(" ");
+                    c.OAuthUsePkce();
+                    c.OAuth2RedirectUrl(config.GetValue<string>("Easy:Auth:OpenIdConnect:RedirectUrl"));
+
                 });
+
             }
         }
 

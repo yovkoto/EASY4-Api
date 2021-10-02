@@ -2,6 +2,9 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Error;
     using System.Collections.Generic;
 
     public class PortfolioProperty
@@ -47,5 +50,10 @@
     public class Selection
     {
         public List<Element> portfolio { get; set; }
+    }
+
+    public class ApiPortfolio : BaseModelContext<string>, IContainsError
+    {
+        public Portfolio portfolio { get; set; }
     }
 }

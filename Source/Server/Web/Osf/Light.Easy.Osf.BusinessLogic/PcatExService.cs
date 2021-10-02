@@ -1,0 +1,37 @@
+﻿namespace Light.Easy.Osf.BusinessLogic
+{
+    using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Light.Easy.Osf.Domain.PcatEx;
+    using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Options;
+    using System;
+    using System.Threading.Tasks;
+
+    internal class PcatExService : IPcatExService
+    {
+        private readonly OsfSettings settings;
+        private readonly IHttpHelperService httpHelperService;
+
+        public PcatExService(
+            IOptions<OsfSettings> settings,
+            IHttpHelperService httpHelperService)
+        {
+            this.settings = settings.Value ?? throw new ArgumentNullException(nameof(settings));
+            this.httpHelperService = httpHelperService;
+        }
+        public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl)
+          => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+        public async Task<ApiResponse> GetVersionMobile(PcatExVersionRequestModel model, string sharedUrl)
+         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+        public async Task<ApiResponse> GetVersionCable(PcatExVersionRequestModel model, string sharedUrl)
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+        public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl)
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+
+    }
+}
