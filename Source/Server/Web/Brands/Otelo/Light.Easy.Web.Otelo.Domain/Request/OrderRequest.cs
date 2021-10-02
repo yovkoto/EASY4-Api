@@ -151,7 +151,8 @@
             {
                 // 2021-07-20 sm for PUc and PUA
                 // 2021-07-29 sm but not for portation
-                if(data.ActivationType != EActivationType.portDefault)
+                // 2021-10-02 sm not for vvl or tw
+                if(!data.IsUpdateContract() && data.ActivationType != EActivationType.portDefault)
                     order.RetailerIdentification = new Model.Customer.Identification()
                     {
                         Authority = data.Customer.Ident.Authority,

@@ -18,6 +18,8 @@
 
         public EActivationType ActivationType { get; set; }
 
+        public EBusinessCase BusinessCase { get; set; }
+
         /// <summary>
         /// The brand of the booked product <see cref="BrandKeys"/>
         /// </summary>
@@ -77,6 +79,12 @@
         /// dummy object for automapper
         /// </summary>
         public object Products { get; set; }
+
+        public bool IsUpdateContract() {
+            return this.BusinessCase == EBusinessCase.tw
+                || this.BusinessCase == EBusinessCase.vvl
+                || this.BusinessCase == EBusinessCase.vvltw;
+        }
     }
 
     internal class SelectionsConverter : JsonConverter

@@ -38,15 +38,6 @@
             this.mapper = mapper;
         }
 
-        public ProcessDTO Auto1(ProcessDTO process)
-        {
-            var p = MappingProfile.MapperInstance.Map<Process>(process);
-
-            this.bookingReposiotry.Add(p);
-
-            return process;
-        }
-
         public async Task<ProcessDTO> Auto(ProcessDTO process)
         {
             var existing = await this.GetProcess(process.Id);
@@ -57,8 +48,9 @@
 
                 this.ApplySelection(process, p);
 
-                if(process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
-                    p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
+                // 2021-10-02 sm disabled, since no reason 
+                //if(process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
+                //    p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
 
                 this.bookingReposiotry.Add(p);
             }

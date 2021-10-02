@@ -26,6 +26,8 @@
             builder.HasMany(x => x.Products);
 
             builder.Ignore(x => x.ActivationType);
+
+            builder.Ignore(x => x.BusinessCase);
         }
     }
 }

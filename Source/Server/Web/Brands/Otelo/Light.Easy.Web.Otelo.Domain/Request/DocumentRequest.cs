@@ -9,6 +9,7 @@
         public DocumentRequest(OperationContext context) : base(context)
         {
             var data = this.Operation.Model as Document;
+            this.AuthRequired = true;
 
             if (data.orderType == EOrderType.preactive)
             {
@@ -23,7 +24,9 @@
             else if (data.orderType == EOrderType.belatedMnp)
                 this.Url = $"/customers/$msisdn/belated-porting/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
             else if (data.orderType == EOrderType.updateContract)
+            {
                 this.Url = $"/customers/{data.login.Username}/booked-products/tariff/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
+            }
             else if (data.orderType == EOrderType.service)
                 this.Url = $"/customers/{data.login.Username}/booked-products/tariffoption/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 

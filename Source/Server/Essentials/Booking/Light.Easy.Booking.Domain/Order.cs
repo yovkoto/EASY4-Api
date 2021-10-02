@@ -21,6 +21,8 @@
 
         public int ActivationTypeId { get; set; }
 
+        public int BusinessCaseId { get; set; }
+
         //public int processId { get; set; }
 
         public virtual Mnp Mnp { get; set; }
@@ -41,6 +43,12 @@
         {
             get { return (EActivationType)this.ActivationTypeId; }
             set { this.ActivationTypeId = (int)value; }
+        }
+
+        public EBusinessCase BusinessCase
+        {
+            get { return (EBusinessCase)this.BusinessCaseId; }
+            set { this.BusinessCaseId = (int)value; }
         }
     }
 }

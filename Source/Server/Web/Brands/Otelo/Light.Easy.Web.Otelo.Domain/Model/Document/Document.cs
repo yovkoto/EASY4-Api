@@ -45,6 +45,9 @@
                 case EActivationType.bookService:
                     this.orderType = EOrderType.service;
                     break;
+                case EActivationType.updateContract:
+                    this.orderType = EOrderType.updateContract;
+                    break;
                 default:
                     throw new EasyException(ErrorCodes.Booking.InvalidOrderType);
             }
