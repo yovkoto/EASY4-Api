@@ -50,6 +50,14 @@
 
                     c.AddSecurityDefinition("Bearer", scheme);
 
+                    c.AddSecurityDefinition("Bearer2", new OpenApiSecurityScheme()
+                    {
+                        In = ParameterLocation.Header,
+                        Description = "Please insert JWT with Bearer into field",
+                        Name = "Authorization",
+                        Type = SecuritySchemeType.ApiKey,
+                    });
+
                     c.AddSecurityRequirement(new OpenApiSecurityRequirement {
                     {
                      new OpenApiSecurityScheme
@@ -58,6 +66,20 @@
                          {
                            Type = ReferenceType.SecurityScheme,
                            Id = "Bearer"
+                         }
+                        },
+                      new string[] { }
+                    }
+                  });
+
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    {
+                     new OpenApiSecurityScheme
+                        {
+                         Reference = new OpenApiReference
+                         {
+                           Type = ReferenceType.SecurityScheme,
+                           Id = "Bearer2"
                          }
                         },
                       new string[] { }
