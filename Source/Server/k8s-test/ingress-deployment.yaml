@@ -133,7 +133,7 @@ spec:
         - hosts:
             - grafana.tradelight.net
             - kibana.tradelight.net
-            - easy4-sso.tradelight.ne
+            - easy4-sso.tradelight.net
             - osf.tradelight.net
             - easy4-gate.tradelight.net
             - easy4-epos.tradelight.net
