@@ -34,7 +34,7 @@
                         //{
                         //    Implicit = new OpenApiOAuthFlow()
                         //    {
-                        //        AuthorizationUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/authorize.php?response_type=token id_token"),
+                        //        AuthorizationUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/authorize.php"),
                         //        TokenUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/access_token.php"),
                         //        Scopes = new Dictionary<string, string>
                         //        {
