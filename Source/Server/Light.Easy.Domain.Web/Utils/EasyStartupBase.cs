@@ -149,7 +149,7 @@
             .AddCors(options => options.AddPolicy(name: MyAllowSpecificOrigins,
                               builder =>
                               {
-                                  builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader().AllowCredentials();
+                                  builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
                               })) // TODO from config
             .AddHttpContextAccessor()
             .AddControllers(options =>
