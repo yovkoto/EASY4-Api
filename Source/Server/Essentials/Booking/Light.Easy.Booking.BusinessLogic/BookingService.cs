@@ -52,7 +52,7 @@
                 //if(process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
                 //    p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
 
-                this.bookingReposiotry.Add(p);
+                await this.bookingReposiotry.Add(p);
             }
             else
             {
@@ -64,7 +64,7 @@
 
                 this.ApplySelection(process, existing);
 
-                this.bookingReposiotry.Update(existing);
+                await this.bookingReposiotry.Update(existing);
             }
 
             return process;
@@ -160,6 +160,8 @@
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)
+                    .ThenInclude(x => x.Contract)
+                .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
                 //.Include(x => x.orders)
@@ -179,6 +181,33 @@
 
             return p;
         }
+
+        public async Task<OrderDTO> GetOrderAsync(Guid id)
+        {
+            var o = await orderRepository.Query()
+                .Where(x => x.Id == id)
+                .Include(x => x.Contract)
+                .AsNoTracking()
+                .FirstOrDefaultAsync();
+
+            var oo = MappingProfile.MapperInstance.Map<OrderDTO>(o);
+
+            var c = await contractRepository.Query()
+                .Where(x => x.OrderId == id)
+                .FirstOrDefaultAsync();
+
+            if (c != null)
+            {
+                oo.Contract = MappingProfile.MapperInstance.Map<ContractDTO>(c);
+            }
+
+            return oo;
+        }
+
+        //async Task<OrderDTO> GetOrderAsync(Guid id)
+        //{
+        //    return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderRepository.GetEntityAsync(id));
+        //}
 
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
         {
@@ -278,11 +307,6 @@
         public ContractDTO GetContract(int contractId)
         {
             return MappingProfile.MapperInstance.Map<ContractDTO>(this.contractRepository.GetByKey(contractId));
-        }
-
-        public async Task<OrderDTO> GetOrderAsync(Guid id)
-        {
-            return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderRepository.GetEntityAsync(id));
         }
 
         public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {

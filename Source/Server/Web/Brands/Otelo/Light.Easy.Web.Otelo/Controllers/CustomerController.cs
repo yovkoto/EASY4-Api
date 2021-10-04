@@ -115,6 +115,21 @@
             null);
         }
 
+        [HttpPut("{msisdn}/tariff/confirm")]
+        public async Task<IActionResult> TariffConfirm(OperationContextTyped<ProcessConfirmDTO> context,
+            string msisdn)
+        {
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .ConfirmAsync(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
         [HttpPut("[action]")]
         public async Task<IActionResult> Cancellation(OperationContextTyped<ContractDismissalDTO> context)
         {
