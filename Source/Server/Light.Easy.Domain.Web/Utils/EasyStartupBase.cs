@@ -43,6 +43,7 @@
 
     public class EasyStartupBase
     {
+        protected readonly string MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
         protected IConfiguration configuration;
         private readonly IWebHostEnvironment env;
 
@@ -145,7 +146,11 @@
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));
             services
-            .AddCors() // TODO from config
+            .AddCors(options => options.AddPolicy(name: MyAllowSpecificOrigins,
+                              builder =>
+                              {
+                                  builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader().AllowCredentials();
+                              })) // TODO from config
             .AddHttpContextAccessor()
             .AddControllers(options =>
             {
@@ -380,7 +385,7 @@
 
             app.UseRouting();
 
-            app.UseCors(); // TODO from config
+            app.UseCors(MyAllowSpecificOrigins);
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
