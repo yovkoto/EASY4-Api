@@ -103,7 +103,7 @@
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
                 string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
-                string[] audiences = this.configuration.GetValue<string[]>("Easy:Auth:OpenIdConnect:Audiences");
+                string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
 
@@ -112,8 +112,8 @@
                     ValidateIssuerSigningKey = true,
                     ValidateLifetime = true,
                     ValidateAudience = true,
-                    ValidateIssuer = true,
                     ValidAudiences = audiences,
+                    ValidateIssuer = true,
                     ValidIssuer = authority
                 };
             })
