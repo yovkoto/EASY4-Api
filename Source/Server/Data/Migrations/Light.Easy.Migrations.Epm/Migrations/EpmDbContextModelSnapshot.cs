@@ -196,9 +196,8 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<DateTime>("Changed")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Demo")
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("demo_field");
+                    b.Property<int>("CreditDebitType")
+                        .HasColumnType("int");
 
                     b.Property<int>("FamilyId")
                         .HasColumnType("int");
@@ -343,7 +342,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.HasOne("Light.Easy.Domain.Data.Option", "Option")
                         .WithMany("ExcludesOptions")
                         .HasForeignKey("OptionId")
-                        .OnDelete(DeleteBehavior.NoAction)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Exclude");
