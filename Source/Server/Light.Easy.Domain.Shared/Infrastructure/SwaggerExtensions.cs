@@ -70,6 +70,17 @@
                                     {"vodafone", "Vodafone"}
                                 },
                             },
+                            Password = new OpenApiOAuthFlow()
+                            {
+                                AuthorizationUrl = new Uri($"{disco}/simplesaml/module.php/oidc/authorize.php"),
+                                TokenUrl = new Uri($"{disco}/simplesaml/module.php/oidc/access_token.php"),
+                                RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/access_token.php"),
+                                Scopes = new Dictionary<string, string>
+                                {
+                                    // {"openid", "Oidc standard"},
+                                    {"vodafone", "Vodafone"}
+                                },
+                            }
                         }
                     };
                     c.AddSecurityDefinition("OAuth2", schemeOauth);
