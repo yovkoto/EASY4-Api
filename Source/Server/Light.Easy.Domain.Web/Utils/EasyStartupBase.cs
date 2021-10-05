@@ -259,9 +259,6 @@
                         x.SetEntityName("internal.post.transaction");
                     });
 
-
-
-
                     if (messageDataRepository != null)
                     {
                         rmq.UseMessageData(messageDataRepository);
