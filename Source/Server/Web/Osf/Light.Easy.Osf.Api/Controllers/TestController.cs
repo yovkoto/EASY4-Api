@@ -50,7 +50,7 @@ namespace Light.Easy.Osf.Api.Controllers
 
             //var fName = "appsettings.Shared.json";
             var fName = "Ntest.json";
-            var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./shared/{fName}");
+            var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
             if (!System.IO.File.Exists(path))
             {
                 throw new Exception($"File Not found {fName}");
