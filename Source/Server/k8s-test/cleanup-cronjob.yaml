@@ -23,6 +23,9 @@ data:
     redis-cli -h redis --scan --pattern 'urn:redis:*' | xargs -I% redis-cli -h redis del %
     redis-cli -h redis --scan --pattern 'osf:global' | xargs -I% redis-cli -h redis del %
 
+    # Clean expiered Tokens in SSO
+    curl --silent "https://easy4-sso.tradelight.net/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=frequent" > /dev/null 2>&1
+
     # Clean sql server tables
     pip install mssql-cli
     export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
@@ -81,6 +84,11 @@ spec:
                   secretKeyRef:
                     name: easy4-test-secrets
                     key: MSSQL_CLI_PASSWORD
+              - name: SSO_CRON_KEY
+                valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: SSO_CRON_KEY
               - name: ELASTIC_USERNAME
                 value: "elastic"
               - name: ELASTIC_PASSWORD
