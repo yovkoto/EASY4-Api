@@ -1,8 +1,7 @@
-﻿namespace Light.Easy.Web.Log.BusinessLogic
+﻿namespace Light.Easy.Web.Log.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Log.Abstractions;
-    using Light.Easy.Web.Log.DataAccess;
     using Light.Easy.Web.Log.Domain;
     using Microsoft.EntityFrameworkCore;
     using System;
