@@ -9,6 +9,7 @@
         public LogProfile()
         {
             this.CreateMap<JournalBusRequest, LogJournal>().ReverseMap();
+            this.CreateMap<Domain.Messages.ForwardedBusMessage, BusMessageEntity>().ReverseMap();
         }
     }
 }
