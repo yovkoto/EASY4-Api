@@ -3,10 +3,122 @@ kind: ConfigMap
 metadata:
   name: static-files
 data:
+  asb_clean.js: |
+    const { ServiceBusClient, ServiceBusMessage, ServiceBusAdministrationClient } = require("@azure/service-bus");
+    const {
+        v1: uuidv1,
+        v4: uuidv4,
+    } = require('uuid');
+
+    // connection string to your Service Bus namespace
+    const connectionString = "$ASB_CON_STR"
+
+    async function processQueue(sbClient, destQueue, queueName, subQueueType) {
+        // createReceiver() can also be used to create a receiver for a subscription.
+        //     receiveMode?: "peekLock" | "receiveAndDelete";
+        //     subQueueType?: "deadLetter" | "transferDeadLetter";
+        const queueReceiver = sbClient.createReceiver(queueName, { receiveMode: "peekLock", subQueueType: subQueueType });
+        const queueSender = sbClient.createSender(destQueue);
+
+        let allMessages = [];
+
+        console.log(`Receiving 10 messages...`);
+
+        while (allMessages.length < 10) {
+            // NOTE: asking for 10 messages does not guarantee that we will return
+            // all 10 at once so we must loop until we get all the messages we expected.
+            const messages = await queueReceiver.receiveMessages(10, {
+                maxWaitTimeInMs: 0
+            });
+
+            if (!messages.length) {
+                console.log("No more messages to receive");
+                break;
+            }
+
+            console.log(`Received ${messages.length} messages`);
+            allMessages.push(...messages);
+
+            for (let message of messages) {
+                console.log(`Message: '${JSON.stringify(message.body)}'`);
+                //message.body.destinationAddress = `sb://easy4-test.servicebus.windows.net/${destQueue}`;
+                const massTranWrappedMsg =
+                    {
+                        sourceAddress: "sb://easy4-test.servicebus.windows.net/KYCILAPTOPNEWw_ConsoleTester_bus_yyyoyyyxieyyuyg7bdczeawafu?autodelete:300",
+                        destinationAddress: `sb://easy4-test.servicebus.windows.net/${destQueue}`,
+                        messageType: [
+                            "urn:message:Light.Easy.Web.Log.Domain.Messages:ForwardedBusMessage"
+                        ],
+                        message:
+                        {
+                            id: message.body.messageId,
+                            queueName,
+                            forwardedMessage: JSON.stringify(message.body)
+                        },
+                        sentTime: new Date().toISOString(),
+                        headers: {},
+                        //{
+                        //    "MT-Activity-Id :  " | b7219522 - 461df1f1e66c762b.1."
+                        //},
+                        host:
+                        {
+                            machineName: "KYCILAPTOPNEW",
+                            processName: "ConsoleTester",
+                            processId: 28140,
+                            assembly: "ContractManager.WebApi.Host",
+                            assemblyVersion: "1.0.0.0",
+                            frameworkVersion: "3.1.13",
+                            massTransitVersion: "7.2.2.0",
+                            operatingSystemVersion: "Microsoft Windows NT 10.0.19042.0"
+                        }
+                    };
+                queueSender.sendMessages({
+                    contentType: "application/vnd.masstransit+json",
+                    messageId: uuidv4(),
+                    body: massTranWrappedMsg
+                });
+                // completing the message will remove it from the remote queue or subscription.
+                await queueReceiver.completeMessage(message);
+            }
+
+        }
+
+        await queueReceiver.close();
+    }
+
+    async function main() {
+        // create a Service Bus client using the connection string to the Service Bus namespace
+        const sbClient = new ServiceBusClient(connectionString);
+
+        const serviceBusAdministrationClient = new ServiceBusAdministrationClient(connectionString);
+
+        const destQueue = 'light.easy.web.log.messaging.forwardmessageconsumer';
+
+        // await deleteAllMessagesInQueue(sbClient, destQueue);
+        // return;
+
+        for await (const queue of serviceBusAdministrationClient.listQueues()) {
+            console.log(`Queue: ${queue.name}`);
+            if (queue.name === destQueue) {
+                continue;
+            }
+
+            await processQueue(sbClient, destQueue, queue.name, null);
+            await processQueue(sbClient, destQueue, queue.name, 'deadLetter');
+        }
+
+        await sbClient.close();
+    }
+
+    // call the main function
+    main().catch((err) => {
+        console.log("Error occurred: ", err);
+        process.exit(1);
+    });
   cleanup.sh: |
     #!/bin/bash
     apt update
-    apt install python pip curl redis-tools -y
+    apt install python pip curl nodejs redis-tools -y
     pip install -U elasticsearch-curator
 
     export PATH=/root/.local/bin:$PATH
@@ -25,6 +137,11 @@ data:
 
     # Clean expiered Tokens in SSO
     curl --silent "https://easy4-sso.tradelight.net/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=frequent" > /dev/null 2>&1
+
+    # Log and clean Azure Service Bus
+    npm install @azure/service-bus
+    npm install @azure/arm-servicebus
+    node /usr/local/asb_clean.js
 
     # Clean sql server tables
     pip install mssql-cli
@@ -89,6 +206,13 @@ spec:
                     secretKeyRef:
                       name: easy4-test-secrets
                       key: SSO_CRON_KEY
+              - name: ASB_CON_STR
+                valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: ASB_CON_STR
+              - name: DEBIAN_FRONTEND
+                value: nonintercative
               - name: ELASTIC_USERNAME
                 value: "elastic"
               - name: ELASTIC_PASSWORD
