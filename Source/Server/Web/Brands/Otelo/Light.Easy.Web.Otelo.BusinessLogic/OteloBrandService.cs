@@ -272,7 +272,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// </summary>
         /// <param name="operation"></param>
         /// <returns></returns>
-        public async Task<OrderDTO> OrderAsync(OperationContext context)
+        public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
             var process = context.Model as ProcessDTO;
 
@@ -406,7 +406,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             AuthToken token = null;
 
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
                 t.Wait();
@@ -422,7 +423,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             AuthToken token = null;
 
-            if (data.orderType == EOrderType.updateContract || data.orderType == EOrderType.service)
+            if (data.orderType == EOrderType.updateContract || data.orderType == EOrderType.service || data.orderType == EOrderType.belatedMnp)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.login.Username }));
                 t.Wait();

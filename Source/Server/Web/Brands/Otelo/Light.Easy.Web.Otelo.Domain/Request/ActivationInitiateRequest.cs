@@ -49,6 +49,12 @@
                 this.AuthRequired = true;
                 this.Method = System.Net.Http.HttpMethod.Put;
             }
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService)
+            {
+                this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariffoption/cancel/initiate?channel={OteloBaseRequest.Channel}";
+                this.AuthRequired = true;
+                this.Method = System.Net.Http.HttpMethod.Put;
+            }
         }
     }
 }

@@ -424,7 +424,7 @@
 
             context.Model = p.Orders[0];
 
-            var resAct = await brandOtelo.OrderAsync(context);
+            var resAct = await brandOtelo.InitiateAsync(context);
 
             /*
             var resAct = brandOtelo.ActivationIntiate(context);

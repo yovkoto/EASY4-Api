@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
+    using System;
 
     public class MnpDTO : Mnp
     {
@@ -14,10 +15,14 @@
 
         public string CustomerNumber { get; set; }
 
-        public string ToBePorted { get; set; }
+        public string PortingNumber { get; set; }
 
         public bool PortingConsent { get; set; }
 
-        public EPortationType Type { get; set; }
+        public EPortationType PortingType { get; set; }
+
+        public DateTime? PortingDate { get; set; }
+
+        public bool Consent { get; set; }
     }
 }

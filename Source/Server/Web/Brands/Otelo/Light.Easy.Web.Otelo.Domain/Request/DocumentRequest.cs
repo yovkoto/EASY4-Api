@@ -22,13 +22,15 @@
                 this.Url = $"/product-order-mnp/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
             }
             else if (data.orderType == EOrderType.belatedMnp)
-                this.Url = $"/customers/$msisdn/belated-porting/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
+                this.Url = $"/customers/{data.login.Username}/belated-porting/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
             else if (data.orderType == EOrderType.updateContract)
             {
                 this.Url = $"/customers/{data.login.Username}/booked-products/tariff/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
             }
             else if (data.orderType == EOrderType.service)
                 this.Url = $"/customers/{data.login.Username}/booked-products/tariffoption/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
+            else if (data.orderType == EOrderType.serviceCancel)
+                this.Url = $"/customers/{data.login.Username}/booked-products/tariffoption/cancel/{data.processId}/documents?channel={OteloBaseRequest.Channel}";
 
             //this.model = data;
             this.Method = System.Net.Http.HttpMethod.Get;

@@ -79,7 +79,7 @@
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 return ((OteloBrandService)this.brandService)
-                    .OrderAsync(context.Unwrap()).GetAwaiter().GetResult();
+                    .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -109,7 +109,7 @@
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 return ((OteloBrandService)this.brandService)
-                    .OrderAsync(context.Unwrap()).GetAwaiter().GetResult();
+                    .InitiateAsync(context.Unwrap()).GetAwaiter().GetResult();
             },
             context,
             null);

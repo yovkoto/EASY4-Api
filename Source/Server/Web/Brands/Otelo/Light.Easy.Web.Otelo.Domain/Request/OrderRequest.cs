@@ -109,6 +109,9 @@
                     BirthDate = data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
+                if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+                    order.Mnp.Msisdn = data.Mnp.PortingNumber;
+
                 if (data.Mnp.DifferentCustomer)
                 {
                     order.Mnp.Firstname = data.Mnp.Customer.Firstname;
@@ -152,7 +155,9 @@
                 // 2021-07-20 sm for PUc and PUA
                 // 2021-07-29 sm but not for portation
                 // 2021-10-02 sm not for vvl or tw
-                if(!data.IsUpdateContract() && data.ActivationType != EActivationType.portDefault)
+                // 2021-10-11 sm not for belatedPorting
+                if (!data.IsUpdateContract() && data.ActivationType != EActivationType.portDefault
+                    && data.ActivationType != EActivationType.belatedPorting)
                     order.RetailerIdentification = new Model.Customer.Identification()
                     {
                         Authority = data.Customer.Ident.Authority,

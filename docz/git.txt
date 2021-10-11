@@ -5,7 +5,7 @@ git checkout Test && git rebase Dev && git push && git checkout Dev
 
 git checkout Prod && git rebase Test && git push && git checkout Dev
 
-
+git remote update origin --prune
 
 2021-09-23T10:37:36.596Z
 

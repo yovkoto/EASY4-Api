@@ -12,6 +12,7 @@
         bookService = 64,
         creditDebitChange = 128,
         partnerCardPortation = 256,
-        belatedPorting = 512
+        belatedPorting = 512,
+        removeService = 1024
     }
 }

@@ -25,12 +25,25 @@
                 data.Consent = null;
                 this.Url = $"/customers/{data.Msisdn}/booked-products/tariffoption/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService)
+            {
+                this.AuthRequired = true;
+                data.Consent = null;
+                this.Url = $"/customers/{data.Msisdn}/booked-products/tariffoption/cancel/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
+            }
+            else if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+            {
+                this.AuthRequired = true;
+                data.Consent = null;
+                this.Url = $"/customers/{data.Msisdn}/belated-porting/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
+            }
             else
             {
                 this.Url = $"/preactive-card/{data.Msisdn}/activation/{data.ProcessId}/confirm?channel={OteloBaseRequest.Channel}";
             }
 
             this.Method = System.Net.Http.HttpMethod.Post;
+
             this.Model = data;
         }
     }
