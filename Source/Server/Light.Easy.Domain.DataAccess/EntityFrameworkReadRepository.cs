@@ -44,7 +44,7 @@
         public virtual IEnumerable<TEntity> Get()
         {
             using var dbContext = this.GetDbContext();
-            return this.GetQueryable(dbContext).ToArray();
+            return this.Query().ToArray();
         }
 
         /// <inheritdoc/>
@@ -54,19 +54,13 @@
 
             Expression<Func<TEntity, bool>> expression = e => this.GetKey(e).CompareTo(key) == 0;
 
-            return this.GetQueryable(dbContext).SingleOrDefault(expression.Compile());
+            return this.Query().SingleOrDefault(expression.Compile());
         }
 
         /// <inheritdoc/>
         public virtual IQueryable<TEntity> Query()
         {
-            return this.GetQueryable(this.GetDbContext());
-        }
-
-        /// <inheritdoc/>
-        protected virtual IQueryable<TEntity> GetQueryable(TContext context)
-        {
-            return this.GetEntities(context);
+            return this.GetEntities(this.GetDbContext()).AsQueryable();
         }
     }
 }

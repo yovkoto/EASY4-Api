@@ -15,7 +15,8 @@
         {
             var settings = GetSwaggerSettings(config);
 
-            string disco = config.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument") + "/.well-known/openid-configuration";
+            string disco = config.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
+
             if (settings.Version != null)
             {
                 services.AddSwaggerGen(c =>
@@ -23,42 +24,88 @@
                     c.CustomSchemaIds(type => type.ToString());
 
                     c.SwaggerDoc(settings.Version, settings);
-                    var scheme = new OpenApiSecurityScheme()
+                    var oidcScheme = new OpenApiSecurityScheme()
                     {
                         In = ParameterLocation.Header,
                         Description = "Please insert JWT with Bearer into field",
                         Name = "Authorization",
                         Type = SecuritySchemeType.OpenIdConnect,
-                        OpenIdConnectUrl = new Uri(disco), // https://accounts.google.com/.well-known/openid-configuration
-                        //Flows = new OpenApiOAuthFlows()
-                        //{
-                        //    Implicit = new OpenApiOAuthFlow()
-                        //    {
-                        //        AuthorizationUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/authorize.php?response_type=token id_token"),
-                        //        TokenUrl = new Uri("https://easy4-sso.tradelight.local/simplesaml/module.php/oidc/access_token.php"),
-                        //        Scopes = new Dictionary<string, string>
-                        //        {
-                        //            {"openid", "Oidc standard"},
-                        //            {"vodafone", "Vodafone"}
-                        //        }
-                        //    }
-                        //}
+                        OpenIdConnectUrl = new Uri($"{disco}/.well-known/openid-configuration"), // https://accounts.google.com/.well-known/openid-configuration
                         Extensions = new Dictionary<string, IOpenApiExtension>
                         {
                             { "x-tokenName", new OpenApiString("id_token") }
-                        },
+                        }
                     };
+                    c.AddSecurityDefinition("Oidc", oidcScheme);
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    {
+                     new OpenApiSecurityScheme
+                        {
+                         Reference = new OpenApiReference
+                         {
+                           Type = ReferenceType.SecurityScheme,
+                           Id = "Oidc"
+                         }
+                        },
+                      new string[] { }
+                    }
+                  });
 
-                    c.AddSecurityDefinition("Bearer", scheme);
+                    var schemeOauth = new OpenApiSecurityScheme()
+                    {
+                        In = ParameterLocation.Header,
+                        Description = "Please insert JWT with Bearer into field",
+                        Name = "Authorization",
+                        Type = SecuritySchemeType.OAuth2,
+                        Flows = new OpenApiOAuthFlows()
+                        {
+                            ClientCredentials = new OpenApiOAuthFlow()
+                            {
+                                AuthorizationUrl = new Uri($"{disco}/simplesaml/module.php/oidc/authorize.php"),
+                                TokenUrl = new Uri($"{disco}/simplesaml/module.php/oidc/access_token.php"),
+                                RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/access_token.php"),
+                                Scopes = new Dictionary<string, string>
+                                {
+                                    // {"openid", "Oidc standard"},
+                                    {"vodafone", "Vodafone"}
+                                },
+                            },
+                            Password = new OpenApiOAuthFlow()
+                            {
+                                AuthorizationUrl = new Uri($"{disco}/simplesaml/module.php/oidc/authorize.php"),
+                                TokenUrl = new Uri($"{disco}/simplesaml/module.php/oidc/access_token.php"),
+                                RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/access_token.php"),
+                                Scopes = new Dictionary<string, string>
+                                {
+                                    // {"openid", "Oidc standard"},
+                                    {"vodafone", "Vodafone"}
+                                },
+                            }
+                        }
+                    };
+                    c.AddSecurityDefinition("OAuth2", schemeOauth);
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    {
+                     new OpenApiSecurityScheme
+                        {
+                         Reference = new OpenApiReference
+                         {
+                           Type = ReferenceType.SecurityScheme,
+                           Id = "OAuth2"
+                         }
+                        },
+                      new string[] { }
+                    }
+                    });
 
-                    c.AddSecurityDefinition("Bearer2", new OpenApiSecurityScheme()
+                    /*
+                    c.AddSecurityDefinition("BearerHardcode", new OpenApiSecurityScheme()
                     {
                         In = ParameterLocation.Header,
                         Description = "Please insert JWT with Bearer into field",
                         Name = "Authorization",
                         Type = SecuritySchemeType.ApiKey,
                     });
-
                     c.AddSecurityRequirement(new OpenApiSecurityRequirement {
                     {
                      new OpenApiSecurityScheme
@@ -66,27 +113,15 @@
                          Reference = new OpenApiReference
                          {
                            Type = ReferenceType.SecurityScheme,
-                           Id = "Bearer"
+                           Id = "BearerHardcode"
                          }
                         },
                       new string[] { }
                     }
                   });
-
-                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
-                    {
-                     new OpenApiSecurityScheme
-                        {
-                         Reference = new OpenApiReference
-                         {
-                           Type = ReferenceType.SecurityScheme,
-                           Id = "Bearer2"
-                         }
-                        },
-                      new string[] { }
-                    }
-                  });
+                    */
                 });
+
             }
             return services;
         }

@@ -19,6 +19,22 @@ namespace Light.Easy.Migrations.Log.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.1");
 
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.BusMessageEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("varchar(260)");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("varchar(max)");
+
+                    b.Property<string>("QueueName")
+                        .HasColumnType("varchar(260)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BusMessages", "log");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.LogJournal", b =>
                 {
                     b.Property<int>("Id")
