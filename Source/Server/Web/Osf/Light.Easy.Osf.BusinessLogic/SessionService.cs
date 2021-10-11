@@ -16,12 +16,13 @@
     {
         private readonly OsfSettings settings;
         private readonly ICache cache;
-
-        public SessionService(IOptions<OsfSettings> settings, ICache cache)
+        private readonly HttpClient client;
+        public SessionService(IOptions<OsfSettings> settings, ICache cache, HttpClient client)
         {
             this.settings = settings.Value ?? throw new ArgumentNullException(nameof(settings));
             this.cache = cache;
-        }
+            this.client = client;
+    }
 
         public async Task<ResponseCacheModel> FindSession(string id)
         {
@@ -36,6 +37,7 @@
 
         public async Task<ResponseCacheModel> SetSession(string id)
         {
+            //var client = this.clientFactory.CreateClient(nameof(SessionService));
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Post,

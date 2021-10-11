@@ -1,22 +1,22 @@
 ﻿namespace Light.Easy.Osf.Domain.Common.Interfaces
 {
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Utils;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
+ 
 
     public interface IApiResponse
     {
-        OsfErrorRequestModel Error { get; set; }
+        ApiError Error { get; set; }
         bool Ok { get; set; }
-        public object ActionResult { get; set; }
+        public object Data { get; set; }
+        NetResult Result { get; set; }
     }
 
     public class ApiResponse : NetResult, IApiResponse
     {
-        public OsfErrorRequestModel Error { get; set; }
+        public ApiError Error { get; set; }
         public bool Ok { get; set; }
-        public object ActionResult { get; set; }
+        public object Data { get; set; }
+        public NetResult Result { get; set; }
     }
 }

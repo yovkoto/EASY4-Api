@@ -59,6 +59,11 @@
 
                 sb.AppendLine($"StatusCode: {context.Response?.StatusCode}");
 
+                string responseError = nameof(responseError);
+                string validError = nameof(validError);
+                sb.AppendLine($"{responseError}: { context.Response?.HttpContext?.Items?[responseError]}");
+                sb.AppendLine($"{validError}: { context.Response?.HttpContext?.Items?[validError]}");
+
                 if (context.Response?.StatusCode > 299)
                 {
                     this.logger.LogError(sb.ToString());

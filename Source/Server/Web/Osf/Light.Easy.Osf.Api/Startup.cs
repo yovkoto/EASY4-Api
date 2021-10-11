@@ -5,9 +5,11 @@
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
 
@@ -44,12 +46,21 @@
                     .AddScoped<IPcatExService, PcatExService>();
 
             services.AddControllers().AddXmlDataContractSerializerFormatters();
+            services.AddControllers()
+                    .ConfigureApiBehaviorOptions(options =>
+                    {
+                        options.SuppressModelStateInvalidFilter = true;
+                    });
+
+            services.AddHttpClient<HttpHelperService>();
+            services.AddHttpClient<SessionService>();
+            //services.AddHttpClient("HttpHelperService");
+            // services.AddHttpClient("SessionService");
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
-
             this.ConfigureBase(app, env);
         }
     }

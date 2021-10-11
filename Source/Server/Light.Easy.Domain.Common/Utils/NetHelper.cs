@@ -10,6 +10,7 @@
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
+    using System.Threading.Tasks;
 
     public class NetHelper
     {
@@ -32,8 +33,6 @@
 
         public static NetResult Run(NetRequest net)
         {
-            //ContainerContext.Current.Logger.Information("neth: " + net.Url);
-
             NetResult res = new NetResult()
             {
                 Request = net
@@ -103,8 +102,6 @@
             }
             catch (WebException wex)
             {
-                //ContainerContext.Current.Logger.Error(wex, "");
-
                 res.Status = wex.Status;
 
                 response = wex.Response as HttpWebResponse;
@@ -201,6 +198,54 @@
         //        return cookieContainer;
         //    }
         //}
+
+        public static async Task<NetResult> RunClientAsync(NetRequest net, HttpClient client)
+        {
+            NetResult res = new NetResult()
+            {
+                Request = net
+            };
+
+            var url = new Uri(net.Url);
+            foreach (var h in net.Headers)
+            {
+                client.DefaultRequestHeaders.Add(h.Key, h.Value);
+            }
+            client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
+            client.DefaultRequestHeaders.Accept.Add(
+                new MediaTypeWithQualityHeaderValue(net.ContentType ?? Constants.HttpContentType.ApplicationJson));
+            if (net.TrustSsl)
+            {
+                System.Net.ServicePointManager.ServerCertificateValidationCallback =
+                   ((sender, certificate, chain, sslPolicyErrors) => true);
+            }
+
+            HttpResponseMessage response = null;
+            if (net.Method == HttpMethod.Get)
+            {
+                response = await client.GetAsync(url);
+            }
+            else if (net.Method == HttpMethod.Post)
+            {
+                var json = JsonConvert.SerializeObject(net.Data);
+                var data = new StringContent(json);
+                response = await client.PostAsync(net.Url, data);
+
+            };
+            if (response.IsSuccessStatusCode)
+            {
+                res.StatusCode = response.StatusCode;
+                res.Raw = await response.Content.ReadAsStringAsync();
+            }
+            else
+            {
+                res.Raw = response.Content.ReadAsStringAsync().Result;
+                res.StatusCode = response.StatusCode;
+            }
+
+            res.Ended = DateTime.UtcNow;
+            return res;
+        }
     }
 
     public class NetPath
@@ -265,6 +310,8 @@
         public string Raw { get; set; }
 
         public HttpWebResponse Response { get; set; }
+
+        public HttpResponseMessage ResponseClient { get; set; }
 
         public HttpStatusCode StatusCode { get; set; }
 

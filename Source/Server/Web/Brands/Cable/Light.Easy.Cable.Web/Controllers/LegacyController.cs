@@ -2,18 +2,14 @@
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
-    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
     using System.Threading.Tasks;
-
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     public class LegacyController : ApiController
@@ -26,22 +22,23 @@
         }
 
         [HttpGet("[action]")] ///legacy/serviceaddresses
-        public ActionResult ServiceAddresses([FromQuery] Light.Easy.Cable.Domain.Model.Address model)
+        public async Task<IActionResult> ServiceAddresses([FromQuery] Light.Easy.Cable.Domain.Model.Address model)
         {
-            var res = this.cableService.GetAddress(new OperationContext()
+            return await EasyWrapper<ServiceAddresses>.RunAuto<ServiceAddresses, object>(() =>
             {
-                Model = model
-            });
-
-            if (res == null)
-            {
-                return BadRequest(); // Here is one return type
-            }
-            if (res.Error?.ApiError != null)
-            {
-                return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
-            }
-            return Ok(res.serviceAddresses);
+                return this.cableService.GetAddress(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                    try
+                    {
+                        c.Model = model;
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Cable.CableMissingAddress, ex);
+                    }
+                })).GetAwaiter().GetResult();
+            },
+            null, null);
         }
 
         [HttpGet("[action]")] ///legacy/portfolio
@@ -61,8 +58,6 @@
 
         }
 
-        //[ProducesResponseType(typeof(Address), (int)HttpStatusCode.OK)]
-        //[ProducesResponseType((int)HttpStatusCode.BadRequest)]
         [HttpGet("[action]")] ///legacy/marketability
         public object Marketability([FromQuery] Address model)
         {

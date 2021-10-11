@@ -2,7 +2,9 @@
 {
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.Settings;

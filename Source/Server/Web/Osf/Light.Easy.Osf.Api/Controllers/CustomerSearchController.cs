@@ -4,9 +4,12 @@
     using System.Net;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Microsoft.AspNetCore.Mvc;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerSearchController : ApiController
     {
@@ -45,18 +48,19 @@
         //  => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
 
         [HttpGet(GetLegacyCableUrl)] // /customersearch/search/legacy/cable?
+        [ValidateModel]
         public async Task<IActionResult> Cable([FromQuery] CustomerLegacyCableRequestModel model)
         {
             var res = await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
             if (res == null)
             {
-                return BadRequest(); // Here is one return type
+                throw new EasyException(ErrorCodes.Container.Osf.OsfMapsNull); // Here is one return type
             }
             if (res.Error != null)
             {
-                return StatusCode(Int32.Parse(res.Error.code), $"{res.Error.message}{res.Error.reason}");
+                return StatusCode(res.Error.Status, res.Error);
             }
-            return Ok(res.ActionResult);
+            return Ok(res.Data);
         }
     }
 
