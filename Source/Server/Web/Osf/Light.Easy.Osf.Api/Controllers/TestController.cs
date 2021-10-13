@@ -20,6 +20,7 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.PcatEx;
+    using static Light.Easy.Domain.Shared.Utils.NetHelper;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
@@ -199,17 +200,6 @@ namespace Light.Easy.Osf.Api.Controllers
             var correlationId = model.CorrelationId;
             var query = string.Empty;
             var jsonPostModel = JsonConvert.SerializeObject(postModel);
-            var target = string.Empty;
-
-            if (!String.IsNullOrEmpty(model.Target))
-            {
-                var urlarr = api.Url.Split("/");
-                target = api.Url.Replace(urlarr[2], model.Target.Split("/")[2]);
-            }
-            else
-            {
-                target = api.Url;
-            }
 
             if (!String.IsNullOrEmpty(model.Value))  //for header params model
             {
@@ -272,7 +262,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Post,
-                Url = $"{target}/{url}?{query}originator={originator}&correlationId={correlationId}",
+                Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
                 Headers = new Dictionary<string, string>() {
                     { "Authorization", $"Bearer {a.Token.Token}" },
                     { "x-api-key", api.ApiKey }
@@ -309,18 +299,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var originator = model.Originator;
             var correlationId = model.CorrelationId;
             var query = string.Empty;
-            var target = string.Empty;
-
-            if (!String.IsNullOrEmpty(model.Target))
-            {
-                var urlarr = api.Url.Split("/");
-                target = api.Url.Replace(urlarr[2], model.Target.Split("/")[2]);
-            }
-            else
-            {
-                target = api.Url;
-            }
-
+ 
             if (!String.IsNullOrEmpty(model.Value))  //for header params model
             {
                 var fields = model.Value.Split(';');
@@ -365,7 +344,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var res = NetHelper.Run(new NetRequest()
             {
                 Method = HttpMethod.Get,
-                Url = $"{target}/{url}?{query}originator={originator}&correlationId={correlationId}",
+                Url = $"{api.Url}/{url}?{query}originator={originator}&correlationId={correlationId}",
                 Headers = new Dictionary<string, string>() {
                 { "Authorization", $"Bearer {a.Token.Token}" },
                 { "x-api-key", api.ApiKey }
@@ -418,7 +397,7 @@ namespace Light.Easy.Osf.Api.Controllers
         // prod, preprod, dev or test
         public string Env { get; set; }
 
-        public string Target { get; set; }
+        //public string Target { get; set; }
 
         // id to be checked
         public string Value { get; set; }
