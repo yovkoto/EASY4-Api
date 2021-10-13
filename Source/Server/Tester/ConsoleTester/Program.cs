@@ -42,7 +42,6 @@
 
             using (var db = new EpmDbContext(configuration))
             {
-                
                 //var prod = db.Products.Take(5);
 
                 var con = db.Database.GetDbConnection();
@@ -75,7 +74,7 @@
                 }
 
                 var tab = (new BulkManager()).Run<Product>(db);
-                
+
                 Console.WriteLine("Inserts " + tab.Inserts.Count);
                 Console.WriteLine("Updates " + tab.Updates.Count);
 
@@ -83,13 +82,13 @@
                 Console.WriteLine("key");
             }
 
-                //Task.Run(() => MainBase(args));
+            //Task.Run(() => MainBase(args));
 
-                //Task.Delay(10 * 1000).Wait();
+            //Task.Delay(10 * 1000).Wait();
 
-                //SendAzure().Wait();
+            //SendAzure().Wait();
 
-                MainAsync();
+            MainAsync();
 
             host.StartAsync().Wait();
 
@@ -219,11 +218,11 @@
                         await sender.SendMessageAsync(m);
                     }
 
-                  //  ServiceBusReceiver receiver = client.CreateReceiver(topicName);
-                  //  ServiceBusReceivedMessage receivedMessage = await receiver.ReceiveMessageAsync();
+                    //  ServiceBusReceiver receiver = client.CreateReceiver(topicName);
+                    //  ServiceBusReceivedMessage receivedMessage = await receiver.ReceiveMessageAsync();
 
                     // get the message body as a string
-                   // string body = receivedMessage.Body.ToString();
+                    // string body = receivedMessage.Body.ToString();
 
                     Console.WriteLine($"Sent a single message to the topic: {topicName}");
                 }
@@ -246,7 +245,8 @@
                 }
                 */
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Console.WriteLine(e);
             }
         }

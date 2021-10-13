@@ -4,9 +4,8 @@ metadata:
   name: static-files
 data:
   asb_clean.js: |
-    const { ServiceBusClient, ServiceBusMessage, ServiceBusAdministrationClient } = require("@azure/service-bus");
+    const { delay, isServiceBusError, ServiceBusClient, ServiceBusMessage, ServiceBusAdministrationClient } = require("@azure/service-bus");
     const {
-        v1: uuidv1,
         v4: uuidv4,
     } = require('uuid');
 
@@ -20,29 +19,16 @@ data:
         const queueReceiver = sbClient.createReceiver(queueName, { receiveMode: "peekLock", subQueueType: subQueueType });
         const queueSender = sbClient.createSender(destQueue);
 
-        let allMessages = [];
+        try {
+            const subscription = queueReceiver.subscribe({
+                // After executing this callback you provide, the receiver will remove the message from the queue if you
+                // have not already settled the message in your callback.
+                // You can disable this by passing `false` to the `autoCompleteMessages` option in the `subscribe()` method.
+                // If your callback _does_ throw an error before the message is settled, then it will be abandoned.
+                processMessage: async (message) => {
+                    console.log(`Received message: '${JSON.stringify(message.body)}'`);
 
-        console.log(`Receiving 10 messages...`);
-
-        while (allMessages.length < 10) {
-            // NOTE: asking for 10 messages does not guarantee that we will return
-            // all 10 at once so we must loop until we get all the messages we expected.
-            const messages = await queueReceiver.receiveMessages(10, {
-                maxWaitTimeInMs: 0
-            });
-
-            if (!messages.length) {
-                console.log("No more messages to receive");
-                break;
-            }
-
-            console.log(`Received ${messages.length} messages`);
-            allMessages.push(...messages);
-
-            for (let message of messages) {
-                console.log(`Message: '${JSON.stringify(message.body)}'`);
-                //message.body.destinationAddress = `sb://easy4-test.servicebus.windows.net/${destQueue}`;
-                const massTranWrappedMsg =
+                    const massTranWrappedMsg =
                     {
                         sourceAddress: "sb://easy4-test.servicebus.windows.net/KYCILAPTOPNEWw_ConsoleTester_bus_yyyoyyyxieyyuyg7bdczeawafu?autodelete:300",
                         destinationAddress: `sb://easy4-test.servicebus.windows.net/${destQueue}`,
@@ -51,39 +37,61 @@ data:
                         ],
                         message:
                         {
-                            id: message.body.messageId,
+                            id: message.messageId,
                             queueName,
+                            queueType: subQueueType,
                             forwardedMessage: JSON.stringify(message.body)
                         },
-                        sentTime: new Date().toISOString(),
-                        headers: {},
-                        //{
-                        //    "MT-Activity-Id :  " | b7219522 - 461df1f1e66c762b.1."
-                        //},
-                        host:
-                        {
-                            machineName: "KYCILAPTOPNEW",
-                            processName: "ConsoleTester",
-                            processId: 28140,
-                            assembly: "ContractManager.WebApi.Host",
-                            assemblyVersion: "1.0.0.0",
-                            frameworkVersion: "3.1.13",
-                            massTransitVersion: "7.2.2.0",
-                            operatingSystemVersion: "Microsoft Windows NT 10.0.19042.0"
-                        }
+                        sentTime: new Date().toISOString()
                     };
-                queueSender.sendMessages({
-                    contentType: "application/vnd.masstransit+json",
-                    messageId: uuidv4(),
-                    body: massTranWrappedMsg
-                });
-                // completing the message will remove it from the remote queue or subscription.
-                await queueReceiver.completeMessage(message);
-            }
+                    queueSender.sendMessages({
+                        contentType: "application/vnd.masstransit+json",
+                        messageId: uuidv4(),
+                        body: massTranWrappedMsg
+                    });
 
+                    // completing the message will remove it from the remote queue or subscription.
+                    await queueReceiver.completeMessage(message);
+                },
+                // This callback will be called for any error that occurs when either in the receiver when receiving the message
+                // or when executing your `processMessage` callback or when the receiver automatically completes or abandons the message.
+                processError: async (args) => {
+                    console.log(`Error from source ${args.errorSource} occurred: `, args.error);
+
+                    // the `subscribe() call will not stop trying to receive messages without explicit intervention from you.
+                    if (isServiceBusError(args.error)) {
+                        switch (args.error.code) {
+                            case "MessagingEntityDisabled":
+                            case "MessagingEntityNotFound":
+                            case "UnauthorizedAccess":
+                                // It's possible you have a temporary infrastructure change (for instance, the entity being
+                                // temporarily disabled). The handler will continue to retry if `close()` is not called on the subscription - it is completely up to you
+                                // what is considered fatal for your program.
+                                console.log(
+                                    `An unrecoverable error occurred. Stopping processing. ${args.error.code}`,
+                                    args.error
+                                );
+                                await subscription.close();
+                                break;
+                            case "MessageLockLost":
+                                console.log(`Message lock lost for message`, args.error);
+                                break;
+                            case "ServiceBusy":
+                                // choosing an arbitrary amount of time to wait.
+                                await delay(1000);
+                                break;
+                        }
+                    }
+                }
+            });
+
+            // Waiting long enough before closing the receiver to receive messages
+            console.log(`Receiving messages for 10 seconds before exiting...`);
+            await delay(10000);
+        } finally {
+            console.log(`Closing...`);
+            await queueReceiver.close();
         }
-
-        await queueReceiver.close();
     }
 
     async function main() {
@@ -94,20 +102,19 @@ data:
 
         const destQueue = 'light.easy.web.log.messaging.forwardmessageconsumer';
 
-        // await deleteAllMessagesInQueue(sbClient, destQueue);
-        // return;
-
-        for await (const queue of serviceBusAdministrationClient.listQueues()) {
-            console.log(`Queue: ${queue.name}`);
-            if (queue.name === destQueue) {
-                continue;
+        try {
+            for await (const queue of serviceBusAdministrationClient.listQueues()) {
+                console.log(`Queue: ${queue.name}`);
+                if (queue.name === destQueue) {
+                    continue;
+                }
+                await processQueue(sbClient, destQueue, queue.name, null); // normal (Active) msgs
+                await processQueue(sbClient, destQueue, queue.name, 'deadLetter'); // dead msgs
             }
-
-            await processQueue(sbClient, destQueue, queue.name, null);
-            await processQueue(sbClient, destQueue, queue.name, 'deadLetter');
         }
-
-        await sbClient.close();
+        finally {
+            await sbClient.close();
+        }
     }
 
     // call the main function

@@ -30,6 +30,9 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.Property<string>("QueueName")
                         .HasColumnType("varchar(260)");
 
+                    b.Property<int>("QueueType")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("BusMessages", "log");

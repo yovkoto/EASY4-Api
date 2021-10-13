@@ -16,11 +16,12 @@ namespace Bibeto.Sql.Bulk
 
     public class BulkManager
     {
-        public DbTable<T> Run<T>(DbContext context) {
+        public DbTable<T> Run<T>(DbContext context)
+        {
             var t = context.GetInfo<T>();
 
             var all = context.ChangeTracker.Entries();
-            
+
             t.Apply(context, all);
 
             var commands = string.Join("\n\r", t.Scripts);
@@ -29,8 +30,11 @@ namespace Bibeto.Sql.Bulk
             var con = context.Database.GetDbConnection();
             var cmd = con.CreateCommand();
             cmd.CommandText = commands;
-            if(con.State != System.Data.ConnectionState.Open)
+            if (con.State != System.Data.ConnectionState.Open)
+            {
                 con.Open();
+            }
+
             cmd.CommandTimeout = 3000;
             cmd.ExecuteNonQuery();
 
@@ -40,7 +44,7 @@ namespace Bibeto.Sql.Bulk
 
     public static class DbContextExtensions
     {
-        public static DbTable<T> GetInfo<T>(this DbContext context) 
+        public static DbTable<T> GetInfo<T>(this DbContext context)
         {
             var type = typeof(T);
 
@@ -98,8 +102,10 @@ namespace Bibeto.Sql.Bulk
                     {
                         res.Add(p.Name, value == null ? null : ((DateTime)value).ToString(Defaults.DateTimeFormatIso));
                     }
-                    else 
+                    else
+                    {
                         res.Add(p.Name, value == null ? null : value.ToString());
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -143,7 +149,7 @@ namespace Bibeto.Sql.Bulk
 
         public string Allias { get; private set; }
 
-        public DbTable(string name, 
+        public DbTable(string name,
             string schema,
             string allias = null)
         {
@@ -156,24 +162,28 @@ namespace Bibeto.Sql.Bulk
             this.Columns = new List<DbColumn>();
         }
 
-        public void AddColumn(DbColumn column) {
+        public void AddColumn(DbColumn column)
+        {
             this.Columns.Add(column);
         }
 
-        public string ToSqlCreate(string allias = null) {
+        public string ToSqlCreate(string allias = null)
+        {
             return $"CREATE TABLE [${(string.IsNullOrEmpty(allias) ? this.Name : allias)}] (${string.Join(",", this.Columns.Select(x => x.ToString()))});";
         }
 
-        string GetSqlInsert(T data, string allias = null) 
+        string GetSqlInsert(T data, string allias = null)
         {
             var props = data.ToListOfPropertyNames<T>();
 
             var key = this.Columns.Where(x => x.IsPrimaryKey).FirstOrDefault();
 
             if (key.ValueGenerated)
+            {
                 props.Remove(key.FieldName);
+            }
 
-            var cols = string.Join(", ", this.Columns.Where(x=> props.Contains(x.FieldName)).Select(x => x.KeyForName).ToList());
+            var cols = string.Join(", ", this.Columns.Where(x => props.Contains(x.FieldName)).Select(x => x.KeyForName).ToList());
             var vals = string.Join(", ", this.Columns.Where(x => props.Contains(x.FieldName)).Select(x => x.KeyForValue).ToList());
             var sql = $"INSERT INTO {this.Schema}.{(string.IsNullOrEmpty(allias) ? this.Name : allias)}({cols}) VALUES({vals});";
 
@@ -184,17 +194,19 @@ namespace Bibeto.Sql.Bulk
 
         string GetSqlUpdate(DbContext context, EntityEntry entry, string allias = null)
         {
-            T obj = (T) entry.Entity;
+            T obj = (T)entry.Entity;
 
             var sql = $"UPDATE {this.Schema}.{this.Name} SET ";
             List<string> toUpdate = new List<string>();
 
-            var key = this.Columns.Where(x=>x.IsPrimaryKey).First();
+            var key = this.Columns.Where(x => x.IsPrimaryKey).First();
 
             foreach (var c in this.Columns)
             {
                 if (c.FieldName == key.FieldName)
+                {
                     continue;
+                }
 
                 object newVal = context.Entry(entry.Entity).Property(c.FieldName).CurrentValue;
                 object oldVal = context.Entry(entry.Entity).Property(c.FieldName).OriginalValue;
@@ -202,7 +214,9 @@ namespace Bibeto.Sql.Bulk
                 bool changed = false;
 
                 if (newVal != null && oldVal != null && newVal.ToString() != oldVal.ToString())
+                {
                     changed = true;
+                }
                 else if (newVal != null && oldVal == null)
                 {
                     changed = true;
@@ -212,12 +226,14 @@ namespace Bibeto.Sql.Bulk
                     changed = true;
                 }
 
-                if(changed)
+                if (changed)
+                {
                     toUpdate.Add($"{c.KeyForName} = {c.KeyForValue}");
+                }
             }
 
             sql += string.Join(",", toUpdate);
-            sql += " WHERE " + key.KeyForName + " = " + key.KeyForValue + ";"; 
+            sql += " WHERE " + key.KeyForName + " = " + key.KeyForValue + ";";
 
             this.ApplyValues(obj, ref sql);
 
@@ -229,7 +245,9 @@ namespace Bibeto.Sql.Bulk
             foreach (var m in modified)
             {
                 if (m.Entity.GetType() != typeof(T))
+                {
                     continue;
+                }
 
                 if (m.State == EntityState.Added)
                 {
@@ -252,7 +270,9 @@ namespace Bibeto.Sql.Bulk
 
                 // it is possible that we have an property in the entity which is not present in the db
                 if (c == null)
+                {
                     continue;
+                }
 
                 sql = sql.Replace(c.KeyForValue, v.Value == null ? "NULL" : $"'{v.Value}'");
             }
@@ -263,7 +283,8 @@ namespace Bibeto.Sql.Bulk
     {
         IProperty property;
 
-        public DbColumn(IProperty property) {
+        public DbColumn(IProperty property)
+        {
             this.property = property;
         }
 

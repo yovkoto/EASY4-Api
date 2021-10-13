@@ -10,7 +10,9 @@
         {
             this.CreateMap<JournalBusRequest, LogJournal>().ReverseMap();
             this.CreateMap<Domain.Messages.ForwardedBusMessage, BusMessageEntity>()
-                .ForMember(src => src.Message, dst => dst.MapFrom(d => d.ForwardedMessage)).ReverseMap();
+                .ForMember(src => src.Message, dst => dst.MapFrom(d => d.ForwardedMessage))
+                .ForMember(src => src.QueueType, dst => dst.MapFrom(d => d.QueueType == "deadLetter" ? EBusQueueType.Dead : EBusQueueType.Normal))
+                .ReverseMap();
         }
     }
 }
