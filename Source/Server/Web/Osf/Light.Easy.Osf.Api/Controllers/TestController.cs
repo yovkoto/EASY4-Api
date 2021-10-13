@@ -25,20 +25,6 @@ namespace Light.Easy.Osf.Api.Controllers
     [Route("[controller]")]
     public class TestController : EasyBaseController
     {
-        public enum Environments
-        {
-            test = 1,
-            dev = 2,
-            preprod = 3,
-            prod = 4
-        }
-        public enum EndPoints
-        {
-            CustomerSearch = 1,
-            InstalledBase = 2,
-            PcatExport = 3
-        }
-
         private readonly ISessionService sessionService;
 
         private Dictionary<Environments, RemoteAuth> auth = new Dictionary<Environments, RemoteAuth>();
@@ -64,26 +50,26 @@ namespace Light.Easy.Osf.Api.Controllers
             if (results != null)
             {
                 var obj = results.ToObject<OsfSettings>();
-                this.auth.Add(Environments.prod, new RemoteAuth()
+                this.auth.Add(Environments.Prod, new RemoteAuth()
                 {
                     Url = obj.Session.Url,
                     ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
                     Auth = obj.Session.Headers["Authorization"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.prod, EndPoints.CustomerSearch), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Prod, EndPoints.CustomerSearch), new RemoteApi()
                 {
                     Url = obj.CustomerSearch.Url,
                     ApiKey = obj.CustomerSearch.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.prod, EndPoints.InstalledBase), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Prod, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.prod, EndPoints.PcatExport), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Prod, EndPoints.PcatExport), new RemoteApi()
                 {
                     Url = obj.PcatExport.Url,
                     ApiKey = obj.PcatExport.Headers["x-api-key"]
@@ -94,26 +80,26 @@ namespace Light.Easy.Osf.Api.Controllers
             if (results != null)
             {
                 var obj = results.ToObject<OsfSettings>();
-                this.auth.Add(Environments.test, new RemoteAuth()
+                this.auth.Add(Environments.Test, new RemoteAuth()
                 {
                     Url = obj.Session.Url,
                     ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
                     Auth = obj.Session.Headers["Authorization"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.test, EndPoints.CustomerSearch), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Test, EndPoints.CustomerSearch), new RemoteApi()
                 {
                     Url = obj.CustomerSearch.Url,
                     ApiKey = obj.CustomerSearch.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.test, EndPoints.InstalledBase), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Test, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.test, EndPoints.PcatExport), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Test, EndPoints.PcatExport), new RemoteApi()
                 {
                     Url = obj.PcatExport.Url,
                     ApiKey = obj.PcatExport.Headers["x-api-key"]
@@ -124,26 +110,26 @@ namespace Light.Easy.Osf.Api.Controllers
             if (results != null)
             {
                 var obj = results.ToObject<OsfSettings>();
-                this.auth.Add(Environments.dev, new RemoteAuth()
+                this.auth.Add(Environments.Dev, new RemoteAuth()
                 {
                     Url = obj.Session.Url,
                     ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
                     Auth = obj.Session.Headers["Authorization"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.dev, EndPoints.CustomerSearch), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Dev, EndPoints.CustomerSearch), new RemoteApi()
                 {
                     Url = obj.CustomerSearch.Url,
                     ApiKey = obj.CustomerSearch.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.dev, EndPoints.InstalledBase), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Dev, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.dev, EndPoints.PcatExport), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.Dev, EndPoints.PcatExport), new RemoteApi()
                 {
                     Url = obj.PcatExport.Url,
                     ApiKey = obj.PcatExport.Headers["x-api-key"]
@@ -154,26 +140,26 @@ namespace Light.Easy.Osf.Api.Controllers
             if (results != null)
             {
                 var obj = results.ToObject<OsfSettings>();
-                this.auth.Add(Environments.preprod, new RemoteAuth()
+                this.auth.Add(Environments.PreProd, new RemoteAuth()
                 {
                     Url = obj.Session.Url,
                     ClientId = obj.Session.Data.ToString().Split('&')[1].Split("=")[1],
                     Auth = obj.Session.Headers["Authorization"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.preprod, EndPoints.CustomerSearch), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.PreProd, EndPoints.CustomerSearch), new RemoteApi()
                 {
                     Url = obj.CustomerSearch.Url,
                     ApiKey = obj.CustomerSearch.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.preprod, EndPoints.InstalledBase), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.PreProd, EndPoints.InstalledBase), new RemoteApi()
                 {
                     Url = obj.InstalledBase.Url,
                     ApiKey = obj.InstalledBase.Headers["x-api-key"]
                 });
 
-                this.api.Add(Tuple.Create(Environments.preprod, EndPoints.PcatExport), new RemoteApi()
+                this.api.Add(Tuple.Create(Environments.PreProd, EndPoints.PcatExport), new RemoteApi()
                 {
                     Url = obj.PcatExport.Url,
                     ApiKey = obj.PcatExport.Headers["x-api-key"]
@@ -189,11 +175,11 @@ namespace Light.Easy.Osf.Api.Controllers
                 Results = new List<CheckResultEnv>()
             };
 
-            var env = (Environments)Enum.Parse(typeof(Environments), model.Env);
+            var env = model.Env;
             var a = this.auth[env];
             this.GetToken(a);
 
-            var endpoint = (EndPoints)Enum.Parse(typeof(EndPoints), model.Endpoint);
+            var endpoint = model.Endpoint;
             var api = this.api[Tuple.Create(env, endpoint)];
             var url = model.Path;
             var originator = model.Originator;
@@ -289,11 +275,11 @@ namespace Light.Easy.Osf.Api.Controllers
                 Results = new List<CheckResultEnv>()
             };
 
-            var env = (Environments)Enum.Parse(typeof(Environments), model.Env);
+            var env = model.Env;
             var a = this.auth[env];
             this.GetToken(a);
 
-            var endpoint = (EndPoints)Enum.Parse(typeof(EndPoints), model.Endpoint);
+            var endpoint = model.Endpoint;
             var api = this.api[Tuple.Create(env, endpoint)];
             var url = model.Path;
             var originator = model.Originator;
@@ -386,16 +372,30 @@ namespace Light.Easy.Osf.Api.Controllers
         }
     }
 
+    public enum Environments
+    {
+        Test = 1,
+        Dev = 2,
+        PreProd = 3,
+        Prod = 4
+    }
+    public enum EndPoints
+    {
+        CustomerSearch = 1,
+        InstalledBase = 2,
+        PcatExport = 3
+    }
+
     public class CheckModel
     {
         // e.g. customersearch or installedbase
-        public string Endpoint { get; set; }
+        public EndPoints Endpoint { get; set; }
 
         // remote path e.g. search/legacy/mobile
         public string Path { get; set; } = "";
 
         // prod, preprod, dev or test
-        public string Env { get; set; }
+        public Environments Env { get; set; }
 
         //public string Target { get; set; }
 
