@@ -40,6 +40,7 @@
     using Light.Easy.Domain.Web.Filters;
     using Microsoft.AspNetCore.Authentication.OpenIdConnect;
     using Microsoft.AspNetCore.Http;
+    using Newtonsoft.Json.Converters;
 
     public class EasyStartupBase
     {
@@ -166,6 +167,7 @@
                 options.SerializerSettings.NullValueHandling = NullValueHandling.Ignore;
                 options.SerializerSettings.Formatting = Formatting.Indented;
                 options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
+                options.SerializerSettings.Converters.Add(new StringEnumConverter());
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;

@@ -285,7 +285,7 @@ namespace Light.Easy.Osf.Api.Controllers
             var originator = model.Originator;
             var correlationId = model.CorrelationId;
             var query = string.Empty;
- 
+
             if (!String.IsNullOrEmpty(model.Value))  //for header params model
             {
                 var fields = model.Value.Split(';');
@@ -374,16 +374,16 @@ namespace Light.Easy.Osf.Api.Controllers
 
     public enum Environments
     {
-        Test = 1,
-        Dev = 2,
-        PreProd = 3,
-        Prod = 4
+        Test,
+        Dev,
+        PreProd,
+        Prod
     }
     public enum EndPoints
     {
-        CustomerSearch = 1,
-        InstalledBase = 2,
-        PcatExport = 3
+        CustomerSearch,
+        InstalledBase,
+        PcatExport
     }
 
     public class CheckModel
