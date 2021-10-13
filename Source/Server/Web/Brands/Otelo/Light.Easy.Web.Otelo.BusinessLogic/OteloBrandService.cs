@@ -244,7 +244,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 ContractSummaryConfirmed = true,
                 Msisdn = order.Config.Msisdn,
-                ProcessId = order.Contract.RemoteProcessId
+                ProcessId = order.Contract.RemoteProcessId,
+                ActivationType = order.ActivationType
             };
 
             var resultConfirm = this.ActivationConfirm(context.Clone(confirm));

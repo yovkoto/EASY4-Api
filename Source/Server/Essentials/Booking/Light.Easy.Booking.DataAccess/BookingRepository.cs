@@ -5,6 +5,7 @@
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using System;
+    using System.Threading.Tasks;
 
     public class BookingRepository : EntityFrameworkReadWriteRepository<Process, Guid, DbContext>, IBookingRepository
     {
@@ -29,6 +30,13 @@
         protected override DbContext GetDbContext()
         {
             return this.dbContext;
+        }
+
+        public async Task UpdateProcessAsync(Process entity)
+        {
+            this.dbContext.Entry(entity).State = EntityState.Modified;
+
+            await this.Update(entity);
         }
     }
 }

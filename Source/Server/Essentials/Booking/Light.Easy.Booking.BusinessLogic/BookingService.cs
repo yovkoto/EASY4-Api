@@ -48,9 +48,14 @@
 
                 this.ApplySelection(process, p);
 
-                // 2021-10-02 sm disabled, since no reason 
-                //if(process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
-                //    p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
+                // 2021-10-12 sm sometines we transfer contract inormation from easy3 e.g. bookService
+                // in this case the contract does not have accurate value for created field so set it
+                if(process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
+                    if(p.Customer.Contracts != null 
+                        && p.Customer.Contracts.Count > 0 
+                        && p.Customer.Contracts.First().Created.HasValue
+                        && p.Customer.Contracts.First().Created.Value.Year < 1900)
+                    p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
 
                 await this.bookingReposiotry.Add(p);
             }
@@ -58,13 +63,20 @@
             {
                 this.Preserve(process, existing);
 
+                bool hasOrders = existing.Orders != null && existing.Orders.Count > 0;
+
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
                 this.bookingReposiotry.Flush();
 
                 this.ApplySelection(process, existing);
 
-                await this.bookingReposiotry.Update(existing);
+                // ToDo: check why
+                // 2021-10-13 sm added just for bookService, because the Map/Update does not add the incomming order to DB
+                if (!hasOrders && process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService))
+                    await this.orderRepository.Add(existing.Orders.ElementAt(0));
+
+                await this.bookingReposiotry.UpdateProcessAsync(existing);
             }
 
             return process;

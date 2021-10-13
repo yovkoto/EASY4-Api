@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
     using System;
+    using System.Linq;
     using System.Collections.Generic;
 
     public class ProcessDTO : BaseModelContext<Guid>, IContainsError
@@ -24,6 +25,13 @@
             Username = Customer.Contracts[0].Msisdn,
             Password = Customer.Password
         };
+
+        public bool HasActivationType(EActivationType type) {
+            if (this.Orders != null)
+                return this.Orders.Where(x => x.ActivationType == type).Count() > 0;
+
+            return false;
+        }
     }
 
     public class ProcessConfirmDTO

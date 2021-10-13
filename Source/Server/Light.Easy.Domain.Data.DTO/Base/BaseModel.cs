@@ -30,16 +30,15 @@
     public abstract class BaseModel<TKey> : BaseModel, IAuditInfo
     {
         [Key]
-        [JsonProperty("id")]
         public TKey Id { get; set; }
 
-        [JsonProperty("name")]
         public string Name { get; set; }
 
         [JsonIgnore]
         public string Creator { get; set; }
 
-        [JsonIgnore]
+        // 2021-10-13 sm removed for bookService.contract
+        //[JsonIgnore]
         public DateTime Created { get; set; }
 
         [JsonIgnore]
