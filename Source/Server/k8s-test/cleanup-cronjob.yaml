@@ -9,8 +9,10 @@ data:
         v4: uuidv4,
     } = require('uuid');
 
+    console.log(process.env.ASB_CON_STR);
+    
     // connection string to your Service Bus namespace
-    const connectionString = "$ASB_CON_STR"
+    const connectionString = process.env.ASB_CON_STR;
 
     async function processQueue(sbClient, destQueue, queueName, subQueueType) {
         // createReceiver() can also be used to create a receiver for a subscription.
