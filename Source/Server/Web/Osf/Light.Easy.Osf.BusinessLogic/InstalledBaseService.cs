@@ -13,10 +13,10 @@
         private readonly IHttpHelperService httpHelperService;
 
         public InstalledBaseService(
-            IOptions<OsfSettings> settings,
+            IOptionsMonitor<OsfSettings> settings,
             IHttpHelperService httpHelperService)
         {
-            this.settings = settings.Value ?? throw new ArgumentNullException(nameof(settings));
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.httpHelperService = httpHelperService;
         }
 

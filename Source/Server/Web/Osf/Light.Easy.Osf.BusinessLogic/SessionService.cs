@@ -17,9 +17,12 @@
         private readonly OsfSettings settings;
         private readonly ICache cache;
         private readonly HttpClient client;
-        public SessionService(IOptions<OsfSettings> settings, ICache cache, HttpClient client)
+        public SessionService(
+            IOptionsMonitor<OsfSettings> settings,
+            ICache cache,
+            HttpClient client)
         {
-            this.settings = settings.Value ?? throw new ArgumentNullException(nameof(settings));
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.cache = cache;
             this.client = client;
     }
