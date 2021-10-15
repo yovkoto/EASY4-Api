@@ -50,15 +50,18 @@
 
                     foreach (var cc in c.Children[0].Children)
                     {
-                        var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
-
-                        if (o != null)
+                        if (!string.IsNullOrEmpty(cc.Id))
                         {
-                            if (o.OsfKey != null)
+                            var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
+
+                            if (o != null)
                             {
-                                p.Options.Add(o);
-                            }                       
-                        }                 
+                                if (o.OsfKey != null)
+                                {
+                                    p.Options.Add(o);
+                                }
+                            }
+                        }
                     }
                 }
                     products.Add(p);
