@@ -147,58 +147,6 @@
                            $"{username}:{password}")));
         }
 
-        //public static CookieContainer GetCookieContainer(HttpRequest SourceHttpRequest,
-        //    HttpWebRequest TargetHttpWebRequest)
-        //{
-        //    System.Web.HttpCookieCollection sourceCookies = SourceHttpRequest.Cookies;
-        //    if (sourceCookies.Count == 0)
-        //        return null;
-        //    else
-        //    {
-        //        CookieContainer cookieContainer = new CookieContainer();
-        //        for (int i = 0; i < sourceCookies.Count; i++)
-        //        {
-        //            System.Web.HttpCookie cSource = sourceCookies[i];
-        //            Cookie cookieTarget = new Cookie()
-        //            {
-        //                Domain = TargetHttpWebRequest.RequestUri.Host,
-        //                Name = cSource.Name,
-        //                Path = cSource.Path,
-        //                Secure = cSource.Secure,
-        //                Value = cSource.Value
-        //            };
-        //            cookieContainer.Add(cookieTarget);
-        //        }
-        //        return cookieContainer;
-        //    }
-        //}
-
-        //public static CookieContainer GetCookieContainer(HttpRequest TargetHttpWebRequest)
-        //{
-        //    HttpCookieCollection sourceCookies = new HttpCookieCollection();
-
-        //    if (sourceCookies.Count == 0)
-        //        return null;
-        //    else
-        //    {
-        //        CookieContainer cookieContainer = new CookieContainer();
-        //        for (int i = 0; i < sourceCookies.Count; i++)
-        //        {
-        //            System.Web.HttpCookie cSource = sourceCookies[i];
-        //            Cookie cookieTarget = new Cookie()
-        //            {
-        //                Domain = TargetHttpWebRequest.Url.Host,
-        //                Name = cSource.Name,
-        //                Path = cSource.Path,
-        //                Secure = cSource.Secure,
-        //                Value = cSource.Value
-        //            };
-        //            cookieContainer.Add(cookieTarget);
-        //        }
-        //        return cookieContainer;
-        //    }
-        //}
-
         public static async Task<NetResult> RunClientAsync(NetRequest net, HttpClient client)
         {
             NetResult res = new NetResult()
@@ -214,11 +162,13 @@
             client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
             client.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue(net.ContentType ?? Constants.HttpContentType.ApplicationJson));
-            if (net.TrustSsl)
-            {
-                System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                   ((sender, certificate, chain, sslPolicyErrors) => true);
-            }
+
+            //if (net.TrustSsl)
+            //{
+            //    ServicePointManager.ServerCertificateValidationCallback +=
+            //    (sender, cert, chain, sslPolicyErrors) => true;
+            //    ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+            //}
 
             HttpResponseMessage response = null;
             if (net.Method == HttpMethod.Get)
