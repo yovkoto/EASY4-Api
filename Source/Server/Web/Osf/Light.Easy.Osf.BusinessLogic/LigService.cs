@@ -824,8 +824,8 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + order != null ? order.Id.ToString() : "" + "-cs-multi", //check in easy3, it can not be the orderid we have more than1
-                kostenTraeger = " EASYPORTAL"
+                externeId = "EP-" + (order != null ? order.Id.ToString() : "" )+ "-cs-multi", //check in easy3, it can not be the orderid we have more than1
+                kostenTraeger = "EASYPORTAL"
                // suppressionBestaetigeVersandEvent = false,
             };
 
@@ -850,7 +850,7 @@
                             Kundenklasse = "MFR", //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
                            // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,                         
-                            Ort = order!= null? order.Customer.Address.City : "DUMMY",
+                            Ort = order!= null? order.Orders[0].Customer.Address.City : "DUMMY",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { "DUMMY" }, //CHECK DSL FOR THE LAST TWO PROPS
                         },

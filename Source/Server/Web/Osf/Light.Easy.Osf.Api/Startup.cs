@@ -12,6 +12,8 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using System.Net.Http;
+    using System.Security.Authentication;
 
     public class Startup : EasyStartupBase
     {
@@ -35,12 +37,12 @@
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddScoped<ILigService, LigService>()
-                    .AddScoped<ISessionService, SessionService>()
+                    //.AddScoped<ISessionService, SessionService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IPCatService, PCatService>()
                     .AddScoped<IOrderService, OrderService>()
-                    .AddScoped<IHttpHelperService, HttpHelperService>()
+                    //.AddScoped<IHttpHelperService, HttpHelperService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>()
                     .AddScoped<IBundleService, BundleService>()
                     .AddScoped<IPcatExService, PcatExService>();
@@ -52,10 +54,21 @@
                         options.SuppressModelStateInvalidFilter = true;
                     });
 
-            services.AddHttpClient<HttpHelperService>();
-            services.AddHttpClient<SessionService>();
-            //services.AddHttpClient("HttpHelperService");
-            // services.AddHttpClient("SessionService");
+            services.AddHttpClient<IHttpHelperService, HttpHelperService>()
+            .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                ServerCertificateCustomValidationCallback = (message, certificate2, arg3, arg4) => true,
+                SslProtocols = SslProtocols.Tls | SslProtocols.Tls11 | SslProtocols.Tls12
+            });
+
+            services.AddHttpClient<ISessionService, SessionService>()
+            .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                ServerCertificateCustomValidationCallback = (message, certificate2, arg3, arg4) => true,
+                SslProtocols = SslProtocols.Tls | SslProtocols.Tls11 | SslProtocols.Tls12
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

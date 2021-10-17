@@ -90,7 +90,6 @@
                         Status = Convert.ToInt32(result.StatusCode)
                     };
                     httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
-                   // HttpHelper.AddItem(responseError, response.Error.Detail.Text);
                 }
                 catch
                 {
