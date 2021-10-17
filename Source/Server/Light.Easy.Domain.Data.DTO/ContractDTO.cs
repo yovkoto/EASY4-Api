@@ -2,11 +2,18 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
 
     public class ContractDTO : BaseModelContext<int>, IContainsError
     {
+        /// <summary>
+        /// new property so its not scipped 
+        /// </summary>
+        [JsonProperty("created")]
+        public new DateTime Created { get; set; }
+
         public string ContractId { get; set; }
 
         public string Msisdn { get; set; }

@@ -23,7 +23,8 @@
         public ConfigDTO Config { get; set; }
     }
 
-    public class BaseModelContext<TKey> : BaseModel<TKey> { 
+    public class BaseModelContext<TKey> : BaseModel<TKey>
+    {
         public object Context { get; set; }
     }
 
@@ -38,7 +39,7 @@
         public string Creator { get; set; }
 
         // 2021-10-13 sm removed for bookService.contract
-        //[JsonIgnore]
+        [JsonIgnore]
         public DateTime Created { get; set; }
 
         [JsonIgnore]

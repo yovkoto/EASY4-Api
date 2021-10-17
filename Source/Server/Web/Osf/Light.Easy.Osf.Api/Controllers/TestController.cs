@@ -267,6 +267,7 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(result);
         }
 
+
         [HttpGet("[action]")]
         public async Task<IActionResult> CheckSingle([FromQuery] CheckModel model)
         {

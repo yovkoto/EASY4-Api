@@ -388,7 +388,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
                 t.Wait();
@@ -408,6 +409,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
                 var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));

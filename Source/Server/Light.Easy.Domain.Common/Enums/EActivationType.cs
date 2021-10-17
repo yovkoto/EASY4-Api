@@ -13,6 +13,10 @@
         creditDebitChange = 128,
         partnerCardPortation = 256,
         belatedPorting = 512,
-        removeService = 1024
+        prolongationRed = 1024,
+        multiSimBooking = 2048,
+        vvlMitVfHardware = 4096,
+        dcChangePartnerCard = 8192,
+        removeService = 16384
     }
 }

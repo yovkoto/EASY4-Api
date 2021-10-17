@@ -65,7 +65,7 @@
     }
 
     public class BaseEntityAddress<T> : BaseEntity<T>, IHasAddress
-    { 
+    {
         public string Zip { get; set; }
 
         public string City { get; set; }

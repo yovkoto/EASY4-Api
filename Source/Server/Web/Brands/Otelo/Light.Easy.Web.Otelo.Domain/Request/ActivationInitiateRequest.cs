@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
 
     public class ActivationInitiateRequest : OrderRequest
     {
@@ -54,6 +55,11 @@
                 this.Url = $"/customers/{data.Config.Msisdn}/booked-products/tariffoption/cancel/initiate?channel={OteloBaseRequest.Channel}";
                 this.AuthRequired = true;
                 this.Method = System.Net.Http.HttpMethod.Put;
+                this.Model = new RemoveOption()
+                {
+                    OptionId = data.Selection.Children[0].Id,
+                    VoId = context.Principal.VoId
+                };
             }
         }
     }

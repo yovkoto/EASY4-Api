@@ -142,7 +142,8 @@
 
             order.Product = new Model.Store.Product();
 
-            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService
+                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService)
             {
                 order.Payment = null;
                 order.Identification = null;
@@ -193,7 +194,8 @@
 
             Tree options = null;
 
-            if (order.ActivationType == EActivationType.bookService)
+            if (order.ActivationType == EActivationType.bookService
+                || order.ActivationType == EActivationType.removeService)
             {
                 // directly
                 options = tree;
