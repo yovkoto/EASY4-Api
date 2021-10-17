@@ -13,7 +13,9 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using System.Net.Http;
+    using System.Net.Security;
     using System.Security.Authentication;
+    using System.Security.Cryptography.X509Certificates;
 
     public class Startup : EasyStartupBase
     {
@@ -57,18 +59,23 @@
             services.AddHttpClient<IHttpHelperService, HttpHelperService>()
             .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
             {
-                AllowAutoRedirect = false,
-                ServerCertificateCustomValidationCallback = (message, certificate2, arg3, arg4) => true,
-                SslProtocols = SslProtocols.Tls | SslProtocols.Tls11 | SslProtocols.Tls12
+                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
             });
 
             services.AddHttpClient<ISessionService, SessionService>()
             .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
             {
-                AllowAutoRedirect = false,
-                ServerCertificateCustomValidationCallback = (message, certificate2, arg3, arg4) => true,
-                SslProtocols = SslProtocols.Tls | SslProtocols.Tls11 | SslProtocols.Tls12
+                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
             });
+        }
+
+        private static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
+        {
+            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
+            {
+                return true;
+            }
+            return sslErrors == SslPolicyErrors.None;
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
