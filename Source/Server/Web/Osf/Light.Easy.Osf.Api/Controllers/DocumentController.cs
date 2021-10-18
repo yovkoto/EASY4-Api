@@ -12,6 +12,8 @@
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using System.IO;
 
     public class DocumentController : ApiController
     {
@@ -252,7 +254,10 @@
                 },
             };
 
-            return await this.ligService.SendDocumentMobile(cs); // add dummy data for customer object
+            var sa = System.IO.File.ReadAllText($"./Data/csRequestMobile.json");
+            var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
+
+            return await this.ligService.SendDocumentMobile(cs,null,order); // add dummy data for customer object
         }
 
         [HttpGet("[action]")]
@@ -536,8 +541,11 @@
                     }
                 }
             };
+            
+            var sa = System.IO.File.ReadAllText($"./Data/csRequestFixed.json");
+            var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
 
-            return await this.ligService.SendDocumentFixed(cs);
+            return await this.ligService.SendDocumentFixed(cs, order);
         }
 
         [HttpPost("[action]")]
@@ -546,6 +554,8 @@
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             var naturalOrder = context.model as ProcessDTO;
+
+            var test = JsonConvert.SerializeObject(naturalOrder.Orders[0]);
 
             if (go)
             {
