@@ -34,7 +34,7 @@
             {
                 Content = await ligService.SaveDocument(xmlElement),
                 ContentType = "application/soap+xml",
-                StatusCode = (int) HttpStatusCode.OK
+                StatusCode = (int)HttpStatusCode.OK
             };
 
             cs.Content = null;
@@ -42,4 +42,4 @@
             return cs;
         }
     }
-} 
+}

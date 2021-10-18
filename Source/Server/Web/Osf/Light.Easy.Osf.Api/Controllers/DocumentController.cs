@@ -98,7 +98,7 @@
                                             Unit = BandwidthUnitType.Mbits,
 
                                         },
-                                        
+
                                         Option = new MobileProductType[]
                                         {
                                             /* maybe not needed */
@@ -257,7 +257,7 @@
             var sa = System.IO.File.ReadAllText($"./Data/csRequestMobile.json");
             var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
 
-            return await this.ligService.SendDocumentMobile(cs,null,order); // add dummy data for customer object
+            return await this.ligService.SendDocumentMobile(cs, null, order); // add dummy data for customer object
         }
 
         [HttpGet("[action]")]
@@ -541,7 +541,7 @@
                     }
                 }
             };
-            
+
             var sa = System.IO.File.ReadAllText($"./Data/csRequestFixed.json");
             var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
 
@@ -569,10 +569,10 @@
                 {
                     output = await this.ligService.SendDocumentFixed(res.cs, naturalOrder.Orders[0]);
                 }
-                else if (res.cs.FixedNet!=null && res.cs.MobilePostPaid != null)
+                else if (res.cs.FixedNet != null && res.cs.MobilePostPaid != null)
                 {
                     output = await this.ligService.SendDocumentMulti(res.cs, contractId, naturalOrder);
-                }              
+                }
                 else
                 {
                     output = await this.ligService.SendDocument(res);

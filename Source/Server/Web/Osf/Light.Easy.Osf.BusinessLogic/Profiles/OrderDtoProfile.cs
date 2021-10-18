@@ -8,7 +8,7 @@
     {
         public OrderDtoProfile()
         {
-            this.CreateMap<OrderDTO, cs>()
+            _ = this.CreateMap<OrderDTO, cs>()
                 .ForMember(dest => dest.Cable, src => src.MapFrom<CableResolver>())
                 .ReverseMap();
         }

@@ -78,7 +78,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null,OrderDTO order = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null, OrderDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -107,10 +107,10 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer =  contractId==null? "000000000": contractId,
+                            Kundennummer = contractId == null ? "000000000" : contractId,
                             KundennummerArt = "BAN",
                             Kundenklasse = "MFR",// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
-                            EmailAddress = order!=null? order.Customer.Email : "krastan.petrov@lightds.de", //check if it is possible to remove it in general
+                            EmailAddress = order != null ? order.Customer.Email : "stefanm.michev@lightds.de", //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = order.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },//check if this can be gone or modified
@@ -125,7 +125,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        
+
 
         public async Task<LigDataModel> SendDocumentFixed(cs cs, OrderDTO order = null)
         {
@@ -162,10 +162,10 @@
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = order != null ? order.Customer.Email : "", // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male? "Herr":"Frau", order.Customer.Firstname, order.Customer.Surname },
-                            Strasse = order==null? "Street" : order.Customer.Address.Street,
-                            Hausnummer = order == null ? "NR": order.Customer.Address.Nr,
-                            Ort = order == null ? "City": order.Customer.Address.City,
+                            Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", order.Customer.Firstname, order.Customer.Surname },
+                            Strasse = order == null ? "Street" : order.Customer.Address.Street,
+                            Hausnummer = order == null ? "NR" : order.Customer.Address.Nr,
+                            Ort = order == null ? "City" : order.Customer.Address.City,
                             PLZ = order == null ? "1234" : order.Customer.Address.Zip,
                             Land = "Deutschland",
                         },
@@ -346,7 +346,7 @@
                             KundennummerArt = "VKD",
                             Kundenklasse = "KDR",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = "krastan.petrov@lightds.de",
+                            EmailAddress = "stefan.michev@lightds.de",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { string.Empty, "UNBEKANNT" },
                             Ort = "UNBEKANNT",
@@ -429,13 +429,17 @@
         {
             var data = csModel as ContractSummaryModel;
 
-            if(data == null)
+            if (data == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfEmptyData);
+            }
 
             if (data.cs.FixedNet == null && data.cs.MobilePostPaid == null && data.cs.Cable == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfUnsupportedDocument);
+            }
 
-            return await this.SendRequestToLig(data.communicationConfiguration, 
+            return await this.SendRequestToLig(data.communicationConfiguration,
                 data.communicationOrder,
                 data.cs);
         }
@@ -546,83 +550,6 @@
             return sb.ToString();
         }
 
-        private async Task<string> SendRequestToLigKyci(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
-        {
-            OperationContextScope scope = null;
-            try
-            {
-                var client = await this.InitClientAsync();
-
-                scope = new OperationContextScope(client.InnerChannel); // use to add headers
-
-                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
-                {
-                    Headers =
-                        {
-                            { "CallbackName", this.callbackUrl },
-                            { "CallbackServiceName", this.callbackUrl },
-                            { "quellenId", "EASYPORTAL" },
-                            { "Auftraggeber", "99999999" },
-                        },
-                };
-
-                XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
-                StringBuilder sb = new StringBuilder();
-                using XmlWriter writer = XmlWriter.Create(sb);
-                xmlserializer.Serialize(writer, cs);
-                writer.Close();
-
-                var doc = new XmlDocument();
-                doc.LoadXml(sb.ToString());
-                var el = doc.DocumentElement;
-                var versendeDokumentInput = new VersendeDokumentInput()
-                {
-                    kommunikationsKonfiguration = kommunikationsKonfiguration,
-                    kommunikationsAuftrag = new KommunikationsAuftrag()
-                    {
-                        version = kommunikationsAuftrag.version,
-                        applikationsId = kommunikationsAuftrag.applikationsId,
-                        MasterData = kommunikationsAuftrag.MasterData,
-                        Inhalt = kommunikationsAuftrag.Inhalt,
-                        orderModell = new OrderModellType()
-                        {
-                            Any = new XmlElement[] { el },
-                        },
-                    },
-                };
-
-                var documentRequest = new sendDocumentRequest()
-                {
-                    VersendeDokumentInput = versendeDokumentInput,
-                    CallbackServiceName = this.callbackUrl,
-                };
-
-                var sh = new SecurityHeaderType()
-                {
-                };
-
-                var am = new AppMonDetailsType()
-                {
-                    bpId = "AAA",
-                    bpName = "BBB",
-                    callingApp = "EASYPORTAL",
-                    initiator = "ME",
-                    boId = "0",
-                };
-
-                var res = await client.SendDocumentAsync(sh, am, documentRequest);
-                return res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            finally
-            {
-                scope.Dispose();
-            }
-        }
-
         private async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             LigDataModel inner = new LigDataModel();
@@ -679,8 +606,8 @@
                         CallbackServiceName = this.callbackUrl,
                     };
 
-                    this.SaveXMLtoBlob(documentRequest,true,cs.ContractSummaryId);
-                  
+                    _ = this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId);
+
                     var sh = new SecurityHeaderType()
                     {
                     };
@@ -701,7 +628,7 @@
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
-                this.SaveXMLtoBlob(res,false,cs.ContractSummaryId);
+                _ = this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
 
                 this.logger.LogInformation("Created new Request to LIG");
 
@@ -716,7 +643,7 @@
             }
         }
 
-        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data,bool request,string processId)
+        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data, bool request, string processId)
         {
             try
             {
@@ -725,10 +652,10 @@
                 XmlWriter writer = XmlWriter.Create(sb);
                 xmlserializer.Serialize(writer, data);
                 writer.Close();
-                
+
                 var client2 = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-              
-                var encoding = new UnicodeEncoding();             
+
+                var encoding = new UnicodeEncoding();
                 var rawXMLForBlob = encoding.GetBytes(sb.ToString());
 
                 using var req = client2.Create(new
@@ -824,15 +751,15 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + (order != null ? order.Id.ToString() : "" )+ "-cs-multi", //check in easy3, it can not be the orderid we have more than1
+                externeId = "EP-" + (order != null ? order.Id.ToString() : "") + "-cs-multi", //check in easy3, it can not be the orderid we have more than1
                 kostenTraeger = "EASYPORTAL"
-               // suppressionBestaetigeVersandEvent = false,
+                // suppressionBestaetigeVersandEvent = false,
             };
 
             var kommunikationsAuftrag = new KommunikationsAuftrag()
             {
                 version = "01.00",
-                applikationsId = "EASYPORTAL", 
+                applikationsId = "EASYPORTAL",
                 MasterData = new MasterData()
                 {
                     Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
@@ -844,13 +771,13 @@
                             KundennummerArt = "MULTI",
                             MultiKundennummern = new DispatchInfoTypeReceiverMultiKundennummern()
                             {
-                                Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[order.Orders.Count]                               
+                                Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[order.Orders.Count]
                             },
-                           // MSISDN = "GSM15770087258",
+                            // MSISDN = "GSM15770087258",
                             Kundenklasse = "MFR", //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
-                           // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
-                            Sprache = DispatchInfoTypeReceiverSprache.ger,                         
-                            Ort = order!= null? order.Orders[0].Customer.Address.City : "DUMMY",
+                                                  // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
+                            Sprache = DispatchInfoTypeReceiverSprache.ger,
+                            Ort = order != null ? order.Orders[0].Customer.Address.City : "DUMMY",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { "DUMMY" }, //CHECK DSL FOR THE LAST TWO PROPS
                         },
@@ -878,25 +805,37 @@
             var type = EContractSummaryCustomerType.BAN;
 
             if (order.BrandId == BrandKeys.Vodafone)
+            {
                 type = EContractSummaryCustomerType.BAN;
+            }
             else if (order.BrandId == BrandKeys.Cable)
+            {
                 type = EContractSummaryCustomerType.VKD;
+            }
             else if (order.BrandId == BrandKeys.Dsl)
+            {
                 type = EContractSummaryCustomerType.CCB;
+            }
 
             return type.ToString();
-        }  
+        }
 
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
             var customerId = "";
 
             if (order.BrandId == BrandKeys.Vodafone)
+            {
                 customerId = "000000000";
+            }
             else if (order.BrandId == BrandKeys.Cable)
+            {
                 customerId = "000000000"; //check this
+            }
             else if (order.BrandId == BrandKeys.Dsl)
+            {
                 customerId = "000000000000";
+            }
 
             return customerId;
         }

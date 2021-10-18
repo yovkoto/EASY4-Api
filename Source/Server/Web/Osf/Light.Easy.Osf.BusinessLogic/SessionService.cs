@@ -25,7 +25,7 @@
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.cache = cache;
             this.client = client;
-    }
+        }
 
         public async Task<ResponseCacheModel> FindSession(string id)
         {
