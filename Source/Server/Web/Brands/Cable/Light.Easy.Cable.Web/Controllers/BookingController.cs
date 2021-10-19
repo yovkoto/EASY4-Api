@@ -6,8 +6,9 @@ using System.Threading.Tasks;
 
 namespace Light.Easy.Cable.Web.Controllers
 {
+    [ApiController]
     [Route("[controller]")]
-    public class BookingController : ApiController
+    public class BookingController : Controller
     {
     }
 }
