@@ -74,7 +74,7 @@
 
         void Save()
         {
-            this.cache.SetObjectAsync(this);
+            _ = this.cache.SetObjectAsync(this);
         }
     }
 }

@@ -1,0 +1,83 @@
+{
+  "availabilityId": "00000000-0000-0000-0000-000000000000",
+  "activationType": 1,
+  "businessCase": 0,
+  "brandId": "vf",
+  "selection": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "id": "auto30"
+              },
+              {
+                "children": [],
+                "id": "auto31"
+              },
+              {
+                "children": [],
+                "id": "auto32"
+              }
+            ],
+            "id": "H05"
+          }
+        ],
+        "id": "SM2L"
+      }
+    ],
+    "id": "root"
+  },
+  "creditDebitType": 0,
+  "activationDate": "0001-01-01T00:00:00",
+  "portationDate": "0001-01-01T00:00:00",
+  "portationType": 0,
+  "deliveryType": 0,
+  "instType": 0,
+  "customer": {
+    "email": "dummy@avarto.de",
+    "password": "Wxo12345",
+    "market": 0,
+    "contracts": [],
+    "address": {
+      "street": "Bartenslebenring",
+      "nr": "11",
+      "zip": "38448",
+      "city": "Wolfsburg"
+    },
+    "evn": {
+      "evnType": 2,
+      "billingType": 2,
+      "targetNumberType": 0
+    },
+    "payment": {
+      "type": 1,
+      "billType": 0,
+      "iban": "DE02700100800030876808",
+      "owner": "Bon Jovi"
+    },
+    "ident": {
+      "number": "1234567891",
+      "authority": "Bonn",
+      "medium": "IDC",
+      "nationality": "DEU",
+      "validTo": "2021-10-18T09:03:34.438Z",
+      "validFrom": "2021-10-18T09:03:34.438Z",
+      "identPerson": "Jon Bon Jovi"
+    },
+    "consent": {
+      "advertising": false,
+      "shareData": false,
+      "contractTerms": false
+    },
+    "documents": [],
+    "salutation": 1,
+    "firstname": "Jon",
+    "surname": "Bon Jovi",
+    "birthday": "1979-10-18T00:00:00Z"
+  },
+  "id": "238e9fed-0fe8-5f3c-e7cc-521408311ddd",
+  "created": "0001-01-01T00:00:00"
+}

@@ -110,6 +110,8 @@
 
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
+                    RequireSignedTokens = true,
+                    RequireExpirationTime = true,
                     ValidateIssuerSigningKey = true,
                     ValidateLifetime = true,
                     ValidateAudience = true,
@@ -142,8 +144,6 @@
                         .AddAuthenticationSchemes("jwtoidc", JwtBearerDefaults.AuthenticationScheme)
                         .Build();
                 });
-
-            services.AddAuthorization();
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
             var globalControllers = Assembly.GetAssembly(typeof(ContainerController));

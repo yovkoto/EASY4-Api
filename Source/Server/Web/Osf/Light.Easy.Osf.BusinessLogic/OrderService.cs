@@ -116,7 +116,7 @@
                     totalPerMonth[i.Key] += orderValue.maf;
                 }
 
-                totalPerMonth.TryAdd(orderValue.minimumContractDuration, orderValue.maf);
+                _ = totalPerMonth.TryAdd(orderValue.minimumContractDuration, orderValue.maf);
             }
 
             var list = totalPerMonth.Select(x => new { x.Key, x.Value }).ToList();

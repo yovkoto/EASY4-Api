@@ -46,7 +46,7 @@
 
             await foreach (var item in ProductsAsync())
             {
-                _products.TryAdd(item.Sku, item);
+                _ = _products.TryAdd(item.Sku, item);
             }
 
             return _products;

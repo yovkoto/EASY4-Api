@@ -128,13 +128,21 @@
             };
 
             if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.postpaid)
+            {
                 data.communicationConfiguration.mandant = Mandant.MMC;
+            }
             else if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.prepaid)
+            {
                 data.communicationConfiguration.mandant = Mandant.MMO;
+            }
             else if (order.BrandId == BrandKeys.Dsl)
+            {
                 data.communicationConfiguration.mandant = Mandant.A;
+            }
             else
+            {
                 data.communicationConfiguration.mandant = Mandant.KD;
+            }
 
             data.communicationOrder = new KommunikationsAuftrag()
             {
@@ -169,11 +177,17 @@
             EContractSummaryCustomerType type = EContractSummaryCustomerType.NULL;
 
             if (order.BrandId == BrandKeys.Vodafone)
+            {
                 type = EContractSummaryCustomerType.BAN;
+            }
             else if (order.BrandId == BrandKeys.Cable)
+            {
                 type = EContractSummaryCustomerType.VKD;
+            }
             else if (order.BrandId == BrandKeys.Dsl)
+            {
                 type = EContractSummaryCustomerType.CCB;
+            }
 
             data.MasterData.DispatchInfo.Receiver.KundennummerArt = type.ToString();
 
@@ -281,7 +295,7 @@
                 var csOrder = container.GetOrder();
 
                 var csProduct = this.InitializeProduct(container);
-             
+
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
                     await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, container);
@@ -302,13 +316,15 @@
                     {
                         var csOption = this.InitializeOption(container);
 
-                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true,container);
+                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
 
                         if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                        {
                             csProduct.AddOption(csOption);
+                        }
                     }
                 }
-                 csOrder.AddProduct(csProduct);
+                csOrder.AddProduct(csProduct);
 
                 if (container.GetContainerType() != EOsfContainerType.Mobile) //v.g. open later for vf only in VVL case as an example
                 {
@@ -316,14 +332,24 @@
                 }
 
                 foreach (var m in this.containerCache.Maps)
+                {
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
+                    {
                         this.ApplyPrice(csOrder, csProduct.Key, m);
+                    }
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
+                    {
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
+                    }
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
+                    {
                         this.ApplyFee(csOrder, csProduct.Key, m);
+                    }
                     else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Discount)
+                    {
                         this.ApplyDiscount(csOrder, csProduct.Key, m);
+                    }
+                }
 
                 this.Calculate(csOrder);
                 //CHECK IF THIS WILL AFFECT VF MOBILE!!!!!!!!!!!
@@ -371,6 +397,7 @@
                             var all = current as object[];
 
                             if (all != null)
+                            {
                                 for (int i = 0; i < all.Length; i++)
                                 {
                                     if (all[i] is IOsfWithPrice)
@@ -380,6 +407,7 @@
                                         this.Calculate(order, all[i]);
                                     }
                                 }
+                            }
                         }
                         else
                         {
@@ -456,10 +484,14 @@
         private void ApplySlidingPrices(PriceInfoType price, PriceArray items)
         {
             if (price == null)
+            {
                 price = new PriceInfoType();
+            }
 
             if (items == null)
+            {
                 return;
+            }
 
             decimal prev = decimal.MinValue;
             decimal cur = 0;
@@ -489,12 +521,16 @@
         {
 
             if (this.containerCache.Maps == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfMapsNull);
+            }
 
             var map = this.containerCache.Maps.Where(x => x.TargetId == targetId && x.SourceId == sourceId).FirstOrDefault();
 
             if (map == null)
+            {
                 return true;
+            }
 
             if (map.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
             {
@@ -520,13 +556,17 @@
 
             //tyarget not found - probably not booked at all
             if (target == null)
+            {
                 return;
+            }
 
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
-         
+
             for (int i = 0; i < source.DiscountPeriodAmount; i++)
+            {
                 target.Prices.Values[i] += source.Maf;
+            }
 
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
         }
@@ -585,7 +625,7 @@
                 {
                     target.Prices.Values[i] = target.Prices.Values[i] + source.Maf;
                 }
-                    
+
 
                 //v.g. very very wrong but keep it as a reffernce that a discount as a xml tag is possible
                 // if we give this xml tag it will be visible in the pdf but it will not work in the sliding price precalc correctly, it will just substract itself from the monthy payment
@@ -620,7 +660,9 @@
             var pcat = await pcatService.GetProductAsync(osfKey);
 
             if (pcat == null)
+            {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
+            }
 
             if (item is IOsfItem)
             {
@@ -635,7 +677,7 @@
                 i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
             }
 
-            if(item is IOsfHardware)
+            if (item is IOsfHardware)
             {
                 var i = item as IOsfHardware;
 
@@ -651,7 +693,7 @@
             {
                 var i = item as IOsfProduct;
 
-                i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration==0? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
+                i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration == 0 ? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
                 i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
 
                 i.PriceInfo = new PriceInfoType()
@@ -706,11 +748,17 @@
         public static EOsfContainerType GetContainerType(this IOsfContainer container)
         {
             if (container is csFixedNet)
+            {
                 return EOsfContainerType.Fixed;
+            }
             else if (container is csMobilePostPaid)
+            {
                 return EOsfContainerType.Mobile;
+            }
             else
+            {
                 return EOsfContainerType.Cable;
+            }
         }
     }
 
