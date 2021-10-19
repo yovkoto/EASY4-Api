@@ -15,5 +15,10 @@
 
         [JsonProperty("not_bookable_with")]
         public IEnumerable<string> Excludes { get; set; }
+
+        public bool Cancelable { get; set; }
+
+        [JsonProperty("status_key")]
+        public string StatusKey { get; set; }
     }
 }

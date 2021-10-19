@@ -27,6 +27,10 @@
 
         public bool available { get; set; }
 
+        public bool Cancelable { get; set; }
+
+        public string StatusKey { get; set; }
+
         public void CreateMappings(IProfileExpression configuration)
             => configuration
                     .CreateMap<Option, OptionDTO>()
