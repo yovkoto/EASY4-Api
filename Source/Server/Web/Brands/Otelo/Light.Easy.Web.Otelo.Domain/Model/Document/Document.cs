@@ -42,6 +42,9 @@
                 case EActivationType.portDefault:
                     this.orderType = EOrderType.mnp;
                     break;
+                case EActivationType.removeService:
+                    this.orderType = EOrderType.serviceCancel;
+                    break;
                 case EActivationType.bookService:
                     this.orderType = EOrderType.service;
                     break;

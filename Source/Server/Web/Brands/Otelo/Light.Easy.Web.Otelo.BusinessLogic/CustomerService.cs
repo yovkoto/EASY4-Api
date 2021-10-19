@@ -242,6 +242,7 @@
                 .Run<TopupAutoResponse, TopupAutoDTO>(
                     this.PrepareRequest(new TopupAutoRequest(operation), token));
 
+            data.Auto = new TopupAutoDTO();
             if (auto.Ok)
             {
                 data.Auto = auto.Data;

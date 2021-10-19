@@ -92,6 +92,7 @@
             public static class Customer
             {
                 public static string AtuhTokenFailed = "4x0000001";
+                public static string CustomerTokenNotProvided = "4x0000002-500";
             }
 
             public static class Booking

@@ -51,6 +51,9 @@
         {
             if (request.AuthRequired)
             {
+                if (authorization == null)
+                    throw new EasyException(ErrorCodes.Customer.CustomerTokenNotProvided);
+
                 this.AppendSecurity(request, authorization);
             }
 

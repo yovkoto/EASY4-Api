@@ -73,7 +73,8 @@
 
                 // ToDo: check why
                 // 2021-10-13 sm added just for bookService, because the Map/Update does not add the incomming order to DB
-                if (!hasOrders && process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService))
+                if (!hasOrders 
+                    && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
                     await this.orderRepository.Add(existing.Orders.ElementAt(0));
 
                 await this.bookingReposiotry.UpdateProcessAsync(existing);
