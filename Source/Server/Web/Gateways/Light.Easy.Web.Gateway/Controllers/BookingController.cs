@@ -1,19 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Light.Easy.Models.DTO.Booking;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-
-namespace Light.Easy.Web.Gateway.Controllers
+﻿namespace Light.Easy.Web.Gateway.Controllers
 {
+    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Models.DTO.Booking;
+    using Microsoft.AspNetCore.Mvc;
+
     [Route("api/[controller]")]
     [ApiController]
     public class BookingController : ControllerBase
     {
-        public async Task<IActionResult> Synchronise(ProcessDTO process) { 
-            return null;
+        private readonly IBookingService bookingService;
+
+        public BookingController(IBookingService bookingService)
+        {
+            this.bookingService = bookingService;
+        }
+
+        public async Task<ProcessDTO> Synchronise(ProcessDTO process)
+        {
+            return await this.bookingService.Auto(process);
         }
     }
 }
