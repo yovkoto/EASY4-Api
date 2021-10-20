@@ -21,7 +21,7 @@
 
         Task<OrderDTO> AddDocumentToOrderAsync(IAddDocumentToOrder document);
 
-        Task<ContractDTO> AddContractToOrder(OrderDTO order, Action<Contract> apply);
+        Task<ContractDTO> AddContractToOrderAsync(OrderDTO order, Action<Contract> apply);
 
         Task<ContractDTO> ConfirmContractAsync(ContractDTO order);
 

@@ -354,7 +354,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
 
-            await this.bookingService.AddContractToOrder(currentOrder, (c) =>
+            await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
                 c.Msisdn = model.Config.Msisdn;

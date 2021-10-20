@@ -261,23 +261,23 @@
             return MappingProfile.MapperInstance.Map<OrderDTO>(o);
         }
 
-        public async Task<ContractDTO> AddContractToOrder(OrderDTO order,
+        public async Task<ContractDTO> AddContractToOrderAsync(OrderDTO order,
             Action<Contract> apply)
         {
             var o = await this.orderRepository.GetEntityAsync(order.Id); 
 
-            Contract c = o.Contract ?? new Contract() 
-            { 
+            Contract c = o.Contract ?? new Contract()
+            {
                 Created = DateTime.Now,
                 OrderId = order.Id,
             };
 
             apply.Invoke(c);
-
+            
             if(o.Contract == null)
-                this.contractRepository.Add(c);
-            else 
-                this.contractRepository.Update(c);
+                await this.contractRepository.Add(c);
+            else
+                await this.contractRepository.Update(c);
 
             return MappingProfile.MapperInstance.Map<ContractDTO>(c);
         }
@@ -289,7 +289,7 @@
 
             c.BookingDate = DateTime.Now;
 
-            this.contractRepository.Update(c);
+            await this.contractRepository.Update(c);
 
             return MappingProfile.MapperInstance.Map<ContractDTO>(c);
         }
@@ -312,7 +312,7 @@
             var o = MappingProfile.MapperInstance.Map<Option>(option);
             o.BookingDate = DateTime.Now;
 
-            this.contractRepository.Update(c);
+            await this.contractRepository.Update(c);
 
             return MappingProfile.MapperInstance.Map<ContractDTO>(c);
         }

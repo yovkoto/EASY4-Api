@@ -87,6 +87,9 @@
 
         [JsonProperty("renew_contract_flag")]
         public bool RenewContractFlag { get; set; }
+
+        [JsonProperty("status_info")]
+        public string StatusInfo { get; set; }
     }
 
     public class BookableTariff : Tariff
