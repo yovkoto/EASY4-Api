@@ -41,6 +41,10 @@
     using Microsoft.AspNetCore.Authentication.OpenIdConnect;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json.Converters;
+    using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+    using Microsoft.IdentityModel.Protocols;
+    using System.Linq;
+    using System.Security.Cryptography;
 
     public class EasyStartupBase
     {
@@ -95,6 +99,10 @@
             //    options.MinimumSameSitePolicy = SameSiteMode.None;
             //});
 
+            string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
+            var configManager = new ConfigurationManager<OpenIdConnectConfiguration>($"{authority}/.well-known/openid-configuration", new OpenIdConnectConfigurationRetriever());
+
+            var openIdConfig = configManager.GetConfigurationAsync().Result;
             services.AddAuthentication(opt =>
             {
                 opt.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -102,7 +110,6 @@
             })
            .AddJwtBearer("jwtoidc", options =>
             {
-                string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
                 string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
@@ -110,15 +117,21 @@
 
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
-                    RequireSignedTokens = true,
-                    RequireExpirationTime = true,
-                    ValidateIssuerSigningKey = true,
-                    ValidateLifetime = true,
                     ValidateAudience = true,
-                    ValidAudiences = audiences,
                     ValidateIssuer = true,
-                    ValidIssuer = authority
+                    ValidAudiences = audiences,
+
+                    ValidIssuer = authority,
+
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKeys = openIdConfig.SigningKeys,
+
+                    RequireExpirationTime = true,
+                    ValidateLifetime = true,
+                    RequireSignedTokens = true,
                 };
+
+                options.RequireHttpsMetadata = false;
             })
             .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, x =>
             {
