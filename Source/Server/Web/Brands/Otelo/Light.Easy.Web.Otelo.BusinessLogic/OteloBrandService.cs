@@ -373,11 +373,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             process.Created = DateTime.Now;
             process.Creator = user.Identity.Name;
 
-            process.Orders.ForEach(x =>
-            {
-                x.Created = DateTime.Now;
-                x.Creator = user.Identity.Name;
-            });
+            if(process.Orders != null)
+                process.Orders.ForEach(x =>
+                {
+                    x.Created = DateTime.Now;
+                    x.Creator = user.Identity.Name;
+                });
         }
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
@@ -10,6 +11,7 @@
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Common.Extensions;
 
     [ApiController]
     [Route("[controller]")]
@@ -41,7 +43,12 @@
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
-                return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
+                try
+                {
+                    return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
+                } catch (Exception ex) {
+                    this.logger.LogError($"booking error: {ex.ToDetailedString()}");
+                }
             },
             context,
             null);
@@ -54,7 +61,8 @@
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+                this.logger.LogInformation($"check by: {context.Principal.Identity.Name}");
+
 
                 return await ((OteloBrandService)this.brandService).ActivationCheck(context.Unwrap());
             },
@@ -69,7 +77,7 @@
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).ConfirmAsync(context.Unwrap());
             },
