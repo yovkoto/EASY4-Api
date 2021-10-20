@@ -112,8 +112,6 @@
 
                 options.Authority = authority;
 
-                options.Authority = authority;
-
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateAudience = true,
