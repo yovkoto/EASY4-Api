@@ -99,10 +99,6 @@
             //    options.MinimumSameSitePolicy = SameSiteMode.None;
             //});
 
-            string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
-            var configManager = new ConfigurationManager<OpenIdConnectConfiguration>($"{authority}/.well-known/openid-configuration", new OpenIdConnectConfigurationRetriever());
-
-            var openIdConfig = configManager.GetConfigurationAsync().Result;
             services.AddAuthentication(opt =>
             {
                 opt.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -110,8 +106,11 @@
             })
            .AddJwtBearer("jwtoidc", options =>
             {
+                string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
                 string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
+
+                options.Authority = authority;
 
                 options.Authority = authority;
 
@@ -124,11 +123,10 @@
                     ValidIssuer = authority,
 
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKeys = openIdConfig.SigningKeys,
 
                     RequireExpirationTime = true,
                     ValidateLifetime = true,
-                    RequireSignedTokens = true,
+                    RequireSignedTokens = true
                 };
 
                 options.RequireHttpsMetadata = false;
