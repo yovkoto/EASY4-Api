@@ -48,6 +48,8 @@
                     return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
                 } catch (Exception ex) {
                     this.logger.LogError($"booking error: {ex.ToDetailedString()}");
+
+                    throw ex;
                 }
             },
             context,
