@@ -267,7 +267,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<LigDataModel> SendDocumentCable(cs cs)
+        public async Task<LigDataModel> SendDocumentCable(cs cs, string contractId = null, OrderDTO order = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -839,5 +839,7 @@
 
             return customerId;
         }
+
+ 
     }
 }

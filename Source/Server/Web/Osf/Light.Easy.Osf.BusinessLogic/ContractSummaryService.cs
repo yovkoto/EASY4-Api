@@ -97,7 +97,7 @@
 
             if (process.Orders.Count == 1) //v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
             {
-                this.ConfigureCommunication(this.result, process);
+                //this.ConfigureCommunication(this.result, process);
             }
 
             var test = JsonConvert.SerializeObject(this.result.cs);
@@ -205,6 +205,8 @@
                     this.logger.LogWarning("Epm container not found");
                 }
 
+                order.Selection.BrandKey = order.BrandId;
+
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
                     Method = HttpMethod.Post,
@@ -302,6 +304,8 @@
                 }
                 else
                 {
+                    //v.g. hardcoded for now kabel api productCode does not macth with pcat keys
+                    product.OsfKey = "03G:B06";
                     await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
                 }
 
@@ -358,14 +362,14 @@
                 // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 //}
 
-                //XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
+                XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
 
-                //StringBuilder sb = new StringBuilder();
-                //using XmlWriter writer = XmlWriter.Create(sb);
-                //xmlserializer.Serialize(writer, csOrder);
-                //writer.Close();
+                StringBuilder sb = new StringBuilder();
+                using XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, csOrder);
+                writer.Close();
 
-                //string test = sb.ToString();
+                string test = sb.ToString();
             }
         }
 

@@ -572,7 +572,11 @@
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid != null)
                 {
                     output = await this.ligService.SendDocumentMulti(res.cs, contractId, naturalOrder);
-                }
+                }  
+                else if (res.cs.Cable != null)
+                {
+                    output = await this.ligService.SendDocumentCable(res.cs, contractId, naturalOrder.Orders[0]);
+                }            
                 else
                 {
                     output = await this.ligService.SendDocument(res);

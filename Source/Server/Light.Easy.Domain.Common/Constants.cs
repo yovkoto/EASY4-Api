@@ -129,7 +129,7 @@
         {
             public const string Vodafone = "vf";
             public const string Otelo = "otelo";
-            public const string Cable = "cable";
+            public const string Cable = "kabel";
             public const string Dsl = "dsl";
             public const string Unity = "unity";
 

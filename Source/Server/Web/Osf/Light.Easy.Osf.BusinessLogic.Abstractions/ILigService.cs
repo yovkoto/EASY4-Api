@@ -7,13 +7,13 @@
 
     public interface ILigService
     {
-        Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null, OrderDTO order =null);
+        Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null, OrderDTO order = null);
 
         Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO order = null);
 
-        Task<LigDataModel> SendDocumentFixed(cs cs,OrderDTO order = null);
+        Task<LigDataModel> SendDocumentFixed(cs cs, OrderDTO order = null);
 
-        Task<LigDataModel> SendDocumentCable(cs cs);
+        Task<LigDataModel> SendDocumentCable(cs cs, string contractId = null, OrderDTO order = null);
 
         Task<LigDataModel> SendDocumentTv(cs cs);
 

@@ -5,5 +5,11 @@
         public T Id { get; set; }
 
         public string Name { get; set; }
+
+        public string BrandKey { get; set; }
+
+        public string OsfKey { get; set; }
+
+        public bool IsHardware { get; set; }
     }
 }
