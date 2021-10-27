@@ -14,21 +14,21 @@
             model.RemoveAll(x => string.IsNullOrEmpty(x));
             if (model.Count == 0)
             {
-                model = new List<string> { this.givenName, this.familyName, this.birthDate, this.postalCode, this.street };
+                model = new List<string> { this.givenName, this.familyName, this.birthDate, this.postalCode };
+                var modelComplex = model.Count;
                 model.RemoveAll(x => string.IsNullOrEmpty(x));
-                if (model.Count != 0)
+                if (model.Count != 0 || model.Count != modelComplex)
                 {
                     result.Add(new ValidationResult(
                     $"At least one of the fields are mandatory" +
                     $"- {nameof(this.id)}," +
                     $"{nameof(this.subscriberNumber)}," +
-                    $"{nameof(this.equipmentNumber)}," +
-                    $"Or all of the fields" +
+                    $"{nameof(this.equipmentNumber)}" +
+                    $" Or all of the fields -" +
                     $"{nameof(this.givenName)}," +
                     $"{nameof(this.familyName)}," +
                     $"{nameof(this.birthDate)}," +
-                    $"{nameof(this.postalCode)}," +
-                    $"{nameof(this.street)}"));
+                    $"{nameof(this.postalCode)}"));
                 }
             }
             return result;

@@ -3,6 +3,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Microsoft.AspNetCore.Mvc;
 
@@ -26,6 +27,7 @@
         }
 
         [HttpGet(GetInstalledBase)] // /installedbase
+        [ValidateModel]
         public async Task<IActionResult> Get([FromQuery] InstalledBaseRequestModel model)
         {
             var res = await this.service.GetCustomersInstalledBase(model, PathSeparator + GetInstalledBase.ToLower());
@@ -37,6 +39,7 @@
         }
 
         [HttpGet(GetSearchInstalledBase)] // /search/installedbase
+        [ValidateModel]
         public async Task<IActionResult> GetSearch([FromQuery] InstalledBaseSearchRequestModel model)
         {
             var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchInstalledBase.ToLower());
@@ -48,6 +51,7 @@
         }
 
         [HttpGet(GetSearchLegacyMobileInstalledBase)] // legacy/mobile/search/installedbase
+        [ValidateModel]
         public async Task<IActionResult> GetSearchLegacyMobile([FromQuery] InstalledBaseSearchRequestModel model)
         {
             var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchLegacyMobileInstalledBase.ToLower());

@@ -188,16 +188,8 @@
                     .Select(p => p.Split('='))
                     .ToDictionary(p => p[0], p => p.Length > 1 ? Uri.UnescapeDataString(p[1]) : null);
 
-                    //List<KeyValuePair<string, string>> keyValues = new List<KeyValuePair<string, string>>();
-                    //keyValues.Add(new KeyValuePair<string, string>("grant_typesss", "client_credentials"));
-                    //keyValues.Add(new KeyValuePair<string, string>("client_id", "5sscoq7q7ugrpu0cp1c4i43a4hh"));
-
                     content = new FormUrlEncodedContent(keyValues);
                 }
-
-                //List<KeyValuePair<string, string>> keyValues = new List<KeyValuePair<string, string>>();
-                //keyValues.Add(new KeyValuePair<string, string>("grant_type", "client_credentials"));
-                //keyValues.Add(new KeyValuePair<string, string>("client_id", "5coq7q7ugrpu0cp1c4i43a4hh"));
 
                 response = await client.PostAsync(url, content);
             };

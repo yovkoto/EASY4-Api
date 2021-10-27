@@ -10,7 +10,7 @@
     public class CustomerSearchController : ApiController
     {
         private const string GetSearchUrl = nameof(Search);
-        private const string GetLegacyUrl = nameof(Legacy);
+        private const string GetLegacyUrl = nameof(Search) + PathSeparator + nameof(Legacy);
         private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);
         private const string GetLegacyFixedUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Fixed);
         private const string GetLegacyCableUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Cable);
@@ -23,6 +23,7 @@
         }
 
         [HttpGet(GetSearchUrl)] // /customersearch/search?
+        [ValidateModel]
         public async Task<IActionResult> Search([FromQuery] CustomerRequestModel model)
         {
             var res = await this.service.GetCustomers(model, PathSeparator + GetSearchUrl.ToLower());

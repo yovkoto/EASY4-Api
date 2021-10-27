@@ -28,7 +28,6 @@
 
         [Required]
         public string correlationId { get; set; }
-
         [Required]
         public string originator { get; set; }
 
