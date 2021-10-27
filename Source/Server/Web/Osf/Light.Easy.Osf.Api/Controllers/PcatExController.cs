@@ -23,21 +23,47 @@
         }
 
         [HttpGet(GetVersionUrl)] //version
-        public async Task<object> Version([FromQuery] PcatExVersionRequestModel model)
-           => await this.service.GetVersion(model, PathSeparator + GetVersionUrl.ToLower());
+        public async Task<IActionResult> Version([FromQuery] PcatExVersionRequestModel model)
+        {
+            var res = await this.service.GetVersion(model, PathSeparator + GetVersionUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpGet(GetVersionMobileUrl)] //version/mobile
-        public async Task<object> Mobile([FromQuery] PcatExVersionRequestModel model)
-            => await this.service.GetVersionMobile(model, PathSeparator + GetVersionMobileUrl.ToLower());
+        public async Task<IActionResult> Mobile([FromQuery] PcatExVersionRequestModel model)
+        {
+            var res = await this.service.GetVersionMobile(model, PathSeparator + GetVersionMobileUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpGet(GetVersionCableUrl)] //version/cable
-        public async Task<object> Cable([FromQuery] PcatExVersionRequestModel model)
-            => await this.service.GetVersionCable(model, PathSeparator + GetVersionCableUrl.ToLower());
+        public async Task<IActionResult> Cable([FromQuery] PcatExVersionRequestModel model)
+        {
+            var res = await this.service.GetVersionCable(model, PathSeparator + GetVersionCableUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpGet(GetVersionFixedUrl)] //version/fixed
-        public async Task<object> Fixed([FromQuery] PcatExVersionRequestModel model)
-           => await this.service.GetVersionFixed(model, PathSeparator + GetVersionFixedUrl.ToLower());
-
-
+        public async Task<IActionResult> Fixed([FromQuery] PcatExVersionRequestModel model)
+        {
+            var res = await this.service.GetVersionFixed(model, PathSeparator + GetVersionFixedUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
     }
 }

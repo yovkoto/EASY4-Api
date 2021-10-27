@@ -82,6 +82,7 @@
                 try
                 {
                     string responseError = nameof(responseError);
+                    string responseUrlStatus = nameof(responseUrlStatus);
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
@@ -90,11 +91,12 @@
                         {
                             Text = result.Raw
                         },
-                        //Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
+                        Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
                         Status = Convert.ToInt32(result.StatusCode)
                     };
                     httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
-                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Url:{result.Request.Url} Status:{response.Error.Status}");
+                    httpContextAccessor.HttpContext.Items.Add(responseUrlStatus, $"Url:{result.Request.Url} Status:{response.Error.Status}");
+                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request:{result.Request}");
                 }
                 catch
                 {
@@ -108,11 +110,6 @@
                 {
                     //if there is Auth problem try to remove the cash from the last saved token
                     this.service.RemoveSession(this.uid).GetAwaiter();//.ConfigureAwait(false);
-                    //var token = this.service.FindSession(uid).GetAwaiter();
-                    //await MakeRequest<T>(model, settings.CustomerSearch, sharedUrl);
-                    //result.Request.Headers[Constants.HttpHeaders.Authorization] = token.ToString();
-
-                    //var res = NetHelper.RunClientAsync(result.Request, client).GetAwaiter();
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }

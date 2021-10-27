@@ -64,24 +64,6 @@
             }, client);
 
             Process<ResponseCacheModel>(res, this.httpContextAccessor);
-            //var res = NetHelper.Run(new NetRequest()
-            //{
-            //    Method = HttpMethod.Post,
-            //    Url = this.settings.Session.Url,
-            //    Headers = this.settings.Session.Headers,
-            //    ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
-            //    Data = this.settings.Session.Data,
-            //});
-
-            //if (res.Response == default)
-            //{
-            //    return default;
-            //}
-            //if (!response.Ok)//write the real problems in middleware from api call and throw the exception 500
-            //{
-            //    throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
-            //}
-
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
             await this.cache.SetObjectAsync(id, responseObj);
@@ -106,19 +88,21 @@
                 try
                 {
                     string responseError = nameof(responseError);
+                    string responseUrlStatus = nameof(responseUrlStatus);
                     string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
 
                         Detail = new ApiErrorDetail
                         {
-                            Text = result.Raw,
+                            Text = result.Raw
                         },
-                        Inner = result.Request,
+                        Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
                         Status = Convert.ToInt32(result.StatusCode)
                     };
                     httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
-                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Url:{result.Request.Url} Status:{response.Error.Status}");
+                    httpContextAccessor.HttpContext.Items.Add(responseUrlStatus, $"Url:{result.Request.Url} Status:{response.Error.Status}");
+                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request:{result.Request}");
                 }
                 catch
                 {
@@ -128,12 +112,6 @@
             //reaise exceptions for apiError which must be written in logs and not be showen in client api response
             if (!response.Ok)
             {
-                //if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-                //{
-                //    throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
-                //    //throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
-                //}
-                //common for this url is Authrization
                 throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
             }
             return response;

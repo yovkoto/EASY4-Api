@@ -3,6 +3,7 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
@@ -20,9 +21,9 @@
             this.httpHelperService = httpHelperService;
         }
 
-        public async Task<object> GetCustomersInstalledBase(InstalledBaseRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomersInstalledBase(InstalledBaseRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, settings.InstalledBase, sharedUrl);
-        public async Task<object> GetCustomerInstalledBaseSearch(InstalledBaseSearchRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetCustomerInstalledBaseSearch(InstalledBaseSearchRequestModel model, string sharedUrl)
           => await this.httpHelperService.MakeRequest<InstalledBaseResponseModel>(model, settings.InstalledBase, sharedUrl);
 
     }

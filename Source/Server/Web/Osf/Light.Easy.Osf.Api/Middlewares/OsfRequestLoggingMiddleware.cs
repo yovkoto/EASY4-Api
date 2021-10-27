@@ -62,9 +62,11 @@
                 string responseError = nameof(responseError);
                 string validError = nameof(validError);
                 string responseRequest = nameof(responseRequest);
+                string responseUrlStatus = nameof(responseUrlStatus);
 
                 sb.AppendLine($"{responseError}: { context.Response?.HttpContext?.Items?[responseError]}");
                 sb.AppendLine($"{validError}: { context.Response?.HttpContext?.Items?[validError]}");
+                sb.AppendLine($"{responseUrlStatus}: { context.Response?.HttpContext?.Items?[responseUrlStatus]}");
                 sb.AppendLine($"{responseRequest}: { context.Response?.HttpContext?.Items?[responseRequest]}");
 
                 if (context.Response?.StatusCode > 299)
