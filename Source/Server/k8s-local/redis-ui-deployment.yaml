@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    io.kompose.service: redis-ui
+  name: redis-ui
+spec:
+  ports:
+  - name: "80"
+    port: 80
+    targetPort: 80
+  selector:
+    io.kompose.service: redis-ui
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-ui
+spec:
+  selector:
+    matchLabels:
+      app: redis-ui # has to match .spec.template.metadata.labels
+  serviceName: "redis-ui"
+  replicas: 1 # by default is 1
+  template:
+    metadata:
+      labels:
+        app: redis-ui # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+      - env:
+        - name: TZ
+          value: Europe/Berlin
+        name: redis-ui
+        image: node:latest
+        imagePullPolicy: IfNotPresent
+        args: ["sh", "-c", "npm install -g npm && npm config set registry http://registry.npmjs.org/ && npm install -g redis-commander && redis-commander --redis-host redis --redis-port 6379 -p 80"]
+        ports:
+          - containerPort: 80

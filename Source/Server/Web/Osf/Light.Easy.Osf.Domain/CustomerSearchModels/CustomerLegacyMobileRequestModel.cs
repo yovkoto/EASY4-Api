@@ -1,14 +1,44 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
 
-    public class CustomerLegacyMobileRequestModel : IOsfRequestModel
+    public class CustomerLegacyMobileRequestModel : IOsfRequestModel, IValidatableObject
     {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var result = new List<ValidationResult>();
+            var model = new List<string> { this.id, this.subscriberNumber, this.equipmentNumber };
+            model.RemoveAll(x => string.IsNullOrEmpty(x));
+            if (model.Count == 0)
+            {
+                model = new List<string> { this.givenName, this.familyName, this.birthDate, this.postalCode, this.street };
+                model.RemoveAll(x => string.IsNullOrEmpty(x));
+                if (model.Count != 0)
+                {
+                    result.Add(new ValidationResult(
+                    $"At least one of the fields are mandatory" +
+                    $"- {nameof(this.id)}," +
+                    $"{nameof(this.subscriberNumber)}," +
+                    $"{nameof(this.equipmentNumber)}," +
+                    $"Or all of the fields" +
+                    $"{nameof(this.givenName)}," +
+                    $"{nameof(this.familyName)}," +
+                    $"{nameof(this.birthDate)}," +
+                    $"{nameof(this.postalCode)}," +
+                    $"{nameof(this.street)}"));
+                }
+            }
+            return result;
+        }
         public string id { get; set; }
 
+        [Required]
         public string correlationId { get; set; }
 
+        [Required]
         public string originator { get; set; }
 
         public string subscriberNumber { get; set; }

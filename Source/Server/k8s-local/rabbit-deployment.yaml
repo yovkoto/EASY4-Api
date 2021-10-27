@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbit
+  labels:
+    app: rabbit
+spec:
+  clusterIP: None # <= Don't forget!!
+  ports:
+  - port: 5672
+    name: web
+  selector:
+    app: rabbit
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbit
+spec:
+  selector:
+    matchLabels:
+      app: rabbit # has to match .spec.template.metadata.labels
+  serviceName: "rabbit"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: rabbit # has to match .spec.selector.matchLabels
+    spec:
+      containers:
+      - env:
+        - name: TZ
+          value: Europe/Berlin
+        name: rabbit
+        image: masstransit/rabbitmq:latest
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+           - name: static-data
+             mountPath: /data
+             subPath: rabbit
+        livenessProbe:
+            exec:
+              command:
+                - rabbit-cli
+                - ping
+            failureThreshold: 3
+            periodSeconds: 30
+            timeoutSeconds: 10
+        ports:
+         - containerPort: 5672
+        resources: {}
+      restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
+      serviceAccountName: ""

@@ -34,6 +34,7 @@
         }
 
         [HttpGet(GetLegacyUrl)] // /customersearch/search/legacy?
+        [ValidateModel]
         public async Task<IActionResult> Legacy([FromQuery] CustomerLegacyRequestModel model)
         {
             var res = await this.service.GetCustomerLegacy(model, PathSeparator + GetLegacyUrl.ToLower());
@@ -45,6 +46,7 @@
         }
 
         [HttpGet(GetLegacyMobileUrl)] // /customersearch/search/legacy/mobile?
+        [ValidateModel]
         public async Task<IActionResult> Mobile([FromQuery] CustomerLegacyMobileRequestModel model)
         {
             var res = await this.service.GetCustomerLegacyMobile(model, PathSeparator + GetLegacyMobileUrl.ToLower());
@@ -56,6 +58,7 @@
         }
 
         [HttpGet(GetLegacyFixedUrl)] // /customersearch/search/legacy/fixed?
+        [ValidateModel]
         public async Task<IActionResult> Fixed([FromQuery] CustomerLegacyFixedRequestModel model)
         {
             var res = await this.service.GetCustomerLegacyFixed(model, PathSeparator + GetLegacyFixedUrl.ToLower());
@@ -66,20 +69,11 @@
             return Ok(res.Data);
         }
 
-        //[HttpGet(GetLegacyCableUrl)]
-        //[ProducesResponseType((int)HttpStatusCode.NotFound)]// /customersearch/search/legacy/cable?
-        //public async Task<object> Cable([FromQuery] CustomerLegacyCableRequestModel model)
-        //  => await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
-
         [HttpGet(GetLegacyCableUrl)] // /customersearch/search/legacy/cable?
         [ValidateModel]
         public async Task<IActionResult> Cable([FromQuery] CustomerLegacyCableRequestModel model)
         {
             var res = await this.service.GetCustomerLegacyCable(model, PathSeparator + GetLegacyCableUrl.ToLower());
-            //if (res == null)// no option to be null
-            //{
-            //    throw new EasyException(ErrorCodes.Container.Osf.OsfNullResponse); // Here is one return type
-            //}
             if (res.Error != null)
             {
                 //dont return inner -there is info for whole the request

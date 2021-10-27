@@ -1,0 +1,130 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: easy4-unity
+  labels:
+    app: easy4-unity
+spec:
+  clusterIP: None # <= Don't forget!!
+  ports:
+  - port: 5009
+    name: web
+  selector:
+    app: easy4-unity
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: easy4-unity
+spec:
+  selector:
+    matchLabels:
+      app: easy4-unity # has to match .spec.template.metadata.labels
+  serviceName: "easy4-unity"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: easy4-unity # has to match .spec.selector.matchLabels
+    spec:
+      containers:
+      - env:
+        - name: TZ
+          value: Europe/Berlin
+        - name: ASPNETCORE_ENVIRONMENT
+          value: Development
+        - name: ASPNETCORE_URLS
+          value: http://+:5009
+        - name: Easy__Global__Bus__Connection__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: BUS_CLIENT_ID
+        - name: Easy__Global__Bus__BrokerType
+          value: AzureServiceBus
+        - name: Easy__Global__Bus__MessageData__Type
+          value: InMemory
+        - name: Easy__Global__Bus__Connection__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: BUS_CLIENT_SECRET
+        - name: Easy__Global__Bus__Connection__TenantId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: BUS_TENANT_ID
+        - name: Easy__Global__Bus__Connection__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: BUS_URL
+        - name: Easy__Global__Cache__Connection__Url
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: CACHE_URL
+        - name: UnitySettings__UnityProxyUrl
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_URL
+            
+        - name: UnitySettings__CustomerIp
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_CUSTOMER_IP
+            
+        - name: UnitySettings__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_CLIENT_ID
+            
+        - name: UnitySettings__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_CLIENT_SECRET
+            
+        - name: UnitySettings__AuthToken
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_CLIENT_AUTH_TOKEN
+            
+        - name: UnitySettings__ClientApplication
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_CLIENT_APPLICATION
+            
+        - name: UnitySettings__ClientType
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_CLIENT_TYPE
+            
+        - name: UnitySettings__SalesId
+          valueFrom:
+            secretKeyRef:
+              name: easy4-minikube-secrets
+              key: UNITY_SALES_ID
+        image: localhost:5000/easy4-unity:latest
+        imagePullPolicy: Always
+        volumeMounts:
+            - name: static-data
+              mountPath: /build2/shared
+              subPath: shared
+        name: easy4-unity
+        ports:
+        - containerPort: 5009
+          name: web
+        resources: {}
+      restartPolicy: Always
+      volumes:
+          - name: static-data
+            persistentVolumeClaim:
+              claimName: static-data
+      serviceAccountName: ""

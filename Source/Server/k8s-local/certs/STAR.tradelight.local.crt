@@ -1,0 +1,61 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number: 1048587 (0x10000b)
+    Signature Algorithm: sha256WithRSAEncryption
+        Issuer: O=Light DS, OU=Devs/emailAddress=krastan.petrov@lightds.de, L=Sofia, ST=State or Providence, C=BG, CN=lightds
+        Validity
+            Not Before: Sep 21 00:58:18 2021 GMT
+            Not After : Sep 20 00:58:18 2024 GMT
+        Subject: C=BG, ST=State or Providence, O=Light DS, OU=Devs, CN=tradelight.local *.tradelight.local
+        Subject Public Key Info:
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (1024 bit)
+                Modulus:
+                    00:9b:78:98:66:0e:32:62:cf:66:47:09:b5:1a:f1:
+                    e6:a2:84:49:ee:2b:5d:2a:a6:2a:5c:7c:2e:21:ef:
+                    34:79:38:e1:49:c2:7e:e3:7e:3f:ec:38:17:9e:16:
+                    56:af:01:37:d3:1e:5d:82:5e:53:8b:7a:ab:7e:1c:
+                    dc:cd:11:4a:53:9b:a0:7d:7e:9f:32:90:1b:27:fb:
+                    8f:8a:51:65:38:8b:71:87:b3:ed:a9:28:2a:c9:7d:
+                    ec:72:66:2d:eb:82:54:ad:d5:f9:5b:07:34:fa:a5:
+                    e3:48:ec:64:4c:39:e9:36:67:dd:54:ba:a2:23:e8:
+                    29:e8:d6:ec:b0:39:cd:0c:35
+                Exponent: 65537 (0x10001)
+        X509v3 extensions:
+            X509v3 Authority Key Identifier: 
+                keyid:40:B9:89:E1:02:DD:81:A2:77:80:92:01:CE:8A:DE:08:C9:A6:0F:69
+
+            X509v3 Basic Constraints: 
+                CA:FALSE
+            X509v3 Key Usage: 
+                Digital Signature, Non Repudiation, Key Encipherment, Data Encipherment
+            X509v3 Subject Alternative Name: 
+                DNS:*.tradelight.local
+    Signature Algorithm: sha256WithRSAEncryption
+         3e:98:b4:00:42:52:66:26:fd:62:76:5e:40:0d:cf:d6:eb:cd:
+         d9:d2:f4:0f:6e:d5:8c:43:47:e4:3b:fa:63:30:43:19:63:13:
+         be:6d:c8:69:7c:e5:59:aa:d3:44:6a:bb:27:09:26:54:79:94:
+         06:ed:56:70:26:e4:81:dd:5b:1e:25:5a:94:88:8a:77:77:73:
+         e7:e2:b1:08:b9:06:93:00:22:3d:25:dc:67:62:bc:b5:03:0a:
+         fb:a5:8b:3b:c7:3a:c3:19:8e:56:87:cb:3b:a2:31:dc:92:d8:
+         a7:0e:68:cc:fc:b2:b7:f2:4d:d7:0f:14:eb:c1:69:76:3a:16:
+         a8:03
+-----BEGIN CERTIFICATE-----
+MIIC5zCCAlCgAwIBAgIDEAALMA0GCSqGSIb3DQEBCwUAMIGZMREwDwYDVQQKEwhM
+aWdodCBEUzENMAsGA1UECxMERGV2czEoMCYGCSqGSIb3DQEJARYZa3Jhc3Rhbi5w
+ZXRyb3ZAbGlnaHRkcy5kZTEOMAwGA1UEBxMFU29maWExHDAaBgNVBAgTE1N0YXRl
+IG9yIFByb3ZpZGVuY2UxCzAJBgNVBAYTAkJHMRAwDgYDVQQDEwdsaWdodGRzMB4X
+DTIxMDkyMTAwNTgxOFoXDTI0MDkyMDAwNTgxOFowezELMAkGA1UEBhMCQkcxHDAa
+BgNVBAgTE1N0YXRlIG9yIFByb3ZpZGVuY2UxETAPBgNVBAoTCExpZ2h0IERTMQ0w
+CwYDVQQLEwREZXZzMSwwKgYDVQQDFCN0cmFkZWxpZ2h0LmxvY2FsICoudHJhZGVs
+aWdodC5sb2NhbDCBnzANBgkqhkiG9w0BAQEFAAOBjQAwgYkCgYEAm3iYZg4yYs9m
+Rwm1GvHmooRJ7itdKqYqXHwuIe80eTjhScJ+434/7DgXnhZWrwE30x5dgl5Ti3qr
+fhzczRFKU5ugfX6fMpAbJ/uPilFlOItxh7PtqSgqyX3scmYt64JUrdX5Wwc0+qXj
+SOxkTDnpNmfdVLqiI+gp6NbssDnNDDUCAwEAAaNaMFgwHwYDVR0jBBgwFoAUQLmJ
+4QLdgaJ3gJIBzoreCMmmD2kwCQYDVR0TBAIwADALBgNVHQ8EBAMCBPAwHQYDVR0R
+BBYwFIISKi50cmFkZWxpZ2h0LmxvY2FsMA0GCSqGSIb3DQEBCwUAA4GBAD6YtABC
+UmYm/WJ2XkANz9brzdnS9A9u1YxDR+Q7+mMwQxljE75tyGl85Vmq00RquycJJlR5
+lAbtVnAm5IHdWx4lWpSIind3c+fisQi5BpMAIj0l3GdivLUDCvulizvHOsMZjlaH
+yzuiMdyS2KcOaMz8srfyTdcPFOvBaXY6FqgD
+-----END CERTIFICATE-----
