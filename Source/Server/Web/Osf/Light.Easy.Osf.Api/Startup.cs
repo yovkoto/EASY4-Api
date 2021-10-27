@@ -27,24 +27,14 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            var section = this.configuration.GetSection($"{EContainerNames.Osf}:{this.env.EnvironmentName}:{nameof(OsfSettings)}");
-            if (section.Exists())
-            {
-                services.Configure<OsfSettings>(section);
-            }
-            else
-            {
-                services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
-            }
+            services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddScoped<ILigService, LigService>()
-                    //.AddScoped<ISessionService, SessionService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IPCatService, PCatService>()
                     .AddScoped<IOrderService, OrderService>()
-                    //.AddScoped<IHttpHelperService, HttpHelperService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>()
                     .AddScoped<IBundleService, BundleService>()
                     .AddScoped<IPcatExService, PcatExService>();
@@ -71,7 +61,8 @@
 
         private static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
         {
-            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
+            if (requestMessage.RequestUri.Host.StartsWith("83.169.")
+                || requestMessage.RequestUri.Host.Contains("auth.eu-central-1.amazoncognito.com"))
             {
                 return true;
             }

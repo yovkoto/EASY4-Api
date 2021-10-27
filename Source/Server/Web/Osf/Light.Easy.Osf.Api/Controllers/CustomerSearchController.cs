@@ -58,7 +58,8 @@
             }
             if (res.Error != null)
             {
-                return StatusCode(res.Error.Status, res.Error);
+                //dont return inner -there is info for whole the request
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
             return Ok(res.Data);
         }

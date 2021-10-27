@@ -6,11 +6,13 @@
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Linq;
     using System.Net;
     using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
+    using System.Web;
 
     public class NetHelper
     {
@@ -157,30 +159,47 @@
             var url = new Uri(net.Url);
             foreach (var h in net.Headers)
             {
-                client.DefaultRequestHeaders.Add(h.Key, h.Value);
+                client.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
             }
-            client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
-            client.DefaultRequestHeaders.Accept.Add(
-                new MediaTypeWithQualityHeaderValue(net.ContentType ?? Constants.HttpContentType.ApplicationJson));
 
-            //if (net.TrustSsl)
-            //{
-            //    ServicePointManager.ServerCertificateValidationCallback +=
-            //    (sender, cert, chain, sslPolicyErrors) => true;
-            //    ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
-            //}
+            client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
+            client.DefaultRequestHeaders.Add("AllowAutoRedirect", net.FollowRedirect.ToString());
+            client.DefaultRequestHeaders.Accept.Add(
+                new MediaTypeWithQualityHeaderValue(Constants.HttpContentType.ApplicationJson));
 
             HttpResponseMessage response = null;
             if (net.Method == HttpMethod.Get)
             {
                 response = await client.GetAsync(url);
             }
-            else if (net.Method == HttpMethod.Post)
+            else
             {
-                var json = JsonConvert.SerializeObject(net.Data);
-                var data = new StringContent(json);
-                response = await client.PostAsync(net.Url, data);
+                HttpContent content = null;
+                if (net.ContentType == null || net.ContentType == Constants.HttpContentType.ApplicationJson)
+                {
+                    var json = JsonConvert.SerializeObject(net.Data);
+                    content = new StringContent(json, Encoding.UTF8, Constants.HttpContentType.ApplicationJson);
+                }
+                //for body can be raw, form-urlended, binary, form-data
+                if (net.ContentType == Constants.HttpContentType.ApplicationFormUrlEncoded)
+                {
+                    var keyValues = net.Data.ToString()
+                    .Split('&')
+                    .Select(p => p.Split('='))
+                    .ToDictionary(p => p[0], p => p.Length > 1 ? Uri.UnescapeDataString(p[1]) : null);
 
+                    //List<KeyValuePair<string, string>> keyValues = new List<KeyValuePair<string, string>>();
+                    //keyValues.Add(new KeyValuePair<string, string>("grant_typesss", "client_credentials"));
+                    //keyValues.Add(new KeyValuePair<string, string>("client_id", "5sscoq7q7ugrpu0cp1c4i43a4hh"));
+
+                    content = new FormUrlEncodedContent(keyValues);
+                }
+
+                //List<KeyValuePair<string, string>> keyValues = new List<KeyValuePair<string, string>>();
+                //keyValues.Add(new KeyValuePair<string, string>("grant_type", "client_credentials"));
+                //keyValues.Add(new KeyValuePair<string, string>("client_id", "5coq7q7ugrpu0cp1c4i43a4hh"));
+
+                response = await client.PostAsync(url, content);
             };
             if (response.IsSuccessStatusCode)
             {

@@ -79,5 +79,16 @@
             }
             return Ok(res);
         }
+
+
+        [HttpGet("[action]")] ///legacy/attachments
+        public object Attachments([FromQuery] Attachment model)
+        {
+            return this.cableService.GetAttachments(new OperationContext()
+            {
+                Model = model
+            });
+
+        }
     }
 }

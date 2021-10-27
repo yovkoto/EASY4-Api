@@ -76,6 +76,7 @@
                     public static string OsfUnsupportedDocument = "7x0600004-400";
                     public static string OsfCacheProblem = "7x0600005-500";
                     public static string OsfEmptyData = "7x0600006-500";
+                    public static string OsfAuthorizeProblems = "7x0600007-500";
                 }
 
                 public static class Otelo
