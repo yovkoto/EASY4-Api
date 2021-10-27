@@ -16,6 +16,7 @@
             this.bookingService = bookingService;
         }
 
+        [HttpPost]
         public async Task<ProcessDTO> Synchronise(ProcessDTO process)
         {
             return await this.bookingService.Auto(process);
