@@ -55,9 +55,7 @@
             services.AddHttpClient<ISessionService, SessionService>()
             .ConfigurePrimaryHttpMessageHandler(sp => new HttpClientHandler
             {
-                AllowAutoRedirect = false,
-                ServerCertificateCustomValidationCallback = (message, certificate2, arg3, arg4) => true,
-                SslProtocols = SslProtocols.Tls | SslProtocols.Tls11 | SslProtocols.Tls12
+                ServerCertificateCustomValidationCallback = ServerCertificateCustomValidation
             });
         }
 
