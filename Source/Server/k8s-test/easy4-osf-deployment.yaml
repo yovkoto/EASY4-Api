@@ -114,6 +114,21 @@ spec:
                 secretKeyRef:
                   name: easy4-test-secrets
                   key: OSF_SESS_DATA
+            - name: OsfSettings__PcatExport__Url
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: OSF_PCAT_URL
+            - name: OsfSettings__PcatExport__Headers__Authorization
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: OSF_PCAT_AUTH
+            - name: OsfSettings__PcatExport__Headers__x-api-key
+              valueFrom:
+                secretKeyRef:
+                  name: easy4-test-secrets
+                  key: OSF_PCAT_APIKEY
             - name: OsfSettings__CustomerSearch__Url
               valueFrom:
                 secretKeyRef:
