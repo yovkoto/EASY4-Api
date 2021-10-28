@@ -39,5 +39,48 @@
             context,
             null);
         }
+
+
+        [HttpGet("cancellation/contract/{msisdn}")]
+        public async Task<IActionResult> ContractCancellation(OperationContextTyped<TerminateContract> context)
+        {
+            return await EasyWrapper<TerminateContract>.RunAuto<TerminateContract, OperationContextTyped<TerminateContract>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .TerminateContract(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpGet("cancellation/renew/{msisdn}")]
+        public async Task<IActionResult> ContractRenew(OperationContextTyped<RevokeRenewContract> context)
+        {
+            return await EasyWrapper<RevokeRenewContract>.RunAuto<RevokeRenewContract, OperationContextTyped<RevokeRenewContract>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .RevokeRenewContract(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpGet("cancellation/tariff/{msisdn}")]
+        public async Task<IActionResult> CancelChangeTariff(OperationContextTyped<CancelChangeTariff> context)
+        {
+            return await EasyWrapper<CancelChangeTariff>.RunAuto<CancelChangeTariff, OperationContextTyped<CancelChangeTariff>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .CancelChangeTariff(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
     }
 }
