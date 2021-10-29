@@ -136,6 +136,24 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return res;
         }
 
+        public async Task<TerminateContract> TerminateContract(OperationContext context)
+        {
+            return await this.legacyService.RunWithAuthDirect<TerminateContract>(context,
+               this.legacyService.TerminateContract);
+        }
+
+        public async Task<RevokeRenewContract> RevokeRenewContract(OperationContext context)
+        {
+            return await this.legacyService.RunWithAuthDirect<RevokeRenewContract>(context,
+               this.legacyService.RevokeRenewContract);
+        }
+
+        public async Task<CancelChangeTariff> CancelChangeTariff(OperationContext context)
+        {
+            return await this.legacyService.RunWithAuthDirect<CancelChangeTariff>(context,
+                this.legacyService.CancelChangeTariff);
+        }
+
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)
         {
             BookableProducts res = new BookableProducts();

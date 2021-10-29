@@ -27,7 +27,6 @@
             try
             {
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
-
                 await this.next(httpContext);
             }
             catch (Exception e)

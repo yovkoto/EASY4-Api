@@ -8,30 +8,33 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     internal class HttpHelperService : IHttpHelperService
     {
         private readonly ISessionService service;
         private readonly HttpClient client;
         private readonly IHttpContextAccessor httpContextAccessor;
+        private readonly string uid;
 
         public HttpHelperService(ISessionService service, HttpClient client, IHttpContextAccessor httpContextAccessor)
         {
             this.service = service;
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
+            this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
         }
 
         public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data)
         {
-            var uid = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
-            var token = await this.service.FindSession(uid);
+            var token = await this.service.FindSession(this.uid);
 
             settings.Headers[Constants.HttpHeaders.Authorization] = token.ToString();
 
@@ -42,7 +45,6 @@
                 Headers = settings.Headers,
                 Data = data,
             }, client);
-
             return Process<T>(res, this.httpContextAccessor);
         }
 
@@ -75,11 +77,13 @@
                     _ => JsonConvert.DeserializeObject<T>(result.Raw)
                 };
             }
-            else if (result.StatusCode != System.Net.HttpStatusCode.OK)
+            else
             {
                 try
                 {
                     string responseError = nameof(responseError);
+                    string responseUrlStatus = nameof(responseUrlStatus);
+                    string responseRequest = nameof(responseRequest);
                     response.Error = new ApiError()
                     {
 
@@ -87,28 +91,29 @@
                         {
                             Text = result.Raw
                         },
+                        Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
                         Status = Convert.ToInt32(result.StatusCode)
                     };
                     httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
+                    httpContextAccessor.HttpContext.Items.Add(responseUrlStatus, $"Url:{result.Request.Url} Status:{response.Error.Status}");
+                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request:{result.Request}");
                 }
                 catch
                 {
                     throw;
                 }
             }
+            //reaise exceptions for apiError which must be written in logs and not be showen in client api response
+            if (!response.Ok)
+            {
+                if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+                {
+                    //if there is Auth problem try to remove the cash from the last saved token
+                    this.service.RemoveSession(this.uid).GetAwaiter();//.ConfigureAwait(false);
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
+                }
+            }
             return response;
         }
     }
-
-    //public static class HttpHelper
-    //{
-    //    private static IHttpContextAccessor _accessor;
-    //    public static void Configure(IHttpContextAccessor httpContextAccessor)
-    //    {
-    //        _accessor = httpContextAccessor;
-    //    }
-
-    //    public static HttpContext HttpContext => _accessor.HttpContext;
-    //    public static void AddItem(object key, object value) => HttpContext.Items.Add(key, value);
-    //}
 }

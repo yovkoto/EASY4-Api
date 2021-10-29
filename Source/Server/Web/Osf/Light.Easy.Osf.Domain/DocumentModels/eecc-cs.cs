@@ -97,15 +97,19 @@ namespace Light.Easy.Osf.Domain.DocumentModels
                 this.fixedNetField = container as csFixedNet;
             else if (container is csMobilePostPaid)
                 this.mobilePostPaidField = container as csMobilePostPaid;
-            else if (container is CableProductType)
+            else if (container is CableContractType)
             {
+                //v.g. 27.10.2021 fix this whole section make it dynamic!!!!
                 if (this.cableField == null)
-                    this.cableField = new CableContractType[0];
+                {
+                    this.cableField = new CableContractType[1];
+                }
+                    
 
-                if (this.cableField.Length > 0)
+                if (this.cableField.Length > 1)
                     Array.Resize(ref this.cableField, this.cableField.Length + 1);
 
-                this.cableField[this.cableField.Length] = container as CableContractType;
+                this.cableField[0] = container as CableContractType;
             }
         }
     }

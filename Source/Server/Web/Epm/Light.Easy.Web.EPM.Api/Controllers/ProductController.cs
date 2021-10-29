@@ -10,6 +10,7 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     public class ProductController : ReadController<Product, int>
@@ -36,36 +37,68 @@
         {
             List<ProductDTO> products = new List<ProductDTO>();
 
-            foreach (var c in selection.Children)
+            if (selection.BrandKey == BrandKeys.Cable)
             {
-                var p = MappingProfile.MapperInstance.Map<ProductDTO>(await this.productService.GetByKey(c.Id));
-
-                var h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(c.Children[0].Id));
-
-                p.Hardware = new List<HardwareDTO>() { h };
-
-                if (c.Children[0].Children.Count > 0)
+                foreach (var c in selection.Children)
                 {
+                    var p = new ProductDTO();
+                    p.OsfKey = c.OsfKey;
+                    var h = new HardwareDTO();
+                    p.Hardware = new List<HardwareDTO>();
                     p.Options = new List<OptionDTO>();
 
-                    foreach (var cc in c.Children[0].Children)
+                    foreach (var serv in c.Children)
                     {
-                        if (!string.IsNullOrEmpty(cc.Id))
+                        if (serv.IsHardware)
                         {
-                            var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
+                            h.OsfKey = serv.OsfKey;
+                            p.Hardware.Add(h);
+                        }
+                        else
+                        {
+                            var option = new OptionDTO();
+                            option.OsfKey = serv.OsfKey;
 
-                            if (o != null)
+                            if (serv.OsfKey != null)
                             {
-                                if (o.OsfKey != null)
+                                p.Options.Add(option);
+                            }
+                        }                         
+                    }
+
+                    products.Add(p);
+                }
+            }
+            else
+            {
+                foreach (var c in selection.Children)
+                {
+                    var p = MappingProfile.MapperInstance.Map<ProductDTO>(await this.productService.GetByKey(c.Id));
+                    var h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(c.Children[0].Id));
+                    p.Hardware = new List<HardwareDTO>() { h };
+
+                    if (c.Children[0].Children.Count > 0)
+                    {
+                        p.Options = new List<OptionDTO>();
+
+                        foreach (var cc in c.Children[0].Children)
+                        {
+                            if (!string.IsNullOrEmpty(cc.Id))
+                            {
+                                var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
+
+                                if (o != null)
                                 {
-                                    p.Options.Add(o);
+                                    if (o.OsfKey != null)
+                                    {
+                                        p.Options.Add(o);
+                                    }
                                 }
                             }
                         }
                     }
-                }
                     products.Add(p);
-                
+                }
             }
 
             return Ok(products);

@@ -24,20 +24,47 @@
         }
 
         [HttpPost(GetBundleEligibilityUrl)] // /bundle/eligibility 
-        public async Task<object> Eligibility([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
-            => await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityUrl.ToLower());
+        public async Task<IActionResult> Eligibility([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
+        {
+            var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpPost(GetBundleEligibilityGigakombiUrl)] // /bundle/eligibility/gigakombi
-        public async Task<object> Gigakombi([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
-            => await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigakombiUrl.ToLower());
+        public async Task<IActionResult> Gigakombi([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
+        {
+            var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigakombiUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpPost(GetBundleEligibilityGigakombiTvUrl)] // /bundle/eligibility/gigakombitv
-        public async Task<object> Gigakombitv([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
-          => await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigakombiTvUrl.ToLower());
+        public async Task<IActionResult> Gigakombitv([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
+        {
+            var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigakombiTvUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpPost(GetBundleEligibilityGigaCubeUrl)] // /bundle/eligibility/gigacube
-        public async Task<object> Gigacube([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
-         => await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigaCubeUrl.ToLower());
-
+        public async Task<IActionResult> Gigacube([FromQuery] BundleRequestModel headerModel, [FromBody] BundleEligibilityRequestModel bodyModel)
+        {
+            var res = await this.service.GetBundleEligibility(headerModel, bodyModel, PathSeparator + GetBundleEligibilityGigaCubeUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
     }
 }

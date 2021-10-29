@@ -1,21 +1,86 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
-    using Light.Easy.Osf.Domain.Common;
     using Light.Easy.Osf.Domain.Common.Enums;
     using Light.Easy.Osf.Domain.Common.Interfaces;
-    using System;
     using System.Collections.Generic;
-    using System.Runtime.Serialization;
-    using System.Text;
+    using System.ComponentModel.DataAnnotations;
 
-    public class CustomerLegacyRequestModel : IOsfRequestModel
+    public class CustomerLegacyRequestModel : IOsfRequestModel, IValidatableObject
     {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var result = new List<ValidationResult>();
+            if (this.accountName == EOsfAccounNameValues.Cable.ToString())
+            {
+                var model = new List<string> { this.id, this.deviceId };
+                model.RemoveAll(x => string.IsNullOrEmpty(x));
+                if (model.Count == 0)
+                {
+                    result.Add(new ValidationResult(
+                        $"At least one of the fields are mandatory" +
+                        $"- {nameof(this.id)}," +
+                        $"{nameof(this.deviceId)}"));
+                }
+            }
+            else if (this.accountName == EOsfAccounNameValues.Fixed.ToString())
+            {
+                var model = new List<string> { this.id, this.phoneNumber, this.barCode };
+                model.RemoveAll(x => string.IsNullOrEmpty(x));
+                if (model.Count == 0)
+                {
+                    model = new List<string> { this.givenName, this.familyName, this.birthDate, this.postalCode };
+                    var modelComplex = model.Count;
+                    model.RemoveAll(x => string.IsNullOrEmpty(x));
+                    if (model.Count == 0 || model.Count != modelComplex)
+                    {
+                        result.Add(new ValidationResult(
+                        $"At least one of the fields are mandatory" +
+                        $"- {nameof(this.id)}," +
+                        $"{nameof(this.phoneNumber)}," +
+                        $"{nameof(this.barCode)}" +
+                        $" Or all of the fields -" +
+                        $"{nameof(this.givenName)}," +
+                        $"{nameof(this.familyName)}," +
+                        $"{nameof(this.birthDate)}," +
+                        $"{nameof(this.postalCode)}"));
+                    }
+                }
+            }
+            else if (this.accountName == EOsfAccounNameValues.Mobile.ToString())
+            {
+                var model = new List<string> { this.id, this.subscriberNumber, this.equipmentNumber };
+                model.RemoveAll(x => string.IsNullOrEmpty(x));
+                if (model.Count == 0)
+                {
+                    model = new List<string> { this.givenName, this.familyName, this.birthDate, this.postalCode };
+                    var modelComplex = model.Count;
+                    model.RemoveAll(x => string.IsNullOrEmpty(x));
+                    if (model.Count != 0 || model.Count != modelComplex)
+                    {
+                        result.Add(new ValidationResult(
+                        $"At least one of the fields are mandatory" +
+                        $"- {nameof(this.id)}," +
+                        $"{nameof(this.subscriberNumber)}," +
+                        $"{nameof(this.equipmentNumber)}" +
+                        $" Or all of the fields -" +
+                        $"{nameof(this.givenName)}," +
+                        $"{nameof(this.familyName)}," +
+                        $"{nameof(this.birthDate)}," +
+                        $"{nameof(this.postalCode)}"));
+                    }
+                }
+            }
+            return result;
+        }
         public string id { get; set; }
 
+        [Required]
         public string correlationId { get; set; }
 
+        [Required]
         public string originator { get; set; }
 
+        [Required]
         public string accountName { get; set; }
 
         public string subscriberNumber { get; set; }

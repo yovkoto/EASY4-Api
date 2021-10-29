@@ -26,8 +26,9 @@
         }
         public string id { get; set; }
 
+        [Required]
         public string correlationId { get; set; }
-
+        [Required]
         public string originator { get; set; }
 
         public string deviceId { get; set; }

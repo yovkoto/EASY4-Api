@@ -33,7 +33,7 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
-
+k8s-local/
 [Ll]og/
 !Source/Server/Data/Migrations/Light.Easy.Migrations.Log/
 !Source/Server/Data/Migrations/Light.Easy.Migrations.Log/*

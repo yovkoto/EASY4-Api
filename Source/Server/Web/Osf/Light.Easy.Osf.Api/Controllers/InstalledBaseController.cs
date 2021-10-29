@@ -3,6 +3,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Microsoft.AspNetCore.Mvc;
 
@@ -26,15 +27,39 @@
         }
 
         [HttpGet(GetInstalledBase)] // /installedbase
-        public async Task<object> Get([FromQuery] InstalledBaseRequestModel model)
-            => await this.service.GetCustomersInstalledBase(model, PathSeparator + GetInstalledBase.ToLower());
+        [ValidateModel]
+        public async Task<IActionResult> Get([FromQuery] InstalledBaseRequestModel model)
+        {
+            var res = await this.service.GetCustomersInstalledBase(model, PathSeparator + GetInstalledBase.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpGet(GetSearchInstalledBase)] // /search/installedbase
-        public async Task<object> GetSearch([FromQuery] InstalledBaseSearchRequestModel model)
-            => await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchInstalledBase.ToLower());
+        [ValidateModel]
+        public async Task<IActionResult> GetSearch([FromQuery] InstalledBaseSearchRequestModel model)
+        {
+            var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchInstalledBase.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
 
         [HttpGet(GetSearchLegacyMobileInstalledBase)] // legacy/mobile/search/installedbase
-        public async Task<object> GetSearchLegacyMobile([FromQuery] InstalledBaseSearchRequestModel model)
-        => await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchLegacyMobileInstalledBase.ToLower());
+        [ValidateModel]
+        public async Task<IActionResult> GetSearchLegacyMobile([FromQuery] InstalledBaseSearchRequestModel model)
+        {
+            var res = await this.service.GetCustomerInstalledBaseSearch(model, PathSeparator + GetSearchLegacyMobileInstalledBase.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
     }
 }

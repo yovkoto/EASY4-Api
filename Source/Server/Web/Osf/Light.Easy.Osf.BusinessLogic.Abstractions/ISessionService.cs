@@ -8,5 +8,7 @@
         Task<ResponseCacheModel> FindSession(string id);
 
         Task<ResponseCacheModel> SetSession(string id);
+
+        Task RemoveSession(string id);
     }
 }
