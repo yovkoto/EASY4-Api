@@ -28,16 +28,17 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
+    using Microsoft.Extensions.Logging;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
-        readonly IStoreWebService storeWebService;
+        private readonly IStoreWebService storeWebService;
+
         // readonly IContractCancellationService cancellationService;
-        readonly IPortfolioService portfolioService;
-
-        readonly Abstractions.ICustomerService customerService;
-
-        readonly ILegacyService legacyService;
+        private readonly IPortfolioService portfolioService;
+        private readonly Abstractions.ICustomerService customerService;
+        private readonly ILegacyService legacyService;
+        private readonly ILogger logger;
 
         public OteloBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
@@ -45,18 +46,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBookingService bookingService,
             IBus bus,
             Abstractions.ICustomerService customerService,
-            ILegacyService legacyService
-            ) : base(brandApiService, bookingService, cache, bus)
+            ILegacyService legacyService,
+            ILogger logger) : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
-
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
-
             this.legacyService = legacyService;
-
             this.customerService = customerService;
-
             this.dealerCache = new DealerCache(this.brandApiService, this.storeWebService, this.cache);
+            this.logger = logger;
         }
 
         public async Task<ProcessDTO> Login(OperationContext context)
@@ -168,9 +166,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<BookableProducts> GetBookableProductsAsyncTest(OperationContext context)
         {
-            var res = new BookableProducts();
+            BookableProducts res = new BookableProducts();
 
-           // await this.dealerCache.Init(context.Principal);
+            // await this.dealerCache.Init(context.Principal);
 
             //var r = this.dealerCache.GetBrandTest();
 
@@ -186,7 +184,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             await this.dealerCache.Init(context.Principal);
 
-            var r = this.dealerCache.GetBrandTest(products);
+            BrandDTO r = this.dealerCache.GetBrandTest(products);
 
             return r;
         }
@@ -196,7 +194,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             //PromotionList res = new PromotionList();
 
-            var res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
+            IApiResponse<PromotionList> res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
 
             //await Task.Run(() =>
             //{
@@ -219,7 +217,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<MnpProviderDTO> GetMnpProvidersAsync(OperationContext context)
         {
-            var res = await Task.Run(() => this.brandApiService.Run<MnpProvidersResponse, MnpProviders>(new MnpProvidersRequest(context)));
+            IApiResponse<MnpProviders> res = await Task.Run(() => this.brandApiService.Run<MnpProvidersResponse, MnpProviders>(new MnpProvidersRequest(context)));
 
             return res.Data.ToDTO();
         }
@@ -231,32 +229,32 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<PreactiveCard> ActivationCheck(OperationContext operation)
         {
-            var api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation))));
+            IApiResponse<PreactiveCard> api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ActivationCheckRequest(operation))));
 
             return api.Data;
         }
 
         public async Task<PreactiveCard> ImeiRegistration(OperationContext operation)
         {
-            var api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ImeiRegisterRequest(operation))));
+            IApiResponse<PreactiveCard> api = await Task.Run(() => this.brandApiService.Run<ActivationCheckResponse, PreactiveCard>(this.PrepareRequest(new ImeiRegisterRequest(operation))));
 
             return api.Data;
         }
 
         public async Task<ProcessDTO> Sync(OperationContext context)
         {
-            var model = context.Model as ProcessDTO;
+            ProcessDTO model = context.Model as ProcessDTO;
 
-            var p = await this.bookingService.Auto(model);
+            ProcessDTO p = await this.bookingService.Auto(model);
 
             return p;
         }
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            var model = context.Model as ProcessConfirmDTO;
+            ProcessConfirmDTO model = context.Model as ProcessConfirmDTO;
 
-            var order = await this.bookingService.GetOrderAsync(model.orderId);
+            OrderDTO order = await this.bookingService.GetOrderAsync(model.orderId);
 
             OrderConfirm confirm = new OrderConfirm()
             {
@@ -266,11 +264,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 ActivationType = order.ActivationType
             };
 
-            var resultConfirm = this.ActivationConfirm(context.Clone(confirm));
+            IApiResponse<OrderConfirmed> resultConfirm = this.ActivationConfirm(context.Clone(confirm));
 
             if (resultConfirm.Ok)
             {
-                var data = resultConfirm.Data as OrderConfirmed;
+                OrderConfirmed data = resultConfirm.Data;
 
                 // if removeService or addService there is no data
                 if (data != null)
@@ -285,7 +283,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");
             }
             else
+            {
                 throw EasyException.FromApi(resultConfirm.Error);
+            }
 
             return order.Contract;
         }
@@ -297,24 +297,26 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <returns></returns>
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            var process = context.Model as ProcessDTO;
+            ProcessDTO process = context.Model as ProcessDTO;
 
             this.ValidateProcess(process, context.Principal);
 
             process = await this.bookingService.Auto(process);
 
-            var model = (context.Model as ProcessDTO).Orders[0];
+            OrderDTO model = (context.Model as ProcessDTO).Orders[0];
 
             await this.dealerCache.Init(context.Principal);
 
-            var currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+            OrderDTO currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
 
             currentOrder.Customer = process.Customer;
 
-            var resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
+            IApiResponse<OrderInitiated> resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
 
             if (!resultInitiate.Ok)
+            {
                 throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.Error);
+            }
 
             context.Model = new Domain.Model.Document.Document(currentOrder)
             {
@@ -325,53 +327,57 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
             };
 
-            var resultDocument = this.Document(context);
+            IApiResponse<Domain.Model.Document.Document> resultDocument = this.Document(context);
 
             if (!resultDocument.Ok)
+            {
                 throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.Error);
+            }
 
             // append info to document
             resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
-            resultDocument.Data.Type = Easy.Domain.Common.Enums.EDocumentType.contract | Easy.Domain.Common.Enums.EDocumentType.contractsummary;
+            resultDocument.Data.Type = EDocumentType.contract | EDocumentType.contractsummary;
 
             /* !!!!! dont deelte !!!!!!!! */
-            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-            var bytes = Convert.FromBase64String(resultDocument.Data.Content);
+            IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+            byte[] bytes = Convert.FromBase64String(resultDocument.Data.Content);
 
-            using var request = client.Create(new
+            using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
             {
                 ContainerName = BlobContainers.Contracts,
                 BlobName = resultDocument.Data.Name,
                 ContentType = "application/pdf",
                 Data = bytes
             });
-            /*
+
             try
             {
-                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
-                var savedId = response.Message.Id;
+                Response<IBlobFileUploadResponse<string>> response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                string savedId = response.Message.Id;
             }
             catch (Exception e)
             {
-                throw new EasyException(ErrorCodes.Storage.SaveFailed, e);
+                this.logger.LogError(e.ToString());
             }
-            */
 
             try
             {
-                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder() { orderId = model.Id, 
+                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+                {
+                    orderId = model.Id,
                     document = resultDocument.Data,
-                    username = context.Principal.Username});
+                    username = context.Principal.Username
+                });
 
                 // for easy3 we have to deliver the document as base64
-                var doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
+                DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
                 doc.content = resultDocument.Data.Content;
                 currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
                 {
                     doc
                 };
             }
-            catch(Exception e)
+            catch (Exception e)
             {
                 throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
             }
@@ -384,7 +390,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             currentOrder.Products = null;
 
-            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType.ToString()}/{model.Config.Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.Msisdn}");
 
             return currentOrder;
         }
@@ -395,47 +401,49 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             process.Created = DateTime.Now;
             process.Creator = user.Identity.Name;
 
-            if(process.Orders != null)
+            if (process.Orders != null)
+            {
                 process.Orders.ForEach(x =>
                 {
                     x.Created = DateTime.Now;
                     x.Creator = user.Identity.Name;
                 });
+            }
         }
 
         public IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
         {
-            var data = operation.Model as OrderDTO;
+            OrderDTO data = operation.Model as OrderDTO;
 
             AuthToken token = null;
 
-            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService)
+            if (data.ActivationType == EActivationType.updateContract
+                || data.ActivationType == EActivationType.belatedPorting
+                || data.ActivationType == EActivationType.bookService
+                || data.ActivationType == EActivationType.removeService)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
 
-            var request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.Customer);
+            ActivationInitiateRequest request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.Customer);
 
             return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
         }
 
         public IApiResponse<OrderConfirmed> ActivationConfirm(OperationContext operation)
         {
-            var data = operation.Model as OrderConfirm;
+            OrderConfirm data = operation.Model as OrderConfirm;
 
             AuthToken token = null;
 
-            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.removeService
-                || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+            if (data.ActivationType == EActivationType.updateContract
+                || data.ActivationType == EActivationType.bookService
+                || data.ActivationType == EActivationType.removeService
+                || data.ActivationType == EActivationType.belatedPorting)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Msisdn }));
                 t.Wait();
                 token = t.Result;
             }
@@ -445,13 +453,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public IApiResponse<Domain.Model.Document.Document> Document(OperationContext operation)
         {
-            var data = operation.Model as Domain.Model.Document.Document;
+            Domain.Model.Document.Document data = operation.Model as Domain.Model.Document.Document;
 
             AuthToken token = null;
 
             if (data.orderType == EOrderType.updateContract || data.orderType == EOrderType.serviceCancel || data.orderType == EOrderType.service || data.orderType == EOrderType.belatedMnp)
             {
-                var t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.login.Username }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new CustomerLogin() { Username = data.login.Username }));
                 t.Wait();
                 token = t.Result;
             }
@@ -461,35 +469,30 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public ConsentsModel GetConsents(OperationContext operation)
         {
-            var api = this.brandApiService.Run<ConsentsResponse, ConsentsModel>(this.PrepareRequest(new ConsentsRequest(operation)));
+            IApiResponse<ConsentsModel> api = this.brandApiService.Run<ConsentsResponse, ConsentsModel>(this.PrepareRequest(new ConsentsRequest(operation)));
 
             return api.Data;
         }
 
         public async Task<Domain.Model.Validation.Address> ValidateAddressAsync(OperationContext operation)
         {
-            var res = await this.brandApiService.RunAsync<ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
+            IApiResponse<Domain.Model.Validation.Address> res = await this.brandApiService.RunAsync<ValidateAddressResponse, Domain.Model.Validation.Address>(this.PrepareRequest(new ValidateAddressRequest(operation)));
 
             return res.Data;
         }
 
         public async Task<Domain.Model.Validation.Payment> ValidatePaymentAsync(OperationContext operation)
         {
-            var res = await this.brandApiService.RunAsync<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
+            IApiResponse<Domain.Model.Validation.Payment> res = await this.brandApiService.RunAsync<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
 
             return res.Data;
-        }
-
-        private ContractDTO FinalizeConfirm()
-        {
-            return null;
         }
 
         public async Task<object> Test(object someData)
         {
 
             //var cnt = await this.bookingService.GetCountProcess();
-            var oc = someData as OperationContext;
+            OperationContext oc = someData as OperationContext;
             await Task.Run(() => this.PublishJournal(oc, ERequestState.done, EJournalType.login, "asdasd"));
             return null;
             //var oc = someData as OperationContext;
