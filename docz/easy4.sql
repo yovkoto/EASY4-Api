@@ -498,63 +498,68 @@ create table [log].[Journal]
 	text varchar(max)
 );
 
-
-
-
-
+easy4-srv-prod.database.windows.net
+easy4prodadm
+!!As2345prod
 
 /*transfer*/
 -- [easy4azure].[easy4_test]
+-- select * from [easy4azure].[easy4_test].epm.[OptionMap]
+-- select * from [easy4prod].[easy4_prod].epm.[OptionMap]
+-- select * from [sql2\sql2].[otelo_raw].dbo.[epm_Act_product]
+-- alter table [easy4azure].[easy4_test].epm.product add monthlyFee int null;
+-- select * from [easy4azure].[easy4_test].epm.ProductFamily
 
-DECLARE @brandId int = 4;
+DECLARE @brandId int = 2;
 
 DELETE o
-FROM [easy4_raw].epm.[OptionMap] o
-INNER JOIN [easy4_raw].epm.productHardware ph on ph.id = o.productHardwareId
-INNER JOIN [easy4_raw].epm.Product p on p.id = ph.productId
+FROM [easy4prod].[easy4_prod].epm.[OptionMap] o
+INNER JOIN [easy4prod].[easy4_prod].epm.productHardware ph on ph.id = o.productHardwareId
+INNER JOIN [easy4prod].[easy4_prod].epm.Product p on p.id = ph.productId
 where p.brandId = @brandId;
 
-delete from [easy4_raw].epm.[ProductHardware] where productId in (select id from [easy4_raw].epm.product where brandId  = @brandId);
-delete from [easy4_raw].epm.[ProductProperty] where productId in (select id from [easy4_raw].epm.product where brandId  = @brandId);
-delete from [easy4_raw].epm.[hardware] where brandId  = @brandId;
-delete from [easy4_raw].epm.[option] where brandId  = @brandId;
-delete from [easy4_raw].epm.product where brandId  = @brandId;
+delete from [easy4prod].[easy4_prod].epm.[ProductHardware] where productId in (select id from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId);
+delete from [easy4prod].[easy4_prod].epm.[ProductProperty] where productId in (select id from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId);
+delete from [easy4prod].[easy4_prod].epm.[hardware] where brandId  = @brandId;
+delete from [easy4prod].[easy4_prod].epm.[option] where brandId  = @brandId;
+delete from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId;
 
-insert into [easy4_raw].epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType ) 
-select l_key, name, monthly_fee, activation_fee, @brandId, CreditDebit_id from otelo_Raw..epm_act_product where brand_id = @brandId;
+insert into [easy4prod].[easy4_prod].epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType, familyId, changed) 
+select l_key, name, monthly_fee, activation_fee, @brandId, CreditDebit_id, family_id, getdate() from [sql1\sql1].[otelo_raw].dbo.epm_act_product where brand_id = @brandId;
 
-insert into [easy4_raw].epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
-select l_key, name, monthly_fee, activation_fee, @brandId from otelo_Raw..epm_Act_sub where brand_id = @brandId;
+insert into [easy4prod].[easy4_prod].epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
+select l_key, name, monthly_fee, activation_fee, @brandId from [sql1\sql1].[otelo_raw].dbo.epm_Act_sub where brand_id = @brandId;
 
-insert into [easy4_raw].epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
-select l_key, name, monthly_fee, activation_fee, @brandId, type_id from otelo_Raw..epm_act_service where brand_id = @brandId;
+insert into [easy4prod].[easy4_prod].epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
+select l_key, name, monthly_fee, activation_fee, @brandId, type_id from [sql1\sql1].[otelo_raw].dbo.epm_act_service where brand_id = @brandId;
 
-insert into [easy4_raw].epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId) 
+insert into [easy4prod].[easy4_prod].epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId) 
 select 
 	pt.id,
 	st.id,
 	s.activationtype_id,
 	s.businesscase_id
-from otelo_Raw..epm_act_product_sub s 
-inner join otelo_Raw..epm_act_product ps on ps.l_id = s.product_id 
-inner join otelo_Raw..epm_act_sub ss on ss.l_id = s.sub_id
-inner join [easy4_raw].epm.product pt on pt.[key] = ps.l_key collate database_Default
-inner join [easy4_raw].epm.Hardware st on st.[key] = ss.l_key collate database_Default
+from [sql1\sql1].[otelo_raw].dbo.epm_act_product_sub s 
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_product ps on ps.l_id = s.product_id 
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_sub ss on ss.l_id = s.sub_id
+inner join [easy4prod].[easy4_prod].epm.product pt on pt.[key] = ps.l_key collate database_Default
+inner join [easy4prod].[easy4_prod].epm.Hardware st on st.[key] = ss.l_key collate database_Default
 where ps.brand_id = @brandId;
 
-insert into [easy4_raw].epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
+insert into [easy4prod].[easy4_prod].epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
 --select h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
-select h.id, ot.id, 1, pss.businesscase_id, pss.mandatory_id
-from otelo_Raw..epm_act_product_sub_service as pss
-inner join otelo_Raw..epm_act_product_sub x on x.l_id = pss.product_sub_id
-inner join otelo_Raw..epm_act_product ps on ps.l_id = x.product_id 
-inner join otelo_Raw..epm_act_sub ss on ss.l_id = x.sub_id
-inner join otelo_Raw..epm_act_service os on os.l_id = pss.service_id
-inner join [easy4_raw].epm.product pt on pt.[key] = ps.l_key collate database_Default
-inner join [easy4_raw].epm.Hardware st on st.[key] = ss.l_key collate database_Default
-inner join [easy4_raw].epm.[option] ot on ot.[key] = os.l_key collate database_Default
-inner join [easy4_raw].epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
+select h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
+from [sql1\sql1].[otelo_raw].dbo.epm_act_product_sub_service as pss
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_product_sub x on x.l_id = pss.product_sub_id
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_product ps on ps.l_id = x.product_id 
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_sub ss on ss.l_id = x.sub_id
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service os on os.l_id = pss.service_id
+inner join [easy4prod].[easy4_prod].epm.product pt on pt.[key] = ps.l_key collate database_Default
+inner join [easy4prod].[easy4_prod].epm.Hardware st on st.[key] = ss.l_key collate database_Default
+inner join [easy4prod].[easy4_prod].epm.[option] ot on ot.[key] = os.l_key collate database_Default
+inner join [easy4prod].[easy4_prod].epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
 where ps.brand_id = @brandId;
+
 
 
 select p.name, s.name, ss.name, p.businesscase_id, p.activationtype_id, pss.*
@@ -565,7 +570,7 @@ inner join otelo_raw..epm_act_sub as s on s.l_id = ps.sub_id
 inner join otelo_raw..epm_act_service as ss on ss.l_id = pss.service_id
 where 
 		1 = 1 
-	and p.brand_id = 4;
+	and p.brand_id = 2;
 
 update 
 

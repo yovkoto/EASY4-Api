@@ -100,6 +100,9 @@
         [JsonProperty(PropertyName = "is_current_base_tariff")]
         public bool IsCurrentBaseTariff { get; set; }
 
+        [JsonProperty(PropertyName = "available_for_contract_renewal")]
+        public bool AvailableForContractRenewal { get; set; }
+
         [JsonProperty(PropertyName = "available_conditions")]
         public List<BookableConditionDTO> Conditions { get; set; }
 
@@ -134,6 +137,28 @@
                 return this.Conditions == null ? false : this.Conditions.Where(x => x.IncludesHardware).Count() > 0;
 
             }
+        }
+
+        public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware) {
+            if (this.Conditions == null)
+                return null;
+
+            if (bc == EBusinessCase.vvl)
+                return this.Conditions.Where(x => x.RequiresContractRenewal  && x.IncludesHardware == hardware).FirstOrDefault();
+            else
+                return this.Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware == hardware).FirstOrDefault();
+
+            return null;
+        }
+
+        public void SetSimOnly()
+        {
+            this.Hardware = new List<Hardware>() { 
+                new Hardware() { 
+                    HardwareClass = HardwareClasses.SIMONLY,
+                    HardwareClassName = HardwareClasses.SIMONLY
+                }
+            };
         }
 
         public bool HasHardware(EBusinessCase bc)

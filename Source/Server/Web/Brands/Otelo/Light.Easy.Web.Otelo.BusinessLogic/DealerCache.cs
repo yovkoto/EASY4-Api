@@ -16,6 +16,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using Light.Easy.Web.Otelo.Domain.Utils;
+    using Newtonsoft.Json;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -388,16 +389,60 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 TargetVvlTariff = contract.BookedProduct.Id
             };
 
+            config.TariffsVVL = new List<BookableTariff>();
+            config.TariffsTW = new List<BookableTariff>();
+            config.TariffsVVLTW = new List<BookableTariff>();
+
             if (bookable != null && bookable.Count() > 0)
             {
+                foreach (var b in bookable)
+                {
+                    bool isCurrent = booked.Id == b.Id;
+
+                    var cVVLwithHw = b.GetConditionFor(EBusinessCase.vvl, true);
+                    var cVVLnoHw = b.GetConditionFor(EBusinessCase.vvl, false);
+                    var cTWwithHw = b.GetConditionFor(EBusinessCase.tw, true);
+                    var cTWnoHw = b.GetConditionFor(EBusinessCase.tw, false);
+
+                    if (isCurrent && cVVLwithHw != null || cVVLnoHw != null)
+                    {
+                        var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
+
+                        if (cVVLnoHw != null)
+                            bb.SetSimOnly();
+
+                        config.TariffsVVL.Add(bb);
+                    }
+
+                    if (!isCurrent && cTWwithHw != null || cTWnoHw != null)
+                    {
+                        var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
+
+                        if (cTWwithHw != null)
+                            bb.SetSimOnly();
+
+                        if (bb.DoesNotRequiresContractRenewal)
+                        {
+                            config.TariffsTW.Add(bb);
+                        }
+                        else
+                        {
+                            config.TariffsVVLTW.Add(bb);
+                        }
+                    }
+                }
+
+                if (config.TariffsVVL.Count > 0)
+                    config.RenewContractPossible = true;
+                if (config.TariffsVVLTW.Count > 0 || config.TariffsTW.Count > 0)
+                    config.TariffChangePossible = true;
+
+                config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
+                config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
+                config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
+
+
                 /*
-                config.TariffsSR = bookable
-                    .Where(x => x.RequiresContractRenewal && x.isCurrent && !x.IncludesHardware)
-                    .ToList();
-
-                config.RemoveSubPossible = config.TariffsSR.Count > 0;
-                */
-
                 config.TariffsVVL = bookable
                     .Where(x => x.RequiresContractRenewal && x.IsCurrent)
                     .ToList();
@@ -415,11 +460,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 config.TariffsTW = bookable
                     .Where(x => x.DoesNotRequiresContractRenewal && !x.IsCurrent)
-                    // todo: +nils && !x.IsCurrentBaseTariff) - not delivered by api
                     .ToList();
                 config.TariffsTW.ForEach(x => x.BusinessCase = EBusinessCase.tw);
 
                 config.TariffChangePossible = config.TariffsTW.Count > 0;
+                */
             }
 
             if (!booked.TariffChangePossible)

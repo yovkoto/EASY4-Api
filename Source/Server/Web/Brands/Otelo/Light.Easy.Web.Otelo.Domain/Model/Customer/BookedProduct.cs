@@ -53,8 +53,10 @@
 
                 t.BookableTariffoptions = t.Options; // == null ? null : t.options.ToDictionary(k => k.id, v => v);
 
-                //todo: add the others
                 t.Availability.Add("presales");
+
+                if(t.AvailableForContractRenewal)
+                    t.Availability.Add("account");
             }
 
             return this.Tariffs;
