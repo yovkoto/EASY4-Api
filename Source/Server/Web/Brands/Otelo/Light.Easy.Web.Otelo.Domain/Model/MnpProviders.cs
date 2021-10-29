@@ -9,9 +9,15 @@
     public class MnpProviders  
     {
         public class MnpProviderItem
-        { 
+        {
+            [JsonProperty("brand_name")]
+            public string BrandName { get; set; }
+
             [JsonProperty("provider_key")]
             public string ProviderKey { get; set; }
+
+            [JsonProperty("provider_code")]
+            public string ProviderCode { get; set; }
 
             [JsonProperty("contract_partner")]
             public string ContractPartner { get; set; }
@@ -57,7 +63,7 @@
                             network.Providers.Add(new MnpProvider()
                             {
                                 Id = p.ProviderKey,
-                                Name = p.ContractPartner
+                                Name = p.BrandName
                             });
                         }
                     }

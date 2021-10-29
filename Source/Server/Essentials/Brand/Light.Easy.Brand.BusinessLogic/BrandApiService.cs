@@ -129,6 +129,13 @@
         {
             var response = new T();
 
+            bool go = false;
+            if (go)
+            {
+                result.StatusCode = System.Net.HttpStatusCode.NoContent;
+                result.Raw = "";
+            }
+
             try
             {
                 if (request.SuccessCodes.ToList().Contains((int)result.StatusCode))

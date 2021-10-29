@@ -38,6 +38,12 @@
                 Request = net
             };
 
+            bool go = false;
+            if (go)
+            {
+                return res;
+            }
+
             HttpWebResponse response = null;
 
             try

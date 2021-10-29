@@ -254,9 +254,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 var data = resultConfirm.Data as OrderConfirmed;
 
-                order.Contract.RemoteCustomerId = data.CustomerId;
+                // if removeService or addService there is no data
+                if (data != null)
+                {
+                    order.Contract.RemoteCustomerId = data.CustomerId;
 
-                order.Contract.ContractId = data.ContractId;
+                    order.Contract.ContractId = data.ContractId;
+                }
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 

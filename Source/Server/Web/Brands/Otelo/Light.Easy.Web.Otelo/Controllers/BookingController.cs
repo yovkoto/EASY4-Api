@@ -43,14 +43,7 @@
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
-                try
-                {
-                    return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
-                } catch (Exception ex) {
-                    this.logger.LogError($"booking error: {ex.ToDetailedString()}");
-
-                    throw ex;
-                }
+                return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
             },
             context,
             null);
