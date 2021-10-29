@@ -12,6 +12,7 @@
     using System.IO;
     using System.Net;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public enum EStatus
     {
@@ -114,6 +115,11 @@
             try
             {
                 wrap.data = await runnable.Invoke();
+            }
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException dbe) {
+                ContainerContext.Current.Logger.Error((Exception)dbe, "");
+
+                e = new EasyException(dbe, ErrorCodes.Internal.DatabaseError);
             }
             catch (EasyException aex)
             {

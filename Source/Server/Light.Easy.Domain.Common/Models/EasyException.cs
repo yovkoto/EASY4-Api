@@ -61,6 +61,13 @@
             this.InnerException = err;
         }
 
+        public EasyException(Exception err, string code)
+        {
+            this.ErrorCode = code;
+
+            this.InnerException = err;
+        }
+
         public static EasyException FromApi(ApiError apiError)
         {
             EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status);

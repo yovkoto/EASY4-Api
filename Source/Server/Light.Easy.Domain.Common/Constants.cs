@@ -57,6 +57,7 @@
 
                 public static string AuthorizationNoContext = "0x0000004-401";
                 public static string AuthorizationTokenError = "0x0000005-401";
+                public static string DatabaseError = "0x0000006-500";
             }
 
             public static class Brand
