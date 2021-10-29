@@ -79,9 +79,19 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("implicit_promotions")]
         public List<Promotion> Implicito { get; set; }
 
+        [JsonProperty("removed_by_segment_check")]
+        public List<string> RemovedBySegmentCheck { get; set; }
+
         public object GetData()
         {
             var res = new List<Promotion>();
+
+            if (RemovedBySegmentCheck != null)
+            {
+                var resVoucherCode = new List<string>();
+                resVoucherCode = RemovedBySegmentCheck;
+                return resVoucherCode;
+            }
 
             if (this.Bookable != null)
             {

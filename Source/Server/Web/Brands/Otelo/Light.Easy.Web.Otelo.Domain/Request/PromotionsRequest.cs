@@ -15,6 +15,10 @@
             var portfolio = context.Model as Portfolio;
             this.retailerId = context.Principal.VoId;
             this.Url = $"/bookable-products/available-promotions?market={portfolio.Market}&channel={OteloBaseRequest.Channel}&retailerId={this.retailerId}";
+            if (portfolio.PromoCode != null)
+            {
+                this.Url = this.Url + $"&promoCode={portfolio.PromoCode}";
+            }
         }
 
         public string Key

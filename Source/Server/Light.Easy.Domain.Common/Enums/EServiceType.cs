@@ -4,6 +4,7 @@
     {
         undefined = 0,
         option = 1,
-        promotion = 2
+        promotion = 2,
+        oteloVoucher = 16
     }
 }

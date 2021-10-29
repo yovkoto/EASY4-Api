@@ -131,7 +131,7 @@
 
         [HttpGet]
         [Route("promotions")]
-        public async Task<IActionResult> GetPromotions(string market, string retailer)
+        public async Task<IActionResult> GetPromotions(string market, string retailer,string promocode)
         {
             return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
             {
@@ -141,7 +141,8 @@
                     {
                         c.Model = new Portfolio()
                         {
-                            Market = (EMarket)Enum.Parse(typeof(EMarket), market)
+                            Market = (EMarket)Enum.Parse(typeof(EMarket), market),
+                            PromoCode = String.IsNullOrEmpty(promocode)? null:promocode
                         };
                     }
                     catch (Exception ex) {

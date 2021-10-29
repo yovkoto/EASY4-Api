@@ -215,6 +215,8 @@
                     };
             }
 
+            target.PromoCode = order.PromoCode != null ? order.PromoCode : null;
+
             foreach (var o in options.Children)
             {
                 var epm = this.epmPortfolio.Options.Where(x => x.Id == o.Id).FirstOrDefault();
@@ -222,7 +224,7 @@
                 if (epm == null)
                     throw new EasyException(ErrorCodes.Booking.OptionMissingEpm);
 
-                if (epm.Type == EServiceType.promotion)
+                if (epm.Type == EServiceType.promotion || epm.Type == EServiceType.oteloVoucher)
                 {
                     if (target.Promotions == null)
                         target.Promotions = new System.Collections.Generic.List<Model.Promotion>();

@@ -29,6 +29,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model.Store
 
         public List<Promotion> Promotions { get; set; }
 
+        [JsonProperty("promo_code")]
+        public string PromoCode { get; set; }
+
         [JsonProperty("tariffoptions")]
         public List<TariffOption> Options { get; set; }
 
