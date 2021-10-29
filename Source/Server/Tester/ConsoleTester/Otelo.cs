@@ -17,17 +17,18 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using AutoMapper;
     using Light.Easy.Web.Log.Domain;
+    using Microsoft.Extensions.Logging;
 
     public class OteloTester : TesterBase
     {
         private readonly IBookingService bookingService;
         private readonly OteloBrandService brandOtelo;
         private readonly IBus bus;
-        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache) : base("otelo", mapper)
+        public OteloTester(IBus bus, IMapper mapper, IBookingService bookingService, ICache cache, ILogger<OteloTester> logger) : base("otelo", mapper)
         {
             this.bookingService = bookingService;
             this.bus = bus;
-            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null, null);
+            this.brandOtelo = new OteloBrandService(new BrandApiService(null, null), new StoreWebService(), cache, this.bookingService, bus, null, null, logger);
         }
 
         public override async Task Run()
