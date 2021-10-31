@@ -50,10 +50,18 @@
                 if (!res.Ok)
                     throw new EasyException(ErrorCodes.Customer.AtuhTokenFailed, res.Data.Error);
 
-                token = new AuthToken() { Token = res.Data, LastUsage = DateTime.Now };
+                token = new AuthToken()
+                {
+                    Token = res.Data, 
+                    LastUsage = DateTime.Now,
+                    ValidFrom = DateTime.Now
+                };
             }
             else
             {
+                if (token.ValidTo < DateTime.Now)
+                    throw new EasyException(ErrorCodes.Customer.AtuhTokenExpired);
+
                 token.LastUsage = DateTime.Now;
             }
 

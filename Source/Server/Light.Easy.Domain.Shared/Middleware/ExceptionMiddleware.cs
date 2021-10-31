@@ -15,7 +15,8 @@
         //private readonly AppConfig config;
         private readonly ILogger logger;
 
-        public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
+        public ExceptionMiddleware(RequestDelegate next, 
+            ILogger<ExceptionMiddleware> logger)
         {
             this.logger = logger;
             this.next = next;
