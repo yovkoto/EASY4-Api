@@ -3,7 +3,6 @@
     using System;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
@@ -16,6 +15,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
+    using static Light.Easy.Osf.Domain.Common.OsfConstants;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class SessionService : ISessionService
@@ -66,7 +66,9 @@
             Process<ResponseCacheModel>(res, this.httpContextAccessor);
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
 
-            await this.cache.SetObjectAsync(id, responseObj);
+            var timespan = TimeSpan.FromSeconds(responseObj.Expires);
+            var expInMinutes = (timespan.Hours * 60 + timespan.Minutes) - RangeInMinutesBeforeTokenExpiration;
+            await this.cache.SetObjectAsync(id, responseObj, expInMinutes);
 
             return responseObj;
         }
