@@ -12,5 +12,10 @@
 
         public APIsSettings PcatExport { get; set; }
 
+        public override string ToString() => $"Lig: {Lig?.LigUrl}, {Lig?.CallbackUrl}\n" +
+            $"Pcat: {PcatExport?.Url}\n" +
+            $"InstalledBase: {InstalledBase?.Url}\n" +
+            $"CustomerSearch: {CustomerSearch?.Url}";
+
     }
 }

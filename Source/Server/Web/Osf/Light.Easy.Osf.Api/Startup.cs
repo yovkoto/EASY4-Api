@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Api
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Web;
     using Light.Easy.Osf.Api.Middlewares;
@@ -12,6 +13,8 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
     using System.Net.Http;
     using System.Net.Security;
     using System.Security.Authentication;
@@ -27,7 +30,6 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddScoped<ILigService, LigService>()
@@ -39,8 +41,10 @@
                     .AddScoped<IBundleService, BundleService>()
                     .AddScoped<IPcatExService, PcatExService>();
 
-            services.AddControllers().AddXmlDataContractSerializerFormatters();
+            services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
+
             services.AddControllers()
+                    .AddXmlDataContractSerializerFormatters()
                     .ConfigureApiBehaviorOptions(options =>
                     {
                         options.SuppressModelStateInvalidFilter = true;
@@ -69,8 +73,16 @@
             return sslErrors == SslPolicyErrors.None;
         }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IOptionsMonitor<OsfSettings> osfSettingsMonitor, ILoggerFactory loggerFactory, ICache cache)
         {
+            osfSettingsMonitor.OnChange((vals) =>
+            {
+                // TODO fires multiple times but this is not an issue for now
+                loggerFactory
+                .CreateLogger<IOptionsMonitor<OsfSettings>>()
+                .LogInformation($"OsfSettings config changed: {vals}");
+                cache.RemoveAsync($"{EContainerNames.Osf}:{ECashType.awsAuthToken}");
+            });
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
             this.ConfigureBase(app, env);
         }

@@ -65,6 +65,9 @@
             IEnumerable<(Type consumer, Type definition)> definitions = null,
             params Type[] profileAssemblyMarkerTypes)
         {
+            // inject the configuration directly
+            services.AddSingleton(this.configuration);
+
             Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(this.configuration)
                 .CreateLogger();
