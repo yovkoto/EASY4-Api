@@ -15,6 +15,11 @@
     using System.Threading.Tasks;
     using System;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using System.Linq;
 
     public class CableBrandService : ICableService
     {
@@ -22,17 +27,20 @@
         readonly IStoreWebService storeWebService;
         private readonly IBookingService bookingService;
         readonly ICache cache;
+        private readonly ILogger logger;
 
         public CableBrandService(
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBookingService bookingService,
-            ICache cache)
+            ICache cache,
+            ILogger<CableBrandService> logger)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.bookingService = bookingService;
             this.cache = cache;
+            this.logger = logger;
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -98,7 +106,7 @@
 
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new System.NotSupportedException(); // We dont have get customer for cable
 
-        public async Task<OrderDTO> InitiateAsync(OperationContext context) 
+        public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
             ProcessDTO process = context.Model as ProcessDTO;
 
@@ -112,8 +120,90 @@
 
             OrderDTO currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
 
+            currentOrder.Customer = process.Customer;
 
-            return null; // TODO implement
+            IApiResponse<OrderInitiated> resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
+
+            if (!resultInitiate.Ok)
+            {
+                throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.Error);
+            }
+
+            context.Model = new Domain.Model.Document.Document(currentOrder)
+            {
+                processId = resultInitiate.Data.ProcessId,
+                login = new CustomerLogin()
+                {
+                    Username = model.Config.Msisdn
+                }
+            };
+
+            IApiResponse<Domain.Model.Document.Document> resultDocument = this.Document(context);
+
+            if (!resultDocument.Ok)
+            {
+                throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.Error);
+            }
+
+            // append info to document
+            resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            resultDocument.Data.Type = EDocumentType.contract | EDocumentType.contractsummary;
+
+            /* !!!!! dont deelte !!!!!!!! */
+            IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+            byte[] bytes = Convert.FromBase64String(resultDocument.Data.Content);
+
+            using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
+            {
+                ContainerName = BlobContainers.Contracts,
+                BlobName = resultDocument.Data.Name,
+                ContentType = "application/pdf",
+                Data = bytes
+            });
+
+            try
+            {
+                Response<IBlobFileUploadResponse<string>> response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                string savedId = response.Message.Id;
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError(e.ToString());
+            }
+
+            try
+            {
+                currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+                {
+                    orderId = model.Id,
+                    document = resultDocument.Data,
+                    username = context.Principal.Username
+                });
+
+                // for easy3 we have to deliver the document as base64
+                DocumentDTO doc = currentOrder.Documents.Where(x => x.Name == resultDocument.Data.Name).FirstOrDefault();
+                doc.content = resultDocument.Data.Content;
+                currentOrder.Documents = new System.Collections.Generic.List<DocumentDTO>()
+                {
+                    doc
+                };
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Booking.DocumentOrder, e);
+            }
+
+            await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
+            {
+                c.RemoteProcessId = resultInitiate.Data.ProcessId;
+                c.Msisdn = model.Config.Msisdn;
+            });
+
+            currentOrder.Products = null;
+
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.Msisdn}");
+
+            return currentOrder;
         }
 
         public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException(); // TODO implement
