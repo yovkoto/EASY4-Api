@@ -3,9 +3,15 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
 
-    public class TerminateContractResponse : OteloBaseResponse, IApiResponse<TerminateContract>, ICancelable
+    public class TerminateContractGetResponse : OteloBaseResponse, IApiResponse<TerminateContractGet>, ICancelable
     {
-        public new TerminateContract Data { get; set; }
+        public new TerminateContractGet Data { get; set; }
+        public bool Cancelable { get; set; }
+    }
+
+    public class TerminateContractPutResponse : OteloBaseResponse, IApiResponse<TerminateContractPut>, ICancelable
+    {
+        public new TerminateContractPut Data { get; set; }
         public bool Cancelable { get; set; }
     }
 }

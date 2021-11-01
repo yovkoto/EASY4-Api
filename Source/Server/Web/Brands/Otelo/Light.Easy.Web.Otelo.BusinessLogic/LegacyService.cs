@@ -10,6 +10,7 @@
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
+    using System.Net.Http;
 
     public class LegacyService : BaseService, ILegacyService
     {
@@ -29,11 +30,11 @@
             return api.Data;
         }
 
-        public TerminateContract TerminateContract(OperationContext operation, AuthToken token)
+        public TerminateContractGet TerminateContractGet(OperationContext operation, AuthToken token)
         {
             var api = this.brandApiService
-               .Run<TerminateContractResponse, TerminateContract>(
-                   this.PrepareRequest(new TerminateContractRequest(operation)));
+               .Run<TerminateContractGetResponse, TerminateContractGet>(
+                   this.PrepareRequest(new TerminateContractRequest(operation, HttpMethod.Get)));
 
             return api.Data;
         }
@@ -42,7 +43,7 @@
         {
             var api = this.brandApiService
                .Run<RevokeRenewContractResponse, RevokeRenewContract>(
-                   this.PrepareRequest(new RevokeRenewContractRequest(operation)));
+                   this.PrepareRequest(new RevokeRenewContractRequest(operation, HttpMethod.Get)));
 
             return api.Data;
         }
@@ -51,7 +52,34 @@
         {
             var api = this.brandApiService
                 .Run<CancelChangeTariffResponse, CancelChangeTariff>(
-                this.PrepareRequest(new CancelChangeTariffRequest(operation)));
+                this.PrepareRequest(new CancelChangeTariffRequest(operation, HttpMethod.Get)));
+
+            return api.Data;
+        }
+
+        public TerminateContractPut TerminateContractPut(OperationContext operation)
+        {
+            var api = this.brandApiService
+              .Run<TerminateContractPutResponse, TerminateContractPut>(
+                  this.PrepareRequest(new TerminateContractRequest(operation, HttpMethod.Put)));
+
+            return api.Data;
+        }
+
+        public RevokeRenewContract RevokeRenewContractPut(OperationContext operation)
+        {
+            var api = this.brandApiService
+               .Run<RevokeRenewContractResponse, RevokeRenewContract>(
+                   this.PrepareRequest(new RevokeRenewContractRequest(operation, HttpMethod.Put)));
+
+            return api.Data;
+        }
+
+        public CancelChangeTariff CancelChangeTariffPut(OperationContext operation)
+        {
+            var api = this.brandApiService
+                .Run<CancelChangeTariffResponse, CancelChangeTariff>(
+                this.PrepareRequest(new CancelChangeTariffRequest(operation, HttpMethod.Put)));
 
             return api.Data;
         }

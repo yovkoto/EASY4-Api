@@ -6,14 +6,21 @@
 
     public class TerminateContractRequest : OteloBaseRequest
     {
-        public TerminateContractRequest(OperationContext context, string url = null) : base(context)
+        public TerminateContractRequest(OperationContext context, HttpMethod method, string url = null) : base(context)
         {
-            var m = context.Model as TerminateContract;
+            this.Method = method;
             this.IsLegacy = true;
-            this.Url = $"/customer/{m.Msisdn}/terminate-contract";
-            this.Method = HttpMethod.Get;
-            this.AuthRequired = true;
-            //this.Model = new ImeiRegistration()
+            if (this.Method == HttpMethod.Get)
+            {
+                this.AuthRequired = true;
+                var m = context.Model as TerminateContractGet;
+                this.Url = $"/customer/{m.Msisdn}/terminate-contract";
+            }
+            else
+            {
+                var m = context.Model as TerminateContractPut;
+                this.Url = $"/customer/{m.Msisdn}/terminate-contract";
+            }
         }
     }
 }
