@@ -176,7 +176,7 @@
 
         public static class InterfaceKeys
         {
-            public static string ApiBrand = "apiBrand";
+            public static string ApiBrand = "apiBrand-int";
 
             public static string RemoteJournal = "remoteJournal";
         }
