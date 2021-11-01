@@ -13,20 +13,25 @@
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Web.Otelo.Domain.Response;
     using System.Threading.Tasks;
+    using System;
+    using Light.Easy.Booking.DataAccess.Abstractions;
 
     public class CableBrandService : ICableService
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
+        private readonly IBookingService bookingService;
         readonly ICache cache;
 
         public CableBrandService(
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
+            IBookingService bookingService,
             ICache cache)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
+            this.bookingService = bookingService;
             this.cache = cache;
         }
 
@@ -91,9 +96,28 @@
             return request;
         }
 
-        public Task<ProcessDTO> GetCustomerAsync(OperationContext context)
+        public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new System.NotSupportedException(); // We dont have get customer for cable
+
+        public async Task<OrderDTO> InitiateAsync(OperationContext context) 
         {
-            throw new System.NotImplementedException();
+            ProcessDTO process = context.Model as ProcessDTO;
+
+            this.ValidateProcess(process, context.Principal);
+
+            process = await this.bookingService.Auto(process);
+
+            OrderDTO model = (context.Model as ProcessDTO).Orders[0];
+
+            // await this.dealerCache.Init(context.Principal);
+
+            OrderDTO currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+
+
+            return null; // TODO implement
         }
+
+        public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException(); // TODO implement
+
+        private void ValidateProcess(ProcessDTO process, EasyPrincipal principal) => throw new NotImplementedException(); // TODO implement
     }
 }

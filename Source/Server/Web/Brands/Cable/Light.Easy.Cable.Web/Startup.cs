@@ -14,6 +14,10 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.BusinessLogic;
+    using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase
     {
@@ -46,6 +50,12 @@
 
             services.AddScoped<IBrandApiService, BrandApiService>();
             services.AddScoped<IStoreWebService, StoreWebService>();
+
+            services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            //services.AddScoped<IOrderRepository, OrderRepository>();
+
+            services.AddScoped<IBookingService, BookingService>();
         }
     }
 }
