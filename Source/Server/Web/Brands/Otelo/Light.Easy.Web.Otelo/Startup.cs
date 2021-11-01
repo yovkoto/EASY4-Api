@@ -60,7 +60,7 @@
             services.AddScoped<IContractCancellationService, ContractCancellationService>();
 
             // 2021-10-31 sm whatever the reason this fixes ILogger exceptions
-            services.AddSingleton(typeof(ILogger), typeof(Logger<Startup>));
+            // services.AddSingleton(typeof(ILogger), typeof(Logger<Startup>));
         }
     }
 }
