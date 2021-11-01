@@ -82,6 +82,9 @@
                 .LogInformation($"OsfSettings config changed: {vals}");
                 cache.RemoveAsync($"{EContainerNames.Osf}:{ECashType.awsAuthToken}");
             });
+
+            cache.RemoveAsync($"{EContainerNames.Osf}:{ECashType.awsAuthToken}");
+
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
             this.ConfigureBase(app, env);
         }
