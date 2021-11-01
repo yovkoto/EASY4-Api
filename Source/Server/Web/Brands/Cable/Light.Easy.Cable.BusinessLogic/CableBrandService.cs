@@ -20,27 +20,37 @@
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Messaging.Abstractions;
     using System.Linq;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using MassTransit;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Messaging.Services;
 
     public class CableBrandService : ICableService
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
         private readonly IBookingService bookingService;
+        private readonly IBus bus;
         readonly ICache cache;
         private readonly ILogger logger;
+        private readonly JournalBusService journalService;
 
         public CableBrandService(
             IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBookingService bookingService,
+            IBus bus,
             ICache cache,
             ILogger<CableBrandService> logger)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.bookingService = bookingService;
+            this.bus = bus;
             this.cache = cache;
             this.logger = logger;
+            this.journalService = new JournalBusService(this.bus);
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -209,5 +219,33 @@
         public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException(); // TODO implement
 
         private void ValidateProcess(ProcessDTO process, EasyPrincipal principal) => throw new NotImplementedException(); // TODO implement
+
+        public Task PublishJournalAsync(OperationContext context,
+          ERequestState status,
+          EJournalType type,
+          string text)
+        {
+            return Task.Run(() =>
+            {
+                this.PublishJournal(context, status, type, text);
+            });
+        }
+
+        public void PublishJournal(OperationContext context,
+            ERequestState status,
+            EJournalType type,
+            string text)
+        {
+
+            this.journalService.Publish(context.Principal, new Easy.Domain.Shared.Messaging.JournalBusRequest()
+            {
+                Username = context.Principal.Username,
+                Container = ContainerContext.Current.Configuration.AppKey,
+                Status = status,
+                OperationId = context.Id,
+                Type = type,
+                Text = text
+            });
+        }
     }
 }
