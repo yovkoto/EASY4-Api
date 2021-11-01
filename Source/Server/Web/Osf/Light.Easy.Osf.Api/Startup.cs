@@ -65,8 +65,7 @@
 
         private static bool ServerCertificateCustomValidation(HttpRequestMessage requestMessage, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslErrors)
         {
-            if (requestMessage.RequestUri.Host.StartsWith("83.169.")
-                || requestMessage.RequestUri.Host.Contains("auth.eu-central-1.amazoncognito.com"))
+            if (requestMessage.RequestUri.Host.StartsWith("83.169."))
             {
                 return true;
             }
