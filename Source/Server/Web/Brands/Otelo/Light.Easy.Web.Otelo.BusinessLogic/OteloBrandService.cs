@@ -38,7 +38,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         private readonly IPortfolioService portfolioService;
         private readonly Abstractions.ICustomerService customerService;
         private readonly ILegacyService legacyService;
-        private readonly ILogger logger;
+        private readonly ILogger<OteloBrandService> logger;
 
         public OteloBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
@@ -47,7 +47,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IBus bus,
             Abstractions.ICustomerService customerService,
             ILegacyService legacyService,
-            ILogger logger) : base(brandApiService, bookingService, cache, bus)
+            ILogger<OteloBrandService> logger) : base(brandApiService, bookingService, cache, bus)
         {
             this.storeWebService = storeWebService;
             this.portfolioService = new PortfolioService(this.storeWebService, this.brandApiService);
