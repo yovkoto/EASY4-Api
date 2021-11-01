@@ -134,10 +134,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return res;
         }
 
-        public async Task<TerminateContract> TerminateContract(OperationContext context)
+        public async Task<TerminateContractGet> TerminateContractGet(OperationContext context)
         {
-            return await this.legacyService.RunWithAuthDirect<TerminateContract>(context,
-               this.legacyService.TerminateContract);
+            return await this.legacyService.RunWithAuthDirect<TerminateContractGet>(context,
+               this.legacyService.TerminateContractGet);
         }
 
         public async Task<RevokeRenewContract> RevokeRenewContract(OperationContext context)
@@ -150,6 +150,42 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             return await this.legacyService.RunWithAuthDirect<CancelChangeTariff>(context,
                 this.legacyService.CancelChangeTariff);
+        }
+
+        public async Task<TerminateContractPut> TerminateContractPut(OperationContext context)
+        {
+            TerminateContractPut res = new TerminateContractPut();
+
+            await Task.Run(() =>
+            {
+                res = this.legacyService.TerminateContractPut(context);
+            });
+
+            return res;
+        }
+
+        public async Task<RevokeRenewContract> RevokeRenewContractPut(OperationContext context)
+        {
+            RevokeRenewContract res = new RevokeRenewContract();
+
+            await Task.Run(() =>
+            {
+                res = this.legacyService.RevokeRenewContractPut(context);
+            });
+
+            return res;
+        }
+
+        public async Task<CancelChangeTariff> CancelChangeTariffPut(OperationContext context)
+        {
+            CancelChangeTariff res = new CancelChangeTariff();
+
+            await Task.Run(() =>
+            {
+                res = this.legacyService.CancelChangeTariffPut(context);
+            });
+
+            return res;
         }
 
         public async Task<BookableProducts> GetBookableProductsAsync(OperationContext context)

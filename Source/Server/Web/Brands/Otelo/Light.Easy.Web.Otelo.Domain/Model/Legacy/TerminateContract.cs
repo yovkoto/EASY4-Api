@@ -4,9 +4,31 @@
     using Light.Easy.Domain.Shared.Error;
     using System;
     using System.Collections.Generic;
-    using System.Text;
 
-    public class TerminateContract : IContainsError
+    public class TerminateContractGet : IContainsError
+    {
+        public string Msisdn { get; set; }
+
+        public List<TerminateContractReason> Reasons { get; set; }
+
+        public EasyException Error { get; set; }
+
+        public object Context { get; set; }
+
+        public void AppendError(EasyException error)
+        {
+            if (this is IContainsError)
+            {
+                this.Error = error;
+            }
+            else
+            {
+                throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
+            }
+        }
+    }
+
+    public class TerminateContractPut : IContainsError
     {
         public string Msisdn { get; set; }
 

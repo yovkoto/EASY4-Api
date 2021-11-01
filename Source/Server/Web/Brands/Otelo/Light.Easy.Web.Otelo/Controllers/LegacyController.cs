@@ -42,14 +42,14 @@
 
 
         [HttpGet("cancellation/contract/{msisdn}")]
-        public async Task<IActionResult> ContractCancellation(OperationContextTyped<TerminateContract> context)
+        public async Task<IActionResult> ContractCancellation(OperationContextTyped<TerminateContractGet> context)
         {
-            return await EasyWrapper<TerminateContract>.RunAuto<TerminateContract, OperationContextTyped<TerminateContract>>(() =>
+            return await EasyWrapper<TerminateContractGet>.RunAuto<TerminateContractGet, OperationContextTyped<TerminateContractGet>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 return ((OteloBrandService)this.brandService)
-                    .TerminateContract(context.Unwrap()).GetAwaiter().GetResult();
+                    .TerminateContractGet(context.Unwrap()).GetAwaiter().GetResult();
             },
             context,
             null);
@@ -78,6 +78,48 @@
 
                 return ((OteloBrandService)this.brandService)
                     .CancelChangeTariff(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("cancellation/contract/{msisdn}")]
+        public async Task<IActionResult> ContractCancellationPut(OperationContextTyped<TerminateContractPut> context)
+        {
+            return await EasyWrapper<TerminateContractPut>.RunAuto<TerminateContractPut, OperationContextTyped<TerminateContractPut>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .TerminateContractPut(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("cancellation/renew/{msisdn}")]
+        public async Task<IActionResult> ContractRenewPut(OperationContextTyped<RevokeRenewContract> context)
+        {
+            return await EasyWrapper<RevokeRenewContract>.RunAuto<RevokeRenewContract, OperationContextTyped<RevokeRenewContract>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .RevokeRenewContractPut(context.Unwrap()).GetAwaiter().GetResult();
+            },
+            context,
+            null);
+        }
+
+        [HttpPut("cancellation/tariff/{msisdn}")]
+        public async Task<IActionResult> CancelChangeTariffPut(OperationContextTyped<CancelChangeTariff> context)
+        {
+            return await EasyWrapper<CancelChangeTariff>.RunAuto<CancelChangeTariff, OperationContextTyped<CancelChangeTariff>>(() =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                return ((OteloBrandService)this.brandService)
+                    .CancelChangeTariffPut(context.Unwrap()).GetAwaiter().GetResult();
             },
             context,
             null);

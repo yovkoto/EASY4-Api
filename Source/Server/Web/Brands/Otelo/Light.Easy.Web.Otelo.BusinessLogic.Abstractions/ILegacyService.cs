@@ -15,8 +15,11 @@
         Task<T> RunWithAuthDirect<T>(OperationContext context, Func<OperationContext, AuthToken, T> runnable);
 
         ImeiRegister ImeiRegister(OperationContext operation);
-        TerminateContract TerminateContract(OperationContext operation, AuthToken token);
+        TerminateContractGet TerminateContractGet(OperationContext operation, AuthToken token);
         RevokeRenewContract RevokeRenewContract(OperationContext operation, AuthToken token);
         CancelChangeTariff CancelChangeTariff(OperationContext operation, AuthToken token);
+        TerminateContractPut TerminateContractPut(OperationContext operation);
+        RevokeRenewContract RevokeRenewContractPut(OperationContext operation);
+        CancelChangeTariff CancelChangeTariffPut(OperationContext operation);
     }
 }
