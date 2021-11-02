@@ -153,12 +153,13 @@
 
         public void SetSimOnly()
         {
-            this.Hardware = new List<Hardware>() { 
-                new Hardware() { 
-                    HardwareClass = HardwareClasses.SIMONLY,
-                    HardwareClassName = HardwareClasses.SIMONLY
-                }
-            };
+            if (this.Hardware == null)
+                this.Hardware = new List<Hardware>();
+
+            this.Hardware.Add( new Hardware() { 
+                HardwareClass = HardwareClasses.SIMONLY,
+                HardwareClassName = HardwareClasses.SIMONLY
+            });
         }
 
         public bool HasHardware(EBusinessCase bc)

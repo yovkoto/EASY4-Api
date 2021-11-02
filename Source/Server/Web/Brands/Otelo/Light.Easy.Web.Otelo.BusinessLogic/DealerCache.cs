@@ -397,7 +397,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 foreach (var b in bookable)
                 {
-                    bool isCurrent = booked.Id == b.Id;
+                    bool isCurrent = b.IsCurrent; // booked.Id == b.Id;
 
                     var cVVLwithHw = b.GetConditionFor(EBusinessCase.vvl, true);
                     var cVVLnoHw = b.GetConditionFor(EBusinessCase.vvl, false);
