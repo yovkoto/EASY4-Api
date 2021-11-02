@@ -46,7 +46,7 @@
                             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                             .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true)
                             .AddJsonFile("./shared/appsettings.Shared.json", optional: true, reloadOnChange: true)
-                            .AddJsonFile("./Data/appsettings.Overrides.json", optional: true, reloadOnChange: true)
+                            .AddJsonFile($"{hostingContext.HostingEnvironment.ContentRootPath}/Data/appsettings.Overrides.json", optional: true, reloadOnChange: true)
                             .AddEnvironmentVariables();
                     }
                 })
