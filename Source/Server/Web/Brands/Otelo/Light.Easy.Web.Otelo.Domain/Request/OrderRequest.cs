@@ -63,7 +63,7 @@
                 },
                 Payment = new Model.Base.Payment()
                 {
-                    Type = data.Customer.Payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.BankAccount,
+                    Type = data.Customer.Payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.PrePayment,
                     Iban = data.Customer.Payment.iban,
                     Owner = data.Customer.Payment.owner
                 },
