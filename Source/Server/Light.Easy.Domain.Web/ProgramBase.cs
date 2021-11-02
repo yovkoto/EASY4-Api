@@ -38,6 +38,7 @@
                             .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Shared.json"), optional: true, reloadOnChange: true)
                             .AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true)
                             .AddEnvironmentVariables()
+                            .AddJsonFile(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "appsettings.Overrides.json"), optional: true, reloadOnChange: true)
                             .AddUserSecrets(Assembly.GetEntryAssembly().FullName);
                     }
                     else
