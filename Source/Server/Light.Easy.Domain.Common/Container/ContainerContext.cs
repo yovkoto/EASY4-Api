@@ -2,8 +2,11 @@
 {
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Serilog;
     using System.Collections.Generic;
+    using System.Linq;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ContainerContext
     {
@@ -23,6 +26,20 @@
         public ContainerContext(EasyConfiguration config)
         {
             this.Configuration = config;
+        }
+
+        public void LogJournal(object data) 
+        {
+            var log = this.Configuration.Global.Containers.Where(x => x.Key == Containers.Log).FirstOrDefault();
+
+            if (log != null)
+            {
+                NetHelper.Run(new NetRequest() { 
+                    Url = NetPath.Combine(log.Url, "log/journal"),
+                    Method = System.Net.Http.HttpMethod.Post,
+                    Data = data
+                });
+            }
         }
     }
 }

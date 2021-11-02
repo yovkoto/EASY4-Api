@@ -15,6 +15,7 @@
         undefined = 0,
         bookingPrint = 1,
         bookingConfirm = 2,
-        login = 3
+        login = 3,
+        exception = 4
     }
 }

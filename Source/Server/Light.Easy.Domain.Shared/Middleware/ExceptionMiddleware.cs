@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Microsoft.AspNetCore.Builder;
@@ -8,6 +9,9 @@
     using System;
     using System.Text.Json;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Shared.Messaging;
 
     public class ExceptionMiddleware
     {
@@ -37,7 +41,8 @@
             }
         }
 
-        private async Task HandleExceptionAsync(HttpContext context, Exception exception)
+        private async Task HandleExceptionAsync(HttpContext context, 
+            Exception exception)
         {
             this.logger.LogError(exception, "middleware");
             var statusCode = 500;
@@ -54,18 +59,58 @@
             debug = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";
 #endif
 
+            IApiError error = null;
+
             if (exception is EasyException)
             {
                 var ex = exception as EasyException;
                 errorCode = ex.ErrorCode;
                 statusCode = ex.GetStatusCodeFromException();
+                error = ex.GetError();
+            }
+            else
+            {
+                error = new ApiError()
+                {
+                    Status = statusCode,
+                    Title = "Internal Server Error from the custom middleware.",
+                    Detail = new ApiErrorDetail()
+                    {
+                        Code = "ebe-" + StringExtensions.RandomString(),
+                        Text = "Easy backend error"
+                    }
+                };
+
+                Task.Run(() => {
+                    this.LogInternalError(context, error, exception);
+                });
             }
 
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";
             await context.Response.WriteAsync(JsonSerializer.Serialize(
-                new { errorCode, message, debug },
+                error, //new { errorCode, message, debug },
                 new JsonSerializerOptions { IgnoreNullValues = true }));
+        }
+
+        void LogInternalError(HttpContext context, IApiError error, Exception ex)
+        {
+            try
+            {
+                JournalBusRequest item = new JournalBusRequest()
+                {
+                    Username = context != null && context.User != null && context.User.Identity != null ? context.User.Identity.Name : "sys",
+                    Type = Common.Enums.EJournalType.exception,
+                    Container = ContainerContext.Current.Configuration.AppKey,
+                    Code = error.Detail.Code,
+                    Text = ex.ToDetailedString()
+                };
+
+                ContainerContext.Current.LogJournal(item);
+            }
+            finally { 
+            
+            }
         }
     }
 

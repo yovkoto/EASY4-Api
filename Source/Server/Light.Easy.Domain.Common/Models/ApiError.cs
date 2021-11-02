@@ -8,8 +8,15 @@
         "type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","detail":{"code":204,"title":"Adresse korrigiert","text":"","corrected_address":{"street":"Riehler Str.","zip":"50668","city":"Köln","house_number":"12"}},"context":{"magma_transaction_id":"MA_dVXIo0z4","transaction_id":"674c94f9-82e9-4131-b6a5-38680dba7a37"}}
     */
 
-    public interface IApiError {
+    public interface IApiError
+    {
         int Status { get; set; }
+
+        string Type { get; set; }
+
+        string Title { get; set; }
+
+        ApiErrorDetail Detail { get; set; }
     }
 
     public class ApiError : IApiError

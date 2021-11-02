@@ -26,8 +26,8 @@
                 {
                     Status = (int) (HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
                     Title = this.Message,
-                    Detail = new ApiErrorDetail() 
-                    { 
+                    Detail = new ApiErrorDetail()
+                    {
                         Code = this.ErrorCode
                     },
                     Inner = this.InnerException

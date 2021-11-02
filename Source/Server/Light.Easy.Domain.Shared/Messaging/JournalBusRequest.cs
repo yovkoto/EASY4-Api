@@ -7,6 +7,8 @@
     {
         public Guid OperationId { get; set; }
 
+        public string Code { get; set; }
+
         public string Container { get; set; }
 
         public string Username { get; set; }

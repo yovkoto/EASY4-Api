@@ -4,7 +4,9 @@
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -28,9 +30,17 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> LogJournal(JournalBusRequest request)
+        [AllowAnonymous]
+        public async Task<IActionResult> Journal(JournalBusRequest request)
         {
-            this.logJournalService.Add(MappingProfile.MapperInstance.Map<LogJournal>(request));
+            try
+            {
+                await this.logJournalService
+                    .Add(MappingProfile.MapperInstance.Map<LogJournal>(request));
+            }
+            catch (Exception e) {
+                System.Diagnostics.Trace.WriteLine(e);
+            }
 
             return Ok();
         }
