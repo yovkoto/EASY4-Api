@@ -13,8 +13,9 @@
         ApiPortfolio GetPortfolio(OperationContext context);
         Marketability GetMarketability(OperationContext context);
         object GetAttachments(OperationContext context);
+        DocumentDTO ContractSummary(OperationContext context);
 
-        Task<OrderDTO> InitiateAsync(OperationContext context);
+        Task<OrderDTO> InitiateAsync(OperationContext context, Address addr);
         Task<ContractDTO> ConfirmAsync(OperationContext context);
     }
 }

@@ -16,7 +16,7 @@
     {
         public Vendor vendorIdentification { get; set; }
 
-        public PrivateOrder @private { get; set; }
+        public PrivateOrder Private { get; set; }
     }
 
     public class PrivateOrder

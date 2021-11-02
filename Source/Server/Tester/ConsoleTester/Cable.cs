@@ -9,10 +9,19 @@
     using Light.Easy.Cable.BusinessLogic;
     using Newtonsoft.Json;
     using AutoMapper;
+    using MassTransit;
+    using Light.Easy.Cable.BusinessLogic.Abstractions;
 
     public class CableTester : TesterBase
     {
-        public CableTester(IMapper mapper) : base("cable", mapper) { }
+        private readonly IBus bus;
+        private readonly ICableService cableService;
+
+        public CableTester(IMapper mapper, IBus bus, ICableService cableService) : base("cable", mapper)
+        {
+            this.bus = bus;
+            this.cableService = cableService;
+        }
 
         public override async Task Run()
         {
@@ -27,7 +36,7 @@
             // }
             // ));
 
-            CableBrandService brand = new CableBrandService(new BrandApiService(null, null), new StoreWebService(), default);
+            // CableBrandService brand = new CableBrandService(new BrandApiService(bus, null), new StoreWebService(), );
 
             string s = System.IO.File.ReadAllText(System.IO.Path.Combine(this.path, "temp\\cable.contractSummary.json"));
             Light.Easy.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Cable.Domain.Model.OrderBase>(s);
@@ -38,7 +47,7 @@
                 Principal = EasyPrincipal.ForDemo()
             };
 
-            var portfolio = await brand.GetPortfolioAsync(op);
+            var portfolio = await cableService.GetPortfolioAsync(op);
 
             op.Model = new Address()
             {
@@ -48,7 +57,7 @@
                 City = "Saarbrücken"
             };
 
-            var address = brand.GetAddress(op);
+            var address = cableService.GetAddress(op);
 
             op.Model = new OrderDTO()
             {
@@ -154,7 +163,7 @@
                 SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
-            var cs = brand.ContractSummary(op);
+            var cs = cableService.ContractSummary(op);
         }
     }
 }

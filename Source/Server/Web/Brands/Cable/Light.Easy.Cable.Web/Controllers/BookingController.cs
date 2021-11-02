@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
@@ -23,7 +24,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context, Address address)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
             {
@@ -31,7 +32,7 @@
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
-                return await this.brandService.InitiateAsync(context.Unwrap());
+                return await this.brandService.InitiateAsync(context.Unwrap(), address);
             },
             context,
             null);

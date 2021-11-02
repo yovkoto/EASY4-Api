@@ -3,5 +3,7 @@
     public class Vendor
     {
         public string vendorVpkn { get; set; }
+
+        public int? salesId { get; set; }
     }
 }

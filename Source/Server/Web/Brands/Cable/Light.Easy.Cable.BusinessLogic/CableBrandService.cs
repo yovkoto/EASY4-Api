@@ -25,6 +25,10 @@
     using MassTransit;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Messaging.Services;
+    using AutoMapper;
+    using System.Collections.Generic;
+    using Microsoft.AspNetCore.Http;
+    using System.Security.Claims;
 
     public class CableBrandService : ICableService
     {
@@ -34,15 +38,12 @@
         private readonly IBus bus;
         readonly ICache cache;
         private readonly ILogger logger;
+        private readonly IMapper mapper;
+        private readonly IHttpContextAccessor httpContextAccessor;
         private readonly JournalBusService journalService;
 
-        public CableBrandService(
-            IBrandApiService brandApiService,
-            IStoreWebService storeWebService,
-            IBookingService bookingService,
-            IBus bus,
-            ICache cache,
-            ILogger<CableBrandService> logger)
+        public CableBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, IBookingService bookingService, IBus bus, ICache cache,
+            ILogger<CableBrandService> logger, IMapper mapper, IHttpContextAccessor httpContextAccessor)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
@@ -50,6 +51,8 @@
             this.bus = bus;
             this.cache = cache;
             this.logger = logger;
+            this.mapper = mapper;
+            this.httpContextAccessor = httpContextAccessor;
             this.journalService = new JournalBusService(this.bus);
         }
 
@@ -114,9 +117,9 @@
             return request;
         }
 
-        public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new System.NotSupportedException(); // We dont have get customer for cable
+        public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotSupportedException(); // We dont have get customer for cable
 
-        public async Task<OrderDTO> InitiateAsync(OperationContext context)
+        public async Task<OrderDTO> InitiateAsync(OperationContext context, Address addr)
         {
             ProcessDTO process = context.Model as ProcessDTO;
 
@@ -132,34 +135,63 @@
 
             currentOrder.Customer = process.Customer;
 
-            IApiResponse<OrderInitiated> resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
+            OrderBase orderBase = this.mapper.Map<OrderBase>(currentOrder);
 
-            if (!resultInitiate.Ok)
+            var answerAvailability = this.GetAddress(new OperationContext()
             {
-                throw new EasyException(ErrorCodes.Booking.InitiateFailed, resultInitiate.Error);
-            }
-
-            context.Model = new Domain.Model.Document.Document(currentOrder)
-            {
-                processId = resultInitiate.Data.ProcessId,
-                login = new CustomerLogin()
+                Model = new Easy.Domain.Shared.Models.Address()
                 {
-                    Username = model.Config.Msisdn
+                    City = addr.City,
+                    Zip = addr.Zip,
+                    Street = addr.Street
                 }
+            });
+
+            orderBase.order.cable.Private.customer.addressId = answerAvailability.serviceAddresses[0].Id;
+            orderBase.order.cable.Private.customer.billing.billingAddress.address = new Address()
+            {
+                Zip = answerAvailability.serviceAddresses[0].Zip,
+                City = answerAvailability.serviceAddresses[0].City,
+                Street = answerAvailability.serviceAddresses[0].Street,
+                Nr = answerAvailability.serviceAddresses[0].Nr,
+                // houseNumberExtra = string.IsNullOrEmpty(answerAvailability.address.nre) ? null : answerAvailability.address.nre,
+                District = string.IsNullOrEmpty(answerAvailability.serviceAddresses[0].District) ? Defaults.NA : answerAvailability.serviceAddresses[0].District
             };
 
-            IApiResponse<Domain.Model.Document.Document> resultDocument = this.Document(context);
+            orderBase.order.cable.Private.customer.billing.accountHolder.address.District = string.IsNullOrEmpty(answerAvailability.serviceAddresses[0].District) ? Defaults.NA : answerAvailability.serviceAddresses[0].District;
 
-            if (!resultDocument.Ok)
+            IApiResponse<OrderResponse> result = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(new OperationContext() { Model = orderBase })));
+            if (!result.Ok)
             {
-                throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.Error);
+                throw new EasyException(ErrorCodes.Booking.InitiateFailed, result.Error);
             }
 
+
+            // IApiResponse<OrderInitiated> resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
+
+            // TODO what is next?
+
+            //context.Model = new Domain.Model.Document.Document(currentOrder)
+            //{
+            //    processId = resultInitiate.Data.ProcessId
+            //    //login = new CustomerLogin()
+            //    //{
+            //    //    Username = model.Config.Msisdn
+            //    //}
+            //};
+
+            //IApiResponse<Domain.Model.Document.Document> resultDocument = this.Document(context);
+
+            //if (!resultDocument.Ok)
+            //{
+            //    throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.Error);
+            //}
+
+            /*
             // append info to document
             resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.Data.Type = EDocumentType.contract | EDocumentType.contractsummary;
 
-            /* !!!!! dont deelte !!!!!!!! */
             IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
             byte[] bytes = Convert.FromBase64String(resultDocument.Data.Content);
 
@@ -205,22 +237,36 @@
 
             await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
             {
-                c.RemoteProcessId = resultInitiate.Data.ProcessId;
-                c.Msisdn = model.Config.Msisdn;
+                c.RemoteProcessId = result.Data.ProcessId;
+                // c.Msisdn = model.Config.Msisdn;
             });
 
             currentOrder.Products = null;
 
             await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.Msisdn}");
+         */
 
             return currentOrder;
         }
 
-        public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new System.NotImplementedException(); // TODO implement
+        public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new NotImplementedException(); // TODO implement
 
-        private void ValidateProcess(ProcessDTO process, EasyPrincipal principal) => throw new NotImplementedException(); // TODO implement
+        private void ValidateProcess(ProcessDTO process, EasyPrincipal user) // TODO additonal validations here ?
+        {
+            process.Created = DateTime.Now;
+            process.Creator = user.Identity.Name;
 
-        public Task PublishJournalAsync(OperationContext context,
+            if (process.Orders != null)
+            {
+                process.Orders.ForEach(x =>
+                {
+                    x.Created = DateTime.Now;
+                    x.Creator = user.Identity.Name;
+                });
+            }
+        }
+
+        private Task PublishJournalAsync(OperationContext context,
           ERequestState status,
           EJournalType type,
           string text)
@@ -231,7 +277,7 @@
             });
         }
 
-        public void PublishJournal(OperationContext context,
+        private void PublishJournal(OperationContext context,
             ERequestState status,
             EJournalType type,
             string text)
@@ -247,5 +293,27 @@
                 Text = text
             });
         }
+
+        //private IApiResponse<OrderInitiated> ActivationIntiate(OperationContext operation)
+        //{
+        //    OrderDTO data = operation.Model as OrderDTO;
+
+        //    AuthToken token = null;
+
+        //    if (data.ActivationType == EActivationType.updateContract
+        //        || data.ActivationType == EActivationType.belatedPorting
+        //        || data.ActivationType == EActivationType.bookService
+        //        || data.ActivationType == EActivationType.removeService)
+        //    {
+        //        Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
+        //        t.Wait();
+        //        token = t.Result;
+        //    }
+
+        //    ActivationInitiateRequest request = new ActivationInitiateRequest(operation, this.dealerCache.epmPortfolio, data.Customer);
+
+        //    return this.brandApiService.Run<ActivationInitiateResponse, OrderInitiated>(this.PrepareRequest(request, token));
+        //}
+
     }
 }
