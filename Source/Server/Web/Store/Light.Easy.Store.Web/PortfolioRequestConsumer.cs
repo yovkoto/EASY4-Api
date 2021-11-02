@@ -7,21 +7,25 @@
     using MassTransit;
     using System;
     using System.Threading.Tasks;
+    using Microsoft.Extensions.Logging;
 
     public class PortfolioRequestConsumer : RequestConsumerAuto<BrandDTO>, IConsumer<IPortfolioRequest>
     {
         private readonly IBus bus;
 
         private readonly IStoreWebService storeWebService;
+        private readonly ILogger<PortfolioRequestConsumer> logger;
         private readonly IBrandContainerService brandService;
 
         public PortfolioRequestConsumer(IBus bus,
             IStoreWebService storeWebService,
-            IBrandContainerService brandService)
+            IBrandContainerService brandService,
+            ILogger<PortfolioRequestConsumer> logger)
         {
             this.bus = bus;
             this.brandService = brandService;
             this.storeWebService = storeWebService;
+            this.logger = logger;
         }
 
         public async Task Consume(ConsumeContext<IPortfolioRequest> context)
@@ -30,8 +34,8 @@
 
             this.ListenerId = context.Message.ListenerId;
 
-            Console.WriteLine("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
-
+            this.logger.LogInformation("Consume Porfolio: " + ContainerContext.Current.Configuration.AppKey + " for (" + this.Principal.Identity.Name + ")" + context.Message.ListenerId);
+            
             // respond to initiator
             await this.bus.Publish<IPortfolioRequestAccepted>(new
             {

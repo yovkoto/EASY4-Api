@@ -1,15 +1,16 @@
 ﻿namespace Light.Easy.Unity.BusinessLogic
 {
     using Light.Easy.Unity.Domain;
+    using Microsoft.Extensions.Options;
     using System.ServiceModel.Channels;
     using System.ServiceModel.Description;
     using System.ServiceModel.Dispatcher;
 
     public class AuthEndpointBehavior : IEndpointBehavior
     {
-        private readonly UnitySettings settings;
+        private readonly IOptionsMonitor<UnitySettings> settings;
 
-        public AuthEndpointBehavior(UnitySettings settings)
+        public AuthEndpointBehavior(IOptionsMonitor<UnitySettings> settings)
         {
             this.settings = settings;
         }

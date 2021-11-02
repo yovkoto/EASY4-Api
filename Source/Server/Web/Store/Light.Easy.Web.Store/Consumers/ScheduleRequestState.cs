@@ -45,7 +45,6 @@
 
     //        During(this.Scheduling,
     //            When(this.RequestExpired)
-    //                .Then(x => Console.WriteLine($"Time is up: {x.Data.RequestId}"))
     //                .PublishAsync(x => x.Init<IExipireRequestInListener>(new
     //                {
     //                    ScheduleId = x.Instance.CorrelationId,
@@ -55,7 +54,6 @@
     //                .Finalize(),
 
     //            When(this.EndScheduling)
-    //                .Then(x => Console.WriteLine($"End scheduling: {x.Data.RequestId}"))
     //                .Finalize());
 
     //        SetCompletedWhenFinalized();

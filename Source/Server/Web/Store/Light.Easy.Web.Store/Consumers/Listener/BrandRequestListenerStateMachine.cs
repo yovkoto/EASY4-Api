@@ -59,8 +59,6 @@
 
                             context.Instance.ScheduleRequests.Add((RequestId: context.Data.BrandRequestId, scheduleId));
 
-                            Console.WriteLine("Start schedule: " + context.Data.BrandRequestId + Environment.NewLine);
-
                             return context.Init<IStartScheduleRequest>(new
                             {
                                 ScheduleId = scheduleId,
@@ -88,7 +86,6 @@
                         }))
                         .Then(x =>
                         {
-                            Console.WriteLine($"Success received: {x.Data.BrandRequestId} | {x.Data.Brand.Products.Count}");
                             x.Instance.BrandResponses.Add((Id: x.Data.BrandRequestId, x.Data.Brand));
                         }))
                 );
@@ -116,8 +113,6 @@
                 callback => callback.Then(context =>
                 {
                     var serObj = JsonConvert.SerializeObject(context.Instance.BrandResponses.Select(x => new { BrandId = x.Id, x.Brand }), Formatting.Indented);
-
-                    Console.WriteLine(serObj);
                 })
                 .Finalize());
     }

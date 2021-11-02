@@ -19,8 +19,6 @@ namespace Light.Easy.Unity.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            services.Configure<UnitySettings>(this.configuration.GetSection(nameof(UnitySettings)));
-
             this.ConfigureServicesBase(services, new[] {
                     typeof(AvailabilityUnityRequestConsumer),
                     }, profileAssemblyMarkerTypes:
@@ -29,6 +27,8 @@ namespace Light.Easy.Unity.Web
                     {
                         (typeof(UnityCacheCleanConsumer), typeof(UnityCacheCleanConsumerDefinition))
                     });
+
+            services.Configure<UnitySettings>(this.configuration.GetSection(nameof(UnitySettings)));
 
             services.AddScoped<IAvailabilityService, UnityService>();
         }

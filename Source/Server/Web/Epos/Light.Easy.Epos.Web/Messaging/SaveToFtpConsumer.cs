@@ -14,9 +14,9 @@
     {
         private readonly EposSettings settings;
 
-        public SaveToFtpConsumer(IOptions<EposSettings> settings)
+        public SaveToFtpConsumer(IOptionsMonitor<EposSettings> settings)
         {
-            this.settings = settings.Value;
+            this.settings = settings.CurrentValue;
         }
 
         public async Task Consume(ConsumeContext<ISaveToFtpMessage> context)

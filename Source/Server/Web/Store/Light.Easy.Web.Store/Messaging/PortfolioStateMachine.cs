@@ -56,7 +56,6 @@
                 When(this.Initialize)
                     .Then(x =>
                     {
-                        Console.WriteLine("Notified:" + x.Instance.CorrelationId);
                         x.Instance.CorrelationId = x.Data.ListenerId;
                         x.Instance.ExpirationTokenId = x.Data.ListenerId;
                     })
@@ -73,7 +72,6 @@
                 When(this.RequestSended)
                 .Then(x =>
                 {
-                    Console.WriteLine("Listening:" + x.Data.ListenerId);
                 })
                 .TransitionTo(this.Listening));
 
@@ -81,18 +79,15 @@
                 When(this.RequestAccepted)
                     .Then(x =>
                     {
-                        Console.WriteLine("Accepted:" + x.Data.ListenerId);
                         x.Instance.ApplyState(new BrandDTO() { Id = x.Data.RequestId, State = Domain.Common.Enums.ERequestState.running });
                     }),
                 //When(this.RequestExpired)
                 //    .Then(x=>{
-                //        Console.WriteLine("timeout!!!!!");
                 //        x.Instance.Finish();
                 //    }).Finalize(),
                 When(this.ResponseReceived)
                     .Then(x =>
                     {
-                        Console.WriteLine("  => " + x.Data.RequestId + "/" + x.Data.ListenerId);
                         x.Instance.ApplyState(x.Data.Portfolio);
                     })
                     .If(x => x.Instance.Complete, y => y.Finalize())
@@ -102,7 +97,6 @@
                 When(this.RequestExpired)
                      .Then(x =>
                      {
-                         Console.WriteLine("timeout!!!!!" + x.Data.ListenerId);
                          x.Instance.Finish();
                      })
                      .Finalize()
@@ -117,7 +111,6 @@
             //    When(this.RequestExpired)
             //         .Then(x =>
             //         {
-            //             Console.WriteLine("timeout!!!!!");
             //             x.Instance.Finish();
             //         })
             //         //.PublishAsync(x => x.Init<IPortfolioDelivery>(new

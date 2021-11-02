@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Unity.BusinessLogic
 {
     using Light.Easy.Unity.Domain;
+    using Microsoft.Extensions.Options;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
     using System.ServiceModel.Dispatcher;
@@ -9,9 +10,9 @@
     {
         private readonly UnitySettings settings;
 
-        public AddAuthMessageInspector(UnitySettings settings)
+        public AddAuthMessageInspector(IOptionsMonitor<UnitySettings> settings)
         {
-            this.settings = settings;
+            this.settings = settings.CurrentValue;
         }
 
         public void AfterReceiveReply(ref Message reply, object correlationState) { }

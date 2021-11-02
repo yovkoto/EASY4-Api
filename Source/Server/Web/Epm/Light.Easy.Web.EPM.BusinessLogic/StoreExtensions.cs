@@ -98,8 +98,8 @@
 
                     res.products.Add(prod);
                 }
-                catch(System.Exception e) {
-                    System.Console.WriteLine(e);
+                catch(System.Exception e) 
+                {
                 }
             }
             */
