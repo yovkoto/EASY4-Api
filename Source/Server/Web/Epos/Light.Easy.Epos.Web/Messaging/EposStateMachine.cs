@@ -42,7 +42,7 @@
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
-        public EposStateMachine(ILogger<EposStateMachine> logger, IOptions<EposSettings> settings)
+        public EposStateMachine(ILogger<EposStateMachine> logger, IOptionsMonitor<EposSettings> settings)
         {
             InstanceState(x => x.CurrentState);
 
@@ -126,7 +126,7 @@
                     logger.LogInformation(Encoding.UTF8.GetString(ms.ToArray()));
                     c.Instance.XmlResponse.Position = 0;
                 }))
-                .If(c => settings.Value.CopyResponseFiles, c => c.PublishAsync(context =>
+                .If(c => settings.CurrentValue.CopyResponseFiles, c => c.PublishAsync(context =>
                  context.Init<ISaveToFtpMessage>(new
                  {
                      context.Instance.OrderId,
