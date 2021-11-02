@@ -63,7 +63,7 @@
                 },
                 Payment = new Model.Base.Payment()
                 {
-                    Type = data.Customer.Payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.PrePayment,
+                    Type = data.Customer.Payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.BankAccount,
                     Iban = data.Customer.Payment.iban,
                     Owner = data.Customer.Payment.owner
                 },
@@ -173,6 +173,11 @@
 
                 if (market == EMarket.PUA)
                 {
+                    // 2021-11-02 sm magma shit again
+                    // CustomFormater:{"middlewareResult":{"CurrentMethod":null,"Error":null,"result":null,"message":"{\r\n  \"type\": \"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html\",\r\n  \"status\": 400,\r\n  \"title\": \"Bad Request\",\r\n  \"detail\": {\r\n    \"code\": \"1000\",\r\n    \"title\": \"Erroneous Request\",\r\n    \"text\": \"deferred_identification: Deferred identification has to be set for Market PUA\"\r\n  }\r\n}","html":null,"XToken":null,"StatusCode":0,"ErrorType":0,"Status":0},"Document":{"document":null,"transparency_document":null,"token":null,"mref":null,"pdf_link":null,"pdf":null,"Error":{"type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{"code":"1000","title":"Erroneous Request","text":"deferred_identification: Deferred identification has to be set for Market PUA","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"HasError":true},"Links":null,"apiUrl":null,"method":null,"Error":{"type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{"code":"1000","title":"Erroneous Request","text":"deferred_identification: Deferred identification has to be set for Market PUA","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"MiddlewareErrorCode":1000,"MiddlewareError":"Middleware: Erroneous Request (1000)","MiddlewareErrorWithDefault":"Middleware: Erroneous Request (1000)","Corrected":false}
+                    // CustomFormater: { "middlewareResult":{ "CurrentMethod":null,"Error":null,"result":null,"message":"{\r\n  \"type\": \"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html\",\r\n  \"status\": 400,\r\n  \"title\": \"Bad Request\",\r\n  \"detail\": {\r\n    \"code\": \"1000\",\r\n    \"title\": \"Erroneous Request\",\r\n    \"text\": \"identification: one  of identification, deferred_identification or retailer_identification must be provided, 2 given\"\r\n  }\r\n}","html":null,"XToken":null,"StatusCode":0,"ErrorType":0,"Status":0},"Document":{ "document":null,"transparency_document":null,"token":null,"mref":null,"pdf_link":null,"pdf":null,"Error":{ "type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{ "code":"1000","title":"Erroneous Request","text":"identification: one  of identification, deferred_identification or retailer_identification must be provided, 2 given","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"HasError":true},"Links":null,"apiUrl":null,"method":null,"Error":{ "type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","title":"Bad Request","status":400,"detail":{ "code":"1000","title":"Erroneous Request","text":"identification: one  of identification, deferred_identification or retailer_identification must be provided, 2 given","corrected_address":null},"ErrorCode":1000,"ESource":0,"validation_messages":null},"MiddlewareErrorCode":1000,"MiddlewareError":"Middleware: Erroneous Request (1000)","MiddlewareErrorWithDefault":"Middleware: Erroneous Request (1000)","Corrected":false}
+                    order.Identification = null;
+
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
                         Nationality = data.Customer.Ident.Nationality,
