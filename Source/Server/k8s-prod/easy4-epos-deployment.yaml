@@ -35,66 +35,15 @@ spec:
           value: Production
         - name: ASPNETCORE_URLS
           value: http://+:5012
-        - name: Easy__Global__Bus__Connection__ClientId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: BUS_CLIENT_ID
-        - name: Easy__Global__Bus__BrokerType
-          value: AzureServiceBus
-        - name: Easy__Global__Bus__MessageData__Type
-          value: InMemory
-        - name: Easy__Global__Bus__Connection__ClientSecret
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: BUS_CLIENT_SECRET
-        - name: Easy__Global__Bus__Connection__TenantId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: BUS_TENANT_ID
-        - name: Easy__Global__Bus__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: BUS_URL
-        - name: Easy__Global__Cache__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: CACHE_URL
-        - name: EposSettings__ServerUrl
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: EPOS_URL
-        - name: EposSettings__UserId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: EPOS_USER
-        - name: EposSettings__UserPassword
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: EPOS_PASS
-        - name: EposSettings__ClientIp
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: EPOS_CLIENT_IP
-        - name: EposSettings__ClientMacAddress
-          valueFrom:
-            secretKeyRef:
-              name: easy4-prod-secrets
-              key: EPOS_CLIENT_MAC
         image: lightdsprod.azurecr.io/easy4-epos:latest
         imagePullPolicy: Always
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
+            - name: static-data
+              mountPath: /build2/Data
+              subPath: epos
         name: easy4-epos
         ports:
         - containerPort: 5012

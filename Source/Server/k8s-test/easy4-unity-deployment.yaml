@@ -35,88 +35,16 @@ spec:
           value: Test
         - name: ASPNETCORE_URLS
           value: http://+:5009
-        - name: Easy__Global__Bus__Connection__ClientId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_ID
-        - name: Easy__Global__Bus__BrokerType
-          value: AzureServiceBus
-        - name: Easy__Global__Bus__MessageData__Type
-          value: InMemory
-        - name: Easy__Global__Bus__Connection__ClientSecret
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_SECRET
-        - name: Easy__Global__Bus__Connection__TenantId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_TENANT_ID
-        - name: Easy__Global__Bus__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_URL
-        - name: Easy__Global__Cache__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: CACHE_URL
-        - name: UnitySettings__UnityProxyUrl
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_URL
-            
-        - name: UnitySettings__CustomerIp
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_CUSTOMER_IP
-            
-        - name: UnitySettings__ClientId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_CLIENT_ID
-            
-        - name: UnitySettings__ClientSecret
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_CLIENT_SECRET
-            
-        - name: UnitySettings__AuthToken
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_CLIENT_AUTH_TOKEN
-            
-        - name: UnitySettings__ClientApplication
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_CLIENT_APPLICATION
-            
-        - name: UnitySettings__ClientType
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_CLIENT_TYPE
-            
-        - name: UnitySettings__SalesId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: UNITY_SALES_ID
+        
         image: lightds.azurecr.io/easy4-unity:latest
         imagePullPolicy: Always
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
+            - name: static-data
+              mountPath: /build2/Data
+              subPath: unity
         name: easy4-unity
         ports:
         - containerPort: 5009

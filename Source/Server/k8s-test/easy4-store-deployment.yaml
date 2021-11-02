@@ -35,56 +35,16 @@ spec:
           value: Test
         - name: ASPNETCORE_URLS
           value: http://+:5002
-        - name: BlobStorageSettings__BlobKey
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: STORAGE_BLOB_KEY
-        - name: BlobStorageSettings__BlobName
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: STORAGE_BLOB_NAME
-        - name: ConnectionStrings__BookingDbContext
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: EASY_DB_CON_STR
-        - name: Easy__Global__Bus__Connection__ClientId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_ID
-        - name: Easy__Global__Bus__BrokerType
-          value: AzureServiceBus
-        - name: Easy__Global__Bus__MessageData__Type
-          value: InMemory
-        - name: Easy__Global__Bus__Connection__ClientSecret
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_SECRET
-        - name: Easy__Global__Bus__Connection__TenantId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_TENANT_ID
-        - name: Easy__Global__Bus__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_URL
-        - name: Easy__Global__Cache__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: CACHE_URL
+
         image: lightds.azurecr.io/easy4-store:latest
         imagePullPolicy: Always
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
+            - name: static-data
+              mountPath: /build2/Data
+              subPath: store
         name: easy4-store
         ports:
         - containerPort: 5002

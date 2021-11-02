@@ -34,36 +34,7 @@ spec:
         - name: ASPNETCORE_ENVIRONMENT
           value: Test
         - name: ASPNETCORE_URLS
-          value: http://+:5011
-        - name: Easy__Global__Bus__Connection__ClientId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_ID
-        - name: Easy__Global__Bus__BrokerType
-          value: AzureServiceBus
-        - name: Easy__Global__Bus__MessageData__Type
-          value: InMemory
-        - name: Easy__Global__Bus__Connection__ClientSecret
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_SECRET
-        - name: Easy__Global__Bus__Connection__TenantId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_TENANT_ID
-        - name: Easy__Global__Bus__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_URL
-        - name: Easy__Global__Cache__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: CACHE_URL
+          value: http://+:5011        
         image: lightds.azurecr.io/easy4-dsl:latest
         imagePullPolicy: Always
         volumeMounts:

@@ -35,46 +35,16 @@ spec:
           value: Test
         - name: ASPNETCORE_URLS
           value: http://+:5001
-        - name: Easy__Global__Bus__Connection__ClientId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_ID
-        - name: Easy__Global__Bus__BrokerType
-          value: AzureServiceBus
-        - name: Easy__Global__Bus__MessageData__Type
-          value: InMemory
-        - name: Easy__Global__Bus__Connection__ClientSecret
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_CLIENT_SECRET
-        - name: Easy__Global__Bus__Connection__TenantId
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_TENANT_ID
-        - name: Easy__Global__Bus__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: BUS_URL
-        - name: Easy__Global__Cache__Connection__Url
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: CACHE_URL
-        - name: ConnectionStrings__EpmDbContext
-          valueFrom:
-            secretKeyRef:
-              name: easy4-test-secrets
-              key: EASY_DB_CON_STR
+
         image: lightds.azurecr.io/easy4-epm
         imagePullPolicy: Always
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
+            - name: static-data
+              mountPath: /build2/Data
+              subPath: epm
         name: easy4-epm
         ports:
         - containerPort: 5001
