@@ -56,8 +56,7 @@
         object timerLock = new object();
 
         public ConfigMapFileProviderChangeToken(string rootPath, string filter, int detectChangeIntervalMs = 30_000)
-        {
-            Console.WriteLine($"new {nameof(ConfigMapFileProviderChangeToken)} for {filter}");
+        {;
             registeredCallbacks = new List<CallbackRegistration>();
             this.rootPath = rootPath;
             this.filter = filter;
@@ -84,14 +83,10 @@
         {
             var fullPath = Path.Combine(rootPath, filter);
 
-            Console.WriteLine($"Checking for changes in {fullPath}");
-
             var newCheckSum = GetFileChecksum(fullPath);
             var newHasChangesValue = false;
             if (this.lastChecksum != null && this.lastChecksum != newCheckSum)
             {
-                Console.WriteLine($"File {fullPath} was modified!");
-
                 // changed
                 NotifyChanges();
 
