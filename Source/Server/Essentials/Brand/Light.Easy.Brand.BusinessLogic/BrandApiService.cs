@@ -200,7 +200,7 @@
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                this.logger.LogError(ex.ToString());
             }
 
             response.Headers = result.Headers;

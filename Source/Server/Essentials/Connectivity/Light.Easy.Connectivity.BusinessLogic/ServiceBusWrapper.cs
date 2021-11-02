@@ -35,8 +35,6 @@ namespace Light.Easy.Connectivity.BusinessLogic
 
                         await sender.SendMessageAsync(new ServiceBusMessage(JsonConvert.SerializeObject(msg)));
                     }
-
-                    Console.WriteLine($"Sent a single message to the topic: {topicName}");
                 }
             }
             catch (Exception e)
