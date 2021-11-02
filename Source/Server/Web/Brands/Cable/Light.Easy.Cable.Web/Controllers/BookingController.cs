@@ -24,7 +24,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context, Address address)
+        public async Task<IActionResult> Initiate([FromBody]OperationContextTyped<ProcessDTO> context, [FromQuery]Address address)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
             {
