@@ -13,12 +13,12 @@
     {
         const string Transation_Reference_Name = "UNITY_LIGHTDS_EASY4";
 
-        private readonly UnitySettings settings;
+        private readonly IOptionsMonitor<UnitySettings> settings;
         private readonly IMapper mapper;
 
         public UnityService(IOptionsMonitor<UnitySettings> settings, IMapper mapper)
         {
-            this.settings = settings.CurrentValue;
+            this.settings = settings;
             this.mapper = mapper;
         }
 
@@ -48,7 +48,7 @@
                 MaxBufferSize = Int32.MaxValue
             };
 
-            SelfCareWebServiceReference.SelfCareWebServiceClient client = new SelfCareWebServiceReference.SelfCareWebServiceClient(httpBinding, new EndpointAddress(this.settings.UnityProxyUrl));
+            SelfCareWebServiceReference.SelfCareWebServiceClient client = new SelfCareWebServiceReference.SelfCareWebServiceClient(httpBinding, new EndpointAddress(this.settings.CurrentValue.UnityProxyUrl));
 
             // Auth
             client.Endpoint.EndpointBehaviors.Add(new AuthEndpointBehavior(this.settings));
@@ -64,12 +64,12 @@
         {
             request.transactionReference = $"{Transation_Reference_Name}_{Guid.NewGuid()}";
 
-            request.authToken = this.settings.AuthToken;
+            request.authToken = this.settings.CurrentValue.AuthToken;
             request.pscAuthentication = new SelfCareWebServiceReference.pscAuthentication()
             {
-                clientType = this.settings.ClientType,
-                clientApplication = this.settings.ClientApplication,
-                salesId = this.settings.SalesId
+                clientType = this.settings.CurrentValue.ClientType,
+                clientApplication = this.settings.CurrentValue.ClientApplication,
+                salesId = this.settings.CurrentValue.SalesId
             };
         }
     }
