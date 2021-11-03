@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Models;
     using System;
     using System.Net;
+    using System.Text;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyException : Exception
@@ -17,14 +18,17 @@
 
         public IApiError ApiError { get; set; }
 
-        public IApiError GetError() {
+        public IApiError GetError()
+        {
             if (this.ApiError != null)
+            {
                 return this.ApiError;
+            }
             else
             {
                 var res = new ApiError()
                 {
-                    Status = (int) (HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
+                    Status = (int)(HttpStatus == System.Net.HttpStatusCode.Continue ? System.Net.HttpStatusCode.InternalServerError : HttpStatus),
                     Title = this.Message,
                     Detail = new ApiErrorDetail()
                     {
@@ -42,16 +46,19 @@
             }
         }
 
-        public int GetHttpStatus() {
+        public int GetHttpStatus()
+        {
             if (this.ApiError == null)
             {
                 this.ApiError = GetError();
             }
 
             if (this.ApiError != null)
+            {
                 return this.ApiError.Status;
+            }
 
-            return (int) HttpStatusCode.InternalServerError;
+            return (int)HttpStatusCode.InternalServerError;
         }
 
         public EasyException(Exception err)
@@ -87,7 +94,7 @@
             this.ErrorCode = code;
         }
 
-        public EasyException(System.Net.HttpStatusCode httpStatus, 
+        public EasyException(System.Net.HttpStatusCode httpStatus,
             string code,
             string message) : this(code, message)
         {
@@ -117,15 +124,31 @@
             this.ApiError = exception.ApiError;
         }
 
-        public int GetStatusCodeFromException() {
+        public int GetStatusCodeFromException()
+        {
             if (this.ErrorCode.IndexOf("-") > 0)
             {
                 var sa = this.ErrorCode.Split('-');
                 if (sa.Length > 0)
+                {
                     return int.Parse(sa[1]);
+                }
             }
 
-            return (int) HttpStatusCode.InternalServerError;
+            return (int)HttpStatusCode.InternalServerError;
+        }
+
+        public override string ToString()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine($"ErrorCode: { this.ErrorCode}");
+            if (this.ApiError != null)
+            {
+                sb.AppendLine($"ApiError: {this.ApiError}");
+            }
+            sb.AppendLine(base.ToString());
+
+            return sb.ToString();
         }
     }
 }

@@ -38,13 +38,7 @@
     using Light.Easy.Domain.Web.Middlewares;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Web.Filters;
-    using Microsoft.AspNetCore.Authentication.OpenIdConnect;
-    using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json.Converters;
-    using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-    using Microsoft.IdentityModel.Protocols;
-    using System.Linq;
-    using System.Security.Cryptography;
 
     public class EasyStartupBase
     {
@@ -68,9 +62,10 @@
             // inject the configuration directly
             services.AddSingleton(this.configuration);
 
-            Log.Logger = new LoggerConfiguration()
-                .ReadFrom.Configuration(this.configuration)
-                .CreateLogger();
+            //Log.Logger = new LoggerConfiguration()
+            //    .ReadFrom.Configuration(this.configuration)
+            //    .Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName)
+            //    .CreateLogger();
 
             this.InitContainer(); // not used anymore we use mapped shared config
 
@@ -132,7 +127,7 @@
 
                 options.RequireHttpsMetadata = false;
             })
-            .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, x =>
+           .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, x =>
             {
                 x.RequireHttpsMetadata = false;
                 x.SaveToken = false;
