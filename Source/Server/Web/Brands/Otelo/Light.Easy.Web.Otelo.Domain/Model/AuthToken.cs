@@ -20,6 +20,7 @@
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Web.Otelo.Domain.Model.AuthTokenRequest;
+    using Light.Easy.Domain.Common.Utils;
 
     public class AuthTokenRepository : ICacheable
     {
@@ -102,7 +103,7 @@
         {
             get
             {
-                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{this.customer.Username}";
+                return $"{ContainerContext.Current.Configuration.AppKey}:auth#{this.principal.Identity.Name}:{MsisdnHelper.ToGermanMsisdn(this.customer.Username)}";
             }
         }
     }
