@@ -117,19 +117,19 @@
                 wrap.data = await runnable.Invoke();
             }
             catch (Microsoft.EntityFrameworkCore.DbUpdateException dbe) {
-                ContainerContext.Current.Logger.Error((Exception)dbe, "");
+                ContainerContext.Current.Logger.Error((Exception)dbe, dbe.Message);
 
                 e = new EasyException(dbe, ErrorCodes.Internal.DatabaseError);
             }
             catch (EasyException aex)
             {
-                ContainerContext.Current.Logger.Error((Exception)aex, "");
+                ContainerContext.Current.Logger.Error((Exception)aex, aex.Message);
 
                 e = aex;
             }
             catch (Exception ex)
             {
-                ContainerContext.Current.Logger.Error((Exception)ex, "");
+                ContainerContext.Current.Logger.Error((Exception)ex, ex.Message);
 
                 e = new EasyException(ex);
             }
