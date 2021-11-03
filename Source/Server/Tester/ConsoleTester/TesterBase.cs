@@ -65,7 +65,7 @@
                         key == BrandKeys.Otelo ?
                         new Light.Easy.Domain.Common.Configuration.EasyConnection() {
                             Id = InterfaceKeys.ApiBrand,
-                            Url = "https://devproxy-int-otelo.tradelight.net/api/brands/otelo/",
+                            Url = "https://83.169.48.67:8000/oteloproxy/test/api/brands/otelo/",
                             Username = "otelo-easy",
                             Password = "7AuYJnFqsM3JHRjW",
                             ClientId = "otelo-easy",
@@ -74,7 +74,7 @@
                         :
                         new Light.Easy.Domain.Common.Configuration.EasyConnection() {
                             Id = InterfaceKeys.ApiBrand,
-                            Url = "https://devproxy-int-kabel.tradelight.net",
+                            Url = "https://83.169.48.67:8000/cableproxy/test",
                             Username = "PM019501",
                             Password = "e7e2b4ce429709e58036f3702ac63264906b69ec"
                         }

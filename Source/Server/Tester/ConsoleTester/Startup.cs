@@ -4,8 +4,13 @@
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cable.BusinessLogic;
+    using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Store.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -29,11 +34,15 @@
             services.AddScoped<IBookingRepository, BookingRepository>();
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
-
+            services.AddScoped<IBrandApiService, BrandApiService>();
 
             services.AddScoped<OteloTester>();
             services.AddScoped<WebLogTester>();
+
+            services.AddScoped<IStoreWebService, StoreWebService>();
+            services.AddScoped<ICableService, CableBrandService>();
             services.AddScoped<CableTester>();
+
             services.AddScoped<StorageTester>();
             services.AddScoped<QueueCleanerService>();
         }

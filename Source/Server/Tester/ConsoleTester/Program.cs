@@ -40,47 +40,7 @@
                 NullValueHandling = NullValueHandling.Ignore
             };
 
-            using (var db = new EpmDbContext(configuration))
-            {
-                //var prod = db.Products.Take(5);
-
-                var con = db.Database.GetDbConnection();
-                var cmd = con.CreateCommand();
-                cmd.CommandText = "DELETE FROM epm.Product WHERE id > 100";
-                con.Open();
-                cmd.ExecuteNonQuery();
-
-                Console.WriteLine("Start:" + DateTime.Now.ToString());
-
-                var t = db.Model.FindEntityType("Product");
-
-                var prod = db.Products.ToList();
-
-                foreach (var pr in prod)
-                {
-                    //pr.Demo = DateTime.Now.ToString(Defaults.DateTimeFormatIso);
-                }
-
-                for (int i = 0; i < 2000; i++)
-                {
-                    var p = new Product()
-                    {
-                        Name = $"Test {i}",
-                        Changed = DateTime.Now
-                    };
-
-
-                    db.Products.Add(p);
-                }
-
-                var tab = (new BulkManager()).Run<Product>(db);
-
-                Console.WriteLine("Inserts " + tab.Inserts.Count);
-                Console.WriteLine("Updates " + tab.Updates.Count);
-
-                Console.WriteLine("Finish:" + DateTime.Now.ToString());
-                Console.WriteLine("key");
-            }
+            // BulkTest();
 
             //Task.Run(() => MainBase(args));
 
@@ -97,6 +57,49 @@
                 Task.Delay(2000).Wait();
             }
 
+        }
+
+        private static void BulkTest()
+        {
+            using var db = new EpmDbContext(configuration);
+            //var prod = db.Products.Take(5);
+
+            var con = db.Database.GetDbConnection();
+            var cmd = con.CreateCommand();
+            cmd.CommandText = "DELETE FROM epm.Product WHERE id > 100";
+            con.Open();
+            cmd.ExecuteNonQuery();
+
+            Console.WriteLine("Start:" + DateTime.Now.ToString());
+
+            var t = db.Model.FindEntityType("Product");
+
+            var prod = db.Products.ToList();
+
+            foreach (var pr in prod)
+            {
+                //pr.Demo = DateTime.Now.ToString(Defaults.DateTimeFormatIso);
+            }
+
+            for (int i = 0; i < 2000; i++)
+            {
+                var p = new Product()
+                {
+                    Name = $"Test {i}",
+                    Changed = DateTime.Now
+                };
+
+
+                db.Products.Add(p);
+            }
+
+            var tab = (new BulkManager()).Run<Product>(db);
+
+            Console.WriteLine("Inserts " + tab.Inserts.Count);
+            Console.WriteLine("Updates " + tab.Updates.Count);
+
+            Console.WriteLine("Finish:" + DateTime.Now.ToString());
+            Console.WriteLine("key");
         }
 
         private static Task MainAsync() => Task.Run(async () =>
