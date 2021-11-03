@@ -44,7 +44,7 @@ spec:
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
-              subPath: osf
+              subPath: otelo
         name: easy4-otelo
         ports:
         - containerPort: 5003
