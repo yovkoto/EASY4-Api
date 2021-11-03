@@ -23,6 +23,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
     public class DealerCache : ICacheable
     {
+        /// <summary>
+        /// the user who intialiy created the cache
+        /// </summary>
+        public string Initiator { get; set; }
+
         public BrandDTO epmPortfolio { get; set; }
 
         public List<ProductDTO> tariffs { get; set; }
@@ -61,12 +66,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             this.principal = principal;
 
-            bool b = false;
-            if (b)
-            {
-                await this.cache.Clear("*");
-            }
-
             var pc = await this.cache.GetObjectAsync<DealerCache>(this.Key);
 
             if (pc == null)
@@ -75,6 +74,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
             else
             {
+                this.Initiator = principal.Username;
                 this.epmPortfolio = pc.epmPortfolio;
                 this.tariffs = pc.tariffs;
                 this.promotions = pc.promotions;

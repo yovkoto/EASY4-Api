@@ -145,3 +145,13 @@ run rabbit on localhost
 docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit masstransit/rabbitmq:latest
 
 
+
+
+
+
+kubectl config use-context k8s-prod
+kubectl config get-contexts
+
+kubectl logs -f easy4-otelo-0
+
+kubectl logs -f easy4-otelo-1
