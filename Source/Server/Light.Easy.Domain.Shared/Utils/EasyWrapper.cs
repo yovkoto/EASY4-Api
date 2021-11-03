@@ -70,15 +70,15 @@
             }
             catch (EasyException aex)
             {
-                ContainerContext.Current.Logger.Error(aex, "");
+                ContainerContext.Current.Logger.Error(aex, aex.Message);
 
                 e = aex;
             }
             catch (Exception ex)
             {
-                ContainerContext.Current.Logger.Error(ex, "");
+                ContainerContext.Current.Logger.Error(ex, ex.Message);
 
-                e = new EasyException(ex);
+                e = new EasyException(ErrorCodes.Internal.UnknownError, ex);
             }
 
             if (model != null)

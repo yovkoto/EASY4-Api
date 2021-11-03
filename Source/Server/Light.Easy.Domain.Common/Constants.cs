@@ -35,7 +35,7 @@
 
             public static string XChecksum = "X-Checksum";
 
-            public static string Token = "authorization";
+            public static string Token = "Authorization";
 
             public static string EasyContext = "x-easy-context";
 

@@ -83,7 +83,7 @@
                     ClientSecret = config.ClientSecret,
                     GrantType = "password",
                     Username = this.customer.Username,
-                    Password = HttpUtility.UrlEncode(customer.Password),
+                    Password = customer.Password, //HttpUtility.UrlEncode(customer.Password),
                     RetailerName = HttpUtility.UrlEncode(this.principal.RetailerName),
                     VoId = this.principal.VoId
                 }
