@@ -65,7 +65,9 @@
                 })
                 .UseSerilog((ctx, config) =>
                 {
-                    config.ReadFrom.Configuration(ctx.Configuration).Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);
+                    config.ReadFrom.Configuration(ctx.Configuration)
+                    .Enrich.WithProperty("EnvName", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"))
+                    .Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);
                 });
     }
 }

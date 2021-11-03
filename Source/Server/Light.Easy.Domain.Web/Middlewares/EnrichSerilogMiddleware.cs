@@ -13,7 +13,6 @@
 
         public Task Invoke(HttpContext context)
         {
-            LogContext.PushProperty("EnvName", Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"));
             LogContext.PushProperty("Username", context.User?.Identity?.Name);
             if (context.Request != null && context.Request.Headers.ContainsKey("X-Forwarded-For"))
             {
