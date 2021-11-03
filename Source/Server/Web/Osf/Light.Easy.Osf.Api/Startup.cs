@@ -72,14 +72,12 @@
             return sslErrors == SslPolicyErrors.None;
         }
 
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IOptionsMonitor<OsfSettings> osfSettingsMonitor, ILoggerFactory loggerFactory, ICache cache)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IOptionsMonitor<OsfSettings> osfSettingsMonitor, ILogger<IOptionsMonitor<OsfSettings>> logger, ICache cache)
         {
             osfSettingsMonitor.OnChange((vals) =>
             {
                 // TODO fires multiple times but this is not an issue for now
-                loggerFactory
-                .CreateLogger<IOptionsMonitor<OsfSettings>>()
-                .LogInformation($"OsfSettings config changed: {vals}");
+                logger.LogInformation($"OsfSettings config changed: {vals}");
                 cache.RemoveAsync($"{EContainerNames.Osf}:{ECashType.awsAuthToken}");
             });
 

@@ -5,6 +5,7 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
     using Serilog;
+    using Serilog.Events;
     using System;
     using System.Reflection;
 
@@ -12,6 +13,12 @@
     {
         public static void MainBase(string[] args)
         {
+            Log.Logger = new LoggerConfiguration()
+              .MinimumLevel.Debug()
+              .MinimumLevel.Override("Microsoft", LogEventLevel.Information)
+              .Enrich.FromLogContext()
+              .WriteTo.Console()
+              .CreateLogger();
             try
             {
                 CreateHostBuilder(args).Build().Run();
@@ -56,19 +63,6 @@
                 {
                     webBuilder.UseStartup(Assembly.GetEntryAssembly().FullName);
                 })
-                //.ConfigureAppConfiguration((hostingContext, config) =>
-                //{
-                //    config.SetBasePath(Directory.GetCurrentDirectory());
-                //    config.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
-                //    config.AddJsonFile($"appsettings.{hostingContext.HostingEnvironment.EnvironmentName}.json", optional: true, reloadOnChange: true);
-
-                //    if (hostingContext.HostingEnvironment.IsDevelopment())
-                //    {
-                //        config.AddUserSecrets<Program>();
-                //    }
-
-                //    config.AddEnvironmentVariables();
-                //})
                 .UseSerilog((ctx, config) =>
                 {
                     config.ReadFrom.Configuration(ctx.Configuration).Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);

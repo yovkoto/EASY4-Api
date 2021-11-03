@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Models;
     using System;
     using System.Net;
+    using System.Text;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyException : Exception
@@ -139,9 +140,15 @@
 
         public override string ToString()
         {
-            return $"ErrorCode: {this.ErrorCode}" +
-                $"ApiError: {this.ApiError?.ToString()}" +
-                $"{base.ToString()}";
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine($"ErrorCode: { this.ErrorCode}");
+            if (this.ApiError != null)
+            {
+                sb.AppendLine($"ApiError: {this.ApiError}");
+            }
+            sb.AppendLine(base.ToString());
+
+            return sb.ToString();
         }
     }
 }
