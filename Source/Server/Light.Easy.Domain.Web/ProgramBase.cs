@@ -71,7 +71,7 @@
                 //})
                 .UseSerilog((ctx, config) =>
                 {
-                    config.ReadFrom.Configuration(ctx.Configuration);
+                    config.ReadFrom.Configuration(ctx.Configuration).Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName);
                 });
     }
 }
