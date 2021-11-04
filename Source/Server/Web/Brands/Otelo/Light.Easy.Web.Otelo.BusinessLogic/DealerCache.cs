@@ -404,14 +404,17 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var cTWwithHw = b.GetConditionFor(EBusinessCase.tw, true);
                     var cTWnoHw = b.GetConditionFor(EBusinessCase.tw, false);
 
-                    if (isCurrent && cVVLwithHw != null || cVVLnoHw != null)
+                    if (cVVLwithHw != null || cVVLnoHw != null)
                     {
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
                         if (cVVLnoHw != null)
                             bb.SetSimOnly();
 
-                        config.TariffsVVL.Add(bb);
+                        if(isCurrent)
+                            config.TariffsVVL.Add(bb);
+                        else
+                            config.TariffsVVLTW.Add(bb);
                     }
 
                     if (!isCurrent && cTWwithHw != null || cTWnoHw != null)
@@ -427,7 +430,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         }
                         else
                         {
-                            config.TariffsVVLTW.Add(bb);
+                            if(!config.TariffsVVLTW.Select(x=>x.Id).ToList().Contains(bb.Id))
+                                config.TariffsVVLTW.Add(bb);
                         }
                     }
                 }
