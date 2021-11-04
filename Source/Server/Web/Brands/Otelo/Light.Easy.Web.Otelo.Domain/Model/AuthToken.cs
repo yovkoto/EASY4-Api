@@ -49,7 +49,7 @@
                 var res = this.brandApiService.Run<AuthTokenResponse, TokenData>(this.GetRequest(context));
 
                 if (!res.Ok)
-                    throw new EasyException(ErrorCodes.Customer.AtuhTokenFailed, res.Data.Error);
+                    throw new EasyException(ErrorCodes.Customer.AuthTokenFailed, res.Data.Error);
 
                 token = new AuthToken()
                 {

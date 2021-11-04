@@ -48,6 +48,7 @@
             {
                 Customer = new Model.Customer.Customer()
                 {
+                    Gender = data.Customer.Salutation == ESalutation.male ? Domain.Model.Customer.EGender.MALE : Domain.Model.Customer.EGender.FEMALE,
                     Firstname = data.Customer.Firstname,
                     Surname = data.Customer.Surname,
                     BirthDate = data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso),
