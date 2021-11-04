@@ -85,7 +85,7 @@
             {
                 if (sb.Length > 0)
                 {
-                    this.logger.LogInformation(sb.ToString());
+                    this.logger.LogDebug(sb.ToString());
                 }
             }
         }
