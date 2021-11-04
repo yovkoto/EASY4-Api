@@ -10,7 +10,6 @@
     public class ContainerController : EasyBaseController
     {
         [HttpGet("[action]")]
-        [AllowAnonymous]
         public IActionResult Version()
         {
             return Ok(ContainerInfo.Get());
