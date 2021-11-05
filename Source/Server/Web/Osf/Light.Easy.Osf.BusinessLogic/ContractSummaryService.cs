@@ -305,7 +305,11 @@
                 else
                 {
                     //v.g. hardcoded for now kabel api productCode does not macth with pcat keys
-                    product.OsfKey = "03G:B06";
+                    if (container.GetContainerType() == EOsfContainerType.Cable)
+                    {
+                        product.OsfKey = "03G:B06";
+                    }
+                    
                     await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
                 }
 
