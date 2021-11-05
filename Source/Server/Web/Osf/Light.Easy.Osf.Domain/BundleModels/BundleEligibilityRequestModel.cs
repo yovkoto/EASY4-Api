@@ -31,7 +31,7 @@
 
         public IEnumerable<string> relationshipType { get; set; }
 
-        public bool prefferedForBundling { get; set; }
+        public bool preferredForBundling { get; set; }
 
         public string contractStartDate { get; set; }
 
@@ -53,9 +53,11 @@
 
         public string addressId { get; set; }
 
-        public string exisitingCustomerTASI { get; set; }
+        public string existingCustomerTASI { get; set; }
 
-        public string exisitingCustomerTN { get; set; }
+
+        public string existingCustomerTN { get; set; }
+
     }
 
 }

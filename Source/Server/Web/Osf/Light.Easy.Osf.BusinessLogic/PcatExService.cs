@@ -32,6 +32,8 @@
         public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl)
         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
 
+        public async Task<ApiResponse> GetCatalog(PcatExVersionRequestModel model, string sharedUrl)
+        => await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrl);
 
     }
 }

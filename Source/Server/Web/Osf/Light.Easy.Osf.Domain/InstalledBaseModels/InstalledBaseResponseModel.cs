@@ -86,5 +86,9 @@
         public string accountType { get; set; }
 
         public string state { get; set; }
+
+        public string existingCustomerTASI { get; set; }
+
+        public string existingCustomerTN { get; set; }
     }
 }

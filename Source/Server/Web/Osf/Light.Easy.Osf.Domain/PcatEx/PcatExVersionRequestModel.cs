@@ -9,6 +9,6 @@
 
         public string originator { get; set; }
         public string osfChannel { get; set; }
-        public string lineOfBusiness { get; set; }
+       // public string lineOfBusiness { get; set; }????? missing
     }
 }

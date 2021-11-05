@@ -10,6 +10,7 @@
     [Route("[controller]")]
     public class PcatExController : ApiController
     {
+        private const string GetCatalogUrl = nameof(Catalog);
         private const string GetVersionUrl = nameof(Version);
         private const string GetVersionMobileUrl = GetVersionUrl + PathSeparator + nameof(Mobile);
         private const string GetVersionCableUrl = GetVersionUrl + PathSeparator + nameof(Cable);
@@ -59,6 +60,17 @@
         public async Task<IActionResult> Fixed([FromQuery] PcatExVersionRequestModel model)
         {
             var res = await this.service.GetVersionFixed(model, PathSeparator + GetVersionFixedUrl.ToLower());
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res.Data);
+        }
+
+        [HttpGet(GetCatalogUrl)] //catalog
+        public async Task<IActionResult> Catalog([FromQuery] PcatExVersionRequestModel model)
+        {
+            var res = await this.service.GetVersionFixed(model, PathSeparator + GetCatalogUrl.ToLower());
             if (res.Error != null)
             {
                 return StatusCode(res.Error.Status, res.Error.Detail.Text);
