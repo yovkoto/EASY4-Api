@@ -219,8 +219,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Connectivity.Bus
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Log", "Data\Migrations\Light.Easy.Migrations.Log\Light.Easy.Migrations.Log.csproj", "{3077A4E1-6CF9-43FE-8366-EC92BBE03620}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppRunner", "Tester\AppRunner\AppRunner.csproj", "{669876EB-E45F-42A6-9C58-B669A54EF055}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -547,10 +545,6 @@ Global
 		{3077A4E1-6CF9-43FE-8366-EC92BBE03620}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3077A4E1-6CF9-43FE-8366-EC92BBE03620}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3077A4E1-6CF9-43FE-8366-EC92BBE03620}.Release|Any CPU.Build.0 = Release|Any CPU
-		{669876EB-E45F-42A6-9C58-B669A54EF055}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{669876EB-E45F-42A6-9C58-B669A54EF055}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{669876EB-E45F-42A6-9C58-B669A54EF055}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{669876EB-E45F-42A6-9C58-B669A54EF055}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -642,7 +636,6 @@ Global
 		{6B3AA4EC-18C7-4992-B430-24095A4D8DC4} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
 		{3ACFC473-7E52-4D31-937D-74F231501B41} = {94C211A6-3915-4120-812E-9A2D7C694BAB}
 		{3077A4E1-6CF9-43FE-8366-EC92BBE03620} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
-		{669876EB-E45F-42A6-9C58-B669A54EF055} = {A3E2DF60-8564-4077-BD6E-7AA11EE7CB7E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
