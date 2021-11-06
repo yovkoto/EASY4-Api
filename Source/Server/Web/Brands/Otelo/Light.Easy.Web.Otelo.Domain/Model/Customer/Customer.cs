@@ -4,6 +4,9 @@
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
+    using System;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common;
 
     public class Customer : Base.Person
     {
@@ -29,6 +32,26 @@
 
         [JsonProperty("customer_context")]
         public new Context Context { get; set; }
+
+        [JsonIgnore]
+        public DateTime Birthday
+        {
+            get 
+            {
+                if (this.BirthDate.IsDate())
+                {
+                    return DateTime.Parse(this.BirthDate);
+                }
+
+                return new DateTime(1900, 1, 1);
+            }
+            set {
+                if (value.IsDate())
+                {
+                    this.BirthDate = value.ToString(Defaults.DefaultDateFormatIso);
+                }
+            }
+        }
     }
 
     public class CustomerUpdate

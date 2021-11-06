@@ -16,5 +16,25 @@ namespace Light.Easy.Domain.Common.Extensions
             return new string(Enumerable.Repeat(chars, length)
               .Select(s => s[random.Next(s.Length)]).ToArray());
         }
+
+        public static bool IsNumeric(this object value)
+        {
+            if (value == null)
+                return false;
+
+            double d = 0;
+
+            return double.TryParse(value.ToString(), out d);
+        }
+
+        public static bool IsDate(this object value)
+        {
+            if (value == null)
+                return false;
+
+            DateTime d = new DateTime();
+
+            return DateTime.TryParse(value.ToString(), out d);
+        }
     }
 }
