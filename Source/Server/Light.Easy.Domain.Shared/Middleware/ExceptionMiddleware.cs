@@ -55,10 +55,6 @@
                 _ => "Internal Server Error from the custom middleware.",
             };
 
-#if DEBUG
-            debug = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";
-#endif
-
             IApiError error = null;
 
             if (exception is EasyException)
@@ -85,6 +81,10 @@
                     this.LogInternalError(context, error, exception);
                 });
             }
+
+#if DEBUG
+            error.Detail.Text = $"{exception.Message}\n{exception.StackTrace}\n{exception.InnerException}";
+#endif
 
             context.Response.StatusCode = statusCode;
             context.Response.ContentType = "application/json";

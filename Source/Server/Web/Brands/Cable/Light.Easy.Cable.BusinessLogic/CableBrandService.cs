@@ -37,7 +37,7 @@
         private readonly IBookingService bookingService;
         private readonly IBus bus;
         readonly ICache cache;
-        private readonly ILogger logger;
+        private readonly ILogger<CableBrandService> logger;
         private readonly IMapper mapper;
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly JournalBusService journalService;

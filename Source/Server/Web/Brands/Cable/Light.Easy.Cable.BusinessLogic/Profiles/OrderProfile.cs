@@ -12,6 +12,10 @@
 
     public class OrderProfile : Profile
     {
+        public OrderProfile() { 
+        
+        }
+
         public OrderProfile(IHttpContextAccessor httpContextAccessor)
         {
             this.CreateMap<CustomerDTO, Address>()
@@ -45,7 +49,7 @@
                 .ReverseMap();
 
             this.CreateMap<OrderDTO, OrderBase>()
-                .ForMember(dst => dst.order.cable.vendorIdentification.vendorVpkn, src => src.MapFrom(s => httpContextAccessor.HttpContext.User.Claims.First(x => x.Type == EasyClaimTypes.Dealer.Vpkn).Value))
+                 //.ForMember(dst => dst.order.cable.vendorIdentification.vendorVpkn, src => src.MapFrom(s => httpContextAccessor.HttpContext.User.Claims.First(x => x.Type == EasyClaimTypes.Dealer.Vpkn).Value))
                  // Customer and Names
                  .ForMember(dst => dst.order.cable.Private.customer, src => src.MapFrom(s => s.Customer))
                  // Addresses

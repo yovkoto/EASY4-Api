@@ -18,6 +18,7 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Web.Extensions;
+    using Microsoft.AspNetCore.Http;
 
     public class Startup : EasyStartupBase
     {
@@ -42,7 +43,7 @@
             },
             profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
-
+            //services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddScoped<IPortfolioService, PortfolioService>();
 
             services.AddScoped<ICableService, CableBrandService>();
@@ -53,9 +54,14 @@
 
             services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
             services.AddScoped<IBookingRepository, BookingRepository>();
-            //services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
 
             services.AddScoped<IBookingService, BookingService>();
+            services.AddScoped<IBookingRepository, BookingRepository>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
+            services.AddScoped<IContractRepository, ContractRepository>();
+            services.AddScoped<IOptionRepository, OptionRepository>();
+            services.AddScoped<ICustomerRepository, CustomerRepository>();
         }
     }
 }
