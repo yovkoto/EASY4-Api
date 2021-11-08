@@ -44,6 +44,10 @@
             else
                 market = this.customer.Market;
 
+            // 2021-11-08 sm default EVN is NO
+            if (data.Customer.Evn.EvnType == EEvnType.undefined)
+                data.Customer.Evn.EvnType = EEvnType.noEvn;
+
             var order = new Order()
             {
                 Customer = new Model.Customer.Customer()
