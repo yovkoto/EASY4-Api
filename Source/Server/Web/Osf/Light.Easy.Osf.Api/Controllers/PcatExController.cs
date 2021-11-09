@@ -70,12 +70,29 @@
         [HttpGet(GetCatalogUrl)] //catalog
         public async Task<IActionResult> Catalog([FromQuery] PcatExVersionRequestModel model)
         {
-            var res = await this.service.GetVersionFixed(model, PathSeparator + GetCatalogUrl.ToLower());
+            var res = await this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower());
             if (res.Error != null)
             {
                 return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
             return Ok(res.Data);
         }
+
+
+        //[HttpGet("[action]")]
+        //public async Task<IActionResult> Process([FromQuery] PcatExVersionRequestModel model)
+        //{
+        //    var version = await this.service.GetVersion(model, PathSeparator + GetCatalogUrl.ToLower());
+        //    if (version.Ok)
+        //    {
+        //        if(version.Data as context.Model)
+        //        res = await this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower());
+        //    }
+        //    //if (res.Error != null)
+        //    //{
+        //    //    return StatusCode(res.Error.Status, res.Error.Detail.Text);
+        //    //}
+        //    return Ok();
+        //}
     }
 }

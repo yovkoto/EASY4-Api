@@ -108,8 +108,6 @@
             {
                 if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                 {
-                    //if there is Auth problem try to remove the cash from the last saved token
-                    //this.service.RemoveSession(this.uid).GetAwaiter();//.ConfigureAwait(false);
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
                 }
             }

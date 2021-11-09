@@ -219,6 +219,7 @@ namespace Light.Easy.Osf.Api.Controllers
                     ("version/mobile") => new PcatExVersionRequestModel(),
                     ("version/cable") => new PcatExVersionRequestModel(),
                     ("version/fixed") => new PcatExVersionRequestModel(),
+                    ("catalog") => new PcatExCatalogResponseModel(),
                     _ => throw new Exception($"Not expected direction value: {url}"),
                 };
 

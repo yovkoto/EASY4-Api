@@ -176,7 +176,7 @@
             HttpResponseMessage response = null;
             if (net.Method == HttpMethod.Get)
             {
-                response = await client.GetAsync(url);
+                response = await client.GetAsync(url);//.ConfigureAwait(false);
             }
             else
             {
@@ -197,7 +197,7 @@
                     content = new FormUrlEncodedContent(keyValues);
                 }
 
-                response = await client.PostAsync(url, content);
+                response = await client.PostAsync(url, content);//.ConfigureAwait(false);
             };
             if (response.IsSuccessStatusCode)
             {
