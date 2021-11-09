@@ -18,5 +18,6 @@
         Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl);
 
         Task<ApiResponse> GetCatalog(PcatExVersionRequestModel model, string sharedUrl);
+        Task<ApiResponse> Process(PcatExVersionRequestModel model, string sharedUrlVer, string sharedUrlCat);
     }
 }
