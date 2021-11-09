@@ -109,7 +109,7 @@
                         {
                             Kundennummer = contractId == null ? "000000000" : contractId,
                             KundennummerArt = "BAN",
-                            Kundenklasse = "MFR",// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
+                            Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
                             EmailAddress = order != null ? order.Customer.Email : "stefanm.michev@lightds.de", //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = order.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
@@ -158,7 +158,7 @@
                         {
                             Kundennummer = "000000000000",
                             KundennummerArt = "CCB", //it was missing
-                            Kundenklasse = "VE", //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
+                            Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = order != null ? order.Customer.Email : "", // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
@@ -297,8 +297,8 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
-                            KundennummerArt = nameof(EContractSummaryCustomerType.VKD), // here IN UNITY CASE we need a different value ---> UM
-                            Kundenklasse = "KDR", // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
+                            KundennummerArt = this.AssignCorrectKundennummerArt(order), 
+                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME")? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { string.Empty, "DUMMY" }, //check dsl
@@ -774,7 +774,7 @@
                                 Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[order.Orders.Count]
                             },
                             // MSISDN = "GSM15770087258",
-                            Kundenklasse = "MFR", //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
+                            Kundenklasse = nameof(EKundenklasse.MFR), //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
                                                   // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = order != null ? order.Orders[0].Customer.Address.City : "DUMMY",
@@ -840,6 +840,30 @@
             return customerId;
         }
 
- 
+        public string AssignCorrectKundennummerArt(OrderDTO order) //ultimately this will be called twice if MBC cable
+        {
+            string result = nameof(EContractSummaryCustomerType.NULL);
+
+            switch (order.Selection.Children[0].BusinessUnitId)
+            {
+                case CableBusinessUnitId.VKD:
+                    result = nameof(EContractSummaryCustomerType.VKD);
+                    break;
+                case CableBusinessUnitId.UMEHSN:
+                    result = nameof(EContractSummaryCustomerType.UnityHE);
+                    break;
+                case CableBusinessUnitId.UMEKBW:
+                    result = nameof(EContractSummaryCustomerType.UnityBW);
+                    break;
+                case CableBusinessUnitId.UMENRW:
+                    result = nameof(EContractSummaryCustomerType.UnityNW);
+                    break;
+                case CableBusinessUnitId.UNKNOWN: //In some cases when a tariff is not available, also the business unit is unknown
+                    result = nameof(EContractSummaryCustomerType.NULL);
+                    break;
+            }
+
+            return result;
+        }
     }
 }

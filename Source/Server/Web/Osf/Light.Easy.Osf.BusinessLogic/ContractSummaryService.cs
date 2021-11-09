@@ -303,13 +303,7 @@
                     await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, container);
                 }
                 else
-                {
-                    //v.g. hardcoded for now kabel api productCode does not macth with pcat keys
-                    if (container.GetContainerType() == EOsfContainerType.Cable)
-                    {
-                        product.OsfKey = "03G:B06";
-                    }
-                    
+                {                                
                     await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
                 }
 
@@ -802,4 +796,50 @@
         /// </summary>
         UnityNW
     }
+
+    public enum EKundenklasse
+    {
+        /// <summary>
+        /// UnityMedia für Privatkunden
+        /// </summary>
+        UMC,
+        /// <summary>
+        /// UnityMedia für Geschäftskunden
+        /// </summary>
+        UMB,
+        /// <summary>
+        /// VKD-Kundensegment für Privatkunden
+        /// </summary>
+        KDR,
+        /// <summary>
+        /// VKD-Kundensegment für Geschäftskunden
+        /// </summary>
+        KDB,
+        /// <summary>
+        /// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt).
+        /// </summary>
+        MFR,
+        /// <summary>
+        /// Vodafone-Privatkunden (Massenmarkt)
+        /// </summary>
+        VE
+    }
+    public class CableBusinessUnitId
+    {
+        public const string VKD = "VKD";
+        /// <summary>
+        /// UnityHE
+        /// </summary>
+        public const string UMEHSN = "UME-HSN";
+        /// <summary>
+        /// UnityBW
+        /// </summary>
+        public const string UMEKBW = "UME-KBW";
+        /// <summary>
+        ///  UnityNW
+        /// </summary>
+        public const string UMENRW = "UME-NRW"; 
+        public const string UNKNOWN = "UNKNOWN";
+    }
+
 }

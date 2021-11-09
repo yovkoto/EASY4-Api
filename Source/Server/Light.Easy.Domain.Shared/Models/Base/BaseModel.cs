@@ -10,6 +10,8 @@
 
         public string OsfKey { get; set; }
 
+        public string BusinessUnitId { get; set; }
+
         public bool IsHardware { get; set; }
     }
 }

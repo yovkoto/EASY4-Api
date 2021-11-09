@@ -43,6 +43,7 @@
                 {
                     var p = new ProductDTO();
                     p.OsfKey = c.OsfKey;
+                    p.BusinessUnitId = c.BusinessUnitId;
                     var h = new HardwareDTO();
                     p.Hardware = new List<HardwareDTO>();
                     p.Options = new List<OptionDTO>();

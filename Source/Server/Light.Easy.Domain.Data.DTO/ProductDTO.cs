@@ -39,6 +39,11 @@
         /// </summary>
         public bool Bookable { get; set; }
 
+        /// <summary>
+        /// comming from kabelAPI it will help us differentiate kabel from unity product
+        /// </summary>
+        public string BusinessUnitId { get; set; }
+
         // can be used for mnp
         public bool Mnp { get; set; }
 
