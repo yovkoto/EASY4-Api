@@ -165,6 +165,11 @@
             var url = new Uri(net.Url);
             foreach (var h in net.Headers)
             {
+                if (client.DefaultRequestHeaders.Contains(h.Key))
+                {
+                    client.DefaultRequestHeaders.Remove(h.Key);
+                }
+
                 client.DefaultRequestHeaders.TryAddWithoutValidation(h.Key, h.Value);
             }
 
