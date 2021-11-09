@@ -280,7 +280,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-1da152c6-2aa4-45d5-acb3-6926797e155a-cs", // add the order in the method too so we can have the orderid
+                externeId = "EP-" + order.Id.ToString() + "-contractSummary",
                 kostenTraeger = "EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
@@ -297,7 +297,7 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
-                            KundennummerArt = "VKD", // here IN UNITY CASE we need a different value ---> UM
+                            KundennummerArt = nameof(EContractSummaryCustomerType.VKD), // here IN UNITY CASE we need a different value ---> UM
                             Kundenklasse = "KDR", // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },

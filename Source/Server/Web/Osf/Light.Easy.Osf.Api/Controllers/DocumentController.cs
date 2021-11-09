@@ -560,7 +560,7 @@
             if (go)
             {
                 var output = new LigDataModel();
-                //fix eventually when kabel is around all cases 
+               
                 if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null)
                 {
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId, naturalOrder.Orders[0]);
