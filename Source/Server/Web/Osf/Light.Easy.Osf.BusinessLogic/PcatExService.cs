@@ -70,7 +70,7 @@
                             }
                         }
                     }
-                    if (true)
+                    if (isNewVersion)
                     {
                         await this.cache.SetObjectAsync(versionKey, versions);
                         var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
