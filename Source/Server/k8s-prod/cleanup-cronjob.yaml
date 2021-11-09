@@ -143,7 +143,6 @@ data:
     # Clean redis
     redis-cli -h redis --scan --pattern 'urn:redis:*' | xargs -I% redis-cli -h redis del %
     redis-cli -h redis --scan --pattern 'osf:global' | xargs -I% redis-cli -h redis del %
-    redis-cli -h redis --scan --pattern 'osf:pcat' | xargs -I% redis-cli -h redis del %
     
     # Clean expiered Tokens in SSO
     curl --silent "https://easy4-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=frequent" > /dev/null 2>&1
