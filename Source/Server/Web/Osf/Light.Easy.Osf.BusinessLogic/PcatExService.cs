@@ -45,16 +45,39 @@
             var respVer = await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrlVer);
             if (respVer.Ok)
             {
-                var version = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
-                if (version != null)
+                PcatExResponseModel versions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
+                if (versions != null)
                 {
-                    await this.cache.SetObjectAsync("osf:pcat_version", version);
-
-                    var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
-                   //var file = JsonConvert.DeserializeObject<PcatExCatalogResponseModel>(respCat.Data.ToString());
-                    if (respCat != null)
+                    bool isNewVersion = false;
+                    var versionKey = $"osf:pcat_version";
+                    var pcatFileKey = "osf:pcat_file";
+                    PcatExResponseModel versionKeyValue = await this.cache.GetObjectAsync<PcatExResponseModel>(versionKey);
+                    if (versionKeyValue == null)
                     {
-                        await this.cache.SetObjectAsync("osf:pcat_file", respCat);
+                        isNewVersion = true;
+                    }
+                    else
+                    {
+                        foreach (var versionResp in versions.ExportCatalogResponse.versions)
+                        {
+                            foreach (var versionCash in versionKeyValue.ExportCatalogResponse.versions)
+                            {
+                                if (String.Equals(versionResp.stack.ToString(), versionCash.stack.ToString())
+                                    && !String.Equals(versionResp.interface_version.ToString(), versionCash.interface_version.ToString()))
+                                {
+                                    isNewVersion = true;
+                                }
+                            }
+                        }
+                    }
+                    if (true)
+                    {
+                        await this.cache.SetObjectAsync(versionKey, versions);
+                        var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
+                        if (respCat != null)
+                        {
+                            await this.cache.SetObjectAsync(pcatFileKey, respCat);
+                        }
                     }
                 }
             }
