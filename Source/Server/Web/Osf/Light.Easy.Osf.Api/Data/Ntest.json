@@ -34,15 +34,6 @@
     },
     "Development": {
       "OsfSettings": {
-        "Lig": {
-          "LigUrl": "https://83.169.48.67:8000/ligproxy/test/vf/de/lig3/eecc/om",
-          "CallbackUrl": "/CALLBACK-001/SendDocumentCallbackLIG-EP",
-          "Certificate": {
-            "UseCert": false,
-            "CertName": "",
-            "CertPass": ""
-          }
-        },
         "Session": {
           "Url": "https://dxl-dev.auth.eu-central-1.amazoncognito.com/oauth2/token",
           "Headers": {
@@ -75,15 +66,6 @@
     },
     "PreProd": {
       "OsfSettings": {
-        "Lig": {
-          "LigUrl": "",
-          "CallbackUrl": "",
-          "Certificate": {
-            "UseCert": false,
-            "CertName": "",
-            "CertPass": ""
-          }
-        },
         "Session": {
           "Url": "https://dxl-preprod.auth.eu-central-1.amazoncognito.com/oauth2/token",
           "Headers": {
