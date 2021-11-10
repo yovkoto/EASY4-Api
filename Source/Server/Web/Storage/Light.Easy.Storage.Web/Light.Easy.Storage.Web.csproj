@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <UserSecretsId>54b26feb-f80d-48dc-b008-a854ee3cd043</UserSecretsId>
+    <UserSecretsId>storage</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

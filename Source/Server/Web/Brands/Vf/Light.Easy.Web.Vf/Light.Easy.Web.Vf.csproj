@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <UserSecretsId>a61eee74-1206-4228-aeb9-06d67b5a8765</UserSecretsId>
+    <UserSecretsId>vf</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
