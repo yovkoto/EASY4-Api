@@ -617,7 +617,7 @@
                         bpId = "AAA",
                         bpName = "BBB",
                         callingApp = "EASYPORTAL",
-                        initiator = "83.169.48.67",//??????
+                        initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
                         boId = "0",
                     };
 
