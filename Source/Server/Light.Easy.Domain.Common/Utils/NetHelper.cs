@@ -181,7 +181,11 @@
             HttpResponseMessage response = null;
             if (net.Method == HttpMethod.Get)
             {
-                response = await client.GetAsync(url);//.ConfigureAwait(false);
+               // client.Timeout = TimeSpan.FromMinutes(10);
+                //client.MaxResponseContentBufferSize = 2147483647;
+                //client.DefaultRequestHeaders.Add("Connection", "keep-alive");
+                //client.DefaultRequestHeaders.Add("Keep-Alive", "6000");
+                response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);//.ConfigureAwait(false);
             }
             else
             {
@@ -207,6 +211,11 @@
             if (response.IsSuccessStatusCode)
             {
                 res.StatusCode = response.StatusCode;
+
+                //var saveDir = Path.Combine(Path.GetTempPath(), "some_excel.json");
+                //var content = response.Content.ReadAsByteArrayAsync().Result;
+                //File.WriteAllBytes(saveDir, content);
+
                 res.Raw = await response.Content.ReadAsStringAsync();
             }
             else
