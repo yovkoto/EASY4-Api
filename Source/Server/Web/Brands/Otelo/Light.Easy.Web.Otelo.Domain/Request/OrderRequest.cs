@@ -164,6 +164,12 @@
                 // 2021-10-11 sm not for belatedPorting
                 if (!data.IsUpdateContract() && data.ActivationType != EActivationType.portDefault
                     && data.ActivationType != EActivationType.belatedPorting)
+                {
+                    if (!data.Customer.Ident.ValidFrom.HasValue)
+                    {
+                        throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidIdentDate);
+                    }
+
                     order.RetailerIdentification = new Model.Customer.Identification()
                     {
                         Authority = data.Customer.Ident.Authority,
@@ -175,6 +181,7 @@
                         IdentPerson = data.Customer.Ident.IdentPerson,
                         //Method = Domain.Model.Customer.EIdMethodType.store
                     };
+                }
 
                 if (market == EMarket.PUA)
                 {
