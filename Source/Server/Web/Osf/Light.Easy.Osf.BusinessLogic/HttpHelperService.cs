@@ -32,7 +32,7 @@
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data)
+        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data, string downlodaFileName)
         {
             var token = await this.service.FindSession(this.uid);
 
@@ -44,7 +44,7 @@
                 Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
                 Headers = settings.Headers,
                 Data = data,
-            }, client);
+            }, client, downlodaFileName);
             return Process<T>(res, this.httpContextAccessor);
         }
 

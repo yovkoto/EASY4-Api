@@ -50,7 +50,7 @@
                 {
                     bool isNewVersion = false;
                     var versionKey = $"osf:pcat_version";
-                    var pcatFileKey = "osf:pcat_file";
+                    //var pcatFileKey = $"osf:pcat_file";
                     PcatExResponseModel versionKeyValue = await this.cache.GetObjectAsync<PcatExResponseModel>(versionKey);
                     if (versionKeyValue == null)
                     {
@@ -73,15 +73,24 @@
                     if (isNewVersion)
                     {
                         await this.cache.SetObjectAsync(versionKey, versions);
-                        var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
-                        if (respCat != null)
-                        {
-                            await this.cache.SetObjectAsync(pcatFileKey, respCat);
-                        }
+                        return await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat, default, "All_Retail.json");
+                        //if (respCat != null)
+                        //{
+                        //    return respCat
+                        // await this.cache.SetObjectAsync(pcatFileKey, respCat);
+                        //dynamic respCatx = JsonConvert.DeserializeObject<dynamic>(respCat.Data.ToString());
+                        //var companies = await JsonSerializer.DeserializeAsync<dynamic>(respCat.ToString);
+                        //string msg = await System.Text.Json.JsonSerializer.DeserializeAsync<PcatExCatalogResponseModel>(respCat.Result.Raw.);
+                        //await this.cache.SetObjectAsync(pcatFileKey, JsonConvert.DeserializeObject<PcatExResponseModel>(respCat.Result.Raw.ToString()));
+                        //}
                     }
+                    var resp = new ApiResponse();
+                    resp.Raw = "No new version";
+                    resp.Ok = true;
+                    return resp;
                 }
             }
-            return null;
+            return respVer;// api error return
         }
     }
 }
