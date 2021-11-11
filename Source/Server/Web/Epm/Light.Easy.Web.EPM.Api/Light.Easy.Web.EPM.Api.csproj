@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <UserSecretsId>b5fd412f-dc47-47cb-9242-00f55c9209b9</UserSecretsId>
+    <UserSecretsId>epm</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

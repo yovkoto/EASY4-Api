@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <UserSecretsId>8aab1de7-a53c-48ce-ae09-9710d7b4940c</UserSecretsId>
+    <UserSecretsId>epos</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
