@@ -156,7 +156,7 @@
                            $"{username}:{password}")));
         }
 
-        public static async Task<NetResult> RunClientAsync(NetRequest net, HttpClient client, string downloadFileName)
+        public static async Task<NetResult> RunClientAsync(NetRequest net, HttpClient client)
         {
             NetResult res = new NetResult()
             {
@@ -209,15 +209,7 @@
             if (response.IsSuccessStatusCode)
             {
                 res.StatusCode = response.StatusCode;
-                if (!String.IsNullOrEmpty(downloadFileName))
-                {
-                    var saveDir = Path.Combine(Path.GetTempPath(), downloadFileName);
-                    await File.AppendAllTextAsync(saveDir, await response.Content.ReadAsStringAsync());
-                }
-                else
-                {
-                    res.Raw = await response.Content.ReadAsStringAsync();
-                }
+                res.Raw = await response.Content.ReadAsStringAsync();
             }
             else
             {

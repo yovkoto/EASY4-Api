@@ -49,8 +49,8 @@
                 if (versions != null)
                 {
                     bool isNewVersion = false;
-                    var versionKey = $"osf:pcat_version";
-                    //var pcatFileKey = $"osf:pcat_file";
+                    var versionKey = $"osf:pcat_version:{model.osfChannel}";
+                    var pcatFileKey = $"osf:pcat_file:{model.osfChannel}";
                     PcatExResponseModel versionKeyValue = await this.cache.GetObjectAsync<PcatExResponseModel>(versionKey);
                     if (versionKeyValue == null)
                     {
@@ -70,21 +70,21 @@
                             }
                         }
                     }
+                    var resp = new ApiResponse();
                     if (isNewVersion)
                     {
                         await this.cache.SetObjectAsync(versionKey, versions);
-                        return await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat, default, "All_Retail.json");
-                        //if (respCat != null)
-                        //{
-                        //    return respCat
-                        // await this.cache.SetObjectAsync(pcatFileKey, respCat);
-                        //dynamic respCatx = JsonConvert.DeserializeObject<dynamic>(respCat.Data.ToString());
-                        //var companies = await JsonSerializer.DeserializeAsync<dynamic>(respCat.ToString);
-                        //string msg = await System.Text.Json.JsonSerializer.DeserializeAsync<PcatExCatalogResponseModel>(respCat.Result.Raw.);
-                        //await this.cache.SetObjectAsync(pcatFileKey, JsonConvert.DeserializeObject<PcatExResponseModel>(respCat.Result.Raw.ToString()));
-                        //}
+                        //return await this.cache.SetObjectAsync(pcatFileKey,this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat).Result);
+                        var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
+                        if (respCat.Ok)
+                        {
+                            await this.cache.SetObjectAsync(pcatFileKey, respCat.Data);
+                            resp.Raw = "Done";
+                            resp.Ok = true;
+                            return resp;
+                        }
+                        return respCat;//api error
                     }
-                    var resp = new ApiResponse();
                     resp.Raw = "No new version";
                     resp.Ok = true;
                     return resp;

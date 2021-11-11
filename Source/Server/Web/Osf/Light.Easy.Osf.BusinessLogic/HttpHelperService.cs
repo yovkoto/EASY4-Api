@@ -44,7 +44,7 @@
                 Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
                 Headers = settings.Headers,
                 Data = data,
-            }, client, downlodaFileName);
+            }, client);
             return Process<T>(res, this.httpContextAccessor);
         }
 

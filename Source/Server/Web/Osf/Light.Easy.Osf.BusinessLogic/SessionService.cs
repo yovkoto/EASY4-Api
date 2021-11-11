@@ -61,7 +61,7 @@
                 Headers = this.settings.Session.Headers,
                 ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
                 Data = this.settings.Session.Data,
-            }, client, null);
+            }, client);
 
             Process<ResponseCacheModel>(res, this.httpContextAccessor);
             var responseObj = JsonConvert.DeserializeObject<ResponseCacheModel>(res.Raw);
