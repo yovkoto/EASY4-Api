@@ -49,8 +49,9 @@
                 if (versions != null)
                 {
                     bool isNewVersion = false;
-                    var versionKey = $"osf:pcat_version:{model.osfChannel}";
-                    var pcatFileKey = $"osf:pcat_file:{model.osfChannel}";
+                    var versionKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatVersion}:{model.osfChannel.ToLower()}";
+                    var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
+
                     PcatExResponseModel versionKeyValue = await this.cache.GetObjectAsync<PcatExResponseModel>(versionKey);
                     if (versionKeyValue == null)
                     {
@@ -73,15 +74,20 @@
                     var resp = new ApiResponse();
                     if (isNewVersion)
                     {
-                        await this.cache.SetObjectAsync(versionKey, versions);
-                        //return await this.cache.SetObjectAsync(pcatFileKey,this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat).Result);
                         var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
-                        if (respCat.Ok)
+                        if (respCat.Ok && respCat.Data != null)
                         {
-                            await this.cache.SetObjectAsync(pcatFileKey, respCat.Data);
-                            resp.Raw = "Done";
-                            resp.Ok = true;
-                            return resp;
+                            //write in cash only if both of the responses are ok
+                            var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
+                            var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, respCat.Data);
+
+                            //const finalResult = [await someResult, await anotherResult];
+                            if (isVersionWiritten && isFileWritten)
+                            {
+                                resp.Raw = "Done";
+                                resp.Ok = true;
+                                return resp;
+                            }
                         }
                         return respCat;//api error
                     }
