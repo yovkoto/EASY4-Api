@@ -3,11 +3,13 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Light.Easy.Osf.Domain.PCat;
     using Light.Easy.Osf.Domain.PcatEx;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using System;
+    using System.IO;
     using System.Threading.Tasks;
 
     internal class PcatExService : IPcatExService
@@ -42,6 +44,7 @@
 
         public async Task<ApiResponse> Process(PcatExVersionRequestModel model, string sharedUrlVer, string sharedUrlCat)
         {
+            //var x = await this.cache.GetObjectAsync<dynamic>($"Osf:pcatCategory:retail");
             var respVer = await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrlVer);
             if (respVer.Ok)
             {
@@ -49,6 +52,7 @@
                 if (versions != null)
                 {
                     bool isNewVersion = false;
+                    string versionsStr = string.Empty;
                     var versionKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatVersion}:{model.osfChannel.ToLower()}";
                     var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
 
@@ -58,7 +62,7 @@
                         isNewVersion = true;
                     }
                     else
-                    {
+                    { //to do change with linq join
                         foreach (var versionResp in versions.ExportCatalogResponse.versions)
                         {
                             foreach (var versionCash in versionKeyValue.ExportCatalogResponse.versions)
@@ -66,6 +70,7 @@
                                 if (String.Equals(versionResp.stack.ToString(), versionCash.stack.ToString())
                                     && !String.Equals(versionResp.interface_version.ToString(), versionCash.interface_version.ToString()))
                                 {
+                                    versionsStr += $"stack:{versionResp.stack} version:{versionResp.interface_version}";
                                     isNewVersion = true;
                                 }
                             }
@@ -77,21 +82,22 @@
                         var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
                         if (respCat.Ok && respCat.Data != null)
                         {
-                            //write in cash only if both of the responses are ok
+                           // var x = JsonConvert.DeserializeObject<PcatExCatalogResponseModel>();
+                           // var y = await this.cache.SetObjectAsyncResult(pcatFileKey, await File.ReadAllTextAsync(@"C:\Users\svetlah\AppData\Local\Temp\All_Retail.json"));
+
                             var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
                             var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, respCat.Data);
 
-                            //const finalResult = [await someResult, await anotherResult];
                             if (isVersionWiritten && isFileWritten)
                             {
-                                resp.Raw = "Done";
+                                resp.Raw = $"Done {versionsStr}";
                                 resp.Ok = true;
                                 return resp;
                             }
-                        }
+                    }
                         return respCat;//api error
                     }
-                    resp.Raw = "No new version";
+                    resp.Raw = $"No new version {versionsStr}";
                     resp.Ok = true;
                     return resp;
                 }
