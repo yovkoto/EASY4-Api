@@ -156,6 +156,13 @@ data:
     pip install mssql-cli
     export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
     command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
+
+    # Pcat Export invoke
+    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjYjU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMTpfZWVlZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/access_token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
+    echo $token
+    curl -i -X GET "https://osf.vf-easy.de/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=retail" -H  "accept: */*" -H  "Authorization: Bearer $token"
+    curl -i -X GET "https://osf.vf-easy.de/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=telesales" -H  "accept: */*" -H  "Authorization: Bearer $token"
+
   cleanup.sql: |
     delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(month, -3, getdate()) as date);
 ---
