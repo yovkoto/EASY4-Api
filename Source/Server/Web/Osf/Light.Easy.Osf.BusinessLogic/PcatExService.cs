@@ -6,6 +6,7 @@
     using Light.Easy.Osf.Domain.PCat;
     using Light.Easy.Osf.Domain.PcatEx;
     using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using System;
@@ -16,16 +17,18 @@
     {
         private readonly OsfSettings settings;
         private readonly IHttpHelperService httpHelperService;
+        private readonly ILogger<PcatExService> logger;
         private readonly ICache cache;
 
         public PcatExService(
             IOptionsMonitor<OsfSettings> settings,
             IHttpHelperService httpHelperService,
-            ICache cache)
+            ICache cache, ILogger<PcatExService> logger)
         {
             this.cache = cache;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
             this.httpHelperService = httpHelperService;
+            this.logger = logger;
         }
         public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl)
           => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
@@ -82,19 +85,23 @@
                         var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
                         if (respCat.Ok && respCat.Data != null)
                         {
-                           // var x = JsonConvert.DeserializeObject<PcatExCatalogResponseModel>();
-                           // var y = await this.cache.SetObjectAsyncResult(pcatFileKey, await File.ReadAllTextAsync(@"C:\Users\svetlah\AppData\Local\Temp\All_Retail.json"));
+                            // var x = JsonConvert.DeserializeObject<PcatExCatalogResponseModel>();
+                            // var y = await this.cache.SetObjectAsyncResult(pcatFileKey, await File.ReadAllTextAsync(@"C:\Users\svetlah\AppData\Local\Temp\All_Retail.json"));
 
                             var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
                             var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, respCat.Data);
-
+                            this.logger.LogInformation("Export PCAT success");
                             if (isVersionWiritten && isFileWritten)
                             {
                                 resp.Raw = $"Done {versionsStr}";
                                 resp.Ok = true;
                                 return resp;
                             }
-                    }
+                        }
+                        else
+                        {
+                            this.logger.LogError("Cannot export PCAT");
+                        }
                         return respCat;//api error
                     }
                     resp.Raw = $"No new version {versionsStr}";
