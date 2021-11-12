@@ -47,6 +47,7 @@
 
         public async Task<ApiResponse> Process(PcatExVersionRequestModel model, string sharedUrlVer, string sharedUrlCat)
         {
+            this.logger.LogInformation("start export PCAT");
             //var x = await this.cache.GetObjectAsync<dynamic>($"Osf:pcatCategory:retail");
             var respVer = await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrlVer);
             if (respVer.Ok)
@@ -82,6 +83,7 @@
                     var resp = new ApiResponse();
                     if (isNewVersion)
                     {
+                        this.logger.LogInformation("we have new pcat ver for download or we dont have it in our cache starting to export pcat ....");
                         var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
                         if (respCat.Ok && respCat.Data != null)
                         {
@@ -108,6 +110,10 @@
                     resp.Ok = true;
                     return resp;
                 }
+            }
+            else
+            {
+                this.logger.LogError("cannot get pcat ver");
             }
             return respVer;// api error return
         }
