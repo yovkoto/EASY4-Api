@@ -24,7 +24,7 @@
           }
         },
         "PcatExport": {
-          "Url": "https://83.169.48.67:8000/dxlproxy/prod/osfpcatexport/v1",
+          "Url": "https://83.169.48.67:8000/dxlproxy/prod/osfpcatexport/v3",
           "Headers": {
             "Authorization": "Bearer ",
             "x-api-key": "73s7NGg0FZlHTEYkrVYLHRXkkDpDtXCB"
