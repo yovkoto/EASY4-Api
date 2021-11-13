@@ -399,7 +399,7 @@
 
             if (env.IsDevelopment() || env.IsEnvironment("Test") || this.env.IsEnvironment("Production")) // TODO remove swagger for Prodction
             {
-                app.SetupSwaggerUi(this.configuration);
+                app.SetupSwaggerUi(this.configuration, this.env);
             }
 
             app.UseEndpoints(endpoints =>

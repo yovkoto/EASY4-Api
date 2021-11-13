@@ -3,6 +3,7 @@
     using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using Microsoft.Extensions.Hosting;
     using Microsoft.OpenApi.Any;
     using Microsoft.OpenApi.Interfaces;
     using Microsoft.OpenApi.Models;
@@ -31,7 +32,7 @@
                         Name = "Authorization",
                         Type = SecuritySchemeType.OpenIdConnect,
                         OpenIdConnectUrl = new Uri($"{disco}/.well-known/openid-configuration"), // https://accounts.google.com/.well-known/openid-configuration
-                    Extensions = new Dictionary<string, IOpenApiExtension>
+                        Extensions = new Dictionary<string, IOpenApiExtension>
                         {
                         { "x-tokenName", new OpenApiString("id_token") }
                         }
@@ -98,28 +99,28 @@
                 }
                     });
 
-                /*
-                c.AddSecurityDefinition("BearerHardcode", new OpenApiSecurityScheme()
-                {
-                    In = ParameterLocation.Header,
-                    Description = "Please insert JWT with Bearer into field",
-                    Name = "Authorization",
-                    Type = SecuritySchemeType.ApiKey,
-                });
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement {
-                {
-                    new OpenApiSecurityScheme
+                    /*
+                    c.AddSecurityDefinition("BearerHardcode", new OpenApiSecurityScheme()
                     {
-                        Reference = new OpenApiReference
+                        In = ParameterLocation.Header,
+                        Description = "Please insert JWT with Bearer into field",
+                        Name = "Authorization",
+                        Type = SecuritySchemeType.ApiKey,
+                    });
+                    c.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    {
+                        new OpenApiSecurityScheme
                         {
-                        Type = ReferenceType.SecurityScheme,
-                        Id = "BearerHardcode"
-                        }
-                    },
-                    new string[] { }
-                }
-                });
-                */
+                            Reference = new OpenApiReference
+                            {
+                            Type = ReferenceType.SecurityScheme,
+                            Id = "BearerHardcode"
+                            }
+                        },
+                        new string[] { }
+                    }
+                    });
+                    */
                 });
                 services.AddSwaggerGenNewtonsoftSupport();
             }
@@ -127,7 +128,7 @@
             return services;
         }
 
-        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config)
+        public static void SetupSwaggerUi(this IApplicationBuilder app, IConfiguration config, IHostEnvironment hostingEnvironment)
         {
             var settings = GetSwaggerSettings(config);
             if (settings.Version != null)
@@ -146,9 +147,12 @@
                     c.SwaggerEndpoint($"/swagger/{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
                     c.DefaultModelsExpandDepth(-1);
 
+                    if (!hostingEnvironment.IsProduction())
+                    {
+                        c.OAuthClientId(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId"));
+                        c.OAuthClientSecret(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientSecret"));
+                    }
 
-                    c.OAuthClientId(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId"));
-                    c.OAuthClientSecret(config.GetValue<string>("Easy:Auth:OpenIdConnect:ClientSecret"));
                     c.OAuthScopeSeparator(" ");
                     c.OAuthUsePkce();
                     c.OAuth2RedirectUrl(config.GetValue<string>("Easy:Auth:OpenIdConnect:RedirectUrl"));
