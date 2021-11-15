@@ -12,15 +12,14 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Newtonsoft.Json;
     using Domain.PCat;
-    using System.Collections.Concurrent;
     using Light.Easy.Domain.Abstractions;
 
     internal class PCatService : IPCatService
     {
         private const int PrefixLength = 3;
         private readonly ICache cache;
-        ConcurrentDictionary<string, Domain.PCat.Product> _products = new ConcurrentDictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
-
+        Dictionary<string, Domain.PCat.Product> _products = new Dictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
+        const string CacheProductsKey = "PCatService.products";
 
         public PCatService(ICache cache)
         {
@@ -46,12 +45,15 @@
 
         public async Task<IDictionary<string, Domain.PCat.Product>> GetMemProducts()
         {
-            if (_products != null && _products.Count > 0)
+            var dict = await this.cache.GetObjectAsync<Dictionary<string, Domain.PCat.Product>>(CacheProductsKey);
+            if (dict == null)
             {
-                return _products;
+                dict = (await this.GetAllProducts()).ToDictionary(k => k.Sku, v => v);
+
+                await this.cache.SetObjectAsync(CacheProductsKey, dict);
             }
 
-            _products = new ConcurrentDictionary<string, Domain.PCat.Product>((await this.GetAllProducts()).ToDictionary(k => k.Sku, v => v));
+            _products = dict;
 
             return _products;
         }
@@ -60,8 +62,7 @@
         {
             var products = (await this.GetAll())
                 .ExportCatalogResponse
-                .Products
-                .ToList();
+                .Products;
 
             return products switch
             {
