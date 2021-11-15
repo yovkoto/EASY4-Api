@@ -45,6 +45,7 @@
                 Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
                 Headers = settings.Headers,
                 Data = data,
+                ReturnStream = typeof(T) == typeof(Stream),
             }, client);
             return Process<T>(res, this.httpContextAccessor);
         }
@@ -74,7 +75,7 @@
                 response.Ok = true;
                 if (typeof(T) == typeof(Stream))
                 {
-                    response.Data = result.Response.GetResponseStream();
+                    response.Data = result.Stream;
                 }
                 else
                 {

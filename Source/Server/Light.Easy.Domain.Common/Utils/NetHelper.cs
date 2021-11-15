@@ -182,7 +182,7 @@
             HttpResponseMessage response = null;
             if (net.Method == HttpMethod.Get)
             {
-                response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);//.ConfigureAwait(false);
+                response = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
             }
             else
             {
@@ -209,7 +209,14 @@
             if (response.IsSuccessStatusCode)
             {
                 res.StatusCode = response.StatusCode;
-                res.Raw = await response.Content.ReadAsStringAsync();
+                if (net.ReturnStream)
+                {
+                    res.Stream = await response.Content.ReadAsStreamAsync();
+                }
+                else
+                {
+                    res.Raw = await response.Content.ReadAsStringAsync();
+                }
             }
             else
             {
@@ -468,6 +475,7 @@
         public Dictionary<string, string> Headers { get; set; }
 
         public NetCredentials Credentials { get; set; }
+        public bool ReturnStream { get; set; }
     }
 
     public class NetCredentials
@@ -495,5 +503,6 @@
         public WebExceptionStatus Status { get; set; }
 
         public Dictionary<string, string> Headers { get; set; } = new Dictionary<string, string>();
+        public Stream Stream { get; internal set; }
     }
 }

@@ -87,11 +87,18 @@
                         var respCat = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrlCat);
                         if (respCat.Ok && respCat.Data != null)
                         {
-                            // var x = JsonConvert.DeserializeObject<PcatExCatalogResponseModel>();
-                            // var y = await this.cache.SetObjectAsyncResult(pcatFileKey, await File.ReadAllTextAsync(@"C:\Users\svetlah\AppData\Local\Temp\All_Retail.json"));
+                            StreamReader reader = new StreamReader(respCat.Data as Stream);
+                            string json = reader.ReadToEnd();
+                            var testModel = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(json);
+
+                            if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
+                            {
+                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.RetailFileName), json);
+                            }
 
                             var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
-                            var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, respCat.Data);
+                            var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
+
                             this.logger.LogInformation("Export PCAT success");
                             if (isVersionWiritten && isFileWritten)
                             {
