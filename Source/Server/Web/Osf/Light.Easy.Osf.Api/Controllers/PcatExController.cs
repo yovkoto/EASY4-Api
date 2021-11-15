@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.PcatEx;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using System;
     using System.Threading.Tasks;
@@ -68,14 +69,15 @@
         }
 
         [HttpGet(GetCatalogUrl)] //catalog
-        public async Task<IActionResult> Catalog([FromQuery] PcatExVersionRequestModel model)
+        public PcatExCatalogResponseModel Catalog([FromQuery] PcatExVersionRequestModel model)
         {
-            var res = await this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower());
-            if (res.Error != null)
-            {
-                return StatusCode(res.Error.Status, res.Error.Detail.Text);
-            }
-            return Ok(res.Data);
+            var res = this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower()).Result;
+            //if (res.Error != null)
+            //{
+            //    return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            //}
+            //return Ok(res.Data as PcatExCatalogResponseModel);
+            return res.Data as PcatExCatalogResponseModel;
         }
 
 

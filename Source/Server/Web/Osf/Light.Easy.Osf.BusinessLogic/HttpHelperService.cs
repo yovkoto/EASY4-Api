@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Net.Http;
     using System.Text.Json;
@@ -71,11 +72,18 @@
             if (result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 response.Ok = true;
-                response.Data = result.Response switch
+                if (typeof(T) == typeof(Stream))
                 {
-                    null => JsonConvert.DeserializeObject(result.Raw),
-                    _ => JsonConvert.DeserializeObject<T>(result.Raw)
-                };
+                    response.Data = result.Response.GetResponseStream();
+                }
+                else
+                {
+                    response.Data = result.Response switch
+                    {
+                        null => JsonConvert.DeserializeObject(result.Raw),
+                        _ => JsonConvert.DeserializeObject<T>(result.Raw)
+                    };
+                }
             }
             else
             {

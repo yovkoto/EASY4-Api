@@ -84,7 +84,7 @@
                     if (isNewVersion)
                     {
                         this.logger.LogInformation("we have new pcat ver for download or we dont have it in our cache starting to export pcat ....");
-                        var respCat = await this.httpHelperService.MakeRequest<PcatExCatalogResponseModel>(model, settings.PcatExport, sharedUrlCat);
+                        var respCat = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrlCat);
                         if (respCat.Ok && respCat.Data != null)
                         {
                             // var x = JsonConvert.DeserializeObject<PcatExCatalogResponseModel>();
