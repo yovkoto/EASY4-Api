@@ -1,0 +1,171 @@
+﻿{
+  "id": "5e9e61d0-9909-c207-baeb-32950c730f3c",
+  "model": {
+    "parentId": null,
+    "businessCase": 0,
+    "orders": [
+      {
+        "availabilityId": "00000000-0000-0000-0000-000000000000",
+        "activationType": 1,
+        "businessCase": 0,
+        "brandId": "kabel",
+        "config": null,
+        "creditDebitType": 0,
+        "activationDate": "0001-01-01T00:00:00",
+        "portationDate": null,
+        "portationType": 0,
+        "deliveryType": 0,
+        "instType": 0,
+        "customer": {
+          "email": "dummy@avarto.de",
+          "email2": null,
+          "password": "Wxo12345",
+          "customerId": null,
+          "securityQuestion": null,
+          "securityAnswer": null,
+          "contracts": null,
+          "address": {
+            "street": "Bartenslebenring",
+            "nr": "11",
+            "zip": "38448",
+            "city": "Wolfsburg",
+            "supplement": null,
+            "district": null,
+            "tariff_id": null,
+            "id": null,
+            "name": null,
+            "context": null,
+            "error": null
+          },
+          "evn": {
+            "EvnType": 2,
+            "BillingType": 2,
+            "TargetNumberType": 0,
+            "SubscriptionType": 0
+          },
+          "delivery": null,
+          "billing": null,
+          "inst": null,
+          "payment": {
+            "type": 1,
+            "billType": 0,
+            "iban": "DE02700100800030876808",
+            "owner": "Bon Jovi"
+          },
+          "ident": {
+            "number": "1234567891",
+            "authority": "Bonn",
+            "medium": "IDC",
+            "nationality": "DEU",
+            "validTo": "2021-11-15T08:02:31.684Z",
+            "validFrom": "2021-11-15T08:02:31.684Z",
+            "identPerson": "Jon Bon Jovi"
+          },
+          "consent": {
+            "advertising": false,
+            "shareData": false,
+            "contractTerms": false,
+            "contractTermsVersion": null
+          },
+          "consents": null,
+          "documents": null,
+          "mobilePhone": null,
+          "login": null,
+          "salutation": 1,
+          "firstname": "Jon",
+          "surname": "Bon Jovi",
+          "retailer_id": null,
+          "birthday": "1979-11-15T00:00:00Z"
+        },
+        "documents": null,
+        "avl": null,
+        "PromoCode": null,
+        "mnp": null,
+        "supportData": null,
+        "selection": {
+          "id": "root",
+          "children": [
+            {
+              "id": "kip-250-att",
+              "children": [
+                {
+                  "id": "rufnummernneuvergabe",
+                  "children": [],
+                  "osfKey": "RNRN",
+                  "BusinessUnitId": null,
+                  "IsHardware": false
+                },
+                {
+                  "id": "homebox5",
+                  "children": [
+                    {
+                      "id": "homespot",
+                      "children": [],
+                      "osfKey": null,
+                      "BusinessUnitId": null,
+                      "IsHardware": false
+                    }
+                  ],
+                  "osfKey": "OHE",
+                  "BusinessUnitId": null,
+                  "IsHardware": true
+                },
+                {
+                  "id": "sipa-2erlizenz",
+                  "children": [],
+                  "osfKey": "2S2:002",
+                  "BusinessUnitId": null,
+                  "IsHardware": false
+                },
+                {
+                  "id": "kip-be-gutschrift",
+                  "children": [],
+                  "osfKey": "0B6",
+                  "BusinessUnitId": null,
+                  "IsHardware": false
+                },
+                {
+                  "id": "kip-be",
+                  "children": [],
+                  "osfKey": "1K6",
+                  "BusinessUnitId": null,
+                  "IsHardware": false
+                },
+                {
+                  "id": "kip-versandkosten",
+                  "children": [],
+                  "osfKey": "VKP",
+                  "BusinessUnitId": null,
+                  "IsHardware": false
+                }
+              ],
+              "osfKey": "03G:006",
+              "BusinessUnitId": "VKD",
+              "IsHardware": false
+            }
+          ],
+          "osfKey": null,
+          "BusinessUnitId": null,
+          "IsHardware": false
+        },
+        "id": "1f289f06-9732-de46-e528-9d4f8fa942eb",
+        "name": null,
+        "context": null,
+        "error": null
+      }
+    ],
+    "customer": null,
+    "id": "5e9e61d0-9909-c207-baeb-32950c730f3c",
+    "name": null,
+    "context": null,
+    "error": null
+  },
+  "data": {
+    "clientIp": "127.0.0.2",
+    "userAgent": "Chrome"
+  },
+  "reaction": {
+    "type": 2,
+    "url": "http://api.easy3.com/api/internal/ReceiveContractSummaryFromLig"
+  }
+}
