@@ -51,22 +51,9 @@
                 return _products;
             }
 
-            await foreach (var item in ProductsAsync())
-            {
-                _ = _products.TryAdd(item.Sku, item);
-            }
+            _products = new ConcurrentDictionary<string, Domain.PCat.Product>((await this.GetAllProducts()).ToDictionary(k => k.Sku, v => v));
 
             return _products;
-
-            async IAsyncEnumerable<Domain.PCat.Product> ProductsAsync()
-            {
-                var products = (await this.GetAllProducts()).ToArray();
-
-                for (int i = 0; i < products.Length; i++)
-                {
-                    yield return products[i];
-                }
-            }
         }
 
         public async Task<IEnumerable<Domain.PCat.Product>> GetAllProducts()
