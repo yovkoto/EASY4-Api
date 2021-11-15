@@ -11,6 +11,9 @@
     using AutoMapper;
     using MassTransit;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
+    using System;
+    using DemoData;
+    using System.Collections.Generic;
 
     public class CableTester : TesterBase
     {
@@ -44,7 +47,23 @@
 
             var op = new OperationContext()
             {
-                Principal = EasyPrincipal.ForDemo()
+                Principal = EasyPrincipal.ForDemo(),
+                Reaction = new OperationReaction()
+                {
+                    Type = EOperationResponse.Bus
+                },
+                Model = new ProcessDTO()
+                {
+                    Id = Guid.NewGuid(),
+                    Orders = new List<OrderDTO>()
+                    {
+                        //DemoOrder.OteloOrderBntMnp,
+                        DemoOrder.CableOrderBnt,
+                    },
+                    Creator = "9999999-004",
+                    Created = DateTime.Now,
+                    Customer = DemoOrder.CustomerBnt
+                }
             };
 
             var portfolio = await cableService.GetPortfolioAsync(op);
@@ -59,7 +78,7 @@
 
             var address = cableService.GetAddress(op);
 
-            op.Model = new OrderDTO()
+            (op.Model as ProcessDTO).Orders[0] = new OrderDTO()
             {
                 Selections =
                         new TreeK<Light.Easy.Domain.Shared.Models.Selections.Selection>(new Light.Easy.Domain.Shared.Models.Selections.Selection

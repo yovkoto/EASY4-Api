@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
     using System.Linq;
     using System.Net.Http;
     using System.Text.Json;
@@ -32,7 +33,7 @@
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data)
+        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data, string downlodaFileName)
         {
             var token = await this.service.FindSession(this.uid);
 
@@ -44,6 +45,7 @@
                 Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
                 Headers = settings.Headers,
                 Data = data,
+                ReturnStream = typeof(T) == typeof(Stream),
             }, client);
             return Process<T>(res, this.httpContextAccessor);
         }
@@ -71,11 +73,18 @@
             if (result.StatusCode == System.Net.HttpStatusCode.OK)
             {
                 response.Ok = true;
-                response.Data = result.Response switch
+                if (typeof(T) == typeof(Stream))
                 {
-                    null => JsonConvert.DeserializeObject(result.Raw),
-                    _ => JsonConvert.DeserializeObject<T>(result.Raw)
-                };
+                    response.Data = result.Stream;
+                }
+                else
+                {
+                    response.Data = result.Response switch
+                    {
+                        null => JsonConvert.DeserializeObject(result.Raw),
+                        _ => JsonConvert.DeserializeObject<T>(result.Raw)
+                    };
+                }
             }
             else
             {

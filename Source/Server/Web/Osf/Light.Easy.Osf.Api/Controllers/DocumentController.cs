@@ -263,6 +263,8 @@
         [HttpGet("[action]")]
         public async Task<LigDataModel> SendTestCable()
         {
+            var sa = System.IO.File.ReadAllText($"./Data/csRequestCable.json");
+            var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
             var cs = new cs()
             {
                 ContractSummaryId = "1231234",
@@ -516,7 +518,7 @@
                 },
             };
 
-            return await this.ligService.SendDocumentCable(cs);
+            return await this.ligService.SendDocumentCable(cs, order: order);
         }
 
         [HttpGet("[action]")]

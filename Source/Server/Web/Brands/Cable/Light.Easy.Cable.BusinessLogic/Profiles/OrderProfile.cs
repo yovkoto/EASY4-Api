@@ -12,12 +12,15 @@
 
     public class OrderProfile : Profile
     {
-        public OrderProfile() { 
-        
-        }
-
-        public OrderProfile(IHttpContextAccessor httpContextAccessor)
+        public OrderProfile()
         {
+            this.CreateMap<DeliveryAddress, Light.Easy.Domain.Shared.Models.Address>()
+                .ForMember(dst => dst.City, src => src.MapFrom(s => s.postalAddress.City))
+                .ForMember(dst => dst.Zip, src => src.MapFrom(s => s.postalAddress.Zip))
+                .ForMember(dst => dst.Street, src => src.MapFrom(s => s.postalAddress.Street))
+                .ForMember(dst => dst.Nr, src => src.MapFrom(s => s.postalAddress.Nr))
+                .ReverseMap();
+
             this.CreateMap<CustomerDTO, Address>()
                 .ForMember(dst => dst.Zip, src => src.MapFrom(s => s.Address.Zip))
                 .ForMember(dst => dst.City, src => src.MapFrom(s => s.Address.City))
@@ -32,29 +35,30 @@
                 .ReverseMap();
 
             this.CreateMap<CustomerDTO, Customer>()
-                .ForMember(dst => dst.person.name, src => src.MapFrom(s => s))
-                .ForMember(dst => dst.billing.billingAddress.name, src => src.MapFrom(s => s))
+                .ForPath(dst => dst.person.name, src => src.MapFrom(s => s))
+                .ForPath(dst => dst.billing.billingAddress.name, src => src.MapFrom(s => s))
 
-                .ForMember(dst => dst.billing.accountHolder.name, src => src.MapFrom(s => s))
-                .ForMember(dst => dst.billing.accountHolder.email, src => src.MapFrom(s => s.Email))
+                .ForPath(dst => dst.billing.accountHolder.name, src => src.MapFrom(s => s))
+                .ForPath(dst => dst.billing.accountHolder.email, src => src.MapFrom(s => s.Email))
 
-                .ForMember(dst => dst.billing.payment.iban, src => src.MapFrom(s => s.Payment.iban))
-                .ForMember(dst => dst.billing.payment.mandateType, src => src.MapFrom(s => "PAPER"))
+                .ForPath(dst => dst.billing.payment.iban, src => src.MapFrom(s => s.Payment.iban))
+                .ForPath(dst => dst.billing.payment.mandateType, src => src.MapFrom(s => "PAPER"))
 
-                .ForMember(dst => dst.person.email, src => src.MapFrom(s => s.Email))
-                .ForMember(dst => dst.person.birthday, src => src.MapFrom(s => s.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)))
-                .ForMember(dst => dst.person.phoneNumbers.callBackTime, src => src.MapFrom(s => string.IsNullOrEmpty(s.Delivery.callbackTime) || s.Delivery.callbackTime == "0:0" ? "No Time for Call" : s.Delivery.callbackTime))
+                .ForPath(dst => dst.person.email, src => src.MapFrom(s => s.Email))
+                .ForPath(dst => dst.person.birthday, src => src.MapFrom(s => s.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)))
+                .ForPath(dst => dst.person.phoneNumbers.callBackTime, src => src.MapFrom(s => string.IsNullOrEmpty(s.Delivery.callbackTime) || s.Delivery.callbackTime == "0:0" ? "No Time for Call" : s.Delivery.callbackTime))
 
-                .ForMember(dst => dst.delivery.deliveryDate, src => src.MapFrom(s => s.Delivery.deliveryDate.Value.ToString(Defaults.DefaultDateFormatIso)))
+                .ForPath(dst => dst.delivery.deliveryDate, src => src.MapFrom(s => s.Delivery.deliveryDate.Value.ToString(Defaults.DefaultDateFormatIso)))
                 .ReverseMap();
 
             this.CreateMap<OrderDTO, OrderBase>()
                  //.ForMember(dst => dst.order.cable.vendorIdentification.vendorVpkn, src => src.MapFrom(s => httpContextAccessor.HttpContext.User.Claims.First(x => x.Type == EasyClaimTypes.Dealer.Vpkn).Value))
                  // Customer and Names
-                 .ForMember(dst => dst.order.cable.Private.customer, src => src.MapFrom(s => s.Customer))
+                 .ForPath(dst => dst.order.cable.Private.customer, src => src.MapFrom(s => s.Customer))
                  // Addresses
-                 .ForMember(dst => dst.order.cable.Private.customer.billing.accountHolder.address, src => src.MapFrom(s => s.Customer))
-                 .ForMember(dst => dst.order.cable.Private.selection, src => src.MapFrom(s => new Selection()
+                 .ForPath(dst => dst.order.cable.Private.customer.billing.accountHolder.address, src => src.MapFrom(s => s.Customer))
+                 .ForPath(dst => dst.order.cable.Private.customer.delivery.deliveryAddress, src => src.MapFrom(s => s.Customer.Delivery.address))
+                 .ForPath(dst => dst.order.cable.Private.selection, src => src.MapFrom(s => new Selection()
                  {
                      portfolio = new List<Element>() { }
                      //v.g. this is the old code lets keep it fo refference e.g. maybe selected="user" is not correct
@@ -71,7 +75,7 @@
                      //}
                  }))
 
-                 .ForMember(dst => dst.order.agreements, src => src.MapFrom(s => new Agreements() { readAgb = true }))
+                 .ForPath(dst => dst.order.agreements, src => src.MapFrom(s => new Agreements() { readAgb = true }))
                  .ReverseMap();
         }
     }

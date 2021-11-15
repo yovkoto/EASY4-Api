@@ -7,6 +7,8 @@
     public enum ECashType
     {
         authToken = 0,
-        awsAuthToken = 2
+        awsAuthToken = 1,
+        pcatCategory = 2,
+        pcatVersion = 3
     }
 }

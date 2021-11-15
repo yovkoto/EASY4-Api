@@ -46,6 +46,20 @@ namespace Light.Easy.Cache.Redis
             else
             {
                 await this.cache.AddAsync(key, item);
+
+            }
+        }
+
+        public override async Task<bool>SetObjectAsyncResult(string key, object item, int minutesExpiration = 0)
+        {
+            if (minutesExpiration > 0)
+            {
+                return await this.cache.AddAsync(key, item, TimeSpan.FromMinutes(minutesExpiration));
+            }
+            else
+            {
+                return await this.cache.AddAsync(key, item);
+
             }
         }
 

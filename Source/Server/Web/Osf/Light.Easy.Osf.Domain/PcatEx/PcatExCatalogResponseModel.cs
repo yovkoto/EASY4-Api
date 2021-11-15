@@ -14,7 +14,6 @@
         {
             public IEnumerable<Version> versions { get; set; }
 
-
             public IEnumerable<Category> categories { get; set; }
             public IEnumerable<Product> products { get; set; }
             public IEnumerable<Compatibility> compatibilies { get; set; }
@@ -31,9 +30,6 @@
             public string interface_version { get; set; }
             public string reference_data_build { get; set; }
         }
-
-
-
 
         public class Category
         {

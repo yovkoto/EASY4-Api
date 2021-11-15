@@ -15,7 +15,7 @@
         object GetAttachments(OperationContext context);
         DocumentDTO ContractSummary(OperationContext context);
 
-        Task<OrderDTO> InitiateAsync(OperationContext context, Address addr);
+        Task<OrderDTO> InitiateAsync(OperationContext context);
         Task<ContractDTO> ConfirmAsync(OperationContext context);
     }
 }

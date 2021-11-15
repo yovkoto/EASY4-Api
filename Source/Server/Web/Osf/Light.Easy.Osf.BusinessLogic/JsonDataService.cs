@@ -12,13 +12,19 @@
     using Light.Easy.Osf.Domain.JsonExportModels.Mobile;
     using Newtonsoft.Json;
     using Domain.PCat;
-    using System.Collections.Concurrent;
+    using Light.Easy.Domain.Abstractions;
 
     internal class PCatService : IPCatService
     {
         private const int PrefixLength = 3;
+        private readonly ICache cache;
+        Dictionary<string, Domain.PCat.Product> _products = new Dictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
+        const string CacheProductsKey = "PCatService.products";
 
-        static ConcurrentDictionary<string, Domain.PCat.Product> _products = new ConcurrentDictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
+        public PCatService(ICache cache)
+        {
+            this.cache = cache;
+        }
 
         public async Task<CableExportCatalogResponseModel> GetCable()
             => await this.GetModel<CableExportCatalogResponseModel>(nameof(GetCable)[PrefixLength..]);
@@ -39,35 +45,24 @@
 
         public async Task<IDictionary<string, Domain.PCat.Product>> GetMemProducts()
         {
-            if (_products != null && _products.Count > 0)
+            var dict = await this.cache.GetObjectAsync<Dictionary<string, Domain.PCat.Product>>(CacheProductsKey);
+            if (dict == null)
             {
-                return _products;
+                dict = (await this.GetAllProducts()).ToDictionary(k => k.Sku, v => v);
+
+                await this.cache.SetObjectAsync(CacheProductsKey, dict);
             }
 
-            await foreach (var item in ProductsAsync())
-            {
-                _ = _products.TryAdd(item.Sku, item);
-            }
+            _products = dict;
 
             return _products;
-
-            async IAsyncEnumerable<Domain.PCat.Product> ProductsAsync()
-            {
-                var products = (await this.GetAllProducts()).ToArray();
-
-                for (int i = 0; i < products.Length; i++)
-                {
-                    yield return products[i];
-                }
-            }
         }
 
         public async Task<IEnumerable<Domain.PCat.Product>> GetAllProducts()
         {
             var products = (await this.GetAll())
                 .ExportCatalogResponse
-                .Products
-                .ToList();
+                .Products;
 
             return products switch
             {
@@ -77,6 +72,22 @@
         }
 
         private async Task<T> GetModel<T>(string type)
-            => JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
+        {
+            if (type == "All")
+            {
+                var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{Domain.Constants.OsfChannels.Retail.ToLower()}";
+                var objFromCache = await this.cache.GetObjectAsync<T>(pcatFileKey);
+                if (objFromCache == null)
+                {
+                    objFromCache = JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
+                    await this.cache.SetObjectAsync(pcatFileKey, objFromCache);
+                }
+                return objFromCache;
+            }
+            else // for types != All
+            {
+                return JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
+            }
+        }
     }
 }

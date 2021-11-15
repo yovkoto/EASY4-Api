@@ -11,6 +11,8 @@
 
         Task<T> GetObjectAsync<T>(ICacheable item);
 
+        Task<bool> SetObjectAsyncResult(string key, object item, int minutesExpiration = 0);
+
         Task SetObjectAsync(string key, object item, int minutesExpiration = 0);
 
         Task SetObjectAsync(ICacheable item, int minutesExpiration = 0);
