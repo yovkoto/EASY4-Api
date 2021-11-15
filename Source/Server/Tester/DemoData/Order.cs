@@ -298,7 +298,7 @@
                 Network = "O2",
                 DifferentCustomer = false,
                 Customer = CustomerBntInt,
-                PortingDateType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
+                PortingType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
             },
             Config = new OrderConfigDTO()
             {

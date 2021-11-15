@@ -19,7 +19,7 @@
 
         public bool PortingConsent { get; set; }
 
-        public EPortationType PortingType { get; set; }
+        public EPortingDateType PortingType { get; set; }
 
         public DateTime? PortingDate { get; set; }
 

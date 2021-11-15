@@ -104,7 +104,7 @@
             {
                 order.Mnp = new Model.Mnp.Portation()
                 {
-                    PortingDateType = data.Mnp.PortingDateType,
+                    PortingDateType = data.Mnp.PortingType,
                     Msisdn = data.Config.Msisdn,
                     Network = data.Mnp.Network,
                     Provider = data.Mnp.Provider,

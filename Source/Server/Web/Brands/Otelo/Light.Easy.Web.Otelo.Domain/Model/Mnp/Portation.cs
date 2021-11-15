@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Converters;
 
     public class Portation : Base.Person, IContainsCustomer
     {
@@ -17,6 +18,7 @@
         public string Provider { get; set; }
 
         [JsonProperty("porting_date_type")]
+        [JsonConverter(typeof(StringEnumConverter))]
         public EPortingDateType PortingDateType { get; set; }
 
         [JsonProperty("porting_consent")]

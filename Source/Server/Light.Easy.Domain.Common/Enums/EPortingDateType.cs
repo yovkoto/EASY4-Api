@@ -2,6 +2,6 @@
 {
     public enum EPortingDateType
     {
-        AS_SOON_AS_POSSIBLE, CONTRACT_END
+        undefined, AS_SOON_AS_POSSIBLE, CONTRACT_END
     }
 }
