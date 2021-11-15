@@ -7,7 +7,7 @@
     {
         public OrderRequest(OperationContext context)
         {
-            var model = context.Model as Easy.Domain.Shared.Models.Address;
+            this.Model = context.Model;
             this.Operation = context;
             this.Method = HttpMethod.Post;
             this.Url = $"/orders";

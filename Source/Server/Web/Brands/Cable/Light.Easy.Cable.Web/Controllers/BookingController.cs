@@ -24,7 +24,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate([FromBody]OperationContextTyped<ProcessDTO> context, [FromQuery]Address address)
+        public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
             {
@@ -32,7 +32,7 @@
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
-                return await this.brandService.InitiateAsync(context.Unwrap(), address);
+                return await this.brandService.InitiateAsync(context.Unwrap());
             },
             context,
             null);

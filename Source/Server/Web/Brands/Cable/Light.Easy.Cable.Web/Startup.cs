@@ -40,8 +40,7 @@
             definitions: new[]
             {
                 (typeof(CableCacheCleanConsumer), typeof(CableCacheCleanConsumerDefinition))
-            },
-            profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
+            }, profileAssemblyMarkerTypes: typeof(OrderProfile));
 
             //services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddScoped<IPortfolioService, PortfolioService>();
