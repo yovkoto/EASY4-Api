@@ -91,21 +91,32 @@
                             string json = reader.ReadToEnd();
                             var testModel = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(json);
 
+                            bool savedFile = false;
                             if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
                             {
                                 File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.RetailFileName), json);
+                                savedFile = true;
                             }
-
-                            var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
-                            var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
-
-                            this.logger.LogInformation("Export PCAT success");
-                            if (isVersionWiritten && isFileWritten)
+                            else if (model.osfChannel == Domain.Constants.OsfChannels.Telesales)
                             {
-                                resp.Raw = $"Done {versionsStr}";
-                                resp.Ok = true;
-                                return resp;
+                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.TelesalesFileName), json);
+                                savedFile = true;
                             }
+
+                            if (savedFile)
+                            {
+                                var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
+                                var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
+
+                                this.logger.LogInformation("Export PCAT success");
+                                if (isVersionWiritten && isFileWritten)
+                                {
+                                    resp.Raw = $"Done {versionsStr}";
+                                    resp.Ok = true;
+                                    return resp;
+                                }
+                            }
+
                         }
                         else
                         {
