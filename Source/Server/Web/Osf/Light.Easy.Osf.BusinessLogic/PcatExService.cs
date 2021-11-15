@@ -42,7 +42,7 @@
         public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl)
         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
 
-        public async Task<ApiResponse> GetCatalog(PcatExVersionRequestModel model, string sharedUrl)
+        public async Task<AllExportCatalogResponseModel> GetCatalog(PcatExVersionRequestModel model, string sharedUrl)
         {
             var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
             AllExportCatalogResponseModel result = await this.cache.GetObjectAsync<AllExportCatalogResponseModel>(pcatFileKey);
@@ -52,7 +52,7 @@
                 result = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(File.ReadAllText(Path.Combine("Data", fileName)));
                 await this.cache.SetObjectAsync(pcatFileKey, result);
             }
-            return new ApiResponse() { Data = result };
+            return result;
         }
 
         public async Task<ApiResponse> Process(PcatExVersionRequestModel model, string sharedUrlVer, string sharedUrlCat)

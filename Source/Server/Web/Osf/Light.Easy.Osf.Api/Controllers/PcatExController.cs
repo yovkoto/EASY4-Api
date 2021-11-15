@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
+    using Light.Easy.Osf.Domain.PCat;
     using Light.Easy.Osf.Domain.PcatEx;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
@@ -69,7 +70,7 @@
         }
 
         [HttpGet(GetCatalogUrl)] //catalog
-        public PcatExCatalogResponseModel Catalog([FromQuery] PcatExVersionRequestModel model)
+        public AllExportCatalogResponseModel Catalog([FromQuery] PcatExVersionRequestModel model)
         {
             var res = this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower()).Result;
             //if (res.Error != null)
@@ -77,7 +78,7 @@
             //    return StatusCode(res.Error.Status, res.Error.Detail.Text);
             //}
             //return Ok(res.Data as PcatExCatalogResponseModel);
-            return res.Data as PcatExCatalogResponseModel;
+            return res;
         }
 
 
