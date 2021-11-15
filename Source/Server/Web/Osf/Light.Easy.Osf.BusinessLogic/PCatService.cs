@@ -18,7 +18,7 @@
     {
         private const int PrefixLength = 3;
         private readonly ICache cache;
-        const string CacheProductsKey = "PCatService.products";
+        public const string CacheProductsKey = "PCatService.products";
 
         public PCatService(ICache cache)
         {

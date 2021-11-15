@@ -118,6 +118,9 @@
                                 var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
                                 var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
 
+                                await this.cache.RemoveAsync(PCatService.CacheProductsKey);
+                                this.logger.LogInformation("Cleared products cache");
+
                                 this.logger.LogInformation("Export PCAT success");
                                 if (isVersionWiritten && isFileWritten)
                                 {
