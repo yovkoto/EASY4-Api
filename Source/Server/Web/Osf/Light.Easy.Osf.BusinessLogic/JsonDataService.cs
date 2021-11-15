@@ -13,12 +13,19 @@
     using Newtonsoft.Json;
     using Domain.PCat;
     using System.Collections.Concurrent;
+    using Light.Easy.Domain.Abstractions;
 
     internal class PCatService : IPCatService
     {
         private const int PrefixLength = 3;
+        private readonly ICache cache;
+        ConcurrentDictionary<string, Domain.PCat.Product> _products = new ConcurrentDictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
 
-        static ConcurrentDictionary<string, Domain.PCat.Product> _products = new ConcurrentDictionary<string, Domain.PCat.Product>(StringComparer.OrdinalIgnoreCase);
+
+        public PCatService(ICache cache)
+        {
+            this.cache = cache;
+        }
 
         public async Task<CableExportCatalogResponseModel> GetCable()
             => await this.GetModel<CableExportCatalogResponseModel>(nameof(GetCable)[PrefixLength..]);
@@ -77,6 +84,22 @@
         }
 
         private async Task<T> GetModel<T>(string type)
-            => JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
+        {
+            if (type == "All")
+            {
+                var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{Domain.Constants.OsfChannels.Retail.ToLower()}";
+                var objFromCache = await this.cache.GetObjectAsync<T>(pcatFileKey);
+                if (objFromCache == null)
+                {
+                    objFromCache = JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
+                    await this.cache.SetObjectAsync(pcatFileKey, objFromCache);
+                }
+                return objFromCache;
+            }
+            else // for types != All
+            {
+                return JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
+            }
+        }
     }
 }
