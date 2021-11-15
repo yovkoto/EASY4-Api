@@ -31,5 +31,22 @@
         public abstract Task Clear(string pattern);
 
         public abstract Task<IEnumerable<string>> GetKeys(string pattern);
+
+        #region Hashes
+        public abstract Task<bool> HashDeleteAsync(string hashKey, string key);
+        public abstract Task<long> HashDeleteAsync(string hashKey, IEnumerable<string> keys);
+        public abstract Task<bool> HashExistsAsync(string hashKey, string key);
+        public abstract Task<Dictionary<string, T>> HashGetAllAsync<T>(string hashKey);
+        public abstract Task<T> HashGetAsync<T>(string hashKey, string key);
+        public abstract Task<Dictionary<string, T>> HashGetAsync<T>(string hashKey, IList<string> keys);
+        public abstract Task<double> HashIncerementByAsync(string hashKey, string key, double value);
+        public abstract Task<long> HashIncerementByAsync(string hashKey, string key, long value);
+        public abstract Task<IEnumerable<string>> HashKeysAsync(string hashKey);
+        public abstract Task<long> HashLengthAsync(string hashKey);
+        public abstract Dictionary<string, T> HashScan<T>(string hashKey, string pattern, int pageSize = 10);
+        public abstract Task HashSetAsync<T>(string hashKey, IDictionary<string, T> values);
+        public abstract Task<bool> HashSetAsync<T>(string hashKey, string key, T value, bool nx = false);
+        public abstract Task<IEnumerable<T>> HashValuesAsync<T>(string hashKey);
+        #endregion
     }
 }
