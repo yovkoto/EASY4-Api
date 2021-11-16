@@ -235,7 +235,7 @@
                         }
                     },
                     AbortOnConnectFail = true,
-                    SyncTimeout = 3000,
+                    SyncTimeout = 7000,
                 };
             });
 
