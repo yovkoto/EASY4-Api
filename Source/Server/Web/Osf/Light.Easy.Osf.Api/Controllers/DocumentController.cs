@@ -553,6 +553,19 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
+
+            //1. PRocessDTO we will have crosseling flag 
+            // 2. if within the processDTO crosseling is true ->
+            //3. inside orders we will have 2 OrderDTO one of it will have Parentid that will tell us which one is the existingcutsomer booked data
+            //4. if CS single rely on osfproprtymaptable/ if converged the info is comming from bundle at least in the additional services case
+            //probably we should leave for other types like  
+            // all of this needs to be deployed to preprod replica of vf-easy.de cuz subhandies only exist in prod customersearch
+            // for failed cases --> popup that will make the dealer to follow a link to donwload a  dummy CS(empty one manually entered)
+
+
+
+
+
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             var naturalOrder = context.model as ProcessDTO;

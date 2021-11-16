@@ -20,6 +20,8 @@
 
         public CustomerDTO Customer { get; set; }
 
+        public bool isCrossSelling { get; set; }
+
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
             Username = Customer.Contracts[0].Msisdn,
