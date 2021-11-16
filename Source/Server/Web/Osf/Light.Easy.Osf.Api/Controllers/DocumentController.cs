@@ -556,7 +556,7 @@
 
             //1. PRocessDTO we will have crosseling flag 
             // 2. if within the processDTO crosseling is true ->
-            //3. inside orders we will have 2 OrderDTO one of it will have Parentid that will tell us which one is the existingcutsomer booked data
+            //3. inside the two orders one of it wil have activationtype = existingCustomer that will hold info about the bookedproducts 
             //4. if CS single rely on osfproprtymaptable/ if converged the info is comming from bundle at least in the additional services case
             //probably we should leave for other types like  
             // all of this needs to be deployed to preprod replica of vf-easy.de cuz subhandies only exist in prod customersearch
