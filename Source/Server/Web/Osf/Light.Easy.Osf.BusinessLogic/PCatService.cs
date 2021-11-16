@@ -53,7 +53,7 @@
             long length = await this.cache.HashLengthAsync(CacheProductsKey);
             if (length == 0)
             {
-                var dict = (await this.GetAllProducts()).ToDictionary(k => k.Sku, v => v);
+                var dict = (await this.GetAll()).ExportCatalogResponse.Products.ToDictionary(k => k.Sku, v => v);
 
                 await this.cache.HashSetAsync(CacheProductsKey, dict);
             }
@@ -61,15 +61,9 @@
 
         public async Task<IEnumerable<Domain.PCat.Product>> GetAllProducts()
         {
-            var products = (await this.GetAll())
-                .ExportCatalogResponse
-                .Products;
-
-            return products switch
-            {
-                null => throw new Exception("Products are missing"),
-                _ => products
-            };
+            await this.CheckProductsCache();
+            var all = await this.cache.HashGetAllAsync<Domain.PCat.Product>(CacheProductsKey);
+            return all.Values;
         }
 
         private async Task<T> GetModel<T>(string type)
