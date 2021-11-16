@@ -576,26 +576,26 @@
             {
                 var output = new LigDataModel();
                
-                if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null)
+                if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null ) //mobile only
                 {
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId, naturalOrder.Orders[0]);
                 }
-                else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null)
+                else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
                 {
                     output = await this.ligService.SendDocumentFixed(res.cs, naturalOrder.Orders[0]);
                 }
-                else if (res.cs.FixedNet != null && res.cs.MobilePostPaid != null)
-                {
-                    output = await this.ligService.SendDocumentMulti(res.cs, contractId, naturalOrder);
-                }  
-                else if (res.cs.Cable != null)
+                else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
                 {
                     output = await this.ligService.SendDocumentCable(res.cs, contractId, naturalOrder.Orders[0]);
-                }            
-                else
-                {
-                    output = await this.ligService.SendDocument(res);
                 }
+                else // mix of them
+                {
+                    output = await this.ligService.SendDocumentMulti(res.cs, contractId, naturalOrder);
+                }
+                //else
+                //{
+                //    output = await this.ligService.SendDocument(res);
+                //}
 
                 string contractIdRes = output.ContractId;
                 context.Principal = null;
