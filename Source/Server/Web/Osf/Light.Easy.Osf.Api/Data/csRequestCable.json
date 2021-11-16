@@ -1,22 +1,16 @@
 ﻿{
-  "id": "5e9e61d0-9909-c207-baeb-32950c730f3c",
-  "model": {
-    "parentId": null,
-    "businessCase": 0,
-    "orders": [
-      {
-        "availabilityId": "00000000-0000-0000-0000-000000000000",
-        "activationType": 1,
-        "businessCase": 0,
-        "brandId": "kabel",
-        "config": null,
-        "creditDebitType": 0,
-        "activationDate": "0001-01-01T00:00:00",
-        "portationDate": null,
-        "portationType": 0,
-        "deliveryType": 0,
-        "instType": 0,
-        "customer": {
+  "availabilityId": "00000000-0000-0000-0000-000000000000",
+  "activationType": 1,
+  "businessCase": 0,
+  "brandId": "kabel",
+  "config": null,
+  "creditDebitType": 0,
+  "activationDate": "0001-01-01T00:00:00",
+  "portationDate": null,
+  "portationType": 0,
+  "deliveryType": 0,
+  "instType": 0,
+  "customer": {
           "email": "dummy@avarto.de",
           "email2": null,
           "password": "Wxo12345",
@@ -77,17 +71,17 @@
           "retailer_id": null,
           "birthday": "1979-11-15T00:00:00Z"
         },
-        "documents": null,
-        "avl": null,
-        "PromoCode": null,
-        "mnp": null,
-        "supportData": null,
-        "selection": {
-          "id": "root",
-          "children": [
-            {
-              "id": "kip-250-att",
-              "children": [
+  "documents": null,
+  "avl": null,
+  "PromoCode": null,
+  "mnp": null,
+  "supportData": null,
+  "selection": {
+    "id": "root",
+    "children": [
+      {
+        "id": "kip-250-att",
+        "children": [
                 {
                   "id": "rufnummernneuvergabe",
                   "children": [],
@@ -139,33 +133,17 @@
                   "IsHardware": false
                 }
               ],
-              "osfKey": "03G:006",
-              "BusinessUnitId": "VKD",
-              "IsHardware": false
-            }
-          ],
-          "osfKey": null,
-          "BusinessUnitId": null,
-          "IsHardware": false
-        },
-        "id": "1f289f06-9732-de46-e528-9d4f8fa942eb",
-        "name": null,
-        "context": null,
-        "error": null
+        "osfKey": "03G:006",
+        "BusinessUnitId": "VKD",
+        "IsHardware": false
       }
     ],
-    "customer": null,
-    "id": "5e9e61d0-9909-c207-baeb-32950c730f3c",
-    "name": null,
-    "context": null,
-    "error": null
+    "osfKey": null,
+    "BusinessUnitId": null,
+    "IsHardware": false
   },
-  "data": {
-    "clientIp": "127.0.0.2",
-    "userAgent": "Chrome"
-  },
-  "reaction": {
-    "type": 2,
-    "url": "http://api.easy3.com/api/internal/ReceiveContractSummaryFromLig"
-  }
+  "id": "1f289f06-9732-de46-e528-9d4f8fa942eb",
+  "name": null,
+  "context": null,
+  "error": null
 }
