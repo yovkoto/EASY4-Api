@@ -408,6 +408,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
+                        if (cVVLwithHw == null)
+                            bb.Hardware = new List<Hardware>();
+
                         if (cVVLnoHw != null)
                             bb.SetSimOnly();
 
@@ -421,7 +424,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     {
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
-                        if (cTWwithHw != null)
+                        if (cTWwithHw == null)
+                            bb.Hardware = new List<Hardware>();
+
+                        if (cTWnoHw != null)
                             bb.SetSimOnly();
 
                         if (bb.DoesNotRequiresContractRenewal)
