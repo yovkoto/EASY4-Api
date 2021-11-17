@@ -536,7 +536,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryConfirmRequestModel> context)
+        public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
             string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
             ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId, voId).Key);

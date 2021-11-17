@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.ContractSummaryModels
 {
-    public class ConfirmSummaryConfirmRequestModel
+    public class ConfirmSummaryRequestModel
     {
         public string ProcessId { get; set; }
         public string ContractSummaryId { get; set; }
