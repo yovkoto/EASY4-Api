@@ -291,25 +291,28 @@
         async Task Process(IOsfContainer container, OrderDTO order)
         {
             this.basket = this.LoadBasket(order);
+            var index = -1;
 
             foreach (var product in this.basket)
             {
+                index++;
+
                 var csOrder = container.GetOrder();
 
                 var csProduct = this.InitializeProduct(container);
 
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(index,csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, container);
                 }
                 else
                 {                                
-                    await csProduct.ApplyPcat(csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(index,csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
                 }
 
                 var csHardware = this.InitializeHardware(container);
 
-                await csHardware.ApplyPcat(csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime);
+                await csHardware.ApplyPcat(index,csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime,null,false,null);
 
                 if (product.Options != null)
                 {
@@ -318,7 +321,7 @@
                     {
                         var csOption = this.InitializeOption(container);
 
-                        await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
+                        await csOption.ApplyPcat(index,csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
                         if (csOption.Key != null) // for now  add only what is inside the pcat
                         {
                             if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
@@ -362,15 +365,16 @@
                 // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 //}
 
-                XmlSerializer xmlserializer = new XmlSerializer(csOrder.GetType()); //keep for testing
-
-                StringBuilder sb = new StringBuilder();
-                using XmlWriter writer = XmlWriter.Create(sb);
-                xmlserializer.Serialize(writer, csOrder);
-                writer.Close();
-
-                string test = sb.ToString();
+                
             }
+            XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
+
+            StringBuilder sb = new StringBuilder();
+            using XmlWriter writer = XmlWriter.Create(sb);
+            xmlserializer.Serialize(writer, container);
+            writer.Close();
+
+            string test = sb.ToString();
         }
 
         private void Calculate(IOsfOrder order, object entry = null)
@@ -654,8 +658,9 @@
 
     public static class ContractSummaryExtensions
     {
-        public static async Task ApplyPcat(
+        public static async Task ApplyPcat(          
             this object item,
+            int index,
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
@@ -716,7 +721,7 @@
                     }
                     else
                     {
-                        i.TechType = orderDTO.Selection.Children[0].Id;
+                        i.TechType = orderDTO.Selection.Children[index].Id;
                     }
 
                     if (container.GetContainerType() == EOsfContainerType.Mobile)
