@@ -35,7 +35,6 @@
     {
         const string easyPortal = "EASYPORTAL";
 
-        private readonly IOrderService orderService;
         private readonly ICache cache;
         private readonly IPCatService pcatService;
         private readonly ILigService ligService;
@@ -48,9 +47,8 @@
         private ContractSummaryModel result = new ContractSummaryModel();
         private readonly ILogger logger;
 
-        public ContractSummaryService(IOrderService orderService, IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger)
+        public ContractSummaryService(IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger)
         {
-            this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
             this.cache = cache;
             this.ligService = ligService;
