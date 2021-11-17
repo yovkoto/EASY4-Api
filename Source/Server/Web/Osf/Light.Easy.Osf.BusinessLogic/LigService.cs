@@ -504,7 +504,7 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                string voId = (this.httpContextAccessor.HttpContext.User as Easy.Domain.Security.EasyPrincipal).VoId;
+                string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractId, voId).Key);
 
                 if (csCache == null)
@@ -785,86 +785,99 @@
                 Task<SendDocumentResponse1> task;
 
                 var client = await this.InitClientAsync();
-
-                using (var scope = new OperationContextScope(client.InnerChannel))
+                SendDocumentResponse1 res = null;
+                try
                 {
-                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                    using (var scope = new OperationContextScope(client.InnerChannel))
                     {
-                        Headers =
+                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                        {
+                            Headers =
                         {
                             { "CallbackName", this.callbackUrl },
                             { "CallbackServiceName", this.callbackUrl },
                             { "quellenId", "EASYPORTAL" },
                             { "Auftraggeber", "99999999" }, // DO NOT HARD CODE VOID dynamic
                         },
-                    };
+                        };
 
-                    XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
-                    StringBuilder sb = new StringBuilder();
-                    using XmlWriter writer = XmlWriter.Create(sb);
-                    xmlserializer.Serialize(writer, cs);
-                    writer.Close();
+                        XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
+                        StringBuilder sb = new StringBuilder();
+                        using XmlWriter writer = XmlWriter.Create(sb);
+                        xmlserializer.Serialize(writer, cs);
+                        writer.Close();
 
-                    inner.Xml = sb.ToString();
+                        inner.Xml = sb.ToString();
 
-                    var doc = new XmlDocument();
-                    doc.LoadXml(sb.ToString());
-                    var el = doc.DocumentElement;
-                    var versendeDokumentInput = new VersendeDokumentInput()
-                    {
-                        kommunikationsKonfiguration = kommunikationsKonfiguration,
-                        kommunikationsAuftrag = new KommunikationsAuftrag()
+                        var doc = new XmlDocument();
+                        doc.LoadXml(sb.ToString());
+                        var el = doc.DocumentElement;
+                        var versendeDokumentInput = new VersendeDokumentInput()
                         {
-                            version = kommunikationsAuftrag.version,
-                            applikationsId = kommunikationsAuftrag.applikationsId,
-                            MasterData = kommunikationsAuftrag.MasterData,
-                            Inhalt = kommunikationsAuftrag.Inhalt,
-                            orderModell = new OrderModellType()
+                            kommunikationsKonfiguration = kommunikationsKonfiguration,
+                            kommunikationsAuftrag = new KommunikationsAuftrag()
                             {
-                                Any = new XmlElement[] { el },
+                                version = kommunikationsAuftrag.version,
+                                applikationsId = kommunikationsAuftrag.applikationsId,
+                                MasterData = kommunikationsAuftrag.MasterData,
+                                Inhalt = kommunikationsAuftrag.Inhalt,
+                                orderModell = new OrderModellType()
+                                {
+                                    Any = new XmlElement[] { el },
+                                },
                             },
-                        },
-                    };
+                        };
 
-                    var documentRequest = new sendDocumentRequest()
+                        var documentRequest = new sendDocumentRequest()
+                        {
+                            VersendeDokumentInput = versendeDokumentInput,
+                            CallbackServiceName = this.callbackUrl,
+                        };
+
+                        await this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId);
+
+                        var sh = new SecurityHeaderType()
+                        {
+                        };
+
+                        var am = new AppMonDetailsType()
+                        {
+                            bpId = "AAA",
+                            bpName = "BBB",
+                            callingApp = "EASYPORTAL",
+                            initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
+                            boId = "0",
+                        };
+
+                        task = client.SendDocumentAsync(sh, am, documentRequest);
+                        res = await task;
+                    }
+                }
+                catch (Exception e)
+                {
+                    if (e.Message.Contains("out of order"))
                     {
-                        VersendeDokumentInput = versendeDokumentInput,
-                        CallbackServiceName = this.callbackUrl,
-                    };
-
-                    await this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId);
-
-                    var sh = new SecurityHeaderType()
+                        // ingore the ex
+                    }
+                    else
                     {
-                    };
-
-                    var am = new AppMonDetailsType()
-                    {
-                        bpId = "AAA",
-                        bpName = "BBB",
-                        callingApp = "EASYPORTAL",
-                        initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
-                        boId = "0",
-                    };
-
-                    task = client.SendDocumentAsync(sh, am, documentRequest);
+                        throw;
+                    }
                 }
 
-                var res = await task;
-
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-
                 await this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
 
                 this.logger.LogInformation("Created new Request to LIG");
 
-                string voId = (this.httpContextAccessor.HttpContext.User as Easy.Domain.Security.EasyPrincipal).VoId;
+                string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
                 ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId, voId)
                 {
                     RequestToLig = this.SerializeObjectToXmlDocument(cs),
                     ResponseFromLig = this.SerializeObjectToXmlDocument(res)
                 };
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+
 
                 return inner;
             }

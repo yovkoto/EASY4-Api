@@ -13,6 +13,7 @@
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
+    using System.Security.Claims;
 
     public class DocumentController : ApiController
     {
@@ -587,7 +588,7 @@
                 string contractIdFromLig = output.ContractId;
                 context.Principal = null;
 
-                string voId = (this.User as EasyPrincipal).VoId;
+                string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractIdFromLig, voId).Key);
                 csCache.Context = context;
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
