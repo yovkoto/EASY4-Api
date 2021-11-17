@@ -319,11 +319,13 @@
                         var csOption = this.InitializeOption(container);
 
                         await csOption.ApplyPcat(csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
-
-                        if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                        if (csOption.Key != null) // for now  add only what is inside the pcat
                         {
-                            csProduct.AddOption(csOption);
-                        }
+                            if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
+                            {
+                                csProduct.AddOption(csOption);
+                            }
+                        }                     
                     }
                 }
                 csOrder.AddProduct(csProduct);
@@ -661,89 +663,92 @@
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
-            if (pcat == null)
+            if (pcat == null) // for now  if not in pcat do not include 
             {
-                throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
+                //throw new EasyException(ErrorCodes.Container.Osf.OsfLoadPCatProduct);
             }
-
-            if (item is IOsfItem)
+            else
             {
-                var i = item as IOsfItem;
-                i.Name = pcat.Name;
-                i.Key = osfKey;
-            }
 
-            if (item is IOsfItemWithFeature)
-            {
-                var i = item as IOsfItemWithFeature;
-                i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
-            }
-
-            if (item is IOsfHardware)
-            {
-                var i = item as IOsfHardware;
-
-                i.PriceInfo = new PriceInfoType()
+                if (item is IOsfItem)
                 {
-                    OneTimeTotalIncTax = pcat.Price
-                };
-
-                i.Prices = new PriceArray(runtime, pcat.Maf);
-            }
-
-            if (item is IOsfProduct && !isService)
-            {
-                var i = item as IOsfProduct;
-
-                i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration == 0 ? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
-                i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
-
-                i.PriceInfo = new PriceInfoType()
-                {
-                    OneTimeTotalIncTax = pcat.Price
-                };
-
-                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
-
-                if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
-                {
-                    i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
-                    i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
-                }
-                else
-                {
-                    i.TechType = orderDTO.Selection.Children[0].Id;
+                    var i = item as IOsfItem;
+                    i.Name = pcat.Name;
+                    i.Key = osfKey;
                 }
 
-                if (container.GetContainerType() == EOsfContainerType.Mobile)
+                if (item is IOsfItemWithFeature)
                 {
-                    OsfBandWidth bandwidth = new OsfBandWidth();
-                    bandwidth.UpMax = pcat.BandwidthUpMax;
-                    bandwidth.DownMax = pcat.BandwidthDownMax;
-                    i.SetBandwidth(bandwidth);
+                    var i = item as IOsfItemWithFeature;
+                    i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                 }
-            }
 
-            if (item is IOsfOption && isService)
-            {
-                var i = item as IOsfOption;
-                if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
+                if (item is IOsfHardware)
                 {
-                    i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
-                    i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                    var i = item as IOsfHardware;
+
+                    i.PriceInfo = new PriceInfoType()
+                    {
+                        OneTimeTotalIncTax = pcat.Price
+                    };
+
+                    i.Prices = new PriceArray(runtime, pcat.Maf);
                 }
-            }
 
-            if (item is IOsfWithPrice && runtime > 0)
-            {
-                var i = item as IOsfWithPrice;
-
-                i.PriceInfo = new PriceInfoType()
+                if (item is IOsfProduct && !isService)
                 {
-                    OneTimeTotalIncTax = pcat.Price
-                };
+                    var i = item as IOsfProduct;
 
-                i.Prices = new PriceArray(runtime, pcat.Maf);
+                    i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration == 0 ? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
+                    i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
+
+                    i.PriceInfo = new PriceInfoType()
+                    {
+                        OneTimeTotalIncTax = pcat.Price
+                    };
+
+                    i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
+                    if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
+                    {
+                        i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
+                        i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
+                    }
+                    else
+                    {
+                        i.TechType = orderDTO.Selection.Children[0].Id;
+                    }
+
+                    if (container.GetContainerType() == EOsfContainerType.Mobile)
+                    {
+                        OsfBandWidth bandwidth = new OsfBandWidth();
+                        bandwidth.UpMax = pcat.BandwidthUpMax;
+                        bandwidth.DownMax = pcat.BandwidthDownMax;
+                        i.SetBandwidth(bandwidth);
+                    }
+                }
+
+                if (item is IOsfOption && isService)
+                {
+                    var i = item as IOsfOption;
+                    if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
+                    {
+                        i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
+                        i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                    }
+                }
+
+                if (item is IOsfWithPrice && runtime > 0)
+                {
+                    var i = item as IOsfWithPrice;
+
+                    i.PriceInfo = new PriceInfoType()
+                    {
+                        OneTimeTotalIncTax = pcat.Price
+                    };
+
+                    i.Prices = new PriceArray(runtime, pcat.Maf);
+                }
             }
         }
 
