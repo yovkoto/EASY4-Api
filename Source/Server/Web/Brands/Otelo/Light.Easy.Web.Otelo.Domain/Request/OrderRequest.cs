@@ -35,7 +35,6 @@
         {
             OrderDTO data = this.Operation.Model as OrderDTO;
 
-            //todo: take the market from tariffid
             EMarket market = EMarket.PUC;
 
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault

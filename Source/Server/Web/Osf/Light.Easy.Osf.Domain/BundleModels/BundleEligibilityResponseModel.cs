@@ -48,6 +48,11 @@ namespace Light.Easy.Osf.Domain.BundleModels
 
     public class ProductOffering
     {
+        /// <summary>
+        /// will contain the easy l_key value corresponding to the osfMap in prod, hardware or service
+        /// </summary>
+        public string easyKey { get; set; }
+
         public string action { get; set; }
 
         public string id { get; set; }

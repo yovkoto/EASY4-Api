@@ -26,7 +26,6 @@
         protected readonly IJournalService journalService;
         protected readonly IBus bus;
 
-        // todo: sm with DI
         protected DealerCache dealerCache;
 
         public BaseService() { }

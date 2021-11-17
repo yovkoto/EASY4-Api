@@ -5,6 +5,7 @@
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc;
+    using System.ServiceModel;
     using System.Threading.Tasks;
 
     [Route("")] //start routing from actions name not from controller name
@@ -65,6 +66,21 @@
                 return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
             return Ok(res.Data);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GigaCombi([FromBody] BundleGigaKombiModel model) {
+            /* Todo: SH
+                 1. customerSearch/installedBase to get partyId and address
+                    a. if in cache get it, if not cache it: osf:dealer:customer#50857158:msisdn
+                 2. BundleGigaKombiModel -> BundleEligibilityRequestModel
+                    a. in the Tree object we have a property OsfKey
+                        - if set, then use this value
+                        - if not try to find over EPM - product/hardware/option
+                        -> cartItemSkus
+            */
+
+            return null;
         }
     }
 }
