@@ -32,7 +32,7 @@
 
             var cs = new ContentResult
             {
-                Content = await ligService.SaveDocument(xmlElement),
+                Content = await ligService.SaveDocumentCallback(xmlElement),
                 ContentType = "application/soap+xml",
                 StatusCode = (int)HttpStatusCode.OK
             };

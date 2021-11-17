@@ -2,45 +2,29 @@
 {
     using System;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using System.IO;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
+    using Light.Easy.Osf.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
 
     public class DocumentController : ApiController
     {
         private readonly ILigService ligService;
-        private readonly ICache cache;
-        private readonly ILogger<DocumentController> logger;
-        private readonly IOrderService orderService;
         private readonly IContractSummaryService contractSummaryService;
+        private readonly ICache cache;
 
-        public DocumentController(
-            ILigService ligService,
-            IOrderService orderService,
-            ICache cache,
-            IContractSummaryService contractSummaryService,
-            ILogger<DocumentController> logger)
+        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, ICache cache)
         {
-            this.ligService = ligService ?? throw new ArgumentNullException(nameof(ligService));
-            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            this.orderService = orderService ?? throw new ArgumentNullException(nameof(orderService));
-            this.cache = cache;
+            this.ligService = ligService;
             this.contractSummaryService = contractSummaryService;
-        }
-
-        [HttpGet("[action]")]
-        public string Test()
-        {
-            return "ok";
+            this.cache = cache;
         }
 
         [HttpGet("[action]")]
@@ -551,6 +535,15 @@
         }
 
         [HttpPost("[action]")]
+        public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryConfirmRequestModel> context)
+        {
+            string voId = (this.User as EasyPrincipal).VoId;
+            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId, voId).Key);
+
+            return Ok(csCache); // todo make request to lig with arhive: true
+        }
+
+        [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
 
@@ -562,65 +555,47 @@
             // all of this needs to be deployed to preprod replica of vf-easy.de cuz subhandies only exist in prod customersearch
             // for failed cases --> popup that will make the dealer to follow a link to donwload a  dummy CS(empty one manually entered)
 
-
-
-
-
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
-            var naturalOrder = context.model as ProcessDTO;
-
-            var test = JsonConvert.SerializeObject(naturalOrder.Orders[0]);
+            _ = JsonConvert.SerializeObject(context.model.Orders[0]);
 
             if (go)
             {
                 var output = new LigDataModel();
-               
+
                 if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null ) //mobile only
                 {
-                    output = await this.ligService.SendDocumentMobile(res.cs, contractId, naturalOrder.Orders[0]);
+                    output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model.Orders[0]);
                 }
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
                 {
-                    output = await this.ligService.SendDocumentFixed(res.cs, naturalOrder.Orders[0]);
+                    output = await this.ligService.SendDocumentFixed(res.cs, context.model.Orders[0]);
                 }
                 else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
                 {
-                    output = await this.ligService.SendDocumentCable(res.cs, contractId, naturalOrder.Orders[0]);
+                    output = await this.ligService.SendDocumentCable(res.cs, contractId, context.model.Orders[0]);
                 }
                 else // mix of them
                 {
-                    output = await this.ligService.SendDocumentMulti(res.cs, contractId, naturalOrder);
+                    output = await this.ligService.SendDocumentMulti(res.cs, contractId, context.model);
                 }
                 //else
                 //{
                 //    output = await this.ligService.SendDocument(res);
                 //}
 
-                string contractIdRes = output.ContractId;
+                string contractIdFromLig = output.ContractId;
                 context.Principal = null;
 
-                var obj = new ContractSummaryCache(contractIdRes, context);
-                try
-                {
-                    await this.cache.SetObjectAsync(obj);
-                }
-                catch (Exception e)
-                {
-                    throw new Exception();
-                }
+                string voId = (this.User as EasyPrincipal).VoId;
+                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractIdFromLig, voId).Key);
+                csCache.Context = context;
+                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
                 res.Lig = output;
             }
 
             return Ok(null);
-        }
-
-        [HttpPost("[action]")]
-        public async Task<bool> Order(OperationContext operationContext)
-        {
-            this.logger.LogInformation("New order recieved via Osf.Api");
-            return await this.orderService.MakeOrder(operationContext);
         }
 
     }

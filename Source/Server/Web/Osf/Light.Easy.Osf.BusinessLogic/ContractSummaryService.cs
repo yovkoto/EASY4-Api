@@ -67,7 +67,7 @@
             {
                 var data = await this.ligService.SendDocument(result);
 
-                await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
+                 // TODO LIG await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
 
                 result.Lig = data;
             }
@@ -846,5 +846,4 @@
         public const string UMENRW = "UME-NRW"; 
         public const string UNKNOWN = "UNKNOWN";
     }
-
 }
