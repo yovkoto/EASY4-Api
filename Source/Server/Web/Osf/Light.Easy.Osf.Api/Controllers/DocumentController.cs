@@ -538,10 +538,18 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryConfirmRequestModel> context)
         {
-            string voId = (this.User as EasyPrincipal).VoId;
+            string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
             ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId, voId).Key);
+            var res = csCache.RequestToLig;
 
-            return Ok(csCache); // todo make request to lig with arhive: true
+            res.communicationConfiguration.archiv = true;
+            res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = context.model.CustomerId;
+
+            // TODO: SAVE TO A TABLE -> OLD / NEW / +PROCESSID / DELETE FROM REDIS ALL
+
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs);
+
+            return Ok();
         }
 
         [HttpPost("[action]")]

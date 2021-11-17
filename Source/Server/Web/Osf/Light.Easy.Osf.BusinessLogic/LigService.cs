@@ -776,7 +776,7 @@
             return result;
         }
 
-        private async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
         {
             LigDataModel inner = new LigDataModel();
 
@@ -873,7 +873,12 @@
                 string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
                 ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId, voId)
                 {
-                    RequestToLig = this.SerializeObjectToXmlDocument(cs),
+                    RequestToLig = new ContractSummaryModel()
+                    {
+                        cs = cs,
+                        communicationConfiguration = kommunikationsKonfiguration,
+                        communicationOrder = kommunikationsAuftrag
+                    },
                     ResponseFromLig = this.SerializeObjectToXmlDocument(res)
                 };
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);

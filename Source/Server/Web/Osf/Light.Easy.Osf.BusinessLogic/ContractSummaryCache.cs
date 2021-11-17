@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Osf.BusinessLogic.Models;
     using System.Xml;
 
     public class ContractSummaryCache : ICacheable
@@ -22,7 +23,7 @@
             this.Context = context;
         }
 
-        public XmlDocument RequestToLig { get; set; }
+        public ContractSummaryModel RequestToLig { get; set; }
 
         public XmlDocument ResponseFromLig { get; set; }
 
