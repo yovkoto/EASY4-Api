@@ -540,7 +540,7 @@
         public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
             ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId).Key);
-            var res = csCache.RequestToLig;
+            var res = csCache.RequestToLig.ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true;
             // TODO: subject to change call nils Kundennummer is always 00000000

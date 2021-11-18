@@ -32,6 +32,7 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Osf.Domain.Extesions;
 
     internal class LigService : ILigService
     {
@@ -516,7 +517,7 @@
                         Id = csCache.Context.Id
                     };
 
-                    csCache.ResponseFromLigCallback = doc;
+                    csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
                     await this.cache.SetObjectAsync(csCache);
 
                     var document = new Document()
@@ -552,27 +553,18 @@
             return sb.ToString();
         }
 
-        public async Task SaveXMLtoBlob(object data, bool request, string processId)
+        public async Task SaveXMLtoBlob(string data, bool request, string processId)
         {
             try
             {
-                XmlSerializer xmlserializer = new XmlSerializer(data.GetType());
-                StringBuilder sb = new StringBuilder();
-                XmlWriter writer = XmlWriter.Create(sb);
-                xmlserializer.Serialize(writer, data);
-                writer.Close();
-
                 var busRequestClient = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-
-                var encoding = new UnicodeEncoding();
-                var rawXMLForBlob = encoding.GetBytes(sb.ToString());
 
                 using var req = busRequestClient.Create(new
                 {
                     ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
                     BlobName = (request ? "csRequest_" : "csResponse_") + processId,
                     ContentType = "application/soap+xml",
-                    Data = rawXMLForBlob
+                    Data = new UnicodeEncoding().GetBytes(data)
                 });
 
                 var response = await req.GetResponse<IBlobFileUploadResponse<string>>();
@@ -831,7 +823,7 @@
                             CallbackServiceName = this.callbackUrl,
                         };
 
-                        this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
+                        this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
 
                         var sh = new SecurityHeaderType()
                         {
@@ -864,19 +856,14 @@
                 }
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-                this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
+                this.SaveXMLtoBlob(res.SerializeToXmlString(), false, cs.ContractSummaryId);
 
                 this.logger.LogInformation("Created new Request to LIG");
 
                 ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
                 {
-                    RequestToLig = new ContractSummaryModel()
-                    {
-                        cs = cs,
-                        communicationConfiguration = kommunikationsKonfiguration,
-                        communicationOrder = kommunikationsAuftrag
-                    },
-                    ResponseFromLig = this.SerializeObjectToXmlDocument(res)
+                    RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
+                    ResponseFromLig = res.SerializeToXmlString()
                 };
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
@@ -890,31 +877,6 @@
             finally
             {
             }
-        }
-
-        public XmlDocument SerializeObjectToXmlDocument(object input)
-        {
-            XmlSerializer ser = new XmlSerializer(input.GetType());
-
-            XmlDocument xd = null;
-
-            using (MemoryStream memStm = new MemoryStream())
-            {
-                ser.Serialize(memStm, input);
-
-                memStm.Position = 0;
-
-                XmlReaderSettings settings = new XmlReaderSettings();
-                settings.IgnoreWhitespace = true;
-
-                using (var xtr = XmlReader.Create(memStm, settings))
-                {
-                    xd = new XmlDocument();
-                    xd.Load(xtr);
-                }
-            }
-
-            return xd;
         }
 
     }

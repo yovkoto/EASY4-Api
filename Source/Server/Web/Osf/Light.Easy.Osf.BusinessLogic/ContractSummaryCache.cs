@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Osf.BusinessLogic.Models;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
     using System.Xml;
 
     public class ContractSummaryCache : ICacheable
@@ -22,10 +23,10 @@
             this.Context = context;
         }
 
-        public ContractSummaryModel RequestToLig { get; set; }
+        public ContractSummaryRequestModel RequestToLig { get; set; }
 
-        public XmlDocument ResponseFromLig { get; set; }
+        public string ResponseFromLig { get; set; }
 
-        public XmlDocument ResponseFromLigCallback { get; set; }
+        public string ResponseFromLigCallback { get; set; }
     }
 }
