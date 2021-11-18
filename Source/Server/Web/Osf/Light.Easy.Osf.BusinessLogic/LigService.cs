@@ -2,6 +2,8 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Security.Claims;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -24,6 +26,7 @@
     using LigReference;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
@@ -38,9 +41,10 @@
         private readonly ILogger<LigService> logger;
         private readonly IBus bus;
         private readonly ICache cache;
+        private readonly IHttpContextAccessor httpContextAccessor;
         private readonly IHostingEnvironment hostingEnv;
 
-        public LigService(IOptions<OsfSettings> settings, IConfiguration configuration, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
+        public LigService(IOptions<OsfSettings> settings, IConfiguration configuration, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHttpContextAccessor httpContextAccessor, IHostingEnvironment hostingEnv)
         {
             this.settings = settings.Value;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
@@ -49,6 +53,7 @@
             this.logger = logger;
             this.bus = bus;
             this.cache = cache;
+            this.httpContextAccessor = httpContextAccessor;
             this.hostingEnv = hostingEnv;
         }
 
@@ -124,8 +129,6 @@
 
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
-
-
 
         public async Task<LigDataModel> SendDocumentFixed(cs cs, OrderDTO order = null)
         {
@@ -444,7 +447,7 @@
                 data.cs);
         }
 
-        public async Task<string> SaveDocument(XmlElement xmlElement)
+        public async Task<string> SaveDocumentCallback(XmlElement xmlElement)
         {
             var sb = new StringBuilder(@"<soap:Envelope xmlns:soap=""http://www.w3.org/2003/05/soap-envelope"" xmlns:apap=""http://www.vodafone.de/ESB/Service/EAI/Routing/CallbackStatusService/CallbackStatusService-001"">
     <soap:Header/>
@@ -501,9 +504,8 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                var csCache = new ContractSummaryCache(contractId);
-
-                csCache = await this.cache.GetAndRemoveObjectAsync<ContractSummaryCache>(csCache);
+                string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
+                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractId, voId).Key);
 
                 if (csCache == null)
                 {
@@ -512,10 +514,13 @@
 
                 if (csCache != null)
                 {
-                    var op = new Light.Easy.Domain.Security.OperationContext()
+                    var op = new Easy.Domain.Security.OperationContext()
                     {
                         Id = csCache.Context.Id
                     };
+
+                    csCache.ResponseFromLigCallback = doc;
+                    await this.cache.SetObjectAsync(csCache);
 
                     var document = new Document()
                     {
@@ -550,100 +555,7 @@
             return sb.ToString();
         }
 
-        private async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
-        {
-            LigDataModel inner = new LigDataModel();
-
-            try
-            {
-                Task<SendDocumentResponse1> task;
-
-                var client = await this.InitClientAsync();
-
-                using (var scope = new OperationContextScope(client.InnerChannel))
-                {
-                    OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
-                    {
-                        Headers =
-                        {
-                            { "CallbackName", this.callbackUrl },
-                            { "CallbackServiceName", this.callbackUrl },
-                            { "quellenId", "EASYPORTAL" },
-                            { "Auftraggeber", "99999999" }, // DO NOT HARD CODE VOID dynamic
-                        },
-                    };
-
-                    XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
-                    StringBuilder sb = new StringBuilder();
-                    using XmlWriter writer = XmlWriter.Create(sb);
-                    xmlserializer.Serialize(writer, cs);
-                    writer.Close();
-
-                    inner.Xml = sb.ToString();
-
-                    var doc = new XmlDocument();
-                    doc.LoadXml(sb.ToString());
-                    var el = doc.DocumentElement;
-                    var versendeDokumentInput = new VersendeDokumentInput()
-                    {
-                        kommunikationsKonfiguration = kommunikationsKonfiguration,
-                        kommunikationsAuftrag = new KommunikationsAuftrag()
-                        {
-                            version = kommunikationsAuftrag.version,
-                            applikationsId = kommunikationsAuftrag.applikationsId,
-                            MasterData = kommunikationsAuftrag.MasterData,
-                            Inhalt = kommunikationsAuftrag.Inhalt,
-                            orderModell = new OrderModellType()
-                            {
-                                Any = new XmlElement[] { el },
-                            },
-                        },
-                    };
-
-                    var documentRequest = new sendDocumentRequest()
-                    {
-                        VersendeDokumentInput = versendeDokumentInput,
-                        CallbackServiceName = this.callbackUrl,
-                    };
-
-                    _ = this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId);
-
-                    var sh = new SecurityHeaderType()
-                    {
-                    };
-
-                    var am = new AppMonDetailsType()
-                    {
-                        bpId = "AAA",
-                        bpName = "BBB",
-                        callingApp = "EASYPORTAL",
-                        initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
-                        boId = "0",
-                    };
-
-                    task = client.SendDocumentAsync(sh, am, documentRequest);
-                }
-
-                var res = await task;
-
-                inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-
-                _ = this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
-
-                this.logger.LogInformation("Created new Request to LIG");
-
-                return inner;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            finally
-            {
-            }
-        }
-
-        public async Task<IRequestClient<IBlobFileUploadRequest>> SaveXMLtoBlob(object data, bool request, string processId)
+        public async Task SaveXMLtoBlob(object data, bool request, string processId)
         {
             try
             {
@@ -653,12 +565,12 @@
                 xmlserializer.Serialize(writer, data);
                 writer.Close();
 
-                var client2 = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+                var busRequestClient = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
                 var encoding = new UnicodeEncoding();
                 var rawXMLForBlob = encoding.GetBytes(sb.ToString());
 
-                using var req = client2.Create(new
+                using var req = busRequestClient.Create(new
                 {
                     ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
                     BlobName = (request ? "csRequest_" : "csResponse_") + processId,
@@ -668,74 +580,11 @@
 
                 var response = await req.GetResponse<IBlobFileUploadResponse<string>>();
                 var savedId = response.Message.Id;
-
-                return client2;
             }
             catch (Exception e)
             {
                 throw e;
             }
-        }
-
-        private async Task<OMTypeClient> InitClientAsync()
-        {
-            string ligUrl = this.settings.Lig.LigUrl;
-
-            bool passCert = this.settings.Lig.Certificate.UseCert;
-
-            BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
-
-            if (passCert)
-            {
-                l_Binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate; // not needed proxy will do it for us
-            }
-
-            CustomBinding binding = new CustomBinding(l_Binding);
-            MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
-            l_EncodingElement.MessageVersion = MessageVersion.CreateVersion(EnvelopeVersion.Soap12, AddressingVersion.None);
-
-            var endpoint = new EndpointAddress(ligUrl); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/om
-
-            OMTypeClient client = new OMTypeClient(binding, endpoint);
-
-            if (passCert)
-            {
-                // security => // not needed proxy will do it for us
-                X509Certificate2 certificate = new X509Certificate2(this.settings.Lig.Certificate.CertName, this.settings.Lig.Certificate.CertPass);
-                client.ClientCredentials.ClientCertificate.Certificate = certificate;
-                client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
-            }
-
-            client.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior(this.serviceProvider));
-
-            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication = new System.ServiceModel.Security.X509ServiceCertificateAuthentication();
-            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication.CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None;
-
-            await client.OpenAsync();
-
-            return client;
-        }
-
-        private XmlNamespaceManager GetAllNamespaces(XmlDocument xDoc)
-        {
-            XmlNamespaceManager result = new XmlNamespaceManager(xDoc.NameTable);
-            XPathNavigator xNav = xDoc.CreateNavigator();
-            while (xNav.MoveToFollowing(XPathNodeType.Element))
-            {
-                IDictionary<string, string> localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
-                foreach (var localNamespace in localNamespaces)
-                {
-                    string prefix = localNamespace.Key;
-                    if (string.IsNullOrEmpty(prefix))
-                    {
-                        prefix = "DEFAULT";
-                    }
-
-                    result.AddNamespace(prefix, localNamespace.Value);
-                }
-            }
-
-            return result;
         }
 
         public async Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO order = null)
@@ -865,5 +714,212 @@
 
             return result;
         }
+
+        private async Task<OMTypeClient> InitClientAsync()
+        {
+            string ligUrl = this.settings.Lig.LigUrl;
+
+            bool passCert = this.settings.Lig.Certificate.UseCert;
+
+            BasicHttpsBinding l_Binding = new BasicHttpsBinding(BasicHttpsSecurityMode.Transport);
+
+            if (passCert)
+            {
+                l_Binding.Security.Transport.ClientCredentialType = HttpClientCredentialType.Certificate; // not needed proxy will do it for us
+            }
+
+            CustomBinding binding = new CustomBinding(l_Binding);
+            MessageEncodingBindingElement l_EncodingElement = binding.Elements.Find<MessageEncodingBindingElement>();
+            l_EncodingElement.MessageVersion = MessageVersion.CreateVersion(EnvelopeVersion.Soap12, AddressingVersion.None);
+
+            var endpoint = new EndpointAddress(ligUrl); // https://vfdelig.mvtc.vodafone.com:6082/vf/de/lig3/eecc/om
+
+            OMTypeClient client = new OMTypeClient(binding, endpoint);
+
+            if (passCert)
+            {
+                // security => // not needed proxy will do it for us
+                X509Certificate2 certificate = new X509Certificate2(this.settings.Lig.Certificate.CertName, this.settings.Lig.Certificate.CertPass);
+                client.ClientCredentials.ClientCertificate.Certificate = certificate;
+                client.ClientCredentials.ServiceCertificate.DefaultCertificate = certificate;
+            }
+
+            client.ChannelFactory.Endpoint.EndpointBehaviors.Add(new Soap.LightEndpointBehavior(this.serviceProvider));
+
+            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication = new System.ServiceModel.Security.X509ServiceCertificateAuthentication();
+            client.ChannelFactory.Credentials.ServiceCertificate.SslCertificateAuthentication.CertificateValidationMode = System.ServiceModel.Security.X509CertificateValidationMode.None;
+
+            await client.OpenAsync();
+
+            return client;
+        }
+
+        private XmlNamespaceManager GetAllNamespaces(XmlDocument xDoc)
+        {
+            XmlNamespaceManager result = new XmlNamespaceManager(xDoc.NameTable);
+            XPathNavigator xNav = xDoc.CreateNavigator();
+            while (xNav.MoveToFollowing(XPathNodeType.Element))
+            {
+                IDictionary<string, string> localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
+                foreach (var localNamespace in localNamespaces)
+                {
+                    string prefix = localNamespace.Key;
+                    if (string.IsNullOrEmpty(prefix))
+                    {
+                        prefix = "DEFAULT";
+                    }
+
+                    result.AddNamespace(prefix, localNamespace.Value);
+                }
+            }
+
+            return result;
+        }
+
+        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        {
+            LigDataModel inner = new LigDataModel();
+
+            try
+            {
+                Task<SendDocumentResponse1> task;
+
+                var client = await this.InitClientAsync();
+                SendDocumentResponse1 res = null;
+                try
+                {
+                    using (var scope = new OperationContextScope(client.InnerChannel))
+                    {
+                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                        {
+                            Headers =
+                        {
+                            { "CallbackName", this.callbackUrl },
+                            { "CallbackServiceName", this.callbackUrl },
+                            { "quellenId", "EASYPORTAL" },
+                            { "Auftraggeber", "99999999" }, // DO NOT HARD CODE VOID dynamic
+                        },
+                        };
+
+                        XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
+                        StringBuilder sb = new StringBuilder();
+                        using XmlWriter writer = XmlWriter.Create(sb);
+                        xmlserializer.Serialize(writer, cs);
+                        writer.Close();
+
+                        inner.Xml = sb.ToString();
+
+                        var doc = new XmlDocument();
+                        doc.LoadXml(sb.ToString());
+                        var el = doc.DocumentElement;
+                        var versendeDokumentInput = new VersendeDokumentInput()
+                        {
+                            kommunikationsKonfiguration = kommunikationsKonfiguration,
+                            kommunikationsAuftrag = new KommunikationsAuftrag()
+                            {
+                                version = kommunikationsAuftrag.version,
+                                applikationsId = kommunikationsAuftrag.applikationsId,
+                                MasterData = kommunikationsAuftrag.MasterData,
+                                Inhalt = kommunikationsAuftrag.Inhalt,
+                                orderModell = new OrderModellType()
+                                {
+                                    Any = new XmlElement[] { el },
+                                },
+                            },
+                        };
+
+                        var documentRequest = new sendDocumentRequest()
+                        {
+                            VersendeDokumentInput = versendeDokumentInput,
+                            CallbackServiceName = this.callbackUrl,
+                        };
+
+                        this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
+
+                        var sh = new SecurityHeaderType()
+                        {
+                        };
+
+                        var am = new AppMonDetailsType()
+                        {
+                            bpId = "AAA",
+                            bpName = "BBB",
+                            callingApp = "EASYPORTAL",
+                            initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
+                            boId = "0",
+                        };
+
+                        task = client.SendDocumentAsync(sh, am, documentRequest);
+                    }
+
+                    res = await task;
+                }
+                catch (Exception e)
+                {
+                    if (e.Message.Contains("out of order"))
+                    {
+                        // ingore the ex
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+
+                inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+                this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
+
+                this.logger.LogInformation("Created new Request to LIG");
+
+                string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
+                ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId, voId)
+                {
+                    RequestToLig = new ContractSummaryModel()
+                    {
+                        cs = cs,
+                        communicationConfiguration = kommunikationsKonfiguration,
+                        communicationOrder = kommunikationsAuftrag
+                    },
+                    ResponseFromLig = this.SerializeObjectToXmlDocument(res)
+                };
+                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+
+
+                return inner;
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+            finally
+            {
+            }
+        }
+
+        public XmlDocument SerializeObjectToXmlDocument(object input)
+        {
+            XmlSerializer ser = new XmlSerializer(input.GetType());
+
+            XmlDocument xd = null;
+
+            using (MemoryStream memStm = new MemoryStream())
+            {
+                ser.Serialize(memStm, input);
+
+                memStm.Position = 0;
+
+                XmlReaderSettings settings = new XmlReaderSettings();
+                settings.IgnoreWhitespace = true;
+
+                using (var xtr = XmlReader.Create(memStm, settings))
+                {
+                    xd = new XmlDocument();
+                    xd.Load(xtr);
+                }
+            }
+
+            return xd;
+        }
+
     }
 }

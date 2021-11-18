@@ -36,7 +36,6 @@
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IPCatService, PCatService>()
-                    .AddScoped<IOrderService, OrderService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>()
                     .AddScoped<IBundleService, BundleService>()
                     .AddScoped<IPcatExService, PcatExService>();

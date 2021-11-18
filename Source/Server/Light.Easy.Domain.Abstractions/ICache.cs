@@ -51,4 +51,9 @@
     {
         string Key { get; }
     }
+
+    public interface ICacheableHashItem : ICacheable
+    {
+        string HashMapKey { get; } // dict key
+    }
 }
