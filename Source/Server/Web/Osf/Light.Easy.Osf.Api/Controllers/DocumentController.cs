@@ -543,6 +543,7 @@
             var res = csCache.RequestToLig;
 
             res.communicationConfiguration.archiv = true;
+            // TODO: subject to change call nils Kundennummer is always 00000000
             res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = context.model.CustomerId;
 
             // TODO: SAVE TO A TABLE -> OLD / NEW / +PROCESSID / DELETE FROM REDIS ALL
