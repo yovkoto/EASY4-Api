@@ -1,10 +1,10 @@
-﻿using Light.Easy.Osf.Domain.DocumentModels;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Osf.Domain.Common
+﻿namespace Light.Easy.Osf.Domain.Common
 {
+    using Light.Easy.Osf.Domain.DocumentModels;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public enum EOsfContainerType
     { 
         undefined, Fixed, Cable, Mobile 

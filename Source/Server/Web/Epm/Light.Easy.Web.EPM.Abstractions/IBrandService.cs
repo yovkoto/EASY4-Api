@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
 
-    public interface IBrandService : IReadWriteService<Brand, int>
+    public interface IBrandService : IReadWriteService<Brand>
     {
     }
 }

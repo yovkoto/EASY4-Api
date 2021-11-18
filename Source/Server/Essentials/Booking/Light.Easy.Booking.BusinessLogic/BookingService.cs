@@ -67,7 +67,7 @@
 
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
-                this.bookingReposiotry.Flush();
+                this.bookingReposiotry.ClearChangeTracker();
 
                 this.ApplySelection(process, existing);
 
@@ -77,7 +77,7 @@
                     && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
                     await this.orderRepository.Add(existing.Orders.ElementAt(0));
 
-                await this.bookingReposiotry.UpdateProcessAsync(existing);
+                await this.bookingReposiotry.Update(existing);
             }
 
             return process;
@@ -219,7 +219,7 @@
 
         //async Task<OrderDTO> GetOrderAsync(Guid id)
         //{
-        //    return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderRepository.GetEntityAsync(id));
+        //    return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderRepository.GetByKey(id));
         //}
 
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
@@ -264,7 +264,7 @@
         public async Task<ContractDTO> AddContractToOrderAsync(OrderDTO order,
             Action<Contract> apply)
         {
-            var o = await this.orderRepository.GetEntityAsync(order.Id); 
+            var o = await this.orderRepository.GetByKey(order.Id); 
 
             Contract c = o.Contract ?? new Contract()
             {
@@ -283,7 +283,7 @@
         }
 
         public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract) {
-            var c = await this.contractRepository.GetEntityAsync(contract.Id);
+            var c = await this.contractRepository.GetByKey(contract.Id);
 
             MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
 
@@ -302,7 +302,7 @@
         /// <returns></returns>
         public async Task<ContractDTO> ConfirmAddOptionAsync(int contractId, OptionDTO option)
         {
-            var c = await this.contractRepository.GetEntityAsync(contractId);
+            var c = await this.contractRepository.GetByKey(contractId);
 
             if (c.BookedProduct.Options == null)
             {
@@ -323,7 +323,7 @@
         }
 
         public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {
-            var o = await this.orderRepository.GetEntityAsync(order.Id);
+            var o = await this.orderRepository.GetByKey(order.Id);
 
             if (o == null)
             {

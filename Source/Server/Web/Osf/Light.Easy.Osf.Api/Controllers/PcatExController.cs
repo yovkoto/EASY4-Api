@@ -4,9 +4,7 @@
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.PCat;
     using Light.Easy.Osf.Domain.PcatEx;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using System;
     using System.Threading.Tasks;
 
     [Route("[controller]")]

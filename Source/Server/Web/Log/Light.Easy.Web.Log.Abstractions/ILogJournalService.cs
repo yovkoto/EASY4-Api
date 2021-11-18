@@ -3,7 +3,7 @@
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Web.Log.Domain;
 
-    public interface ILogJournalService : IReadWriteRepository<LogJournal, int>
+    public interface ILogJournalService : IReadWriteRepository<LogJournal>
     {
     }
 }

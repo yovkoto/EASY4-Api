@@ -1,0 +1,23 @@
+﻿namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
+{
+    using Light.Easy.Osf.DataAccess;
+    using Light.Easy.Osf.Domain.Entities;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+    public class ContractSummaryConfiguration : IEntityTypeConfiguration<ContractSummary>
+    {
+        public void Configure(EntityTypeBuilder<ContractSummary> builder)
+        {
+            builder.ToTable(nameof(ContractSummary), OsfDbContext.DefaultSchema);
+            builder.HasKey(x => new { x.ProcessId, x.ArchivedContractSummaryId });
+
+            builder.Property(x => x.ProcessId).HasColumnType("varchar(30)");
+            builder.Property(x => x.ContractSummaryId).HasColumnType("varchar(30)");
+            builder.Property(x => x.ArchivedContractSummaryId).HasColumnType("varchar(30)");
+            builder.Property(x => x.ArchivedContractSummaryId).HasColumnType("varchar(8)");
+
+            builder.Property(x => x.Created).HasDefaultValueSql("getdate()");
+        }
+    }
+}

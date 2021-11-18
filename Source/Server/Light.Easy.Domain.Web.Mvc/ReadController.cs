@@ -6,48 +6,7 @@
     using System.Threading.Tasks;
 
     /// <summary>
-    /// Provides an <see cref="ReadController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadService{TEntity, TKey}"/> for business logic layer.
-    /// </summary>
-    /// <typeparam name="TEntity">The entity type.</typeparam>
-    /// <typeparam name="TKey">The key type.</typeparam>
-    public abstract class ReadController<TEntity, TKey> : EasyBaseController
-    {
-        private readonly IReadService<TEntity, TKey> readService;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="ReadController{TEntity, TKey}"/> class.
-        /// Initalizes a new instance of <see cref="ReadController{TEntity, TKey}"/> class.
-        /// </summary>
-        /// <param name="readService">The <see cref="IReadService{TEntity, TKey}"/> which is used for business logic layer.</param>
-        public ReadController(IReadService<TEntity, TKey> readService)
-        {
-            this.readService = readService;
-        }
-
-        /// <summary>
-        /// Returns all <typeparamref name="TEntity"/>s.
-        /// </summary>
-        /// <returns>All <typeparamref name="TEntity"/>s.</returns>
-        [HttpGet]
-        public virtual async Task<IEnumerable<TEntity>> Get()
-        {
-            return await this.readService.Get();
-        }
-
-        /// <summary>
-        /// Get the <typeparamref name="TEntity"/>s by the given <paramref name="key"/> parameter.
-        /// </summary>
-        /// <param name="key">The key.</param>
-        /// <returns>The <typeparamref name="TEntity"/>s for the given <paramref name="key"/></returns>
-        [HttpGet("{key}")]
-        public virtual async Task<TEntity> Get(TKey key)
-        {
-            return await this.readService.GetById(key);
-        }
-    }
-
-    /// <summary>
-    /// Provides an <see cref="ReadController{TEntity, TKey}"/> implementation with an underlying <see cref="IReadService{TEntity, TKey}"/> for business logic layer.
+    /// Provides an <see cref="ReadController{TEntity}"/> implementation with an underlying <see cref="IReadService{TEntity}"/> for business logic layer.
     /// </summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
     public abstract class ReadController<TEntity> : EasyBaseController

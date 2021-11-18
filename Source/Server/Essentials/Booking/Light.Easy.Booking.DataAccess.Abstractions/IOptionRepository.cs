@@ -3,7 +3,7 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess.Abstractions;
 
-    public interface IOptionRepository : IReadWriteRepository<Option, int>
+    public interface IOptionRepository : IReadWriteRepository<Option>
     {
     }
 }

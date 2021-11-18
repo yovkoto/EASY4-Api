@@ -13,7 +13,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
-    public class ProductController : ReadController<Product, int>
+    public class ProductController : ReadController<Product>
     {
         private readonly ILogger<ProductController> logger;
         private readonly IProductService productService;
@@ -64,7 +64,7 @@
                             {
                                 p.Options.Add(option);
                             }
-                        }                         
+                        }
                     }
 
                     products.Add(p);

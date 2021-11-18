@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;

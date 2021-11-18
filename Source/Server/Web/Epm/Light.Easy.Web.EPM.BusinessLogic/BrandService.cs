@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
     using DataAccess.Abstractions;
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
     using Microsoft.EntityFrameworkCore;
     using System;
@@ -13,17 +12,11 @@
     {
         private readonly IBrandRepository mainRepository;
 
-        public BrandService(IBrandRepository mainRepository)
-        {
-            this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
-        }
+        public BrandService(IBrandRepository mainRepository) => this.mainRepository = mainRepository;
 
-        public async Task Add(Brand entity)
-        {
-            await this.mainRepository.Add(entity);
-        }
+        public async Task Add(Brand entity) => await this.mainRepository.Add(entity);
 
-        public IEnumerable<Brand> AddRange(IEnumerable<Brand> entities) => throw new NotImplementedException();
+        public Task<IEnumerable<Brand>> AddRange(IEnumerable<Brand> entities) => throw new NotSupportedException();
 
         public async Task<Brand> All()
         {
@@ -42,17 +35,14 @@
             return b;
         }
 
-        public void Clear() => throw new NotImplementedException();
-        public async Task<IEnumerable<Brand>> Get()
-            => await this.mainRepository.Query().ToListAsync();
+        public void Clear() => throw new NotSupportedException();
 
-        public async Task<Brand> GetById(int key)
-            => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
+        public async Task<IEnumerable<Brand>> Get() => await this.mainRepository.Get();
 
-        public async Task<Brand> GetByKey(string key)
+        public async Task<Brand> GetByKey(params object[] keyValues)
         {
             var b = await this.mainRepository.Query()
-                .Where(x => x.Key == key)
+                .Where(x => x.Key == keyValues[0].ToString())
                 .Include(x => x.Products).ThenInclude(x => x.Family)
                 .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                 //.ThenInclude(z => z.productHardware)
@@ -60,7 +50,7 @@
                 .Include(x => x.Options)
                 .Include(x => x.Hardware)
                 .FirstOrDefaultAsync();
-            
+
             b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
 
             b.Maps = this.mainRepository.GetMaps().ToList();
@@ -70,10 +60,11 @@
             return b;
         }
 
-        public Task Remove(Brand entity) => throw new NotImplementedException();
-        public async Task RemoveByKey(int key)
+        public async Task Remove(Brand entity) => await this.mainRepository.Remove(entity);
+
+        public async Task RemoveByKey(params object[] keyValues)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+            var existing = await this.mainRepository.GetByKey(keyValues);
 
             if (existing == null)
             {

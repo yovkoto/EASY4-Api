@@ -35,7 +35,7 @@
         [HttpGet("list")]
         public async Task<ActionResult<IEnumerable<BrandDTO>>> List()
         {
-            return this.Ok((await this.brandService.All()).To<BrandDTO>());
+            return this.Ok((await this.brandService.Get()).To<BrandDTO>());
         }
 
         [HttpGet]

@@ -2,11 +2,8 @@
 {
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess.Abstractions;
-    using System;
-    using System.Threading.Tasks;
 
-    public interface IBookingRepository : IReadWriteRepository<Process, Guid>
+    public interface IBookingRepository : IReadWriteRepository<Process>
     {
-        Task UpdateProcessAsync(Process entity);
     }
 }

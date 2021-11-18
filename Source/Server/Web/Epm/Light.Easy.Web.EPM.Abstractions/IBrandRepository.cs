@@ -5,7 +5,7 @@
     using Microsoft.EntityFrameworkCore;
     using System.Threading.Tasks;
 
-    public interface IBrandRepository : IReadRepository<Brand, int>
+    public interface IBrandRepository : IReadRepository<Brand>
     {
         DbSet<ProductHardware> GetProductHardware();
 

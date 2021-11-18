@@ -41,7 +41,7 @@
             }
         }
 
-        private async Task HandleExceptionAsync(HttpContext context, 
+        private async Task HandleExceptionAsync(HttpContext context,
             Exception exception)
         {
             // this.logger.LogError(exception, "middleware"); // not needed additonal error message logging withouth any information?

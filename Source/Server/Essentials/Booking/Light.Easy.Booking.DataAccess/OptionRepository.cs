@@ -4,46 +4,13 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
 
-    public class OptionRepository : EntityFrameworkReadWriteRepository<Option, int, DbContext>, IOptionRepository
+    public class OptionRepository : EntityFrameworkReadWriteRepository<Option, DbContext>, IOptionRepository
     {
         private readonly DbContext dbContext;
 
-        public OptionRepository(BookingDbContext dbContext)
-            : base()
-        {
-            this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-        }
+        public OptionRepository(BookingDbContext dbContext) : base() => this.dbContext = dbContext;
 
-        protected override DbSet<Option> GetEntities(DbContext context)
-        {
-            return this.GetDbContext().Set<Option>();
-        }
-
-        protected override int GetKey(Option entity)
-        {
-            return entity.Id;
-        }
-
-        protected override DbContext GetDbContext()
-        {
-            return this.dbContext;
-        }
-
-        public async Task<Option> GetEntityAsync(int key)
-        {
-            try
-            {
-                return await this.Query().Where(x => x.Id == key)
-                    .FirstOrDefaultAsync();
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-        }
+        protected override DbContext GetDbContext() => this.dbContext;
     }
 }

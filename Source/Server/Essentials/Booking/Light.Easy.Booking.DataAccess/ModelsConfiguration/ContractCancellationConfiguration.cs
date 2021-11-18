@@ -8,10 +8,9 @@
     {
         public void Configure(EntityTypeBuilder<ContractCancellation> builder)
         {
-            builder.ToTable(nameof(ContractCancellation), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(ContractCancellation), EntityBase.DefaultSchema).HasKey(x => x.Id);
 
-            builder.Property(x => x.Id)
-                   .ValueGeneratedOnAdd();
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
             builder.HasOne(x => x.Contract)
                    .WithOne(x => x.ContractCancellation)

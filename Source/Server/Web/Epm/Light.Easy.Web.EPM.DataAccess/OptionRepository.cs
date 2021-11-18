@@ -4,31 +4,13 @@
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
-    using System;
 
-    public class OptionRepository : EntityFrameworkReadWriteRepository<Option, int, DbContext>, IOptionRepository
+    public class OptionRepository : EntityFrameworkReadWriteRepository<Option, DbContext>, IOptionRepository
     {
         private readonly DbContext dbContext;
 
-        public OptionRepository(EpmDbContext dbContext)
-            : base()
-        {
-            this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-        }
+        public OptionRepository(EpmDbContext dbContext) : base() => this.dbContext = dbContext;
 
-        protected override DbSet<Option> GetEntities(DbContext context)
-        {
-            return this.GetDbContext().Set<Option>();
-        }
-
-        protected override int GetKey(Option entity)
-        {
-            return entity.Id;
-        }
-
-        protected override DbContext GetDbContext()
-        {
-            return this.dbContext;
-        }
+        protected override DbContext GetDbContext() => this.dbContext;
     }
 }

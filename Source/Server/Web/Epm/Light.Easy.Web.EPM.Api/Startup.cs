@@ -35,17 +35,17 @@ namespace Light.Easy.Web.EPM.Api
 
             services
                 .AddSqlServerDb<EpmDbContext, EpmDbContext>()
-                .AddScoped<IOsfService, OsfService>()
-                .AddScoped<IOsfRepository, OsfRepository>()
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
+                .AddScoped<IOsfService, OsfService>()
                 .AddScoped<IProductService, ProductService>()
-                .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IHardwareService, HardwareService>()
                 .AddScoped<IOptionService, OptionService>()
+                .AddScoped<IBrandService, BrandService>()
+                .AddScoped<IOsfRepository, OsfRepository>()
+                .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IHardwareRepository, HardwareRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
-                .AddScoped<IBrandRepository, BrandRepository>()
-                .AddScoped<IBrandService, BrandService>();
+                .AddScoped<IBrandRepository, BrandRepository>();
         }
     }
 }

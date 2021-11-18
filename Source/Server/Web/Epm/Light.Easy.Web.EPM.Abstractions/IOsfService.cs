@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Data;
     using System.Collections.Generic;
 
-    public interface IOsfService : IReadWriteService<OsfPropertyMap, int>
+    public interface IOsfService : IReadWriteService<OsfPropertyMap>
     {
         IEnumerable<OsfPropertyMap> GetPropertyMaps();
     }

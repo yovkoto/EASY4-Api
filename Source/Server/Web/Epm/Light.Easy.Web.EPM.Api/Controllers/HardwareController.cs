@@ -10,14 +10,12 @@
     using System.Threading.Tasks;
 
     [Route("[controller]")]
-    public class HardwareController : ReadController<Hardware, int>
+    public class HardwareController : ReadController<Hardware>
     {
         private readonly ILogger<HardwareController> logger;
         private readonly IHardwareService hardwareService;
 
-        public HardwareController(
-            IHardwareService hardwareService,
-            ILogger<HardwareController> logger) : base(hardwareService)
+        public HardwareController(IHardwareService hardwareService, ILogger<HardwareController> logger) : base(hardwareService)
         {
             this.logger = logger;
             this.hardwareService = hardwareService;

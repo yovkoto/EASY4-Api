@@ -3,21 +3,20 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Osf.Api.Middlewares;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Domain.Common.Filters;
+    using Light.Easy.Osf.DataAccess;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System.Net.Http;
     using System.Net.Security;
-    using System.Security.Authentication;
     using System.Security.Cryptography.X509Certificates;
 
     public class Startup : EasyStartupBase
@@ -32,7 +31,8 @@
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
-            services.AddScoped<ILigService, LigService>()
+            services.AddSqlServerDb<OsfDbContext, OsfDbContext>()
+                    .AddScoped<ILigService, LigService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()
                     .AddScoped<IPCatService, PCatService>()
