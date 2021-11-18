@@ -539,9 +539,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
-            string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
-            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId, voId).Key);
-            var res = csCache.RequestToLig;
+            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId).Key);
+            var res = csCache.RequestToLig.ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true;
             // TODO: subject to change call nils Kundennummer is always 00000000
@@ -557,17 +556,9 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
-
-         
-
-
             // 1. call svetla's logic for customersearch installbase GK
             //2. inside of the logic map in the corresponding Orderdto the services needed from GK etc
              // 3. 
-
-
-
-
 
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
@@ -598,23 +589,11 @@
                 //    output = await this.ligService.SendDocument(res);
                 //}
 
-                string contractIdFromLig = output.ContractId;
                 context.Principal = null;
 
-                //string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
-                string voId = "99999999";
-                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractIdFromLig, voId).Key);
+                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
                 csCache.Context = context;
-                try
-                {
-                    await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
-                }
-                catch (Exception e)
-                {
-
-                    e = new EasyException(Easy.Domain.Common.Constants.ErrorCodes.Internal.UnknownError, e);
-                }
-               
+                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
                 res.Lig = output;
             }
