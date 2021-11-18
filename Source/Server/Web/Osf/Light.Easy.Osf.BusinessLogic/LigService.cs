@@ -834,7 +834,7 @@
                             CallbackServiceName = this.callbackUrl,
                         };
 
-                        await this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId);
+                        this.SaveXMLtoBlob(documentRequest, true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
 
                         var sh = new SecurityHeaderType()
                         {
@@ -850,8 +850,9 @@
                         };
 
                         task = client.SendDocumentAsync(sh, am, documentRequest);
-                        res = await task;
                     }
+
+                    res = await task;
                 }
                 catch (Exception e)
                 {
@@ -866,7 +867,7 @@
                 }
 
                 inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-                await this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
+                this.SaveXMLtoBlob(res, false, cs.ContractSummaryId);
 
                 this.logger.LogInformation("Created new Request to LIG");
 
