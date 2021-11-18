@@ -504,7 +504,8 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
+                //string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
+                string voId = "99999999";
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractId, voId).Key);
 
                 if (csCache == null)

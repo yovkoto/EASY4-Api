@@ -601,7 +601,8 @@
                 string contractIdFromLig = output.ContractId;
                 context.Principal = null;
 
-                string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
+                //string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
+                string voId = "99999999";
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractIdFromLig, voId).Key);
                 csCache.Context = context;
                 try
