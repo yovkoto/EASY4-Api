@@ -557,13 +557,16 @@
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
 
-            //1. PRocessDTO we will have crosseling flag 
-            // 2. if within the processDTO crosseling is true ->
-            //3. inside the two orders one of it wil have activationtype = existingCustomer that will hold info about the bookedproducts 
-            //4. if CS single rely on osfproprtymaptable/ if converged the info is comming from bundle at least in the additional services case
-            //probably we should leave for other types like  
-            // all of this needs to be deployed to preprod replica of vf-easy.de cuz subhandies only exist in prod customersearch
-            // for failed cases --> popup that will make the dealer to follow a link to donwload a  dummy CS(empty one manually entered)
+         
+
+
+            // 1. call svetla's logic for customersearch installbase GK
+            //2. inside of the logic map in the corresponding Orderdto the services needed from GK etc
+             // 3. 
+
+
+
+
 
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
