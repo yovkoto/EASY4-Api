@@ -24,6 +24,12 @@ namespace Light.Easy.Web.Gateway.Controllers
             return Ok(await this.cache.GetKeys("*"));
         }
 
+        [HttpGet("[action]/{id}")]
+        public async Task<IActionResult> Read(string id)
+        {
+            return Ok(await this.cache.GetObjectAsync<object>(id));
+        }
+
         [HttpDelete("[action]/{id}")]
         public async Task<IActionResult> Remove(string id)
         {
