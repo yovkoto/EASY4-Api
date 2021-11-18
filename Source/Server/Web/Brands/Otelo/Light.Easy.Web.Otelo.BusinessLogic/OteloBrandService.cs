@@ -294,7 +294,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             OrderConfirm confirm = new OrderConfirm()
             {
-                ContractSummaryConfirmed = false,
+                ContractSummaryConfirmed = true,
                 Msisdn = order.Config.Msisdn,
                 ProcessId = order.Contract.RemoteProcessId,
                 ActivationType = order.ActivationType
