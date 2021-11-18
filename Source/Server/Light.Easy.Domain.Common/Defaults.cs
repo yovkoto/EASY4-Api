@@ -18,6 +18,9 @@
 
         public static int DefaultCacheLifetime = 30;
 
-        public static int CustomerCacheLifetime = 300;
+        /// <summary>
+        /// Lifetime of existing customer object inminutes
+        /// </summary>
+        public static int CustomerCacheLifetime = 60;
     }
 }
