@@ -41,10 +41,9 @@
         private readonly ILogger<LigService> logger;
         private readonly IBus bus;
         private readonly ICache cache;
-        private readonly IHttpContextAccessor httpContextAccessor;
         private readonly IHostingEnvironment hostingEnv;
 
-        public LigService(IOptions<OsfSettings> settings, IConfiguration configuration, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHttpContextAccessor httpContextAccessor, IHostingEnvironment hostingEnv)
+        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
         {
             this.settings = settings.Value;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
@@ -53,7 +52,6 @@
             this.logger = logger;
             this.bus = bus;
             this.cache = cache;
-            this.httpContextAccessor = httpContextAccessor;
             this.hostingEnv = hostingEnv;
         }
 
@@ -504,9 +502,7 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                //string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
-                string voId = "99999999";
-                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractId, voId).Key);
+                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractId).Key);
 
                 if (csCache == null)
                 {
@@ -872,8 +868,7 @@
 
                 this.logger.LogInformation("Created new Request to LIG");
 
-                string voId = (this.httpContextAccessor.HttpContext.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
-                ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId, voId)
+                ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
                 {
                     RequestToLig = new ContractSummaryModel()
                     {

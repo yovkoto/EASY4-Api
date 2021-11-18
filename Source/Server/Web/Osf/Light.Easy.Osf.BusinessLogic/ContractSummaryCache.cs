@@ -10,16 +10,15 @@
     {
         public const string HashKey = "ContractSummaryCache";
         // Ex: osf:dealer:cs#50857158:AuftragsId
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#{this.VoId}:{this.ContractId}"; } }
+        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#:{this.ContractId}"; } }
 
         public OperationContext Context { get; set; }
         public string ContractId { get; set; }
         public string VoId { get; set; }
 
-        public ContractSummaryCache(string contractId, string voId, OperationContext context = null)
+        public ContractSummaryCache(string contractId, OperationContext context = null)
         {
             this.ContractId = contractId;
-            this.VoId = voId;
             this.Context = context;
         }
 
