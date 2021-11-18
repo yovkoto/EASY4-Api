@@ -22,6 +22,8 @@
 
         public bool isCrossSelling { get; set; }
 
+        public EEasy3LogicalBusinessCasesForCS eEasy3LogicalBusinessCasesForCS { get; set; } //unify what the portal can do a mix of BC and AT easy3
+
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
             Username = Customer.Contracts[0].Msisdn,
