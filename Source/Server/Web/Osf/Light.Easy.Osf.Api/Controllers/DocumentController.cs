@@ -14,6 +14,7 @@
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using System.Security.Claims;
+    using Light.Easy.Domain.Shared.Error;
 
     public class DocumentController : ApiController
     {
@@ -603,7 +604,16 @@
                 string voId = (this.User.Identity as ClaimsIdentity).FindFirst(Easy.Domain.Common.EasyClaimTypes.Dealer.Void).Value;
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractIdFromLig, voId).Key);
                 csCache.Context = context;
-                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                try
+                {
+                    await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                }
+                catch (Exception e)
+                {
+
+                    e = new EasyException(Easy.Domain.Common.Constants.ErrorCodes.Internal.UnknownError, e);
+                }
+               
 
                 res.Lig = output;
             }
