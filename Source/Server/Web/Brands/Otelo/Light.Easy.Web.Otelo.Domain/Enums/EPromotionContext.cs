@@ -2,7 +2,7 @@
 {
     public enum EPromotionContext
     {
-        registerMember, incentiveContract, renewContract, changeTarif, renewContractAndChangeTarif
+        registerMember, incentiveContract, renewContract, changeTarif, renewContractAndChangeTarif, historic
     }
 
     public enum EPromotionType
