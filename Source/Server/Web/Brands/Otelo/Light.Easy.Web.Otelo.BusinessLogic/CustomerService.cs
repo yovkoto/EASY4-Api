@@ -96,6 +96,9 @@
                         .Run<CustomerBookedProductsResponse, Domain.Model.Customer.BookedProduct>(
                             this.PrepareRequest(new CustomerBookedProductsRequest(operation), token));
 
+                    if (booked == null)
+                        throw new EasyException(ErrorCodes.Customer.CustomerBooked);
+
                     contract.BookedProduct = MappingProfile.MapperInstance
                         .Map(booked.Data.BookedTariff, new ProductDTO());
 
@@ -117,6 +120,9 @@
                     var bookable = this.brandApiService
                         .Run<CustomerBookableProductsResponse, Domain.Model.Customer.BookableProducts>(
                             this.PrepareRequest(new CustomerBookableProductsRequest(operation), token));
+
+                    if (bookable == null)
+                        throw new EasyException(ErrorCodes.Customer.CustomerBookable);
 
                     contract.BookableProducts =
                         bookable.Data.Tariffs

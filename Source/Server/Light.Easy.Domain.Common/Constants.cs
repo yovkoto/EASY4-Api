@@ -98,6 +98,8 @@
                 public static string AuthTokenFailed = "4x0000001-401";
                 public static string CustomerTokenNotProvided = "4x0000002-500";
                 public static string AtuhTokenExpired = "4x0000003-401";
+                public static string CustomerBooked = "4x0000004-500";
+                public static string CustomerBookable = "4x0000005-500";
             }
 
             public static class Booking
