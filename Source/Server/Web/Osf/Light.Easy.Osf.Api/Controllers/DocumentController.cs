@@ -560,6 +560,9 @@
             //2. inside of the logic map in the corresponding Orderdto the services needed from GK etc
              // 3. 
 
+
+            var naturalOrder = context.model as ProcessDTO;
+
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             _ = JsonConvert.SerializeObject(context.model.Orders[0]);
@@ -589,11 +592,23 @@
                 //    output = await this.ligService.SendDocument(res);
                 //}
 
+                string contractIdFromLig = output.ContractId;
                 context.Principal = null;
 
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
                 csCache.Context = context;
-                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                try
+                {
+                    await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                }
+                catch (Exception e)
+                {
+
+                    e = new EasyException(Easy.Domain.Common.Constants.ErrorCodes.Internal.UnknownError, e);
+                }
+
+
+
 
                 res.Lig = output;
             }
