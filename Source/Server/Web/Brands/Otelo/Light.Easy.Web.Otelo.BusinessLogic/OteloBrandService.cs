@@ -294,7 +294,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             OrderConfirm confirm = new OrderConfirm()
             {
-                // ToDo: sm - map with easy3
                 ContractSummaryConfirmed = model.contractSummaryConfirmed,
                 Msisdn = order.Config.Msisdn,
                 ProcessId = order.Contract.RemoteProcessId,
