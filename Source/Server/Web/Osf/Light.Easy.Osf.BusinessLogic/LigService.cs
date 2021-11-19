@@ -299,8 +299,8 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
-                            KundennummerArt = this.AssignCorrectKundennummerArt(order), 
-                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME")? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
+                            KundennummerArt = this.AssignCorrectKundennummerArt(order),
+                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { string.Empty, "DUMMY" }, //check dsl
@@ -553,27 +553,15 @@
             return sb.ToString();
         }
 
-        public async Task SaveXMLtoBlob(string data, bool request, string processId)
+        public void SaveXMLtoBlob(string data, bool request, string processId)
         {
-            try
+            bus.Publish<IBlobFileUploadRequest>(new
             {
-                var busRequestClient = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-
-                using var req = busRequestClient.Create(new
-                {
-                    ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                    BlobName = (request ? "csRequest_" : "csResponse_") + processId,
-                    ContentType = "application/soap+xml",
-                    Data = new UnicodeEncoding().GetBytes(data)
-                });
-
-                var response = await req.GetResponse<IBlobFileUploadResponse<string>>();
-                var savedId = response.Message.Id;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
+                ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
+                BlobName = (request ? "csRequest_" : "csResponse_") + processId,
+                ContentType = "application/soap+xml",
+                Data = new UnicodeEncoding().GetBytes(data)
+            }).Wait();
         }
 
         public async Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO order = null)
@@ -613,7 +601,7 @@
                             },
                             // MSISDN = "GSM15770087258",
                             Kundenklasse = nameof(EKundenklasse.MFR), //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
-                                                  // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
+                                                                      // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = order != null ? order.Orders[0].Customer.Address.City : "DUMMY",
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
@@ -769,115 +757,90 @@
         {
             LigDataModel inner = new LigDataModel();
 
-            try
-            {
-                Task<SendDocumentResponse1> task;
+            Task<SendDocumentResponse1> task;
 
-                var client = await this.InitClientAsync();
-                SendDocumentResponse1 res = null;
-                try
+            var client = await this.InitClientAsync();
+            SendDocumentResponse1 res = null;
+            using (var scope = new OperationContextScope(client.InnerChannel))
+            {
+                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
                 {
-                    using (var scope = new OperationContextScope(client.InnerChannel))
-                    {
-                        OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
-                        {
-                            Headers =
+                    Headers =
                         {
                             { "CallbackName", this.callbackUrl },
                             { "CallbackServiceName", this.callbackUrl },
                             { "quellenId", "EASYPORTAL" },
                             { "Auftraggeber", "99999999" }, // DO NOT HARD CODE VOID dynamic
                         },
-                        };
-
-                        XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
-                        StringBuilder sb = new StringBuilder();
-                        using XmlWriter writer = XmlWriter.Create(sb);
-                        xmlserializer.Serialize(writer, cs);
-                        writer.Close();
-
-                        inner.Xml = sb.ToString();
-
-                        var doc = new XmlDocument();
-                        doc.LoadXml(sb.ToString());
-                        var el = doc.DocumentElement;
-                        var versendeDokumentInput = new VersendeDokumentInput()
-                        {
-                            kommunikationsKonfiguration = kommunikationsKonfiguration,
-                            kommunikationsAuftrag = new KommunikationsAuftrag()
-                            {
-                                version = kommunikationsAuftrag.version,
-                                applikationsId = kommunikationsAuftrag.applikationsId,
-                                MasterData = kommunikationsAuftrag.MasterData,
-                                Inhalt = kommunikationsAuftrag.Inhalt,
-                                orderModell = new OrderModellType()
-                                {
-                                    Any = new XmlElement[] { el },
-                                },
-                            },
-                        };
-
-                        var documentRequest = new sendDocumentRequest()
-                        {
-                            VersendeDokumentInput = versendeDokumentInput,
-                            CallbackServiceName = this.callbackUrl,
-                        };
-
-                        this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
-
-                        var sh = new SecurityHeaderType()
-                        {
-                        };
-
-                        var am = new AppMonDetailsType()
-                        {
-                            bpId = "AAA",
-                            bpName = "BBB",
-                            callingApp = "EASYPORTAL",
-                            initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
-                            boId = "0",
-                        };
-
-                        task = client.SendDocumentAsync(sh, am, documentRequest);
-                    }
-
-                    res = await task;
-                }
-                catch (Exception e)
-                {
-                    if (e.Message.Contains("out of order"))
-                    {
-                        // ingore the ex
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-
-                inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-                this.SaveXMLtoBlob(res.SerializeToXmlString(), false, cs.ContractSummaryId);
-
-                this.logger.LogInformation("Created new Request to LIG");
-
-                ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
-                {
-                    RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
-                    ResponseFromLig = res.SerializeToXmlString()
                 };
-                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+
+                XmlSerializer xmlserializer = new XmlSerializer(cs.GetType());
+                StringBuilder sb = new StringBuilder();
+                using XmlWriter writer = XmlWriter.Create(sb);
+                xmlserializer.Serialize(writer, cs);
+                writer.Close();
+
+                inner.Xml = sb.ToString();
+
+                var doc = new XmlDocument();
+                doc.LoadXml(sb.ToString());
+                var el = doc.DocumentElement;
+                var versendeDokumentInput = new VersendeDokumentInput()
+                {
+                    kommunikationsKonfiguration = kommunikationsKonfiguration,
+                    kommunikationsAuftrag = new KommunikationsAuftrag()
+                    {
+                        version = kommunikationsAuftrag.version,
+                        applikationsId = kommunikationsAuftrag.applikationsId,
+                        MasterData = kommunikationsAuftrag.MasterData,
+                        Inhalt = kommunikationsAuftrag.Inhalt,
+                        orderModell = new OrderModellType()
+                        {
+                            Any = new XmlElement[] { el },
+                        },
+                    },
+                };
+
+                var documentRequest = new sendDocumentRequest()
+                {
+                    VersendeDokumentInput = versendeDokumentInput,
+                    CallbackServiceName = this.callbackUrl,
+                };
+
+                this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
+
+                var sh = new SecurityHeaderType()
+                {
+                };
+
+                var am = new AppMonDetailsType()
+                {
+                    bpId = "AAA",
+                    bpName = "BBB",
+                    callingApp = "EASYPORTAL",
+                    initiator = this.hostingEnv.IsProduction() ? "83.169.48.76" : "83.169.48.67",
+                    boId = "0",
+                };
+
+                task = client.SendDocumentAsync(sh, am, documentRequest);
+            }
+
+            res = await task;
+
+            inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+            this.SaveXMLtoBlob(res.SerializeToXmlString(), false, cs.ContractSummaryId);
+
+            this.logger.LogInformation("Created new Request to LIG");
+
+            ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
+            {
+                RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
+                ResponseFromLig = res.SerializeToXmlString()
+            };
+            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
 
-                return inner;
-            }
-            catch (Exception e)
-            {
-                throw e;
-            }
-            finally
-            {
-            }
+            return inner;
         }
-
     }
 }

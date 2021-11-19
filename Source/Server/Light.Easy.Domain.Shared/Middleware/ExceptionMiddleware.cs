@@ -44,7 +44,7 @@
         private async Task HandleExceptionAsync(HttpContext context, 
             Exception exception)
         {
-            this.logger.LogError(exception, "middleware");
+            // this.logger.LogError(exception, "middleware"); // not needed additonal error message logging withouth any information?
             var statusCode = 500;
             var message = string.Empty;
             string debug = null;
