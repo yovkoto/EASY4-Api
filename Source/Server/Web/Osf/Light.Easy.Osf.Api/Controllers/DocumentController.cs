@@ -558,10 +558,7 @@
         {
             // 1. call svetla's logic for customersearch installbase GK
             //2. inside of the logic map in the corresponding Orderdto the services needed from GK etc
-             // 3. 
-
-
-            var naturalOrder = context.model as ProcessDTO;
+            // 3. 
 
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
@@ -571,7 +568,7 @@
             {
                 var output = new LigDataModel();
 
-                if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null ) //mobile only
+                if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
                 {
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model.Orders[0]);
                 }
@@ -592,23 +589,11 @@
                 //    output = await this.ligService.SendDocument(res);
                 //}
 
-                string contractIdFromLig = output.ContractId;
                 context.Principal = null;
 
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
                 csCache.Context = context;
-                try
-                {
-                    await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
-                }
-                catch (Exception e)
-                {
-
-                    e = new EasyException(Easy.Domain.Common.Constants.ErrorCodes.Internal.UnknownError, e);
-                }
-
-
-
+                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
                 res.Lig = output;
             }
