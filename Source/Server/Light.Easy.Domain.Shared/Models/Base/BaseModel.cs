@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Domain.Shared.Models.Base
+﻿using Light.Easy.Domain.Common.Enums;
+
+namespace Light.Easy.Domain.Shared.Models.Base
 {
     public class BaseModel<T>
     {
@@ -15,5 +17,7 @@
         public string BusinessUnitId { get; set; }
 
         public bool IsHardware { get; set; }
+
+        public EActivationType ActivationType { get; set; }
     }
 }

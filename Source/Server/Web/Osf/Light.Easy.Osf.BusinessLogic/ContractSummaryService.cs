@@ -75,7 +75,7 @@
             {
                 var data = await this.ligService.SendDocument(result);
 
-                 // TODO LIG await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
+                // TODO LIG await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
 
                 result.Lig = data;
             }
@@ -94,19 +94,56 @@
                 ContractSummaryId = process.Id.ToString()
 
             };
-        
+
             if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
             {
                 //1. call customersearch, installbase WITHOUT GIGAKOMBI
                 //2/ PRocessDTO with one OrderDTO --> no need to differentiate activationType
                 //3. important--> if within the OrderDTO we have a property like servicesRemove and length>0
                 //this will give us info that the user DOES NOT WANT some of its booked products which means do not map from installbase-skip
-                //from installbase add everything , there will be no additional services added by the user only  the option that he might have removed 
-                // on of his booked ones
+                //from installbase add everything , there will be no additional services added by the user only  the option that he might have removed on his booked ones
+               
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
 
+                if (productInventory.products.Count > 0)
+                {
+                    var product = productInventory.products.FirstOrDefault(x => x.category == OSFProductInventoryCategory.Tariff);
+                    var hardware = productInventory.products.FirstOrDefault(x => x.category == OSFProductInventoryCategory.Hardware);
+                    var services = productInventory.products.Where(x => (x.category == OSFProductInventoryCategory.Option || x.category == OSFProductInventoryCategory.Discount)
+                    && x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
+                    Tree selection = process.Orders[0].Selection; //always will be one in this BC
+                    //open questions in vf the productand sub comes together search for a  cse where we have a hardware to see how the element looks like
+                    // if crosseling or anything existing customer skip upon cs request for product
+                    selection.OsfKey = product.productOffering.id;
+                    //in VF booked contract installbase does not return the hardware as a  separated element
+                    selection.Children[0].Id = process.Orders[0].Selection.Children[0].Id;
+                    selection.Children[0].Children = new List<Tree>();
+                    
+                    services.ForEach(ser =>
+                    {
+                        Tree treeElement = new Tree(ser.id);
+                        treeElement.OsfKey = ser.productOffering.id;
+                        treeElement.Category = ser.category;
 
+                        if (process.Orders[0].ServicesRemoveList.Count > 0)
+                        {
+                            if (!process.Orders[0].ServicesRemoveList.Any(s => ser.id.Contains(s))) // if true dont add, the user wants one of his booked services removed
+                            {
+                                selection.Children[0].Children.Add(treeElement);
+                            }
+                        }else
+                        {
+                            selection.Children[0].Children.Add(treeElement);
+                        }
+                    });
 
+                    process.Orders[0].Selection = selection;
+                }
+                else
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfInstallbaseCustomerSearchProblem, "No products info from installbase");
+                }
 
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
@@ -120,7 +157,7 @@
                 //PRocessdto with one orderdto
                 // inside we will have product sub booked services PLUS services the user added
                 // call customersearch installbase NO GIGAKOMBI
-                
+
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling)
             {
@@ -130,14 +167,7 @@
                 // in the order that is VF call cutsomersearch installbase 
                 // map category, osfkeys, additional services 
                 //  call GK with both orderDTO
-                // add from GK response the services that needs to be added in the corresponding container (fixed, mobilepostpaid)
-
-
-
-
-
-
-                await this.LoadOsf(process.Orders);
+                // add from GK response the services that needs to be added in the corresponding container (fixed, mobilepostpaid)       
             }
 
 
@@ -260,7 +290,10 @@
                     this.logger.LogWarning("Epm container not found");
                 }
 
+               
+
                 order.Selection.BrandKey = order.BrandId;
+                order.Selection.ActivationType = order.ActivationType;
 
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
@@ -420,7 +453,7 @@
                         selection.Children[0].Children.RemoveAll(x => String.IsNullOrEmpty(x.OsfKey));
 
                         processedEndPoint = 2;
-                      // return products;
+                        // return products;
                     }
                 }
             }
@@ -430,9 +463,85 @@
                 throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
             }
 
-           // return null;
+            // return null;
         }
 
+       
+        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer)
+        {
+            try
+            {
+                Random rnd = new Random();
+                ProductInventory inventory = new ProductInventory();
+                CustomerRequestModel modelCS = new CustomerRequestModel()
+                {
+                    phoneNumber = customer.Contracts[0].Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
+                    givenName = customer.Firstname,
+                    familyName = customer.Surname,
+                    city = customer.Address.City,
+                    postalCode = customer.Address.Zip,
+                    birthDate = customer.Birthday?.ToString("yyyy-MM-dd"),
+                    correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
+                    originator = "easyportal",
+                };
+
+                InstalledBaseRequestModel modelIB = new InstalledBaseRequestModel()
+                {
+                    correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
+                    originator = "easyportal",
+                };
+
+                var processedEndPoint = 0;
+
+                var endPoint = "/search";
+                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                if (resp.Ok)
+                {
+                    CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
+
+                    //the possibilities are the customer might have a VF contract and  a kabel contract , find the vf one, also isnide the account[] we might have double info about 2 vf contracts
+                    // the good things is customerid is always the same in this two vf contracts
+                    Domain.CustomerSearchModels.Customer customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Mobile");
+
+                    if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
+                    {
+                        var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
+
+                        if (addressFromCustomerSearch != null)
+                        {
+                            customer.Address.Id = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                            customer.CustomerId = customerFromCustomerSearch.id;
+                            processedEndPoint = 1;
+                        }
+                    }
+                }
+
+                if (processedEndPoint == 1)
+                {
+                    endPoint = "/installedbase";
+                    modelIB.osfCustomerId = customer.CustomerId;
+                    var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
+                    if (respIB.Ok)
+                    {
+                        StreamReader reader = new StreamReader(respIB.Data as Stream);
+                        string json = reader.ReadToEnd();
+                        var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
+
+                        var productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
+                        inventory = productInventory;
+                        return inventory;
+                    }
+                }
+                return inventory;
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError($"Cannot load customer from installbase: {e}");
+                throw new EasyException(ErrorCodes.Container.Osf.OsfInstallbaseCustomerSearchProblem, e);
+            }
+        }
+
+    
         IOsfContainer InitializeContainer(OrderDTO order)
         {
             switch (order.BrandId)
