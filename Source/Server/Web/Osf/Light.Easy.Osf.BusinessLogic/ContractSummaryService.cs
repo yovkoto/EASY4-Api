@@ -94,11 +94,52 @@
                 ContractSummaryId = process.Id.ToString()
 
             };
-
-            if (process.isCrossSelling)//check for flag
+        
+            if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
             {
+                //1. call customersearch, installbase WITHOUT GIGAKOMBI
+                //2/ PRocessDTO with one OrderDTO --> no need to differentiate activationType
+                //3. important--> if within the OrderDTO we have a property like servicesRemove and length>0
+                //this will give us info that the user DOES NOT WANT some of its booked products which means do not map from installbase-skip
+                //from installbase add everything , there will be no additional services added by the user only  the option that he might have removed 
+                // on of his booked ones
+
+
+
+
+
+            }
+            else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
+            {
+                // call isntallbase again but mark only the services and add the new ones obviously the product sub will not be there 
+                // mark services only from installbase if the user deselected one of them - remove it 
+                // add the services the user have decided to add on his own too by the ui
+            }
+            else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
+            {
+                //PRocessdto with one orderdto
+                // inside we will have product sub booked services PLUS services the user added
+                // call customersearch installbase NO GIGAKOMBI
+                
+            }
+            else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling)
+            {
+                //the order that is not the bookedproduct osfkeys should come mapped from EPM
+                //if dsl --> epm
+                //if kabel or unity or tv or multibasket case kabel+tv -> do nothing will come mapped from easy3
+                // in the order that is VF call cutsomersearch installbase 
+                // map category, osfkeys, additional services 
+                //  call GK with both orderDTO
+                // add from GK response the services that needs to be added in the corresponding container (fixed, mobilepostpaid)
+
+
+
+
+
+
                 await this.LoadOsf(process.Orders);
             }
+
 
             foreach (var order in process.Orders)
             {
