@@ -173,7 +173,7 @@ metadata:
   labels:
     k8s-app: cleanup
 spec:
-  schedule: "0 5 * * *"
+  schedule: "0 6 * * *"
   jobTemplate:
     spec:
       template:
@@ -194,8 +194,6 @@ spec:
               mountPath: /usr/local
             image: ubuntu
             env:
-              - name: TZ
-                value: Europe/Berlin  
               - name: MSSQL_CLI_SERVER
                 valueFrom:
                   secretKeyRef:
