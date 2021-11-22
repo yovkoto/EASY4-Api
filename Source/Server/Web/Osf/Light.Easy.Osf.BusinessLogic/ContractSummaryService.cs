@@ -182,7 +182,7 @@
                 }
 
 
-                //this.svetlsmethodfor GK()
+                var responseGK = await this.LoadGigakombiEligibility(process.Customer, multiBasketForCrosseling);
 
             }
 
@@ -558,6 +558,7 @@
 
                         var productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
                         customer.PartyId = productInventory.partyId;
+                        customer.ProductInventoryIdFromInstallBase = productInventory.id;
                         inventory = productInventory;
                         return inventory;
                     }
@@ -571,11 +572,10 @@
             }
         }
 
-        async Task<List<IEnumerable<ProductDTO>>> LoadGigakombiEligibility(CustomerDTO customer, List<List<ProductDTO>> contracts)
+        async Task<List<IEnumerable<ProductDTO>>> LoadGigakombiEligibility(CustomerDTO customer, List<IEnumerable<ProductDTO>> contracts)
         {
             try
             {
-
                 var endPoint = "/bundle/eligibility";
 
                 var headerModel = new BundleRequestModel
@@ -585,119 +585,96 @@
                 };
 
                 var bodyModel = new BundleEligibilityRequestModel();
-                var offerContainer = new List<OfferContainerRequest>();
+                bodyModel.offerContainer = new List<OfferContainerRequest>();
+                var containers = new List<OfferContainerRequest>(); 
 
-                foreach (var o in orders)
+                contracts.ForEach(x =>
                 {
-                    var selection = o.Selection;
-                    var orderCustomer = order.Customer;
+                    if (x.ToList()[0].BrandKey == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.updateContract)
+                    {
+                        List<ProductDTO> basketExistingContract = x.ToList();
+                        ProductDTO product = basketExistingContract[0]; // for now it always will be one product existing
 
-                    var productLineCategory = string.Empty;
-                    if (order.BrandId == BrandKeys.Dsl)
-                    {
-                        productLineCategory = "Fixed";
-                    }
-                    else if (order.BrandId == BrandKeys.Vodafone)
-                    {
-                        productLineCategory = "Mobile_Postpaid";
-                    }
-                    else if (order.BrandId == BrandKeys.Cable)
-                    {
-                    };
+                        OfferContainerRequest container = new OfferContainerRequest();
+                        container.productLineCategory = OSFBookedContractCategory.MobilePostpaid;
+                        container.processContext = OSFGigakombiEligibilityContextType.ExistingContract;
+                        container.partyId = customer.PartyId; // partyid is present only in the bookedcontract
+                        container.tariff = product.OsfKey;
+                        container.tariffs = new List<string> { product.OsfKey };
+                        container.cartItemSkus = new List<string>();
+                        var cartItems = new List<string>();
+                        cartItems.Add(product.OsfKey); //according to the docu they want the product here too.....
+                        cartItems.AddRange(product.Options.Select(x => x.OsfKey));
 
-                    var cartItemSkus = new List<string>() { };
-                    cartItemSkus.AddRange(selection.Children[0].Children.Select(x => x.OsfKey));
-                    var ofc = new OfferContainerRequest()
+                        container.phoneNumber = customer.Contracts[0].Msisdn;
+                        container.serviceLineId = customer.ProductInventoryIdFromInstallBase;
+
+                        container.cartItemSkus = cartItems;
+
+                        containers.Add(container);
+                    }
+                    else if (x.ToList()[0].BrandKey == BrandKeys.Dsl && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
-                        productLineCategory = productLineCategory,
-                        processContext = o.ProcessContext, //"ILSBLU",//"ACQ"//???
-                        partyId = selection.PartyId,
-                        phoneNumber = orderCustomer?.Contracts[0]?.Msisdn,
-                        serviceLineId = selection.serviseLineId,
-                        serviceAddress = new ServiceAddress()
+                        List<ProductDTO> basketExistingContract = x.ToList();
+                        ProductDTO product = basketExistingContract[0]; // for now dsl does not offer multiple product select
+
+                        OfferContainerRequest container = new OfferContainerRequest();
+                        container.productLineCategory = OSFBookedContractCategory.DSL;
+                        container.processContext = OSFGigakombiEligibilityContextType.NewContract;
+                        container.partyId = null;
+                        container.tariff = product.OsfKey;
+                        container.tariffs = null;
+                        container.serviceAddress = new BundleEligibilityAddress()
                         {
-                            city = orderCustomer.Address.City,
-                            postCode = orderCustomer.Address.Zip,
-                            streetName = orderCustomer.Address.Street,
-                            streetNr = orderCustomer.Address.Nr,
-                            addressId = orderCustomer.Address.Id
-                        },
-                        //existingCustomerTASI = "",
-                        //existingCustomerTN = "",
-                        tariff = selection.OsfKey,
-                        tariffs = new List<string> { selection.OsfKey },
-                        cartItemSkus = cartItemSkus
-                    };
+                            city = customer.Address.City,
+                            postCode = customer.Address.Zip,
+                            streetName = customer.Address.Street,
+                            streetNr = customer.Address.Nr,
+                            locality = "Munchen", //????????
+                            addressId = customer.Address.Id
+                          
+                        };
+                        container.cartItemSkus = new List<string>();
+                        var cartItems = new List<string>();
+                        cartItems.Add(product.OsfKey);
+                        cartItems.Add(product.Hardware[0].OsfKey); //for now only 1 hardware  for dsl
+                        cartItems.AddRange(product.Options.Select(x => x.OsfKey));
+                        container.phoneNumber = customer.Contracts[0].Msisdn;
+                        container.serviceLineId = customer.ProductInventoryIdFromInstallBase;
 
-                    offerContainer.Add(ofc);
-                }
+                        container.cartItemSkus = cartItems;
 
-                if (offerContainer.Count() > 0)
-                {
-                    bodyModel.offerContainer = offerContainer;
+                        containers.Add(container);
+                    }
+                    else if (x.ToList()[0].BrandKey == BrandKeys.Cable && x.ToList()[0].ActivationType == EActivationType.actDefault)
+                    { //for now in this case where we do crosseling  kabel multibasekt case will not be possible cuz we will limit the GK UI
+                      // maybe in the future kabel multibcase should have the kip product as a third separated element
 
-                    var test = @"{
-""offerContainer"": [
-
-        {
-                            ""productLineCategory"": ""Mobile_PostPaid"",
-			""processContext"": ""ILSBLU"",
-			""partyId"": ""108715971"",
-			""tariff"": ""KRED5LOS"",
-			""tariffs"": [
-
-                ""KRED5LOS""
-			],
-			""cartItemSkus"": [
-
-                ""KRED5LOS"",
-				""KPROMO014"",
-				""KNRDEFJA"",
-				""KMESSAGE"",
-				""K24HATAV17"",
-				""KPOTVIEWER"",
-				""K5GFREE"",
-				""KPYPVIDEO""
-			],
-			""phoneNumber"": ""01712270611"",
-			""serviceLineId"": ""GSM1712270611""
-
-        },
-		{
-                            ""productLineCategory"": ""Fixed"",
-			""processContext"": ""ACQ"",
-			""tariff"": ""R708.2000000019-24"",
-			""serviceAddress"": {
-                                ""city"": ""Brühl"",
-				""postCode"": ""50321"",
-				""streetName"": ""Pingsdorferstr."",
-				""streetNr"": ""108""
-
-            },
-			""cartItemSkus"": [
-
-                ""R708.2000000019-24"",
-				""20090161_sub"",
-				""GS_DSL_50E[br]"",
-				""I1413I1410"",
-				""V1205TO""
-			]
-		}
-	]
-} ";
-                    //var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
-                    bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(test, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
-                    var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, settings.InstalledBase, endPoint, bodyModel);
-                    if (respBE.Ok)
+                        
+                    }
+                    else if (x.ToList()[0].BrandKey == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
-                        StreamReader reader = new StreamReader(respBE.Data as Stream);
-                        string json = reader.ReadToEnd();
-                        var respModel = JsonConvert.DeserializeObject<BundleEligibilityResponseModel>(json);
-
-                        var oCtariffs = respModel.offerContainer.Select(x => x.tariff);
 
                     }
+                });
+
+                bodyModel.offerContainer = containers;
+
+
+                //var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
+                //bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
+                var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, settings.InstalledBase, endPoint, bodyModel);
+                if (respBE.Ok)
+                {
+                    StreamReader reader = new StreamReader(respBE.Data as Stream);
+                    string json = reader.ReadToEnd();
+                    var respModel = JsonConvert.DeserializeObject<BundleEligibilityResponseModel>(json);
+
+                    var oCtariffs = respModel.offerContainer.Select(x => x.tariff);
                 }
+
+                return contracts;
+
             }
 
             catch (Exception e)
@@ -732,9 +709,12 @@
                 selection.Children[0].Id = bookedContract.Selection.Children[0].Id;
                 selection.Children[0].Children = new List<Tree>();
 
-                if (bookedContract.ServicesRemoveList.Count > 0 && bookedContract.ServicesRemoveList[0] == "")
+                if (bookedContract.ServicesRemoveList != null)
                 {
-                    bookedContract.ServicesRemoveList = new List<string>();
+                    if (bookedContract.ServicesRemoveList.Count > 0 && bookedContract.ServicesRemoveList[0] == "")
+                    {
+                        bookedContract.ServicesRemoveList = new List<string>();
+                    }
                 }
 
                 services.ForEach(ser =>
@@ -743,9 +723,16 @@
                     treeElement.OsfKey = ser.productOffering.id;
                     treeElement.Category = ser.category;
 
-                    if (bookedContract.ServicesRemoveList.Count > 0)
+                    if (bookedContract.ServicesRemoveList!=null)
                     {
-                        if (!bookedContract.ServicesRemoveList.Any(s => ser.id.Contains(s))) // if true dont add, the user wants one of his booked services removed
+                        if (bookedContract.ServicesRemoveList.Count > 0)
+                        {
+                            if (!bookedContract.ServicesRemoveList.Any(s => ser.id.Contains(s))) // if true dont add, the user wants one of his booked services removed
+                            {
+                                selection.Children[0].Children.Add(treeElement);
+                            }
+                        }
+                        else
                         {
                             selection.Children[0].Children.Add(treeElement);
                         }
@@ -753,7 +740,7 @@
                     else
                     {
                         selection.Children[0].Children.Add(treeElement);
-                    }
+                    }             
                 });
 
                 bookedContract.Selection = selection;
@@ -841,14 +828,14 @@
 
                 var productVfOSFkey = "";
 
-                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
+                if (container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)))
                 {
                     productVfOSFkey = product.OsfKey;
                 }
 
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    await csProduct.ApplyPcat(index,csOrder, (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(index,csOrder, container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling ))? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
                 }
                 else
                 {                                

@@ -129,6 +129,12 @@
         public static string Discount = "Dsicount";
     }
 
+    public class OSFGigakombiEligibilityContextType
+    {
+        public static string ExistingContract = "ILSBLU";
+        public static string NewContract = "ACQ";
+    }
+
     public interface IOsfDiscount : IOsfItem, IOsfWithPrice
     { 
         
