@@ -8,15 +8,15 @@
     {
         public void Configure(EntityTypeBuilder<ProductHardware> builder)
         {
-            builder.ToTable(nameof(ProductHardware), Brand.Schema);
+            builder.ToTable(nameof(ProductHardware), Brand.Schema).HasKey(x => x.Id);
 
-            builder.HasKey(x => x.Id);
-
-            builder.Property(x => x.Id)
-                   .ValueGeneratedOnAdd();
+            builder.Property(x => x.Id).ValueGeneratedOnAdd();
 
             builder.Property(x => x.HardwareId)
                 .IsRequired(false);
+
+            builder.HasOne(x => x.Hardware).WithMany().HasForeignKey(x => x.HardwareId);
+            builder.HasOne(x => x.Product).WithMany(x => x.ProductHardware).HasForeignKey(x => x.ProductId);
 
             builder.HasMany(x => x.OptionMaps)
                    .WithOne(x => x.ProductHardware)
