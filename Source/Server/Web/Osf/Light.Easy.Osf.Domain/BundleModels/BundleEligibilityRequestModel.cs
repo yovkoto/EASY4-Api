@@ -59,5 +59,4 @@
         public string existingCustomerTN { get; set; }
 
     }
-
 }

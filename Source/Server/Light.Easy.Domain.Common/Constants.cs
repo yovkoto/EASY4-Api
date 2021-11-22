@@ -80,6 +80,7 @@
                     public static string OsfAuthorizeProblems = "7x0600007-500";
                     public static string OsfNullResponse = "7x0600008-500";
                     public static string OsfInstallbaseCustomerSearchProblem = "7x0600009-500";
+                    public static string OsfGigakombiEligibilityProblem = "7x0600010-500";
                 }
 
                 public static class Otelo
