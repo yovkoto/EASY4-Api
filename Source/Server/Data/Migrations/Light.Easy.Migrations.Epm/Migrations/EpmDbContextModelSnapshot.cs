@@ -83,7 +83,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Key")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(40)");
 
                     b.Property<int?>("MonthlyFee")
                         .HasColumnType("int");

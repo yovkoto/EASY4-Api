@@ -15,6 +15,8 @@
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
 
+            builder.Property(x => x.Key).HasColumnType("varchar(40)");
+
             builder.HasOne(x => x.Brand)
                    .WithMany(x => x.Options)
                    .HasForeignKey(x => x.BrandId);
