@@ -76,29 +76,39 @@
                 //in vodafone exsiting customer booked contract product and sub are in one element, howevere CS wants the hardware as a separated xml element
                 // probably in dsl or kabel booked contracts from isntallbase the hardware is a separated element
                 var p = new ProductDTO();
-                p.OsfKey = selection.OsfKey;
-
-                var h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));         
-                p.Hardware = new List<HardwareDTO>();
+                if (selection.OsfKey == null) // VVLTW this info does not come from installbase fetch it from epm
+                {
+                    p = MappingProfile.MapperInstance.Map<ProductDTO>(await this.productService.GetByKey(selection.Id));
+                }
+                else
+                {
+                    p.OsfKey = selection.OsfKey;
+                }
+               
+                var h = new HardwareDTO();
+                h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
+                p.Hardware = new List<HardwareDTO>();              
                 p.Hardware.Add(h);
+                p.Options = new List<OptionDTO>();
 
                 foreach (var c in selection.Children[0].Children)
-                {
-                    p.Options = new List<OptionDTO>();
-                   
-                    foreach (var serv in c.Children)
+                {                  
+                    var option = new OptionDTO();
+                    if (c.OsfKey == null) //vvltw additional service selected by the user
                     {
-                        var option = new OptionDTO();
-                        option.OsfKey = serv.OsfKey;
-
-                        if (serv.OsfKey != null)
-                        {
-                            p.Options.Add(option);
-                        }
+                        option = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(c.Id));
                     }
-
-                    products.Add(p);
-                }         
+                    else
+                    {
+                        option.OsfKey = c.OsfKey;
+                    }
+                    
+                    if (option.OsfKey != null) // not present both in isntallbase or EPM
+                    {
+                        p.Options.Add(option);
+                    }
+                }
+                products.Add(p);
             }
             else
             {

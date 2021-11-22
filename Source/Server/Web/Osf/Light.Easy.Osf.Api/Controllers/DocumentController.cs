@@ -568,6 +568,7 @@
 
                 if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
                 {
+                    context.model.Orders[0].Customer = context.model.Customer;
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model.Orders[0]);
                 }
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only

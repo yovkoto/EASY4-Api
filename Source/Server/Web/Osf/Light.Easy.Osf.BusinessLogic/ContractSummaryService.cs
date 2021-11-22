@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -119,6 +120,11 @@
                     //in VF booked contract installbase does not return the hardware as a  separated element
                     selection.Children[0].Id = process.Orders[0].Selection.Children[0].Id;
                     selection.Children[0].Children = new List<Tree>();
+
+                    if (process.Orders[0].ServicesRemoveList.Count > 0 && process.Orders[0].ServicesRemoveList[0] == "")
+                    {
+                        process.Orders[0].ServicesRemoveList = new List<string>();
+                    }
                     
                     services.ForEach(ser =>
                     {
@@ -126,7 +132,7 @@
                         treeElement.OsfKey = ser.productOffering.id;
                         treeElement.Category = ser.category;
 
-                        if (process.Orders[0].ServicesRemoveList.Count > 0)
+                        if (process.Orders[0].ServicesRemoveList.Count > 0 )
                         {
                             if (!process.Orders[0].ServicesRemoveList.Any(s => ser.id.Contains(s))) // if true dont add, the user wants one of his booked services removed
                             {
@@ -151,6 +157,46 @@
                 // call isntallbase again but mark only the services and add the new ones obviously the product sub will not be there 
                 // mark services only from installbase if the user deselected one of them - remove it 
                 // add the services the user have decided to add on his own too by the ui
+                //  in this case the booked  services will not be there , but new ones selected from user will be 
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
+                if (productInventory.products.Count > 0)
+                {
+                    var services = productInventory.products.Where(x => (x.category == OSFProductInventoryCategory.Option || x.category == OSFProductInventoryCategory.Discount)
+                     && x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
+
+                    //dont map product or hardware(DSL only)
+                    // in this case the booked products osfkeys will come from installbase, the ones the user has selected manually osfkeys will come from EPM
+                    // product  osfkeys comes from EPM
+
+                    Tree selection = process.Orders[0].Selection; //always will be one in this BC              
+                    
+
+                    if (process.Orders[0].ServicesRemoveList.Count > 0 && process.Orders[0].ServicesRemoveList[0] == "")
+                    {
+                        process.Orders[0].ServicesRemoveList = new List<string>();
+                    }
+
+                    services.ForEach(ser =>
+                    {
+                        Tree treeElement = new Tree(ser.id);
+                        treeElement.OsfKey = ser.productOffering.id;
+                        treeElement.Category = ser.category;
+
+                        if (process.Orders[0].ServicesRemoveList.Count > 0)
+                        {
+                            if (!process.Orders[0].ServicesRemoveList.Any(s => ser.id.Contains(s))) // if true dont add, the user wants one of his booked services removed
+                            {
+                                selection.Children[0].Children.Add(treeElement);
+                            }
+                        }
+                        else
+                        {
+                            selection.Children[0].Children.Add(treeElement);
+                        }
+                    });
+
+                    process.Orders[0].Selection = selection;
+                }
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
             {
@@ -174,8 +220,8 @@
             foreach (var order in process.Orders)
             {
                 var container = this.InitializeContainer(order);
-
-                await this.Process(container, order);
+             
+                await this.Process(container, order,process.eEasy3LogicalBusinessCasesForCS);
 
                 this.result.cs.AddContainer(container);
             }
@@ -294,6 +340,7 @@
 
                 order.Selection.BrandKey = order.BrandId;
                 order.Selection.ActivationType = order.ActivationType;
+                
 
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
@@ -598,7 +645,7 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        async Task Process(IOsfContainer container, OrderDTO order)
+        async Task Process(IOsfContainer container, OrderDTO order, EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
         {
 
             this.basket = this.LoadBasket(order);
@@ -612,9 +659,16 @@
 
                 var csProduct = this.InitializeProduct(container);
 
+                var productVfOSFkey = "";
+
+                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
+                {
+                    productVfOSFkey = product.OsfKey;
+                }
+
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    await csProduct.ApplyPcat(index,csOrder, product.OsfKey + product.Hardware[0].OsfKey, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(index,csOrder, (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
                 }
                 else
                 {                                
@@ -622,9 +676,11 @@
                 }
 
                 var csHardware = this.InitializeHardware(container);
-
-                await csHardware.ApplyPcat(index,csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime,null,false,null);
-
+                if(container.GetContainerType() != EOsfContainerType.Mobile)
+                {
+                    await csHardware.ApplyPcat(index, csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                }
+               
                 if (product.Options != null)
                 {
 
@@ -989,7 +1045,7 @@
                 if (item is IOsfItem)
                 {
                     var i = item as IOsfItem;
-                    i.Name = pcat.Name;
+                    i.Name = pcat.DisplayNameCommunication;
                     i.Key = osfKey;
                 }
 
@@ -1027,7 +1083,16 @@
 
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                     {
-                        i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
+                        //if(orderDTO.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
+                        //{
+                        //    i.TechType = orderDTO.Selection.Id + orderDTO.Selection.Children[0].Id;
+                        //}
+                        //else
+                        //{
+                        //    i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
+                        //}
+                        i.TechType = osfKey;
+                   
                         i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                     }
                     else
@@ -1049,7 +1114,14 @@
                     var i = item as IOsfOption;
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                     {
-                        i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
+                        //if (orderDTO.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
+                        //{
+                        //    i.TechType = "";
+                        //}
+
+                        i.TechType = osfKey;
+
+                        //i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
                         i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
                 }
