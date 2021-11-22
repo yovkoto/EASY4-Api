@@ -19,14 +19,7 @@ namespace Light.Easy.Unity.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new[] {
-                    typeof(AvailabilityUnityRequestConsumer),
-                    }, profileAssemblyMarkerTypes:
-                    typeof(AvailabilityProfile),
-                    definitions: new[]
-                    {
-                        (typeof(UnityCacheCleanConsumer), typeof(UnityCacheCleanConsumerDefinition))
-                    });
+            this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
 
             services.Configure<UnitySettings>(this.configuration.GetSection(nameof(UnitySettings)));
 

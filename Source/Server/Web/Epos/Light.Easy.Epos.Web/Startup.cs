@@ -20,11 +20,7 @@ namespace Light.Easy.Epos.Web
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new Type[] {
-                    typeof(EposRequestConsumer),
-                    typeof(EposCheckResponseConsumer),
-                    typeof(SaveToFtpConsumer) },
-                new Type[] { typeof(EposStateMachine) });
+            this.ConfigureServicesBase(services);
 
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 

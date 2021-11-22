@@ -27,12 +27,7 @@ namespace Light.Trustlight.Web.Log
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, new List<Type> {
-                typeof(LogWebRequestConsumer),
-                typeof(LogJournalConsumer),
-                typeof(ForwardMessageConsumer)
-            },
-            profileAssemblyMarkerTypes: typeof(LogProfile));
+            this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(LogProfile));
 
             services
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
