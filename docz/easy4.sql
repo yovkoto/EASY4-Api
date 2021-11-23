@@ -510,7 +510,7 @@ easy4prodadm
 -- alter table [easy4azure].[easy4_test].epm.product add monthlyFee int null;
 -- select * from [easy4azure].[easy4_test].epm.ProductFamily
 
-DECLARE @brandId int = 2;
+DECLARE @brandId int = 1; -- 2 is otelo !!!
 
 DELETE o
 FROM [easy4prod].[easy4_prod].epm.[OptionMap] o
