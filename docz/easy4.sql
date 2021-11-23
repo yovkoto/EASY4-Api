@@ -562,14 +562,15 @@ inner join [easy4prod].[easy4_prod].epm.producthardware as h on h.productId = pt
 where ps.brand_id = @brandId;
 
 insert into [easy4prod].[easy4_prod].epm.optionexclude(optionId, excludeId)
-select os.id, oe.id
+select distinct
+	os.id, oe.id
 from [sql1\sql1].[otelo_raw].dbo.epm_act_service_exclude as e
 inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service as ss on ss.l_id = e.service_id
 inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service as se on se.l_id = e.exclude_service_id
 inner join [easy4prod].[easy4_prod].epm.[option] as os on os.[key] = ss.l_key
 inner join [easy4prod].[easy4_prod].epm.[option] as oe on oe.[key] = se.l_key
 where 
-		1 = 1 
+	1 = 1 
 	and ss.brand_id = @brandId
 	and se.brand_id = @brandId;
 
