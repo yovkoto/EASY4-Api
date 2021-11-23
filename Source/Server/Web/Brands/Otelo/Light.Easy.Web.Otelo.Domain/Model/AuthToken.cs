@@ -77,6 +77,11 @@
 
             EasyConnection config = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
+            if (string.IsNullOrEmpty(customer.Password))
+            {
+                throw new EasyException(ErrorCodes.Customer.PasswordEmpty);
+            }
+
             r.Model = customer.Type == Easy.Domain.Common.Enums.ECustomerLoginType.password ?
                 new AuthTokenRequestData()
                 {

@@ -17,10 +17,11 @@
 
         public int CreditDebitType { get; set; }
 
-        public virtual Brand Brand { get; set; }
         public int FamilyId { get; set; }
 
         public virtual ProductFamily Family { get; set; }
+
+        public virtual Brand Brand { get; set; }
 
         /// <summary>
         /// demo filed for bulk operations
@@ -41,21 +42,5 @@
 
         [JsonIgnore]
         public int? ActivationFee { get; set; }
-
-        //todo: move objects to EPM.Domain
-        /*
-        [NotMapped]
-        public FeeDTO ActivationPrice
-        {
-            get
-            {
-                return new FeeDTO(this.ActivationFee ?? 0);
-            }
-            set
-            {
-                this.ActivationFee = value.price;
-            }
-        }
-        */
     }
 }

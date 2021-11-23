@@ -114,7 +114,13 @@
                 };
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
-                    order.Mnp.Msisdn = data.Mnp.PortingNumber;
+                {
+                    /*
+                        2021-11-19 sm for belatedPorting maybe the customer will wish a new number, if not remains the same
+                     */
+                    if (!string.IsNullOrEmpty(data.Mnp.PortingNumber))
+                        order.Mnp.Msisdn = data.Mnp.PortingNumber;
+                }
 
                 if (data.Mnp.DifferentCustomer)
                 {

@@ -100,6 +100,7 @@
                 public static string AtuhTokenExpired = "4x0000003-401";
                 public static string CustomerBooked = "4x0000004-500";
                 public static string CustomerBookable = "4x0000005-500";
+                public static string PasswordEmpty = "4x0000006-400";
             }
 
             public static class Booking
