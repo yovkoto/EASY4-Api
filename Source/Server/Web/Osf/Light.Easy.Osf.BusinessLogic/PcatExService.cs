@@ -11,6 +11,7 @@
     using Newtonsoft.Json;
     using System;
     using System.IO;
+    using System.Text;
     using System.Threading.Tasks;
 
     internal class PcatExService : IPcatExService
@@ -67,24 +68,25 @@
                 {
                     bool isNewVersion = false;
                     string versionsStr = string.Empty;
-                    var versionKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatVersion}:{model.osfChannel.ToLower()}";
+                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatVersion}:{model.osfChannel.ToLower()}.json";
+                    string versionFilePath = Path.Combine("Data", versionFileName);
                     var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
 
-                    PcatExResponseModel versionKeyValue = await this.cache.GetObjectAsync<PcatExResponseModel>(versionKey);
-                    if (versionKeyValue == null)
+                    if (!File.Exists(versionFilePath))
                     {
                         isNewVersion = true;
                     }
                     else
                     { //to do change with linq join
+                        PcatExResponseModel versionKeyValue = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFileName, Encoding.Default));
                         foreach (var versionResp in versions.ExportCatalogResponse.versions)
                         {
-                            foreach (var versionCash in versionKeyValue.ExportCatalogResponse.versions)
+                            foreach (var localVersion in versionKeyValue.ExportCatalogResponse.versions)
                             {
-                                if (String.Equals(versionResp.stack.ToString(), versionCash.stack.ToString())
-                                    && !String.Equals(versionResp.interface_version.ToString(), versionCash.interface_version.ToString()))
+                                if (string.Equals(versionResp.stack.ToString(), localVersion.stack.ToString(), StringComparison.OrdinalIgnoreCase)
+                                    && !string.Equals(versionResp.date.ToString(), localVersion.date.ToString(), StringComparison.OrdinalIgnoreCase))
                                 {
-                                    versionsStr += $"stack:{versionResp.stack} version:{versionResp.interface_version}";
+                                    versionsStr += $"stack:{versionResp.stack} version:{versionResp.date}";
                                     isNewVersion = true;
                                 }
                             }
@@ -115,14 +117,14 @@
 
                             if (savedFile)
                             {
-                                var isVersionWiritten = await this.cache.SetObjectAsyncResult(versionKey, versions);
+                                File.WriteAllText(versionFilePath, JsonConvert.SerializeObject(versions));
                                 var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
 
                                 await this.cache.RemoveAsync(PCatService.CacheProductsKey);
                                 this.logger.LogInformation("Cleared products cache");
 
                                 this.logger.LogInformation("Export PCAT success");
-                                if (isVersionWiritten && isFileWritten)
+                                if (isFileWritten)
                                 {
                                     resp.Raw = $"Done {versionsStr}";
                                     resp.Ok = true;
