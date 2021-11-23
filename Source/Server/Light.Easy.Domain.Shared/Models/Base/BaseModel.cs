@@ -18,6 +18,12 @@ namespace Light.Easy.Domain.Shared.Models.Base
 
         public bool IsHardware { get; set; }
 
+        public string PartyId { get; set; }
+
+        public string serviseLineId { get; set; }
+
+        public string tariff { get; set; }
+
         public EActivationType ActivationType { get; set; }
     }
 }

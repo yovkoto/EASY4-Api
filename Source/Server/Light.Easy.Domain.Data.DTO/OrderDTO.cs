@@ -25,6 +25,8 @@
         /// </summary>
         public string BrandId { get; set; }
 
+        public string ProcessContext { get; set; }
+
         /// <summary>
         /// The category of the booked product <see cref="CatKeys"/>
         /// </summary>
