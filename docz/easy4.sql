@@ -518,7 +518,7 @@ INNER JOIN [easy4prod].[easy4_prod].epm.productHardware ph on ph.id = o.productH
 INNER JOIN [easy4prod].[easy4_prod].epm.Product p on p.id = ph.productId
 where p.brandId = @brandId;
 
-delete from [easy4prod].[easy4_prod].epm.optionexclude where seriveId in (select id from [easy4prod].[easy4_prod].epm.[option] where brandId = @brandId);
+delete from [easy4prod].[easy4_prod].epm.optionexclude where OptionId in (select id from [easy4prod].[easy4_prod].epm.[option] where brandId = @brandId);
 delete from [easy4prod].[easy4_prod].epm.[ProductHardware] where productId in (select id from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId);
 delete from [easy4prod].[easy4_prod].epm.[ProductProperty] where productId in (select id from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId);
 delete from [easy4prod].[easy4_prod].epm.[hardware] where brandId  = @brandId;
