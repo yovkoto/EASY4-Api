@@ -65,6 +65,14 @@
 
                 bool hasOrders = existing.Orders != null && existing.Orders.Count > 0;
 
+                // ToDo: check why - losing mnp Id
+                // ToDo: check why type gets lost too
+                // 2021-11-23 sm preserves the mnp id 
+                if (existing.Orders != null && existing.Orders.Count > 0 && process.Orders.Count > 0 && process.Orders[0].Mnp != null)
+                {
+                    process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(0).Mnp.Id;
+                }
+
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
                 this.bookingReposiotry.ClearChangeTracker();

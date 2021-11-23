@@ -182,7 +182,7 @@
                 }
 
 
-                var responseGK = await this.LoadGigakombiEligibility(process.Customer, multiBasketForCrosseling);
+                //var responseGK = await this.LoadGigakombiEligibility(process.Customer, multiBasketForCrosseling);
 
             }
 

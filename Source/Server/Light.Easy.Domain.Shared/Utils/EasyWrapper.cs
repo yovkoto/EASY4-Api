@@ -131,7 +131,10 @@
             {
                 ContainerContext.Current.Logger.Error((Exception)ex, ex.Message);
 
-                e = new EasyException(ex);
+                if (ex.InnerException != null && ex.InnerException.GetType() == typeof(EasyException))
+                    e = (EasyException)ex.InnerException;
+                else 
+                    e = new EasyException(ex);
             }
 
             if (e != null)

@@ -605,6 +605,8 @@ select * from easy4_raw.epm.osfpropertymap;
 */
 
 
+/* end tranferr */
+
 update easy4_raw.epm.osfpropertymap set sourcetypeid = 1 where id = 3;
 
 update easy4_raw.epm.product set osfkey = 'R708.2000000019-24' where [key] = 'PK_INTP_DSL100_1016';

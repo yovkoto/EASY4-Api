@@ -24,5 +24,9 @@
         public DateTime? PortingDate { get; set; }
 
         public bool Consent { get; set; }
+
+        public Guid OrderId { get; set; }
+
+        public int Id { get; set; }
     }
 }
