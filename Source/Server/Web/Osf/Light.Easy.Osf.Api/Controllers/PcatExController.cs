@@ -5,6 +5,7 @@
     using Light.Easy.Osf.Domain.PCat;
     using Light.Easy.Osf.Domain.PcatEx;
     using Microsoft.AspNetCore.Mvc;
+    using Newtonsoft.Json;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -68,15 +69,26 @@
         }
 
         [HttpGet(GetCatalogUrl)] //catalog
-        public AllExportCatalogResponseModel Catalog([FromQuery] PcatExVersionRequestModel model)
+        public async Task<IActionResult> Catalog([FromQuery] PcatExVersionRequestModel model)
         {
-            var res = this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower()).Result;
+            var res = await this.service.GetCatalog(model, PathSeparator + GetCatalogUrl.ToLower());
             //if (res.Error != null)
             //{
             //    return StatusCode(res.Error.Status, res.Error.Detail.Text);
             //}
             //return Ok(res.Data as PcatExCatalogResponseModel);
-            return res;
+            string fileName = "pcat.json";
+
+            if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
+            {
+                fileName = Domain.Constants.OsfChannels.RetailFileName;
+            }
+            else if (model.osfChannel == Domain.Constants.OsfChannels.Telesales)
+            {
+                fileName = Domain.Constants.OsfChannels.Telesales;
+            }
+
+            return File(System.Text.Encoding.Default.GetBytes(JsonConvert.SerializeObject(res)), "application/octet-stream", fileName);
         }
 
 

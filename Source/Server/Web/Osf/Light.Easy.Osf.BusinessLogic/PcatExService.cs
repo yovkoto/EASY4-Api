@@ -49,7 +49,7 @@
             AllExportCatalogResponseModel result = await this.cache.GetObjectAsync<AllExportCatalogResponseModel>(pcatFileKey);
             if (result == null)
             {
-                string fileName = model.osfChannel == Domain.Constants.OsfChannels.Telesales ? Domain.Constants.OsfChannels.TelesalesFileName : Domain.Constants.OsfChannels.Retail;
+                string fileName = model.osfChannel == Domain.Constants.OsfChannels.Telesales ? Domain.Constants.OsfChannels.TelesalesFileName : Domain.Constants.OsfChannels.RetailFileName;
                 result = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(File.ReadAllText(Path.Combine("Data", fileName)));
                 await this.cache.SetObjectAsync(pcatFileKey, result);
             }
