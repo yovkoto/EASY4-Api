@@ -510,7 +510,7 @@ easy4prodadm
 -- alter table [easy4azure].[easy4_test].epm.product add monthlyFee int null;
 -- select * from [easy4azure].[easy4_test].epm.ProductFamily
 
-DECLARE @brandId int = 2;
+DECLARE @brandId int = 1;
 
 DELETE o
 FROM [easy4prod].[easy4_prod].epm.[OptionMap] o
@@ -518,6 +518,7 @@ INNER JOIN [easy4prod].[easy4_prod].epm.productHardware ph on ph.id = o.productH
 INNER JOIN [easy4prod].[easy4_prod].epm.Product p on p.id = ph.productId
 where p.brandId = @brandId;
 
+delete from [easy4prod].[easy4_prod].epm.optionexclude where seriveId in (select id from [easy4prod].[easy4_prod].epm.[option] where brandId = @brandId);
 delete from [easy4prod].[easy4_prod].epm.[ProductHardware] where productId in (select id from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId);
 delete from [easy4prod].[easy4_prod].epm.[ProductProperty] where productId in (select id from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId);
 delete from [easy4prod].[easy4_prod].epm.[hardware] where brandId  = @brandId;
@@ -560,8 +561,19 @@ inner join [easy4prod].[easy4_prod].epm.[option] ot on ot.[key] = os.l_key colla
 inner join [easy4prod].[easy4_prod].epm.producthardware as h on h.productId = pt.id and h.hardwareId = st.id
 where ps.brand_id = @brandId;
 
+insert into [easy4prod].[easy4_prod].epm.optionexclude(optionId, excludeId)
+select os.id, oe.id
+from [sql1\sql1].[otelo_raw].dbo.epm_act_service_exclude as e
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service as ss on ss.l_id = e.service_id
+inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service as se on se.l_id = e.exclude_service_id
+inner join [easy4prod].[easy4_prod].epm.[option] as os on os.[key] = ss.l_key
+inner join [easy4prod].[easy4_prod].epm.[option] as oe on oe.[key] = se.l_key
+where 
+		1 = 1 
+	and ss.brand_id = @brandId
+	and se.brand_id = @brandId;
 
-
+-- check
 select p.name, s.name, ss.name, p.businesscase_id, p.activationtype_id, pss.*
 from otelo_raw..epm_act_product_sub_service as pss
 inner join otelo_raw..epm_act_product_sub as ps on ps.l_id = pss.product_sub_id
@@ -570,11 +582,7 @@ inner join otelo_raw..epm_act_sub as s on s.l_id = ps.sub_id
 inner join otelo_raw..epm_act_service as ss on ss.l_id = pss.service_id
 where 
 		1 = 1 
-	and p.brand_id = 2;
-
-update 
-
-	select * from [easy4_raw].epm.product;
+	and p.brand_id = @brandId;
 /* end transfer */
 
 select * from [easy4_raw].epm.[option];
@@ -603,8 +611,6 @@ update easy4_raw.epm.hardware set osfkey = '20090148_sub' where [key] = '2009014
 update easy4_raw.epm.[option] set osfkey = 'V1200TO' where [key] = 'V1200';
 update easy4_raw.epm.[option] set osfkey = 'V1206TO' where [key] = 'V1206';
 update easy4_raw.epm.[option] set osfkey = 'I1413I1410' where [key] = 'xxx';
-sku
-"V1200TO"
 
 select newid();
 select a.tan, p.* 
