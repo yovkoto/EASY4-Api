@@ -510,7 +510,7 @@ easy4prodadm
 -- alter table [easy4azure].[easy4_test].epm.product add monthlyFee int null;
 -- select * from [easy4azure].[easy4_test].epm.ProductFamily
 
-DECLARE @brandId int = 1;
+DECLARE @brandId int = 1; -- 2 is otelo !!!
 
 DELETE o
 FROM [easy4prod].[easy4_prod].epm.[OptionMap] o
@@ -573,7 +573,7 @@ where
 	and ss.brand_id = @brandId
 	and se.brand_id = @brandId;
 
--- check
+
 select p.name, s.name, ss.name, p.businesscase_id, p.activationtype_id, pss.*
 from otelo_raw..epm_act_product_sub_service as pss
 inner join otelo_raw..epm_act_product_sub as ps on ps.l_id = pss.product_sub_id
@@ -583,7 +583,7 @@ inner join otelo_raw..epm_act_service as ss on ss.l_id = pss.service_id
 where 
 		1 = 1 
 	and p.brand_id = @brandId;
-/* end transfer */
+
 
 select * from [easy4_raw].epm.[option];
 select * from easy4_raw.epm.osfpropertymap;

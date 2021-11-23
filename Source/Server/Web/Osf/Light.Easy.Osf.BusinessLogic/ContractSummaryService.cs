@@ -349,153 +349,6 @@
             return null;
         }
 
-        async Task LoadOsf(List<OrderDTO> orders)
-        {
-            try
-            {
-                //take customer information from default order - main contract
-                var order = orders.Where(x => x.ActivationType == Easy.Domain.Common.Enums.EActivationType.actDefault).First();
-                var orderUpdate = orders.Where(x => x.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract).First();//only one order with 8
-
-                //var osf = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.OSF).FirstOrDefault();
-                CustomerRequestModel modelCS = new CustomerRequestModel()
-                {
-                    phoneNumber = order.Customer?.Contracts[0]?.Msisdn, //order.Customer?.MobilePhone?.ToString(),
-                    givenName = order.Customer?.Firstname?.ToString(),
-                    familyName = order.Customer?.Surname?.ToString(),
-                    city = order.Customer?.Address?.City?.ToString(),
-                    postalCode = order.Customer?.Address?.Zip?.ToString(),
-                    birthDate = order.Customer?.Birthday?.ToString("yyyy-MM-dd"),
-                    correlationId = "123456789",//new Guid().ToString(),
-                    originator = "easyportal",
-                };
-
-                InstalledBaseRequestModel modelIB = new InstalledBaseRequestModel()
-                {
-                    correlationId = "123456789", //new Guid().ToString(),
-                    originator = "easyportal",
-                };
-
-                var processedEndPoint = 0;
-
-                var endPoint = "/search";
-                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
-                if (resp.Ok)
-                {
-                    CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
-                    var contractMedium = respModel.customers?.First()?.contactMedium.First();
-                    if (contractMedium != null)
-                    {
-                        var orderCustomer = order.Customer;
-                        if (contractMedium.mediumType == nameof(orderCustomer.Address))
-                        {
-                            orderCustomer.Address.Id = contractMedium.characteristic?.ToList().Select(x => x.id).First();
-                            orderCustomer.CustomerId = respModel.customers?.First().id;
-                            processedEndPoint = 1;
-
-                        }
-                    }
-                }
-
-                if (processedEndPoint == 1)
-                {
-                    endPoint = "/installedbase";
-                    modelIB.osfCustomerId = order.Customer.CustomerId;
-                    var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
-                    if (respIB.Ok)
-                    {
-                        StreamReader reader = new StreamReader(respIB.Data as Stream);
-                        string json = reader.ReadToEnd();
-                        var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
-
-                        var productInventory = respModel.productInventory.ToList()?.First();
-                        var partyId = respModel.productInventory.ToList()?.First().partyId;
-                        // put in cash whole whole productInventory
-
-                        var selection = orderUpdate.Selection;
-                        List<ProductDTO> products = new List<ProductDTO>();
-
-                        //section 
-                        var section_tarif = selection.Id;
-                        var section_child_sub = selection.Children[0].Id;
-                        var iB_section_tarif = $"{section_tarif}{section_child_sub}";
-
-                        var IB_products_all = productInventory.products
-                            .Where(x => x.productOffering != null);
-
-                        var IB_products = IB_products_all
-                            .Where(x => x.productOffering.contractSummaryVisibility);
-
-                        var IB_section = IB_products
-                            .Where(x => x.category == "Tariff"
-                                        && x.id == iB_section_tarif)
-                        .FirstOrDefault();
-
-                        var IB_section_osfKey = IB_section.productOffering.id;
-
-                        selection.OsfKey = IB_section_osfKey.Substring(0, IB_section_osfKey.Length - section_child_sub.Length);
-                        selection.Category = IB_section.category;
-                        selection.Children[0].OsfKey = IB_section_osfKey.Substring(IB_section_osfKey.Length - section_child_sub.Length, section_child_sub.Length);
-
-
-                        var query =
-                            (
-                               from ib in IB_products
-                               join s in selection.Children[0].Children on ib.id equals s.Id
-                               where ib.id == s.Id
-                               select new { s, ib }
-                            ).Select(result =>
-                              {
-                                  result.s.Category = result.ib.category;
-                                  result.s.OsfKey = result.ib.productOffering.id;
-                                  return result;
-                              }).ToList();
-
-
-                        var newPoducts =
-                            from c in IB_products.ToList()
-                            join p in query on c.id equals p.ib.id into ps
-                            //from p in ps.DefaultIfEmpty()
-                            where ps.Count() == 0
-                            select new Tree()
-                            {
-                                Id = c.id,
-                                Children = null,
-                                OsfKey = c.productOffering.id,
-                                Category = c.category,
-                                BusinessUnitId = null,
-                                IsHardware = false
-                            };
-
-                        //var newPoducts = IB_products.ToList()
-                        //    .Select(x => new Tree()
-                        //    {
-                        //        Id = x.id,
-                        //        Children = null,
-                        //        OsfKey = x.productOffering.id,
-                        //        Category = x.category,
-                        //        BusinessUnitId = null,
-                        //        IsHardware = false
-                        //    }).ToList();
-
-                        selection.Children[0].Children.AddRange(newPoducts);
-                        selection.Children[0].Children.RemoveAll(x => String.IsNullOrEmpty(x.OsfKey));
-
-                        processedEndPoint = 2;
-                        // return products;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                this.logger.LogError($"Cannot load basket: {ex}");
-                throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
-            }
-
-            // return null;
-        }
-
-       
         async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer)
         {
             try
@@ -585,8 +438,8 @@
                 };
 
                 var bodyModel = new BundleEligibilityRequestModel();
-                bodyModel.offerContainer = new List<OfferContainerRequest>();
-                var containers = new List<OfferContainerRequest>(); 
+                bodyModel.offerContainer = new List<OfferContainer>();
+                var containers = new List<OfferContainer>();
 
                 contracts.ForEach(x =>
                 {
@@ -595,7 +448,7 @@
                         List<ProductDTO> basketExistingContract = x.ToList();
                         ProductDTO product = basketExistingContract[0]; // for now it always will be one product existing
 
-                        OfferContainerRequest container = new OfferContainerRequest();
+                        OfferContainer container = new OfferContainer();
                         container.productLineCategory = OSFBookedContractCategory.MobilePostpaid;
                         container.processContext = OSFGigakombiEligibilityContextType.ExistingContract;
                         container.partyId = customer.PartyId; // partyid is present only in the bookedcontract
@@ -618,13 +471,13 @@
                         List<ProductDTO> basketExistingContract = x.ToList();
                         ProductDTO product = basketExistingContract[0]; // for now dsl does not offer multiple product select
 
-                        OfferContainerRequest container = new OfferContainerRequest();
+                        OfferContainer container = new OfferContainer();
                         container.productLineCategory = OSFBookedContractCategory.DSL;
                         container.processContext = OSFGigakombiEligibilityContextType.NewContract;
                         container.partyId = null;
                         container.tariff = product.OsfKey;
                         container.tariffs = null;
-                        container.serviceAddress = new BundleEligibilityAddress()
+                        container.serviceAddress = new ServiceAddress()
                         {
                             city = customer.Address.City,
                             postCode = customer.Address.Zip,
@@ -632,7 +485,6 @@
                             streetNr = customer.Address.Nr,
                             locality = "Munchen", //????????
                             addressId = customer.Address.Id
-                          
                         };
                         container.cartItemSkus = new List<string>();
                         var cartItems = new List<string>();
@@ -650,7 +502,6 @@
                     { //for now in this case where we do crosseling  kabel multibasekt case will not be possible cuz we will limit the GK UI
                       // maybe in the future kabel multibcase should have the kip product as a third separated element
 
-                        
                     }
                     else if (x.ToList()[0].BrandKey == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
