@@ -5,10 +5,8 @@
     using Light.Easy.Domain.DataAccess.Abstractions;
     using System.Threading.Tasks;
 
-    public interface IContractRepository : IReadWriteRepository<Contract, int>
+    public interface IContractRepository : IReadWriteRepository<Contract>
     {
-        Task<Contract> GetEntityAsync(int id);
-
         Task AddOptionToContract(OptionDTO option);
     }
 }

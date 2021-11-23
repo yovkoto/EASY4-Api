@@ -2,10 +2,9 @@
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
-    using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Linq.Expressions;
+    using System.Threading.Tasks;
 
 
     /// <summary>
@@ -14,9 +13,8 @@
     /// <typeparam name="TEntity">The entity type.</typeparam>
     /// <typeparam name="TKey">The key type.</typeparam>
     /// <typeparam name="TContext">The context type.</typeparam>
-    public abstract class EntityFrameworkReadRepository<TEntity, TKey, TContext> : IReadRepository<TEntity, TKey>
+    public abstract class EntityFrameworkReadRepository<TEntity, TContext> : IReadRepository<TEntity>
         where TEntity : class
-        where TKey : IComparable
         where TContext : DbContext
     {
         /// <summary>
@@ -24,14 +22,7 @@
         /// </summary>
         /// <param name="context">The Entity Framework context.</param>
         /// <returns>The <see cref="DbSet{TEntity}"/>.</returns>
-        protected abstract DbSet<TEntity> GetEntities(TContext context);
-
-        /// <summary>
-        /// Returns the <typeparamref name="TKey"/> by the given <typeparamref name="TEntity"/>.
-        /// </summary>
-        /// <param name="entity">The <typeparamref name="TEntity"/>.</param>
-        /// <returns>The <typeparamref name="TKey"/> of the <typeparamref name="TEntity"/>.</returns>
-        protected abstract TKey GetKey(TEntity entity);
+        protected DbSet<TEntity> GetEntities(TContext context) => context.Set<TEntity>();
 
         /// <summary>
         /// Returns an initalized <typeparamref name="TContext"/>.
@@ -39,28 +30,13 @@
         /// <returns>The initalized <typeparamref name="TContext"/>.</returns>
         protected abstract TContext GetDbContext();
 
+        /// <inheritdoc/>
+        public async Task<IEnumerable<TEntity>> Get() => await this.Query().ToListAsync();
 
         /// <inheritdoc/>
-        public virtual IEnumerable<TEntity> Get()
-        {
-            using var dbContext = this.GetDbContext();
-            return this.Query().ToArray();
-        }
+        public virtual async Task<TEntity> GetByKey(params object[] keyValues) => await this.GetEntities(this.GetDbContext()).FindAsync(keyValues);
 
         /// <inheritdoc/>
-        public virtual TEntity GetByKey(TKey key)
-        {
-            using var dbContext = this.GetDbContext();
-
-            Expression<Func<TEntity, bool>> expression = e => this.GetKey(e).CompareTo(key) == 0;
-
-            return this.Query().SingleOrDefault(expression.Compile());
-        }
-
-        /// <inheritdoc/>
-        public virtual IQueryable<TEntity> Query()
-        {
-            return this.GetEntities(this.GetDbContext()).AsQueryable();
-        }
+        public virtual IQueryable<TEntity> Query() => this.GetEntities(this.GetDbContext()).AsQueryable();
     }
 }

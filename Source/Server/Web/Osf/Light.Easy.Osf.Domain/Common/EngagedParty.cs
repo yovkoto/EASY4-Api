@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-
-namespace Light.Easy.Osf.Domain.Common
+﻿namespace Light.Easy.Osf.Domain.Common
 {
+    using System.Collections.Generic;
+
     public class EngagedParty
     {
         public Individual Individual { get; set; }

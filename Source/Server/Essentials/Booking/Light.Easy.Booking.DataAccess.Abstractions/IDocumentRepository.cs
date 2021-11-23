@@ -2,10 +2,9 @@
 {
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess.Abstractions;
-    using System;
     using System.Threading.Tasks;
 
-    public interface IDocumentRepository : IReadWriteRepository<Document, Guid>
+    public interface IDocumentRepository : IReadWriteRepository<Document>
     {
         Task<Document> GetByName(string name);
     }

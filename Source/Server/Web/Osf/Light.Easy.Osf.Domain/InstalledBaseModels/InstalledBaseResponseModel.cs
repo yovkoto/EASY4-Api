@@ -117,6 +117,7 @@
         public string startDate { get; set; }
         public string endDate { get; set; }
         public string familyCategory { get; set; }
+        public string productSerialNumber { get; set; }
         public ProductOffering productOffering { get; set; }
         public string componentType { get; set; }
         public string model { get; set; }

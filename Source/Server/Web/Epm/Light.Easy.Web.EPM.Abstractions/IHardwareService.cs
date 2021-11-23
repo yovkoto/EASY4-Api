@@ -2,9 +2,8 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
-    using System.Threading.Tasks;
 
-    public interface IHardwareService : IReadWriteService<Hardware, int>
+    public interface IHardwareService : IReadWriteService<Hardware>
     {
     }
 }

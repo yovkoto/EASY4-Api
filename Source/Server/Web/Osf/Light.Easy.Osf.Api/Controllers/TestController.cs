@@ -20,7 +20,6 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.PcatEx;
-    using static Light.Easy.Domain.Shared.Utils.NetHelper;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController

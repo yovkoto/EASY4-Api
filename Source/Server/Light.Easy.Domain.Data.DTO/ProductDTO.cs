@@ -79,6 +79,10 @@
 
         [JsonIgnore]
         public bool RenewContractFlag { get; set; }
+
+        public string BrandKey { get; set; }
+
+        public int Index { get; set; }
     }
 
     /// <summary>

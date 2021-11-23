@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
-    using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
@@ -556,10 +555,9 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
-            // 1. call svetla's logic for customersearch installbase GK
-            //2. inside of the logic map in the corresponding Orderdto the services needed from GK etc
-            // 3. 
-
+            //CHECK IF IT IS POSSIBLE TO ALWAYS GIVE THE OSFKEY FOR TECHTYPE  for now we give l_key
+            //if it is not possible do reverse mapping in EPM in vvl ,crosseling
+          
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             _ = JsonConvert.SerializeObject(context.model.Orders[0]);
@@ -570,6 +568,7 @@
 
                 if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
                 {
+                    context.model.Orders[0].Customer = context.model.Customer;
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model.Orders[0]);
                 }
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only

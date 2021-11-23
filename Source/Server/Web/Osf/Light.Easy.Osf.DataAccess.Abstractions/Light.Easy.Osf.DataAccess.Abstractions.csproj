@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess.Abstractions\Light.Easy.Domain.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

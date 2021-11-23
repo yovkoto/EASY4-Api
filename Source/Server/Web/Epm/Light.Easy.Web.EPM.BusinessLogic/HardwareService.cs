@@ -11,48 +11,23 @@
     {
         private readonly IHardwareRepository mainRepository;
 
-        public HardwareService(IHardwareRepository mainRepository)
-        {
-            this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
-        }
+        public HardwareService(IHardwareRepository mainRepository) => this.mainRepository = mainRepository;
 
-        public async Task Add(Hardware entity)
-        {
-            await this.mainRepository.Add(entity);
-        }
+        public async Task Add(Hardware entity) => await this.mainRepository.Add(entity);
 
-        public IEnumerable<Hardware> AddRange(IEnumerable<Hardware> entities) => throw new NotImplementedException();
-
-        public async Task<Hardware> All()
-        {
-            return await this.mainRepository.Query().FirstOrDefaultAsync();
-        }
+        public async Task<IEnumerable<Hardware>> AddRange(IEnumerable<Hardware> entities) => await this.mainRepository.AddRange(entities);
 
         public void Clear() => throw new NotImplementedException();
 
-        public async Task<IEnumerable<Hardware>> Get()
-        {
-            return await this.mainRepository
-                .Query()
-                .ToListAsync();
-        }
+        public async Task<IEnumerable<Hardware>> Get() => await this.mainRepository.Get();
 
-        public async Task<Hardware> GetById(int key)
-        {
-            return await this.mainRepository
-                .Query()
-                .FirstOrDefaultAsync(x => x.Id == key);
-        }
+        public async Task<Hardware> GetByKey(params object[] keyValues) => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == keyValues[0].ToString());
 
-        public async Task<Hardware> GetByKey(string key)
-        {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == key);
-        }
+        public async Task Remove(Hardware entity) => await this.mainRepository.Remove(entity);
 
-        public Task Remove(Hardware entity) => throw new NotImplementedException();
-        public async Task RemoveByKey(int key)
+        public async Task RemoveByKey(params object[] keyValues)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+            var existing = await this.mainRepository.GetByKey(keyValues);
 
             if (existing == null)
             {

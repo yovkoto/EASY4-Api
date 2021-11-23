@@ -47,6 +47,8 @@
         [JsonConverter(typeof(SelectionsConverter))]
         public TreeK<Selection> Selections { get; set; }
 
+        public List<string> ServicesRemoveList { get; set; }
+
         public OrderConfigDTO Config { get; set; }
 
         public ECreditDebitType CreditDebitType { get; set; }

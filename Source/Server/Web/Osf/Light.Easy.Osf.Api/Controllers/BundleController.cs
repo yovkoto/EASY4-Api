@@ -3,9 +3,7 @@
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.BundleModels;
-    using Light.Easy.Osf.Domain.Common.Interfaces;
     using Microsoft.AspNetCore.Mvc;
-    using System.ServiceModel;
     using System.Threading.Tasks;
 
     [Route("")] //start routing from actions name not from controller name

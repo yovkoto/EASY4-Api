@@ -62,5 +62,9 @@
         public CustomerLogin Login { get; set; }
 
         public List<CustomerActivityDTO> Activities { get; set; }
+
+        public string PartyId { get; set; }
+
+        public string ProductInventoryIdFromInstallBase { get; set; }
     }
 }

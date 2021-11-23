@@ -5,23 +5,17 @@
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
 
     public class OptionService : IOptionService
     {
         private readonly IOptionRepository mainRepository;
 
-        public OptionService(IOptionRepository mainRepository)
-        {
-            this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
-        }
+        public OptionService(IOptionRepository mainRepository) => this.mainRepository = mainRepository;
 
-        public async Task Add(Option entity)
-        {
-            await this.mainRepository.Add(entity);
-        }
-        public IEnumerable<Option> AddRange(IEnumerable<Option> entities) => throw new NotImplementedException();
+        public async Task Add(Option entity) => await this.mainRepository.Add(entity);
+
+        public async Task<IEnumerable<Option>> AddRange(IEnumerable<Option> entities) => await this.mainRepository.AddRange(entities);
 
         public async Task<Option> All()
         {
@@ -32,26 +26,15 @@
 
         public void Clear() => throw new NotImplementedException();
 
-        public async Task<IEnumerable<Option>> Get()
-        {
-            return await this.mainRepository.Query().ToListAsync();
-        }
+        public async Task<IEnumerable<Option>> Get() => await this.mainRepository.Get();
 
-        public async Task<Option> GetById(int key)
-        {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
-        }
+        public async Task<Option> GetByKey(params object[] keyValues) => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == keyValues[0].ToString());
 
-        public async Task<Option> GetByKey(string key)
-        {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == key);
-        }
+        public async Task Remove(Option entity) => await this.mainRepository.Remove(entity);
 
-        public Task Remove(Option entity) => throw new NotImplementedException();
-
-        public async Task RemoveByKey(int key)
+        public async Task RemoveByKey(params object[] keyValues)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+            var existing = await this.mainRepository.GetByKey(keyValues);
 
             if (existing == null)
             {
@@ -60,16 +43,7 @@
 
             await this.mainRepository.Remove(existing);
         }
-        public async Task Update(Option entity)
-        {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
 
-            if (existing == null)
-            {
-                throw new ArgumentNullException("Option does not exist!");
-            }
-
-            await this.mainRepository.Update(entity);
-        }
+        public async Task Update(Option entity) => await this.mainRepository.Update(entity);
     }
 }

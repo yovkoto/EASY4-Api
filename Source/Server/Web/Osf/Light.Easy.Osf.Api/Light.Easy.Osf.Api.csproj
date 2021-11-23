@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Light.Easy.Osf.DataAccess\Light.Easy.Osf.DataAccess.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 

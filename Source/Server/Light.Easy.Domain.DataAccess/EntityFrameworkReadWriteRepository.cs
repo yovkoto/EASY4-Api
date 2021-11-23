@@ -2,19 +2,16 @@
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
-    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
     /// <summary>
-    /// Provides an <see cref="IReadWriteRepository{TEntity, TKey}"/> implementation with EntityFramework data access.
+    /// Provides an <see cref="IReadWriteRepository{TEntity}"/> implementation with EntityFramework data access.
     /// </summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
-    /// <typeparam name="TKey">The key type.</typeparam>
     /// <typeparam name="TContext">The context type.</typeparam>
-    public abstract class EntityFrameworkReadWriteRepository<TEntity, TKey, TContext> : EntityFrameworkReadRepository<TEntity, TKey, TContext>, IReadWriteRepository<TEntity, TKey>
+    public abstract class EntityFrameworkReadWriteRepository<TEntity, TContext> : EntityFrameworkReadRepository<TEntity, TContext>, IReadWriteRepository<TEntity>
         where TEntity : class
-        where TKey : IComparable
         where TContext : DbContext
     {
         /// <inheritdoc/>
@@ -23,54 +20,45 @@
             var dbContext = this.GetDbContext();
             this.GetEntities(dbContext).Add(entity);
 
-            await this.Save(entity);
+            await dbContext.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
-        public virtual IEnumerable<TEntity> AddRange(IEnumerable<TEntity> entities)
+        public virtual async Task<IEnumerable<TEntity>> AddRange(IEnumerable<TEntity> entities)
         {
-            using var dbContext = this.GetDbContext();
+            var dbContext = this.GetDbContext();
             this.GetEntities(dbContext).AddRange(entities);
-            dbContext.SaveChanges();
+            await dbContext.SaveChangesAsync();
 
             return entities;
         }
 
         /// <inheritdoc/>
-        public virtual void Clear()
+        public virtual async Task Clear()
         {
-            using var dbContext = this.GetDbContext();
+            var dbContext = this.GetDbContext();
             var dbSet = this.GetEntities(dbContext);
             dbSet.RemoveRange(dbSet);
-            dbContext.SaveChanges();
+            await dbContext.SaveChangesAsync();
         }
 
         /// <inheritdoc/>
         public virtual async Task Remove(TEntity entity)
         {
-            using var dbContext = this.GetDbContext();
-            this.GetEntities(dbContext).Remove(entity);
-
-            await this.Save(entity);
-        }
-
-        /// <inheritdoc/>
-        public virtual void RemoveRange(IEnumerable<TEntity> entities)
-        {
-            using var dbContext = this.GetDbContext();
-            this.GetEntities(dbContext).RemoveRange(entities);
-
-            dbContext.SaveChanges();
-        }
-
-        public virtual async Task Save(TEntity entity)
-        {
             var dbContext = this.GetDbContext();
-
+            this.GetEntities(dbContext).Remove(entity);
             await dbContext.SaveChangesAsync();
         }
 
-        public virtual void Flush()
+        /// <inheritdoc/>
+        public virtual async Task RemoveRange(IEnumerable<TEntity> entities)
+        {
+            var dbContext = this.GetDbContext();
+            this.GetEntities(dbContext).RemoveRange(entities);
+            await dbContext.SaveChangesAsync();
+        }
+
+        public virtual void ClearChangeTracker()
         {
             this.GetDbContext().ChangeTracker.Clear();
         }
@@ -80,8 +68,7 @@
         {
             var dbContext = this.GetDbContext();
             dbContext.Attach(entity).State = EntityState.Modified;
-
-            await this.Save(entity);
+            await dbContext.SaveChangesAsync();
         }
     }
 }

@@ -1,10 +1,10 @@
-﻿using Light.Easy.Osf.Domain.DocumentModels;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Light.Easy.Osf.Domain.Common
+﻿namespace Light.Easy.Osf.Domain.Common
 {
+    using Light.Easy.Osf.Domain.DocumentModels;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+
     public enum EOsfContainerType
     { 
         undefined, Fixed, Cable, Mobile 
@@ -109,6 +109,30 @@ namespace Light.Easy.Osf.Domain.Common
         public decimal DownMax { get; set; }
 
         public decimal DownAvg { get; set; }
+    }
+
+    public class OSFBookedContractCategory
+    {
+        public static string MobilePostpaid = "Mobile_Postpaid";
+        public static string MobilePrepaid = "Mobile_Prepaid";
+        public static string KabelKIP = "Cable_Internet_Phone";
+        public static string KabelTV = "Cable_TV";
+        public static string KabelIndep = "Cable_Independent";
+        public static string DSL = "Fixed";
+    }
+
+    public class OSFProductInventoryCategory
+    {
+        public static string Tariff = "Tariff";
+        public static string Hardware = "Hardware";
+        public static string Option = "Option";
+        public static string Discount = "Dsicount";
+    }
+
+    public class OSFGigakombiEligibilityContextType
+    {
+        public static string ExistingContract = "ILSBLU";
+        public static string NewContract = "ACQ";
     }
 
     public interface IOsfDiscount : IOsfItem, IOsfWithPrice

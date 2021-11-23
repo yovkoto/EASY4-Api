@@ -5,7 +5,7 @@ namespace Light.Easy.Booking.DataAccess.Abstractions
     using System;
     using System.Threading.Tasks;
 
-    public interface ICustomerRepository : IReadWriteRepository<Customer, int>
+    public interface ICustomerRepository : IReadWriteRepository<Customer>
     {
         Task<Customer> GetByProccesId(Guid processId);
     }

@@ -10,39 +10,21 @@
     using System;
     using System.Threading.Tasks;
 
-    public class ContractRepository : EntityFrameworkReadWriteRepository<Contract, int, DbContext>, IContractRepository
+    public class ContractRepository : EntityFrameworkReadWriteRepository<Contract, DbContext>, IContractRepository
     {
         private readonly DbContext dbContext;
         private readonly IOptionRepository optionRepository;
 
-        public ContractRepository(BookingDbContext dbContext,
-            IOptionRepository optionRepository)
+        public ContractRepository(BookingDbContext dbContext, IOptionRepository optionRepository)
         {
             this.optionRepository = optionRepository;
-
-            this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+            this.dbContext = dbContext;
         }
 
-        public async Task<Contract> GetByOrderId(Guid orderId)
-            => await this.GetEntities(this.GetDbContext())
-                .FirstOrDefaultAsync(x => x.OrderId == orderId);
+        public async Task<Contract> GetByOrderId(Guid orderId) => await this.Query().FirstOrDefaultAsync(x => x.OrderId == orderId);
 
-        public virtual async Task<Contract> GetEntityAsync(int id)
-            => await this.GetEntities(this.GetDbContext())
-                .FirstOrDefaultAsync(x => x.Id == id);
+        protected override DbContext GetDbContext() => this.dbContext;
 
-        protected override DbContext GetDbContext()
-                    => this.dbContext;
-
-        protected override DbSet<Contract> GetEntities(DbContext context)
-            => this.GetDbContext()
-                .Set<Contract>();
-
-        protected override int GetKey(Contract entity) => throw new NotImplementedException();
-
-        public async Task AddOptionToContract(OptionDTO option)
-        {
-            await this.optionRepository.Add(MappingProfile.MapperInstance.Map<Option>(option));
-        }
+        public async Task AddOptionToContract(OptionDTO option) => await this.optionRepository.Add(MappingProfile.MapperInstance.Map<Option>(option));
     }
 }

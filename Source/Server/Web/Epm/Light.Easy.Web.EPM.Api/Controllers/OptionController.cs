@@ -12,14 +12,12 @@
     using System.Linq;
 
     [Route("[controller]")]
-    public class OptionController : ReadController<Option, int>
+    public class OptionController : ReadController<Option>
     {
         private readonly ILogger<OptionController> logger;
         private readonly IOptionService optionService;
 
-        public OptionController(
-            IOptionService optionService,
-            ILogger<OptionController> logger) : base(optionService)
+        public OptionController(IOptionService optionService, ILogger<OptionController> logger) : base(optionService)
         {
             this.logger = logger;
             this.optionService = optionService;

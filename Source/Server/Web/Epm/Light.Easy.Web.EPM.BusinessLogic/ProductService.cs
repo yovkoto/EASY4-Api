@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Data;
     using Microsoft.EntityFrameworkCore;
     using System;
-    using System.Linq;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -21,39 +20,26 @@
         {
             await this.mainRepository.Add(entity);
         }
-        public IEnumerable<Product> AddRange(IEnumerable<Product> entities) => throw new NotImplementedException();
+        public async Task<IEnumerable<Product>> AddRange(IEnumerable<Product> entities) => await this.mainRepository.AddRange(entities);
 
-        public async Task<Product> All()
-        {
-            return await this.mainRepository.Query().FirstOrDefaultAsync();
-        }
+        public void Clear() => throw new NotSupportedException();
 
-        public void Clear() => throw new NotImplementedException();
+        public async Task<IEnumerable<Product>> Get() => await this.mainRepository.Get();
 
-        public async Task<IEnumerable<Product>> Get()
-        {
-            return await this.mainRepository.Query().ToListAsync();
-        }
-
-        public async Task<Product> GetById(int key)
-        {
-            return await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Id == key);
-        }
-
-        public async Task<Product> GetByKey(string key)
+        public async Task<Product> GetByKey(params object[] keyValues)
         {
             return await this.mainRepository.Query()
-                .Where(x => x.Key == key)
                 .Include(x => x.Properties)
                     .ThenInclude(z => z.Property)
                 .Include(x => x.Brand)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(x => x.Key == keyValues[0].ToString());
         }
 
-        public Task Remove(Product entity) => throw new NotImplementedException();
-        public async Task RemoveByKey(int key)
+        public async Task Remove(Product entity) => await this.mainRepository.Remove(entity);
+
+        public async Task RemoveByKey(params object[] keyValues)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == key);
+            var existing = await this.mainRepository.GetByKey(keyValues);
 
             if (existing == null)
             {
@@ -62,6 +48,7 @@
 
             await this.mainRepository.Remove(existing);
         }
+
         public async Task Update(Product entity)
         {
             var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);

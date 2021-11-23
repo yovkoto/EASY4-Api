@@ -93,7 +93,7 @@
                     var resp = new ApiResponse();
                     if (isNewVersion)
                     {
-                        this.logger.LogInformation("we have new pcat ver for download or we dont have it in our cache starting to export pcat ....");
+                        this.logger.LogInformation($"we have new pcat ver for download or we dont have it in our cache starting to export pcat ....{versionsStr}");
                         var respCat = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrlCat);
                         if (respCat.Ok && respCat.Data != null)
                         {
@@ -129,15 +129,15 @@
                                     return resp;
                                 }
                             }
-
+                            resp.Raw = $"New version saved {versionsStr}";
                         }
                         else
                         {
+                            resp.Raw = $"No new version {versionsStr}";
                             this.logger.LogError("Cannot export PCAT");
                         }
                         return respCat;//api error
                     }
-                    resp.Raw = $"No new version {versionsStr}";
                     resp.Ok = true;
                     return resp;
                 }

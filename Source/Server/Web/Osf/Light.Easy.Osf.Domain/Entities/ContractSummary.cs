@@ -1,0 +1,17 @@
+﻿namespace Light.Easy.Osf.Domain.Entities
+{
+    using System;
+
+    public class ContractSummary
+    {
+        public string VoId { get; set; }
+
+        public string ProcessId { get; set; }
+
+        public string ContractSummaryId { get; set; }
+
+        public string ArchivedContractSummaryId { get; set; }
+
+        public DateTime Created { get; set; }
+    }
+}
