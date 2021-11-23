@@ -160,15 +160,7 @@
             {
                 var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer); // responsible only for the bookedContract
                 process = MapInfoForTheBookedContract(productInventory, process);
-
-
-                //this.svetlsmethodfor GK()// load the basket here only in crosseling for each elements
-                // later when we reach the step in before this.Process only in crosseling substide the  corresponsing basket
-                // if VF and DSL
-                // call vf basket, call dsl basket(load osfkeys from epm needed for GK)
-                // call GK endpoint here , if from the response we have more services that needs to be added , add them directly as OptionDTO to the needed basket
-
-              
+                   
                 for (int i = 0; i < process.Orders.Count; i++)
                 {
                     var el = process.Orders[i];
@@ -181,9 +173,8 @@
                     multiBasketForCrosseling.Add(basketFromEPM);
                 }
 
-
+                // hide for now eventually use the GK endpoint
                 //var responseGK = await this.LoadGigakombiEligibility(process.Customer, multiBasketForCrosseling);
-
             }
 
 

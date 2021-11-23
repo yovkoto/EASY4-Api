@@ -202,6 +202,7 @@
                         Method = Domain.Model.Customer.EIdMethodType.store,
                         Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium)
                     };
+                    order.RetailerIdentification = null; // we remove this because otelo does not like when we pass both of them (retailer_identif + deffered_ident)
                 }
             }
 
