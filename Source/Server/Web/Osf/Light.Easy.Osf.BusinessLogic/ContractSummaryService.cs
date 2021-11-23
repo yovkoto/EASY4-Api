@@ -155,6 +155,9 @@
                 // inside we will have product sub booked services PLUS services the user added
                 // call customersearch installbase NO GIGAKOMBI
 
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
+                process = MapInfoForTheBookedContract(productInventory, process);
+
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling)
             {
@@ -535,7 +538,17 @@
                 var services = productInventory.products.Where(x => (x.category == OSFProductInventoryCategory.Option || x.category == OSFProductInventoryCategory.Discount)
                 && x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
-                var indexBookedContract = processDTO.Orders.FindIndex(x => x.ActivationType == EActivationType.updateContract);
+                var indexBookedContract = -1;
+
+                if (processDTO.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
+                {
+                    indexBookedContract = 0;
+                }
+                else
+                {
+                   indexBookedContract = processDTO.Orders.FindIndex(x => x.ActivationType == EActivationType.updateContract);
+                }
+                
 
                 var bookedContract = processDTO.Orders[indexBookedContract];
 
@@ -549,8 +562,11 @@
                 selection.OsfKey = product.productOffering.id;
                 //in VF booked contract installbase does not return the hardware as a  separated element
                 selection.Children[0].Id = bookedContract.Selection.Children[0].Id;
-                selection.Children[0].Children = new List<Tree>();
-
+                if(processDTO.eEasy3LogicalBusinessCasesForCS != EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
+                {
+                    selection.Children[0].Children = new List<Tree>(); // in vf book service keep the selected services by the user
+                }
+              
                 if (bookedContract.ServicesRemoveList != null)
                 {
                     if (bookedContract.ServicesRemoveList.Count > 0 && bookedContract.ServicesRemoveList[0] == "")
@@ -675,9 +691,20 @@
                     productVfOSFkey = product.OsfKey;
                 }
 
+                if(container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService){
+                    productVfOSFkey = product.OsfKey;
+                }
+
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    await csProduct.ApplyPcat(index,csOrder, container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling ))? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
+                    if(container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                    {
+                        await csProduct.ApplyPcat(index, csOrder, productVfOSFkey, this.pcatService, 0, order, false, container);
+                    }
+                    else
+                    {
+                        await csProduct.ApplyPcat(index, csOrder, container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
+                    }        
                 }
                 else
                 {                                

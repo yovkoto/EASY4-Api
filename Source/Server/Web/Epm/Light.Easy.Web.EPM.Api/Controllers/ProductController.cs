@@ -110,6 +110,35 @@
                 }
                 products.Add(p);
             }
+            else if (selection.ActivationType == Domain.Common.Enums.EActivationType.bookService && selection.BrandKey == BrandKeys.Vodafone)
+            {
+                var p = new ProductDTO();            
+                p.OsfKey = selection.OsfKey;              
+                var h = new HardwareDTO();
+                h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
+                p.Hardware = new List<HardwareDTO>();
+                p.Hardware.Add(h);
+                p.Options = new List<OptionDTO>();
+
+                foreach (var c in selection.Children[0].Children)
+                {
+                    var option = new OptionDTO();
+                    if (c.OsfKey == null) //vvltw additional service selected by the user
+                    {
+                        option = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(c.Id));
+                    }
+                    else
+                    {
+                        option.OsfKey = c.OsfKey;
+                    }
+
+                    if (option.OsfKey != null) // not present both in isntallbase or EPM
+                    {
+                        p.Options.Add(option);
+                    }
+                }
+                products.Add(p);
+            }
             else
             {
                 foreach (var c in selection.Children)
