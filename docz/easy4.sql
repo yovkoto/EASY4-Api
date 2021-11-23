@@ -528,8 +528,8 @@ delete from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId;
 insert into [easy4prod].[easy4_prod].epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType, familyId, changed) 
 select l_key, name, monthly_fee, activation_fee, @brandId, CreditDebit_id, family_id, getdate() from [otelo_raw].dbo.epm_act_product with(nolock) where brand_id = @brandId;
 
-insert into [easy4prod].[easy4_prod].epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
-select l_key, name, monthly_fee, activation_fee, @brandId from [otelo_raw].dbo.epm_Act_sub with(nolock) where brand_id = @brandId;
+insert into [easy4prod].[easy4_prod].epm.hardware ([key], name, monthlyFee, activationFee, brandId, osfKey) 
+select l_key, name, monthly_fee, activation_fee, @brandId, osf_id as OsfKey from [otelo_raw].dbo.epm_Act_sub with(nolock) where brand_id = @brandId;
 
 insert into [easy4prod].[easy4_prod].epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
 select l_key, name, monthly_fee, activation_fee, @brandId, type_id from [otelo_raw].dbo.epm_act_service with(nolock) where brand_id = @brandId;
