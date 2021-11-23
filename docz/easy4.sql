@@ -526,13 +526,13 @@ delete from [easy4prod].[easy4_prod].epm.[option] where brandId  = @brandId;
 delete from [easy4prod].[easy4_prod].epm.product where brandId  = @brandId;
 
 insert into [easy4prod].[easy4_prod].epm.product ([key], name, monthlyFee, activationFee, brandId, creditDebitType, familyId, changed) 
-select l_key, name, monthly_fee, activation_fee, @brandId, CreditDebit_id, family_id, getdate() from [sql1\sql1].[otelo_raw].dbo.epm_act_product where brand_id = @brandId;
+select l_key, name, monthly_fee, activation_fee, @brandId, CreditDebit_id, family_id, getdate() from [otelo_raw].dbo.epm_act_product with(nolock) where brand_id = @brandId;
 
 insert into [easy4prod].[easy4_prod].epm.hardware ([key], name, monthlyFee, activationFee, brandId) 
-select l_key, name, monthly_fee, activation_fee, @brandId from [sql1\sql1].[otelo_raw].dbo.epm_Act_sub where brand_id = @brandId;
+select l_key, name, monthly_fee, activation_fee, @brandId from [otelo_raw].dbo.epm_Act_sub with(nolock) where brand_id = @brandId;
 
 insert into [easy4prod].[easy4_prod].epm.[option] ([key], name, monthlyFee, activationFee, brandId, [type] ) 
-select l_key, name, monthly_fee, activation_fee, @brandId, type_id from [sql1\sql1].[otelo_raw].dbo.epm_act_service where brand_id = @brandId;
+select l_key, name, monthly_fee, activation_fee, @brandId, type_id from [otelo_raw].dbo.epm_act_service with(nolock) where brand_id = @brandId;
 
 insert into [easy4prod].[easy4_prod].epm.producthardware(productId, hardwareId, activationTypeId, businessCaseId) 
 select 
@@ -540,9 +540,9 @@ select
 	st.id,
 	s.activationtype_id,
 	s.businesscase_id
-from [sql1\sql1].[otelo_raw].dbo.epm_act_product_sub s 
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_product ps on ps.l_id = s.product_id 
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_sub ss on ss.l_id = s.sub_id
+from [otelo_raw].dbo.epm_act_product_sub s with(nolock)
+inner join [otelo_raw].dbo.epm_act_product ps on ps.l_id = s.product_id 
+inner join [otelo_raw].dbo.epm_act_sub ss on ss.l_id = s.sub_id
 inner join [easy4prod].[easy4_prod].epm.product pt on pt.[key] = ps.l_key collate database_Default
 inner join [easy4prod].[easy4_prod].epm.Hardware st on st.[key] = ss.l_key collate database_Default
 where ps.brand_id = @brandId;
@@ -550,11 +550,11 @@ where ps.brand_id = @brandId;
 insert into [easy4prod].[easy4_prod].epm.optionmap (productHardwareId, optionId, activationtypeId, businesscaseId, mandatory)
 --select h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
 select h.id, ot.id, pss.activationtype_id, pss.businesscase_id, pss.mandatory_id
-from [sql1\sql1].[otelo_raw].dbo.epm_act_product_sub_service as pss
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_product_sub x on x.l_id = pss.product_sub_id
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_product ps on ps.l_id = x.product_id 
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_sub ss on ss.l_id = x.sub_id
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service os on os.l_id = pss.service_id
+from [otelo_raw].dbo.epm_act_product_sub_service as pss with(nolock)
+inner join [otelo_raw].dbo.epm_act_product_sub x on x.l_id = pss.product_sub_id
+inner join [otelo_raw].dbo.epm_act_product ps on ps.l_id = x.product_id 
+inner join [otelo_raw].dbo.epm_act_sub ss on ss.l_id = x.sub_id
+inner join [otelo_raw].dbo.epm_act_service os on os.l_id = pss.service_id
 inner join [easy4prod].[easy4_prod].epm.product pt on pt.[key] = ps.l_key collate database_Default
 inner join [easy4prod].[easy4_prod].epm.Hardware st on st.[key] = ss.l_key collate database_Default
 inner join [easy4prod].[easy4_prod].epm.[option] ot on ot.[key] = os.l_key collate database_Default
@@ -564,13 +564,13 @@ where ps.brand_id = @brandId;
 insert into [easy4prod].[easy4_prod].epm.optionexclude(optionId, excludeId)
 select distinct
 	os.id, oe.id
-from [sql1\sql1].[otelo_raw].dbo.epm_act_service_exclude as e
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service as ss on ss.l_id = e.service_id
-inner join [sql1\sql1].[otelo_raw].dbo.epm_act_service as se on se.l_id = e.exclude_service_id
+from [otelo_raw].dbo.epm_act_service_exclude as e with(nolock)
+inner join [otelo_raw].dbo.epm_act_service as ss on ss.l_id = e.service_id
+inner join [otelo_raw].dbo.epm_act_service as se on se.l_id = e.exclude_service_id
 inner join [easy4prod].[easy4_prod].epm.[option] as os on os.[key] = ss.l_key
 inner join [easy4prod].[easy4_prod].epm.[option] as oe on oe.[key] = se.l_key
 where 
-	1 = 1 
+		1 = 1 
 	and ss.brand_id = @brandId
 	and se.brand_id = @brandId;
 
