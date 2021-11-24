@@ -198,7 +198,7 @@
                 {
                     this.basket = this.LoadBasket(order);
                 }
-               
+
                 await this.Process(container, order, process.eEasy3LogicalBusinessCasesForCS);
 
                 this.result.cs.AddContainer(container);
@@ -316,7 +316,6 @@
 
                 order.Selection.BrandKey = order.BrandId;
                 order.Selection.ActivationType = order.ActivationType;
-                
 
                 var basketResponse = NetHelper.Run(new NetRequest()
                 {
@@ -423,11 +422,11 @@
         {
             try
             {
+                Random rnd = new Random();
                 var endPoint = "/bundle/eligibility";
-
                 var headerModel = new BundleRequestModel
                 {
-                    correlationId = "123456789", //new Guid().ToString(),
+                    correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(),
                     originator = "easyportal",
                 };
 
@@ -477,8 +476,8 @@
                             postCode = customer.Address.Zip,
                             streetName = customer.Address.Street,
                             streetNr = customer.Address.Nr,
-                            locality = "Munchen", //????????
-                            addressId = customer.Address.Id
+                            //locality = "Munchen", //???????? lets move it for now //its not working with this
+                            //addressId = customer.Address.Id // lets move it for now //its not working with this
                         };
                         container.cartItemSkus = new List<string>();
                         var cartItems = new List<string>();
@@ -504,8 +503,6 @@
                 });
 
                 bodyModel.offerContainer = containers;
-
-
                 //var test  = JsonConvert.SerializeObject(bodyModel, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
                 //bodyModel = JsonConvert.DeserializeObject<BundleEligibilityRequestModel>(, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
                 var respBE = await this.httpHelperService.MakeRequest<Stream>(headerModel, settings.InstalledBase, endPoint, bodyModel);
@@ -514,12 +511,56 @@
                     StreamReader reader = new StreamReader(respBE.Data as Stream);
                     string json = reader.ReadToEnd();
                     var respModel = JsonConvert.DeserializeObject<BundleEligibilityResponseModel>(json);
+                    var isBundleEligible = respModel.isBundleEligible;
+                    if (isBundleEligible)
+                    {
+                        var oCtariffsIds = respModel.offerContainer.Select(x => x.tariff);//from Bundel tarrifs ids
+                        foreach (var t in oCtariffsIds)
+                        {
+                            var cotract = contracts.Where(x => x.Any(y => y.OsfKey == t));//from our contracts osfKeys
+                            if (cotract.Count() > 0)
+                            {
+                                var productOffer = respModel.offerContainer.Where(x => x.tariff == t);//take tariff object
+                                var productOffering = productOffer.ToList()
+                                    .Select(x =>
+                                        x.productOffering
+                                            .Where(p => p.action == "ADD" && p.contractSummaryVisibility));
 
-                    var oCtariffs = respModel.offerContainer.Select(x => x.tariff);
+                                if (productOffering.Count() > 0)
+                                {
+                                    //bundle adds options or hardwares to posible tariffs. Bundle dont add tariffs.
+                                    var curentCotract = cotract.ToList().FirstOrDefault().FirstOrDefault();
+                                    var options = productOffering.ToList().First()
+                                        .Where(x => x.category == OSFProductInventoryCategory.Option)
+                                        .Select(x => new OptionDTO
+                                        {
+                                            OsfKey = x.id,
+                                        }).ToList();
+
+                                    if (options.Count() > 0)
+                                    {
+                                        curentCotract.Options.AddRange(options);
+                                    }
+
+                                    var hardware = productOffering.ToList().First()
+                                       .Where(x => x.category == OSFProductInventoryCategory.Hardware)
+                                       .Select(x => new HardwareDTO
+                                       {
+                                           //ActivationType = ???
+                                           //BrandId = y.packageTypeId,???
+                                           OsfKey = x.id,
+                                       }).ToList();
+
+                                    if (hardware.Count() > 0)
+                                    {
+                                        curentCotract.Hardware.AddRange(hardware);
+                                    }
+                                }
+                            }
+                        };
+                    }
                 }
-
                 return contracts;
-
             }
 
             catch (Exception e)
@@ -558,7 +599,6 @@
                 }
 
                 Tree selection = bookedContract.Selection;
-                                                              
                 selection.OsfKey = product.productOffering.id;
                 //in VF booked contract installbase does not return the hardware as a  separated element
                 selection.Children[0].Id = bookedContract.Selection.Children[0].Id;
