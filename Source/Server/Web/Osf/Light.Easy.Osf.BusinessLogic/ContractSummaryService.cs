@@ -712,8 +712,7 @@
 
         async Task Process(IOsfContainer container, OrderDTO order, EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
         {
-
-            
+     
             var index = -1;
 
             foreach (var product in this.basket)
@@ -781,7 +780,24 @@
                     csOrder.AddHardware(csHardware);
                 }
 
-                foreach (var m in this.containerCache.Maps)
+                var basedOnProduct = this.containerCache.Maps.Where(x => x.SourceId == csProduct.Key).ToList();
+                var basedOnTargetIdFromProductResponse = new List<OsfPropertyMap>();
+
+                if (basedOnProduct != null)
+                {
+                    basedOnProduct.ForEach(x =>
+                    {
+                        var res = this.containerCache.Maps.FirstOrDefault(z => z.SourceId == x.TargetId);
+                        if (res != null)
+                        {
+                            basedOnTargetIdFromProductResponse.Add(res);
+                        }
+                    });
+
+                    basedOnProduct.AddRange(basedOnTargetIdFromProductResponse);
+                }
+
+                foreach (var m in basedOnProduct)
                 {
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
                     {
@@ -1013,12 +1029,23 @@
                 return;
             }
 
-            var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+            var source = this.pcatService.GetProductAsync(map.TargetId).Result;
 
+            source.DiscountPeriodAmount = 4;
 
-            for (int i = 0; i < source.DiscountPeriodAmount; i++)
+            //v.g. this is wrong if the discount period is 3 months, and the mendatory service is 0.99 
+            //in the first 3 months  0 0 0 , 0.99
+            //for (int i = 0; i < source.DiscountPeriodAmount; i++) 
+            //{
+            //    target.Prices.Values[i] += source.Maf;
+            //}
+
+            if (source.DiscountPeriodAmount != 0)
             {
-                target.Prices.Values[i] += source.Maf;
+                for (int i = source.DiscountPeriodAmount - 1; i < target.Prices.Values.Length; i++)
+                {
+                    target.Prices.Values[i] += source.Maf;
+                }
             }
 
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
@@ -1030,20 +1057,23 @@
         {
             var target = order.Find(productKey, map.TargetId);
 
-            var source = this.pcatService.GetProductAsync(map.SourceId).Result;
-
-            if (target is IOsfBandwidth)
+            if (target != null)
             {
-                var i = target as IOsfBandwidth;
-                i.SetBandwidth(new OsfBandWidth()
+                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+
+                if (target is IOsfBandwidth)
                 {
-                    UpMin = source.BandwidthUpMin,
-                    UpMax = source.BandwidthUpMax,
-                    UpAvg = source.BandwidthUpAvg,
-                    DownMin = source.BandwidthDownMin,
-                    DownMax = source.BandwidthDownMax,
-                    DownAvg = source.BandwidthDownAvg,
-                });
+                    var i = target as IOsfBandwidth;
+                    i.SetBandwidth(new OsfBandWidth()
+                    {
+                        UpMin = source.BandwidthUpMin,
+                        UpMax = source.BandwidthUpMax,
+                        UpAvg = source.BandwidthUpAvg,
+                        DownMin = source.BandwidthDownMin,
+                        DownMax = source.BandwidthDownMax,
+                        DownAvg = source.BandwidthDownAvg,
+                    });
+                }
             }
         }
 
@@ -1051,28 +1081,28 @@
          string productKey,
          OsfPropertyMap map)
         {
-            var target = order.Find(productKey, map.TargetId);
+            //var target = order.Find(productKey, map.TargetId);
 
-            if (target != null)
-            {
-                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+            //if (target != null)
+            //{
+                var source = this.pcatService.GetProductAsync(map.TargetId).Result;
                 order.AddFee(new OsfFee()
                 {
                     Name = source.Name,
                     Price = source.Price
                 });
-            }
+           // }
         }
 
         private void ApplyDiscount(IOsfOrder order,
         string productKey,
         OsfPropertyMap map)
         {
-            var target = order.Find(productKey, map.TargetId);
+            var target = order.Find(productKey, map.SourceId);
 
             if (target != null)
             {
-                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+                var source = this.pcatService.GetProductAsync(map.TargetId).Result;
 
                 for (int i = 0; i < source.DiscountPeriodAmount; i++)
                 {

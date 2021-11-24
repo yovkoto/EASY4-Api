@@ -294,11 +294,11 @@
             if (res != null)
                 return res;
 
-            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+            var t = this.tariffField.ToList().Where(x => x.Key == tariff).FirstOrDefault();
 
             if (t != null)
             {
-                if (t.Key == key)
+                if (t.Key == tariff)
                     return t;
 
                 if (t.Option != null)
