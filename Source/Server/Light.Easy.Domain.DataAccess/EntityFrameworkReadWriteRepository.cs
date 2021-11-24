@@ -15,12 +15,14 @@
         where TContext : DbContext
     {
         /// <inheritdoc/>
-        public virtual async Task Add(TEntity entity)
+        public virtual async Task<TEntity> Add(TEntity entity)
         {
             var dbContext = this.GetDbContext();
             this.GetEntities(dbContext).Add(entity);
 
             await dbContext.SaveChangesAsync();
+
+            return entity;
         }
 
         /// <inheritdoc/>

@@ -50,14 +50,18 @@
 
                 // 2021-10-12 sm sometines we transfer contract inormation from easy3 e.g. bookService
                 // in this case the contract does not have accurate value for created field so set it
-                if(process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
-                    if(p.Customer.Contracts != null 
-                        && p.Customer.Contracts.Count > 0 
+                if (process.BusinessCase != Easy.Domain.Common.Enums.EBusinessCase.bnt)
+                {
+                    if (p.Customer.Contracts != null
+                        && p.Customer.Contracts.Count > 0
                         && p.Customer.Contracts.First().Created.HasValue
                         && p.Customer.Contracts.First().Created.Value.Year < 1900)
-                    p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
+                    {
+                        p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
+                    }
+                }
 
-                await this.bookingReposiotry.Add(p);
+                p = await this.bookingReposiotry.Add(p);
             }
             else
             {
@@ -81,7 +85,7 @@
 
                 // ToDo: check why
                 // 2021-10-13 sm added just for bookService, because the Map/Update does not add the incomming order to DB
-                if (!hasOrders 
+                if (!hasOrders
                     && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
                     await this.orderRepository.Add(existing.Orders.ElementAt(0));
 
@@ -91,7 +95,8 @@
             return process;
         }
 
-        private void Preserve(ProcessDTO process, Process existing) {
+        private void Preserve(ProcessDTO process, Process existing)
+        {
             foreach (var o in existing.Orders)
             {
                 var source = process.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
@@ -103,7 +108,8 @@
             }
         }
 
-        private void ApplySelection(ProcessDTO source, Process target) {
+        private void ApplySelection(ProcessDTO source, Process target)
+        {
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
                 return;
 
@@ -112,7 +118,7 @@
                 var oo = target.Orders.First(x => x.Id == order.Id);
 
                 // remove products whcih are no more part of the order
-                if(oo.Products != null && oo.Products.Count > 0) 
+                if (oo.Products != null && oo.Products.Count > 0)
                     for (int i = oo.Products.Count - 1; i >= 0; i--)
                     {
                         var p = oo.Products.ElementAt(i);
@@ -145,7 +151,7 @@
                     else
                     {
                         // remove options whcih are no more part of the order
-                        if(targetProduct.Options != null && targetProduct.Options.Count > 0)
+                        if (targetProduct.Options != null && targetProduct.Options.Count > 0)
                             for (int i = targetProduct.Options.Count - 1; i >= 0; i--)
                             {
                                 var p = targetProduct.Options.ElementAt(i);
@@ -272,7 +278,7 @@
         public async Task<ContractDTO> AddContractToOrderAsync(OrderDTO order,
             Action<Contract> apply)
         {
-            var o = await this.orderRepository.GetByKey(order.Id); 
+            var o = await this.orderRepository.GetByKey(order.Id);
 
             Contract c = o.Contract ?? new Contract()
             {
@@ -281,8 +287,8 @@
             };
 
             apply.Invoke(c);
-            
-            if(o.Contract == null)
+
+            if (o.Contract == null)
                 await this.contractRepository.Add(c);
             else
                 await this.contractRepository.Update(c);
@@ -290,7 +296,8 @@
             return MappingProfile.MapperInstance.Map<ContractDTO>(c);
         }
 
-        public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract) {
+        public async Task<ContractDTO> ConfirmContractAsync(ContractDTO contract)
+        {
             var c = await this.contractRepository.GetByKey(contract.Id);
 
             MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
@@ -330,7 +337,8 @@
             return MappingProfile.MapperInstance.Map<ContractDTO>(this.contractRepository.GetByKey(contractId));
         }
 
-        public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order) {
+        public async Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order)
+        {
             var o = await this.orderRepository.GetByKey(order.Id);
 
             if (o == null)
