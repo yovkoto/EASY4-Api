@@ -31,44 +31,86 @@
             this.httpHelperService = httpHelperService;
             this.logger = logger;
         }
-        public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl)
-          => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
-
-        public async Task<ApiResponse> GetVersionMobile(PcatExVersionRequestModel model, string sharedUrl)
-         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
-
-        public async Task<ApiResponse> GetVersionCable(PcatExVersionRequestModel model, string sharedUrl)
-        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
-
-        public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl)
-        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
-
-        public async Task<AllExportCatalogResponseModel> GetCatalog(PcatExVersionRequestModel model, string sharedUrl)
+        public async Task<ApiResponse> GetVersion(PcatExVersionRequestModel model, string sharedUrl = "/version")
         {
-            var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
-            AllExportCatalogResponseModel result = await this.cache.GetObjectAsync<AllExportCatalogResponseModel>(pcatFileKey);
-            if (result == null)
+            if (model.External)
             {
-                string fileName = model.osfChannel == Domain.Constants.OsfChannels.Telesales ? Domain.Constants.OsfChannels.TelesalesFileName : Domain.Constants.OsfChannels.RetailFileName;
-                result = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(File.ReadAllText(Path.Combine("Data", fileName)));
-                await this.cache.SetObjectAsync(pcatFileKey, result);
+                return await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
             }
-            return result;
+            else
+            {
+                var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
+                string filePath = Path.Combine("Data", versionFileName);
+
+                if (!File.Exists(filePath))
+                {
+                    throw new Easy.Domain.Shared.Error.EasyException(Easy.Domain.Common.Constants.ErrorCodes.Container.Osf.OsfPcatVerBlobFileMissing);
+                }
+
+                return new ApiResponse() { Data = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(filePath)) };
+            }
         }
 
-        public async Task<ApiResponse> Process(PcatExVersionRequestModel model, string sharedUrlVer, string sharedUrlCat)
+        public async Task<ApiResponse> GetVersionMobile(PcatExVersionRequestModel model, string sharedUrl = "/version/mobile")
+         => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+        public async Task<ApiResponse> GetVersionCable(PcatExVersionRequestModel model, string sharedUrl = "/version/cable")
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+        public async Task<ApiResponse> GetVersionFixed(PcatExVersionRequestModel model, string sharedUrl = "/version/fixed")
+        => await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrl);
+
+        public async Task<ApiResponse> GetCatalog(PcatExVersionRequestModel model, string sharedUrl = "/catalog")
+        {
+            if (model.External)
+            {
+                var resp = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrl);
+                return resp;
+            }
+            else
+            {
+                string filePath;
+                if (model.osfChannel.Equals(Domain.Constants.OsfChannels.Telesales))
+                {
+                    filePath = $"Data/{Domain.Constants.OsfChannels.TelesalesFileName}";
+                }
+                else
+                {
+                    filePath = $"Data/{Domain.Constants.OsfChannels.RetailFileName}";
+                }
+
+                if (!File.Exists(filePath))
+                {
+                    throw new Easy.Domain.Shared.Error.EasyException(Easy.Domain.Common.Constants.ErrorCodes.Container.Osf.OsfPcatBlobFileMissing);
+                }
+
+                Stream fileStream = File.OpenRead(filePath);
+                return new ApiResponse() { Data = fileStream };
+            }
+        }
+
+        public async Task<ApiResponse> Process(PcatExVersionRequestModel model)
         {
             this.logger.LogInformation("start export PCAT");
-            //var x = await this.cache.GetObjectAsync<dynamic>($"Osf:pcatCategory:retail");
-            var respVer = await this.httpHelperService.MakeRequest<PcatExResponseModel>(model, settings.PcatExport, sharedUrlVer);
+
+            model.External = true;
+
+            var respVer = await this.GetVersion(model);
+
             if (respVer.Ok)
             {
-                PcatExResponseModel versions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
-                if (versions != null)
+                PcatExResponseModel remoteVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
+                if (remoteVersions != null)
                 {
+                    foreach (var ver in remoteVersions.ExportCatalogResponse.versions)
+                    {
+                        // use this in kibana to define version chart diagram
+                        this.logger.LogInformation($"{{'name': 'pcatRemoteVer', 'stack':'{ver.stack}', 'date':'{ver.date}'}}");
+                    }
+
                     bool isNewVersion = false;
                     string versionsStr = string.Empty;
-                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatVersion}:{model.osfChannel.ToLower()}.json";
+                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
                     string versionFilePath = Path.Combine("Data", versionFileName);
                     var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
 
@@ -78,17 +120,22 @@
                     }
                     else
                     { //to do change with linq join
-                        PcatExResponseModel versionKeyValue = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFileName, Encoding.Default));
-                        foreach (var versionResp in versions.ExportCatalogResponse.versions)
+                        PcatExResponseModel localVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFilePath, Encoding.Default));
+                        foreach (var remoteVer in remoteVersions.ExportCatalogResponse.versions)
                         {
-                            foreach (var localVersion in versionKeyValue.ExportCatalogResponse.versions)
+                            foreach (var localVer in localVersions.ExportCatalogResponse.versions)
                             {
-                                if (string.Equals(versionResp.stack.ToString(), localVersion.stack.ToString(), StringComparison.OrdinalIgnoreCase)
-                                    && !string.Equals(versionResp.date.ToString(), localVersion.date.ToString(), StringComparison.OrdinalIgnoreCase))
+                                if (string.Equals(remoteVer.stack.ToString(), localVer.stack.ToString(), StringComparison.OrdinalIgnoreCase)
+                                    && !string.Equals(remoteVer.date.ToString(), localVer.date.ToString(), StringComparison.OrdinalIgnoreCase))
                                 {
-                                    versionsStr += $"stack:{versionResp.stack} version:{versionResp.date}";
+                                    versionsStr += $"stack:{remoteVer.stack} version:{remoteVer.date}";
                                     isNewVersion = true;
+                                    break;
                                 }
+                            }
+                            if (isNewVersion)
+                            {
+                                break;
                             }
                         }
                     }
@@ -96,7 +143,7 @@
                     if (isNewVersion)
                     {
                         this.logger.LogInformation($"we have new pcat ver for download or we dont have it in our cache starting to export pcat ....{versionsStr}");
-                        var respCat = await this.httpHelperService.MakeRequest<Stream>(model, settings.PcatExport, sharedUrlCat);
+                        var respCat = await this.GetCatalog(model);
                         if (respCat.Ok && respCat.Data != null)
                         {
                             StreamReader reader = new StreamReader(respCat.Data as Stream);
@@ -117,7 +164,7 @@
 
                             if (savedFile)
                             {
-                                File.WriteAllText(versionFilePath, JsonConvert.SerializeObject(versions));
+                                File.WriteAllText(versionFilePath, JsonConvert.SerializeObject(remoteVersions));
                                 var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
 
                                 await this.cache.RemoveAsync(PCatService.CacheProductsKey);
