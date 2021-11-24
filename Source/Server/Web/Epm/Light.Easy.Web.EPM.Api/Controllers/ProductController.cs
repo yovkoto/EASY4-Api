@@ -73,7 +73,7 @@
             else if(selection.ActivationType == Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
             {
                 // only in this case booked contract all the info comes from isntallbase BESIDES the hardware
-                //in vodafone exsiting customer booked contract product and sub are in one element, howevere CS wants the hardware as a separated xml element
+              
                 // probably in dsl or kabel booked contracts from isntallbase the hardware is a separated element
                 var p = new ProductDTO();
                 if (selection.OsfKey == null) // VVLTW this info does not come from installbase fetch it from epm

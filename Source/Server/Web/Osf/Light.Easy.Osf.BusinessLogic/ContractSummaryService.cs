@@ -780,24 +780,25 @@
                     csOrder.AddHardware(csHardware);
                 }
 
-                var basedOnProduct = this.containerCache.Maps.Where(x => x.SourceId == csProduct.Key).ToList();
-                var basedOnTargetIdFromProductResponse = new List<OsfPropertyMap>();
+                //keep for FASTER debugging if needed loop the basedonproduct object in the foreach down
+                //var basedOnProduct = this.containerCache.Maps.Where(x => x.SourceId == csProduct.Key).ToList();
+                //var basedOnTargetIdFromProductResponse = new List<OsfPropertyMap>();
 
-                if (basedOnProduct != null)
-                {
-                    basedOnProduct.ForEach(x =>
-                    {
-                        var res = this.containerCache.Maps.FirstOrDefault(z => z.SourceId == x.TargetId);
-                        if (res != null)
-                        {
-                            basedOnTargetIdFromProductResponse.Add(res);
-                        }
-                    });
+                //if (basedOnProduct != null)
+                //{
+                //    basedOnProduct.ForEach(x =>
+                //    {
+                //        var res = this.containerCache.Maps.FirstOrDefault(z => z.SourceId == x.TargetId);
+                //        if (res != null)
+                //        {
+                //            basedOnTargetIdFromProductResponse.Add(res);
+                //        }
+                //    });
 
-                    basedOnProduct.AddRange(basedOnTargetIdFromProductResponse);
-                }
+                //    basedOnProduct.AddRange(basedOnTargetIdFromProductResponse);
+                //}
 
-                foreach (var m in basedOnProduct)
+                foreach (var m in this.containerCache.Maps)
                 {
                     if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
                     {
@@ -1031,21 +1032,9 @@
 
             var source = this.pcatService.GetProductAsync(map.TargetId).Result;
 
-            source.DiscountPeriodAmount = 4;
-
-            //v.g. this is wrong if the discount period is 3 months, and the mendatory service is 0.99 
-            //in the first 3 months  0 0 0 , 0.99
-            //for (int i = 0; i < source.DiscountPeriodAmount; i++) 
-            //{
-            //    target.Prices.Values[i] += source.Maf;
-            //}
-
-            if (source.DiscountPeriodAmount != 0)
+            for (int i = 0; i < source.DiscountPeriodAmount; i++)
             {
-                for (int i = source.DiscountPeriodAmount - 1; i < target.Prices.Values.Length; i++)
-                {
-                    target.Prices.Values[i] += source.Maf;
-                }
+                target.Prices.Values[i] += source.Maf;
             }
 
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
