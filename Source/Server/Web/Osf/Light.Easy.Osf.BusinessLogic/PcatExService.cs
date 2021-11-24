@@ -105,7 +105,7 @@
                     foreach (var ver in remoteVersions.ExportCatalogResponse.versions)
                     {
                         // use this in kibana to define version chart diagram
-                        this.logger.LogInformation($"{{'name': 'pcatRemoteVer', 'stack':'{ver.stack}', 'date':'{ver.date}'}}");
+                        this.logger.LogInformation("{PcatStack} {PcatVerDate}", ver.stack, ver.date);
                     }
 
                     bool isNewVersion = false;
