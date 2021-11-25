@@ -122,10 +122,24 @@
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class csMobilePostPaid : IOsfContainer
     {
+        private string orderNumberField;
 
         private MobileContractType[] subscriberField;
 
         private string skeletonContractNoField;
+
+        /// <remarks/>
+        public string OrderNumber
+        {
+            get
+            {
+                return this.orderNumberField;
+            }
+            set
+            {
+                this.orderNumberField = value;
+            }
+        }
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute("Subscriber")]
@@ -1951,6 +1965,8 @@
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class CableContractType : OsfOrder, IOsfContainer, IOsfOrder
     {
+        private string orderNumberField;
+
         private CableContractTypePackageType packageTypeField;
 
         private bool packageTypeFieldSpecified;
@@ -1991,6 +2007,19 @@
             set
             {
                 this.packageTypeFieldSpecified = value;
+            }
+        }
+
+        /// <remarks/>
+        public string OrderNumber
+        {
+            get
+            {
+                return this.orderNumberField;
+            }
+            set
+            {
+                this.orderNumberField = value;
             }
         }
 
