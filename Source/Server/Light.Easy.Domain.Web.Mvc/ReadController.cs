@@ -33,5 +33,11 @@
         {
             return await this.readService.Get();
         }
+
+        [HttpGet("{id}")]
+        public virtual async Task<TEntity> Get(int id)
+        {
+            return await this.readService.GetByKey(id);
+        }
     }
 }

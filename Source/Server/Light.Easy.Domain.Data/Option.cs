@@ -23,5 +23,7 @@
         public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }
 
         public IEnumerable<string> Excludes { get; set; }
+
+        public override int GetHashCode() => this.Id;
     }
 }

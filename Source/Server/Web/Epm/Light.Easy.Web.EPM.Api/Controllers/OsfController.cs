@@ -13,24 +13,18 @@
     [Route("[controller]")]
     public class OsfController : EasyBaseController
     {
-        private readonly ILogger<OsfController> logger;
-
         private readonly IOsfService osfService;
 
-        public OsfController(ILogger<OsfController> logger,
-            IOsfService osfService) //: base(brandService)
+        public OsfController(IOsfService osfService) //: base(brandService)
         {
-            this.logger = logger;
             this.osfService = osfService;
         }
 
         [HttpGet]
         [Route("propertymap")]
-        public ActionResult<IEnumerable<OsfPropertyMap>> GetOsfPropertyMaps()
-            => this.Ok(this.osfService.GetPropertyMaps());
+        public ActionResult<IEnumerable<OsfPropertyMap>> GetOsfPropertyMaps() => this.Ok(this.osfService.GetPropertyMaps());
 
         [HttpPost]
-        [Route("{action}")]
         public async Task<IActionResult> Create(OsfPropertyMapDTO model)
         {
             var osfProp = MappingProfile.MapperInstance.Map<OsfPropertyMap>(model);
@@ -39,9 +33,7 @@
             return Ok();
         }
 
-
         [HttpPut]
-        [Route("{action}")]
         public async Task<IActionResult> Update(OsfPropertyMapDTO model)
         {
             await this.osfService.Update(MappingProfile.MapperInstance.Map<OsfPropertyMap>(model));
@@ -49,8 +41,7 @@
             return Ok();
         }
 
-        [HttpDelete]
-        [Route("{action}/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             await this.osfService.RemoveByKey(id);

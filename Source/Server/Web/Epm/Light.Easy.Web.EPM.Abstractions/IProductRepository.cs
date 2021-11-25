@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.EPM.DataAccess.Abstractions
 {
+    using Light.Easy.Core.Cache.DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.DataAccess.Abstractions;
 
     public interface IProductRepository : IReadWriteRepository<Product>
     {

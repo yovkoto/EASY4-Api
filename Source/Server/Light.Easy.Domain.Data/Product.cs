@@ -42,5 +42,7 @@
 
         [JsonIgnore]
         public int? ActivationFee { get; set; }
+
+        public override int GetHashCode() => this.Id;
     }
 }

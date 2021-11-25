@@ -15,7 +15,6 @@
     [Route("[controller]")]
     public class ProductController : ReadController<Product>
     {
-        private readonly ILogger<ProductController> logger;
         private readonly IProductService productService;
         private readonly IHardwareService hardwareService;
         private readonly IOptionService optionService;
@@ -23,10 +22,8 @@
         public ProductController(
             IProductService productService,
             IHardwareService hardwareService,
-            IOptionService optionService,
-            ILogger<ProductController> logger) : base(productService)
+            IOptionService optionService) : base(productService)
         {
-            this.logger = logger;
             this.productService = productService;
             this.hardwareService = hardwareService;
             this.optionService = optionService;
@@ -176,7 +173,6 @@
 
 
         [HttpPost]
-        [Route("{action}")]
         public async Task<IActionResult> Create(ProductDTO model)
         {
             var product = MappingProfile.MapperInstance.Map<Product>(model);
@@ -186,7 +182,6 @@
         }
 
         [HttpPut]
-        [Route("{action}")]
         public async Task<IActionResult> Update(ProductDTO model)
         {
             await this.productService.Update(MappingProfile.MapperInstance.Map<Product>(model));
@@ -194,8 +189,7 @@
             return Ok();
         }
 
-        [HttpDelete]
-        [Route("{action}/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             await this.productService.RemoveByKey(id);

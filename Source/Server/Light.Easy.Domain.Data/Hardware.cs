@@ -14,5 +14,7 @@
         public int? ActivationFee { get; set; }
 
         public int? MonthlyFee { get; set; }
+
+        public override int GetHashCode() => this.Id;
     }
 }
