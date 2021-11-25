@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Cache\Light.Easy.Core.Cache.DataAccess.Abstractions\Light.Easy.Core.Cache.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj" />
   </ItemGroup>
 

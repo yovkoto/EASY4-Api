@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class Hardware : BaseEntityNameKey<int>
+    public class Hardware : BaseEntityNameKeyActive<int>
     {
         public string OsfKey { get; set; }
 
@@ -14,5 +14,7 @@
         public int? ActivationFee { get; set; }
 
         public int? MonthlyFee { get; set; }
+
+        public override int GetHashCode() => this.Id;
     }
 }

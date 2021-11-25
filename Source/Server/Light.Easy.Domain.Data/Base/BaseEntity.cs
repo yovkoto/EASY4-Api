@@ -42,6 +42,17 @@
         public string Key { get; set; }
     }
 
+    public class BaseEntityNameKeyActive<T> : BaseEntityNameKey<T>
+    {
+        public EEntityActiveStatus ActiveStatus { get; set; }
+    }
+
+    public enum EEntityActiveStatus
+    {
+        Active = 1,
+        Disabled = 0
+    }
+
     public class BaseEntityPerson<T> : BaseEntity<T>, IHasPerson
     {
         public int SalutationId { get; set; }

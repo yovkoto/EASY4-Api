@@ -15,6 +15,8 @@
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
 
+            builder.Property(x => x.ActiveStatus).HasDefaultValue(Domain.Data.Base.EEntityActiveStatus.Active);
+
             builder.HasOne(x => x.Family)
                 .WithMany(x => x.Products)
                 .HasForeignKey(x => x.FamilyId);

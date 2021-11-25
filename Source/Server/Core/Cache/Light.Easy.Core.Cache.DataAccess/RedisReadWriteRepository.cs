@@ -1,0 +1,100 @@
+﻿namespace Light.Easy.Core.Cache.DataAccess
+{
+    using Light.Easy.Core.Cache.DataAccess.Abstractions;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.DataAccess;
+    using Microsoft.EntityFrameworkCore;
+    using Newtonsoft.Json;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    public abstract class RedisReadWriteRepository<TEntity, TContext> : EntityFrameworkReadWriteRepository<TEntity, TContext>, IReadWriteRepository<TEntity>
+        where TEntity : class
+        where TContext : DbContext
+    {
+        public new virtual async Task<IEnumerable<TEntity>> Get()
+        {
+            var cache = this.GetCacheContext();
+            var objs = (await cache.HashGetAllAsync<TEntity>(this.HashSetKey))?.Values.AsEnumerable();
+            if (objs == null)
+            {
+                objs = await base.Get();
+                var dictForCache = objs.ToDictionary(k => this.GetEntityCacheKey(k), v => v);
+                await cache.HashSetAsync(this.HashSetKey, dictForCache);
+            }
+            return objs;
+        }
+
+        public new virtual async Task<TEntity> GetByKey(params object[] keyValues)
+        {
+            var cache = this.GetCacheContext();
+            var keyNormalized = string.Join("_", keyValues);
+            var obj = await cache.HashGetAsync<TEntity>(this.HashSetKey, keyNormalized);
+            if (obj == null)
+            {
+                obj = await base.GetByKey(keyValues);
+                await cache.HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(obj), obj);
+            }
+            return obj;
+        }
+
+        public new virtual async Task<TEntity> Add(TEntity entity)
+        {
+            entity = await base.Add(entity);
+
+            await this.GetCacheContext().HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(entity), entity);
+
+            return entity;
+        }
+
+        public new virtual async Task<IEnumerable<TEntity>> AddRange(IEnumerable<TEntity> entities)
+        {
+            entities = await base.AddRange(entities);
+
+            foreach (var entity in entities)
+            {
+                await this.GetCacheContext().HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(entity), entity);
+            }
+
+            return entities;
+        }
+
+        public new virtual async Task Update(TEntity entity)
+        {
+            await this.GetCacheContext().HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(entity), entity);
+            await base.Update(entity);
+        }
+
+        public new virtual async Task Remove(TEntity entity)
+        {
+            await this.GetCacheContext().HashDeleteAsync(this.HashSetKey, this.GetEntityCacheKey(entity));
+            await base.Remove(entity);
+        }
+
+        public new virtual async Task RemoveRange(IEnumerable<TEntity> entities)
+        {
+            var keys = entities.Select(x => x.GetHashCode().ToString()).Distinct().AsEnumerable();
+            await this.GetCacheContext().HashDeleteAsync(this.HashSetKey, keys);
+            await base.RemoveRange(entities);
+        }
+
+        public new virtual async Task Clear()
+        {
+            var cache = this.GetCacheContext();
+            var keys = await cache.HashKeysAsync(this.HashSetKey);
+            await this.GetCacheContext().HashDeleteAsync(this.HashSetKey, keys);
+            await base.Clear();
+        }
+
+        protected abstract ICache GetCacheContext();
+
+        protected virtual string GetEntityCacheKey(TEntity entity) => entity.GetHashCode().ToString();
+
+        protected virtual string HashSetKey => typeof(TEntity).Name;
+
+        public virtual object Serialize(TEntity obj) => JsonConvert.SerializeObject(obj);
+
+        public virtual TEntity Deserialize(object serialized) => JsonConvert.DeserializeObject<TEntity>(serialized.ToString());
+    }
+}

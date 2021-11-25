@@ -12,17 +12,14 @@
     [Route("[controller]")]
     public class HardwareController : ReadController<Hardware>
     {
-        private readonly ILogger<HardwareController> logger;
         private readonly IHardwareService hardwareService;
 
-        public HardwareController(IHardwareService hardwareService, ILogger<HardwareController> logger) : base(hardwareService)
+        public HardwareController(IHardwareService hardwareService) : base(hardwareService)
         {
-            this.logger = logger;
             this.hardwareService = hardwareService;
         }
 
         [HttpPost]
-        [Route("{action}")]
         public async Task<IActionResult> Create(HardwareDTO model)
         {
             var hardware = MappingProfile.MapperInstance.Map<Hardware>(model);
@@ -33,7 +30,6 @@
 
 
         [HttpPut]
-        [Route("{action}")]
         public async Task<IActionResult> Update(HardwareDTO model)
         {
             await this.hardwareService.Update(MappingProfile.MapperInstance.Map<Hardware>(model));
@@ -41,8 +37,7 @@
             return Ok();
         }
 
-        [HttpDelete]
-        [Route("{action}/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             await this.hardwareService.RemoveByKey(id);

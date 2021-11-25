@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class Option : BaseEntityNameKey<int>
+    public class Option : BaseEntityNameKeyActive<int>
     {
         public string OsfKey { get; set; }
 
@@ -23,5 +23,7 @@
         public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }
 
         public IEnumerable<string> Excludes { get; set; }
+
+        public override int GetHashCode() => this.Id;
     }
 }

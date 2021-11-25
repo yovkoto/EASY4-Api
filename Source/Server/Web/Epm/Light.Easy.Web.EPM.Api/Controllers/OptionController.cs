@@ -23,7 +23,7 @@
             this.optionService = optionService;
         }
 
-        [HttpGet("list")]
+        [HttpGet("[action]")]
         public async Task<ActionResult<IEnumerable<OptionDTO>>> List()
         {
             this.logger.LogInformation("log list");
@@ -31,7 +31,6 @@
         }
 
         [HttpPost]
-        [Route("{action}")]
         public async Task<IActionResult> Create(OptionDTO model)
         {
             var option = MappingProfile.MapperInstance.Map<Option>(model);
@@ -42,7 +41,6 @@
 
 
         [HttpPut]
-        [Route("{action}")]
         public async Task<IActionResult> Update(OptionDTO model)
         {
             await this.optionService.Update(MappingProfile.MapperInstance.Map<Option>(model));
@@ -50,8 +48,7 @@
             return Ok();
         }
 
-        [HttpDelete]
-        [Route("{action}/{id}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
             await this.optionService.RemoveByKey(id);

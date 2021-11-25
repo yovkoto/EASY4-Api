@@ -82,9 +82,7 @@
             null, null);
         }
 
-
         [HttpPost]
-        [Route("{action}")]
         public async Task<IActionResult> Create(BrandDTO model)
         {
             var brand = MappingProfile.MapperInstance.Map<Brand>(model);
@@ -95,7 +93,6 @@
 
 
         [HttpPut]
-        [Route("{action}")]
         public async Task<IActionResult> Update(BrandDTO model)
         {
             await this.brandService.Update(MappingProfile.MapperInstance.Map<Brand>(model));
@@ -103,8 +100,7 @@
             return Ok();
         }
 
-        [HttpDelete]
-        [Route("{action}/{id}")]
+        [HttpDelete("id")]
         public async Task<IActionResult> Delete(int id)
         {
             await this.brandService.RemoveByKey(id);

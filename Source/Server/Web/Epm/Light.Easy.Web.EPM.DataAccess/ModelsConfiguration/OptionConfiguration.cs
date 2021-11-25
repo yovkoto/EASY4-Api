@@ -15,6 +15,8 @@
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
 
+            builder.Property(x => x.ActiveStatus).HasDefaultValue(Domain.Data.Base.EEntityActiveStatus.Active);
+
             builder.Property(x => x.Key).HasColumnType("varchar(40)");
 
             builder.HasOne(x => x.Brand)
