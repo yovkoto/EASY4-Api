@@ -1030,7 +1030,7 @@
                 return;
             }
 
-            var source = this.pcatService.GetProductAsync(map.TargetId).Result;
+            var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
             for (int i = 0; i < source.DiscountPeriodAmount; i++)
             {
@@ -1070,11 +1070,12 @@
          string productKey,
          OsfPropertyMap map)
         {
+            //v.g. the fee will never exist as an element dont search for it 
             //var target = order.Find(productKey, map.TargetId);
 
             //if (target != null)
             //{
-                var source = this.pcatService.GetProductAsync(map.TargetId).Result;
+                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
                 order.AddFee(new OsfFee()
                 {
                     Name = source.Name,
@@ -1087,11 +1088,11 @@
         string productKey,
         OsfPropertyMap map)
         {
-            var target = order.Find(productKey, map.SourceId);
+            var target = order.Find(productKey, map.TargetId);
 
             if (target != null)
             {
-                var source = this.pcatService.GetProductAsync(map.TargetId).Result;
+                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
                 for (int i = 0; i < source.DiscountPeriodAmount; i++)
                 {
@@ -1210,16 +1211,11 @@
                 {
                     var i = item as IOsfOption;
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
-                    {
-                        //if (orderDTO.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
-                        //{
-                        //    i.TechType = "";
-                        //}
-
+                    {                     
                         i.TechType = osfKey;
-
-                        //i.TechType = orderDTO.Selection.Children[0].Children[0].Children[0].Id;
-                        i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+           
+                        //i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                        i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
                 }
 
