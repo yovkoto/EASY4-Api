@@ -7,7 +7,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class Product : BaseEntityNameKey<int>
+    public class Product : BaseEntityNameKeyActive<int>
     {
         public string OsfKey { get; set; }
 

@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class Option : BaseEntityNameKey<int>
+    public class Option : BaseEntityNameKeyActive<int>
     {
         public string OsfKey { get; set; }
 

@@ -47,6 +47,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("ActivationFee")
                         .HasColumnType("int");
 
+                    b.Property<int>("ActiveStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
 
@@ -78,6 +83,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
                     b.Property<int?>("ActivationFee")
                         .HasColumnType("int");
+
+                    b.Property<int>("ActiveStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
@@ -189,6 +199,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
                     b.Property<int?>("ActivationFee")
                         .HasColumnType("int");
+
+                    b.Property<int>("ActiveStatus")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
