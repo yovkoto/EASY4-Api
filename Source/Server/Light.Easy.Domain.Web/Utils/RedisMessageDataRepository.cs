@@ -4,6 +4,7 @@
     using StackExchange.Redis;
     using System;
     using System.IO;
+    using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
 
@@ -22,7 +23,7 @@
         {
             string id = address.ToString();
             string content = await this.db.StringGetAsync(id);
-            var ms = new MemoryStream(Convert.FromBase64String(content));
+            var ms = content == null ? new MemoryStream(Encoding.UTF8.GetBytes("")) : new MemoryStream(Convert.FromBase64String(content));
             ms.Seek(0, SeekOrigin.Begin);
             return ms;
         }
