@@ -28,512 +28,512 @@
             this.cache = cache;
         }
 
-        [HttpGet("[action]")]
-        public async Task<LigDataModel> SendTestMobile()
-        {
-            var cs = new cs()
-            {
-                ContractSummaryId = "1231234",
-                MobilePostPaid = new csMobilePostPaid()
-                {
-                    Subscriber = new MobileContractType[]
-                    {
-                            new MobileContractType()
-                            {
-                                Tariff = new MobileContractTypeTariff[]
-                                {
-                                    new MobileContractTypeTariff()
-                                    {
-                                        TechType = "RED6LH40",
-                                        Name = "Red L",
-                                        Feature = new string[] { "4G/LTE Max und 55G,Telefon- und SMS-Flat,EU Roaming inkl." },
-                                        MinimumRuntime = new RuntimeType()
-                                        {
-                                            //initial_period
-                                            Amount = "24",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        CancellationPeriod = new RuntimeType()
-                                        {
-                                            //init_cnl_notice_unit
-                                            Amount = "3",
-                                            //init_cnl_notice_prd
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        AutomaticProlongation = new RuntimeType()
-                                        {
-                                            //additional_period
-                                            Amount = "12",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            SlidingPrice = new SlidingPriceType[]
-                                            {
-                                                new SlidingPriceType() { StartingMonth = "1", MonthlyPriceIncTax = 1199.30m },
-                                            },
-                                            //hardcoded 0 maybe VAT
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                        // try without it
-                                        Bandwidth = new MobileProductTypeBandwidth()
-                                        {
-                                            UpstreamMax = 100,
-                                            DownstreamMax = 500,
-                                            Unit = BandwidthUnitType.Mbits,
+        //[HttpGet("[action]")]
+        //public async Task<LigDataModel> SendTestMobile()
+        //{
+        //    var cs = new cs()
+        //    {
+        //        ContractSummaryId = "1231234",
+        //        MobilePostPaid = new csMobilePostPaid()
+        //        {
+        //            Subscriber = new MobileContractType[]
+        //            {
+        //                    new MobileContractType()
+        //                    {
+        //                        Tariff = new MobileContractTypeTariff[]
+        //                        {
+        //                            new MobileContractTypeTariff()
+        //                            {
+        //                                TechType = "RED6LH40",
+        //                                Name = "Red L",
+        //                                Feature = new string[] { "4G/LTE Max und 55G,Telefon- und SMS-Flat,EU Roaming inkl." },
+        //                                MinimumRuntime = new RuntimeType()
+        //                                {
+        //                                    //initial_period
+        //                                    Amount = "24",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                CancellationPeriod = new RuntimeType()
+        //                                {
+        //                                    //init_cnl_notice_unit
+        //                                    Amount = "3",
+        //                                    //init_cnl_notice_prd
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                AutomaticProlongation = new RuntimeType()
+        //                                {
+        //                                    //additional_period
+        //                                    Amount = "12",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    SlidingPrice = new SlidingPriceType[]
+        //                                    {
+        //                                        new SlidingPriceType() { StartingMonth = "1", MonthlyPriceIncTax = 1199.30m },
+        //                                    },
+        //                                    //hardcoded 0 maybe VAT
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                                // try without it
+        //                                Bandwidth = new MobileProductTypeBandwidth()
+        //                                {
+        //                                    UpstreamMax = 100,
+        //                                    DownstreamMax = 500,
+        //                                    Unit = BandwidthUnitType.Mbits,
 
-                                        },
+        //                                },
 
-                                        Option = new MobileProductType[]
-                                        {
-                                            /* maybe not needed */
-                                            new MobileProductType()
-                                            {
-                                                TechType = "24HATAV19",
-                                                Name = "Smartphone- und Tablet-Versicherung",
-                                                Feature = new string[] { "DUMMY" },
-                                                PriceInfo = new PriceInfoType
-                                                {
-                                                    SlidingPrice = new SlidingPriceType[]
-                                                    {
-                                                        new SlidingPriceType()
-                                                        {
-                                                            StartingMonth = "1",
-                                                            MonthlyPriceIncTax = 9.99m,
-                                                        },
-                                                    },
-                                                    OneTimeTotalIncTax = 0.00m,
-                                                },
-                                            },
-                                            new MobileProductType()
-                                            {
-                                                TechType = "PYPMUSIC",
-                                                Name = "Music-Pass",
-                                                Feature = new string[] { "DUMMY" },
-                                                PriceInfo = new PriceInfoType
-                                                {
-                                                    SlidingPrice = new SlidingPriceType[]
-                                                    {
-                                                        new SlidingPriceType()
-                                                        {
-                                                            //initial_selectable
-                                                            StartingMonth = "1",
-                                                            //maf
-                                                            MonthlyPriceIncTax = 0.00m,
-                                                        },
-                                                    },
-                                                    OneTimeTotalIncTax = 0.00m,
-                                                },
-                                            },
-                                            new MobileProductType()
-                                            {
-                                                TechType = "MESSAGE",
-                                                Name = "Vodafone-SMS",
-                                                Feature = new string[] { "DUMMY" },
-                                                PriceInfo = new PriceInfoType
-                                                {
-                                                    SlidingPrice = new SlidingPriceType[]
-                                                    {
-                                                        new SlidingPriceType()
-                                                        {
-                                                            StartingMonth = "1",
-                                                            MonthlyPriceIncTax = 0.00m,
-                                                        },
-                                                    },
-                                                    OneTimeTotalIncTax = 0.00m,
-                                                },
-                                            },
-                                        },
-                                    },
-                                },
-                                // works without it too !!!
-                                Discount = new MobileContractTypeDiscount[]
-                                {
-                                    new MobileContractTypeDiscount()
-                                    {
-                                        Name = "GigaKombi-Rabatt: Jeden Monat 10 € geschenkt",
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                             SlidingPrice = new SlidingPriceType[]
-                                                    {
-                                                        new SlidingPriceType()
-                                                        {
-                                                            StartingMonth = "1",
-                                                            MonthlyPriceIncTax = -10.00m,
-                                                        },
-                                                    },
-                                             OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                    new MobileContractTypeDiscount()
-                                    {
-                                        Name = "AKTION: Anschlusspreis geschenkt – jetzt 39,99 € sparen",
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                             SlidingPrice = new SlidingPriceType[]
-                                                    {
-                                                        new SlidingPriceType()
-                                                        {
-                                                            StartingMonth = "1",
-                                                            MonthlyPriceIncTax = 0.00m,
-                                                        },
-                                                    },
-                                             OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                    new MobileContractTypeDiscount()
-                                    {
-                                        Name = "AKTION: Versand geschenkt – jetzt 4,99 € sparen",
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                             SlidingPrice = new SlidingPriceType[]
-                                                    {
-                                                        new SlidingPriceType()
-                                                        {
-                                                            StartingMonth = "1",
-                                                            MonthlyPriceIncTax = 0.00m,
-                                                        },
-                                                    },
-                                             OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                },
-                                // works without hardware too
-                                // - only for VVL
-                                // - if BNT not necessary
-                                Hardware = new MobileContractTypeHardware[]
-                                {
-                                    new MobileContractTypeHardware()
-                                    {
-                                        ItemNo = "302137",
-                                        Name = "Samsung Galaxy Note20 Ultra 5G Mystic Black",
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            OneTimeTotalIncTax = 11898.81m,
-                                        },
-                                    },
-                                },
-                                //Fees =  new MobileContractTypeFees[]
-                                //{
-                                //    new MobileContractTypeFees()
-                                //    {
-                                //        Name = "Anschlusspreis Tarif",
+        //                                Option = new MobileProductType[]
+        //                                {
+        //                                    /* maybe not needed */
+        //                                    new MobileProductType()
+        //                                    {
+        //                                        TechType = "24HATAV19",
+        //                                        Name = "Smartphone- und Tablet-Versicherung",
+        //                                        Feature = new string[] { "DUMMY" },
+        //                                        PriceInfo = new PriceInfoType
+        //                                        {
+        //                                            SlidingPrice = new SlidingPriceType[]
+        //                                            {
+        //                                                new SlidingPriceType()
+        //                                                {
+        //                                                    StartingMonth = "1",
+        //                                                    MonthlyPriceIncTax = 9.99m,
+        //                                                },
+        //                                            },
+        //                                            OneTimeTotalIncTax = 0.00m,
+        //                                        },
+        //                                    },
+        //                                    new MobileProductType()
+        //                                    {
+        //                                        TechType = "PYPMUSIC",
+        //                                        Name = "Music-Pass",
+        //                                        Feature = new string[] { "DUMMY" },
+        //                                        PriceInfo = new PriceInfoType
+        //                                        {
+        //                                            SlidingPrice = new SlidingPriceType[]
+        //                                            {
+        //                                                new SlidingPriceType()
+        //                                                {
+        //                                                    //initial_selectable
+        //                                                    StartingMonth = "1",
+        //                                                    //maf
+        //                                                    MonthlyPriceIncTax = 0.00m,
+        //                                                },
+        //                                            },
+        //                                            OneTimeTotalIncTax = 0.00m,
+        //                                        },
+        //                                    },
+        //                                    new MobileProductType()
+        //                                    {
+        //                                        TechType = "MESSAGE",
+        //                                        Name = "Vodafone-SMS",
+        //                                        Feature = new string[] { "DUMMY" },
+        //                                        PriceInfo = new PriceInfoType
+        //                                        {
+        //                                            SlidingPrice = new SlidingPriceType[]
+        //                                            {
+        //                                                new SlidingPriceType()
+        //                                                {
+        //                                                    StartingMonth = "1",
+        //                                                    MonthlyPriceIncTax = 0.00m,
+        //                                                },
+        //                                            },
+        //                                            OneTimeTotalIncTax = 0.00m,
+        //                                        },
+        //                                    },
+        //                                },
+        //                            },
+        //                        },
+        //                        // works without it too !!!
+        //                        Discount = new MobileContractTypeDiscount[]
+        //                        {
+        //                            new MobileContractTypeDiscount()
+        //                            {
+        //                                Name = "GigaKombi-Rabatt: Jeden Monat 10 € geschenkt",
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                     SlidingPrice = new SlidingPriceType[]
+        //                                            {
+        //                                                new SlidingPriceType()
+        //                                                {
+        //                                                    StartingMonth = "1",
+        //                                                    MonthlyPriceIncTax = -10.00m,
+        //                                                },
+        //                                            },
+        //                                     OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                            new MobileContractTypeDiscount()
+        //                            {
+        //                                Name = "AKTION: Anschlusspreis geschenkt – jetzt 39,99 € sparen",
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                     SlidingPrice = new SlidingPriceType[]
+        //                                            {
+        //                                                new SlidingPriceType()
+        //                                                {
+        //                                                    StartingMonth = "1",
+        //                                                    MonthlyPriceIncTax = 0.00m,
+        //                                                },
+        //                                            },
+        //                                     OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                            new MobileContractTypeDiscount()
+        //                            {
+        //                                Name = "AKTION: Versand geschenkt – jetzt 4,99 € sparen",
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                     SlidingPrice = new SlidingPriceType[]
+        //                                            {
+        //                                                new SlidingPriceType()
+        //                                                {
+        //                                                    StartingMonth = "1",
+        //                                                    MonthlyPriceIncTax = 0.00m,
+        //                                                },
+        //                                            },
+        //                                     OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                        },
+        //                        // works without hardware too
+        //                        // - only for VVL
+        //                        // - if BNT not necessary
+        //                        Hardware = new MobileContractTypeHardware[]
+        //                        {
+        //                            new MobileContractTypeHardware()
+        //                            {
+        //                                ItemNo = "302137",
+        //                                Name = "Samsung Galaxy Note20 Ultra 5G Mystic Black",
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    OneTimeTotalIncTax = 11898.81m,
+        //                                },
+        //                            },
+        //                        },
+        //                        //Fees =  new MobileContractTypeFees[]
+        //                        //{
+        //                        //    new MobileContractTypeFees()
+        //                        //    {
+        //                        //        Name = "Anschlusspreis Tarif",
                                         
-                                //    }
-                                //},
-                                Totals = new PriceInfoType()
-                                {
-                                    SlidingPrice = new SlidingPriceType[]
-                                    {
-                                        new SlidingPriceType()
-                                        {
-                                            StartingMonth = "1",
-                                            EndMonth = "24",
-                                            MonthlyPriceIncTax = 99.98m,
-                                        },
-                                    },
-                                    OneTimeTotalIncTax = 11898.81m,
-                                },
-                            },
-                    },
-                },
-            };
+        //                        //    }
+        //                        //},
+        //                        Totals = new PriceInfoType()
+        //                        {
+        //                            SlidingPrice = new SlidingPriceType[]
+        //                            {
+        //                                new SlidingPriceType()
+        //                                {
+        //                                    StartingMonth = "1",
+        //                                    EndMonth = "24",
+        //                                    MonthlyPriceIncTax = 99.98m,
+        //                                },
+        //                            },
+        //                            OneTimeTotalIncTax = 11898.81m,
+        //                        },
+        //                    },
+        //            },
+        //        },
+        //    };
 
-            var sa = System.IO.File.ReadAllText($"./Data/csRequestMobile.json");
-            var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
+        //    var sa = System.IO.File.ReadAllText($"./Data/csRequestMobile.json");
+        //    var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
 
-            return await this.ligService.SendDocumentMobile(cs, null, order); // add dummy data for customer object
-        }
+        //    return await this.ligService.SendDocumentMobile(cs, null, order); // add dummy data for customer object
+        //}
 
-        [HttpGet("[action]")]
-        public async Task<LigDataModel> SendTestCable()
-        {
-            var sa = System.IO.File.ReadAllText($"./Data/csRequestCable.json");
-            var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
-            var cs = new cs()
-            {
-                ContractSummaryId = "1231234",
-                Cable = new CableContractType[]
-                {
-                    new CableContractType()
-                    {
-                        PackageType = CableContractTypePackageType.KAI,
-                        LegalPartnerId = CableContractTypeLegalPartnerId.VKD,
-                        Tariff = new CableContractTypeTariff[]
-                        {
-                            new CableContractTypeTariff()
-                            {
-                                TechType = "Dummy",
-                                Name = "Red Internet & Phone 100 Cable",
-                                Feature = new string[] { "Telefonie Flatrate ins deutsche Festnetz", "Internet Flatrate" },
-                                MinimumRuntime = new RuntimeType()
-                                {
-                                    //initial_period
-                                    Amount = "24",
-                                    PeriodType = RuntimeTypePeriodType.Month,
-                                },
-                                CancellationPeriod = new RuntimeType()
-                                {
-                                    Amount = "3",
-                                    PeriodType = RuntimeTypePeriodType.Month,
-                                },
-                                PriceInfo = new PriceInfoType()
-                                {
-                                    SlidingPrice = new SlidingPriceType[]
-                                    {
-                                        new SlidingPriceType()
-                                        {
-                                            StartingMonth = "1",
-                                            EndMonth = "12",
-                                            MonthlyPriceIncTax = 19.99m,
-                                        },
-                                        new SlidingPriceType()
-                                        {
-                                            StartingMonth = "13",
-                                            MonthlyPriceIncTax = 34.99m,
-                                        },
-                                    },
-                                    OneTimeTotalIncTax = 0.00m,
-                                },
-                                Bandwidth = new CableProductTypeBandwidth()
-                                {
-                                    Upstream = new BandwidthTypeUpstream()
-                                    {
-                                        Min = 4200m,
-                                        Max = 6000m,
-                                        Avg = 5700m,
-                                    },
-                                    Downstream = new BandwidthTypeDownstream()
-                                    {
-                                        Min = 70000m,
-                                        Max = 100000m,
-                                        Avg = 95000m,
-                                    },
-                                    Unit = BandwidthUnitType.kbits,
-                                },
-                                Option = new CableProductType[]
-                                {
-                                    new CableProductType()
-                                    {
-                                        TechType = "Dummy",
-                                        Name = "Option Flat Telefonie (Bundle)",
-                                        Feature = new string[] { "Telefonie Flatrate ins deutsche Festnetz" },
-                                        MinimumRuntime = new RuntimeType()
-                                        {
-                                            Amount = "0",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        CancellationPeriod = new RuntimeType()
-                                        {
-                                            //init_cnl_notice_unit
-                                            Amount = "1",
-                                            //init_cnl_notice_prd
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            SlidingPrice = new SlidingPriceType[]
-                                            {
-                                                new SlidingPriceType()
-                                                {
-                                                    StartingMonth = "1",
-                                                    MonthlyPriceIncTax = 0.00m,
-                                                },
-                                            },
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                    new CableProductType()
-                                    {
-                                        TechType = "Dummy",
-                                        Name = "Option HomeBox (Fritz!Box 6490)",
-                                        Feature = new string[] { "Fritzbox Kabelrouter" },
-                                        MinimumRuntime = new RuntimeType()
-                                        {
-                                            Amount = "0",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        CancellationPeriod = new RuntimeType()
-                                        {
-                                            Amount = "1",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            SlidingPrice = new SlidingPriceType[]
-                                            {
-                                                new SlidingPriceType()
-                                                {
-                                                    StartingMonth = "1",
-                                                    MonthlyPriceIncTax = 5.00m,
-                                                },
-                                            },
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                    new CableProductType()
-                                    {
-                                        TechType = "Dummy",
-                                        Name = "Phone (Bundle)",
-                                        Feature = new string[] { "Telefonanschluß mit Minutenabrechung" },
-                                        MinimumRuntime = new RuntimeType()
-                                        {
-                                            Amount = "0",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        CancellationPeriod = new RuntimeType()
-                                        {
-                                            Amount = "3",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            SlidingPrice = new SlidingPriceType[]
-                                            {
-                                                new SlidingPriceType()
-                                                {
-                                                    StartingMonth = "1",
-                                                    MonthlyPriceIncTax = 0.00m,
-                                                },
-                                            },
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                    new CableProductType()
-                                    {
-                                        TechType = "Dummy",
-                                        Name = "Internetanschluss 100 (Bundle)",
-                                        Feature = new string[] { "Internet Flatrate" },
-                                        MinimumRuntime = new RuntimeType()
-                                        {
-                                            Amount = "0",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        CancellationPeriod = new RuntimeType()
-                                        {
-                                            Amount = "1",
-                                            PeriodType = RuntimeTypePeriodType.Month,
-                                        },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                        Bandwidth = new CableProductTypeBandwidth()
-                                        {
-                                            Upstream = new BandwidthTypeUpstream()
-                                            {
-                                                Min = 4200m,
-                                                Max = 6000m,
-                                                Avg = 5700m,
-                                            },
-                                            Downstream = new BandwidthTypeDownstream()
-                                            {
-                                                Min = 70000m,
-                                                Max = 100000m,
-                                                Avg = 95000m,
-                                            },
-                                            Unit = BandwidthUnitType.kbits,
-                                        },
-                                    },
-                                    new CableProductType()
-                                    {
-                                        TechType = "Dummy",
-                                        Name = "Option Homespot",
-                                        Feature = new string[] { "WLAN Homespot Zugang" },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            SlidingPrice = new SlidingPriceType[]
-                                            {
-                                                new SlidingPriceType()
-                                                {
-                                                    StartingMonth = "1",
-                                                    MonthlyPriceIncTax = 0.00m,
-                                                },
-                                            },
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                    new CableProductType()
-                                    {
-                                        TechType = "Dummy",
-                                        Name = "Mobile & Euro-Flat",
-                                        Feature = new string[] { "Telefonie Flatrate in alle deutschen Mobilfunknetze und ins Festnetz von mehr als 20 europäischen Ländern. Sonderrufnummern abweichend." },
-                                        PriceInfo = new PriceInfoType()
-                                        {
-                                            SlidingPrice = new SlidingPriceType[]
-                                            {
-                                                new SlidingPriceType()
-                                                {
-                                                    StartingMonth = "1",
-                                                    MonthlyPriceIncTax = 9.99m,
-                                                },
-                                            },
-                                            OneTimeTotalIncTax = 0.00m,
-                                        },
-                                    },
-                                },
-                            },
-                        },
-                        Hardware = new MobileContractTypeHardware[]
-                        {
-                            new MobileContractTypeHardware()
-                            {
-                                Name = "HomeBox AVM Fritz!Box 6490",
-                            },
-                        },
-                        Totals = new PriceInfoType()
-                        {
-                            SlidingPrice = new SlidingPriceType[]
-                            {
-                                new SlidingPriceType()
-                                {
-                                    StartingMonth = "1",
-                                    EndMonth = "12",
-                                    MonthlyPriceIncTax = 34.98m,
-                                },
-                                new SlidingPriceType()
-                                {
-                                    StartingMonth = "13",
-                                    MonthlyPriceIncTax = 49.98m,
-                                },
-                            },
-                            OneTimeTotalIncTax = 0.00m,
-                        },
-                    },
-                },
-            };
+        //[HttpGet("[action]")]
+        //public async Task<LigDataModel> SendTestCable()
+        //{
+        //    var sa = System.IO.File.ReadAllText($"./Data/csRequestCable.json");
+        //    var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
+        //    var cs = new cs()
+        //    {
+        //        ContractSummaryId = "1231234",
+        //        Cable = new CableContractType[]
+        //        {
+        //            new CableContractType()
+        //            {
+        //                PackageType = CableContractTypePackageType.KAI,
+        //                LegalPartnerId = CableContractTypeLegalPartnerId.VKD,
+        //                Tariff = new CableContractTypeTariff[]
+        //                {
+        //                    new CableContractTypeTariff()
+        //                    {
+        //                        TechType = "Dummy",
+        //                        Name = "Red Internet & Phone 100 Cable",
+        //                        Feature = new string[] { "Telefonie Flatrate ins deutsche Festnetz", "Internet Flatrate" },
+        //                        MinimumRuntime = new RuntimeType()
+        //                        {
+        //                            //initial_period
+        //                            Amount = "24",
+        //                            PeriodType = RuntimeTypePeriodType.Month,
+        //                        },
+        //                        CancellationPeriod = new RuntimeType()
+        //                        {
+        //                            Amount = "3",
+        //                            PeriodType = RuntimeTypePeriodType.Month,
+        //                        },
+        //                        PriceInfo = new PriceInfoType()
+        //                        {
+        //                            SlidingPrice = new SlidingPriceType[]
+        //                            {
+        //                                new SlidingPriceType()
+        //                                {
+        //                                    StartingMonth = "1",
+        //                                    EndMonth = "12",
+        //                                    MonthlyPriceIncTax = 19.99m,
+        //                                },
+        //                                new SlidingPriceType()
+        //                                {
+        //                                    StartingMonth = "13",
+        //                                    MonthlyPriceIncTax = 34.99m,
+        //                                },
+        //                            },
+        //                            OneTimeTotalIncTax = 0.00m,
+        //                        },
+        //                        Bandwidth = new CableProductTypeBandwidth()
+        //                        {
+        //                            Upstream = new BandwidthTypeUpstream()
+        //                            {
+        //                                Min = 4200m,
+        //                                Max = 6000m,
+        //                                Avg = 5700m,
+        //                            },
+        //                            Downstream = new BandwidthTypeDownstream()
+        //                            {
+        //                                Min = 70000m,
+        //                                Max = 100000m,
+        //                                Avg = 95000m,
+        //                            },
+        //                            Unit = BandwidthUnitType.kbits,
+        //                        },
+        //                        Option = new CableProductType[]
+        //                        {
+        //                            new CableProductType()
+        //                            {
+        //                                TechType = "Dummy",
+        //                                Name = "Option Flat Telefonie (Bundle)",
+        //                                Feature = new string[] { "Telefonie Flatrate ins deutsche Festnetz" },
+        //                                MinimumRuntime = new RuntimeType()
+        //                                {
+        //                                    Amount = "0",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                CancellationPeriod = new RuntimeType()
+        //                                {
+        //                                    //init_cnl_notice_unit
+        //                                    Amount = "1",
+        //                                    //init_cnl_notice_prd
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    SlidingPrice = new SlidingPriceType[]
+        //                                    {
+        //                                        new SlidingPriceType()
+        //                                        {
+        //                                            StartingMonth = "1",
+        //                                            MonthlyPriceIncTax = 0.00m,
+        //                                        },
+        //                                    },
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                            new CableProductType()
+        //                            {
+        //                                TechType = "Dummy",
+        //                                Name = "Option HomeBox (Fritz!Box 6490)",
+        //                                Feature = new string[] { "Fritzbox Kabelrouter" },
+        //                                MinimumRuntime = new RuntimeType()
+        //                                {
+        //                                    Amount = "0",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                CancellationPeriod = new RuntimeType()
+        //                                {
+        //                                    Amount = "1",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    SlidingPrice = new SlidingPriceType[]
+        //                                    {
+        //                                        new SlidingPriceType()
+        //                                        {
+        //                                            StartingMonth = "1",
+        //                                            MonthlyPriceIncTax = 5.00m,
+        //                                        },
+        //                                    },
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                            new CableProductType()
+        //                            {
+        //                                TechType = "Dummy",
+        //                                Name = "Phone (Bundle)",
+        //                                Feature = new string[] { "Telefonanschluß mit Minutenabrechung" },
+        //                                MinimumRuntime = new RuntimeType()
+        //                                {
+        //                                    Amount = "0",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                CancellationPeriod = new RuntimeType()
+        //                                {
+        //                                    Amount = "3",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    SlidingPrice = new SlidingPriceType[]
+        //                                    {
+        //                                        new SlidingPriceType()
+        //                                        {
+        //                                            StartingMonth = "1",
+        //                                            MonthlyPriceIncTax = 0.00m,
+        //                                        },
+        //                                    },
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                            new CableProductType()
+        //                            {
+        //                                TechType = "Dummy",
+        //                                Name = "Internetanschluss 100 (Bundle)",
+        //                                Feature = new string[] { "Internet Flatrate" },
+        //                                MinimumRuntime = new RuntimeType()
+        //                                {
+        //                                    Amount = "0",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                CancellationPeriod = new RuntimeType()
+        //                                {
+        //                                    Amount = "1",
+        //                                    PeriodType = RuntimeTypePeriodType.Month,
+        //                                },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                                Bandwidth = new CableProductTypeBandwidth()
+        //                                {
+        //                                    Upstream = new BandwidthTypeUpstream()
+        //                                    {
+        //                                        Min = 4200m,
+        //                                        Max = 6000m,
+        //                                        Avg = 5700m,
+        //                                    },
+        //                                    Downstream = new BandwidthTypeDownstream()
+        //                                    {
+        //                                        Min = 70000m,
+        //                                        Max = 100000m,
+        //                                        Avg = 95000m,
+        //                                    },
+        //                                    Unit = BandwidthUnitType.kbits,
+        //                                },
+        //                            },
+        //                            new CableProductType()
+        //                            {
+        //                                TechType = "Dummy",
+        //                                Name = "Option Homespot",
+        //                                Feature = new string[] { "WLAN Homespot Zugang" },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    SlidingPrice = new SlidingPriceType[]
+        //                                    {
+        //                                        new SlidingPriceType()
+        //                                        {
+        //                                            StartingMonth = "1",
+        //                                            MonthlyPriceIncTax = 0.00m,
+        //                                        },
+        //                                    },
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                            new CableProductType()
+        //                            {
+        //                                TechType = "Dummy",
+        //                                Name = "Mobile & Euro-Flat",
+        //                                Feature = new string[] { "Telefonie Flatrate in alle deutschen Mobilfunknetze und ins Festnetz von mehr als 20 europäischen Ländern. Sonderrufnummern abweichend." },
+        //                                PriceInfo = new PriceInfoType()
+        //                                {
+        //                                    SlidingPrice = new SlidingPriceType[]
+        //                                    {
+        //                                        new SlidingPriceType()
+        //                                        {
+        //                                            StartingMonth = "1",
+        //                                            MonthlyPriceIncTax = 9.99m,
+        //                                        },
+        //                                    },
+        //                                    OneTimeTotalIncTax = 0.00m,
+        //                                },
+        //                            },
+        //                        },
+        //                    },
+        //                },
+        //                Hardware = new MobileContractTypeHardware[]
+        //                {
+        //                    new MobileContractTypeHardware()
+        //                    {
+        //                        Name = "HomeBox AVM Fritz!Box 6490",
+        //                    },
+        //                },
+        //                Totals = new PriceInfoType()
+        //                {
+        //                    SlidingPrice = new SlidingPriceType[]
+        //                    {
+        //                        new SlidingPriceType()
+        //                        {
+        //                            StartingMonth = "1",
+        //                            EndMonth = "12",
+        //                            MonthlyPriceIncTax = 34.98m,
+        //                        },
+        //                        new SlidingPriceType()
+        //                        {
+        //                            StartingMonth = "13",
+        //                            MonthlyPriceIncTax = 49.98m,
+        //                        },
+        //                    },
+        //                    OneTimeTotalIncTax = 0.00m,
+        //                },
+        //            },
+        //        },
+        //    };
 
-            return await this.ligService.SendDocumentCable(cs, order: order);
-        }
+        //    return await this.ligService.SendDocumentCable(cs, order: order);
+        //}
 
-        [HttpGet("[action]")]
-        public async Task<LigDataModel> SendTestFixed()
-        {
-            var cs = new cs()
-            {
-                ContractSummaryId = "1231234",
-                FixedNet = new csFixedNet()
-                {
-                    Package = new FixedNetContractType[1]
-                    {
-                        new FixedNetContractType()
-                        {
-                            Tariff = new FixedNetContractTypeTariff[1] {
-                                new FixedNetContractTypeTariff()
-                            },
-                            Hardware = new MobileContractTypeHardware[1]{
-                                new MobileContractTypeHardware()
-                            }
-                        }
-                    }
-                }
-            };
+        //[HttpGet("[action]")]
+        //public async Task<LigDataModel> SendTestFixed()
+        //{
+        //    var cs = new cs()
+        //    {
+        //        ContractSummaryId = "1231234",
+        //        FixedNet = new csFixedNet()
+        //        {
+        //            Package = new FixedNetContractType[1]
+        //            {
+        //                new FixedNetContractType()
+        //                {
+        //                    Tariff = new FixedNetContractTypeTariff[1] {
+        //                        new FixedNetContractTypeTariff()
+        //                    },
+        //                    Hardware = new MobileContractTypeHardware[1]{
+        //                        new MobileContractTypeHardware()
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    };
 
-            var sa = System.IO.File.ReadAllText($"./Data/csRequestFixed.json");
-            var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
+        //    var sa = System.IO.File.ReadAllText($"./Data/csRequestFixed.json");
+        //    var order = JsonConvert.DeserializeObject<OrderDTO>(sa);
 
-            return await this.ligService.SendDocumentFixed(cs, order);
-        }
+        //    return await this.ligService.SendDocumentFixed(cs, order);
+        //}
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
@@ -575,15 +575,15 @@
                         context.model.Orders[0].Customer = context.model.Customer;
                     }
 
-                    output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model.Orders[0]);
+                    output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model);
                 }
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
                 {
-                    output = await this.ligService.SendDocumentFixed(res.cs, context.model.Orders[0]);
+                    output = await this.ligService.SendDocumentFixed(res.cs, context.model);
                 }
                 else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
                 {
-                    output = await this.ligService.SendDocumentCable(res.cs, contractId, context.model.Orders[0]);
+                    output = await this.ligService.SendDocumentCable(res.cs, contractId, context.model);
                 }
                 else // mix of them
                 {

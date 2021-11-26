@@ -82,8 +82,10 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null, OrderDTO order = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null, ProcessDTO process = null)
         {
+            OrderDTO order = process.Orders[0];
+
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
                 kommunikationsZeitpunkt = DateTime.Now,
@@ -95,7 +97,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + order.Id.ToString() + "-CS",
+                externeId = "EP-" + process.Id.ToString() + "",
                 kostenTraeger = " EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false, //this is ok
             };
@@ -114,7 +116,7 @@
                             Kundennummer = contractId == null ? "000000000" : contractId,
                             KundennummerArt = "BAN",
                             Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
-                            EmailAddress = order != null ? order.Customer.Email : "stefanm.michev@lightds.de", //check if it is possible to remove it in general
+                            EmailAddress = order.Customer.Email, //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = order.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },//check if this can be gone or modified
@@ -129,8 +131,10 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<LigDataModel> SendDocumentFixed(cs cs, OrderDTO order = null)
+        public async Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO process)
         {
+            OrderDTO order = process.Orders[0];
+
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
                 kommunikationsZeitpunkt = DateTime.Now,
@@ -142,7 +146,7 @@
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + order.Id.ToString() + "-contractSummary",
+                externeId = "EP-" + process.Id.ToString() + "",
                 kostenTraeger = " EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
@@ -162,13 +166,13 @@
                             KundennummerArt = "CCB", //it was missing
                             Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = order != null ? order.Customer.Email : "", // try if it is possible to skip it if it is null
+                            EmailAddress = order.Customer.Email , // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", order.Customer.Firstname, order.Customer.Surname },
-                            Strasse = order == null ? "Street" : order.Customer.Address.Street,
-                            Hausnummer = order == null ? "NR" : order.Customer.Address.Nr,
-                            Ort = order == null ? "City" : order.Customer.Address.City,
-                            PLZ = order == null ? "1234" : order.Customer.Address.Zip,
+                            Strasse = order.Customer.Address.Street,
+                            Hausnummer = order.Customer.Address.Nr,
+                            Ort = order.Customer.Address.City,
+                            PLZ = order.Customer.Address.Zip,
                             Land = "Deutschland",
                         },
                     },
@@ -176,101 +180,13 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            /*
-             var cs = new cs()
-            {
-                ContractSummaryId = "1231234",
-                FixedNet = new csFixedNet()
-                {
-                    Package = new FixedNetContractType[]
-                    {
-                        new FixedNetContractType()
-                        {
-                            PackageType = FixedNetContractTypePackageType.PhoneDSL,
-                            Tariff = new FixedNetContractTypeTariff[]
-                            {
-                                new FixedNetContractTypeTariff()
-                                {
-                                    TechType = "PI064",
-                                    Name = "Red Internet 16 DSL",
-                                    Volume = new VolumeType[]
-                                    {
-                                        new VolumeType()
-                                        {
-                                            Type = VolumeTypeType.Data,
-                                            VolumeType1 = VolumeTypeVolumeType.Flatrate,
-                                        },
-                                        new VolumeType()
-                                        {
-                                            Type = VolumeTypeType.Calls,
-                                            VolumeType1 = VolumeTypeVolumeType.Usage,
-                                            NetworkType = VolumeTypeNetworkType.mobile,
-                                            PriceNoTax = 0.167m,
-                                            PriceIncTax = 0.199m,
-                                            Unit = VolumeTypeUnit.Minute,
-                                        },
-                                        new VolumeType()
-                                        {
-                                            Type = VolumeTypeType.Calls,
-                                            VolumeType1 = VolumeTypeVolumeType.Usage,
-                                            NetworkType = VolumeTypeNetworkType.fixednet,
-                                            PriceNoTax = 0.0242m,
-                                            PriceIncTax = 0.029m,
-                                            Unit = VolumeTypeUnit.Minute,
-                                        },
-                                    },
-                                    MinimumRuntime = new RuntimeType()
-                                    {
-                                        Amount = "24",
-                                        PeriodType = RuntimeTypePeriodType.Month,
-                                    },
-                                    CancellationPeriod = new RuntimeType()
-                                    {
-                                        Amount = "3",
-                                        PeriodType = RuntimeTypePeriodType.Month,
-                                    },
-                                    PriceInfo = new PriceInfoType()
-                                    {
-                                        SlidingPrice = new SlidingPriceType[]
-                                        {
-                                            new SlidingPriceType()
-                                            {
-                                                StartingMonth = "1",
-                                                MonthlyPriceNoTax = 21.0m,
-                                                MonthlyPriceIncTax = 24.99m,
-                                            },
-                                        },
-                                    },
-                                    Bandwidth = new FixedNetProductTypeBandwidth()
-                                    {
-                                        ItemsElementName = new Domain.DocumentModels.ItemsChoiceType[] { Domain.DocumentModels.ItemsChoiceType.MainProductCode, Domain.DocumentModels.ItemsChoiceType.AccessTechnology, Domain.DocumentModels.ItemsChoiceType.BandwidthCode },
-                                        Items = new object[] { "I1204", "ADSL", "V018C" },
-                                    },
-                                },
-                            },
-                            Totals = new PriceInfoType()
-                            {
-                                SlidingPrice = new SlidingPriceType[]
-                                {
-                                    new SlidingPriceType()
-                                    {
-                                         StartingMonth = "1",
-                                         MonthlyPriceNoTax = 21.0m,
-                                         MonthlyPriceIncTax = 24.99m,
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            };
-             */
-
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        public async Task<LigDataModel> SendDocumentCable(cs cs, string contractId = null, OrderDTO order = null)
+        public async Task<LigDataModel> SendDocumentCable(cs cs, string contractId = null, ProcessDTO process = null)
         {
+            OrderDTO order = process.Orders[0];
+
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
                 kommunikationsZeitpunkt = DateTime.Now,
@@ -278,11 +194,11 @@
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.KD, // another case for unity make it dynamic
                 useCase = "CableCS",
-                archiv = false, // fix this after u get the contract
+                archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + order.Id.ToString() + "-contractSummary",
+                externeId = "EP-" + process.Id.ToString(),
                 kostenTraeger = "EASYPORTAL",
                 suppressionBestaetigeVersandEvent = false,
             };
@@ -306,7 +222,6 @@
                             Items = new string[] { string.Empty, "DUMMY" }, //check dsl
                             Ort = "DUMMY", //once w ehave the order in the method add city otherwise "DUMMY"
                         },
-                        //Briefdatum = new DateTime(2020, 12, 10), check docu text --> if not present OM takes the date of document generation.
                     },
                 },
                 Inhalt = new Inhalt() { mitRueckantwort = false },
@@ -315,8 +230,73 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
+        public async Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO process = null)
+        {
+            var kommunikationsKonfiguration = new KommunikationsKonfiguration()
+            {
+                kommunikationsZeitpunkt = DateTime.Now,
+                dokumentenFormat = DokumentenFormat.letter,
+                Item = KommunikationsArt.esb,
+                mandant = Mandant.MMC, //  currently in their system for converged cs this is not correct
+                useCase = "ConvergedCS",
+                archiv = contractId == null ? false : true,
+                kommunikationDurchfuehren = true,
+                quellenId = "EASYPORTAL",
+                auftraggeber = "EASYPORTAL",
+                externeId = "EP-" + process.Id.ToString(), //check in easy3, it can not be the orderid we have more than1
+                kostenTraeger = "EASYPORTAL"
+                // suppressionBestaetigeVersandEvent = false,
+            };
+
+            var kommunikationsAuftrag = new KommunikationsAuftrag()
+            {
+                version = "01.00",
+                applikationsId = "EASYPORTAL",
+                MasterData = new MasterData()
+                {
+                    Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
+                    DispatchInfo = new DispatchInfoType()
+                    {
+                        Receiver = new DispatchInfoTypeReceiver()
+                        {
+                            Kundennummer = "0", //always zero since we have multicustomerid
+                            KundennummerArt = "MULTI",
+                            MultiKundennummern = new DispatchInfoTypeReceiverMultiKundennummern()
+                            {
+                                Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[process.Orders.Count]
+                            },
+                            // MSISDN = "GSM15770087258",
+                            Kundenklasse = nameof(EKundenklasse.MFR), //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
+                                                                      // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
+                            Sprache = DispatchInfoTypeReceiverSprache.ger,
+                            Ort = process != null ? process.Orders[0].Customer.Address.City : "DUMMY",
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
+                            Items = new string[] { "DUMMY" }, //CHECK DSL FOR THE LAST TWO PROPS
+                        },
+                        Briefdatum = DateTime.Now
+                    },
+                },
+                Inhalt = new Inhalt() { mitRueckantwort = false },
+            };
+
+            for (int i = 0; i < process.Orders.Count; i++)
+            {
+                kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
+                {
+                    art = FindCustomerType(process.Orders[i]),
+                    Value = AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
+                };
+            }
+
+
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+        }
+
+        [Obsolete("This method is obsolete. ", true)]
         public async Task<LigDataModel> SendDocumentTv(cs cs)
         {
+            throw new Exception("Not working");
+
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
                 kommunikationsZeitpunkt = DateTime.Now,
@@ -358,71 +338,6 @@
                 },
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
-
-            /*
-            var cs = new cs()
-            {
-                ContractSummaryId = "1231234",
-                Cable = new CableContractType[]
-                {
-                    new CableContractType()
-                    {
-                        PackageType = CableContractTypePackageType.TV,
-                        LegalPartnerId = CableContractTypeLegalPartnerId.VKD,
-                        Tariff = new CableContractTypeTariff[]
-                        {
-                            new CableContractTypeTariff()
-                            {
-                                TechType = "Dummy",
-                                Name = string.Empty,
-                                Feature = new string[]
-                                {
-                                    "Große Auswahl an SD- und HD-Sendern sowie die größte Mediathek Deutschlands auch unterwegs mit der GigaTV-App",
-                                    "Zugriff auf die Videothek & ausgewählte Streaming-Dienste wie Netflix",
-                                    "1-TB-Festplatte für bis zu 600 Stunden Aufnahmen",
-                                    "Damit alles gut läuft,brauchst Du eine dauerhafte Internet-Verbindung mit mindestens 10 Mbit/s.",
-                                    "Zum Empfang aller Sender brauchst Du einen Anschluss an unser modernisiertes Breitbandnetz mit 862 Mhz.",
-                                },
-                                MinimumRuntime = new RuntimeType()
-                                {
-                                    Amount = "24",
-                                    PeriodType = RuntimeTypePeriodType.Month,
-                                },
-                                CancellationPeriod = new RuntimeType()
-                                {
-                                    Amount = "3",
-                                    PeriodType = RuntimeTypePeriodType.Month,
-                                },
-                                PriceInfo = new PriceInfoType()
-                                {
-                                    SlidingPrice = new SlidingPriceType[]
-                                    {
-                                        new SlidingPriceType()
-                                        {
-                                            StartingMonth = "1",
-                                            MonthlyPriceIncTax = 0.00m,
-                                        },
-                                    },
-                                    OneTimeTotalIncTax = 0.00m,
-                                },
-                            },
-                        },
-                        Totals = new PriceInfoType()
-                        {
-                            SlidingPrice = new SlidingPriceType[]
-                            {
-                                new SlidingPriceType()
-                                {
-                                    StartingMonth = "1",
-                                    MonthlyPriceIncTax = 0.00m,
-                                },
-                            },
-                            OneTimeTotalIncTax = 0.00m,
-                        },
-                    },
-                },
-            };
-            */
 
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
@@ -562,68 +477,6 @@
                 ContentType = "application/soap+xml",
                 Data = new UnicodeEncoding().GetBytes(data)
             }).Wait();
-        }
-
-        public async Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO order = null)
-        {
-            var kommunikationsKonfiguration = new KommunikationsKonfiguration()
-            {
-                kommunikationsZeitpunkt = DateTime.Now,
-                dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.esb,
-                mandant = Mandant.MMC, //  currently in their system for converged cs this is not correct
-                useCase = "ConvergedCS",
-                archiv = contractId == null ? false : true,
-                kommunikationDurchfuehren = true,
-                quellenId = "EASYPORTAL",
-                auftraggeber = "EASYPORTAL",
-                externeId = "EP-" + (order != null ? order.Id.ToString() : "") + "-cs-multi", //check in easy3, it can not be the orderid we have more than1
-                kostenTraeger = "EASYPORTAL"
-                // suppressionBestaetigeVersandEvent = false,
-            };
-
-            var kommunikationsAuftrag = new KommunikationsAuftrag()
-            {
-                version = "01.00",
-                applikationsId = "EASYPORTAL",
-                MasterData = new MasterData()
-                {
-                    Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
-                    DispatchInfo = new DispatchInfoType()
-                    {
-                        Receiver = new DispatchInfoTypeReceiver()
-                        {
-                            Kundennummer = "0", //always zero since we have multicustomerid
-                            KundennummerArt = "MULTI",
-                            MultiKundennummern = new DispatchInfoTypeReceiverMultiKundennummern()
-                            {
-                                Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[order.Orders.Count]
-                            },
-                            // MSISDN = "GSM15770087258",
-                            Kundenklasse = nameof(EKundenklasse.MFR), //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
-                                                                      // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
-                            Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            Ort = order != null ? order.Orders[0].Customer.Address.City : "DUMMY",
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { "DUMMY" }, //CHECK DSL FOR THE LAST TWO PROPS
-                        },
-                        Briefdatum = DateTime.Now
-                    },
-                },
-                Inhalt = new Inhalt() { mitRueckantwort = false },
-            };
-
-            for (int i = 0; i < order.Orders.Count; i++)
-            {
-                kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
-                {
-                    art = FindCustomerType(order.Orders[i]),
-                    Value = AssignDummyCustomerNumber(order.Orders[i])  // fix eventually for activation
-                };
-            }
-
-
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
         public string FindCustomerType(OrderDTO order)
