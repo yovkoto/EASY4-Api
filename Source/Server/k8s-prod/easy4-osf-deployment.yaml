@@ -37,25 +37,6 @@ spec:
               value: http://+:5006
           image: lightdsprod.azurecr.io/easy4-osf:latest
           imagePullPolicy: Always
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 80
-            initialDelaySeconds: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            failureThreshold: 3
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 80
-            successThreshold: 3
-          startupProbe:
-            httpGet:
-              path: /health
-              port: 80
-            failureThreshold: 30
-            periodSeconds: 10
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
