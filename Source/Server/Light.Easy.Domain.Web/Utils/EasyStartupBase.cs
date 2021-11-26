@@ -183,6 +183,8 @@
             {
                 services.AddSwaggerSetup(this.configuration);
             }
+
+            services.AddHealthChecks().AddCheck<Utils.HealthChecks.RedisHealthCheck>("redis_health_check");
         }
 
         public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines,
@@ -405,6 +407,7 @@
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapHealthChecks("/health");
             });
         }
 
