@@ -1070,18 +1070,18 @@
          string productKey,
          OsfPropertyMap map)
         {
-            //v.g. the fee will never exist as an element dont search for it 
-            //var target = order.Find(productKey, map.TargetId);
 
-            //if (target != null)
-            //{
+            var target = order.Find(productKey, map.TargetId);
+
+            if (target != null)
+            {
                 var source = this.pcatService.GetProductAsync(map.SourceId).Result;
                 order.AddFee(new OsfFee()
                 {
                     Name = source.Name,
                     Price = source.Price
                 });
-           // }
+            }
         }
 
         private void ApplyDiscount(IOsfOrder order,
