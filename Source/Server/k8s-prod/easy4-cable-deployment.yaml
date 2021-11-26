@@ -41,21 +41,26 @@ spec:
             httpGet:
               path: /health
               port: 80
-            initialDelaySeconds: 3
+            failureThreshold: 3
             periodSeconds: 10
             timeoutSeconds: 1
-            failureThreshold: 3
+            initialDelaySeconds: 20
         readinessProbe:
             httpGet:
               path: /health
               port: 80
             successThreshold: 3
+            periodSeconds: 10
+            timeoutSeconds: 1
+            initialDelaySeconds: 30
         startupProbe:
             httpGet:
               path: /health
               port: 80
-            failureThreshold: 30
+            failureThreshold: 3
             periodSeconds: 10
+            timeoutSeconds: 1
+            initialDelaySeconds: 30
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
