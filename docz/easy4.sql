@@ -31,6 +31,11 @@ IF NOT EXISTS ( SELECT  *
                 WHERE   name = N'booking' )
     EXEC('CREATE SCHEMA [booking]');
 GO
+IF NOT EXISTS ( SELECT  *
+                FROM    sys.schemas
+                WHERE   name = N'osf' )
+    EXEC('CREATE SCHEMA [osf]');
+GO
 
 
 if object_id('log.WebRequest') is not null drop table log.WebRequest;
@@ -65,6 +70,8 @@ if object_id('booking.Product') is not null  drop table booking.Product;
 if object_id('booking.Customer') is not null  drop table booking.Customer;
 if object_id('booking.Order') is not null  drop table booking.[Order];
 if object_id('booking.Process') is not null  drop table booking.Process;
+
+if object_id('osf.ContractSummary') is not null  drop table osf.ContractSummary;
 
 
 if object_id('type.businesscase') is not null  drop table [type].[businesscase] ;
@@ -192,6 +199,25 @@ create table epm.ProductProperty
 	productId int not null foreign key references epm.Product(id)
 );
 
+/*osf*/
+CREATE TABLE [osf].[ContractSummary](
+	[ProcessId] [varchar](30) NULL,
+	[ArchivedContractSummaryId] [varchar](30) NULL,
+	[Created] [datetime2](7) NOT NULL,
+	[ContractSummaryId] [varchar](30) NOT NULL,
+	[FileName] [varchar](260) NULL,
+	[VoId] [varchar](8) NULL,
+ CONSTRAINT [PK_ContractSummary] PRIMARY KEY CLUSTERED 
+(
+	[ContractSummaryId] ASC
+)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY];
+
+
+ALTER TABLE [osf].[ContractSummary] ADD  DEFAULT (getdate()) FOR [Created];
+
+
+ALTER TABLE [osf].[ContractSummary] ADD  DEFAULT ('') FOR [ContractSummaryId];
 
 
 /*booking*/
