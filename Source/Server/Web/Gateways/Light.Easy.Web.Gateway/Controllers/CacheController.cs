@@ -37,10 +37,19 @@ namespace Light.Easy.Web.Gateway.Controllers
             {
                 var all = await this.cache.GetKeys("*");
 
-                foreach(var a in all)
+                foreach (var a in all)
                     await this.cache.RemoveAsync(a);
             }
-            else 
+            // pattern remove
+            else if (id.StartsWith("+"))
+            {
+                var all = await this.cache.GetKeys("*");
+                id = id.Substring(1);
+                foreach (var a in all)
+                    if(a.StartsWith(id))
+                        await this.cache.RemoveAsync(a);
+            }
+            else
                 await this.cache.RemoveAsync(id);
 
             return NoContent();
