@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Models
 {
-    using Light.Easy.Osf.Domain.Extesions;
+    using Light.Easy.Osf.Domain.Extensions;
     using LigReference;
     using System.Xml;
 

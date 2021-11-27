@@ -32,7 +32,9 @@
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Osf.Domain.Extesions;
+    using Light.Easy.Osf.Domain.Extensions;
+    using Light.Easy.Osf.DataAccess.Abstractions;
+    using AutoMapper;
 
     internal class LigService : ILigService
     {
@@ -42,9 +44,12 @@
         private readonly ILogger<LigService> logger;
         private readonly IBus bus;
         private readonly ICache cache;
+        private readonly IMapper mapper;
         private readonly IHostingEnvironment hostingEnv;
+        private readonly IContractSummaryRepository contractSummaryRepository;
 
-        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IHostingEnvironment hostingEnv)
+        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper, 
+            IHostingEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
         {
             this.settings = settings.Value;
             this.callbackUrl = this.settings.Lig.CallbackUrl;
@@ -53,7 +58,9 @@
             this.logger = logger;
             this.bus = bus;
             this.cache = cache;
+            this.mapper = mapper;
             this.hostingEnv = hostingEnv;
+            this.contractSummaryRepository = contractSummaryRepository;
         }
 
         public async Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId)
@@ -128,7 +135,9 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            var res = await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+
+            return res;
         }
 
         public async Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO process)
@@ -292,7 +301,7 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
-        [Obsolete("This method is obsolete. ", true)]
+        [Obsolete("This method is obsolete.", true)]
         public async Task<LigDataModel> SendDocumentTv(cs cs)
         {
             throw new Exception("Not working");
@@ -381,7 +390,7 @@
                 var nsmgr = this.GetAllNamespaces(doc);
 
                 string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
-                string contractId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
+                string contractSummaryId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
 
                 var errorCheck = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr);
                 string errorText = "";
@@ -398,7 +407,7 @@
 
                 string xPathPrefixDocument = xPathPrefixOutput + "/*[local-name() = 'ausgabeDokumente']/*[local-name() = 'dokument']";
                 string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'inhaltBase64']", nsmgr).Value;
-                string docName = contractId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'name']", nsmgr).Value;
+                string docName = contractSummaryId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'name']", nsmgr).Value;
 
                 this.logger.LogInformation($"Saveing document: {docName}");
                 var docBytes = Convert.FromBase64String(base64Pdf);
@@ -418,45 +427,45 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractId).Key);
+                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractSummaryId).Key);
 
                 if (csCache == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
                 }
 
-                if (csCache != null)
+                var op = new Easy.Domain.Security.OperationContext()
                 {
-                    var op = new Easy.Domain.Security.OperationContext()
-                    {
-                        Id = csCache.Context.Id
-                    };
+                    Id = csCache.Context.Id
+                };
 
-                    csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
-                    await this.cache.SetObjectAsync(csCache);
+                csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
+                csCache.FileName = docName;
 
-                    var document = new Document()
-                    {
-                        Name = docName,
-                        ContractSummaryId = csCache.ContractId,
-                        Content = base64Pdf,
-                        ContentType = "application/pdf",
-                        Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
-                    };
+                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                await this.CsCacheSaveToDb(contractSummaryId);
 
-                    await this.bus.Publish<IAddDocumentToOrder>(document);
+                var document = new Document()
+                {
+                    Name = docName,
+                    ContractSummaryId = csCache.ContractSummaryId,
+                    Content = base64Pdf,
+                    ContentType = "application/pdf",
+                    Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                };
 
-                    op.Model = document;
+                await this.bus.Publish<IAddDocumentToOrder>(document);
 
-                    if (csCache.Context.Reaction != null)
-                    {
-                        var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
-                        document.OrderId = order.Id;
+                op.Model = document;
 
-                        var test = JsonConvert.SerializeObject(document);
+                if (csCache.Context.Reaction != null)
+                {
+                    var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
+                    document.OrderId = order.Id;
 
-                        csCache.Context.React(document);
-                    }
+                    var test = JsonConvert.SerializeObject(document);
+
+                    csCache.Context.React(document);
                 }
 
             }
@@ -613,7 +622,6 @@
             Task<SendDocumentResponse1> task;
 
             var client = await this.InitClientAsync();
-            SendDocumentResponse1 res = null;
             using (var scope = new OperationContextScope(client.InnerChannel))
             {
                 OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
@@ -678,22 +686,45 @@
                 task = client.SendDocumentAsync(sh, am, documentRequest);
             }
 
-            res = await task;
+            SendDocumentResponse1 res = await task;
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
+
             this.SaveXMLtoBlob(res.SerializeToXmlString(), false, cs.ContractSummaryId);
 
             this.logger.LogInformation("Created new Request to LIG");
 
-            ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
+            string cacheKey = inner.ContractId;
+
+            ContractSummaryCache csCache = new ContractSummaryCache(cacheKey)
             {
                 RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
                 ResponseFromLig = res.SerializeToXmlString()
             };
-            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, cacheKey, csCache);
 
+            if (!kommunikationsKonfiguration.archiv)
+            {
+                await this.CsCacheSaveToDb(cacheKey);
+            }
 
             return inner;
+        }
+
+        public async Task CsCacheSaveToDb(string contractSummaryId)
+        {
+            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractSummaryId).Key);
+            var entity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
+            bool insert = entity == null;
+            entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);
+            if (insert)
+            {
+                await this.contractSummaryRepository.Add(entity);
+            }
+            else
+            {
+                await this.contractSummaryRepository.Update(entity);
+            }
         }
     }
 }

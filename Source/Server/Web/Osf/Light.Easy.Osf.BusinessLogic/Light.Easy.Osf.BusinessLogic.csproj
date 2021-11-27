@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Osf.DataAccess.Abstractions\Light.Easy.Osf.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 

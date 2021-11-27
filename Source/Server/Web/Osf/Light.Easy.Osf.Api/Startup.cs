@@ -8,6 +8,7 @@
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.DataAccess;
+    using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -32,6 +33,7 @@
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(BusinessLogic.Profiles.OrderDtoProfile));
 
             services.AddSqlServerDb<OsfDbContext, OsfDbContext>()
+                    .AddScoped<IContractSummaryRepository, ContractSummaryRepository>()
                     .AddScoped<ILigService, LigService>()
                     .AddScoped<ICustomerSearchService, CustomerSearchService>()
                     .AddScoped<IInstalledBaseService, InstalledBaseService>()

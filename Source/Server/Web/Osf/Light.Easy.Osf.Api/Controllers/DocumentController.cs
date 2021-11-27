@@ -218,7 +218,7 @@
         //                        //    new MobileContractTypeFees()
         //                        //    {
         //                        //        Name = "Anschlusspreis Tarif",
-                                        
+
         //                        //    }
         //                        //},
         //                        Totals = new PriceInfoType()
@@ -547,7 +547,16 @@
 
             // TODO: SAVE TO A TABLE -> OLD / NEW / +PROCESSID / DELETE FROM REDIS ALL
 
+            // Save the new (ArchivedID) to cache
             var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs);
+            csCache.ArchivedContractSummaryId = ligResp.ContractId;
+            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+
+            // Transfer Cache to Db
+            await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
+
+            // Delete Cache
+            await this.cache.HashDeleteAsync(ContractSummaryCache.HashKey, context.model.ContractSummaryId);
 
             return Ok();
         }
@@ -557,7 +566,7 @@
         {
             //CHECK IF IT IS POSSIBLE TO ALWAYS GIVE THE OSFKEY FOR TECHTYPE  for now we give l_key
             //if it is not possible do reverse mapping in EPM in vvl ,crosseling
-          
+
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             _ = JsonConvert.SerializeObject(context.model.Orders[0]);
@@ -570,7 +579,7 @@
                 {
                     //in vvl casea  attach the customer
 
-                    if(context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                    if (context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
                     {
                         context.model.Orders[0].Customer = context.model.Customer;
                     }
@@ -596,8 +605,15 @@
 
                 context.Principal = null;
 
+                // save the operation context for later reaction to e3
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
+
+                csCache.ProcessId = context.model.Id;
+                csCache.VoId = context.Principal.VoId;
+
+                context.Principal = null;
                 csCache.Context = context;
+
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
                 res.Lig = output;

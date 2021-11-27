@@ -4,7 +4,7 @@
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.Osf.Domain.Entities;
 
-    internal class ContractSummaryRepository : EntityFrameworkReadWriteRepository<ContractSummary, OsfDbContext>, IContractSummaryRepository
+    public class ContractSummaryRepository : EntityFrameworkReadWriteRepository<ContractSummary, OsfDbContext>, IContractSummaryRepository
     {
         private readonly OsfDbContext dbContext;
 

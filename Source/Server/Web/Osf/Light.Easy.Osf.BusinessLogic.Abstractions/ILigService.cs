@@ -22,6 +22,8 @@
         Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId);
 
         Task<string> SaveDocumentCallback(XmlElement element);
+
+        Task CsCacheSaveToDb(string contractSummaryId);
     }
 
     public class LigDataModel

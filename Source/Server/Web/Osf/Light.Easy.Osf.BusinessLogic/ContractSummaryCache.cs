@@ -4,29 +4,37 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Osf.BusinessLogic.Models;
-    using Light.Easy.Osf.Domain.ContractSummaryModels;
-    using System.Xml;
+    using System;
 
     public class ContractSummaryCache : ICacheable
     {
         public const string HashKey = "ContractSummaryCache";
-        // Ex: osf:dealer:cs#50857158:AuftragsId
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#:{this.ContractId}"; } }
 
-        public OperationContext Context { get; set; }
-        public string ContractId { get; set; }
-        public string VoId { get; set; }
-
-        public ContractSummaryCache(string contractId, OperationContext context = null)
+        public ContractSummaryCache(string contractSummaryId, OperationContext context = null)
         {
-            this.ContractId = contractId;
+            this.ContractSummaryId = contractSummaryId;
             this.Context = context;
         }
+
+        // Ex: osf:dealer:cs#50857158:AuftragsId
+        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#:{this.ContractSummaryId}"; } }
+
+        public OperationContext Context { get; set; }
+
+        public Guid ProcessId{ get; set; }
+
+        public string VoId { get; set; }
+
+        public string ContractSummaryId { get; set; }
+
+        public object ArchivedContractSummaryId { get; set; }
 
         public ContractSummaryRequestModel RequestToLig { get; set; }
 
         public string ResponseFromLig { get; set; }
 
         public string ResponseFromLigCallback { get; set; }
+
+        public string FileName { get; set; }
     }
 }

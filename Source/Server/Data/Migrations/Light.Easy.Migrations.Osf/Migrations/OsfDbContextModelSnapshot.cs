@@ -21,7 +21,7 @@ namespace Light.Easy.Migrations.Osf.Migrations
 
             modelBuilder.Entity("Light.Easy.Osf.Domain.Entities.ContractSummary", b =>
                 {
-                    b.Property<string>("ProcessId")
+                    b.Property<string>("ContractSummaryId")
                         .HasColumnType("varchar(30)");
 
                     b.Property<string>("ArchivedContractSummaryId")
@@ -32,10 +32,16 @@ namespace Light.Easy.Migrations.Osf.Migrations
                         .HasColumnType("datetime2")
                         .HasDefaultValueSql("getdate()");
 
-                    b.Property<string>("OldContractSummaryId")
+                    b.Property<string>("FileName")
+                        .HasColumnType("varchar(260)");
+
+                    b.Property<string>("ProcessId")
                         .HasColumnType("varchar(30)");
 
-                    b.HasKey("ProcessId", "ArchivedContractSummaryId");
+                    b.Property<string>("VoId")
+                        .HasColumnType("varchar(8)");
+
+                    b.HasKey("ContractSummaryId");
 
                     b.ToTable("ContractSummary", "osf");
                 });

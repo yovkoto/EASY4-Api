@@ -12,6 +12,8 @@
 
         public string ArchivedContractSummaryId { get; set; }
 
+        public string FileName { get; set; }
+
         public DateTime Created { get; set; }
     }
 }

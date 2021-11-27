@@ -10,12 +10,15 @@
         public void Configure(EntityTypeBuilder<ContractSummary> builder)
         {
             builder.ToTable(nameof(ContractSummary), OsfDbContext.DefaultSchema);
-            builder.HasKey(x => new { x.ProcessId, x.ArchivedContractSummaryId });
+            builder.HasKey(x => x.ContractSummaryId);
 
             builder.Property(x => x.ProcessId).HasColumnType("varchar(30)");
+            builder.Property(x => x.VoId).HasColumnType("varchar(8)");
+
             builder.Property(x => x.ContractSummaryId).HasColumnType("varchar(30)");
             builder.Property(x => x.ArchivedContractSummaryId).HasColumnType("varchar(30)");
-            builder.Property(x => x.ArchivedContractSummaryId).HasColumnType("varchar(8)");
+
+            builder.Property(x => x.FileName).HasColumnType("varchar(260)");
 
             builder.Property(x => x.Created).HasDefaultValueSql("getdate()");
         }
