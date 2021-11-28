@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
+    using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
@@ -16,22 +17,28 @@
     {
         private readonly ICableService brandService;
         private readonly ILogger logger;
+        private readonly IBus bus;
 
-        public BookingController(ICableService brandService, ILogger<BookingController> logger)
+        public BookingController(ICableService brandService, ILogger<BookingController> logger, IBus bus)
         {
             this.brandService = brandService;
             this.logger = logger;
+            this.bus = bus;
         }
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+            await this.bus.Publish<Messaging.IOrderStartRequestMessage>(new
+            {
+                OperationContext = context,
+                CorrelationId = NewId.NextGuid()
+            });
+
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
-
                 return await this.brandService.InitiateAsync(context.Unwrap());
             },
             context,

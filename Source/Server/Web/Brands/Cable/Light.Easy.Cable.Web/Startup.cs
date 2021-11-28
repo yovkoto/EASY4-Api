@@ -19,6 +19,7 @@
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Web.Extensions;
     using Microsoft.AspNetCore.Http;
+    using MassTransit.Saga;
 
     public class Startup : EasyStartupBase
     {
@@ -34,33 +35,36 @@
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioRequestConsumerInner),
-                typeof(AvailabilityCableRequestConsumer)
-            },
-            definitions: new[]
-            {
-                (typeof(CableCacheCleanConsumer), typeof(CableCacheCleanConsumerDefinition))
-            }, profileAssemblyMarkerTypes: typeof(OrderProfile));
+                    typeof(PortfolioRequestConsumerInner),
+                    typeof(AvailabilityCableRequestConsumer)
+                },
+                definitions: new[]
+                {
+                    (typeof(CableCacheCleanConsumer), typeof(CableCacheCleanConsumerDefinition))
+                },
+                profileAssemblyMarkerTypes: typeof(OrderProfile),
+                stateMachines: new Type[] { typeof(OrderStateMachine) });
 
             //services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-            services.AddScoped<IPortfolioService, PortfolioService>();
+            services.AddScoped<IPortfolioService, PortfolioService>()
 
-            services.AddScoped<ICableService, CableBrandService>();
-            services.AddScoped<IBrandContainerService, CableBrandService>();
+            .AddScoped<ICableService, CableBrandService>()
+            .AddScoped<IBrandContainerService, CableBrandService>()
 
-            services.AddScoped<IBrandApiService, BrandApiService>();
-            services.AddScoped<IStoreWebService, StoreWebService>();
+            .AddScoped<IBrandApiService, BrandApiService>()
+            .AddScoped<IStoreWebService, StoreWebService>()
 
-            services.AddSqlServerDb<BookingDbContext, BookingDbContext>();
-            services.AddScoped<IBookingRepository, BookingRepository>();
-            services.AddScoped<IOrderRepository, OrderRepository>();
+            .AddSqlServerDb<BookingDbContext, BookingDbContext>()
+            .AddScoped<IBookingRepository, BookingRepository>()
+            .AddScoped<IOrderRepository, OrderRepository>()
 
-            services.AddScoped<IBookingService, BookingService>();
-            services.AddScoped<IBookingRepository, BookingRepository>();
-            services.AddScoped<IOrderRepository, OrderRepository>();
-            services.AddScoped<IContractRepository, ContractRepository>();
-            services.AddScoped<IOptionRepository, OptionRepository>();
-            services.AddScoped<ICustomerRepository, CustomerRepository>();
+            .AddScoped<IBookingService, BookingService>()
+            .AddScoped<IBookingRepository, BookingRepository>()
+            .AddScoped<IOrderRepository, OrderRepository>()
+            .AddScoped<IContractRepository, ContractRepository>()
+            .AddScoped<IOptionRepository, OptionRepository>()
+            .AddScoped<ICustomerRepository, CustomerRepository>()
+            .AddSingleton<ISagaRepository<OrderState>, InMemorySagaRepository<OrderState>>();
         }
     }
 }
