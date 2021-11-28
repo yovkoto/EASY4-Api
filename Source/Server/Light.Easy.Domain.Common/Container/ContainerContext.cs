@@ -4,12 +4,19 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Serilog;
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ContainerContext
     {
+        [Obsolete("Use the other ctor", true)]
+        public ContainerContext()
+        {
+            // fix for An error occurred while trying to create a DataContractSerializer for the type '"Light.Easy.Domain.Common.Context.ContainerContext"
+        }
+
         public ILogger Logger { get; set; }
 
         public EasyConfiguration Configuration { get; private set; }

@@ -69,7 +69,7 @@
                 sb.AppendLine($"{responseUrlStatus}: { context.Response?.HttpContext?.Items?[responseUrlStatus]}");
                 sb.AppendLine($"{responseRequest}: { context.Response?.HttpContext?.Items?[responseRequest]}");
 
-                if (context.Response?.StatusCode > 299)
+                if (context.Response?.StatusCode > 399)
                 {
                     this.logger.LogError(sb.ToString());
                     sb.Clear();
