@@ -13,16 +13,24 @@
         where TEntity : class
         where TContext : DbContext
     {
+        public new virtual IQueryable<TEntity> Query() => base.Query();
+
         public new virtual async Task<IEnumerable<TEntity>> Get()
         {
-            var cache = this.GetCacheContext();
-            var objs = (await cache.HashGetAllAsync<TEntity>(this.HashSetKey))?.Values.AsEnumerable();
-            if (objs == null)
+            ICache cache = this.GetCacheContext();
+            IEnumerable<TEntity> objs = null;
+
+            if ((await cache.HashLengthAsync(this.HashSetKey)) > 0)
+            {
+                objs = (await cache.HashGetAllAsync<TEntity>(this.HashSetKey))?.Values.AsEnumerable();
+            }
+            else
             {
                 objs = await base.Get();
                 var dictForCache = objs.ToDictionary(k => this.GetEntityCacheKey(k), v => v);
                 await cache.HashSetAsync(this.HashSetKey, dictForCache);
             }
+
             return objs;
         }
 
@@ -34,7 +42,10 @@
             if (obj == null)
             {
                 obj = await base.GetByKey(keyValues);
-                await cache.HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(obj), obj);
+                if (obj != null)
+                {
+                    await cache.HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(obj), obj);
+                }
             }
             return obj;
         }

@@ -13,6 +13,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data;
+    using Microsoft.AspNetCore.Http;
 
     [Route("[controller]")]
     public class BrandController : EasyBaseController
@@ -33,9 +34,9 @@
         }
 
         [HttpGet("list")]
-        public async Task<ActionResult<IEnumerable<BrandDTO>>> List()
+        public ActionResult<IEnumerable<BrandDTO>> List()
         {
-            return this.Ok((await this.brandService.Get()).To<BrandDTO>());
+            return this.Ok((this.brandService.Get()).To<BrandDTO>());
         }
 
         [HttpGet]
@@ -86,9 +87,9 @@
         public async Task<IActionResult> Create(BrandDTO model)
         {
             var brand = MappingProfile.MapperInstance.Map<Brand>(model);
-            await this.brandService.Add(brand);
+            brand = await this.brandService.Add(brand);
 
-            return Ok();
+            return StatusCode(StatusCodes.Status201Created, brand.Id);
         }
 
 

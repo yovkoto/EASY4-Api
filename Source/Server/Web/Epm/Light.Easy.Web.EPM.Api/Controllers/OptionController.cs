@@ -10,9 +10,10 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using System.Linq;
+    using Microsoft.AspNetCore.Http;
 
     [Route("[controller]")]
-    public class OptionController : ReadController<Option>
+    public class OptionController : ReadController<Option, string>
     {
         private readonly ILogger<OptionController> logger;
         private readonly IOptionService optionService;
@@ -27,18 +28,17 @@
         public async Task<ActionResult<IEnumerable<OptionDTO>>> List()
         {
             this.logger.LogInformation("log list");
-            return this.Ok((await this.optionService.Get()).ToList().Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)));
+            return this.Ok((await this.optionService.Get()).Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)));
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(OptionDTO model)
         {
             var option = MappingProfile.MapperInstance.Map<Option>(model);
-            await this.optionService.Add(option);
+            option = await this.optionService.Add(option);
 
-            return Ok();
+            return StatusCode(StatusCodes.Status201Created, option.Id);
         }
-
 
         [HttpPut]
         public async Task<IActionResult> Update(OptionDTO model)
@@ -49,7 +49,7 @@
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(string id)
         {
             await this.optionService.RemoveByKey(id);
 

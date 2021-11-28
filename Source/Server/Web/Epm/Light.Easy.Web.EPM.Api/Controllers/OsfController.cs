@@ -9,6 +9,7 @@
     using Light.Easy.Web.EPM.Abstractions;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
+    using Microsoft.AspNetCore.Http;
 
     [Route("[controller]")]
     public class OsfController : EasyBaseController
@@ -28,9 +29,9 @@
         public async Task<IActionResult> Create(OsfPropertyMapDTO model)
         {
             var osfProp = MappingProfile.MapperInstance.Map<OsfPropertyMap>(model);
-            await this.osfService.Add(osfProp);
+            osfProp = await this.osfService.Add(osfProp);
 
-            return Ok();
+            return StatusCode(StatusCodes.Status201Created, osfProp.Id);
         }
 
         [HttpPut]

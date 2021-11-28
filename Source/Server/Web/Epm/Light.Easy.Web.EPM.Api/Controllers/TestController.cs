@@ -1,4 +1,5 @@
-﻿namespace Light.Easy.Web.EPM.Api.Controllers
+﻿#if DEBUG
+namespace Light.Easy.Web.EPM.Api.Controllers
 {
     using Microsoft.AspNetCore.Mvc;
 
@@ -13,3 +14,4 @@
         }
     }
 }
+#endif

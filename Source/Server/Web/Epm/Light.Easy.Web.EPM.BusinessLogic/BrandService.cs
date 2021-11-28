@@ -14,7 +14,7 @@
 
         public BrandService(IBrandRepository mainRepository) => this.mainRepository = mainRepository;
 
-        public async Task Add(Brand entity) => await this.mainRepository.Add(entity);
+        public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
 
         public Task<IEnumerable<Brand>> AddRange(IEnumerable<Brand> entities) => throw new NotSupportedException();
 

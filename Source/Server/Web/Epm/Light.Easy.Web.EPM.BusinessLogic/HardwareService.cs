@@ -2,7 +2,6 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
-    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
@@ -13,7 +12,7 @@
 
         public HardwareService(IHardwareRepository mainRepository) => this.mainRepository = mainRepository;
 
-        public async Task Add(Hardware entity) => await this.mainRepository.Add(entity);
+        public async Task<Hardware> Add(Hardware entity) => await this.mainRepository.Add(entity);
 
         public async Task<IEnumerable<Hardware>> AddRange(IEnumerable<Hardware> entities) => await this.mainRepository.AddRange(entities);
 
@@ -21,7 +20,7 @@
 
         public async Task<IEnumerable<Hardware>> Get() => await this.mainRepository.Get();
 
-        public async Task<Hardware> GetByKey(params object[] keyValues) => await this.mainRepository.Query().FirstOrDefaultAsync(x => x.Key == keyValues[0].ToString());
+        public async Task<Hardware> GetByKey(params object[] keyValues) => await this.mainRepository.GetByKey(keyValues);
 
         public async Task Remove(Hardware entity) => await this.mainRepository.Remove(entity);
 
@@ -39,7 +38,7 @@
 
         public async Task Update(Hardware entity)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
+            var existing = await this.mainRepository.GetByKey(entity.Key);
 
             if (existing == null)
             {

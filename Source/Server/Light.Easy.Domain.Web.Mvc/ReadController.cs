@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Microsoft.AspNetCore.Mvc;
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -9,8 +10,9 @@
     /// Provides an <see cref="ReadController{TEntity}"/> implementation with an underlying <see cref="IReadService{TEntity}"/> for business logic layer.
     /// </summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
-    public abstract class ReadController<TEntity> : EasyBaseController
+    public abstract class ReadController<TEntity, TKey> : EasyBaseController
         where TEntity : class
+        where TKey : IComparable<TKey>
     {
         protected readonly IReadService<TEntity> readService;
 
@@ -35,7 +37,7 @@
         }
 
         [HttpGet("{id}")]
-        public virtual async Task<TEntity> Get(int id)
+        public virtual async Task<TEntity> Get(TKey id)
         {
             return await this.readService.GetByKey(id);
         }

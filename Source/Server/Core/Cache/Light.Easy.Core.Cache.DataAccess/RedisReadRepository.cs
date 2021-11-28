@@ -12,20 +12,26 @@
         where TEntity : class
         where TContext : DbContext
     {
-        public virtual string HashSetKey => typeof(TEntity).Name;
-
-        public new virtual async Task<IEnumerable<TEntity>> Get()
+        public new virtual IQueryable<TEntity> Query()
         {
-            var cache = this.GetCacheContext();
-            var objs = (await cache.HashGetAllAsync<TEntity>(this.HashSetKey))?.Values.AsEnumerable();
-            if (objs == null)
+            ICache cache = this.GetCacheContext();
+            IQueryable<TEntity> objs = null;
+
+            if (cache.HashLengthAsync(this.HashSetKey).Result > 0)
             {
-                objs = await base.Get();
-                var dictForCache = objs.ToDictionary(k => this.GetEntityCacheKey(k), v => v);
-                await cache.HashSetAsync(this.HashSetKey, dictForCache);
+                objs = (cache.HashGetAllAsync<TEntity>(this.HashSetKey).Result)?.Values.AsQueryable();
             }
+            else
+            {
+                objs = base.Query();
+                var dictForCache = objs.ToDictionary(k => this.GetEntityCacheKey(k), v => v);
+                cache.HashSetAsync(this.HashSetKey, dictForCache).Wait();
+            }
+
             return objs;
         }
+
+        public new virtual IEnumerable<TEntity> Get() => this.Query().AsEnumerable();
 
         public new virtual async Task<TEntity> GetByKey(params object[] keyValues)
         {
@@ -44,7 +50,10 @@
 
         protected virtual string GetEntityCacheKey(TEntity entity) => entity.GetHashCode().ToString();
 
+        public virtual string HashSetKey => typeof(TEntity).Name;
+
         public virtual object Serialize(TEntity obj) => JsonConvert.SerializeObject(obj);
+
         public virtual TEntity Deserialize(object obj) => JsonConvert.DeserializeObject<TEntity>(obj.ToString());
     }
 }

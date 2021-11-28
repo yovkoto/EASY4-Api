@@ -16,10 +16,8 @@
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
-        public async Task Add(Product entity)
-        {
-            await this.mainRepository.Add(entity);
-        }
+        public async Task<Product> Add(Product entity) => await this.mainRepository.Add(entity);
+
         public async Task<IEnumerable<Product>> AddRange(IEnumerable<Product> entities) => await this.mainRepository.AddRange(entities);
 
         public void Clear() => throw new NotSupportedException();
@@ -51,7 +49,7 @@
 
         public async Task Update(Product entity)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
+            var existing = await this.mainRepository.GetByKey(entity.Key);
 
             if (existing == null)
             {

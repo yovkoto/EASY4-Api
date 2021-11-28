@@ -37,12 +37,12 @@
         public DateTime Created { get; set; } = DateTime.Now;
     }
 
-    public class BaseEntityNameKey<T> : BaseEntityName<T>
+    public class BaseEntityNameKey<T> : BaseEntityName<T>, IKeyable<string>
     {
         public string Key { get; set; }
     }
 
-    public class BaseEntityNameKeyActive<T> : BaseEntityNameKey<T>
+    public class BaseEntityNameKeyActive<T> : BaseEntityNameKey<T>, IActivatable
     {
         public EEntityActiveStatus ActiveStatus { get; set; }
     }

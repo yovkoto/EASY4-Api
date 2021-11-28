@@ -31,7 +31,7 @@
         protected abstract TContext GetDbContext();
 
         /// <inheritdoc/>
-        public virtual async Task<IEnumerable<TEntity>> Get() => await this.Query().ToListAsync();
+        public virtual async Task<IEnumerable<TEntity>> Get() => await this.GetEntities(this.GetDbContext()).ToListAsync();
 
         /// <inheritdoc/>
         public virtual async Task<TEntity> GetByKey(params object[] keyValues) => await this.GetEntities(this.GetDbContext()).FindAsync(keyValues);

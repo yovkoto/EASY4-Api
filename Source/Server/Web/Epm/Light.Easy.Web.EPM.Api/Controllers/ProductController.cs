@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
@@ -13,7 +14,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
-    public class ProductController : ReadController<Product>
+    public class ProductController : ReadController<Product, string>
     {
         private readonly IProductService productService;
         private readonly IHardwareService hardwareService;
@@ -67,10 +68,10 @@
                     products.Add(p);
                 }
             }
-            else if(selection.ActivationType == Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
+            else if (selection.ActivationType == Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
             {
                 // only in this case booked contract all the info comes from isntallbase BESIDES the hardware
-              
+
                 // probably in dsl or kabel booked contracts from isntallbase the hardware is a separated element
                 var p = new ProductDTO();
                 if (selection.OsfKey == null) // VVLTW this info does not come from installbase fetch it from epm
@@ -81,15 +82,15 @@
                 {
                     p.OsfKey = selection.OsfKey;
                 }
-               
+
                 var h = new HardwareDTO();
                 h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
-                p.Hardware = new List<HardwareDTO>();              
+                p.Hardware = new List<HardwareDTO>();
                 p.Hardware.Add(h);
                 p.Options = new List<OptionDTO>();
 
                 foreach (var c in selection.Children[0].Children)
-                {                  
+                {
                     var option = new OptionDTO();
                     if (c.OsfKey == null) //vvltw additional service selected by the user
                     {
@@ -99,7 +100,7 @@
                     {
                         option.OsfKey = c.OsfKey;
                     }
-                    
+
                     if (option.OsfKey != null) // not present both in isntallbase or EPM
                     {
                         p.Options.Add(option);
@@ -109,8 +110,8 @@
             }
             else if (selection.ActivationType == Domain.Common.Enums.EActivationType.bookService && selection.BrandKey == BrandKeys.Vodafone)
             {
-                var p = new ProductDTO();            
-                p.OsfKey = selection.OsfKey;              
+                var p = new ProductDTO();
+                p.OsfKey = selection.OsfKey;
                 var h = new HardwareDTO();
                 h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
                 p.Hardware = new List<HardwareDTO>();
@@ -176,9 +177,9 @@
         public async Task<IActionResult> Create(ProductDTO model)
         {
             var product = MappingProfile.MapperInstance.Map<Product>(model);
-            await this.productService.Add(product);
+            product = await this.productService.Add(product);
 
-            return Ok();
+            return StatusCode(StatusCodes.Status201Created, product.Id);
         }
 
         [HttpPut]
@@ -190,7 +191,7 @@
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(string id)
         {
             await this.productService.RemoveByKey(id);
 

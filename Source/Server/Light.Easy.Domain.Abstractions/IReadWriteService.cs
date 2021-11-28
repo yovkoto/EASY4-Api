@@ -14,7 +14,7 @@
         /// </summary>
         /// <param name="entity">The <typeparamref name="TEntity"/> to  add to the <see cref="IReadWriteService{TEntity}"/></param>
         /// <returns>The added <typeparamref name="TEntity"/>.</returns>
-        Task Add(TEntity entity);
+        Task<TEntity> Add(TEntity entity);
 
         /// <summary>
         /// Adds <typeparamref name="TEntity"/>s to the <see cref="IReadWriteService{TEntity}"/>.

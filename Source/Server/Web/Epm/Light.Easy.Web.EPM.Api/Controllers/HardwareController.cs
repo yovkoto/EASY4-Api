@@ -5,12 +5,12 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
-    public class HardwareController : ReadController<Hardware>
+    public class HardwareController : ReadController<Hardware, string>
     {
         private readonly IHardwareService hardwareService;
 
@@ -23,9 +23,9 @@
         public async Task<IActionResult> Create(HardwareDTO model)
         {
             var hardware = MappingProfile.MapperInstance.Map<Hardware>(model);
-            await this.hardwareService.Add(hardware);
+            hardware = await this.hardwareService.Add(hardware);
 
-            return Ok();
+            return StatusCode(StatusCodes.Status201Created, hardware.Id);
         }
 
 
@@ -38,7 +38,7 @@
         }
 
         [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(string id)
         {
             await this.hardwareService.RemoveByKey(id);
 
