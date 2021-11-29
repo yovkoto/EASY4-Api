@@ -8,7 +8,7 @@
     {
         public OrderProfile()
         {
-            this.CreateMap<OrderDTO, OrderBase>().ConvertUsing<OrderResolver>();
+            //this.CreateMap<OrderDTO, OrderBase>().ConvertUsing<OrderResolver>();
             //.ForMember(dst => dst, src => src.MapFrom<OrderResolver>());
         }
     }

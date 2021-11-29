@@ -55,7 +55,7 @@
 
         public EApiRequestBatchType BatchType { get; set; } = EApiRequestBatchType.breakOnError;
 
-        public IEnumerable<int> SuccessCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK };
+        public IEnumerable<int> SuccessCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK, (int)HttpStatusCode.Created };
 
         public OperationContext Operation { get; set; }
         public bool IsLegacy { get; set; } = false;

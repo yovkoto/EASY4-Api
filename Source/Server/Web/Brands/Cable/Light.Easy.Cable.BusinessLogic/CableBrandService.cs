@@ -29,6 +29,8 @@
     using System.Collections.Generic;
     using Microsoft.AspNetCore.Http;
     using System.Security.Claims;
+    using Newtonsoft.Json;
+    using static Light.Easy.Cable.Domain.Model.OrderBase;
 
     public class CableBrandService : ICableService
     {
@@ -128,42 +130,19 @@
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
             ProcessDTO process = context.Model as ProcessDTO;
-
+ 
             this.ValidateProcess(process, context.Principal);
 
             process = await this.bookingService.Auto(process);
 
-            // await this.dealerCache.Init(context.Principal);
 
             OrderDTO currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
 
             currentOrder.Customer = process.Customer;
 
-            OrderBase orderBase = this.mapper.Map<OrderBase>(currentOrder);
-
-            var answerAvailability = this.GetAddress(new OperationContext()
-            {
-                Model = currentOrder.Customer.Address
-                //{
-                //    City = currentOrder.Customer.Delivery.address.City,
-                //    Zip = currentOrder.Customer.Delivery.address.Zip,
-                //    Street = currentOrder.Customer.Delivery.address.Street,
-                //    Nr = currentOrder.Customer.Delivery.address.Nr
-                //}
-            });
-
-            orderBase.order.cable.Private.customer.addressId = answerAvailability.serviceAddresses[0].addressId;
-            orderBase.order.cable.Private.customer.billing.billingAddress.address = new Address()
-            {
-                Zip = answerAvailability.serviceAddresses[0].Zip,
-                City = answerAvailability.serviceAddresses[0].City,
-                Street = answerAvailability.serviceAddresses[0].Street,
-                Nr = answerAvailability.serviceAddresses[0].Nr,
-                // houseNumberExtra = string.IsNullOrEmpty(answerAvailability.address.nre) ? null : answerAvailability.address.nre,
-                District = string.IsNullOrEmpty(answerAvailability.serviceAddresses[0].District) ? Defaults.NA : answerAvailability.serviceAddresses[0].District
-            };
-
-            orderBase.order.cable.Private.customer.billing.accountHolder.address.District = string.IsNullOrEmpty(answerAvailability.serviceAddresses[0].District) ? Defaults.NA : answerAvailability.serviceAddresses[0].District;
+            Order order = JsonConvert.DeserializeObject<Order>(currentOrder.SupportData.ToString());
+            var orderBase = new OrderBase();
+            orderBase.order = order;
 
             IApiResponse<OrderResponse> result = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(new OperationContext() { Model = orderBase })));
             if (!result.Ok)
@@ -172,26 +151,31 @@
             }
 
 
-            // IApiResponse<OrderInitiated> resultInitiate = this.ActivationIntiate(context.Clone(currentOrder));
+            IRequestClient<IBlobFileUploadRequest> client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+            var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(result.Result.Raw);
+            var files = req.orderDocuments.cable;
+            foreach (var file in files)
+            {
+                byte[] bytes = Convert.FromBase64String(file.data);
 
-            // TODO what is next?
+                using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
+                {
+                    ContainerName = BlobContainers.Contracts,
+                    BlobName = req.orderDocuments.cable.First().filename,
+                    ContentType = "application/pdf",
+                    Data = bytes
+                });
 
-            //context.Model = new Domain.Model.Document.Document(currentOrder)
-            //{
-            //    processId = resultInitiate.Data.ProcessId
-            //    //login = new CustomerLogin()
-            //    //{
-            //    //    Username = model.Config.Msisdn
-            //    //}
-            //};
-
-            //IApiResponse<Domain.Model.Document.Document> resultDocument = this.Document(context);
-
-            //if (!resultDocument.Ok)
-            //{
-            //    throw new EasyException(ErrorCodes.Booking.DocumentFailed, resultInitiate.Error);
-            //}
-
+                try
+                {
+                    Response<IBlobFileUploadResponse<string>> response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                    string savedId = response.Message.Id;
+                }
+                catch (Exception e)
+                {
+                    this.logger.LogError(e.ToString());
+                }
+            }
             /*
             // append info to document
             resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";

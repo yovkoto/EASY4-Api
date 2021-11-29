@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Cable.Domain.Model;
-
+    using static Light.Easy.Cable.Domain.Model.OrderBase;
 
     public class ContractSummaryRequest : CableBaseRequest
     {

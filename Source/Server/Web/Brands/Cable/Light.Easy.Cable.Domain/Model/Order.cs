@@ -1,28 +1,306 @@
-﻿namespace Light.Easy.Cable.Domain.Model
+﻿using Newtonsoft.Json;
+using System.Collections.Generic;
+
+namespace Light.Easy.Cable.Domain.Model
 {
     public class OrderBase
     {
         public Order order { get; set; }
+
+        // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
+        public class VendorIdentification
+        {
+            public string vendorVpkn { get; set; }
+        }
+
+        public class Name
+        {
+            public string salutation { get; set; }
+            public string firstName { get; set; }
+            public string lastName { get; set; }
+        }
+
+        public class MobilePhoneNumber
+        {
+            public string areaCode { get; set; }
+            public string extension { get; set; }
+        }
+
+        public class PhoneNumbers
+        {
+            public object privatePhoneNumber { get; set; } = null;
+            public MobilePhoneNumber mobilePhoneNumber { get; set; }
+            public string callBackTime { get; set; }
+        }
+
+        public class Person
+        {
+            public Name name { get; set; }
+            public string email { get; set; }
+            public string birthday { get; set; }
+            public PhoneNumbers phoneNumbers { get; set; }
+        }
+
+        public class Address
+        {
+            public string zipcode { get; set; }
+            public string city { get; set; }
+            public string district { get; set; }
+            public string street { get; set; }
+            public string houseNumber { get; set; }
+        }
+
+        public class BillingAddress
+        {
+            public Name name { get; set; }
+            public Address address { get; set; }
+        }
+
+        public class AccountHolder
+        {
+            public Name name { get; set; }
+            public Address address { get; set; }
+            public string email { get; set; }
+        }
+
+        public class Payment
+        {
+            public string iban { get; set; }
+            public string mandateType { get; set; }
+        }
+
+        public class Billing
+        {
+            public BillingAddress billingAddress { get; set; }
+            public AccountHolder accountHolder { get; set; }
+            public Payment payment { get; set; }
+        }
+
+        public class PostalAddress
+        {
+            public string zipcode { get; set; }
+            public string city { get; set; }
+            public string district { get; set; }
+            public string street { get; set; }
+            public string houseNumber { get; set; }
+        }
+
+        public class DeliveryAddress
+        {
+            public Name name { get; set; }
+            public PostalAddress postalAddress { get; set; }
+        }
+
+        public class Delivery
+        {
+            public string deliveryDate { get; set; }
+            public DeliveryAddress deliveryAddress { get; set; }
+        }
+
+        public class Customer
+        {
+            public string addressId { get; set; }
+            public Person person { get; set; }
+            public Billing billing { get; set; }
+            public Delivery delivery { get; set; }
+        }
+
+        public class Price
+        {
+            public double amount { get; set; }
+            public string billingFrequency { get; set; }
+
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+            public int periodStart { get; set; } = 0;
+
+            [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+            public int periodEnd { get; set; } = 0;
+        }
+
+        public class NAMETM
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class SHEETTM
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class Properties
+        {
+            [JsonProperty("NAME_TM")]
+            public NAMETM NAME_TM { get; set; }
+
+            [JsonProperty("SHEET_TM")]
+            public SHEETTM SHEET_TM { get; set; }
+
+            [JsonProperty("BUNDLE_ELEMENT")]
+            public BUNDLEELEMENT BUNDLE_ELEMENT { get; set; }
+
+            [JsonProperty("SEGMENT")]
+            public SEGMENT SEGMENT { get; set; }
+
+            [JsonProperty("CALLING_COSTS_GERMAN_MOBILE")]
+            public CALLINGCOSTSGERMANMOBILE CALLING_COSTS_GERMAN_MOBILE { get; set; }
+
+            [JsonProperty("REQUIRES")]
+            public REQUIRES REQUIRES { get; set; }
+
+            [JsonProperty("SPEED_UPSTREAM")]
+            public SPEEDUPSTREAM SPEED_UPSTREAM { get; set; }
+
+            [JsonProperty("MINIMUM_CONTRACT_DURATION")]
+            public MINIMUMCONTRACTDURATION MINIMUM_CONTRACT_DURATION { get; set; }
+        }
+
+        public class Element
+        {
+            public string type { get; set; } = null;
+            public string metaname { get; set; }
+            public string selected { get; set; }
+            public bool available { get; set; }
+            public List<object> excludes { get; set; }
+            public bool isAllowedByPreconditions { get; set; }
+            public object productCode { get; set; } = null;
+            public bool mandatory { get; set; }
+            public List<Price> prices { get; set; }
+            public List<object> elements { get; set; }
+            public Properties properties { get; set; }
+            public string name { get; set; }
+        }
+
+        public class SEGMENT
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class MINIMUMCONTRACTDURATION
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class CALLINGCOSTSGERMANMOBILE
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class BUNDLEELEMENT
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class REQUIRES
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public string value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class SPEEDUPSTREAM
+        {
+            public string name { get; set; }
+            public string displayName { get; set; }
+            public int value { get; set; }
+            public string displayValue { get; set; }
+            public string type { get; set; }
+        }
+
+        public class Portfolio
+        {
+            public object type { get; set; }
+            public string metaname { get; set; }
+            public string selected { get; set; }
+            public bool available { get; set; }
+            public object excludes { get; set; }
+            public bool isAllowedByPreconditions { get; set; }
+            public object productCode { get; set; }
+            public List<Price> prices { get; set; }
+            public List<Element> elements { get; set; }
+            public Properties properties { get; set; }
+            public string name { get; set; }
+        }
+
+        public class Selection
+        {
+            public List<Portfolio> portfolio { get; set; }
+        }
+
+        public class Private
+        {
+            public Customer customer { get; set; }
+            public Selection selection { get; set; }
+        }
+
+        public class Cable
+        {
+            public VendorIdentification vendorIdentification { get; set; }
+            public Private Private { get; set; }
+        }
+
+        public class Agreements
+        {
+            public bool readAgb { get; set; }
+        }
+
+        public class Order
+        {
+            public Cable cable { get; set; }
+            public Agreements agreements { get; set; }
+        }
+
+        public class Root
+        {
+            public Order order { get; set; }
+        }
+
+
     }
 
-    public class Order
+
+    public class Cable
     {
-        public OrderCable cable { get; set; }
-
-        public Agreements agreements { get; set; }
+        public string filename { get; set; }
+        public string data { get; set; }
     }
 
-    public class OrderCable
+   
+
+    public class OrderDocumentsBase
     {
-        public Vendor vendorIdentification { get; set; }
-
-        public PrivateOrder Private { get; set; }
+        public OrderDocuments orderDocuments { get; set; }
+        public class OrderDocuments
+        {
+            public List<Cable> cable { get; set; }
+        }
     }
 
-    public class PrivateOrder
-    {
-        public Customer customer { get; set; }
-
-        public Selection selection { get; set; }
-    }
 }
+
+

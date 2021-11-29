@@ -21,6 +21,7 @@
     using System.Net;
     using System.Security.Cryptography.X509Certificates;
     using System.Net.Security;
+    using Light.Easy.Domain.Data.DTO.Base;
 
     public class BrandApiService : IBrandApiService
     {
@@ -67,8 +68,10 @@
             var netRequest = this.PrepareRequest(request);
 
             var nr = NetHelper.Run(netRequest);
+            //var test  = JsonConvert.SerializeObject(netRequest.Data, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
+            //var test = JsonConvert.DeserializeObject<BaseModel>(netRequest.Data, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
 
-            if(this.logger != null)
+            if (this.logger != null)
                 this.logger.LogInformation("net: " + netRequest.Url);
 
             var response = this.Process<T, D>(nr, request);
@@ -199,7 +202,7 @@
                         // no need to further processing is being stored 
                     }
                 }
-            }
+           }
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToString());
