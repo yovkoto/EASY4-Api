@@ -10,18 +10,21 @@
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
+    using AutoMapper;
 
     public class DocumentController : ApiController
     {
         private readonly ILigService ligService;
         private readonly IContractSummaryService contractSummaryService;
         private readonly ICache cache;
+        private readonly IMapper mapper;
 
-        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, ICache cache)
+        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, ICache cache, IMapper mapper)
         {
             this.ligService = ligService;
             this.contractSummaryService = contractSummaryService;
             this.cache = cache;
+            this.mapper = mapper;
         }
 
         //[HttpGet("[action]")]
@@ -532,12 +535,12 @@
         //}
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
+        public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
             ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(context.model.ContractSummaryId).Key);
-            var res = csCache.RequestToLig.ToContractSummaryModel();
+            csCache = this.mapper.Map(context.model, csCache);
 
-            res.communicationConfiguration.archiv = true;
+            ContractSummaryModel res = csCache.RequestToLig.ToContractSummaryModel();
 
             var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs);
 
@@ -545,13 +548,10 @@
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
             await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
-            // Transfer Cache to Db
+            // Transfer Cache to Db to save the ArchivedContractSummaryId
             await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
 
-            // Delete Cache
-            await this.cache.RemoveAsync(csCache.Key);
-
-            return Ok(csCache);
+            return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csCache));
         }
 
         [HttpPost("[action]")]

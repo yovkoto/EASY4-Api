@@ -4,7 +4,6 @@
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-    using System.Runtime.Serialization;
 
 
     public class CustomerLegacyFixedRequestModel : IOsfRequestModel, IValidatableObject

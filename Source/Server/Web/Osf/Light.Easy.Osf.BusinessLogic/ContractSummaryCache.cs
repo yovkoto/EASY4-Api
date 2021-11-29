@@ -27,7 +27,7 @@
 
         public string ContractSummaryId { get; set; }
 
-        public object ArchivedContractSummaryId { get; set; }
+        public string ArchivedContractSummaryId { get; set; }
 
         public ContractSummaryRequestModel RequestToLig { get; set; }
 
