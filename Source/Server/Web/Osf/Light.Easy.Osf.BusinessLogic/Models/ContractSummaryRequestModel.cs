@@ -2,7 +2,6 @@
 {
     using Light.Easy.Osf.Domain.Extensions;
     using LigReference;
-    using System.Xml;
 
     public class ContractSummaryRequestModel
     {

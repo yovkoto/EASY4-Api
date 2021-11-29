@@ -5,7 +5,6 @@
     using System.IO;
     using System.Linq;
     using System.Net.Http;
-    using System.Text.Json;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;

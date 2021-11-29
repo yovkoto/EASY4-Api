@@ -9,20 +9,17 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Models.Selections;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.Common;
-    using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.DocumentModels;
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
-    using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -163,7 +160,7 @@
             {
                 var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer); // responsible only for the bookedContract
                 process = MapInfoForTheBookedContract(productInventory, process);
-                   
+
                 for (int i = 0; i < process.Orders.Count; i++)
                 {
                     var el = process.Orders[i];
@@ -189,7 +186,7 @@
 
                 // v.g. this step will now happen here (used to be within Process) in crosseling when we can do a GK in order to do the GK req we need the mapped osfkeys from
                 //both epm and installbase
-                if(process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.crosseling)
+                if (process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.crosseling)
                 {
                     var foundBasket = multiBasketForCrosseling.FirstOrDefault(x => x.ToList()[0].Index == indexOrder);
                     this.basket = foundBasket;
@@ -587,9 +584,9 @@
                 }
                 else
                 {
-                   indexBookedContract = processDTO.Orders.FindIndex(x => x.ActivationType == EActivationType.updateContract);
+                    indexBookedContract = processDTO.Orders.FindIndex(x => x.ActivationType == EActivationType.updateContract);
                 }
-                
+
 
                 var bookedContract = processDTO.Orders[indexBookedContract];
 
@@ -602,11 +599,11 @@
                 selection.OsfKey = product.productOffering.id;
                 //in VF booked contract installbase does not return the hardware as a  separated element
                 selection.Children[0].Id = bookedContract.Selection.Children[0].Id;
-                if(processDTO.eEasy3LogicalBusinessCasesForCS != EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
+                if (processDTO.eEasy3LogicalBusinessCasesForCS != EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
                 {
                     selection.Children[0].Children = new List<Tree>(); // in vf book service keep the selected services by the user
                 }
-              
+
                 if (bookedContract.ServicesRemoveList != null)
                 {
                     if (bookedContract.ServicesRemoveList.Count > 0 && bookedContract.ServicesRemoveList[0] == "")
@@ -621,7 +618,7 @@
                     treeElement.OsfKey = ser.productOffering.id;
                     treeElement.Category = ser.category;
 
-                    if (bookedContract.ServicesRemoveList!=null)
+                    if (bookedContract.ServicesRemoveList != null)
                     {
                         if (bookedContract.ServicesRemoveList.Count > 0)
                         {
@@ -638,7 +635,7 @@
                     else
                     {
                         selection.Children[0].Children.Add(treeElement);
-                    }             
+                    }
                 });
 
                 bookedContract.Selection = selection;
@@ -653,7 +650,7 @@
             }
         }
 
-    
+
         IOsfContainer InitializeContainer(OrderDTO order)
         {
             switch (order.BrandId)
@@ -712,7 +709,7 @@
 
         async Task Process(IOsfContainer container, OrderDTO order, EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
         {
-     
+
             var index = -1;
 
             foreach (var product in this.basket)
@@ -730,32 +727,33 @@
                     productVfOSFkey = product.OsfKey;
                 }
 
-                if(container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService){
+                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                {
                     productVfOSFkey = product.OsfKey;
                 }
 
                 if (container.GetContainerType() == EOsfContainerType.Mobile)
                 {
-                    if(container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
+                    if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
                     {
                         await csProduct.ApplyPcat(index, csOrder, productVfOSFkey, this.pcatService, 0, order, false, container);
                     }
                     else
                     {
                         await csProduct.ApplyPcat(index, csOrder, container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
-                    }        
+                    }
                 }
                 else
-                {                                
-                    await csProduct.ApplyPcat(index,csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
+                {
+                    await csProduct.ApplyPcat(index, csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
                 }
 
                 var csHardware = this.InitializeHardware(container);
-                if(container.GetContainerType() != EOsfContainerType.Mobile)
+                if (container.GetContainerType() != EOsfContainerType.Mobile)
                 {
                     await csHardware.ApplyPcat(index, csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
                 }
-               
+
                 if (product.Options != null)
                 {
 
@@ -763,14 +761,14 @@
                     {
                         var csOption = this.InitializeOption(container);
 
-                        await csOption.ApplyPcat(index,csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
+                        await csOption.ApplyPcat(index, csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
                         if (csOption.Key != null) // for now  add only what is inside the pcat
                         {
                             if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                             {
                                 csProduct.AddOption(csOption);
                             }
-                        }                     
+                        }
                     }
                 }
                 csOrder.AddProduct(csProduct);
@@ -824,8 +822,6 @@
                 //{
                 // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
                 //}
-
-                
             }
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
 
@@ -1123,7 +1119,7 @@
 
     public static class ContractSummaryExtensions
     {
-        public static async Task ApplyPcat(          
+        public static async Task ApplyPcat(
             this object item,
             int index,
             IOsfOrder order,
@@ -1190,7 +1186,7 @@
                         //    i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
                         //}
                         i.TechType = osfKey;
-                   
+
                         i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                     }
                     else
@@ -1211,9 +1207,9 @@
                 {
                     var i = item as IOsfOption;
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
-                    {                     
+                    {
                         i.TechType = osfKey;
-           
+
                         //i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                         i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
@@ -1324,7 +1320,7 @@
         /// <summary>
         ///  UnityNW
         /// </summary>
-        public const string UMENRW = "UME-NRW"; 
+        public const string UMENRW = "UME-NRW";
         public const string UNKNOWN = "UNKNOWN";
     }
 }

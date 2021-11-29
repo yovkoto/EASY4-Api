@@ -2,8 +2,6 @@
 {
     using System;
     using System.Collections.Generic;
-    using System.IO;
-    using System.Security.Claims;
     using System.Security.Cryptography.X509Certificates;
     using System.ServiceModel;
     using System.ServiceModel.Channels;
@@ -26,8 +24,6 @@
     using LigReference;
     using MassTransit;
     using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
@@ -48,7 +44,7 @@
         private readonly IHostingEnvironment hostingEnv;
         private readonly IContractSummaryRepository contractSummaryRepository;
 
-        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper, 
+        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper,
             IHostingEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
         {
             this.settings = settings.Value;
@@ -175,7 +171,7 @@
                             KundennummerArt = "CCB", //it was missing
                             Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = order.Customer.Email , // try if it is possible to skip it if it is null
+                            EmailAddress = order.Customer.Email, // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", order.Customer.Firstname, order.Customer.Surname },
                             Strasse = order.Customer.Address.Street,
@@ -440,7 +436,7 @@
                 };
 
                 csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
-                csCache.FileName = docName;
+                csCache.FileName = savedId;
 
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
                 await this.CsCacheSaveToDb(contractSummaryId);
@@ -701,7 +697,7 @@
                 RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
                 ResponseFromLig = res.SerializeToXmlString()
             };
-            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, cacheKey, csCache);
+            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
             if (!kommunikationsKonfiguration.archiv)
             {

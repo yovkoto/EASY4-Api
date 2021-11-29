@@ -21,7 +21,7 @@
 
         public OperationContext Context { get; set; }
 
-        public Guid ProcessId{ get; set; }
+        public Guid ProcessId { get; set; }
 
         public string VoId { get; set; }
 

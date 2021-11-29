@@ -6,14 +6,10 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
-    using Light.Easy.Osf.Domain.DocumentModels;
     using Microsoft.AspNetCore.Mvc;
-    using Newtonsoft.Json;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
-    using System.Security.Claims;
-    using Light.Easy.Domain.Shared.Error;
 
     public class DocumentController : ApiController
     {
@@ -542,13 +538,10 @@
             var res = csCache.RequestToLig.ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true;
-            // TODO: subject to change call nils Kundennummer is always 00000000
-            res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = context.model.CustomerId;
 
-            // TODO: SAVE TO A TABLE -> OLD / NEW / +PROCESSID / DELETE FROM REDIS ALL
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs);
 
             // Save the new (ArchivedID) to cache
-            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs);
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
             await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
@@ -556,7 +549,7 @@
             await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
 
             // Delete Cache
-            await this.cache.HashDeleteAsync(ContractSummaryCache.HashKey, context.model.ContractSummaryId);
+            await this.cache.HashDeleteAsync(ContractSummaryCache.HashKey, csCache.Key);
 
             return Ok();
         }
@@ -569,11 +562,9 @@
 
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
-            _ = JsonConvert.SerializeObject(context.model.Orders[0]);
-
             if (go)
             {
-                var output = new LigDataModel();
+                LigDataModel output;
 
                 if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
                 {
@@ -606,15 +597,13 @@
                 //    output = await this.ligService.SendDocument(res);
                 //}
 
-                context.Principal = null;
-
                 // save the operation context for later reaction to e3
                 ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
 
                 csCache.ProcessId = context.model.Id;
                 csCache.VoId = context.Principal.VoId;
 
-                context.Principal = null;
+                context.Principal = null; // resset it to null but here cause i need the void first
                 csCache.Context = context;
 
                 await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
@@ -622,7 +611,7 @@
                 res.Lig = output;
             }
 
-            return Ok(null);
+            return Ok();
         }
 
     }
