@@ -8,7 +8,7 @@
 
     public class ContractSummaryCache : ICacheable
     {
-        public const string HashKey = "ContractSummaryCache";
+        public const int CacheExpirationMinutes = 60 * 48; // two days
 
         public ContractSummaryCache(string contractSummaryId, OperationContext context = null)
         {

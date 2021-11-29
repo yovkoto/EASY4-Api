@@ -534,9 +534,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
-            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, 
-                new ContractSummaryCache(context.model.ContractSummaryId).Key);
-
+            ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(context.model.ContractSummaryId).Key);
             var res = csCache.RequestToLig.ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true;
@@ -545,14 +543,13 @@
 
             // Save the new (ArchivedID) to cache
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
-
-            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
             // Transfer Cache to Db
             await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
 
             // Delete Cache
-            await this.cache.HashDeleteAsync(ContractSummaryCache.HashKey, csCache.Key);
+            await this.cache.RemoveAsync(csCache.Key);
 
             return Ok(csCache);
         }
@@ -601,7 +598,7 @@
                 //}
 
                 // save the operation context for later reaction to e3
-                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
+                ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(output.ContractId).Key);
 
                 csCache.ProcessId = context.model.Id;
                 csCache.VoId = context.Principal.VoId;
@@ -609,7 +606,7 @@
                 context.Principal = null; // resset it to null but here cause i need the void first
                 csCache.Context = context;
 
-                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
                 res.Lig = output;
             }
