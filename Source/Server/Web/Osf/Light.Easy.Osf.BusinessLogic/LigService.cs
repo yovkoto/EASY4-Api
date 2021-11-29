@@ -121,12 +121,11 @@
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
                             Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
-                            EmailAddress = order.Customer.Email, //check if it is possible to remove it in general
+                            EmailAddress = process.Customer.Email, //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            Ort = order.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },//check if this can be gone or modified
-                            Items = new string[] { order.Customer.Address.City },// here the city is needed it can not be null at least in the array area
-                            //check how this section is done in dsl !!!!!
+                            Ort = process.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
+                            Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
                         },
                     },
                 },
@@ -173,13 +172,13 @@
                             KundennummerArt = "CCB", //it was missing
                             Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = order.Customer.Email, // try if it is possible to skip it if it is null
+                            EmailAddress = process.Customer.Email , // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", order.Customer.Firstname, order.Customer.Surname },
-                            Strasse = order.Customer.Address.Street,
-                            Hausnummer = order.Customer.Address.Nr,
-                            Ort = order.Customer.Address.City,
-                            PLZ = order.Customer.Address.Zip,
+                            Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
+                            Strasse = process.Customer.Address.Street,
+                            Hausnummer = process.Customer.Address.Nr,
+                            Ort = process.Customer.Address.City,
+                            PLZ = process.Customer.Address.Zip,
                             Land = "Deutschland",
                         },
                     },
@@ -225,9 +224,11 @@
                             KundennummerArt = this.AssignCorrectKundennummerArt(order),
                             Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { string.Empty, "DUMMY" }, //check dsl
-                            Ort = "DUMMY", //once w ehave the order in the method add city otherwise "DUMMY"
+                            EmailAddress = process.Customer.Email,
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
+                            Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
+                            Ort = process.Customer.Address.City
+                            
                         },
                     },
                 },
@@ -273,12 +274,11 @@
                                 Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[process.Orders.Count]
                             },
                             // MSISDN = "GSM15770087258",
-                            Kundenklasse = nameof(EKundenklasse.MFR), //this is not probably correct but we need to find it it is not in the documentation for multi,probably this should be an array of many values
-                                                                      // EmailAddress = order != null ? order.Customer.Email : "krastan.petrov@lightds.de",
+                            Kundenklasse = nameof(EKundenklasse.MFR), 
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            Ort = process != null ? process.Orders[0].Customer.Address.City : "DUMMY",
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { "DUMMY" }, //CHECK DSL FOR THE LAST TWO PROPS
+                            Ort = process.Customer.Address.City ,
+                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
+                            Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
                         },
                         Briefdatum = DateTime.Now
                     },

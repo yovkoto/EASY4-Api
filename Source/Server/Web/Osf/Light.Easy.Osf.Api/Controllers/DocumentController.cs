@@ -559,8 +559,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
-            //CHECK IF IT IS POSSIBLE TO ALWAYS GIVE THE OSFKEY FOR TECHTYPE  for now we give l_key
-            //if it is not possible do reverse mapping in EPM in vvl ,crosseling
+           
 
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
