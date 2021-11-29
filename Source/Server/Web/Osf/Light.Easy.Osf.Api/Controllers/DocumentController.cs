@@ -534,7 +534,9 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
-            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(context.model.ContractSummaryId).Key);
+            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, 
+                new ContractSummaryCache(context.model.ContractSummaryId).Key);
+
             var res = csCache.RequestToLig.ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true;
@@ -543,6 +545,7 @@
 
             // Save the new (ArchivedID) to cache
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
+
             await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
 
             // Transfer Cache to Db
@@ -551,7 +554,7 @@
             // Delete Cache
             await this.cache.HashDeleteAsync(ContractSummaryCache.HashKey, csCache.Key);
 
-            return Ok();
+            return Ok(csCache);
         }
 
         [HttpPost("[action]")]

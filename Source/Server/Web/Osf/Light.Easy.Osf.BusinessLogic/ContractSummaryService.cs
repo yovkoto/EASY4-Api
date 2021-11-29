@@ -92,7 +92,6 @@
             this.result.cs = new cs()
             {
                 ContractSummaryId = process.Id.ToString()
-
             };
 
             if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
