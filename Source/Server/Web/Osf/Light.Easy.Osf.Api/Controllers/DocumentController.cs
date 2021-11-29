@@ -582,6 +582,9 @@
                     if (context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
                     {
                         context.model.Orders[0].Customer = context.model.Customer;
+                    }else if (context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
+                    {
+                        context.model.Orders[0].Customer = context.model.Customer;
                     }
 
                     output = await this.ligService.SendDocumentMobile(res.cs, contractId, context.model);

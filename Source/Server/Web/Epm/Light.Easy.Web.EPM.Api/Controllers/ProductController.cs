@@ -92,18 +92,21 @@
                 foreach (var c in selection.Children[0].Children)
                 {
                     var option = new OptionDTO();
-                    if (c.OsfKey == null) //vvltw additional service selected by the user
+                    if (!string.IsNullOrEmpty(c.Id))
                     {
-                        option = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(c.Id));
-                    }
-                    else
-                    {
-                        option.OsfKey = c.OsfKey;
-                    }
+                        if (c.OsfKey == null) //vvltw additional service selected by the user
+                        {
+                            option = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(c.Id));
+                        }
+                        else
+                        {
+                            option.OsfKey = c.OsfKey;
+                        }
 
-                    if (option.OsfKey != null) // not present both in isntallbase or EPM
-                    {
-                        p.Options.Add(option);
+                        if (option.OsfKey != null) // not present both in isntallbase or EPM
+                        {
+                            p.Options.Add(option);
+                        }
                     }
                 }
                 products.Add(p);
