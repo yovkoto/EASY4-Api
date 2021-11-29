@@ -152,8 +152,8 @@
                 // call customersearch installbase NO GIGAKOMBI
 
                 var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
-                process = MapInfoForTheBookedContract(productInventory, process);
 
+                process = MapInfoForTheBookedContract(productInventory, process);
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling)
             {
@@ -363,6 +363,7 @@
                 };
 
                 var processedEndPoint = 0;
+                string osfCustomerId = "";
 
                 var endPoint = "/search";
                 var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
@@ -381,7 +382,7 @@
                         if (addressFromCustomerSearch != null)
                         {
                             customer.Address.Id = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
-                            customer.CustomerId = customerFromCustomerSearch.id;
+                            osfCustomerId = customerFromCustomerSearch.id;
                             processedEndPoint = 1;
                         }
                     }
@@ -390,7 +391,7 @@
                 if (processedEndPoint == 1)
                 {
                     endPoint = "/installedbase";
-                    modelIB.osfCustomerId = customer.CustomerId;
+                    modelIB.osfCustomerId = osfCustomerId;
                     var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
                     if (respIB.Ok)
                     {

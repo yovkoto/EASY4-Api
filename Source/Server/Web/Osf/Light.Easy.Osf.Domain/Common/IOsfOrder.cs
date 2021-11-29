@@ -15,6 +15,8 @@
         IOsfContainer Create();
 
         IOsfOrder GetOrder();
+
+        string OrderNumber { get; set; }
     }
 
     public interface IOsfOrder

@@ -8,6 +8,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml;
+    using System.Linq;
     using System.Xml.Serialization;
     using System.Xml.XPath;
     using Light.Easy.Core.Storage.Azure.Domain;
@@ -31,6 +32,7 @@
     using Light.Easy.Osf.Domain.Extensions;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using AutoMapper;
+    using Light.Easy.Osf.Domain.ContractSummaryModels;
 
     internal class LigService : ILigService
     {
@@ -85,7 +87,7 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, string contractId = null, ProcessDTO process = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, ProcessDTO process = null)
         {
             OrderDTO order = process.Orders[0];
 
@@ -96,7 +98,7 @@
                 Item = KommunikationsArt.esb,
                 useCase = "MobileCS", //check this it was not there before
                 mandant = Mandant.MMC, // this is correct but it needs to be dynamic based on the if it is an existing customer or not           
-                archiv = contractId == null ? false : true,
+                archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
@@ -116,7 +118,7 @@
                     {
                         Receiver = new DispatchInfoTypeReceiver()
                         {
-                            Kundennummer = contractId == null ? "000000000" : contractId,
+                            Kundennummer = "000000000",
                             KundennummerArt = "BAN",
                             Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
                             EmailAddress = order.Customer.Email, //check if it is possible to remove it in general
@@ -131,7 +133,7 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            var res = await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            var res = await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
 
             return res;
         }
@@ -185,10 +187,10 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
         }
 
-        public async Task<LigDataModel> SendDocumentCable(cs cs, string contractId = null, ProcessDTO process = null)
+        public async Task<LigDataModel> SendDocumentCable(cs cs, ProcessDTO process = null)
         {
             OrderDTO order = process.Orders[0];
 
@@ -232,10 +234,10 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
         }
 
-        public async Task<LigDataModel> SendDocumentMulti(cs cs, string contractId = null, ProcessDTO process = null)
+        public async Task<LigDataModel> SendDocumentMulti(cs cs, ProcessDTO process = null)
         {
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -244,7 +246,7 @@
                 Item = KommunikationsArt.esb,
                 mandant = Mandant.MMC, //  currently in their system for converged cs this is not correct
                 useCase = "ConvergedCS",
-                archiv = contractId == null ? false : true,
+                archiv = false,
                 kommunikationDurchfuehren = true,
                 quellenId = "EASYPORTAL",
                 auftraggeber = "EASYPORTAL",
@@ -288,13 +290,13 @@
             {
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[i] = new DispatchInfoTypeReceiverMultiKundennummernKundennummer()
                 {
-                    art = FindCustomerType(process.Orders[i]),
+                    art = CustomerMapper.FindCustomerType(process.Orders[i].BrandId),
                     Value = AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
                 };
             }
 
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
         }
 
         [Obsolete("This method is obsolete.", true)]
@@ -484,26 +486,6 @@
             }).Wait();
         }
 
-        public string FindCustomerType(OrderDTO order)
-        {
-            var type = EContractSummaryCustomerType.BAN;
-
-            if (order.BrandId == BrandKeys.Vodafone)
-            {
-                type = EContractSummaryCustomerType.BAN;
-            }
-            else if (order.BrandId == BrandKeys.Cable)
-            {
-                type = EContractSummaryCustomerType.VKD;
-            }
-            else if (order.BrandId == BrandKeys.Dsl)
-            {
-                type = EContractSummaryCustomerType.CCB;
-            }
-
-            return type.ToString();
-        }
-
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
             var customerId = "";
@@ -611,13 +593,20 @@
             return result;
         }
 
-        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, KommunikationsAuftrag kommunikationsAuftrag, cs cs)
+        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, 
+            KommunikationsAuftrag kommunikationsAuftrag, 
+            cs cs,
+            ProcessDTO process = null,
+            ConfirmSummaryRequestModel confirm = null)
         {
             LigDataModel inner = new LigDataModel();
 
             Task<SendDocumentResponse1> task;
 
+            (new CustomerMapper()).Apply(kommunikationsAuftrag, cs, process, confirm);
+
             var client = await this.InitClientAsync();
+
             using (var scope = new OperationContextScope(client.InnerChannel))
             {
                 OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
@@ -720,6 +709,84 @@
             else
             {
                 await this.contractSummaryRepository.Update(entity);
+            }
+        }
+    }
+
+    public class CustomerMapper
+    {
+        bool inConfirmation;
+
+        public void Apply(KommunikationsAuftrag ka,
+            cs cs,
+            ProcessDTO process = null,
+            ConfirmSummaryRequestModel confirm = null)
+        {
+            this.inConfirmation = confirm != null;
+
+            ApplyCustomerNumber(ka, process ,confirm);
+
+            if(this.inConfirmation)
+                ApplyOrderNumber(cs, process, confirm);
+        }
+
+        void ApplyCustomerNumber(KommunikationsAuftrag kommunikationsAuftrag,
+            ProcessDTO process = null,
+            ConfirmSummaryRequestModel confirm = null)
+        {
+            switch (process.eEasy3LogicalBusinessCasesForCS)
+            {
+                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.vodafoneBookService:
+                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff:
+                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff:
+                    kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = process.Customer.CustomerId;
+                    break;
+                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases:
+                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases:
+                    break;
+                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling:
+                    List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all = new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);
+                    var parent = all.Where(x => x.art == CustomerMapper.FindCustomerType(BrandKeys.Vodafone)).First();
+
+                    parent.Value = process.Customer.CustomerId;
+                    break;
+            }
+        }
+
+        public static string FindCustomerType(string brandId)
+        {
+            var type = EContractSummaryCustomerType.BAN;
+
+            if (brandId == BrandKeys.Vodafone)
+            {
+                type = EContractSummaryCustomerType.BAN;
+            }
+            else if (brandId == BrandKeys.Cable)
+            {
+                type = EContractSummaryCustomerType.VKD;
+            }
+            else if (brandId == BrandKeys.Dsl)
+            {
+                type = EContractSummaryCustomerType.CCB;
+            }
+
+            return type.ToString();
+        }
+
+        void ApplyOrderNumber(cs cs,
+            ProcessDTO process = null,
+            ConfirmSummaryRequestModel confirm = null)
+        {
+            foreach (var o in process.Orders)
+            {
+                var confirmation = confirm.Orders.Where(x => x.OrderId == o.Id).FirstOrDefault();
+
+                if (confirmation == null)
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfContractSummaryConfirmationMissing);
+
+                var container = cs.GetContainer(o.BrandId);
+
+                container.OrderNumber = confirmation.OrderNumber;
             }
         }
     }
