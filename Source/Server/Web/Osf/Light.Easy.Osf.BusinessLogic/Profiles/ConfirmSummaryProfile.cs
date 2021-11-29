@@ -4,6 +4,7 @@
     using Domain.ContractSummaryModels;
     using Domain.Extensions;
     using LigReference;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ContractSummaryCacheResolver : ITypeConverter<ConfirmSummaryRequestModel, ContractSummaryCache>
     {
@@ -22,16 +23,16 @@
 
                 foreach (var order in source.Orders)
                 {
-                    if (order.BrandId == "vf")
+                    if (order.BrandId == BrandKeys.Vodafone)
                     {
                         cs.MobilePostPaid.OrderNumber = order.OrderNumber;
                     }
-                    else if (order.BrandId == "cable")
+                    else if (order.BrandId == BrandKeys.Cable)
                     {
                         // TODO: SUPPORT MULTIPLE CABLE ORDERS HERE NOT ONLY FIRST
                         cs.Cable[0].OrderNumber = order.OrderNumber;
                     }
-                    else if (order.BrandId == "dsl")
+                    else if (order.BrandId == BrandKeys.Dsl)
                     {
                         cs.FixedNet.OrderNumber = order.OrderNumber;
                     }
