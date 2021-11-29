@@ -12,7 +12,7 @@
             builder.ToTable(nameof(ContractSummary), OsfDbContext.DefaultSchema);
             builder.HasKey(x => x.ContractSummaryId);
 
-            builder.Property(x => x.ProcessId).HasColumnType("varchar(30)");
+            builder.Property(x => x.ProcessId).HasColumnType("varchar(36)");
             builder.Property(x => x.VoId).HasColumnType("varchar(8)");
 
             builder.Property(x => x.ContractSummaryId).HasColumnType("varchar(30)");

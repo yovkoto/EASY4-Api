@@ -36,7 +36,7 @@ namespace Light.Easy.Migrations.Osf.Migrations
                         .HasColumnType("varchar(260)");
 
                     b.Property<string>("ProcessId")
-                        .HasColumnType("varchar(30)");
+                        .HasColumnType("varchar(36)");
 
                     b.Property<string>("VoId")
                         .HasColumnType("varchar(8)");
