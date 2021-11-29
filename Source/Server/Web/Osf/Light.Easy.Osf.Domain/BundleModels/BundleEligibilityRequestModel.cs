@@ -1,12 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.BundleModels
 {
-    using Light.Easy.Osf.Domain.Common.Interfaces;
     using Newtonsoft.Json;
-    using System;
     using System.Collections.Generic;
-    using System.Runtime.Serialization;
-    using System.Text;
-    using System.Text.Json.Serialization;
 
     public class BundleEligibilityRequestModel
     {

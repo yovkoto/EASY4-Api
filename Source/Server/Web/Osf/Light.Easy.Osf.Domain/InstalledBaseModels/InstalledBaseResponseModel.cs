@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
     using System.Collections.Generic;
-    using Light.Easy.Osf.Domain.Common;
 
     public class InstalledBaseResponseModel
     {

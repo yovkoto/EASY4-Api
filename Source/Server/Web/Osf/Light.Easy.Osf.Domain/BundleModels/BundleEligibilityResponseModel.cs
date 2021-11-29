@@ -1,10 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.BundleModels
 {
     using System.Collections.Generic;
-    using Light.Easy.Osf.Domain.InstalledBaseModels;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class BundleEligibilityResponseModel
     {

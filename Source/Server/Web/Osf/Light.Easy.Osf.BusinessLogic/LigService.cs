@@ -425,7 +425,7 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractSummaryId).Key);
+                ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
 
                 if (csCache == null)
                 {
@@ -440,7 +440,7 @@
                 csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
                 csCache.FileName = savedId;
 
-                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
                 await this.CsCacheSaveToDb(contractSummaryId);
 
                 var document = new Document()
@@ -686,7 +686,7 @@
                 RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
                 ResponseFromLig = res.SerializeToXmlString()
             };
-            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
             if (!kommunikationsKonfiguration.archiv)
             {
@@ -698,7 +698,7 @@
 
         public async Task CsCacheSaveToDb(string contractSummaryId)
         {
-            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(contractSummaryId).Key);
+            ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
             var entity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
             bool insert = entity == null;
             entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);

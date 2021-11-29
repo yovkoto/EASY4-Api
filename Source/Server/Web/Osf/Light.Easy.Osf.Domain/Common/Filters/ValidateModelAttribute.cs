@@ -3,14 +3,11 @@
     using Light.Easy.Domain.Common.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
-    using Microsoft.Extensions.Logging;
     using System;
-    using System.IO;
     using System.Linq;
     using System.Net;
-    using System.Text;
 
-   public class ValidateModelAttribute : ActionFilterAttribute
+    public class ValidateModelAttribute : ActionFilterAttribute
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {

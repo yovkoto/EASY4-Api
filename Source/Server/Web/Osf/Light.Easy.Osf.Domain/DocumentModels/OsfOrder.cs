@@ -2,9 +2,6 @@
 {
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Osf.Domain.Common;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
 
     public class OsfOrder

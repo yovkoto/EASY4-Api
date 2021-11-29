@@ -10,19 +10,21 @@
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Osf.Domain.Entities;
+    using AutoMapper;
 
     public class DocumentController : ApiController
     {
         private readonly ILigService ligService;
         private readonly IContractSummaryService contractSummaryService;
         private readonly ICache cache;
+        private readonly IMapper mapper;
 
-        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, ICache cache)
+        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, ICache cache, IMapper mapper)
         {
             this.ligService = ligService;
             this.contractSummaryService = contractSummaryService;
             this.cache = cache;
+            this.mapper = mapper;
         }
 
         //[HttpGet("[action]")]
@@ -533,31 +535,25 @@
         //}
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
+        public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
-            ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, 
-                new ContractSummaryCache(context.model.ContractSummaryId).Key);
+            ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(context.model.ContractSummaryId).Key);
+            csCache = this.mapper.Map(context.model, csCache);
 
-            var res = csCache.RequestToLig.ToContractSummaryModel();
+            ContractSummaryModel res = csCache.RequestToLig.ToContractSummaryModel();
 
-            res.communicationConfiguration.archiv = true;
-
-            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs, 
-                (ProcessDTO) csCache.Context.Model,
-                (ConfirmSummaryRequestModel) context.Model);
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs,
+                (ProcessDTO)csCache.Context.Model,
+                (ConfirmSummaryRequestModel)context.Model);
 
             // Save the new (ArchivedID) to cache
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
+            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
-            await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
-
-            // Transfer Cache to Db
+            // Transfer Cache to Db to save the ArchivedContractSummaryId
             await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
 
-            // Delete Cache
-            await this.cache.HashDeleteAsync(ContractSummaryCache.HashKey, csCache.Key);
-
-            return Ok(new ContractSummary() { ContractSummaryId = csCache.ContractSummaryId, ArchivedContractSummaryId = csCache.ArchivedContractSummaryId });
+            return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csCache));
         }
 
         [HttpPost("[action]")]
@@ -604,7 +600,7 @@
                 //}
 
                 // save the operation context for later reaction to e3
-                ContractSummaryCache csCache = await this.cache.HashGetAsync<ContractSummaryCache>(ContractSummaryCache.HashKey, new ContractSummaryCache(output.ContractId).Key);
+                ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(output.ContractId).Key);
 
                 csCache.ProcessId = context.model.Id;
                 csCache.VoId = context.Principal.VoId;
@@ -612,12 +608,12 @@
                 context.Principal = null; // resset it to null but here cause i need the void first
                 csCache.Context = context;
 
-                await this.cache.HashSetAsync(ContractSummaryCache.HashKey, csCache.Key, csCache);
+                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
                 res.Lig = output;
             }
 
-            return Ok(new ContractSummary() { ContractSummaryId = res.Lig.ContractId });
+            return Ok(new ConfirmSummaryResponseModel() { ContractSummaryId = res.Lig.ContractId });
         }
 
     }
