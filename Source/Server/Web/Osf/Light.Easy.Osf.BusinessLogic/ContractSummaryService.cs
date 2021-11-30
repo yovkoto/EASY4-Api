@@ -1133,7 +1133,6 @@
             }
             else
             {
-
                 if (item is IOsfItem)
                 {
                     var i = item as IOsfItem;
@@ -1214,13 +1213,13 @@
                         i.TechType = orderDTO.Selection.Children[index].Id;
                     }
 
-                    if (container.GetContainerType() == EOsfContainerType.Mobile)
-                    {
-                        OsfBandWidth bandwidth = new OsfBandWidth();
-                        bandwidth.UpMax = pcat.BandwidthUpMax;
-                        bandwidth.DownMax = pcat.BandwidthDownMax;
-                        i.SetBandwidth(bandwidth);
-                    }
+                    //if (container.GetContainerType() == EOsfContainerType.Mobile)
+                    //{
+                    //    OsfBandWidth bandwidth = new OsfBandWidth();
+                    //    bandwidth.UpMax = pcat.BandwidthUpMax;
+                    //    bandwidth.DownMax = pcat.BandwidthDownMax;
+                    //    i.SetBandwidth(bandwidth);
+                    //}
                 }
                 else if (item is IOsfOption && isService)
                 {
