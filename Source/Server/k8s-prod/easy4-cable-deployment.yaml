@@ -40,27 +40,27 @@ spec:
         livenessProbe:
             httpGet:
               path: /health
-              port: 80
+              port: 5008
             failureThreshold: 3
             periodSeconds: 10
             timeoutSeconds: 1
-            initialDelaySeconds: 20
+            initialDelaySeconds: 10
         readinessProbe:
             httpGet:
               path: /health
-              port: 80
+              port: 5008
             successThreshold: 3
             periodSeconds: 10
             timeoutSeconds: 1
-            initialDelaySeconds: 30
+            initialDelaySeconds: 10
         startupProbe:
             httpGet:
               path: /health
-              port: 80
+              port: 5008
             failureThreshold: 3
             periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 30
+            timeoutSeconds: 5
+            initialDelaySeconds: 10
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
