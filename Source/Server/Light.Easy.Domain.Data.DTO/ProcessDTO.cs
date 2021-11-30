@@ -15,12 +15,12 @@
         public Guid? ParentId { get; set; }
 
         public EBusinessCase BusinessCase { get; set; }
-        
+
         public List<OrderDTO> Orders { get; set; }
 
         public CustomerDTO Customer { get; set; }
 
-        public bool isCrossSelling { get; set; }
+        public bool IsCrossSelling { get; set; }
 
         public EEasy3LogicalBusinessCasesForCS eEasy3LogicalBusinessCasesForCS { get; set; } //unify what the portal can do a mix of BC and AT easy3
 

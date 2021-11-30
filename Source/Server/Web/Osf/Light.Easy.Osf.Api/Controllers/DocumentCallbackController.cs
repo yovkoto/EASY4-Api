@@ -28,7 +28,7 @@
         {
             this.logger.LogInformation($"Client IP: {HttpContext.Connection.RemoteIpAddress}");
 
-            this.logger.LogInformation("Recieved callback: " + xmlElement.OuterXml);
+            this.logger.LogInformation("Recieved callback");
 
             var cs = new ContentResult
             {

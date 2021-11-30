@@ -542,8 +542,12 @@
 
             ContractSummaryModel res = csCache.RequestToLig.ToContractSummaryModel();
 
+            OperationContextTyped<ProcessDTO> ctx = new OperationContextTyped<ProcessDTO>() { 
+                model = csCache.Context.Model as ProcessDTO
+            };
+
             var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs,
-                (ProcessDTO)csCache.Context.Model,
+                ctx,
                 (ConfirmSummaryRequestModel)context.Model);
 
             // Save the new (ArchivedID) to cache
@@ -559,8 +563,6 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
         {
-           
-
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
             if (go)
@@ -579,19 +581,19 @@
                         context.model.Orders[0].Customer = context.model.Customer;
                     }
 
-                    output = await this.ligService.SendDocumentMobile(res.cs, context.model);
+                    output = await this.ligService.SendDocumentMobile(res.cs, context);
                 }
                 else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
                 {
-                    output = await this.ligService.SendDocumentFixed(res.cs, context.model);
+                    output = await this.ligService.SendDocumentFixed(res.cs, context);
                 }
                 else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
                 {
-                    output = await this.ligService.SendDocumentCable(res.cs, context.model);
+                    output = await this.ligService.SendDocumentCable(res.cs, context);
                 }
                 else // mix of them
                 {
-                    output = await this.ligService.SendDocumentMulti(res.cs, context.model);
+                    output = await this.ligService.SendDocumentMulti(res.cs, context);
                 }
                 //else
                 //{
@@ -614,6 +616,5 @@
 
             return Ok(new ConfirmSummaryResponseModel() { ContractSummaryId = res.Lig.ContractId });
         }
-
     }
 }

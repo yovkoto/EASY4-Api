@@ -176,7 +176,6 @@
                 //var responseGK = await this.LoadGigakombiEligibility(process.Customer, multiBasketForCrosseling);
             }
 
-
             var indexOrder = -1;
             foreach (var order in process.Orders)
             {
@@ -649,7 +648,6 @@
                 throw new EasyException(ErrorCodes.Container.Osf.OsfInstallbaseCustomerSearchProblem, "No products info from installbase");
             }
         }
-
 
         IOsfContainer InitializeContainer(OrderDTO order)
         {

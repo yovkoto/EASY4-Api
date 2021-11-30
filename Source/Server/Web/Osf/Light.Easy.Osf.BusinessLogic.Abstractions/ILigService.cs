@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
+    using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.Domain.DocumentModels;
     using System.Threading.Tasks;
@@ -7,13 +8,13 @@
 
     public interface ILigService
     {
-        Task<LigDataModel> SendDocumentMobile(cs cs, ProcessDTO process = null);
+        Task<LigDataModel> SendDocumentMobile(cs cs, OperationContextTyped<ProcessDTO> process);
 
-        Task<LigDataModel> SendDocumentMulti(cs cs, ProcessDTO process = null);
+        Task<LigDataModel> SendDocumentMulti(cs cs, OperationContextTyped<ProcessDTO> process);
 
-        Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO process = null);
+        Task<LigDataModel> SendDocumentFixed(cs cs, OperationContextTyped<ProcessDTO> process);
 
-        Task<LigDataModel> SendDocumentCable(cs cs, ProcessDTO process = null);
+        Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<ProcessDTO> process);
 
         Task<LigDataModel> SendDocumentTv(cs cs);
 

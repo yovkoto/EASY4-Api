@@ -33,6 +33,7 @@
     using Light.Easy.Osf.DataAccess.Abstractions;
     using AutoMapper;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
+    using Light.Easy.Domain.Security;
 
     internal class LigService : ILigService
     {
@@ -87,8 +88,9 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, ProcessDTO process = null)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, OperationContextTyped<ProcessDTO> context)
         {
+            ProcessDTO process = context.model as ProcessDTO;
             OrderDTO order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -132,13 +134,14 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            var res = await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
+            var res = await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
 
             return res;
         }
 
-        public async Task<LigDataModel> SendDocumentFixed(cs cs, ProcessDTO process)
+        public async Task<LigDataModel> SendDocumentFixed(cs cs, OperationContextTyped<ProcessDTO> context)
         {
+            ProcessDTO process = context.model as ProcessDTO;
             OrderDTO order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -186,11 +189,12 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
-        public async Task<LigDataModel> SendDocumentCable(cs cs, ProcessDTO process = null)
+        public async Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<ProcessDTO> context)
         {
+            ProcessDTO process = context.model as ProcessDTO;
             OrderDTO order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
@@ -235,11 +239,13 @@
                 Inhalt = new Inhalt() { mitRueckantwort = false },
             };
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
-        public async Task<LigDataModel> SendDocumentMulti(cs cs, ProcessDTO process = null)
+        public async Task<LigDataModel> SendDocumentMulti(cs cs, OperationContextTyped<ProcessDTO> context)
         {
+            ProcessDTO process = context.model as ProcessDTO;
+
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
                 kommunikationsZeitpunkt = DateTime.Now,
@@ -296,7 +302,7 @@
             }
 
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, process);
+            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
         [Obsolete("This method is obsolete.", true)]
@@ -304,49 +310,49 @@
         {
             throw new Exception("Not working");
 
-            var kommunikationsKonfiguration = new KommunikationsKonfiguration()
-            {
-                kommunikationsZeitpunkt = DateTime.Now,
-                dokumentenFormat = DokumentenFormat.letter,
-                Item = KommunikationsArt.esb,
-                mandant = Mandant.KD,
-                useCase = "CableCS",
-                archiv = false,
-                kommunikationDurchfuehren = true,
-                quellenId = "WSS_dev2b",
-                auftraggeber = "CT",
-                externeId = "ae9ecf43-5aaf-4b3c-925c-1e26a5785803",
-                kostenTraeger = " CT",
-                suppressionBestaetigeVersandEvent = false,
-            };
+            //var kommunikationsKonfiguration = new KommunikationsKonfiguration()
+            //{
+            //    kommunikationsZeitpunkt = DateTime.Now,
+            //    dokumentenFormat = DokumentenFormat.letter,
+            //    Item = KommunikationsArt.esb,
+            //    mandant = Mandant.KD,
+            //    useCase = "CableCS",
+            //    archiv = false,
+            //    kommunikationDurchfuehren = true,
+            //    quellenId = "WSS_dev2b",
+            //    auftraggeber = "CT",
+            //    externeId = "ae9ecf43-5aaf-4b3c-925c-1e26a5785803",
+            //    kostenTraeger = " CT",
+            //    suppressionBestaetigeVersandEvent = false,
+            //};
 
-            var kommunikationsAuftrag = new KommunikationsAuftrag()
-            {
-                version = "01.00",
-                applikationsId = "WSS_dev2b",
-                MasterData = new MasterData()
-                {
-                    Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
-                    DispatchInfo = new DispatchInfoType()
-                    {
-                        Receiver = new DispatchInfoTypeReceiver()
-                        {
-                            Kundennummer = "131865175",
-                            KundennummerArt = "VKD",
-                            Kundenklasse = "KDR",
-                            Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = "stefan.michev@lightds.de",
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { string.Empty, "UNBEKANNT" },
-                            Ort = "UNBEKANNT",
-                        },
-                        Briefdatum = new DateTime(2020, 12, 10),
-                    },
-                },
-                Inhalt = new Inhalt() { mitRueckantwort = false },
-            };
+            //var kommunikationsAuftrag = new KommunikationsAuftrag()
+            //{
+            //    version = "01.00",
+            //    applikationsId = "WSS_dev2b",
+            //    MasterData = new MasterData()
+            //    {
+            //        Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
+            //        DispatchInfo = new DispatchInfoType()
+            //        {
+            //            Receiver = new DispatchInfoTypeReceiver()
+            //            {
+            //                Kundennummer = "131865175",
+            //                KundennummerArt = "VKD",
+            //                Kundenklasse = "KDR",
+            //                Sprache = DispatchInfoTypeReceiverSprache.ger,
+            //                EmailAddress = "stefan.michev@lightds.de",
+            //                ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
+            //                Items = new string[] { string.Empty, "UNBEKANNT" },
+            //                Ort = "UNBEKANNT",
+            //            },
+            //            Briefdatum = new DateTime(2020, 12, 10),
+            //        },
+            //    },
+            //    Inhalt = new Inhalt() { mitRueckantwort = false },
+            //};
 
-            return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
+            //return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
         public async Task<LigDataModel> SendDocument(object csModel)
@@ -365,7 +371,8 @@
 
             return await this.SendRequestToLig(data.communicationConfiguration,
                 data.communicationOrder,
-                data.cs);
+                data.cs,
+                null);
         }
 
         public async Task<string> SaveDocumentCallback(XmlElement xmlElement)
@@ -400,6 +407,8 @@
 
                 if (!string.IsNullOrEmpty(errorText))
                 {
+                    this.SaveXMLtoBlob(xmlElement.OuterXml, EXmlDocumentType.CsCallbackError, contractSummaryId + "-" + Guid.NewGuid().ToString());
+
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
                 }
 
@@ -475,12 +484,20 @@
             return sb.ToString();
         }
 
-        public void SaveXMLtoBlob(string data, bool request, string processId)
+        enum EXmlDocumentType
+        { 
+            CsRequest = 1,
+            CsResponse = 2,
+            CsCallback = 3,
+            CsCallbackError = 4
+        }
+
+        void SaveXMLtoBlob(string data, EXmlDocumentType type , string processId)
         {
             bus.Publish<IBlobFileUploadRequest>(new
             {
                 ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                BlobName = (request ? "csRequest_" : "csResponse_") + processId,
+                BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId,"xml"),
                 ContentType = "application/soap+xml",
                 Data = new UnicodeEncoding().GetBytes(data)
             }).Wait();
@@ -594,22 +611,22 @@
         }
 
         public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, 
-            KommunikationsAuftrag kommunikationsAuftrag, 
+            KommunikationsAuftrag kommunikationsAuftrag,
             cs cs,
-            ProcessDTO process = null,
+            OperationContextTyped<ProcessDTO> context,
             ConfirmSummaryRequestModel confirm = null)
         {
             LigDataModel inner = new LigDataModel();
 
             Task<SendDocumentResponse1> task;
 
-            (new CustomerMapper()).Apply(kommunikationsAuftrag, cs, process, confirm);
+            (new CustomerMapper()).Apply(kommunikationsAuftrag, cs, context.model, confirm);
 
             var client = await this.InitClientAsync();
 
             using (var scope = new OperationContextScope(client.InnerChannel))
             {
-                OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
+                System.ServiceModel.OperationContext.Current.OutgoingMessageProperties[HttpRequestMessageProperty.Name] = new HttpRequestMessageProperty()
                 {
                     Headers =
                         {
@@ -653,7 +670,7 @@
                     CallbackServiceName = this.callbackUrl,
                 };
 
-                this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), true, cs.ContractSummaryId); // do not await it else => OperationContext scope disposed out of order exception
+                this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), EXmlDocumentType.CsRequest, context.model.Id.ToString()); // do not await it else => OperationContext scope disposed out of order exception
 
                 var sh = new SecurityHeaderType()
                 {
@@ -675,7 +692,7 @@
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
-            this.SaveXMLtoBlob(res.SerializeToXmlString(), false, cs.ContractSummaryId);
+            this.SaveXMLtoBlob(res.SerializeToXmlString(), EXmlDocumentType.CsResponse, context.model.Id.ToString());
 
             this.logger.LogInformation("Created new Request to LIG");
 
@@ -684,8 +701,10 @@
             ContractSummaryCache csCache = new ContractSummaryCache(cacheKey)
             {
                 RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
-                ResponseFromLig = res.SerializeToXmlString()
+                ResponseFromLig = res.SerializeToXmlString(),
+                VoId = context.Principal.Username.Substring(0, 8)
             };
+
             await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
 
             if (!kommunikationsKonfiguration.archiv)
