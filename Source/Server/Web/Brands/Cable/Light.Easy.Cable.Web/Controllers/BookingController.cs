@@ -9,7 +9,10 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Security.Claims;
     using System.Threading.Tasks;
+    using System.IdentityModel.Tokens;
+    using System.IdentityModel.Tokens.Jwt;
 
     [ApiController]
     [Route("[controller]")]
@@ -29,7 +32,12 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            context.Unwrap();
+
+            context.Data = new OperationData()
+            {
+                Authorization = Request.Headers["Authorization"]
+            };
 
             await this.bus.Publish<Messaging.IOrderStartRequestMessage>(new
             {
@@ -37,12 +45,14 @@
                 CorrelationId = NewId.NextGuid()
             });
 
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
-            {
-                return await this.brandService.InitiateAsync(context.Unwrap());
-            },
-            context,
-            null);
+            return Ok();
+
+            //return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            //{
+            //    return await this.brandService.InitiateAsync(context);
+            //},
+            //context,
+            //null);
         }
 
         [HttpPost("[action]")]

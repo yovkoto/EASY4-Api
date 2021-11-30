@@ -102,7 +102,7 @@
         {
             if (context.Request.Headers.ContainsKey(Security.Token))
             {
-                return FromToken(context.Request.Headers[Security.Token].ToString().Replace("Bearer ", ""));
+                return FromToken(context.Request.Headers[Security.Token].ToString());
             }
             else
             {
@@ -112,25 +112,28 @@
 
         public static EasyPrincipal FromToken(string input)
         {
-            var jwt = new JwtSecurityTokenHandler();
+            if (!string.IsNullOrEmpty(input))
+            {
+                input = input.Replace("Bearer ", "");
+            }
+
+            var token = new JwtSecurityTokenHandler().ReadJwtToken(input);
+
+            var nameClaim = token.Claims.FirstOrDefault(x => x.Type == ClaimsIdentity.DefaultNameClaimType);
+            if (nameClaim == null)
+            {
+                nameClaim = token.Claims.FirstOrDefault(x => x.Type == "unique_name");
+            }
 
             EasyPrincipal p = new EasyPrincipal()
             {
-                identity = new EasyIdentity(),
-            };
-
-            var token = jwt.ReadJwtToken(input);
-
-            p.Claims = token.Claims;
-
-            foreach (var c in token.Claims)
-            {
-                if (c.Type == ClaimTypes.Name || c.Type == "unique_name")
+                identity = new EasyIdentity()
                 {
-                    p.identity.Name = c.Value;
-                    p.identity.IsAuthenticated = true;
-                }
-            }
+                    Name = nameClaim?.Value,
+                    IsAuthenticated = nameClaim != null
+                },
+                Claims = token.Claims,
+            };
 
             p.AddIdentity(
                 new ClaimsIdentity(

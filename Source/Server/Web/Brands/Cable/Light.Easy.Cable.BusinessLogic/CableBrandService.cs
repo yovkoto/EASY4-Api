@@ -161,7 +161,7 @@
                 using RequestHandle<IBlobFileUploadRequest> request = client.Create(new
                 {
                     ContainerName = BlobContainers.Contracts,
-                    BlobName = req.orderDocuments.cable.First().filename,
+                    BlobName = $"{context.Id}_{file.filename}",
                     ContentType = "application/pdf",
                     Data = bytes
                 });

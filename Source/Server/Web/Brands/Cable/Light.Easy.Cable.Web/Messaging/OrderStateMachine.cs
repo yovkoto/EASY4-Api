@@ -9,6 +9,7 @@
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using System;
+    using System.Collections.Generic;
 
     public class OrderState : SagaStateMachineInstance
     {
@@ -18,13 +19,18 @@
 
         public Guid? ExpirationTokenId { get; set; }
 
+        public EasyPrincipal Principal { get; internal set; }
+
         public OperationContextTyped<ProcessDTO> OperationContext { get; internal set; }
+
+        public List<byte[]> Pdfs { get; set; }
+
+        public List<string> PdfFileNames { get; set; }
     }
 
 
     public class OrderStateMachine : MassTransitStateMachine<OrderState>
     {
-        private readonly ICableService brandService;
         private readonly ILogger logger;
         private readonly IMapper mapper;
 
@@ -44,7 +50,9 @@
                     return new OrderState
                     {
                         CorrelationId = context.Message.CorrelationId,
-                        OperationContext = context.Message.OperationContext
+                        OperationContext = context.Message.OperationContext,
+                        PdfFileNames = new List<string>(),
+                        Pdfs = new List<byte[]>()
                     };
                 });
             });
@@ -55,16 +63,27 @@
             });
 
             Initially(
-                When(OrderStartRequest)
-                .Then(x => this.logger.LogInformation($"booking by: {x.Data.OperationContext.Principal.Identity.Name}"))
+                When(this.OrderStartRequest)
+                .Then(x => // get the Principal From Passed Token
+                {
+                    x.Instance.Principal = EasyPrincipal.FromToken(x.Data.OperationContext.Data.Authorization);
+                })
+                .Then(x => this.logger.LogInformation($"booking by: {x.Instance.Principal.Identity.Name}"))
                 .PublishAsync(x => x.Init<ISendOrderDocumentsRequest>(new
                 {
-                    Model = x.Data.OperationContext
+                    CorrelationId = x.Instance.CorrelationId,
+                    Context = x.Data.OperationContext
                 }))
-                .Then(async x => await this.brandService.InitiateAsync(x.Data.OperationContext.Unwrap()))
-                .Then(x => { }) // TODO
+                // .Then(async x => await this.brandService.InitiateAsync(x.Data.OperationContext.Unwrap()))
                 .Then(x => { }) // TODO
                 .TransitionTo(Started));
+
+            During(this.Started, When(this.PdfRecieved)
+                .Then(async x =>
+                {
+                    x.Instance.Pdfs.Add(await x.Data.Pdf.Value);
+                    x.Instance.PdfFileNames.Add(x.Data.FileName);
+                }));
 
             DuringAny(
               When(this.Expired)
@@ -81,6 +100,7 @@
 
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
         public Event<IExpired> Expired { get; private set; }
+        public Event<ISendOrderDocumentsResponse> PdfRecieved { get; private set; }
 
         public Schedule<OrderState, IExpired> ProcessExpired { get; private set; }
     }

@@ -156,6 +156,8 @@
         public string ClientIp { get; set; }
 
         public string UserAgent { get; set; }
+
+        public string Authorization { get; set; }
     }
 
     public class OperationReaction
