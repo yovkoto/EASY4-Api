@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Osf.Domain.DocumentModels
 {
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Osf.Domain.Common;
+    using System.Collections.Generic;
     using System.Xml.Serialization;
 
     public class OsfOrder
@@ -104,11 +106,14 @@
         public decimal Price { get; set; }
     }
 
-    public class OsfDiscount : IOsfDiscount
-    {
-        public string Name { get; set; }
-        public string Key { get; set; }
-        public PriceInfoType PriceInfo { get; set; }
-        public PriceArray Prices { get; set; }
-    }
+    //public class OsfDiscount : IOsfDiscount
+    //{
+    //    public string Name { get; set; }
+    //    public string Key { get; set; }
+    //    public PriceInfoType PriceInfo { get; set; }
+    //    public PriceArray Prices { get; set; }
+
+    //    [XmlIgnore]
+    //    public List<OsfPropertyMap> DynamicMaps { set; get; }
+    //}
 }

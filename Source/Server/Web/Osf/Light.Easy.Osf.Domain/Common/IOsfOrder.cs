@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Osf.Domain.Common
 {
+    using Light.Easy.Domain.Data;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using System.Collections.Generic;
 
     public enum EOsfContainerType
     { 
@@ -55,6 +57,8 @@
         string Name { get; set; }
 
         string Key { get; set; }
+
+        List<OsfPropertyMap> DynamicMaps { set; get; }
     }
 
     public interface IOsfItemWithFeature : IOsfItem
@@ -63,7 +67,7 @@
     }
 
     public interface IOsfWithPrice
-    { 
+    {
         PriceInfoType PriceInfo { get; set; }
 
         PriceArray Prices { get; set; }

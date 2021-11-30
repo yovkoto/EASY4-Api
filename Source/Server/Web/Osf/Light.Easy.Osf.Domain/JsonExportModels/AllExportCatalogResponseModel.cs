@@ -284,6 +284,18 @@ namespace Light.Easy.Osf.Domain.PCat
 
         [JsonProperty("notice_prd_first_term_unit")]
         public string ProlongationPeriodCableUnit { get; set; }
+
+        /// <summary>
+        /// for cable
+        /// </summary>
+        [JsonProperty("price_sliding")]
+        public string PriceSliding { get; set; }
+
+        /// <summary>
+        /// for cable
+        /// </summary>
+        [JsonProperty("price_repeated")]
+        public string PriceRepeated { get; set; }
     }
 
     class SingleOrArrayConverter<T> : JsonConverter

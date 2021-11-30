@@ -10,6 +10,7 @@
         public int TargetTypeId { get; set; }
 
         public string SourceId { get; set; }
+
         public int SourceTypeId { get; set; }
 
         public int CsType { get; set; }
@@ -31,11 +32,16 @@
             get { return (EOsfContractSummaryType)this.CsType; }
             set { this.CsType = (int)value; }
         }
+
+        /// <summary>
+        /// PriceArray for CS
+        /// </summary>
+        public object Prices { get; set; }
     }
 
     public enum EOsfMapType
     {
-        Undeined = 0, Product = 1, Option = 2, Promotion = 3
+        Undeined = 0, Product = 1, Option = 2, Promotion = 3 
     }
 
     public enum EOsfContractSummaryType
@@ -44,6 +50,7 @@
         SetPrice = 1,
         Fee = 2,
         Bandwidth = 3,
-        Discount = 4
+        Discount = 4,
+        OverwritePrice = 5
     }
 }

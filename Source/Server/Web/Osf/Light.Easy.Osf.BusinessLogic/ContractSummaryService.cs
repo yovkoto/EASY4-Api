@@ -754,7 +754,6 @@
 
                 if (product.Options != null)
                 {
-
                     foreach (var option in product.Options)
                     {
                         var csOption = this.InitializeOption(container);
@@ -769,6 +768,7 @@
                         }
                     }
                 }
+
                 csOrder.AddProduct(csProduct);
 
                 if (container.GetContainerType() != EOsfContainerType.Mobile) //v.g. open later for vf only in VVL case as an example
@@ -776,39 +776,21 @@
                     csOrder.AddHardware(csHardware);
                 }
 
-                //keep for FASTER debugging if needed loop the basedonproduct object in the foreach down
-                //var basedOnProduct = this.containerCache.Maps.Where(x => x.SourceId == csProduct.Key).ToList();
-                //var basedOnTargetIdFromProductResponse = new List<OsfPropertyMap>();
-
-                //if (basedOnProduct != null)
-                //{
-                //    basedOnProduct.ForEach(x =>
-                //    {
-                //        var res = this.containerCache.Maps.FirstOrDefault(z => z.SourceId == x.TargetId);
-                //        if (res != null)
-                //        {
-                //            basedOnTargetIdFromProductResponse.Add(res);
-                //        }
-                //    });
-
-                //    basedOnProduct.AddRange(basedOnTargetIdFromProductResponse);
-                //}
-
                 foreach (var m in this.containerCache.Maps)
                 {
-                    if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.SetPrice)
+                    if (m.ContractSummaryType == EOsfContractSummaryType.SetPrice)
                     {
                         this.ApplyPrice(csOrder, csProduct.Key, m);
                     }
-                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
                     {
                         this.ApplyBandwidth(csOrder, csProduct.Key, m);
                     }
-                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Fee)
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.Fee)
                     {
                         this.ApplyFee(csOrder, csProduct.Key, m);
                     }
-                    else if (m.ContractSummaryType == Easy.Domain.Data.EOsfContractSummaryType.Discount)
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.Discount)
                     {
                         this.ApplyDiscount(csOrder, csProduct.Key, m);
                     }
@@ -831,7 +813,10 @@
             string test = sb.ToString();
         }
 
-
+        void ApplyDynamicMaps(IOsfOrder order)
+        { 
+        
+        }
 
         private void Calculate(IOsfOrder order, object entry = null)
         {
@@ -1161,8 +1146,7 @@
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
                 }
-
-                if (item is IOsfProduct && !isService)
+                else if (item is IOsfProduct && !isService)
                 {
                     var i = item as IOsfProduct;
 
@@ -1174,12 +1158,16 @@
                         i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod, pcat.CancellationPeriodMobileUnit);
 
                         i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
+
+                        i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {
                         i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
 
                         i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
+
+                        i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
                     }
                     else
                     {
@@ -1187,19 +1175,23 @@
 
                         i.AutomaticProlongation = new RuntimeType(int.Parse(pcat.ProlongationPeriodCable), pcat.ProlongationPeriodCableUnit);
 
+                        i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
                         i.CancellationPeriod = new RuntimeType()
                         {
                             Amount = pcat.CancellationPeriodCable,
                             PeriodType = (RuntimeTypePeriodType)Enum.Parse(typeof(RuntimeTypePeriodType), pcat.CancellationPeriodCableUnit)
                         };
+
+                        // for cable we add sliding prices fomr other source
+                        ContractSummaryExtensions.AddMapOverwritePrice(pcat, i);
                     }
 
                     i.PriceInfo = new PriceInfoType()
                     {
+                        // ToDo: [cs - sm] - check SET to null
                         OneTimeTotalIncTax = pcat.Price
                     };
-
-                    i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                     {
@@ -1218,8 +1210,7 @@
                         i.SetBandwidth(bandwidth);
                     }
                 }
-
-                if (item is IOsfOption && isService)
+                else if (item is IOsfOption && isService)
                 {
                     var i = item as IOsfOption;
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
@@ -1230,8 +1221,7 @@
                         i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
                 }
-
-                if (item is IOsfWithPrice && runtime > 0)
+                else if (item is IOsfWithPrice && runtime > 0)
                 {
                     var i = item as IOsfWithPrice;
 
@@ -1242,6 +1232,54 @@
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
                 }
+            }
+        }
+
+        static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct item)
+        {
+            try
+            {
+                if (item.DynamicMaps == null)
+                    item.DynamicMaps = new List<OsfPropertyMap>();
+
+                var map = new OsfPropertyMap()
+                {
+                    ContractSummaryType = EOsfContractSummaryType.OverwritePrice,
+                    TargetId = item.Key
+                };
+
+                var months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
+
+                var prices = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : decimal.Parse(x)).ToArray();
+
+                PriceArray arr = new PriceArray(int.Parse(item.MinimumRuntime.Amount));
+
+                Func<int, int> getIndex = (check) =>
+                {
+                    for(int i = 0; i < months.Length; i++)
+                    {
+                        if (check <= months[i])
+                        {
+                            return i;
+                        }
+                    }
+
+                    return 0;
+                };
+
+                for (int i = 0; i < arr.Period; i++)
+                {
+                    int j = getIndex(i);
+
+                    item.Prices.Values[i] = prices[j];
+                    //arr.Values[i] = prices[j];
+                }
+                
+                //item.DynamicMaps.Add(map);
+            }
+            catch
+            {
+                // Todo: add log
             }
         }
 
@@ -1322,6 +1360,7 @@
         /// </summary>
         VE
     }
+
     public class CableBusinessUnitId
     {
         public const string VKD = "VKD";
