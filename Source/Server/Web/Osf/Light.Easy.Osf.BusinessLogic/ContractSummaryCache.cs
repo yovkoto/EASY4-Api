@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Models;
     using System;
 
@@ -10,7 +11,7 @@
     {
         public const int CacheExpirationMinutes = 60 * 48; // two days
 
-        public ContractSummaryCache(string contractSummaryId, OperationContext context = null)
+        public ContractSummaryCache(string contractSummaryId, OperationContextTyped<ProcessDTO> context = null)
         {
             this.ContractSummaryId = contractSummaryId;
             this.Context = context;
@@ -19,7 +20,7 @@
         // Ex: osf:dealer:cs#50857158:AuftragsId
         public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#:{this.ContractSummaryId}"; } }
 
-        public OperationContext Context { get; set; }
+        public OperationContextTyped<ProcessDTO> Context { get; set; }
 
         public Guid ProcessId { get; set; }
 

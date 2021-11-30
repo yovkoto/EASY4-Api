@@ -542,13 +542,9 @@
 
             ContractSummaryModel res = csCache.RequestToLig.ToContractSummaryModel();
 
-            OperationContextTyped<ProcessDTO> ctx = new OperationContextTyped<ProcessDTO>() { 
-                model = csCache.Context.Model as ProcessDTO
-            };
-
             var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs,
-                ctx,
-                (ConfirmSummaryRequestModel)context.Model);
+                csCache.Context,
+                context.model);
 
             // Save the new (ArchivedID) to cache
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
@@ -576,7 +572,8 @@
                     if (context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
                     {
                         context.model.Orders[0].Customer = context.model.Customer;
-                    }else if (context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
+                    }
+                    else if (context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
                     {
                         context.model.Orders[0].Customer = context.model.Customer;
                     }

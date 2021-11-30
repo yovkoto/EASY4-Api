@@ -175,7 +175,7 @@
                             KundennummerArt = "CCB", //it was missing
                             Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            EmailAddress = process.Customer.Email , // try if it is possible to skip it if it is null
+                            EmailAddress = process.Customer.Email, // try if it is possible to skip it if it is null
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
                             Strasse = process.Customer.Address.Street,
@@ -232,7 +232,7 @@
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
                             Ort = process.Customer.Address.City
-                            
+
                         },
                     },
                 },
@@ -280,9 +280,9 @@
                                 Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[process.Orders.Count]
                             },
                             // MSISDN = "GSM15770087258",
-                            Kundenklasse = nameof(EKundenklasse.MFR), 
+                            Kundenklasse = nameof(EKundenklasse.MFR),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
-                            Ort = process.Customer.Address.City ,
+                            Ort = process.Customer.Address.City,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
                             Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
                         },
@@ -469,11 +469,11 @@
 
                 if (csCache.Context.Reaction != null)
                 {
-                    var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
+                    var order = csCache.Context.model;
                     
                     document.OrderId = order.Id;
 
-                    var test = JsonConvert.SerializeObject(document);
+                    // var test = JsonConvert.SerializeObject(document);
 
                     csCache.Context.React(document);
                 }
@@ -488,19 +488,19 @@
         }
 
         enum EXmlDocumentType
-        { 
+        {
             CsRequest = 1,
             CsResponse = 2,
             CsCallback = 3,
             CsCallbackError = 4
         }
 
-        void SaveXMLtoBlob(string data, EXmlDocumentType type , string processId)
+        void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
         {
             bus.Publish<IBlobFileUploadRequest>(new
             {
                 ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId,"xml"),
+                BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId, "xml"),
                 ContentType = "application/soap+xml",
                 Data = new UnicodeEncoding().GetBytes(data)
             }).Wait();
@@ -613,7 +613,7 @@
             return result;
         }
 
-        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration, 
+        public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration,
             KommunikationsAuftrag kommunikationsAuftrag,
             cs cs,
             OperationContextTyped<ProcessDTO> context,
@@ -701,17 +701,19 @@
 
             string cacheKey = inner.ContractId;
 
-            ContractSummaryCache csCache = new ContractSummaryCache(cacheKey)
-            {
-                RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
-                ResponseFromLig = res.SerializeToXmlString(),
-                VoId = context.Principal.Username.Substring(0, 8)
-            };
+            ContractSummaryCache csCache;
 
-            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
-
-            if (!kommunikationsKonfiguration.archiv)
+            if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {
+                csCache = new ContractSummaryCache(cacheKey)
+                {
+                    RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
+                    ResponseFromLig = res.SerializeToXmlString(),
+                    VoId = context.Principal.Username.Substring(0, 8)
+                };
+
+                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
+
                 await this.CsCacheSaveToDb(cacheKey);
             }
 
@@ -746,9 +748,9 @@
         {
             this.inConfirmation = confirm != null;
 
-            ApplyCustomerNumber(ka, process ,confirm);
+            ApplyCustomerNumber(ka, process, confirm);
 
-            if(this.inConfirmation)
+            if (this.inConfirmation)
                 ApplyOrderNumber(cs, process, confirm);
         }
 
