@@ -190,13 +190,19 @@ namespace Light.Easy.Osf.Domain.PCat
         public bool SimOnly { get; set; }
 
         [JsonProperty("additional_period")]
-        public long AdditionalPeriod { get; set; }
+        public int AdditionalPeriod { get; set; }
 
         /// <summary>
-        /// only Vf mobile
+        /// only Vf mobile: init_cnl_notice_prd
+        /// </summary>
+        [JsonProperty("init_cnl_notice_prd")]
+        public int CancellationPeriodMobile { get; set; }
+
+        /// <summary>
+        /// for Vf: init_cnl_notice_unit
         /// </summary>
         [JsonProperty("init_cnl_notice_unit")]
-        public int CancellationPeriodMobile { get; set; }
+        public string CancellationPeriodMobileUnit { get; set; }
 
         [JsonProperty("channel")]
         public string Channel { get; set; }

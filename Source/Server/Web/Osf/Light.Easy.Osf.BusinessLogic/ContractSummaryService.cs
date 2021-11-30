@@ -1169,9 +1169,9 @@
                     // 2021-11-30 sm difference stacks
                     if (container.GetContainerType() == EOsfContainerType.Mobile)
                     {
-                        i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile);
+                        i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
 
-                        i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod);
+                        i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod, pcat.CancellationPeriodMobileUnit);
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {

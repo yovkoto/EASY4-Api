@@ -1471,9 +1471,25 @@
 
         public RuntimeType(int amount, string unit)
         {
-            this.amountField = amount.ToString();
+            try
+            {
+                this.periodTypeField = (RuntimeTypePeriodType)Enum.Parse(typeof(RuntimeTypePeriodType), unit);
+            }
+            catch 
+            {
+                // in some cases PCAT contains bullshit so default => Month
+                if (!string.IsNullOrEmpty(unit))
+                {
+                    if (unit.ToLower() == "m" || unit.ToLower() == "month")
+                        this.periodTypeField = RuntimeTypePeriodType.Month;
+                    else if (unit.ToLower() == "d" || unit.ToLower() == "day")
+                        this.periodTypeField = RuntimeTypePeriodType.Day;
+                }
+                else  // fallback
+                    this.periodTypeField = RuntimeTypePeriodType.Month;
+            }
 
-            this.periodTypeField = (RuntimeTypePeriodType) Enum.Parse(typeof(RuntimeTypePeriodType), unit);
+            this.amountField = amount.ToString();
         }
 
         /// <remarks/>
