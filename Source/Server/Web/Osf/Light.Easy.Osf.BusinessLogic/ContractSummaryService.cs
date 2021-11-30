@@ -784,7 +784,7 @@
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
                     {
-                        this.ApplyBandwidth(csOrder, csProduct.Key, m);
+                        this.ApplyBandwidth(container, csOrder, csProduct.Key, m);
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Fee)
                     {
@@ -811,11 +811,6 @@
             writer.Close();
 
             string test = sb.ToString();
-        }
-
-        void ApplyDynamicMaps(IOsfOrder order)
-        { 
-        
         }
 
         private void Calculate(IOsfOrder order, object entry = null)
@@ -1019,7 +1014,8 @@
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
         }
 
-        private void ApplyBandwidth(IOsfOrder order,
+        private void ApplyBandwidth(IOsfContainer container, 
+            IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
         {
@@ -1032,15 +1028,31 @@
                 if (target is IOsfBandwidth)
                 {
                     var i = target as IOsfBandwidth;
-                    i.SetBandwidth(new OsfBandWidth()
+
+                    if (container.GetContainerType() == EOsfContainerType.Mobile)
                     {
-                        UpMin = source.BandwidthUpMin,
-                        UpMax = source.BandwidthUpMax,
-                        UpAvg = source.BandwidthUpAvg,
-                        DownMin = source.BandwidthDownMin,
-                        DownMax = source.BandwidthDownMax,
-                        DownAvg = source.BandwidthDownAvg,
-                    });
+                        i.SetBandwidth(new OsfBandWidth()
+                        {
+                            UpMax = source.BandwidthUpMax,
+                            DownMax = source.BandwidthDownMax,
+                            Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit)
+                            ThrottleUpMax = source.BandwidthUpMax,
+                            ThrottleDownMax = source.ThrottleDownMax,
+                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.ThrottleUnit)
+                        });
+                    }
+                    else
+                    {
+                        i.SetBandwidth(new OsfBandWidth()
+                        {
+                            UpMin = source.BandwidthUpMin,
+                            UpMax = source.BandwidthUpMax,
+                            UpAvg = source.BandwidthUpAvg,
+                            DownMin = source.BandwidthDownMin,
+                            DownMax = source.BandwidthDownMax,
+                            DownAvg = source.BandwidthDownAvg,
+                        });
+                    }
                 }
             }
         }
@@ -1235,6 +1247,11 @@
             }
         }
 
+        /// <summary>
+        /// will overwrite the prices for cable depending ont specified fields in pcat
+        /// </summary>
+        /// <param name="pcat"></param>
+        /// <param name="item"></param>
         static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct item)
         {
             try

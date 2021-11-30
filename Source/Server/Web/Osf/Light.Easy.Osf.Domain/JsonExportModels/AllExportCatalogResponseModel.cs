@@ -273,6 +273,18 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("bandwidth_upstream_avg")]
         public decimal BandwidthUpAvg { get; set; }
 
+        [JsonProperty("bandwidth_unit")]
+        public string BandwidthUnit { get; set; }
+
+        [JsonProperty("bandwidth_throttle_upstream_max")]
+        public decimal ThrottleUpMax { get; set; }
+
+        [JsonProperty("bandwidth_throttle_downstream_max")]
+        public decimal ThrottleDownMax { get; set; }
+
+        [JsonProperty("bandwidth_throttle_unit")]
+        public string ThrottleUnit { get; set; }
+
         [JsonProperty("notice_prd_first_term")]
         public string CancellationPeriodCable { get; set; }
 

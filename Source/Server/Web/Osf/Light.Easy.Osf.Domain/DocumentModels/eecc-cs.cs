@@ -405,7 +405,14 @@
             this.Bandwidth = new MobileProductTypeBandwidth();
             this.Bandwidth.DownstreamMax = bandwidth.DownMax;
             this.Bandwidth.UpstreamMax = bandwidth.UpMax;
-            this.Bandwidth.Unit = BandwidthUnitType.Mbits;
+            this.Bandwidth.Unit = bandwidth.Unit;
+
+            this.Bandwidth.Throttle = new MobileBandwidthType()
+            {
+                UpstreamMax = bandwidth.ThrottleUpMax,
+                DownstreamMax = bandwidth.ThrottleDownMax,
+                Unit = bandwidth.ThrottleUnit
+            };
         }
     }
 

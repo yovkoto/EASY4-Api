@@ -112,6 +112,14 @@
         public decimal DownMax { get; set; }
 
         public decimal DownAvg { get; set; }
+
+        public BandwidthUnitType Unit { get; set; }
+
+        public decimal ThrottleUpMax { get; set; }
+
+        public decimal ThrottleDownMax { get; set; }
+
+        public BandwidthUnitType ThrottleUnit { get; set; }
     }
 
     public class OSFBookedContractCategory
