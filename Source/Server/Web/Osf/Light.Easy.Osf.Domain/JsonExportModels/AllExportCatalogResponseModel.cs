@@ -195,13 +195,13 @@ namespace Light.Easy.Osf.Domain.PCat
         /// <summary>
         /// only Vf mobile: init_cnl_notice_prd
         /// </summary>
-        [JsonProperty("init_cnl_notice_prd")]
+        [JsonProperty("init_cnl_notice_unit")]
         public int CancellationPeriodMobile { get; set; }
 
         /// <summary>
         /// for Vf: init_cnl_notice_unit
         /// </summary>
-        [JsonProperty("init_cnl_notice_unit")]
+        [JsonProperty("init_cnl_notice_prd")]
         public string CancellationPeriodMobileUnit { get; set; }
 
         [JsonProperty("channel")]

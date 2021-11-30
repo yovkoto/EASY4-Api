@@ -747,6 +747,7 @@
                 }
 
                 var csHardware = this.InitializeHardware(container);
+
                 if (container.GetContainerType() != EOsfContainerType.Mobile)
                 {
                     await csHardware.ApplyPcat(index, csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
@@ -1035,7 +1036,7 @@
                         {
                             UpMax = source.BandwidthUpMax,
                             DownMax = source.BandwidthDownMax,
-                            Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit)
+                            Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit),
                             ThrottleUpMax = source.BandwidthUpMax,
                             ThrottleDownMax = source.ThrottleDownMax,
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.ThrottleUnit)
