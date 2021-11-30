@@ -192,8 +192,11 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("additional_period")]
         public long AdditionalPeriod { get; set; }
 
+        /// <summary>
+        /// only Vf mobile
+        /// </summary>
         [JsonProperty("init_cnl_notice_unit")]
-        public long InitCnlNoticeUnit { get; set; }
+        public int CancellationPeriodMobile { get; set; }
 
         [JsonProperty("channel")]
         public string Channel { get; set; }
@@ -222,6 +225,9 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("minimum_contract_duration")]
         public int MinimumContractDuration { get; set; }
 
+        /// <summary>
+        /// for DSL only
+        /// </summary>
         [JsonProperty("cancellation_period")]
         public int CancellationPeriod { get; set; }
 
@@ -258,6 +264,11 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("bandwidth_upstream_avg")]
         public decimal BandwidthUpAvg { get; set; }
 
+        [JsonProperty("notice_prd_first_term")]
+        public string CancellationPeriodCable { get; set; }
+
+        [JsonProperty("notice_prd_first_term_unit")]
+        public string CancellationPeriodCableUnit { get; set; }
     }
 
     class SingleOrArrayConverter<T> : JsonConverter

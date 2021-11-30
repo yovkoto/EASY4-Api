@@ -1123,7 +1123,10 @@
             IOsfOrder order,
             string osfKey,
             IPCatService pcatService,
-            int runtime = 0, OrderDTO orderDTO = null, bool isService = false, IOsfContainer container = null)
+            int runtime = 0, 
+            OrderDTO orderDTO = null, 
+            bool isService = false, 
+            IOsfContainer container = null)
         {
             var pcat = await pcatService.GetProductAsync(osfKey);
 
@@ -1164,7 +1167,18 @@
                     var i = item as IOsfProduct;
 
                     i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration == 0 ? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
-                    i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
+                    
+                    // 2021-11-30 sm difference stacks
+                    if(container.GetContainerType() == EOsfContainerType.Mobile)
+                        i.CancellationPeriod = new RuntimeType( pcat.CancellationPeriodMobile);
+                    if (container.GetContainerType() == EOsfContainerType.Fixed)
+                        i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
+                    else
+                        i.CancellationPeriod = new RuntimeType() 
+                        { 
+                            Amount = pcat.CancellationPeriodCable,
+                            PeriodType = (RuntimeTypePeriodType) Enum.Parse(typeof(RuntimeTypePeriodType), pcat.CancellationPeriodCableUnit)
+                        };
 
                     i.PriceInfo = new PriceInfoType()
                     {
