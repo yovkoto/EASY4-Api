@@ -410,6 +410,8 @@
                     this.SaveXMLtoBlob(xmlElement.OuterXml, EXmlDocumentType.CsCallbackError, contractSummaryId + "-" + Guid.NewGuid().ToString());
 
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
+
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfInvalidCallback, errorText);
                 }
 
                 string xPathPrefixDocument = xPathPrefixOutput + "/*[local-name() = 'ausgabeDokumente']/*[local-name() = 'dokument']";
@@ -468,6 +470,7 @@
                 if (csCache.Context.Reaction != null)
                 {
                     var order = JsonConvert.DeserializeObject<ProcessDTO>(csCache.Context.Model.ToString());
+                    
                     document.OrderId = order.Id;
 
                     var test = JsonConvert.SerializeObject(document);
