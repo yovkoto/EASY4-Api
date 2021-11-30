@@ -1172,6 +1172,16 @@
                         i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
 
                         i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
+                        i.SetBandwidth(new OsfBandWidth()
+                        {
+                            UpMax = pcat.BandwidthUpMax,
+                            DownMax = pcat.BandwidthDownMax,
+                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit),
+                            ThrottleUpMax = pcat.BandwidthUpMax,
+                            ThrottleDownMax = pcat.ThrottleDownMax,
+                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit)
+                        });
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {
@@ -1214,26 +1224,20 @@
                         i.TechType = orderDTO.Selection.Children[index].Id;
                     }
 
-                    //if (container.GetContainerType() == EOsfContainerType.Mobile)
-                    //{
-                    //    OsfBandWidth bandwidth = new OsfBandWidth();
-                    //    bandwidth.UpMax = pcat.BandwidthUpMax;
-                    //    bandwidth.DownMax = pcat.BandwidthDownMax;
-                    //    i.SetBandwidth(bandwidth);
-                    //}
                 }
                 else if (item is IOsfOption && isService)
                 {
                     var i = item as IOsfOption;
-                    if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
+                    if (orderDTO != null)
                     {
                         i.TechType = osfKey;
 
                         //i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
-                        i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                        i.Feature = new string[] { pcat.SummaryText }; // != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
                 }
-                else if (item is IOsfWithPrice && runtime > 0)
+
+                if (item is IOsfWithPrice && runtime > 0)
                 {
                     var i = item as IOsfWithPrice;
 

@@ -369,7 +369,8 @@
                 Name = option.Name,
                 Feature = option.Feature,
                 PriceInfo = option.PriceInfo,
-                Prices = option.Prices
+                Prices = option.Prices,
+                TechType = option.TechType
             });
         }
         
@@ -752,7 +753,8 @@
                 Name = option.Name,
                 Feature = option.Feature,
                 PriceInfo = option.PriceInfo,
-                Prices = option.Prices
+                Prices = option.Prices,
+                TechType = option.TechType
             });
         }
 
@@ -2287,7 +2289,8 @@
                 Name = option.Name,
                 Feature = option.Feature,
                 PriceInfo = option.PriceInfo,
-                Prices = option.Prices
+                Prices = option.Prices,
+                TechType = option.TechType
             });
         }
 

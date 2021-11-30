@@ -52,6 +52,20 @@
                         {
                             h.OsfKey = serv.OsfKey;
                             p.Hardware.Add(h);
+
+                            if (serv.Children != null)
+                            {
+                                var children = new List<OptionDTO>();
+
+                                foreach (var cc in serv.Children)
+                                {
+                                    var option = new OptionDTO() {
+                                        OsfKey = cc.OsfKey
+                                    };
+
+                                    p.Options.Add(option);
+                                }
+                            }
                         }
                         else
                         {
@@ -60,6 +74,21 @@
 
                             if (serv.OsfKey != null)
                             {
+                                if (c.Children != null)
+                                {
+                                    var children = new List<OptionDTO>();
+
+                                    foreach (var cc in serv.Children)
+                                    {
+                                        children.Add(new OptionDTO() 
+                                        { 
+                                            OsfKey = cc.OsfKey
+                                        });
+                                    }
+
+                                    option.children = children;
+                                }
+
                                 p.Options.Add(option);
                             }
                         }
