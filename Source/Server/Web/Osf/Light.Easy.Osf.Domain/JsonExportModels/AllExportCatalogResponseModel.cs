@@ -278,6 +278,12 @@ namespace Light.Easy.Osf.Domain.PCat
 
         [JsonProperty("notice_prd_first_term_unit")]
         public string CancellationPeriodCableUnit { get; set; }
+
+        [JsonProperty("notice_prd_first_term")]
+        public string ProlongationPeriodCable { get; set; }
+
+        [JsonProperty("notice_prd_first_term_unit")]
+        public string ProlongationPeriodCableUnit { get; set; }
     }
 
     class SingleOrArrayConverter<T> : JsonConverter

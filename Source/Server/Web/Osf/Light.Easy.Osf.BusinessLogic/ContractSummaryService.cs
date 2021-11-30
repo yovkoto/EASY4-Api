@@ -1172,6 +1172,8 @@
                         i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile, pcat.CancellationPeriodMobileUnit);
 
                         i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod, pcat.CancellationPeriodMobileUnit);
+
+                        i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {
@@ -1182,6 +1184,8 @@
                     else
                     {
                         i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
+
+                        i.AutomaticProlongation = new RuntimeType(int.Parse(pcat.ProlongationPeriodCable), pcat.ProlongationPeriodCableUnit);
 
                         i.CancellationPeriod = new RuntimeType()
                         {
@@ -1199,17 +1203,7 @@
 
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                     {
-                        //if(orderDTO.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract)
-                        //{
-                        //    i.TechType = orderDTO.Selection.Id + orderDTO.Selection.Children[0].Id;
-                        //}
-                        //else
-                        //{
-                        //    i.TechType = orderDTO.Selection.Children[0].Id + orderDTO.Selection.Children[0].Children[0].Id;
-                        //}
                         i.TechType = osfKey;
-
-                        i.AutomaticProlongation = new RuntimeType((int)pcat.AdditionalPeriod);
                     }
                     else
                     {
