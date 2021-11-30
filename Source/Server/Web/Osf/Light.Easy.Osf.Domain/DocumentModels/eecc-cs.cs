@@ -1469,6 +1469,13 @@
             this.periodTypeField = period;
         }
 
+        public RuntimeType(int amount, string unit)
+        {
+            this.amountField = amount.ToString();
+
+            this.periodTypeField = (RuntimeTypePeriodType) Enum.Parse(typeof(RuntimeTypePeriodType), unit);
+        }
+
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(DataType = "nonNegativeInteger")]
         public string Amount

@@ -1166,19 +1166,29 @@
                 {
                     var i = item as IOsfProduct;
 
-                    i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration == 0 ? (int)pcat.InitialPeriod : pcat.MinimumContractDuration); //v.g.  since in this case minimum_contract_duration is 0 and we rely on minimumruntime for price calc-> switch to initialperiod
-                    
                     // 2021-11-30 sm difference stacks
-                    if(container.GetContainerType() == EOsfContainerType.Mobile)
-                        i.CancellationPeriod = new RuntimeType( pcat.CancellationPeriodMobile);
-                    if (container.GetContainerType() == EOsfContainerType.Fixed)
+                    if (container.GetContainerType() == EOsfContainerType.Mobile)
+                    {
+                        i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriodMobile);
+
+                        i.MinimumRuntime = new RuntimeType(pcat.InitialPeriod);
+                    }
+                    else if (container.GetContainerType() == EOsfContainerType.Fixed)
+                    {
                         i.CancellationPeriod = new RuntimeType(pcat.CancellationPeriod);
+
+                        i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
+                    }
                     else
-                        i.CancellationPeriod = new RuntimeType() 
-                        { 
+                    {
+                        i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
+
+                        i.CancellationPeriod = new RuntimeType()
+                        {
                             Amount = pcat.CancellationPeriodCable,
-                            PeriodType = (RuntimeTypePeriodType) Enum.Parse(typeof(RuntimeTypePeriodType), pcat.CancellationPeriodCableUnit)
+                            PeriodType = (RuntimeTypePeriodType)Enum.Parse(typeof(RuntimeTypePeriodType), pcat.CancellationPeriodCableUnit)
                         };
+                    }
 
                     i.PriceInfo = new PriceInfoType()
                     {

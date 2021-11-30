@@ -136,7 +136,7 @@ namespace Light.Easy.Osf.Domain.PCat
         public int DiscountPeriodAmount { get; set; }
 
         [JsonProperty("initial_period")]
-        public long InitialPeriod { get; set; }
+        public int InitialPeriod { get; set; }
 
         [JsonProperty("sorting")]
         public long Sorting { get; set; }
@@ -224,6 +224,9 @@ namespace Light.Easy.Osf.Domain.PCat
 
         [JsonProperty("minimum_contract_duration")]
         public int MinimumContractDuration { get; set; }
+
+        [JsonProperty("minimum_contract_duration_unit")]
+        public string MinimumContractDurationUnit { get; set; }
 
         /// <summary>
         /// for DSL only
