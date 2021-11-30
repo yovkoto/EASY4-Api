@@ -40,4 +40,8 @@
     <ProjectReference Include="..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Utils\JsonConverters\" />
+  </ItemGroup>
+
 </Project>

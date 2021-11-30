@@ -13,6 +13,6 @@
             this.cableService = cableService;
         }
 
-        public async Task Consume(ConsumeContext<ISendOrderDocumentsRequest> context) => await this.cableService.InitiateAsync(context.Message.Model);
+        public async Task Consume(ConsumeContext<ISendOrderDocumentsRequest> context) => await this.cableService.InitiateAsync(context.Message.Context);
     }
 }

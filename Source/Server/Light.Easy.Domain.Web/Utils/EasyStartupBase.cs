@@ -175,6 +175,9 @@
                 options.SerializerSettings.Formatting = Formatting.Indented;
                 options.SerializerSettings.ContractResolver = new OurContractResolver(); //CamelCasePropertyNamesContractResolver();
                 options.SerializerSettings.Converters.Add(new StringEnumConverter());
+                options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimConverter());
+                options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsPrincipalConverter());
+                options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsIdentityConverter());
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;

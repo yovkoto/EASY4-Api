@@ -36,7 +36,8 @@
         {
             this.ConfigureServicesBase(services, new List<Type> {
                     typeof(PortfolioRequestConsumerInner),
-                    typeof(AvailabilityCableRequestConsumer)
+                    typeof(AvailabilityCableRequestConsumer),
+                    typeof(SendOrderDocumentsConsumer)
                 },
                 definitions: new[]
                 {
