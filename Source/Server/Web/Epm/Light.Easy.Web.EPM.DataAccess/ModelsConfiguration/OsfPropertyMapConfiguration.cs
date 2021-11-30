@@ -24,6 +24,8 @@
             builder.Ignore(x => x.SourceType);
 
             builder.Ignore(x => x.ContractSummaryType);
+
+            builder.Ignore(x => x.Prices);
         }
     }
 }
