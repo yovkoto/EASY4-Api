@@ -2,14 +2,18 @@
 {
     using MassTransit;
     using System;
-    using System.Collections.Generic;
 
     public interface ISendOrderDocumentsResponse
     {
         Guid CorrelationId { get; set; }
 
-        MessageData<byte[]> Pdf { get; set; }
+        SendOrderDocumentsResponseItem[] Items { get; set; }
+    }
 
-        string FileName { get; set; }
+    public class SendOrderDocumentsResponseItem
+    {
+        public MessageData<byte[]> Pdf { get; set; }
+
+        public string FileName { get; set; }
     }
 }

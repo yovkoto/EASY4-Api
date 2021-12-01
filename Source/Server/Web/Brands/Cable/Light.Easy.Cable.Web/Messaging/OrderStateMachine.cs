@@ -51,8 +51,8 @@
                     {
                         CorrelationId = context.Message.CorrelationId,
                         OperationContext = context.Message.OperationContext,
-                        PdfFileNames = new List<string>(),
-                        Pdfs = new List<byte[]>()
+                        Pdfs = new List<byte[]>(),
+                        PdfFileNames = new List<string>()
                     };
                 });
             });
@@ -81,8 +81,13 @@
             During(this.Started, When(this.PdfRecieved)
                 .Then(async x =>
                 {
-                    x.Instance.Pdfs.Add(await x.Data.Pdf.Value);
-                    x.Instance.PdfFileNames.Add(x.Data.FileName);
+                    for (int i = 0; i < x.Data.Items.Length; i++)
+                    {
+                        var pdfBytes = await x.Data.Items[i].Pdf.Value;
+                        string fileName = x.Data.Items[i].FileName;
+                        x.Instance.Pdfs.Add(pdfBytes);
+                        x.Instance.PdfFileNames.Add(fileName);
+                    }
                 }));
 
             DuringAny(
