@@ -11,6 +11,7 @@
     using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Domain.Abstractions;
     using AutoMapper;
+    using System;
 
     public class DocumentController : ApiController
     {
@@ -557,59 +558,56 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, bool go = false, string contractId = null)
+        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, Guid processId)
         {
             var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
 
-            if (go)
+            LigDataModel output;
+
+            if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
             {
-                LigDataModel output;
+                //in vvl casea  attach the customer
 
-                if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
+                if (context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
                 {
-                    //in vvl casea  attach the customer
-
-                    if (context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
-                    {
-                        context.model.Orders[0].Customer = context.model.Customer;
-                    }
-                    else if (context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
-                    {
-                        context.model.Orders[0].Customer = context.model.Customer;
-                    }
-
-                    output = await this.ligService.SendDocumentMobile(res.cs, context);
+                    context.model.Orders[0].Customer = context.model.Customer;
                 }
-                else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
+                else if (context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
                 {
-                    output = await this.ligService.SendDocumentFixed(res.cs, context);
+                    context.model.Orders[0].Customer = context.model.Customer;
                 }
-                else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
-                {
-                    output = await this.ligService.SendDocumentCable(res.cs, context);
-                }
-                else // mix of them
-                {
-                    output = await this.ligService.SendDocumentMulti(res.cs, context);
-                }
-                //else
-                //{
-                //    output = await this.ligService.SendDocument(res);
-                //}
 
-                // save the operation context for later reaction to e3
-                ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(output.ContractId).Key);
-
-                csCache.ProcessId = context.model.Id;
-                csCache.VoId = context.Principal.VoId;
-
-                context.Principal = null; // resset it to null but here cause i need the void first
-                csCache.Context = context;
-
-                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
-
-                res.Lig = output;
+                output = await this.ligService.SendDocumentMobile(res.cs, context);
             }
+            else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
+            {
+                output = await this.ligService.SendDocumentFixed(res.cs, context);
+            }
+            else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
+            {
+                output = await this.ligService.SendDocumentCable(res.cs, context);
+            }
+            else // mix of them
+            {
+                output = await this.ligService.SendDocumentMulti(res.cs, context);
+            }
+            //else
+            //{
+            //    output = await this.ligService.SendDocument(res);
+            //}
+
+            // save the operation context for later reaction to e3
+            ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(output.ContractId).Key);
+
+            csCache.ProcessId = context.model.Id;
+            csCache.VoId = context.Principal.VoId;
+
+            context.Principal = null; // resset it to null but here cause i need the void first
+            csCache.Context = context;
+
+            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
+
+            res.Lig = output;
 
             return Ok(new ConfirmSummaryResponseModel() { ContractSummaryId = res.Lig.ContractId, ProcessId = context.GetModel().Id });
         }

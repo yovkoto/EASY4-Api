@@ -374,7 +374,11 @@
                 TechType = option.TechType
             });
         }
-        
+
+        public void RemoveOption(string id) 
+        {
+            this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
+        }
         #endregion
     }
 
@@ -760,6 +764,10 @@
             });
         }
 
+        public void RemoveOption(string id)
+        {
+            this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
+        }
         #endregion
     }
 
@@ -1573,6 +1581,14 @@
         unchanged,
     }
 
+    public enum EPriceType
+    { 
+        Undefined,
+        Monthly,
+        OneTime,
+        Both
+    }
+
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.8.3928.0")]
     [System.SerializableAttribute()]
@@ -1588,7 +1604,7 @@
 
         private bool oneTimeTotalNoTaxFieldSpecified;
 
-        private decimal oneTimeTotalIncTaxField;
+        private decimal? oneTimeTotalIncTaxField;
 
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute("SlidingPrice")]
@@ -1632,7 +1648,7 @@
         }
 
         /// <remarks/>
-        public decimal OneTimeTotalIncTax
+        public decimal? OneTimeTotalIncTax
         {
             get
             {
@@ -1644,6 +1660,8 @@
             }
         }
 
+        public bool ShouldSerializeOneTimeTotalIncTax() { return OneTimeTotalIncTax.HasValue; }
+
         public void AddSliding(int start, int? end, decimal value) {
             ArrayExtension.Append<SlidingPriceType>(ref this.slidingPriceField, new SlidingPriceType() { 
                 StartingMonth = start.ToString(),
@@ -1651,6 +1669,14 @@
                 MonthlyPriceIncTax = value
             });
         }
+
+        public void AddSliding(SlidingPriceType value)
+        {
+            ArrayExtension.Append<SlidingPriceType>(ref this.slidingPriceField, value);
+        }
+
+        [XmlIgnore]
+        public EPriceType Type { get; set; }
     }
 
     /// <remarks/>
@@ -2295,6 +2321,11 @@
                 Prices = option.Prices,
                 TechType = option.TechType
             });
+        }
+
+        public void RemoveOption(string id)
+        {
+            this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
         }
 
         #endregion

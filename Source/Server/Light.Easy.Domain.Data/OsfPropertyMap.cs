@@ -33,6 +33,24 @@
             set { this.CsType = (int)value; }
         }
 
+        public int Priority
+        {
+            get
+            {
+                switch (this.ContractSummaryType)
+                {
+                    case EOsfContractSummaryType.Discount:
+                        return 1;
+                    case EOsfContractSummaryType.Fee:
+                        return 30;
+                    case EOsfContractSummaryType.SetPrice:
+                        return 20;
+                    default:
+                        return 100;
+                }
+            }
+        }
+
         /// <summary>
         /// PriceArray for CS
         /// </summary>
@@ -52,6 +70,8 @@
         Fee = 2,
         Bandwidth = 3,
         Discount = 4,
-        OverwritePrice = 5
+        OverwritePrice = 5,
+
+        DiscountDynamic = 104
     }
 }

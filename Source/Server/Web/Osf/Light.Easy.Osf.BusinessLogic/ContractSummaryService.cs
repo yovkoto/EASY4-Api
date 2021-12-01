@@ -35,6 +35,7 @@
     using System.Threading.Tasks;
     using System.Xml;
     using System.Xml.Serialization;
+    using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -318,9 +319,9 @@
                     Method = HttpMethod.Post,
                     Url = NetPath.Combine(epm.Url, "product/basket"),
                     Headers = new Dictionary<string, string>
-                {
-                    {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
-                },
+                    {
+                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
+                    },
                     Data = order.Selection
                 });
 
@@ -798,6 +799,11 @@
                     {
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m);
                     }
+                    else if(m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
+                    {
+                        if(product.Options.Select(x=>x.OsfKey).ToList().Contains(m.SourceId))
+                            this.ApplyDiscount(container, csOrder, csProduct.Key, m);
+                    }
                 }
 
                 this.Calculate(csOrder);
@@ -834,7 +840,6 @@
                 try
                 {
                     System.Diagnostics.Trace.WriteLine("Current:" + property.Name);
-
 
                     var current = property.GetValue(entry);
 
@@ -903,6 +908,7 @@
                         };
                     }
                 }
+                /* sm 2021-12-01 disabled
                 else
                 { //executed after the tariff base is created
                     if (source.SlidingPrice != null)
@@ -916,6 +922,7 @@
                         }
                     }
                 }
+                */
             }
             else
             {
@@ -987,7 +994,7 @@
                 order.AddFee(new OsfFee()
                 {
                     Name = option.Name,
-                    Price = option.PriceInfo.OneTimeTotalIncTax
+                    Price = (decimal)option.PriceInfo.OneTimeTotalIncTax
                 });
 
                 return false;
@@ -1018,7 +1025,7 @@
             this.result.DebugInformation.Add($"Apply price change from {map.SourceId} to {map.TargetId} = {source.Maf}");
         }
 
-        private void ApplyBandwidth(IOsfContainer container, 
+        private void ApplyBandwidth(IOsfContainer container,
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
@@ -1084,30 +1091,137 @@
             string productKey,
             OsfPropertyMap map)
         {
+            Domain.PCat.Product sourcePcat, targetPcat;
+
             var target = order.Find(productKey, map.TargetId);
+
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
+            {
+                string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
+
+                sourcePcat = this.pcatService.GetProductAsync(dyamaicKey).Result;
+
+                target = order.Find(productKey, productKey);
+
+                targetPcat = this.pcatService.GetProductAsync(productKey).Result;
+
+                // remove the option from the list, its now available as disscount
+                var p = order.Find(productKey, productKey) as IOsfProduct;
+                p.RemoveOption(map.SourceId);
+            }
+            else
+            {
+                sourcePcat = this.pcatService.GetProductAsync(map.SourceId).Result;
+
+                targetPcat = this.pcatService.GetProductAsync(map.TargetId).Result;
+            }
 
             if (target != null)
             {
-                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+                (new DiscountMapper(this.result, container.GetContainerType())).Apply(map, order, target, targetPcat, sourcePcat);
+            }
+        }
+    }
 
-                for (int i = 0; i < source.DiscountPeriodAmount; i++)
+    public class DiscountMapper
+    {
+        EOsfContainerType type;
+
+        int period;
+
+        decimal value;
+
+        ContractSummaryModel model;
+
+        bool isPercent;
+        bool isSliding;
+
+        public DiscountMapper(ContractSummaryModel model,
+            EOsfContainerType type)
+        {
+            this.model = model;
+            this.type = type;
+        }
+
+        void Prepare(Domain.PCat.Product target, Domain.PCat.Product source) {
+            if (!string.IsNullOrEmpty(source.SlidingCalculator))
+            {
+                if (!source.SlidingCalculator.ToString().IsNumeric())
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfPcatValue,
+                        string.Format("SlidingCalculator not nummeric:=>{0}", source.SlidingCalculator.ToString()));
+
+                this.period = int.Parse(source.SlidingCalculator);
+
+                this.isSliding = true;
+            }
+            else
+            {
+                this.period = source.DiscountPeriodAmount;
+            }
+
+            if (this.period == 0)
+                this.period = target.InitialPeriod;
+
+            if (string.IsNullOrEmpty(source.MafDiscountPercent) && source.MafDiscountPercent != "0")
+            {
+                // vf allways positive
+                this.value = Math.Abs(source.MafDiscount);
+            }
+            else
+            {
+                this.isPercent = true;
+
+                if (!source.MafDiscountPercent.ToString().IsNumeric())
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfPcatValue,
+                        string.Format("MafDiscountPercent not nummeric:=>{0}", source.MafDiscountPercent.ToString()));
+
+                this.value = decimal.Parse(source.MafDiscountPercent);
+            }
+        }
+
+        public void Apply(OsfPropertyMap map,
+            IOsfOrder order,
+            IOsfWithPrice receiver,
+            Domain.PCat.Product target,
+            Domain.PCat.Product source)
+        {
+            this.Prepare(target, source);
+
+            for (int i = 0; i < period; i++)
+            {
+                if (this.isPercent)
                 {
-                    target.Prices.Values[i] = target.Prices.Values[i] + source.Maf;
+                    receiver.Prices.Values[i] = receiver.Prices.Values[i] * Math.Abs(this.value) / 100;
+                    model.DebugInformation.Add($"Apply percent from {source.Sku} on {target.Sku} with {this.value} % for period {i}");
                 }
-
-                if (container.GetContainerType() == EOsfContainerType.Mobile)
+                else
                 {
-                    PriceInfoType priceInfo = new PriceInfoType();
-                    priceInfo.AddSliding(1, source.DiscountPeriodAmount, Math.Abs(source.Maf));
-                    priceInfo.OneTimeTotalIncTax = 0;
-
-                    order.AddDiscount(new OsfDiscount
-                    {
-                        Name = source.Name,
-                        PriceInfo = priceInfo
-                    });
+                    receiver.Prices.Values[i] = receiver.Prices.Values[i] - this.value;
+                    model.DebugInformation.Add($"Apply value from {source.Sku} on {target.Sku} with {this.value} for period {i}");
                 }
             }
+
+            PriceInfoType priceInfo = new PriceInfoType();
+
+            if (this.isSliding)
+                priceInfo.AddSliding(new SlidingPriceType()
+                {
+                    StartingMonth = 1.ToString(), 
+                    EndMonth = period.ToString(), 
+                    MonthlyPriceIncTax = -this.value
+                });
+            else
+                priceInfo.AddSliding(new SlidingPriceType()
+                {
+                    StartingMonth = 1.ToString(),
+                    MonthlyPriceIncTax = this.value
+                });
+
+            order.AddDiscount(new OsfDiscount
+            {
+                Name = source.Name,
+                PriceInfo = priceInfo
+            });
         }
     }
 
@@ -1242,6 +1356,7 @@
                 else if (item is IOsfOption && isService)
                 {
                     var i = item as IOsfOption;
+
                     if (orderDTO != null)
                     {
                         i.TechType = osfKey;
@@ -1261,6 +1376,22 @@
                     };
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
+                }
+
+                if (item is IOsfOption && container.GetContainerType() == EOsfContainerType.Mobile)
+                {
+                    var ip = item as IOsfWithPrice;
+
+                    if (pcat.Price == 0)
+                    {
+                        ip.PriceInfo.Type = EPriceType.Monthly;
+                        ip.PriceInfo.OneTimeTotalIncTax = null;
+                    }
+                    else
+                    {
+                        ip.PriceInfo.SlidingPrice = null;
+                        ip.PriceInfo.Type = EPriceType.OneTime;
+                    }
                 }
             }
         }

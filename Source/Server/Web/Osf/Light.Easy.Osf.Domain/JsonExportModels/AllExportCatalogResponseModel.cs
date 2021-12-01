@@ -132,6 +132,12 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("maf_discount")]
         public decimal MafDiscount { get; set; }
 
+        [JsonProperty("maf_discount_percent")]
+        public string MafDiscountPercent { get; set; }
+
+        [JsonProperty("sliding_calculator")]
+        public string SlidingCalculator { get; set; }
+
         [JsonProperty("price")]
         public decimal Price { get; set; }
 

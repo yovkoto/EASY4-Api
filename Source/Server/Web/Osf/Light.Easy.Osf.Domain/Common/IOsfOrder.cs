@@ -85,6 +85,8 @@
 
         void SetBandwidth(OsfBandWidth bandwidth);
 
+        void RemoveOption(string id);
+
         RuntimeType AutomaticProlongation { get; set; }
 
     }
