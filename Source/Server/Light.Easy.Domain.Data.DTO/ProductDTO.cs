@@ -9,7 +9,7 @@
     using System.Linq;
 
     [DebuggerDisplay("Product: {Id} inosf {OsfKey}")]
-    public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError
+    public class ProductDTO : Base.BaseModelBooking<string>, IMapFrom<Product>, IContainsError, IHasOsfKey
     {
         public string OsfKey { get; set; }
 

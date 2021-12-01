@@ -6,8 +6,9 @@
     using Light.Easy.Domain.Common.Enums;
     using System.Collections.Generic;
     using System.Linq;
+    using Light.Easy.Domain.Common.Interfaces;
 
-    public class OptionDTO : BaseModelBooking<string>, IMapFrom<Option>, IHaveCustomMappings
+    public class OptionDTO : BaseModelBooking<string>, IMapFrom<Option>, IHaveCustomMappings, IHasOsfKey
     {
         public EServiceType Type { get; set; }
 

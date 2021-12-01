@@ -709,7 +709,7 @@
                 {
                     RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
                     ResponseFromLig = res.SerializeToXmlString(),
-                    VoId = context.Principal.Username.Substring(0, 8)
+                    VoId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username
                 };
 
                 await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);

@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -738,19 +739,20 @@
                     }
                     else
                     {
-                        await csProduct.ApplyPcat(index, csOrder, container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
+                        await csProduct.ApplyPcat(index, csOrder, 
+                            container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), this.pcatService, 0, order, false, container);
                     }
                 }
                 else
                 {
-                    await csProduct.ApplyPcat(index, csOrder, product.OsfKey, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(index, csOrder, product, this.pcatService, 0, order, false, container);
                 }
 
                 var csHardware = this.InitializeHardware(container);
 
                 if (container.GetContainerType() != EOsfContainerType.Mobile)
                 {
-                    await csHardware.ApplyPcat(index, csOrder, product.Hardware[0].OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                    await csHardware.ApplyPcat(index, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
                 }
 
                 if (product.Options != null)
@@ -759,8 +761,9 @@
                     {
                         var csOption = this.InitializeOption(container);
 
-                        await csOption.ApplyPcat(index, csOrder, option.OsfKey, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
-                        if (csOption.Key != null) // for now  add only what is inside the pcat
+                        await csOption.ApplyPcat(index, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
+
+                        if (csOption.Key != null)
                         {
                             if (this.ApplyMap(csOrder, product.OsfKey, option.OsfKey, csOption))
                             {
@@ -1114,13 +1117,29 @@
             this object item,
             int index,
             IOsfOrder order,
-            string osfKey,
+            object osf,
             IPCatService pcatService,
             int runtime = 0, 
             OrderDTO orderDTO = null, 
             bool isService = false, 
             IOsfContainer container = null)
         {
+            string osfKey = null;
+
+            if (osf.GetType() == typeof(string))
+                osfKey = osf.ToString();
+            else
+            {
+                var osfObject = osf as IHasOsfKey;
+
+                if (string.IsNullOrEmpty(osfObject.OsfKey))
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfKeyMissing, string.Format("Item {0}", osfObject.Id));
+                }
+                else
+                    osfKey = osfObject.OsfKey;
+            }
+
             var pcat = await pcatService.GetProductAsync(osfKey);
 
             if (pcat == null) // for now  if not in pcat do not include 

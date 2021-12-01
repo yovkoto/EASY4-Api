@@ -7,8 +7,9 @@
     using System.Collections.Generic;
     using Newtonsoft.Json.Converters;
     using System;
+    using Light.Easy.Domain.Common.Interfaces;
 
-    public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>
+    public class HardwareDTO : BaseModelBooking<string>, IMapFrom<Hardware>, IHasOsfKey
     {
         public string OsfKey { get; set; }
         public int BrandId { get; set; }

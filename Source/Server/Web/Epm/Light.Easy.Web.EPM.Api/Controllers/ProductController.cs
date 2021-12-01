@@ -40,6 +40,7 @@
                 foreach (var c in selection.Children)
                 {
                     var p = new ProductDTO();
+                    p.Id = c.Id;
                     p.OsfKey = c.OsfKey;
                     p.BusinessUnitId = c.BusinessUnitId;
                     var h = new HardwareDTO();
@@ -51,6 +52,7 @@
                         if (serv.IsHardware)
                         {
                             h.OsfKey = serv.OsfKey;
+                            h.Id = serv.Id;
                             p.Hardware.Add(h);
 
                             if (serv.Children != null)
@@ -60,7 +62,8 @@
                                 foreach (var cc in serv.Children)
                                 {
                                     var option = new OptionDTO() {
-                                        OsfKey = cc.OsfKey
+                                        OsfKey = cc.OsfKey,
+                                        Id = cc.Id
                                     };
 
                                     p.Options.Add(option);
@@ -82,7 +85,8 @@
                                     {
                                         children.Add(new OptionDTO() 
                                         { 
-                                            OsfKey = cc.OsfKey
+                                            OsfKey = cc.OsfKey,
+                                            Id = cc.Id
                                         });
                                     }
 

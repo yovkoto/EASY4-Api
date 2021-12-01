@@ -3,6 +3,13 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Error;
 
+    public interface IHasOsfKey
+    {
+        string OsfKey { get; set; }
+
+        string Id { get; set; }
+    }
+
     public interface IContainsError
     {
         EasyException Error { get; }

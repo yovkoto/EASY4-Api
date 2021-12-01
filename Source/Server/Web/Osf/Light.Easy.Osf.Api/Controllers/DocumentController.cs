@@ -611,7 +611,7 @@
                 res.Lig = output;
             }
 
-            return Ok(new ConfirmSummaryResponseModel() { ContractSummaryId = res.Lig.ContractId });
+            return Ok(new ConfirmSummaryResponseModel() { ContractSummaryId = res.Lig.ContractId, ProcessId = context.GetModel().Id });
         }
     }
 }

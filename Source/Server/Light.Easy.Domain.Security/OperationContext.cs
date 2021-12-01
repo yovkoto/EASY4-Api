@@ -32,6 +32,11 @@
     {
         public virtual T model { get; set; }
 
+        public T GetModel()
+        {
+            return this.model as T;
+        }
+
         public OperationContext Unwrap()
         {
             var o = this as OperationContext;
