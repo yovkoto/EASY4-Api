@@ -68,9 +68,6 @@
             var netRequest = this.PrepareRequest(request);
 
             var nr = NetHelper.Run(netRequest);
-            //var test  = JsonConvert.SerializeObject(netRequest.Data, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
-            //var test = JsonConvert.DeserializeObject<BaseModel>(netRequest.Data, new JsonSerializerSettings { Formatting = Newtonsoft.Json.Formatting.Indented });
-
             if (this.logger != null)
                 this.logger.LogInformation("net: " + netRequest.Url);
 
@@ -211,62 +208,6 @@
             response.Headers = result.Headers;
 
             return response;
-        }
-
-
-        public HttpResponseMessage RunHttpClient(IApiRequest request)
-        {
-            DownloadFile(request).Wait();
-            HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
-            string writeFile = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/XXX.temp");
-            FileStream fileStream = File.OpenRead(writeFile);
-            response.Content = new StreamContent(fileStream);
-            response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
-            return response;
-        }
-        public async Task DownloadFile(IApiRequest request)
-        {
-            var netRequest = this.PrepareRequest(request);
-            var url = netRequest.Url;
-
-            var handler = new HttpClientHandler();
-
-            if (netRequest.TrustSsl)
-            {
-                handler = new HttpClientHandler()
-                {
-                    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-                };
-            }
-
-            using (HttpClient client = new HttpClient(handler))
-            {
-                foreach (var h in netRequest.Headers)
-                {
-                    client.DefaultRequestHeaders.Add(h.Key, h.Value);
-                }
-                client.DefaultRequestHeaders.Add("User-Agent", "brandApiService");
-                client.DefaultRequestHeaders.Accept.Add(
-                    new MediaTypeWithQualityHeaderValue(netRequest.ContentType ?? Constants.HttpContentType.ApplicationJson));
-
-                if (netRequest.TrustSsl)
-                {
-                    System.Net.ServicePointManager.ServerCertificateValidationCallback =
-                       ((sender, certificate, chain, sslPolicyErrors) => true);
-                }
-
-                string writeFile = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/XXX.temp");
-                using (HttpResponseMessage httpResponse = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead))
-                using (Stream readStream = await httpResponse.Content.ReadAsStreamAsync())
-                {
-                    using (Stream writeStream = File.Open(writeFile, FileMode.Create))
-                    {
-                        await readStream.CopyToAsync(writeStream);
-                    }
-                }
-
-            }
-
         }
     }
 }

@@ -98,7 +98,7 @@
 
             if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
             {
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
                 process = MapInfoForTheBookedContract(productInventory, process);
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
@@ -107,7 +107,7 @@
                 // mark services only from installbase if the user deselected one of them - remove it 
                 // add the services the user have decided to add on his own too by the ui
                 //  in this case the booked  services will not be there , but new ones selected from user will be 
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
                 if (productInventory.products.Count > 0)
                 {
                     var services = productInventory.products.Where(x => (x.category == OSFProductInventoryCategory.Option || x.category == OSFProductInventoryCategory.Discount)
@@ -153,15 +153,16 @@
                 // inside we will have product sub booked services PLUS services the user added
                 // call customersearch installbase NO GIGAKOMBI
 
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer);
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
+                process = MapInfoForTheBookedContract(productInventory, process);
 
                 process = MapInfoForTheBookedContract(productInventory, process);
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling)
             {
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer); // responsible only for the bookedContract
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id); // responsible only for the bookedContract
                 process = MapInfoForTheBookedContract(productInventory, process);
-
+                   
                 for (int i = 0; i < process.Orders.Count; i++)
                 {
                     var el = process.Orders[i];
@@ -339,7 +340,7 @@
             return null;
         }
 
-        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer)
+        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId)
         {
             try
             {
@@ -355,12 +356,14 @@
                     birthDate = customer.Birthday?.ToString("yyyy-MM-dd"),
                     correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
                     originator = "easyportal",
+                    parentOperationId = mainOperationId
                 };
 
                 InstalledBaseRequestModel modelIB = new InstalledBaseRequestModel()
                 {
                     correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
                     originator = "easyportal",
+                    parentOperationId = mainOperationId
                 };
 
                 var processedEndPoint = 0;
@@ -416,7 +419,7 @@
             }
         }
 
-        async Task<List<IEnumerable<ProductDTO>>> LoadGigakombiEligibility(CustomerDTO customer, List<IEnumerable<ProductDTO>> contracts)
+        async Task<List<IEnumerable<ProductDTO>>> LoadGigakombiEligibility(CustomerDTO customer, List<IEnumerable<ProductDTO>> contracts, Guid mainOperationId)
         {
             try
             {
@@ -426,6 +429,7 @@
                 {
                     correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(),
                     originator = "easyportal",
+                    operationId = mainOperationId
                 };
 
                 var bodyModel = new BundleEligibilityRequestModel();
@@ -570,7 +574,7 @@
 
         public ProcessDTO MapInfoForTheBookedContract(ProductInventory productInventory, ProcessDTO processDTO)
         {
-            if (productInventory.products.Count > 0)
+            if (productInventory?.products?.Count > 0)
             {
                 var product = productInventory.products.FirstOrDefault(x => x.category == OSFProductInventoryCategory.Tariff);
                 var hardware = productInventory.products.FirstOrDefault(x => x.category == OSFProductInventoryCategory.Hardware);
@@ -587,7 +591,7 @@
                 {
                     indexBookedContract = processDTO.Orders.FindIndex(x => x.ActivationType == EActivationType.updateContract);
                 }
-
+                
 
                 var bookedContract = processDTO.Orders[indexBookedContract];
 
@@ -604,7 +608,6 @@
                 {
                     selection.Children[0].Children = new List<Tree>(); // in vf book service keep the selected services by the user
                 }
-
                 if (bookedContract.ServicesRemoveList != null)
                 {
                     if (bookedContract.ServicesRemoveList.Count > 0 && bookedContract.ServicesRemoveList[0] == "")

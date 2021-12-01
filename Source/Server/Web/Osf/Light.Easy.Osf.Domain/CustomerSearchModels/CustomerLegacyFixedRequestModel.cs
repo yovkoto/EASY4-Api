@@ -2,9 +2,10 @@
 {
 
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
-
+    using System.Runtime.Serialization;
 
     public class CustomerLegacyFixedRequestModel : IOsfRequestModel, IValidatableObject
     {
@@ -35,6 +36,12 @@
             return result;
         }
         public string id { get; set; }
+
+        [IgnoreDataMember]
+        public Guid operationId { get; set; } = Guid.NewGuid();
+
+        [IgnoreDataMember]
+        public Guid? parentOperationId { get; set; }
 
         [Required]
         public string correlationId { get; set; }

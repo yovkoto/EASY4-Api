@@ -1,8 +1,10 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.Runtime.Serialization;
 
     public class InstalledBaseSearchRequestModel : IOsfRequestModel, IValidatableObject
     {
@@ -21,6 +23,11 @@
             return result;
         }
 
+        [IgnoreDataMember]
+        public Guid operationId { get; set; } = Guid.NewGuid();
+
+        [IgnoreDataMember]
+        public Guid? parentOperationId { get; set; }
 
         public string id { get; set; }
 

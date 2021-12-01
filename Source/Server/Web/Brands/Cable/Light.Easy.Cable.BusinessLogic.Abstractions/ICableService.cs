@@ -12,9 +12,7 @@
         ServiceAddresses GetAddress(OperationContext context);
         ApiPortfolio GetPortfolio(OperationContext context);
         Marketability GetMarketability(OperationContext context);
-        object GetAttachments(OperationContext context);
         DocumentDTO ContractSummary(OperationContext context);
-
         Task<OrderDTO> InitiateAsync(OperationContext context);
         Task<ContractDTO> ConfirmAsync(OperationContext context);
     }

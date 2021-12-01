@@ -95,13 +95,6 @@
             return adr.Data;
         }
 
-        public object GetAttachments(OperationContext context)
-        {
-            //return this.brandApiService.RunHttpClient(this.PrepareRequest(new AttachmentRequest(context)));
-            var attachment = this.brandApiService.Run<ContractSummaryResponse, ContractSummary>(this.PrepareRequest(new AttachmentRequest(context)));
-            return attachment.Data;
-        }
-
         public DocumentDTO ContractSummary(OperationContext context)
         {
             var prod = this.brandApiService.Run<ContractSummaryResponse, ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
