@@ -316,21 +316,22 @@
         }
 
         public IOsfWithPrice Find(string tariff, string key) {
-            var res = base.Find(key);
+            var res = base.FindHardware(key);
 
             if (res != null)
                 return res;
 
-            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+            var t = this.tariffField.ToList().Where(x => x.Key == tariff).FirstOrDefault();
 
             if (t != null)
             {
-                if (t.Key == tariff)
+                // we are looking for the tariff
+                if (t.Key == tariff && tariff == key)
                     return t;
 
                 if (t.Option != null)
                     foreach (var o in t.Option)
-                        if (o.Key == key)
+                        if (o.TechType == key)
                             return o;
             }
 
@@ -680,21 +681,22 @@
 
         public IOsfWithPrice Find(string tariff, string key)
         {
-            var res = base.Find(key);
+            var res = base.FindHardware(key);
 
             if (res != null)
                 return res;
 
-            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+            var t = this.tariffField.ToList().Where(x => x.Key == tariff).FirstOrDefault();
 
             if (t != null)
             {
-                if (t.Key == key)
+                // we are looking for the tariff
+                if (t.Key == tariff && tariff == key)
                     return t;
 
                 if (t.Option != null)
                     foreach (var o in t.Option)
-                        if (o.Key == key)
+                        if (o.TechType == key)
                             return o;
             }
 
@@ -2181,21 +2183,22 @@
 
         public IOsfWithPrice Find(string tariff, string key)
         {
-            var res = base.Find(key);
+            var res = base.FindHardware(key);
 
             if (res != null)
                 return res;
 
-            var t = this.tariffField.ToList().Where(x => x.Key == key).FirstOrDefault();
+            var t = this.tariffField.ToList().Where(x => x.Key == tariff).FirstOrDefault();
 
             if (t != null)
             {
-                if (t.Key == key)
+                // we are looking for the tariff
+                if (t.Key == tariff && tariff == key)
                     return t;
 
                 if (t.Option != null)
                     foreach (var o in t.Option)
-                        if (o.Key == key)
+                        if (o.TechType == key)
                             return o;
             }
 

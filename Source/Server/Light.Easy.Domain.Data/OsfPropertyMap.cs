@@ -36,6 +36,7 @@
         /// <summary>
         /// PriceArray for CS
         /// </summary>
+        [NotMapped]
         public object Prices { get; set; }
     }
 

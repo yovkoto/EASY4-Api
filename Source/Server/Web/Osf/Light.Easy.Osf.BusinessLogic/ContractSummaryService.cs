@@ -793,7 +793,7 @@
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Discount)
                     {
-                        this.ApplyDiscount(csOrder, csProduct.Key, m);
+                        this.ApplyDiscount(container, csOrder, csProduct.Key, m);
                     }
                 }
 
@@ -1076,9 +1076,10 @@
             }
         }
 
-        private void ApplyDiscount(IOsfOrder order,
-        string productKey,
-        OsfPropertyMap map)
+        private void ApplyDiscount(IOsfContainer container,
+            IOsfOrder order,
+            string productKey,
+            OsfPropertyMap map)
         {
             var target = order.Find(productKey, map.TargetId);
 
@@ -1091,24 +1092,18 @@
                     target.Prices.Values[i] = target.Prices.Values[i] + source.Maf;
                 }
 
+                if (container.GetContainerType() == EOsfContainerType.Mobile)
+                {
+                    PriceInfoType priceInfo = new PriceInfoType();
+                    priceInfo.AddSliding(1, source.DiscountPeriodAmount, Math.Abs(source.Maf));
+                    priceInfo.OneTimeTotalIncTax = 0;
 
-                //v.g. very very wrong but keep it as a reffernce that a discount as a xml tag is possible
-                // if we give this xml tag it will be visible in the pdf but it will not work in the sliding price precalc correctly, it will just substract itself from the monthy payment
-                //without caring for the whole contract duration period
-                //if (source.DiscountPeriodAmount > 0)
-                //{
-                //    PriceInfoType priceInfo = new PriceInfoType();
-                //    priceInfo.AddSliding(1, source.DiscountPeriodAmount, source.Maf);
-                //    priceInfo.OneTimeTotalIncTax = 0;
-
-
-                //    order.AddDiscount(new OsfDiscount
-                //    {
-                //        Name = source.Name,
-                //        PriceInfo = priceInfo
-                //    });
-                //}
-
+                    order.AddDiscount(new OsfDiscount
+                    {
+                        Name = source.Name,
+                        PriceInfo = priceInfo
+                    });
+                }
             }
         }
     }
@@ -1177,10 +1172,10 @@
                         {
                             UpMax = pcat.BandwidthUpMax,
                             DownMax = pcat.BandwidthDownMax,
-                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit),
+                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", "")),
                             ThrottleUpMax = pcat.BandwidthUpMax,
                             ThrottleDownMax = pcat.ThrottleDownMax,
-                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit)
+                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", ""))
                         });
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)

@@ -89,7 +89,7 @@
             });
         }
 
-        public IOsfWithPrice Find(string key) {
+        public IOsfWithPrice FindHardware(string key) {
             if (this.hardwareField != null)
                 foreach (var i in this.hardwareField)
                     if (i.Key == key)
@@ -106,14 +106,14 @@
         public decimal Price { get; set; }
     }
 
-    //public class OsfDiscount : IOsfDiscount
-    //{
-    //    public string Name { get; set; }
-    //    public string Key { get; set; }
-    //    public PriceInfoType PriceInfo { get; set; }
-    //    public PriceArray Prices { get; set; }
+    public class OsfDiscount : IOsfDiscount
+    {
+        public string Name { get; set; }
+        public string Key { get; set; }
+        public PriceInfoType PriceInfo { get; set; }
+        public PriceArray Prices { get; set; }
 
-    //    [XmlIgnore]
-    //    public List<OsfPropertyMap> DynamicMaps { set; get; }
-    //}
+        [XmlIgnore]
+        public List<OsfPropertyMap> DynamicMaps { set; get; }
+    }
 }
