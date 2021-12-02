@@ -111,7 +111,7 @@
 
         private void ApplySelection(ProcessDTO source, Process target)
         {
-            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login)
+            if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
                 return;
 
             foreach (var order in source.Orders)
