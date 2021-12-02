@@ -6,7 +6,7 @@
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
 
-    public class CustomerLegacyMobileRequestModel : IOsfRequestModel, IValidatableObject
+    public class CustomerLegacyMobileRequestModel : IOsfRequestModelWithOperationId, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {

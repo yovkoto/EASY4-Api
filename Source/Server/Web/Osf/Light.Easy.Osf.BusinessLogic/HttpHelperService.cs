@@ -61,8 +61,8 @@
             var log = new LogWebRequest();
             var principals = EasyPrincipal.FromContext(this.httpContextAccessor.HttpContext);
             log.Url = res.Request.Url;
-            log.OperationId = model.operationId;
-            log.ParentId = model?.parentOperationId;
+            log.OperationId = Guid.NewGuid();
+            log.ParentId = null;
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = principals?.Identity.Name;
             // this is only for logs and some thransaction/requestId

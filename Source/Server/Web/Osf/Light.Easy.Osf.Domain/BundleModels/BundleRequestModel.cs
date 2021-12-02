@@ -6,7 +6,7 @@
     using System.Runtime.Serialization;
     using System.Text;
 
-    public class BundleRequestModel : IOsfRequestModel
+    public class BundleRequestModel : IOsfRequestModelWithOperationId
     {
         public string correlationId { get; set; }
 
