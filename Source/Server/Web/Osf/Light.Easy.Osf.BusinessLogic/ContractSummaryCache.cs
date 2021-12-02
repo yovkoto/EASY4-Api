@@ -9,8 +9,6 @@
 
     public class ContractSummaryCache : ICacheable
     {
-        public const int CacheExpirationMinutes = 60 * 48; // two days
-
         public ContractSummaryCache(string contractSummaryId, OperationContextTyped<ProcessDTO> context = null)
         {
             this.ContractSummaryId = contractSummaryId;
