@@ -1324,14 +1324,14 @@
                     }
                     else
                     {
-                        i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
-
-                        i.AutomaticProlongation = new RuntimeType(int.Parse(pcat.ProlongationPeriodCable), pcat.ProlongationPeriodCableUnit);
-
-                        i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
-
                         try
                         {
+                            i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+
+                            i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
+
+                            i.AutomaticProlongation = new RuntimeType(int.Parse(pcat.ProlongationPeriodCable), pcat.ProlongationPeriodCableUnit);
+
                             i.CancellationPeriod = new RuntimeType()
                             {
                                 Amount = pcat.CancellationPeriodCable,
