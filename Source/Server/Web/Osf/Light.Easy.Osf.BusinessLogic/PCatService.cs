@@ -69,7 +69,7 @@
         {
             if (type == "All")
             {
-                var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{Domain.Constants.OsfChannels.Retail.ToLower()}";
+                var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{Domain.Constants.OsfChannels.Retail.ToLower()}";
                 var objFromCache = await this.cache.GetObjectAsync<T>(pcatFileKey);
                 if (objFromCache == null)
                 {

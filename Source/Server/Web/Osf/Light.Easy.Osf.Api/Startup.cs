@@ -79,10 +79,10 @@
             {
                 // TODO fires multiple times but this is not an issue for now
                 logger.LogInformation($"OsfSettings config changed: {vals}");
-                cache.RemoveAsync($"{EContainerNames.Osf}:{ECashType.awsAuthToken}");
+                cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
             });
 
-            cache.RemoveAsync($"{EContainerNames.Osf}:{ECashType.awsAuthToken}");
+            cache.RemoveAsync($"{EContainerNames.osf}:{ECashType.awsAuthToken}");
 
             app.UseMiddleware<OsfRequestLoggingMiddleware>();
             this.ConfigureBase(app, env);
