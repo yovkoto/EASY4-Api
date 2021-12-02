@@ -549,10 +549,12 @@
 
             // Save the new (ArchivedID) to cache
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
-            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
+            await this.cache.SetObjectAsync(csCache.Key, csCache);
 
             // Transfer Cache to Db to save the ArchivedContractSummaryId
             await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
+
+            await this.cache.RemoveAsync(csCache.Key);
 
             return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csCache));
         }
@@ -605,7 +607,7 @@
             context.Principal = null; // resset it to null but here cause i need the void first
             csCache.Context = context;
 
-            await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
+            await this.cache.SetObjectAsync(csCache.Key, csCache);
 
             res.Lig = output;
 

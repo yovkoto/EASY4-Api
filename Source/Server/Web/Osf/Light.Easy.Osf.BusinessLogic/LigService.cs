@@ -451,7 +451,7 @@
                 csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
                 csCache.FileName = savedId;
 
-                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
+                await this.cache.SetObjectAsync(csCache.Key, csCache);
                 await this.CsCacheSaveToDb(contractSummaryId);
 
                 var document = new Document()
@@ -713,7 +713,7 @@
                     VoId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username
                 };
 
-                await this.cache.SetObjectAsync(csCache.Key, csCache, ContractSummaryCache.CacheExpirationMinutes);
+                await this.cache.SetObjectAsync(csCache.Key, csCache);
 
                 await this.CsCacheSaveToDb(cacheKey);
             }
