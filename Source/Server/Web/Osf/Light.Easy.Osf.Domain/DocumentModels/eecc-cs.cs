@@ -315,6 +315,11 @@
             this.tariffField[this.tariffField.Length - 1] = product as MobileContractTypeTariff;
         }
 
+        public IEnumerable<IOsfProduct> GetProducts()
+        {
+            return this.Tariff;
+        }
+
         public IOsfWithPrice Find(string tariff, string key) {
             var res = base.FindHardware(key);
 
@@ -378,6 +383,10 @@
         public void RemoveOption(string id) 
         {
             this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
+        }
+
+        public IEnumerable<IOsfOption> GetOptions() {
+            return this.Option;
         }
         #endregion
     }
@@ -671,8 +680,6 @@
             }
         }
 
-
-
         #region IOsfOrder
         public void AddProduct(IOsfProduct product) {
             if (this.tariffField == null)
@@ -681,6 +688,11 @@
             Array.Resize(ref this.tariffField, this.tariffField.Length + 1);
 
             this.tariffField[this.tariffField.Length - 1] = product as FixedNetContractTypeTariff;
+        }
+
+        public IEnumerable<IOsfProduct> GetProducts()
+        {
+            return this.Tariff;
         }
 
         public IOsfWithPrice Find(string tariff, string key)
@@ -715,7 +727,6 @@
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public enum FixedNetContractTypePackageType
     {
-
         /// <remarks/>
         DSL,
 
@@ -767,6 +778,11 @@
         public void RemoveOption(string id)
         {
             this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
+        }
+
+        public IEnumerable<IOsfOption> GetOptions()
+        {
+            return this.Option;
         }
         #endregion
     }
@@ -828,7 +844,6 @@
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class FixedNetProductTypeBandwidth
     {
-
         private object[] itemsField;
 
         private ItemsChoiceType[] itemsElementNameField;
@@ -2233,6 +2248,11 @@
         #endregion
 
         #region IOsfOrder
+        public IEnumerable<IOsfProduct> GetProducts()
+        {
+            return this.Tariff;
+        }
+
         public void AddProduct(IOsfProduct product)
         {
             if (this.tariffField == null)
@@ -2328,6 +2348,10 @@
             this.optionField = this.optionField.Where(x => x.TechType != id).ToArray();
         }
 
+        public IEnumerable<IOsfOption> GetOptions()
+        {
+            return this.Option;
+        }
         #endregion
 
         #region IOsfBandwidth

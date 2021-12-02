@@ -24,7 +24,11 @@
 
         void AddProduct(IOsfProduct product);
 
+        IEnumerable<IOsfProduct> GetProducts();
+
         void AddHardware(IOsfHardware hardware);
+
+        IEnumerable<IOsfHardware> GetHardware();
 
         void AddFee(IOsfFee fee);
 
@@ -85,10 +89,11 @@
 
         void SetBandwidth(OsfBandWidth bandwidth);
 
+        IEnumerable<IOsfOption> GetOptions();
+
         void RemoveOption(string id);
 
         RuntimeType AutomaticProlongation { get; set; }
-
     }
 
     public interface IOsfBandwidth

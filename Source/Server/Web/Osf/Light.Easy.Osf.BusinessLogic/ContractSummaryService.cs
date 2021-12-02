@@ -811,11 +811,8 @@
                 }
 
                 this.Calculate(csOrder);
-                //CHECK IF THIS WILL AFFECT VF MOBILE!!!!!!!!!!!
-                //  if (csOrder.Totals.SlidingPrice == null) //ask stefanm for better way
-                //{
-                // this.ApplySlidingPrices(csOrder.Totals, csOrder.Prices);
-                //}
+
+                this.ApplyOrderTotals(csOrder);
             }
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
 
@@ -832,7 +829,9 @@
             if (entry == null)
             {
                 order.Totals = new PriceInfoType();
-                order.Prices = new PriceArray(24);
+
+                // 2021-12-02 sm maybe an issue
+                order.Prices = new PriceArray(order.GetProducts().ToList()[0].MinimumRuntime.Runtime);
 
                 entry = order;
             }
@@ -887,57 +886,90 @@
         private void CalculateObject(IOsfOrder order, IOsfWithPrice price)
         {
             this.ApplySlidingPrices(price.PriceInfo, price.Prices);
-
-            this.ApplyTotals(order, price.PriceInfo, price.Prices);
         }
 
-        private void ApplyTotals(IOsfOrder target, PriceInfoType source, PriceArray items)
+        private void ApplyOrderTotals(IOsfOrder target)
         {
-            if (source != null)
-            {
-                target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
+            target.Totals = new PriceInfoType();
 
-                if (target.Totals.SlidingPrice == null)
-                {
-                    target.Totals.SlidingPrice = new SlidingPriceType[source.SlidingPrice.Length];
+            var totals = GetTotals(target);
 
-                    for (int i = 0; i < source.SlidingPrice.Length; i++)
-                    {
-                        //only for the product/tariff area executed once
-                        target.Totals.SlidingPrice[i] = new SlidingPriceType()
-                        {
-                            StartingMonth = source.SlidingPrice[i].StartingMonth,
-                            EndMonth = (source.SlidingPrice[i].EndMonth != null || source.SlidingPrice[i].EndMonth != "0") ? source.SlidingPrice[i].EndMonth : null,
-                            MonthlyPriceIncTax = source.SlidingPrice[i].MonthlyPriceIncTax
-                        };
-                    }
-                }
-                /* sm 2021-12-01 disabled
-                else
-                { //executed after the tariff base is created
-                    if (source.SlidingPrice != null)
-                    {
-                        for (int i = 0; i < target.Totals.SlidingPrice.Length; i++)
-                        {
-                            //v.g. for now always take the first element since the tariff base price is already created and we need to add the additional perks
-                            // like services ,fees, hardware etc
-                            //things will change when the service might also has a sliding price then the calc will change
-                            target.Totals.SlidingPrice[i].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
-                        }
-                    }
-                }
-                */
-            }
-            else
+            var pa = PriceArray.Sum(target.GetProducts().ToList()[0].MinimumRuntime.Runtime, totals);
+
+            this.ApplySlidingPrices(target.Totals, pa);
+
+            return;
+
+            /* sm 2021-12-01 disabled */
+            //if (source != null)
+            //{
+            //    target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
+
+            //    if (target.Totals.SlidingPrice == null)
+            //    {
+            //        target.Totals.SlidingPrice = new SlidingPriceType[source.SlidingPrice.Length];
+
+            //        for (int i = 0; i < source.SlidingPrice.Length; i++)
+            //        {
+            //            //only for the product/tariff area executed once
+            //            target.Totals.SlidingPrice[i] = new SlidingPriceType()
+            //            {
+            //                StartingMonth = source.SlidingPrice[i].StartingMonth,
+            //                EndMonth = (source.SlidingPrice[i].EndMonth != null || source.SlidingPrice[i].EndMonth != "0") ? source.SlidingPrice[i].EndMonth : null,
+            //                MonthlyPriceIncTax = source.SlidingPrice[i].MonthlyPriceIncTax
+            //            };
+            //        }
+            //    }
+            //    else
+            //    { //executed after the tariff base is created
+            //        if (source.SlidingPrice != null)
+            //        {
+            //            for (int i = 0; i < target.Totals.SlidingPrice.Length; i++)
+            //            {
+            //                //v.g. for now always take the first element since the tariff base price is already created and we need to add the additional perks
+            //                // like services ,fees, hardware etc
+            //                //things will change when the service might also has a sliding price then the calc will change
+            //                target.Totals.SlidingPrice[i].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
+            //            }
+            //        }
+            //    }
+            //}
+            //else
+            //{
+            //    if (items != null)
+            //    {
+            //        for (int i = 0; i < items.Values.Length; i++)
+            //        {
+            //            target.Prices.Values[i] += items.Values[i];
+            //        }
+            //    }
+            //}
+        }
+
+        private List<PriceArray> GetTotals(IOsfOrder target)
+        {
+            List<PriceArray> pa = new List<PriceArray>();
+
+            foreach (var p in target.GetProducts())
             {
-                if (items != null)
-                {
-                    for (int i = 0; i < items.Values.Length; i++)
+                pa.Add(p.Prices);
+
+                var options = p.GetOptions();
+
+                if(options != null)
+                    foreach (var o in options)
                     {
-                        target.Prices.Values[i] += items.Values[i];
+                        pa.Add(o.Prices);
                     }
-                }
+
+                var hw = target.GetHardware();
+
+                if (hw != null)
+                    foreach(var h in hw)
+                        pa.Add(h.Prices);
             }
+
+            return pa;
         }
 
         private void ApplySlidingPrices(PriceInfoType price, PriceArray items)

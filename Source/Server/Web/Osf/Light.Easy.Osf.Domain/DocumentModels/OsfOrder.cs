@@ -97,6 +97,11 @@
 
             return null;
         }
+
+        public IEnumerable<IOsfHardware> GetHardware()
+        {
+            return this.hardwareField;
+        }
     }
 
     public class OsfFee : IOsfFee
