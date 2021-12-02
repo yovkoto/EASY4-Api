@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.Api.Controllers
 {
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Filters;

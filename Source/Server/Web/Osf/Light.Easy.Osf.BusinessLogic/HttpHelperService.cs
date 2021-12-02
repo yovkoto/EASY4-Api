@@ -16,6 +16,12 @@
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using MassTransit;
+    using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Domain.Common.Context;
+    using System.ServiceModel;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Brand.BusinessLogic;
 
     internal class HttpHelperService : IHttpHelperService
     {
@@ -23,9 +29,12 @@
         private readonly HttpClient client;
         private readonly IHttpContextAccessor httpContextAccessor;
         private readonly string uid;
+        private readonly IBus bus;
 
-        public HttpHelperService(ISessionService service, HttpClient client, IHttpContextAccessor httpContextAccessor)
+        public HttpHelperService(ISessionService service, HttpClient client, IHttpContextAccessor httpContextAccessor,
+            IBus bus)
         {
+            this.bus = bus;
             this.service = service;
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
@@ -46,7 +55,51 @@
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),
             }, client);
-            return Process<T>(res, this.httpContextAccessor);
+
+            var response = Process<T>(res, this.httpContextAccessor);
+            //write in weblog in database
+            var log = new LogWebRequest();
+            var principals = EasyPrincipal.FromContext(this.httpContextAccessor.HttpContext);
+            log.Url = res.Request.Url;
+            log.OperationId = model.operationId;
+            log.ParentId = model?.parentOperationId;
+            log.Container = ContainerContext.Current.Configuration.AppKey;
+            log.Username = principals?.Identity.Name;
+            // this is only for logs and some thransaction/requestId
+            //res.Request.Headers.Add(Constants.HttpHeaders.XTransaction, Guid.NewGuid().ToString());
+            var urlsReturnFiles = new List<string> { "/catalog" };
+            if (response.Data is Stream)
+            {
+                if (urlsReturnFiles.Contains(sharedUrl))
+                {
+                    log.Response = sharedUrl;
+                }
+                else
+                {
+                    StreamReader reader = new StreamReader(response.Data as Stream);
+                    log.Response = reader.ReadToEnd();
+                }
+            }
+            else
+            {
+                log.Response = res.Raw;
+            }
+
+            log.ResponseHeaders = response.GetHeaders();
+            log.RequestHeaders = res.Request.GetHeaders();
+            log.Request = model == null ? null : JsonConvert.SerializeObject(model);
+            log.Response = res.Raw;
+            log.Ended = res.Ended;
+            log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;
+            log.Method = res.Request.Method.ToString();
+            await this.bus.Publish<LogWebRequest>(log, x =>
+            {
+                if (principals != null)
+                {
+                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(principals));
+                }
+            });
+            return response;
         }
 
         private string GenerateQueryParameters(object model)
@@ -104,7 +157,7 @@
                     };
                     httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
                     httpContextAccessor.HttpContext.Items.Add(responseUrlStatus, $"Url:{result.Request.Url} Status:{response.Error.Status}");
-                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request:{result.Request}");
+                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request Headers:{result.Request.GetHeaders()}");
                 }
                 catch
                 {
@@ -117,6 +170,14 @@
                 if (result.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfAuthorizeProblems);
+                }
+            }
+            response.Headers = new Dictionary<string, string>();
+            foreach (var h in result.ResponseClient.Headers)
+            {
+                for (int i = 0; i < h.Value.Count(); i++)
+                {
+                    response.Headers.Add(h.Key + i, h.Value.ElementAt(i));
                 }
             }
             return response;

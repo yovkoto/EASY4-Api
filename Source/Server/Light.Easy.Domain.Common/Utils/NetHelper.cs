@@ -223,7 +223,7 @@
                 res.Raw = response.Content.ReadAsStringAsync().Result;
                 res.StatusCode = response.StatusCode;
             }
-
+            res.ResponseClient = response;
             res.Ended = DateTime.UtcNow;
             return res;
         }
@@ -272,9 +272,17 @@
         public Dictionary<string, string> Headers { get; set; }
 
         public NetCredentials Credentials { get; set; }
-        public bool ReturnStream { get; set; }
-    }
 
+        public bool ReturnStream { get; set; }
+
+        public string GetHeaders()
+        {
+            if (this.Headers == null)
+                return null;
+
+            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
+        }
+    }
     public class NetCredentials
     {
         public string Username { get; set; }
