@@ -1301,15 +1301,19 @@
 
                         i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
-                        i.SetBandwidth(new OsfBandWidth()
+                        try
                         {
-                            UpMax = pcat.BandwidthUpMax,
-                            DownMax = pcat.BandwidthDownMax,
-                            Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", "")),
-                            ThrottleUpMax = pcat.BandwidthUpMax,
-                            ThrottleDownMax = pcat.ThrottleDownMax,
-                            ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", ""))
-                        });
+                            i.SetBandwidth(new OsfBandWidth()
+                            {
+                                UpMax = pcat.BandwidthUpMax,
+                                DownMax = pcat.BandwidthDownMax,
+                                Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", "")),
+                                ThrottleUpMax = pcat.BandwidthUpMax,
+                                ThrottleDownMax = pcat.ThrottleDownMax,
+                                ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", ""))
+                            });
+                        }
+                        catch { }
                     }
                     else if (container.GetContainerType() == EOsfContainerType.Fixed)
                     {
