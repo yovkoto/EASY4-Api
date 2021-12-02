@@ -707,6 +707,7 @@
             {
                 csCache = new ContractSummaryCache(cacheKey)
                 {
+                    ProcessId = Guid.Parse(kommunikationsKonfiguration.externeId.Substring(3)),
                     RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
                     ResponseFromLig = res.SerializeToXmlString(),
                     VoId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username
