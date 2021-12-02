@@ -801,7 +801,7 @@
                     }
                     else if(m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
                     {
-                        if(product.Options.Select(x=>x.OsfKey).ToList().Contains(m.SourceId))
+                        if(product.Options != null && product.Options.Select(x=>x.OsfKey).ToList().Contains(m.SourceId))
                             this.ApplyDiscount(container, csOrder, csProduct.Key, m);
                     }
                 }

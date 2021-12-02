@@ -11,12 +11,13 @@
     using Newtonsoft.Json;
     using Domain.PCat;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
 
     internal class PCatService : IPCatService
     {
         private const int PrefixLength = 3;
         private readonly ICache cache;
-        public const string CacheProductsKey = "PCatService.products";
+        public static readonly string CacheProductsKey = $"{ContainerContext.Current.Configuration.AppKey}:pcat:products";
 
         public PCatService(ICache cache)
         {
