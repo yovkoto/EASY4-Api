@@ -59,12 +59,11 @@
             var response = Process<T>(res, this.httpContextAccessor);
             //write in weblog in database
             var log = new LogWebRequest();
-            var principals = EasyPrincipal.FromContext(this.httpContextAccessor.HttpContext);
             log.Url = res.Request.Url;
             log.OperationId = Guid.NewGuid();
             log.ParentId = null;
             log.Container = ContainerContext.Current.Configuration.AppKey;
-            log.Username = principals?.Identity.Name;
+            log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
             // this is only for logs and some thransaction/requestId
             //res.Request.Headers.Add(Constants.HttpHeaders.XTransaction, Guid.NewGuid().ToString());
             var urlsReturnFiles = new List<string> { "/catalog" };
@@ -94,10 +93,10 @@
             log.Method = res.Request.Method.ToString();
             await this.bus.Publish<LogWebRequest>(log, x =>
             {
-                if (principals != null)
-                {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(principals));
-                }
+                //if (principals != null)
+                //{
+                //    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(principals));
+                //}
             });
             return response;
         }
