@@ -1,0 +1,42 @@
+---------------------------------------- 1.0 Export pcat for api and save it --------------------------------------------------------
+
+powershell.exe
+
+# Pcat Export invoke via powershell
+# Test
+$tokenUrl = "https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/access_token.php"
+$pcatExportUrl = "https://osf.tradelight.net/PcatEx/Process?correlationId=e4-cmd&originator=easyportal&osfChannel=retail"
+
+$clientId = "_fce5920b2bff0e72bf3236f65557f46c733b8942e0"
+$clientSecret = "_913e1805512c0372f289bb782f822f496298ea0bb6"
+
+# Prod
+#$tokenUrl = "https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/access_token.php"
+#$pcatExportUrl = "https://osf.vf-easy.de/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=retail"
+
+#$clientId = "_fcb5920b2bff0e72bf3236f65557f46c733b8942e1"
+#$clientSecret = "_eeee1805512c0372f289bb782f822f496298ea0bb6"
+
+
+
+
+$base64 = [Convert]::ToBase64String([System.Text.Encoding]::Ascii.GetBytes("$($clientId):$($clientSecret)"))
+echo $base64
+
+$token=curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic $($base64)" --data "grant_type=client_credentials&scope=vodafone" $tokenUrl | ConvertFrom-Json | Select access_token
+echo $token
+
+curl -i -X GET $pcatExportUrl -H  "accept: */*" -H  "Authorization: Bearer $token"
+    
+
+
+
+
+
+
+
+---------------------------------------- 2.0 Refresh pcat cache from local file in azure - NOT NEEDED if u exported from step 1.0 --------------------------------------------------------
+# 
+
+kubectl exec -it redis-0 -- redis-cli -c del osf:pcatCategory:retail osf:pcat:products
+

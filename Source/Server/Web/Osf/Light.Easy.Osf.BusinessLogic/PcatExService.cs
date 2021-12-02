@@ -39,7 +39,7 @@
             }
             else
             {
-                var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
+                var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
                 string filePath = Path.Combine("Data", versionFileName);
 
                 if (!File.Exists(filePath))
@@ -102,17 +102,11 @@
                 PcatExResponseModel remoteVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(respVer.Data.ToString());
                 if (remoteVersions != null)
                 {
-                    foreach (var ver in remoteVersions.ExportCatalogResponse.versions)
-                    {
-                        // use this in kibana to define version chart diagram
-                        this.logger.LogInformation("{PcatStack} {PcatVerDate}", ver.stack, ver.date);
-                    }
-
                     bool isNewVersion = false;
                     string versionsStr = string.Empty;
-                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
+                    var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
                     string versionFilePath = Path.Combine("Data", versionFileName);
-                    var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
+                    var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
 
                     if (!File.Exists(versionFilePath))
                     {
@@ -123,8 +117,13 @@
                         PcatExResponseModel localVersions = JsonConvert.DeserializeObject<PcatExResponseModel>(File.ReadAllText(versionFilePath, Encoding.Default));
                         foreach (var remoteVer in remoteVersions.ExportCatalogResponse.versions)
                         {
+                            // use this in kibana to define version chart diagram
+                            this.logger.LogInformation("RemotePcatVer: {PcatStack} {PcatVerDate}", remoteVer.stack, remoteVer.date);
+
                             foreach (var localVer in localVersions.ExportCatalogResponse.versions)
                             {
+                                this.logger.LogInformation("LocalPcatVer: {PcatStack} {PcatVerDate}", remoteVer.stack, remoteVer.date);
+
                                 if (string.Equals(remoteVer.stack.ToString(), localVer.stack.ToString(), StringComparison.OrdinalIgnoreCase)
                                     && !string.Equals(remoteVer.date.ToString(), localVer.date.ToString(), StringComparison.OrdinalIgnoreCase))
                                 {

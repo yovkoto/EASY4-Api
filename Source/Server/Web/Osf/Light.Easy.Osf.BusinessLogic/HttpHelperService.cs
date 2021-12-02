@@ -38,7 +38,7 @@
             this.service = service;
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
-            this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.Osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
+            this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
         }
 
         public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data, string downlodaFileName)
@@ -88,7 +88,7 @@
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
             log.Request = model == null ? null : JsonConvert.SerializeObject(model);
-            log.Response = res.Raw;
+            //log.Response = res.Raw;
             log.Ended = res.Ended;
             log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;
             log.Method = res.Request.Method.ToString();
