@@ -1386,15 +1386,18 @@
                 {
                     var ip = item as IOsfWithPrice;
 
-                    if (pcat.Price == 0)
+                    if (ip.PriceInfo != null)
                     {
-                        ip.PriceInfo.Type = EPriceType.Monthly;
-                        ip.PriceInfo.OneTimeTotalIncTax = null;
-                    }
-                    else
-                    {
-                        ip.PriceInfo.SlidingPrice = null;
-                        ip.PriceInfo.Type = EPriceType.OneTime;
+                        if (pcat.Price == 0)
+                        {
+                            ip.PriceInfo.Type = EPriceType.Monthly;
+                            ip.PriceInfo.OneTimeTotalIncTax = null;
+                        }
+                        else
+                        {
+                            ip.PriceInfo.SlidingPrice = null;
+                            ip.PriceInfo.Type = EPriceType.OneTime;
+                        }
                     }
                 }
             }
@@ -1444,8 +1447,6 @@
                     item.Prices.Values[i] = prices[j];
                     //arr.Values[i] = prices[j];
                 }
-                
-                //item.DynamicMaps.Add(map);
             }
             catch
             {
