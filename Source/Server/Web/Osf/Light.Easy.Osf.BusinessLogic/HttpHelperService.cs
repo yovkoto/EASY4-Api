@@ -36,7 +36,7 @@
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(object model, APIsSettings settings, string sharedUrl, object data)
+        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, object data)
         {
             var token = await this.service.FindSession(this.uid);
 
@@ -52,29 +52,30 @@
             }, client);
 
             var response = Process<T>(res, this.httpContextAccessor);
-            //write in weblog in database
+
+
             var log = new LogWebRequest();
             log.Url = res.Request.Url;
-            if (model is IOsfRequestModelWithOperationId)
-            {
-                var m = model as IOsfRequestModelWithOperationId;
-                if (m.operationId == Guid.Empty)
-                {
-                    m.operationId = Guid.NewGuid();
-                }
+            log.OperationId = model.operationId;
+            log.ParentId = model?.parentOperationId;
+            //if (model is IOsfRequestModelWithOperationId)
+            //{
+            //    var m = model as IOsfRequestModelWithOperationId;
+            //    if (m.operationId == Guid.Empty)
+            //    {
+            //        m.operationId = Guid.NewGuid();
+            //    }
 
-                log.OperationId = m.operationId;
-                log.ParentId = m.parentOperationId;
-            }
-            else
-            {
-                log.OperationId = Guid.NewGuid();
-                log.ParentId = null;
-            }
+            //    log.OperationId = m.operationId;
+            //    log.ParentId = m.parentOperationId;
+            //}
+            //else
+            //{
+            //    log.OperationId = Guid.NewGuid();
+            //    log.ParentId = null;
+            //}
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
-            // this is only for logs and some thransaction/requestId
-            //res.Request.Headers.Add(Constants.HttpHeaders.XTransaction, Guid.NewGuid().ToString());
             var urlsReturnFiles = new List<string> { "/catalog" };
             if (response.Data is Stream)
             {

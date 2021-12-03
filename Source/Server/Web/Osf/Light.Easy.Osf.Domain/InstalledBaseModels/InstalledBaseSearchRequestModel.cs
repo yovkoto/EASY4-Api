@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
 
-    public class InstalledBaseSearchRequestModel : IOsfRequestModelWithOperationId, IValidatableObject
+    public class InstalledBaseSearchRequestModel : IOsfRequestModel, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -23,11 +24,11 @@
             return result;
         }
 
-        [IgnoreDataMember]
+        [BindNever]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
-        [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; }
+        [BindNever]
+        public Guid? parentOperationId { get; set; } = null;
 
         public string id { get; set; }
 

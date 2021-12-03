@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
     using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
 
-    public class CustomerLegacyMobileRequestModel : IOsfRequestModelWithOperationId, IValidatableObject
+    public class CustomerLegacyMobileRequestModel : IOsfRequestModel, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -36,11 +37,11 @@
         }
         public string id { get; set; }
 
-        [IgnoreDataMember]
+        [BindNever]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
-        [IgnoreDataMember]
-        public Guid? parentOperationId { get; set; }
+        [BindNever]
+        public Guid? parentOperationId { get; set; } = null;
 
         [Required]
         public string correlationId { get; set; }
