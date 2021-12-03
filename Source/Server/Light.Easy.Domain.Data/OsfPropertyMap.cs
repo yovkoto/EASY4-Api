@@ -72,6 +72,7 @@
         Discount = 4,
         OverwritePrice = 5,
 
-        DiscountDynamic = 104
+        DiscountDynamic = 104,
+        HardwareNonDiscount = 904
     }
 }

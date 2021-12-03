@@ -47,8 +47,8 @@
     }
 
     public interface IOsfHardware : IOsfItem, IOsfWithPrice
-    { 
-        
+    {
+        string TechType { get; set; }
     }
 
     public interface IOsfOption : IOsfItemWithFeature, IOsfWithPrice

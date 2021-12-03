@@ -13,12 +13,15 @@
     using System.Net.Http;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Cache.Redis;
+    using Light.Easy.Domain.Data.DTO;
 
     public class ContainerCache : ICacheable
     {
         public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey.GlobalClean()}"; } }
 
         public List<OsfPropertyMap> Maps { get; set; }
+
+        public List<HardwareDTO> Hardware { get; set; }
 
         private readonly ICache cache;
 
@@ -36,13 +39,14 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null)
+            if (c == null || c.Maps == null || c.Hardware == null)
             {
                 this.LoadPropertyMap();
             }
             else
             {
                 this.Maps = c.Maps;
+                this.Hardware = c.Hardware;
             }
         }
 
@@ -57,17 +61,32 @@
                     Method = HttpMethod.Get,
                     Url = NetPath.Combine(epm.Url, "osf/propertymap"),
                     Headers = new Dictionary<string, string>
-                {
-                    {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
-                },
+                    {
+                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                    },
                 });
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
                     this.Maps = JsonConvert.DeserializeObject<List<OsfPropertyMap>>(res.Raw);
-
-                    this.Save();
                 }
+
+                res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "hardware/list"),
+                    Headers = new Dictionary<string, string>
+                    {
+                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                    },
+                });
+
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.Hardware = JsonConvert.DeserializeObject<List<HardwareDTO>>(res.Raw);
+                }
+
+                this.Save();
             }
         }
 

@@ -1977,6 +1977,8 @@
             }
         }
 
+        public string TechType { get; set; }
+
         [XmlIgnore]
         public PriceArray Prices { get; set; }
 

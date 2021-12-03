@@ -76,8 +76,6 @@
             {
                 var data = await this.ligService.SendDocument(result);
 
-                // TODO LIG await this.cache.SetObjectAsync(new ContractSummaryCache(data.ContractId, context));
-
                 result.Lig = data;
             }
 
@@ -162,7 +160,7 @@
             {
                 var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id); // responsible only for the bookedContract
                 process = MapInfoForTheBookedContract(productInventory, process);
-                   
+
                 for (int i = 0; i < process.Orders.Count; i++)
                 {
                     var el = process.Orders[i];
@@ -313,6 +311,7 @@
                 }
 
                 order.Selection.BrandKey = order.BrandId;
+
                 order.Selection.ActivationType = order.ActivationType;
 
                 var basketResponse = NetHelper.Run(new NetRequest()
@@ -591,7 +590,6 @@
                 {
                     indexBookedContract = processDTO.Orders.FindIndex(x => x.ActivationType == EActivationType.updateContract);
                 }
-                
 
                 var bookedContract = processDTO.Orders[indexBookedContract];
 
@@ -801,12 +799,12 @@
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Discount)
                     {
-                        this.ApplyDiscount(container, csOrder, csProduct.Key, m);
+                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
-                    else if(m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
                     {
-                        if(product.Options != null && product.Options.Select(x=>x.OsfKey).ToList().Contains(m.SourceId))
-                            this.ApplyDiscount(container, csOrder, csProduct.Key, m);
+                        //if (product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId))
+                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
                     }
                 }
 
@@ -1122,10 +1120,19 @@
             }
         }
 
+        public void AddHardwareOption(IOsfContainer container,
+            IOsfOrder order,
+            string productKey,
+            OsfPropertyMap map) { 
+            
+        }
+
         private void ApplyDiscount(IOsfContainer container,
             IOsfOrder order,
             string productKey,
-            OsfPropertyMap map)
+            OsfPropertyMap map,
+            List<OsfPropertyMap> hardwareMaps,
+            ProductDTO product)
         {
             Domain.PCat.Product sourcePcat, targetPcat;
 
@@ -1144,6 +1151,51 @@
                 // remove the option from the list, its now available as disscount
                 var p = order.Find(productKey, productKey) as IOsfProduct;
                 p.RemoveOption(map.SourceId);
+
+                // try to find an hardware related to it
+                if(hardwareMaps != null && product != null)
+                {
+                    var hw = hardwareMaps.Where(x => x.TargetId == map.SourceId && x.ContractSummaryType == EOsfContractSummaryType.HardwareNonDiscount).FirstOrDefault();
+                    if (hw != null)
+                    {
+                        var prod = order.GetProducts().ToList();
+                        //var prodHw = order.GetHardware();
+                        var pcat = this.pcatService.GetProductAsync(hw.SourceId).Result;
+                        var epm = this.containerCache.Hardware
+                            .Where(x => x.Id == product.Hardware[0].Id)
+                            .FirstOrDefault();
+                        if (pcat != null && prod.Count() > 0)
+                        {
+                            var option = this.InitializeOption(container);
+
+                            option.Name = pcat.DisplayNameCommunication;
+                            option.TechType = epm.Id;
+                            option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
+
+                            if(pcat.SlidingCalculator.IsNumeric())
+                                for (int i = 0; i < int.Parse(pcat.SlidingCalculator); i++)
+                                {
+                                    option.Prices.Values[i] = ((decimal) epm.MonthlyFee.Price) / 100;
+                                }
+
+                            option.PriceInfo = new PriceInfoType()
+                            {
+                                Type = EPriceType.Monthly,
+                                //SlidingPrice = new SlidingPriceType[1]
+                                //{ 
+                                //    new SlidingPriceType()
+                                //    {
+                                //        StartingMonth = "1",
+                                //        EndMonth = pcat.SlidingCalculator,
+                                //        MonthlyPriceIncTax = ((decimal)epm.MonthlyFee.Price) / 100
+                                //    }
+                                //}
+                            };
+
+                            prod[0].AddOption(option);
+                        }
+                    }
+                }
             }
             else
             {
@@ -1319,6 +1371,8 @@
                     {
                         OneTimeTotalIncTax = pcat.Price
                     };
+
+                    i.TechType = i.Key;
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
                 }

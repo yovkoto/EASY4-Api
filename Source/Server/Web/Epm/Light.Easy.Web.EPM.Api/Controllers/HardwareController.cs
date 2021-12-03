@@ -8,6 +8,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
+    using System.Linq;
 
     [Route("[controller]")]
     public class HardwareController : ReadController<Hardware, string>
@@ -18,6 +19,10 @@
         {
             this.hardwareService = hardwareService;
         }
+
+        [HttpGet("list")]
+        public async Task<IActionResult> List()
+            => Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList());
 
         [HttpPost]
         public async Task<IActionResult> Create(HardwareDTO model)
