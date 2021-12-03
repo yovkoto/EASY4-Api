@@ -6,12 +6,16 @@ data:
   .p3xrs-conns.json: |
     {
       "list": [
-        {
-          "name": "cluster",
-          "host": "redis",
-          "port": 6379,
-          "id": "unique"
-        }
+          {
+              "name": "redis",
+              "host": "redis",
+              "port": 6379,
+              "id": "P3Xid65fa8408d7101000355a4585fdec21",
+              "tlsWithoutCert": false,
+              "tlsRejectUnauthorized": true,
+              "cluster": true,
+              "nodes": []
+          }
       ],
       "license": ""
     }
