@@ -6,7 +6,6 @@
 
     public interface IHttpHelperService
     {
-
-        Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data = null, string downlodaFileName = null);
+        Task<ApiResponse> MakeRequest<T>(object model, APIsSettings settings, string sharedUrl, object data = null);
     }
 }

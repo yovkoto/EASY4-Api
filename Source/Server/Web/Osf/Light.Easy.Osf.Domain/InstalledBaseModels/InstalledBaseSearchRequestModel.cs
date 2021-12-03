@@ -6,7 +6,7 @@
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
 
-    public class InstalledBaseSearchRequestModel : IOsfRequestModel, IValidatableObject
+    public class InstalledBaseSearchRequestModel : IOsfRequestModelWithOperationId, IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {

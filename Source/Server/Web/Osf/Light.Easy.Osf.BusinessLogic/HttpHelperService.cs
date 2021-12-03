@@ -6,7 +6,6 @@
     using System.Linq;
     using System.Net.Http;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
@@ -19,9 +18,6 @@
     using MassTransit;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Domain.Common.Context;
-    using System.ServiceModel;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Brand.BusinessLogic;
 
     internal class HttpHelperService : IHttpHelperService
     {
@@ -31,8 +27,7 @@
         private readonly string uid;
         private readonly IBus bus;
 
-        public HttpHelperService(ISessionService service, HttpClient client, IHttpContextAccessor httpContextAccessor,
-            IBus bus)
+        public HttpHelperService(ISessionService service, HttpClient client, IHttpContextAccessor httpContextAccessor, IBus bus)
         {
             this.bus = bus;
             this.service = service;
@@ -41,15 +36,15 @@
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, dynamic data, string downlodaFileName)
+        public async Task<ApiResponse> MakeRequest<T>(object model, APIsSettings settings, string sharedUrl, object data)
         {
             var token = await this.service.FindSession(this.uid);
 
-            settings.Headers[Constants.HttpHeaders.Authorization] = token.ToString();
+            settings.Headers[HttpHeaders.Authorization] = token.ToString();
 
             var res = await NetHelper.RunClientAsync(new NetRequest
             {
-                Method = (data == null ? System.Net.Http.HttpMethod.Get : System.Net.Http.HttpMethod.Post),
+                Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
                 Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
                 Headers = settings.Headers,
                 Data = data,
@@ -59,12 +54,25 @@
             var response = Process<T>(res, this.httpContextAccessor);
             //write in weblog in database
             var log = new LogWebRequest();
-            var principals = EasyPrincipal.FromContext(this.httpContextAccessor.HttpContext);
             log.Url = res.Request.Url;
-            log.OperationId = model.operationId;
-            log.ParentId = model?.parentOperationId;
+            if (model is IOsfRequestModelWithOperationId)
+            {
+                var m = model as IOsfRequestModelWithOperationId;
+                if (m.operationId == Guid.Empty)
+                {
+                    m.operationId = Guid.NewGuid();
+                }
+
+                log.OperationId = m.operationId;
+                log.ParentId = m.parentOperationId;
+            }
+            else
+            {
+                log.OperationId = Guid.NewGuid();
+                log.ParentId = null;
+            }
             log.Container = ContainerContext.Current.Configuration.AppKey;
-            log.Username = principals?.Identity.Name;
+            log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
             // this is only for logs and some thransaction/requestId
             //res.Request.Headers.Add(Constants.HttpHeaders.XTransaction, Guid.NewGuid().ToString());
             var urlsReturnFiles = new List<string> { "/catalog" };
@@ -94,10 +102,10 @@
             log.Method = res.Request.Method.ToString();
             await this.bus.Publish<LogWebRequest>(log, x =>
             {
-                if (principals != null)
-                {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(principals));
-                }
+                //if (principals != null)
+                //{
+                //    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(principals));
+                //}
             });
             return response;
         }
