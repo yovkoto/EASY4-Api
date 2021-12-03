@@ -122,19 +122,14 @@
 
                             foreach (var localVer in localVersions.ExportCatalogResponse.versions)
                             {
-                                this.logger.LogInformation("LocalPcatVer: {PcatStack} {PcatVerDate}", remoteVer.stack, remoteVer.date);
+                                this.logger.LogInformation("LocalPcatVer: {PcatStack} {PcatVerDate}", localVer.stack, localVer.date);
 
                                 if (string.Equals(remoteVer.stack.ToString(), localVer.stack.ToString(), StringComparison.OrdinalIgnoreCase)
                                     && !string.Equals(remoteVer.date.ToString(), localVer.date.ToString(), StringComparison.OrdinalIgnoreCase))
                                 {
                                     versionsStr += $"stack:{remoteVer.stack} version:{remoteVer.date}";
                                     isNewVersion = true;
-                                    break;
                                 }
-                            }
-                            if (isNewVersion)
-                            {
-                                break;
                             }
                         }
                     }
