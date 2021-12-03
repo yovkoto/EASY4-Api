@@ -801,10 +801,16 @@
                     {
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
-                    else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicAllways)
                     {
-                        if (product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId))
-                            this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
+                        bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
+
+                        // not in the options list and type needs to be selected
+                        if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected && !inOptions)
+                            continue;
+                            
+                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
                     }
                 }
 
@@ -1138,7 +1144,8 @@
 
             var target = order.Find(productKey, map.TargetId);
 
-            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicAllways)
             {
                 string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
 
@@ -1278,7 +1285,7 @@
             {
                 if (this.isPercent)
                 {
-                    receiver.Prices.Values[i] = receiver.Prices.Values[i] * Math.Abs(this.value) / 100;
+                    receiver.Prices.Values[i] = receiver.Prices.Values[i] - receiver.Prices.Values[i] * Math.Abs(this.value) / 100;
                     model.DebugInformation.Add($"Apply percent from {source.Sku} on {target.Sku} with {this.value} % for period {i}");
                 }
                 else
