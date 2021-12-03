@@ -803,8 +803,8 @@
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamic)
                     {
-                        //if (product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId))
-                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
+                        if (product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId))
+                            this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
                     }
                 }
 
@@ -1159,7 +1159,6 @@
                     if (hw != null)
                     {
                         var prod = order.GetProducts().ToList();
-                        //var prodHw = order.GetHardware();
                         var pcat = this.pcatService.GetProductAsync(hw.SourceId).Result;
                         var epm = this.containerCache.Hardware
                             .Where(x => x.Id == product.Hardware[0].Id)
