@@ -28,11 +28,11 @@
         public async Task<IActionResult> Create(HardwareDTO model)
         {
             var hardware = MappingProfile.MapperInstance.Map<Hardware>(model);
+
             hardware = await this.hardwareService.Add(hardware);
 
             return StatusCode(StatusCodes.Status201Created, hardware.Id);
         }
-
 
         [HttpPut]
         public async Task<IActionResult> Update(HardwareDTO model)

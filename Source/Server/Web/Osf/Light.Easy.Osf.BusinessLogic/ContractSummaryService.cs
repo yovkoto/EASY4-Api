@@ -36,6 +36,7 @@
     using System.Xml;
     using System.Xml.Serialization;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Utils;
     using static Light.Easy.Domain.Common.Constants;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -106,7 +107,7 @@
                 // add the services the user have decided to add on his own too by the ui
                 //  in this case the booked  services will not be there , but new ones selected from user will be 
                 var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
-                if (productInventory.products.Count > 0)
+                if (productInventory.products != null && productInventory.products.Count > 0)
                 {
                     var services = productInventory.products.Where(x => (x.category == OSFProductInventoryCategory.Option || x.category == OSFProductInventoryCategory.Discount)
                      && x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
@@ -362,7 +363,8 @@
                 {
                     correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
                     originator = "easyportal",
-                    parentOperationId = mainOperationId
+                    parentOperationId = mainOperationId,
+                    phoneNumber = MsisdnHelper.ToGermanMsisdn(customer.Contracts[0].Msisdn)
                 };
 
                 var processedEndPoint = 0;
@@ -400,13 +402,16 @@
                     {
                         StreamReader reader = new StreamReader(respIB.Data as Stream);
                         string json = reader.ReadToEnd();
-                        var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
 
-                        var productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
-                        customer.PartyId = productInventory.partyId;
-                        customer.ProductInventoryIdFromInstallBase = productInventory.id;
-                        inventory = productInventory;
-                        return inventory;
+                        if (!string.IsNullOrEmpty(json))
+                        {
+                            var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
+
+                            var productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
+                            customer.PartyId = productInventory.partyId;
+                            customer.ProductInventoryIdFromInstallBase = productInventory.id;
+                            inventory = productInventory;
+                        }
                     }
                 }
                 return inventory;
@@ -708,7 +713,8 @@
                 _ => throw new EasyException(ErrorCodes.Internal.UnknownError)
             };
 
-        async Task Process(IOsfContainer container, OrderDTO order, EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
+        async Task Process(IOsfContainer container, OrderDTO order, 
+            EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
         {
 
             var index = -1;
@@ -795,7 +801,9 @@
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Fee)
                     {
-                        this.ApplyFee(csOrder, csProduct.Key, m);
+                        // 2021-12-04 sm only for BNT
+                        if(csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases)
+                            this.ApplyFee(csOrder, csProduct.Key, m);
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Discount)
                     {
@@ -1298,12 +1306,21 @@
             PriceInfoType priceInfo = new PriceInfoType();
 
             if (this.isSliding)
+            {
+                decimal price = this.value;
+
+                if (this.isPercent)
+                {
+                    price = target.Maf;
+                }
+
                 priceInfo.AddSliding(new SlidingPriceType()
                 {
-                    StartingMonth = 1.ToString(), 
-                    EndMonth = period.ToString(), 
-                    MonthlyPriceIncTax = -this.value
+                    StartingMonth = 1.ToString(),
+                    EndMonth = period.ToString(),
+                    MonthlyPriceIncTax = -price
                 });
+            }
             else
                 priceInfo.AddSliding(new SlidingPriceType()
                 {
@@ -1437,11 +1454,13 @@
                         ContractSummaryExtensions.AddMapOverwritePrice(pcat, i);
                     }
 
-                    i.PriceInfo = new PriceInfoType()
-                    {
-                        // ToDo: [cs - sm] - check SET to null
-                        OneTimeTotalIncTax = pcat.Price
-                    };
+                    // 2021-12-04 sm dont know anymore why 
+                    if(container.GetContainerType() == EOsfContainerType.Mobile || i.PriceInfo == null)
+                        i.PriceInfo = new PriceInfoType()
+                        {
+                            // ToDo: [cs - sm] - check SET to null
+                            OneTimeTotalIncTax = pcat.Price
+                        };
 
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                     {
@@ -1519,7 +1538,7 @@
 
                 var months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
 
-                var prices = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : decimal.Parse(x)).ToArray();
+                var prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : decimal.Parse(x)).ToArray();
 
                 PriceArray arr = new PriceArray(int.Parse(item.MinimumRuntime.Amount));
 

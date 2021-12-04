@@ -49,7 +49,8 @@
 
                     foreach (var serv in c.Children)
                     {
-                        if (serv.IsHardware)
+                        var isHardware = await this.hardwareService.GetByKey(serv.Id);
+                        if (isHardware != null)
                         {
                             h.OsfKey = serv.OsfKey;
                             h.Id = serv.Id;
@@ -74,6 +75,7 @@
                         {
                             var option = new OptionDTO();
                             option.OsfKey = serv.OsfKey;
+                            option.Id = serv.Id;
 
                             if (serv.OsfKey != null)
                             {

@@ -16,7 +16,7 @@ namespace Light.Easy.Domain.Shared.Models.Base
 
         public string BusinessUnitId { get; set; }
 
-        public bool IsHardware { get; set; }
+        //public bool IsHardware { get; set; }
 
         public string PartyId { get; set; }
 

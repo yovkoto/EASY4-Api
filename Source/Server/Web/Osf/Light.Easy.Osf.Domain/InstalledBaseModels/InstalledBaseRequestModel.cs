@@ -35,5 +35,7 @@
         public string correlationId { get; set; }
 
         public string osfCustomerId { get; set; }
+
+        public string phoneNumber { get; set; }
     }
 }
