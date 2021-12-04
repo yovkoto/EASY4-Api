@@ -88,6 +88,7 @@
                 {
                     MappingProfile.MapperInstance.Map(customer.Data, res.Customer);
                     res.Customer.Password = ((CustomerLogin)operation.Model).Password;
+                    res.Customer.Salutation = customer.Data.Gender == EGender.MALE ? ESalutation.male : ESalutation.female;
 
                     var contract = MappingProfile.MapperInstance
                         .Map(customer.Data.Contract, new ContractDTO());
