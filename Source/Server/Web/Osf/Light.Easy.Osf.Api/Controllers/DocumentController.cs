@@ -535,6 +535,12 @@
         //    return await this.ligService.SendDocumentFixed(cs, order);
         //}
 
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Check(Guid id)
+        {
+            return null;
+        }
+
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {

@@ -716,7 +716,6 @@
         async Task Process(IOsfContainer container, OrderDTO order, 
             EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
         {
-
             var index = -1;
 
             foreach (var product in this.basket)
@@ -1454,9 +1453,7 @@
                         ContractSummaryExtensions.AddMapOverwritePrice(pcat, i);
                     }
 
-                    // 2021-12-04 sm dont know anymore why 
-                    if(container.GetContainerType() == EOsfContainerType.Mobile || i.PriceInfo == null)
-                        i.PriceInfo = new PriceInfoType()
+                    i.PriceInfo = new PriceInfoType()
                         {
                             // ToDo: [cs - sm] - check SET to null
                             OneTimeTotalIncTax = pcat.Price
@@ -1546,7 +1543,7 @@
                 {
                     for(int i = 0; i < months.Length; i++)
                     {
-                        if (check <= months[i])
+                        if (check <= months[i] || months[i] == 0)
                         {
                             return i;
                         }

@@ -1,8 +1,10 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using System;
     using System.Threading.Tasks;
     using System.Xml;
 
@@ -25,6 +27,8 @@
         Task<string> SaveDocumentCallback(XmlElement element);
 
         Task CsCacheSaveToDb(string contractSummaryId);
+
+        Task<Document> Check(Guid id);
     }
 
     public class LigDataModel

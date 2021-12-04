@@ -487,6 +487,11 @@
             return sb.ToString();
         }
 
+        public async Task<Document> Check(Guid id)
+        {
+            return null;
+        }
+
         enum EXmlDocumentType
         {
             CsRequest = 1,
