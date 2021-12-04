@@ -38,6 +38,7 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Utils;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Globalization;
 
     internal class ContractSummaryService : IContractSummaryService
     {
@@ -1582,7 +1583,7 @@
 
                 var months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
 
-                var prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : decimal.Parse(x)).ToArray();
+                var prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : ParsePCatNumber(x)).ToArray();
 
                 PriceArray arr = new PriceArray(int.Parse(item.MinimumRuntime.Amount));
 
@@ -1590,7 +1591,7 @@
                 {
                     for(int i = 0; i < months.Length; i++)
                     {
-                        if (check <= months[i] || months[i] == 0)
+                        if (check < months[i] || months[i] == 0)
                         {
                             return i;
                         }
@@ -1627,6 +1628,14 @@
             {
                 return EOsfContainerType.Cable;
             }
+        }
+
+        public static decimal ParsePCatNumber(string value)
+        {
+            NumberStyles styles = NumberStyles.Any;
+            CultureInfo provider = new CultureInfo("de-DE");
+
+            return decimal.Parse(value, styles, provider);
         }
     }
 

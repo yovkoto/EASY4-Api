@@ -75,7 +75,7 @@
         {
             return this.Fees != null ? this.Fees.Select(x=> new OsfFee() { 
                 Name = x.Name,
-                Price = x.PriceInfo.OneTimeTotalNoTax
+                Price = x.PriceInfo.OneTimeTotalIncTax.HasValue ? x.PriceInfo.OneTimeTotalIncTax.Value : 0
             }).ToList() : null;
         }
 
