@@ -909,6 +909,8 @@
 
             this.ApplySlidingPrices(target.Totals, pa);
 
+            target.Totals.OneTimeTotalIncTax = this.GetTotalsOneTime(target);
+
             return;
 
             /* sm 2021-12-01 disabled */
@@ -964,6 +966,8 @@
             foreach (var p in target.GetProducts())
             {
                 pa.Add(p.Prices);
+                if (p.PriceInfo != null && p.PriceInfo.OneTimeTotalIncTax.HasValue && p.PriceInfo.OneTimeTotalIncTax == 0)
+                    p.PriceInfo.OneTimeTotalIncTax = null;
 
                 var options = p.GetOptions();
 
@@ -971,16 +975,59 @@
                     foreach (var o in options)
                     {
                         pa.Add(o.Prices);
+
+                        if (o.PriceInfo != null && o.PriceInfo.OneTimeTotalIncTax.HasValue && o.PriceInfo.OneTimeTotalIncTax == 0)
+                            o.PriceInfo.OneTimeTotalIncTax = null;
                     }
 
                 var hw = target.GetHardware();
 
                 if (hw != null)
                     foreach(var h in hw)
+                    {
                         pa.Add(h.Prices);
+
+                        if (h.PriceInfo != null && h.PriceInfo.OneTimeTotalIncTax.HasValue && h.PriceInfo.OneTimeTotalIncTax == 0)
+                            h.PriceInfo.OneTimeTotalIncTax = null;
+                    }
             }
 
             return pa;
+        }
+
+        private decimal GetTotalsOneTime(IOsfOrder target)
+        {
+            decimal res = 0;
+
+            var fees = target.GetFees();
+            if (fees != null)
+            {
+                foreach(var f in fees)
+                {
+                    res += f.Price;
+                }
+            }
+
+            foreach (var p in target.GetProducts())
+            {
+                res += p.PriceInfo.OneTimeTotalIncTax.HasValue ? p.PriceInfo.OneTimeTotalIncTax.Value : 0;
+
+                var options = p.GetOptions();
+
+                if (options != null)
+                    foreach (var o in options)
+                    {
+                        res += o.PriceInfo.OneTimeTotalIncTax.HasValue ? o.PriceInfo.OneTimeTotalIncTax.Value : 0;
+                    }
+
+                var hw = target.GetHardware();
+
+                if (hw != null)
+                    foreach (var h in hw)
+                        res += h.PriceInfo.OneTimeTotalIncTax.HasValue ? h.PriceInfo.OneTimeTotalIncTax.Value : 0;
+            }
+
+            return res;
         }
 
         private void ApplySlidingPrices(PriceInfoType price, PriceArray items)

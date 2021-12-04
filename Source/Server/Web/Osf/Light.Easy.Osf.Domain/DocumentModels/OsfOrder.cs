@@ -5,6 +5,7 @@
     using Light.Easy.Osf.Domain.Common;
     using System.Collections.Generic;
     using System.Xml.Serialization;
+    using System.Linq;
 
     public class OsfOrder
     {
@@ -68,6 +69,14 @@
                     OneTimeTotalIncTax = fee.Price
                 }
             });
+        }
+
+        public IEnumerable<IOsfFee> GetFees()
+        {
+            return this.Fees != null ? this.Fees.Select(x=> new OsfFee() { 
+                Name = x.Name,
+                Price = x.PriceInfo.OneTimeTotalNoTax
+            }).ToList() : null;
         }
 
         public void AddHardware(IOsfHardware hardware)

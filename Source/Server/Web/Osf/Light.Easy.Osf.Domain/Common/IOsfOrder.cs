@@ -30,6 +30,8 @@
 
         IEnumerable<IOsfHardware> GetHardware();
 
+        IEnumerable<IOsfFee> GetFees();
+
         void AddFee(IOsfFee fee);
 
         void AddDiscount(IOsfDiscount discount);
