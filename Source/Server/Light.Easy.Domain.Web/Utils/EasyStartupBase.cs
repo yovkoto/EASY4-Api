@@ -221,6 +221,19 @@
                         });
                     });
 
+                    IMessageDataRepository messageDataRepository = null;
+
+                    if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
+                    {
+                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+                    }
+                    else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
+                    {
+                        messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
+                    }
+
+                    services.AddSingleton(messageDataRepository);
+
                     var entryAssembly = Assembly.GetEntryAssembly();
 
                     mt.AddConsumers(entryAssembly);
@@ -228,10 +241,9 @@
                     mt.AddSagas(entryAssembly);
                     mt.AddActivities(entryAssembly);
 
-                    // mt.SetEndpointNameFormatter(new DefaultEndpointNameFormatter(true));
-
                     mt.AddBus(context => this.ConfigureBus(services, context));
 
+                    // mt.SetEndpointNameFormatter(new DefaultEndpointNameFormatter(true));
                 });
 
             services.AddMassTransitHostedService(true);
@@ -265,18 +277,6 @@
 
         private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
         {
-            // init messagedata repo
-            IMessageDataRepository messageDataRepository = null;
-
-            if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
-            {
-                messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-            }
-            else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
-            {
-                messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
-            }
-
             IBusControl bus = null;
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
@@ -287,10 +287,7 @@
                         x.SetEntityName("internal.post.transaction");
                     });
 
-                    if (messageDataRepository != null)
-                    {
-                        rmq.UseMessageData(messageDataRepository);
-                    }
+                    rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
 
                     rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
                     {
@@ -317,6 +314,7 @@
                     rmq.UseDelayedMessageScheduler();
                     rmq.Lazy = true;
                     rmq.UseInMemoryOutbox();
+
                     rmq.ConfigureEndpoints(context);
                 });
             }
@@ -329,10 +327,7 @@
                         x.SetEntityName("createtransaction");
                     });
 
-                    if (messageDataRepository != null)
-                    {
-                        asb.UseMessageData(messageDataRepository);
-                    }
+                    asb.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
 
                     AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
                     {

@@ -7,11 +7,12 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
+    using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
 
-    public class OrderState : SagaStateMachineInstance
+    public class OrderState : SagaStateMachineInstance, ISagaVersion
     {
         public string CurrentState { get; set; }
 
@@ -26,6 +27,8 @@
         public List<byte[]> Pdfs { get; set; }
 
         public List<string> PdfFileNames { get; set; }
+
+        public int Version { get; set; }
     }
 
 

@@ -5,9 +5,10 @@
     using System;
     using System.Collections.Generic;
 
-    public class BrandRequestListener :
-        SagaStateMachineInstance
+    public class BrandRequestListener : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {
+        public int Version { get; set; }
+
         public Guid CorrelationId { get; set; }
 
         public List<(Guid Id, BrandDTO Brand)> BrandResponses { get; set; }

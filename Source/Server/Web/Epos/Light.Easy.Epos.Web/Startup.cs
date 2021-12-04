@@ -25,7 +25,6 @@ namespace Light.Easy.Epos.Web
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
             services.AddScoped<IEposClientService, EposClientService>();
-            services.AddSingleton<ISagaRepository<EposState>, InMemorySagaRepository<EposState>>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
