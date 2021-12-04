@@ -12,6 +12,8 @@
     using Light.Easy.Domain.Abstractions;
     using AutoMapper;
     using System;
+    using System.Xml;
+    using Light.Easy.Domain.Shared.Models;
 
     public class DocumentController : ApiController
     {
@@ -535,10 +537,11 @@
         //    return await this.ligService.SendDocumentFixed(cs, order);
         //}
 
-        [HttpGet("[action]")]
-        public async Task<IActionResult> Check(Guid id)
+        [HttpGet("[action]/{processId}")]
+        public async Task<ActionResult<Document>> Check(Guid processId)
         {
-            return null;
+            Document requestToLig = await this.ligService.GetCallbackDocuByProcessId(processId);
+            return requestToLig;
         }
 
         [HttpPost("[action]")]

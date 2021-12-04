@@ -34,6 +34,7 @@
     using AutoMapper;
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Domain.Security;
+    using Microsoft.EntityFrameworkCore;
 
     internal class LigService : ILigService
     {
@@ -487,8 +488,48 @@
             return sb.ToString();
         }
 
-        public async Task<Document> Check(Guid id)
+        public async Task<Document> GetCallbackDocuByProcessId(Guid processId)
         {
+            string processIdStr = processId.ToString();
+            var contractSummary = await this.contractSummaryRepository.Query()
+                .Where(x => x.ProcessId == processIdStr)
+                .OrderByDescending(x => x.Created)
+                .FirstOrDefaultAsync();
+
+            if (contractSummary != null && !string.IsNullOrEmpty(contractSummary.ContractSummaryId) && !string.IsNullOrEmpty(contractSummary.FileName))
+            {
+                // download docu from blob storage via our message consumed by our storage micro svc
+                var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+
+                using var request = client.Create(new
+                {
+                    ContainerName = Constants.BlobContainerNames.CallbackDocuments,
+                    BlobName = contractSummary.FileName,
+                });
+
+                Response<IBlobFileDownloadResponse> blobResponse;
+                try
+                {
+                    blobResponse = await request.GetResponse<IBlobFileDownloadResponse>();
+                }
+                catch (Exception ex)
+                {
+                    this.logger.LogError(ex.ToString());
+                    return null;
+                }
+
+                var document = new Document()
+                {
+                    Name = contractSummary.FileName,
+                    ContractSummaryId = contractSummary.ContractSummaryId,
+                    Content = Convert.ToBase64String(await blobResponse.Message.Data.Value),
+                    ContentType = blobResponse.Message.ContentType,
+                    Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                };
+
+                return document;
+            }
+
             return null;
         }
 

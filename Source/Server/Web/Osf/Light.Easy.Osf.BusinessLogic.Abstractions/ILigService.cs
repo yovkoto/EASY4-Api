@@ -28,7 +28,7 @@
 
         Task CsCacheSaveToDb(string contractSummaryId);
 
-        Task<Document> Check(Guid id);
+        Task<Document> GetCallbackDocuByProcessId(Guid processId);
     }
 
     public class LigDataModel
