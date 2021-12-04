@@ -496,33 +496,38 @@
                 .OrderByDescending(x => x.Created)
                 .FirstOrDefaultAsync();
 
-            if (contractSummary != null && !string.IsNullOrEmpty(contractSummary.ContractSummaryId))
+            if (contractSummary != null && !string.IsNullOrEmpty(contractSummary.ContractSummaryId) && !string.IsNullOrEmpty(contractSummary.FileName))
             {
-                var csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummary.ContractSummaryId).Key);
-                if (csCache != null)
+                // download docu from blob storage via our message consumed by our storage micro svc
+                var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+
+                using var request = client.Create(new
                 {
-                    // download docu from blob storage via our message consumed by our storage micro svc
-                    var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+                    ContainerName = Constants.BlobContainerNames.CallbackDocuments,
+                    BlobName = contractSummary.FileName,
+                });
 
-                    using var request = client.Create(new
-                    {
-                        ContainerName = Constants.BlobContainerNames.CallbackDocuments,
-                        BlobName = contractSummary.FileName,
-                    });
-
-                    var blobResponse = await request.GetResponse<IBlobFileDownloadResponse>();
-
-                    var document = new Document()
-                    {
-                        Name = contractSummary.FileName,
-                        ContractSummaryId = contractSummary.ContractSummaryId,
-                        Content = Convert.ToBase64String(await blobResponse.Message.Data.Value),
-                        ContentType = blobResponse.Message.ContentType,
-                        Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
-                    };
-
-                    return document;
+                Response<IBlobFileDownloadResponse> blobResponse;
+                try
+                {
+                    blobResponse = await request.GetResponse<IBlobFileDownloadResponse>();
                 }
+                catch (Exception ex)
+                {
+                    this.logger.LogError(ex.ToString());
+                    return null;
+                }
+
+                var document = new Document()
+                {
+                    Name = contractSummary.FileName,
+                    ContractSummaryId = contractSummary.ContractSummaryId,
+                    Content = Convert.ToBase64String(await blobResponse.Message.Data.Value),
+                    ContentType = blobResponse.Message.ContentType,
+                    Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
+                };
+
+                return document;
             }
 
             return null;
