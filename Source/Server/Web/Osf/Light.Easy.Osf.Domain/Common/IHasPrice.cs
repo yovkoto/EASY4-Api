@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Extensions;
     using System;
+    using System.Linq;
     using System.Collections.Generic;
 
     public class PriceArray
@@ -15,6 +16,21 @@
             this.Period = contractPeriod;
 
             this.Values = ArrayExtension.Initialize<decimal>(contractPeriod, value);
+        }
+
+        public decimal TotalForPeriod
+        {
+            get
+            {
+                decimal res = 0;
+                if (this.Values != null)
+                    foreach (var v in this.Values)
+                    {
+                        res += v;
+                    }
+
+                return res;
+            }
         }
 
         /// <summary>

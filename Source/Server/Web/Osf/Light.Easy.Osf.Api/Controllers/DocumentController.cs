@@ -620,7 +620,16 @@
 
             res.Lig = output;
 
-            return Ok(new ConfirmSummaryResponseModel() { ContractSummaryId = res.Lig.ContractId, ProcessId = context.GetModel().Id });
+            var response = new ConfirmSummaryResponseModel()
+            {
+                ContractSummaryId = res.Lig.ContractId,
+                ProcessId = context.GetModel().Id
+            };
+
+#if DEBUG
+            response.Result = res;
+#endif
+            return Ok(response);
         }
     }
 }
