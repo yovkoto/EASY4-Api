@@ -11,6 +11,7 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
@@ -205,6 +206,19 @@
                     }
                     products.Add(p);
                 }
+            }
+
+            // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
+            foreach (var p in products)
+            {
+                List<OptionDTO> options = new List<OptionDTO>();
+                foreach (var o in p.Options)
+                {
+                    if (!options.Select(x => x.Id).Contains(o.Id))
+                        options.Add(o);
+                }
+
+                p.Options = options;
             }
 
             return Ok(products);

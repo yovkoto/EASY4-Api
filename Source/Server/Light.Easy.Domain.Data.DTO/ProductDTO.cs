@@ -83,6 +83,9 @@
         public string BrandKey { get; set; }
 
         public int Index { get; set; }
+
+        public List<string> GetOptionIds() =>
+            this.Options == null ? new List<string>() : this.Options.Select(x => x.Id).ToList();
     }
 
     /// <summary>

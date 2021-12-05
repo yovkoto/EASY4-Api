@@ -89,6 +89,7 @@
             this.context = context;
 
             var process = context.Model as ProcessDTO;
+
             List<IEnumerable<ProductDTO>> multiBasketForCrosseling = new List<IEnumerable<ProductDTO>>();
 
             this.result.cs = new cs()
@@ -1178,6 +1179,8 @@
                     Name = source.Name,
                     Price = source.Price
                 });
+
+                result.DebugInformation.Add($"Fee applied {map.SourceId} -> {map.TargetId} with value {source.Price}");
             }
         }
 
