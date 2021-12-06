@@ -31,7 +31,11 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services,
+            definitions: new[]
+            {
+                (typeof(OteloCacheCleanConsumer), typeof(OteloCacheCleanConsumerDefinition))
+            });
 
             services.AddScoped<IPortfolioService, PortfolioService>();
             services.AddScoped<IBrandContainerService, OteloBrandService>();

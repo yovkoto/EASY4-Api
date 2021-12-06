@@ -20,11 +20,5 @@
     <ProjectReference Include="..\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Messaging\Messages\" />
-    <Folder Include="Messaging\Consumers\" />
-    <Folder Include="Messaging\Sagas\" />
-  </ItemGroup>
-
 
 </Project>

@@ -1,19 +1,17 @@
-﻿namespace Light.Easy.Cable.Web.Messaging.Sagas
+﻿namespace Light.Easy.Cable.Web.Messaging
 {
     using AutoMapper;
     using Automatonymous;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
-    using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
 
-    public class OrderState : SagaStateMachineInstance, ISagaVersion
+    public class OrderState : SagaStateMachineInstance
     {
         public string CurrentState { get; set; }
 
@@ -28,8 +26,6 @@
         public List<byte[]> Pdfs { get; set; }
 
         public List<string> PdfFileNames { get; set; }
-
-        public int Version { get; set; }
     }
 
 
@@ -45,23 +41,21 @@
 
             InstanceState(x => x.CurrentState);
 
-            Event(() => OrderStartRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
+            Event(() => this.OrderStartRequest, x =>
+            {
+                x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
 
-            //Event(() => this.OrderStartRequest, x =>
-            //{
-            //    x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
-
-            //    x.SetSagaFactory(context =>
-            //    {
-            //        return new OrderState
-            //        {
-            //            CorrelationId = context.Message.CorrelationId,
-            //            OperationContext = context.Message.OperationContext,
-            //            Pdfs = new List<byte[]>(),
-            //            PdfFileNames = new List<string>()
-            //        };
-            //    });
-            //});
+                x.SetSagaFactory(context =>
+                {
+                    return new OrderState
+                    {
+                        CorrelationId = context.Message.CorrelationId,
+                        OperationContext = context.Message.OperationContext,
+                        Pdfs = new List<byte[]>(),
+                        PdfFileNames = new List<string>()
+                    };
+                });
+            });
 
             Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {

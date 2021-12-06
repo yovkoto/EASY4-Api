@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
+﻿namespace Light.Easy.Cable.Web.Messaging
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Messaging.Responses;

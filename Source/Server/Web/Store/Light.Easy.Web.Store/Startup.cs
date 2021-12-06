@@ -31,7 +31,7 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services, null, new List<Type>() { typeof(PortfolioStateMachine), typeof(AvailabilityStateMachine) });
 
             // services.AddAutoMapperProfile(Assembly.GetExecutingAssembly());
 
@@ -48,6 +48,8 @@
             services.AddScoped<IContractRepository, ContractRepository>();
             services.AddScoped<ICustomerRepository, CustomerRepository>();
 
+            services.AddSingleton<ISagaRepository<PortfolioBusRequest>, InMemorySagaRepository<PortfolioBusRequest>>();
+            services.AddSingleton<ISagaRepository<AvailabilityState>, InMemorySagaRepository<AvailabilityState>>();
         }
     }
 }

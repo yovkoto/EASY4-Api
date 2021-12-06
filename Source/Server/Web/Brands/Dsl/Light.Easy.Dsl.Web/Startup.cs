@@ -19,7 +19,13 @@ namespace Light.Easy.Dsl.Web
         {
             services.Configure<DslSettings>(this.configuration.GetSection(nameof(DslSettings)));
 
-            this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(AvailabilityProfile));
+            this.ConfigureServicesBase(services,
+                profileAssemblyMarkerTypes: typeof(AvailabilityProfile),
+                consumers: new[] { typeof(AvailabilityDslRequestConsumer) },
+                definitions: new[]
+                {
+                    (typeof(DslCacheCleanConsumer), typeof(DslCacheCleanConsumerDefinition))
+                });
 
             services.AddScoped<IAvailabilityService, DslService>();
         }

@@ -1,11 +1,10 @@
-﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
+﻿namespace Light.Easy.Cable.Web.Messaging
 {
     using AutoMapper;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Domain.Response;
-    using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;

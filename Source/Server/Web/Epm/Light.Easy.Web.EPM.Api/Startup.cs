@@ -29,7 +29,9 @@ namespace Light.Easy.Web.EPM.Api
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services);
+            this.ConfigureServicesBase(services, new List<Type>
+            {
+            });
 
             services
                 .AddSqlServerDb<EpmDbContext, EpmDbContext>()

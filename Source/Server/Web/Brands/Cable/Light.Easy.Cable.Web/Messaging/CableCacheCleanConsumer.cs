@@ -1,4 +1,4 @@
-namespace Light.Easy.Cable.Web.Messaging.Consumers
+namespace Light.Easy.Cable.Web.Messaging
 {
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;

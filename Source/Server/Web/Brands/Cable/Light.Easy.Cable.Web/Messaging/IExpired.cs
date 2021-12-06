@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Cable.Web.Messaging.Messages
+﻿namespace Light.Easy.Cable.Web.Messaging
 {
     using System;
 

@@ -39,7 +39,7 @@
                 Authorization = Request.Headers["Authorization"]
             };
 
-            await this.bus.Publish<Messaging.Messages.IOrderStartRequestMessage>(new
+            await this.bus.Publish<Messaging.IOrderStartRequestMessage>(new
             {
                 OperationContext = context,
                 CorrelationId = NewId.NextGuid()

@@ -7,18 +7,19 @@
   <ItemGroup>
     <Compile Remove="Consumer\**" />
     <Compile Remove="NewFolder\**" />
-    <Compile Remove="State\Schedule\**" />
     <EmbeddedResource Remove="Consumer\**" />
     <EmbeddedResource Remove="NewFolder\**" />
-    <EmbeddedResource Remove="State\Schedule\**" />
     <None Remove="Consumer\**" />
     <None Remove="NewFolder\**" />
-    <None Remove="State\Schedule\**" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\Light.Easy.Domain.Messaging.Abstractions\Light.Easy.Domain.Messaging.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="State\Schedule\" />
   </ItemGroup>
 
 </Project>
