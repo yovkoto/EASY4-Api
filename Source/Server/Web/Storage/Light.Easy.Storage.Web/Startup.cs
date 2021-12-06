@@ -6,7 +6,6 @@ namespace Light.Easy.Storage.Web
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Domain.Web;
-    using Light.Easy.Storage.BusinessLogic;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -24,7 +23,7 @@ namespace Light.Easy.Storage.Web
         {
             services.Configure<BlobStorageSettings>(this.configuration.GetSection(nameof(BlobStorageSettings)));
 
-            this.ConfigureServicesBase(services, new Type[] { typeof(BlobFileUploadRequestConsumer), typeof(BlobFileDownloadRequestConsumer) });
+            this.ConfigureServicesBase(services);
 
             services.AddScoped<IStorageService, StorageService>();
 

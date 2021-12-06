@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Storage.BusinessLogic
+﻿namespace Light.Easy.Storage.Web.Messaging
 {
     using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;

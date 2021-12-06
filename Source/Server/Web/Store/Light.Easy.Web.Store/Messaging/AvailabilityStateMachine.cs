@@ -31,8 +31,10 @@
         Guid CorrelationId { get; set; }
     }
 
-    public class AvailabilityState : SagaStateMachineInstance
+    public class AvailabilityState : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {
+        public int Version { get; set; }
+
         public string CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }

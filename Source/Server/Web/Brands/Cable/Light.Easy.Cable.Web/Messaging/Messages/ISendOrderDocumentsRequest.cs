@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Cable.Web.Messaging
+﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;

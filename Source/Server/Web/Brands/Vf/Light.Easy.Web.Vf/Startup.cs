@@ -23,11 +23,7 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services,
-            definitions: new[]
-            {
-                (typeof(VfCacheCleanConsumer), typeof(VfCacheCleanConsumerDefinition))
-            });
+            this.ConfigureServicesBase(services);
 
             services.AddScoped<IPortfolioService, PortfolioService>();
             services.AddScoped<IStoreWebService, StoreWebService>();
