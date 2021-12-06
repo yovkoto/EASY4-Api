@@ -984,6 +984,12 @@
                         // 2021-12-05 sm if the sum of all months equals 0 then remove them
                         if (o.Prices != null && o.Prices.TotalForPeriod == 0)
                             o.PriceInfo.SlidingPrice = null;
+
+                        // 2021-12-06 sm 
+                        if (o.PriceInfo.OneTimeTotalIncTax == null && o.PriceInfo.SlidingPrice == null)
+                        {
+                            o.PriceInfo.OneTimeTotalIncTax = 0;
+                        }
                     }
 
                 var hw = target.GetHardware();

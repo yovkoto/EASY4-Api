@@ -627,7 +627,7 @@
             };
 
 #if DEBUG
-            response.Result = res;
+            //response.Result = res;
 #endif
             return Ok(response);
         }
