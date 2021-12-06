@@ -1,9 +1,10 @@
-﻿namespace Light.Easy.Cable.Web.Messaging
+﻿namespace Light.Easy.Cable.Web.Messaging.Sagas
 {
     using AutoMapper;
     using Automatonymous;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
+    using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
@@ -44,21 +45,23 @@
 
             InstanceState(x => x.CurrentState);
 
-            Event(() => this.OrderStartRequest, x =>
-            {
-                x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
+            Event(() => OrderStartRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
 
-                x.SetSagaFactory(context =>
-                {
-                    return new OrderState
-                    {
-                        CorrelationId = context.Message.CorrelationId,
-                        OperationContext = context.Message.OperationContext,
-                        Pdfs = new List<byte[]>(),
-                        PdfFileNames = new List<string>()
-                    };
-                });
-            });
+            //Event(() => this.OrderStartRequest, x =>
+            //{
+            //    x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
+
+            //    x.SetSagaFactory(context =>
+            //    {
+            //        return new OrderState
+            //        {
+            //            CorrelationId = context.Message.CorrelationId,
+            //            OperationContext = context.Message.OperationContext,
+            //            Pdfs = new List<byte[]>(),
+            //            PdfFileNames = new List<string>()
+            //        };
+            //    });
+            //});
 
             Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {
