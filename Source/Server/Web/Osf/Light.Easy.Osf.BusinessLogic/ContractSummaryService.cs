@@ -1198,7 +1198,6 @@
             IOsfOrder order,
             string productKey,
             OsfPropertyMap map) { 
-            
         }
 
         private void ApplyDiscount(IOsfContainer container,
@@ -1238,6 +1237,7 @@
                         var epm = this.containerCache.Hardware
                             .Where(x => x.Id == product.Hardware[0].Id)
                             .FirstOrDefault();
+
                         if (pcat != null && prod.Count() > 0)
                         {
                             var option = this.InitializeOption(container);
@@ -1572,9 +1572,16 @@
                             ip.PriceInfo.Type = EPriceType.OneTime;
                         }
                     }
+
+                    // 2021-12-06 sm add option with sliding price depending on the sliding_calculator
+                    if (pcat.IsOptionDiscountSliding)
+                    {
+                        (new PriceMapper()).Apply(pcat, item);
+                    }
                 }
             }
         }
+
 
         /// <summary>
         /// will overwrite the prices for cable depending ont specified fields in pcat
@@ -1649,6 +1656,57 @@
             CultureInfo provider = new CultureInfo("de-DE");
 
             return decimal.Parse(value, styles, provider);
+        }
+    }
+
+    public class PriceMapper
+    {
+        public void Apply(Domain.PCat.Product pcat,
+            object item)
+        {
+            if (item is IOsfOption)
+            {
+                this.ApplyOption(item as IOsfOption, pcat);
+            }
+        }
+
+        void InitOnetime(IOsfWithPrice item)
+        {
+            if (item.PriceInfo == null)
+                item.PriceInfo = new PriceInfoType()
+                {
+                    Type = EPriceType.OneTime
+                };
+        }
+
+        void InitMonthly(IOsfWithPrice item, int period)
+        {
+            if (item.PriceInfo == null)
+                item.PriceInfo = new PriceInfoType()
+                {
+                    Type = EPriceType.Monthly,
+
+                };
+
+            if (item.Prices == null)
+                item.Prices = new PriceArray(period);
+        }
+
+        void ApplyOption(IOsfOption option, Domain.PCat.Product pcat)
+        {
+            if (pcat.IsOptionDiscountSliding)
+            {
+                this.InitMonthly(option as IOsfWithPrice, pcat.SlidingCalculatorNumber);
+                ApplyOptionDiscountMonthly(option, pcat);
+            }
+        }
+
+        void ApplyOptionDiscountMonthly(IOsfWithPrice option, Domain.PCat.Product pcat)
+        {
+            for (int i = 0; i < pcat.SlidingCalculatorNumber; i++)
+            {
+                option.Prices.Values[i] = -Math.Abs(pcat.MafDiscount);
+            }
         }
     }
 

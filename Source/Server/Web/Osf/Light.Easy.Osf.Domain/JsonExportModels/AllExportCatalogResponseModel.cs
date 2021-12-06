@@ -4,6 +4,7 @@ namespace Light.Easy.Osf.Domain.PCat
     using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Extensions;
 
     public partial class AllExportCatalogResponseModel
     {
@@ -317,6 +318,28 @@ namespace Light.Easy.Osf.Domain.PCat
         /// </summary>
         [JsonProperty("price_repeated")]
         public string PriceRepeated { get; set; }
+
+        [JsonIgnore]
+        public bool IsOptionDiscountSliding
+        {
+            get
+            {
+                if (this.MafDiscount > 0 && this.SlidingCalculator.IsNumeric())
+                {
+                    return true;
+                }
+
+                return false;
+            }
+        }
+
+        public int SlidingCalculatorNumber
+        {
+            get 
+            {
+                return int.Parse(this.SlidingCalculator);    
+            }
+        }
     }
 
     class SingleOrArrayConverter<T> : JsonConverter
