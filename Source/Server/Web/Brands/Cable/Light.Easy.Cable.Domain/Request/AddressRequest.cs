@@ -4,9 +4,9 @@
 
     public class AddressRequest : CableBaseRequest
     {
-        public AddressRequest(OperationContext context)
+        public AddressRequest(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {
-            var model = context.Model as Easy.Domain.Shared.Models.Address;
+            var model = context.model;
             this.Operation = context;
             this.Url = $"/serviceaddresses?zipcode={model.Zip}&street={model.Street}&houseNumber={model.Nr}&city={model.City}";
         }

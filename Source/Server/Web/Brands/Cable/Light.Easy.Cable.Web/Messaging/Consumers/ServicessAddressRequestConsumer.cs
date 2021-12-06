@@ -8,7 +8,6 @@
     public class ServicessAddressRequestConsumer : IConsumer<IServicesAddressRequest>
     {
         private readonly ICableService cableService;
-        private readonly IBus bus;
 
         public ServicessAddressRequestConsumer(ICableService cableService)
         {

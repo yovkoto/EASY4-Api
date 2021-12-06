@@ -21,7 +21,7 @@
             this.PdfFileNames = new List<string>();
         }
 
-        public string CurrentState { get; set; }
+        public int CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }
 
@@ -49,7 +49,7 @@
             this.logger = logger;
             this.mapper = mapper;
 
-            InstanceState(x => x.CurrentState);
+            InstanceState(x => x.CurrentState, Started);
 
             Event(() => ServicesAddressRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
 
@@ -64,6 +64,7 @@
                 When(this.ServicesAddressRequest)
                 .Then(x =>
                 {
+                    x.Instance.CorrelationId = x.Data.CorrelationId;
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
                 }),
                 When(this.OrderStartRequest)

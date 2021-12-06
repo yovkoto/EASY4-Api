@@ -9,7 +9,7 @@
 
     public interface ICableService : IBrandContainerService
     {
-        ServiceAddresses GetAddress(OperationContext context);
+        ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context);
         ApiPortfolio GetPortfolio(OperationContext context);
         Marketability GetMarketability(OperationContext context);
         DocumentDTO ContractSummary(OperationContext context);

@@ -30,21 +30,22 @@
         }
 
         [HttpGet("[action]/{processId}")] ///legacy/serviceaddresses/{processIdGuid}
-        public async Task<ActionResult> ServiceAddresses([FromRoute] Guid processId, [FromQuery] Address model)
+        public async Task<ActionResult> ServiceAddresses([FromRoute] Guid processId, [FromQuery] Easy.Domain.Shared.Models.Address model)
         {
             var client = this.bus.CreateRequestClient<IServicesAddressRequest>();
 
             using var request = client.Create(new
             {
                 CorellationId = processId,
-                OperationContext = new OperationContextTyped<Address>()
+                OperationContext = new OperationContextTyped<Easy.Domain.Shared.Models.Address>()
                 {
                     Id = processId,
                     Data = new OperationData()
                     {
                         Authorization = Request.Headers["Authorization"]
                     },
-                    Model = model
+                    //Model = model,
+                    model = model
                 }
             });
 
