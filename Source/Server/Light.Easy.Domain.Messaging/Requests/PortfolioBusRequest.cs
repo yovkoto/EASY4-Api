@@ -12,8 +12,10 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
 
-    public class BusRequest : SagaStateMachineInstance
+    public class BusRequest : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {
+        public int Version { get; set; }
+
         public int CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }
@@ -23,7 +25,7 @@
         public object Target { get; set; }
     }
 
-    public class PortfolioBusRequest : BusRequest, SagaStateMachineInstance, IBusOperation
+    public class PortfolioBusRequest : BusRequest, SagaStateMachineInstance, IBusOperation, MassTransit.Saga.ISagaVersion
     {
         public Dictionary<string, BrandDTO> Brands { get; set; } = new Dictionary<string, BrandDTO>();
 

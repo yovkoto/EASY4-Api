@@ -15,8 +15,10 @@
     using System.Threading.Tasks;
     using System.Net.Http;
 
-    public class EposState : SagaStateMachineInstance
+    public class EposState : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {
+        public int Version { get; set; }
+
         public string CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }

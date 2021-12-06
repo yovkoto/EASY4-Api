@@ -37,9 +37,7 @@ namespace WebTesterMvc
                            .AllowCredentials();
                 }));
 
-            this.ConfigureServicesBase(services, new List<Type> {
-                typeof(PortfolioDeliveryConsumer)
-            });
+            this.ConfigureServicesBase(services);
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

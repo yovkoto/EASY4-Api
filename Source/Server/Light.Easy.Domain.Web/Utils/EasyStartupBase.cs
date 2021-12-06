@@ -39,6 +39,7 @@
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Web.Filters;
     using Newtonsoft.Json.Converters;
+    using MassTransit.Definition;
 
     public class EasyStartupBase
     {
@@ -53,11 +54,7 @@
             this.env = env;
         }
 
-        protected void ConfigureServicesBase(IServiceCollection services,
-            IEnumerable<Type> consumers = null,
-            IEnumerable<Type> stateMachines = null,
-            IEnumerable<(Type consumer, Type definition)> definitions = null,
-            params Type[] profileAssemblyMarkerTypes)
+        protected void ConfigureServicesBase(IServiceCollection services, params Type[] profileAssemblyMarkerTypes)
         {
             // inject the configuration directly
             services.AddSingleton(this.configuration);
@@ -84,10 +81,7 @@
 
             if (ContainerContext.Current.Configuration.UseBus)
             {
-                this.AddMessaging(services,
-                    consumers,
-                    stateMachines,
-                    definitions);
+                this.AddMessaging(services);
             }
 
             //services.Configure<CookiePolicyOptions>(options =>
@@ -190,35 +184,69 @@
             services.AddHealthChecks().AddCheck<Utils.HealthChecks.RedisHealthCheck>("redis_health_check");
         }
 
-        public void AddMessaging(IServiceCollection services, IEnumerable<Type> consumers, IEnumerable<Type> stateMachines,
-            IEnumerable<(Type consumer, Type definition)> definitions = null)
+        public void AddMessaging(IServiceCollection services)
         {
             services
                 .AddMassTransit(mt =>
                 {
                     Log.Logger.Information($"Configure bus for: {ContainerContext.Current.Configuration.AppKey}");
 
-                    if (consumers != null)
+                    //if (consumers != null)
+                    //{
+                    //    consumers.ForEach(c => mt.AddConsumer(c));
+                    //}
+
+                    //if (stateMachines != null)
+                    //{
+                    //    stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
+                    //}
+
+                    //if (definitions != null)
+                    //{
+                    //    definitions.ForEach(d => mt.AddConsumer(d.consumer, d.definition));
+                    //}
+
+                    // mt.SetInMemorySagaRepositoryProvider();
+
+                    mt.SetRedisSagaRepositoryProvider(configurator =>
                     {
-                        consumers.ForEach(c => mt.AddConsumer(c));
+                        var hosts = ContainerContext.Current.Configuration.Global.Cache.Connection.Url.Split(':');
+                        configurator.DatabaseConfiguration(new StackExchange.Redis.ConfigurationOptions()
+                        {
+                            Password = ContainerContext.Current.Configuration.Global.Cache.Connection.Password,
+                            EndPoints = { { hosts[0], int.Parse(hosts[1]) } },
+                            Ssl = false,
+                            AbortOnConnectFail = true,
+                            SyncTimeout = 7000,
+                        });
+                    });
+
+                    IMessageDataRepository messageDataRepository = null;
+
+                    if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
+                    {
+                        messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+                    }
+                    else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
+                    {
+                        messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
                     }
 
-                    if (stateMachines != null)
-                    {
-                        stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
-                    }
+                    services.AddSingleton(messageDataRepository);
 
-                    if (definitions != null)
-                    {
-                        definitions.ForEach(d => mt.AddConsumer(d.consumer, d.definition));
-                    }
+                    var entryAssembly = Assembly.GetEntryAssembly();
 
-                    mt.AddBus(context => this.ConfigureBus(services, context, consumers));
+                    mt.AddConsumers(entryAssembly);
+                    mt.AddSagaStateMachines(entryAssembly);
+                    mt.AddSagas(entryAssembly);
+                    mt.AddActivities(entryAssembly);
 
-                    mt.SetInMemorySagaRepositoryProvider();
+                    mt.AddBus(context => this.ConfigureBus(services, context));
+
+                    // mt.SetEndpointNameFormatter(new DefaultEndpointNameFormatter(true));
                 });
 
-            services.AddMassTransitHostedService();
+            services.AddMassTransitHostedService(true);
         }
 
         public void AddCache(IServiceCollection services)
@@ -247,22 +275,8 @@
             services.AddScoped<ICache, Cache>();
         }
 
-        private IBusControl ConfigureBus(IServiceCollection services,
-            IBusRegistrationContext context,
-            IEnumerable<Type> consumers)
+        private IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
         {
-            // init messagedata repo
-            IMessageDataRepository messageDataRepository = null;
-
-            if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.InMemory)
-            {
-                messageDataRepository = new RedisMessageDataRepository(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-            }
-            else if (ContainerContext.Current.Configuration.Global.Bus.MessageData.Type == EMessageDataType.AzureBlob)
-            {
-                messageDataRepository = new AzureStorageMessageDataRepository(ContainerContext.Current.Configuration.Global.Bus.MessageData.ConString, ContainerContext.Current.Configuration.Global.Bus.MessageData.ContainerName);
-            }
-
             IBusControl bus = null;
             if (ContainerContext.Current.Configuration.Global.Bus.BrokerType == EBrokerType.Rabbit)
             {
@@ -273,10 +287,7 @@
                         x.SetEntityName("internal.post.transaction");
                     });
 
-                    if (messageDataRepository != null)
-                    {
-                        rmq.UseMessageData(messageDataRepository);
-                    }
+                    rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
 
                     rmq.Host(ContainerContext.Current.Configuration.Global.Bus.Connection.Url, host =>
                     {
@@ -288,21 +299,22 @@
                     // rmq.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context); // we dont need
                     rmq.UseHealthCheck(context);
 
-                    if (consumers != null)
-                    {
-                        consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
-                        {
-                            // endpoint.UseRawJsonSerializer(); // not working please remove this line
+                    //if (consumers != null)
+                    //{
+                    //    consumers.ForEach(consumer => rmq.ReceiveEndpoint(consumer.FullName, endpoint =>
+                    //    {
+                    //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
-                            endpoint.RethrowFaultedMessages();
+                    //        endpoint.RethrowFaultedMessages();
 
-                            endpoint.ConfigureConsumer(context, consumer);
-                        }));
-                    }
+                    //        endpoint.ConfigureConsumer(context, consumer);
+                    //    }));
+                    //}
 
                     rmq.UseDelayedMessageScheduler();
                     rmq.Lazy = true;
                     rmq.UseInMemoryOutbox();
+
                     rmq.ConfigureEndpoints(context);
                 });
             }
@@ -315,10 +327,7 @@
                         x.SetEntityName("createtransaction");
                     });
 
-                    if (messageDataRepository != null)
-                    {
-                        asb.UseMessageData(messageDataRepository);
-                    }
+                    asb.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
 
                     AzureActiveDirectoryTokenProvider.AuthenticationCallback authCallback = async (audience, authority, state) =>
                     {
@@ -346,17 +355,17 @@
                     // cfg.UseConsumeFilter(typeof(ConsumerAuthHeaderFilter<>), context);
                     asb.UseHealthCheck(context);
 
-                    if (consumers != null)
-                    {
-                        consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
-                        {
-                            // endpoint.UseRawJsonSerializer(); // not working please remove this line
+                    //if (consumers != null)
+                    //{
+                    //    consumers.ForEach(consumer => asb.ReceiveEndpoint(consumer.FullName, endpoint =>
+                    //    {
+                    //        // endpoint.UseRawJsonSerializer(); // not working please remove this line
 
-                            endpoint.RethrowFaultedMessages();
+                    //        endpoint.RethrowFaultedMessages();
 
-                            endpoint.ConfigureConsumer(context, consumer);
-                        }));
-                    }
+                    //        endpoint.ConfigureConsumer(context, consumer);
+                    //    }));
+                    //}
 
                     asb.UseServiceBusMessageScheduler();
 
