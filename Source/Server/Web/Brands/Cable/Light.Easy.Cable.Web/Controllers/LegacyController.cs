@@ -3,8 +3,10 @@
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
+    using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -19,29 +21,36 @@
     public class LegacyController : ApiController
     {
         private readonly ICableService cableService;
+        private readonly IBus bus;
 
-        public LegacyController(ICableService cableService)
+        public LegacyController(ICableService cableService, IBus bus)
         {
             this.cableService = cableService;
+            this.bus = bus;
         }
 
-        [HttpGet("[action]")] ///legacy/serviceaddresses
-        public ActionResult ServiceAddresses([FromQuery] Light.Easy.Cable.Domain.Model.Address model)
+        [HttpGet("[action]/{processId}")] ///legacy/serviceaddresses/{processIdGuid}
+        public async Task<ActionResult> ServiceAddresses([FromRoute] Guid processId, [FromQuery] Address model)
         {
-            var res = this.cableService.GetAddress(new OperationContext()
+            var client = this.bus.CreateRequestClient<IServicesAddressRequest>();
+
+            using var request = client.Create(new
             {
-                Model = model
+                CorellationId = processId,
+                OperationContext = new OperationContextTyped<Address>()
+                {
+                    Id = processId,
+                    Data = new OperationData()
+                    {
+                        Authorization = Request.Headers["Authorization"]
+                    },
+                    Model = model
+                }
             });
 
-            if (res == null)
-            {
-                return BadRequest(); // Here is one return type
-            }
-            if (res.Error?.ApiError != null)
-            {
-                return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
-            }
-            return Ok(res.serviceAddresses);
+            Response<IServicesAddressResponse> addrResponse = await request.GetResponse<IServicesAddressResponse>();
+
+            return Ok(addrResponse.Message.ServiceAddresses);
         }
 
         [HttpGet("[action]")] ///legacy/portfolio

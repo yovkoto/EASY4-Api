@@ -168,8 +168,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Storage.Azu
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Storage.Azure.BusinessLogic", "Core\Storage\Light.Easy.Core.Storage.Azure.BusinessLogic\Light.Easy.Core.Storage.Azure.BusinessLogic.csproj", "{A43A4EA4-B74A-4DE3-AD0F-5EEF255AF5FF}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Storage.BusinessLogic", "Web\Storage\Light.Easy.Storage.BusinessLogic\Light.Easy.Storage.BusinessLogic.csproj", "{BB034373-EF18-4158-8313-A6DF3657A8CA}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "DemoData", "Tester\DemoData\DemoData.csproj", "{5C721EAB-0FD2-4E72-91EC-4EE5B5BBD625}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConsoleTester", "Tester\ConsoleTester\ConsoleTester.csproj", "{C76994CF-3C2A-45DF-A3FD-A48F070160B4}"
@@ -225,11 +223,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Osf",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Osf.DataAccess.Abstractions", "Web\Osf\Light.Easy.Osf.DataAccess.Abstractions\Light.Easy.Osf.DataAccess.Abstractions.csproj", "{6ED6032A-1341-41A9-A0A5-74554AA92618}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Core.Cache.DataAccess", "Core\Cache\Light.Easy.Core.Cache.DataAccess\Light.Easy.Core.Cache.DataAccess.csproj", "{597A13E5-A634-4FFC-BEE8-4B4C665AC5D8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Cache.DataAccess", "Core\Cache\Light.Easy.Core.Cache.DataAccess\Light.Easy.Core.Cache.DataAccess.csproj", "{597A13E5-A634-4FFC-BEE8-4B4C665AC5D8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cache", "Cache", "{5FF879BC-3CDB-450D-AEF3-7512FA1FF84B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Core.Cache.DataAccess.Abstractions", "Core\Cache\Light.Easy.Core.Cache.DataAccess.Abstractions\Light.Easy.Core.Cache.DataAccess.Abstractions.csproj", "{D064B8D6-324A-4C80-9A28-E782E3AD9A93}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Cache.DataAccess.Abstractions", "Core\Cache\Light.Easy.Core.Cache.DataAccess.Abstractions\Light.Easy.Core.Cache.DataAccess.Abstractions.csproj", "{D064B8D6-324A-4C80-9A28-E782E3AD9A93}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -473,10 +471,6 @@ Global
 		{A43A4EA4-B74A-4DE3-AD0F-5EEF255AF5FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A43A4EA4-B74A-4DE3-AD0F-5EEF255AF5FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A43A4EA4-B74A-4DE3-AD0F-5EEF255AF5FF}.Release|Any CPU.Build.0 = Release|Any CPU
-		{BB034373-EF18-4158-8313-A6DF3657A8CA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{BB034373-EF18-4158-8313-A6DF3657A8CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{BB034373-EF18-4158-8313-A6DF3657A8CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{BB034373-EF18-4158-8313-A6DF3657A8CA}.Release|Any CPU.Build.0 = Release|Any CPU
 		{5C721EAB-0FD2-4E72-91EC-4EE5B5BBD625}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{5C721EAB-0FD2-4E72-91EC-4EE5B5BBD625}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5C721EAB-0FD2-4E72-91EC-4EE5B5BBD625}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -644,7 +638,6 @@ Global
 		{FE10252B-BF88-4286-BEC8-F4E07718DF88} = {6C324A06-D5D0-4C94-A701-85B175F6273C}
 		{1BA846F2-6C73-4269-AC0C-F29BB298A22B} = {6C324A06-D5D0-4C94-A701-85B175F6273C}
 		{A43A4EA4-B74A-4DE3-AD0F-5EEF255AF5FF} = {6C324A06-D5D0-4C94-A701-85B175F6273C}
-		{BB034373-EF18-4158-8313-A6DF3657A8CA} = {755B1354-1860-4FE3-8DEA-45808F15858A}
 		{5C721EAB-0FD2-4E72-91EC-4EE5B5BBD625} = {A3E2DF60-8564-4077-BD6E-7AA11EE7CB7E}
 		{C76994CF-3C2A-45DF-A3FD-A48F070160B4} = {A3E2DF60-8564-4077-BD6E-7AA11EE7CB7E}
 		{36CA6B10-413E-45BC-A22C-80828783ED05} = {CF4F3037-D411-4234-AD43-0113C1F88E9C}
