@@ -15,13 +15,19 @@
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
     {
+        public OrderState()
+        {
+            this.Pdfs = new List<byte[]>();
+            this.PdfFileNames = new List<string>();
+        }
+
         public string CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }
 
         public Guid? ExpirationTokenId { get; set; }
 
-        public EasyPrincipal Principal { get; internal set; }
+        public string AuthToken { get; internal set; }
 
         public OperationContextTyped<ProcessDTO> OperationContext { get; internal set; }
 
@@ -45,23 +51,9 @@
 
             InstanceState(x => x.CurrentState);
 
+            Event(() => ServicesAddressRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
+
             Event(() => OrderStartRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
-
-            //Event(() => this.OrderStartRequest, x =>
-            //{
-            //    x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
-
-            //    x.SetSagaFactory(context =>
-            //    {
-            //        return new OrderState
-            //        {
-            //            CorrelationId = context.Message.CorrelationId,
-            //            OperationContext = context.Message.OperationContext,
-            //            Pdfs = new List<byte[]>(),
-            //            PdfFileNames = new List<string>()
-            //        };
-            //    });
-            //});
 
             Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {
@@ -69,12 +61,13 @@
             });
 
             Initially(
-                When(this.OrderStartRequest)
-                .Then(x => // get the Principal From Passed Token
+                When(this.ServicesAddressRequest)
+                .Then(x =>
                 {
-                    x.Instance.Principal = EasyPrincipal.FromToken(x.Data.OperationContext.Data.Authorization);
-                })
-                .Then(x => this.logger.LogInformation($"booking by: {x.Instance.Principal.Identity.Name}"))
+                    x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
+                }),
+                When(this.OrderStartRequest)
+                .Then(x => this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(x.Instance.AuthToken).Identity.Name}"))
                 .PublishAsync(x => x.Init<ISendOrderDocumentsRequest>(new
                 {
                     CorrelationId = x.Instance.CorrelationId,
@@ -109,8 +102,12 @@
 
         public State Started { get; private set; }
 
+        public Event<IServicesAddressRequest> ServicesAddressRequest { get; private set; }
+
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
+
         public Event<IExpired> Expired { get; private set; }
+
         public Event<ISendOrderDocumentsResponse> PdfRecieved { get; private set; }
 
         public Schedule<OrderState, IExpired> ProcessExpired { get; private set; }
