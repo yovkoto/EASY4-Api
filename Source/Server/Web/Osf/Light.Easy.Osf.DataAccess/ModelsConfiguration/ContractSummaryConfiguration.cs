@@ -20,6 +20,10 @@
 
             builder.Property(x => x.FileName).HasColumnType("varchar(260)");
 
+            builder.Property(x => x.Request).HasColumnType("varchar(max)");
+            builder.Property(x => x.Response).HasColumnType("varchar(max)");
+            builder.Property(x => x.Callback).HasColumnType("varchar(max)");
+
             builder.Property(x => x.Created).HasDefaultValueSql("getdate()");
         }
     }

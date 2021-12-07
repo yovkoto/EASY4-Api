@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
 {
     using AutoMapper;
+    using Newtonsoft.Json;
     using System;
 
     public class ContractSummaryEntityProfile : Profile
@@ -13,6 +14,9 @@
                 .ForMember(dst => dst.ContractSummaryId, src => src.MapFrom(s => s.ContractSummaryId))
                 .ForMember(dst => dst.ArchivedContractSummaryId, src => src.MapFrom(s => s.ArchivedContractSummaryId))
                 .ForMember(dst => dst.FileName, src => src.MapFrom(s => s.FileName))
+                .ForMember(dst => dst.Request, src => src.MapFrom(s => JsonConvert.SerializeObject(s.RequestToLig)))
+                .ForMember(dst => dst.Response, src => src.MapFrom(s => s.ResponseFromLig))
+                .ForMember(dst => dst.Callback, src => src.MapFrom(s => s.ResponseFromLigCallback))
                 .ForMember(dst => dst.Created, src => src.MapFrom(s => DateTime.Now));
 
         }

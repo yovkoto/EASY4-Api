@@ -27,6 +27,9 @@ namespace Light.Easy.Migrations.Osf.Migrations
                     b.Property<string>("ArchivedContractSummaryId")
                         .HasColumnType("varchar(30)");
 
+                    b.Property<string>("Callback")
+                        .HasColumnType("varchar(max)");
+
                     b.Property<DateTime>("Created")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
@@ -37,6 +40,12 @@ namespace Light.Easy.Migrations.Osf.Migrations
 
                     b.Property<string>("ProcessId")
                         .HasColumnType("varchar(36)");
+
+                    b.Property<string>("Request")
+                        .HasColumnType("varchar(max)");
+
+                    b.Property<string>("Response")
+                        .HasColumnType("varchar(max)");
 
                     b.Property<string>("VoId")
                         .HasColumnType("varchar(8)");

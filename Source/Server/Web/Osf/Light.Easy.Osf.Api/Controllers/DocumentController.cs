@@ -561,7 +561,7 @@
             await this.cache.SetObjectAsync(csCache.Key, csCache);
 
             // Transfer Cache to Db to save the ArchivedContractSummaryId
-            await this.ligService.CsCacheSaveToDb(context.model.ContractSummaryId);
+            await this.ligService.CsCachePersistToDb(context.model.ContractSummaryId);
 
             await this.cache.RemoveAsync(csCache.Key);
 
