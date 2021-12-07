@@ -22,7 +22,7 @@
 
         public async Task Consume(ConsumeContext<IAvailabilityCableRequest> context)
         {
-            var res = this.cableService.GetAddress(new Easy.Domain.Security.OperationContext()
+            var res = this.cableService.GetAddress(new Easy.Domain.Security.OperationContextTyped<Easy.Domain.Shared.Models.Address>()
             {
                 Model = new Easy.Domain.Shared.Models.Address()
                 {

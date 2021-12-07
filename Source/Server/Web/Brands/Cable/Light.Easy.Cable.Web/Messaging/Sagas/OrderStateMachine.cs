@@ -2,8 +2,6 @@
 {
     using AutoMapper;
     using Automatonymous;
-    using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -21,7 +19,7 @@
             this.PdfFileNames = new List<string>();
         }
 
-        public string CurrentState { get; set; }
+        public int CurrentState { get; set; }
 
         public Guid CorrelationId { get; set; }
 
@@ -36,6 +34,8 @@
         public List<string> PdfFileNames { get; set; }
 
         public int Version { get; set; }
+
+        public string ServicessAddressId { get; set; }
     }
 
 
@@ -49,9 +49,10 @@
             this.logger = logger;
             this.mapper = mapper;
 
-            InstanceState(x => x.CurrentState);
+            InstanceState(x => x.CurrentState, Started);
 
             Event(() => ServicesAddressRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
+            Event(() => ServicesAddressResponse, x => x.CorrelateById(context => context.Message.CorrelationId));
 
             Event(() => OrderStartRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
 
@@ -62,9 +63,17 @@
 
             Initially(
                 When(this.ServicesAddressRequest)
-                .Then(x =>
+                .Then(x => // save the auth token for using when we need the user
                 {
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
+                }),
+                When(this.ServicesAddressResponse)
+                .Then(x => // save the servicess address id response for using when we need it
+                {
+                    if (x.Data.ServiceAddresses != null && x.Data.ServiceAddresses.Count > 0 && !string.IsNullOrEmpty(x.Data.ServiceAddresses[0].addressId))
+                    {
+                        x.Instance.ServicessAddressId = x.Data.ServiceAddresses[0].addressId;
+                    }
                 }),
                 When(this.OrderStartRequest)
                 .Then(x => this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(x.Instance.AuthToken).Identity.Name}"))
@@ -103,6 +112,8 @@
         public State Started { get; private set; }
 
         public Event<IServicesAddressRequest> ServicesAddressRequest { get; private set; }
+
+        public Event<IServicesAddressResponse> ServicesAddressResponse { get; private set; }
 
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
 

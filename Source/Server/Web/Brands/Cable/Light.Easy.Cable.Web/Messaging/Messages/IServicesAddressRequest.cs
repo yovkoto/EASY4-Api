@@ -8,6 +8,6 @@
     {
         Guid CorrelationId { get; set; }
 
-        OperationContextTyped<Address> OperationContext { get; set; }
+        OperationContextTyped<Easy.Domain.Shared.Models.Address> OperationContext { get; set; }
     }
 }
