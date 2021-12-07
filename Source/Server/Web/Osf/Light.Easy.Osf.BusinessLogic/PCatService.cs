@@ -39,6 +39,13 @@
         public async Task<Domain.PCat.Product> GetProductAsync(string sku)
         {
             await this.CheckProductsCache();
+
+            // 2021-12-07 sm logic for virtual services
+            if(sku.IndexOf("!") > 0)
+            {
+                sku = sku.Substring(0, sku.IndexOf("!"));
+            }
+
             if (await this.cache.HashExistsAsync(CacheProductsKey, sku))
             {
                 return await this.cache.HashGetAsync<Domain.PCat.Product>(CacheProductsKey, sku);
