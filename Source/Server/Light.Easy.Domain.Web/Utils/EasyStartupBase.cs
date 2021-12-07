@@ -243,7 +243,7 @@
 
                     mt.AddBus(context => this.ConfigureBus(services, context));
 
-                    // mt.SetEndpointNameFormatter(new DefaultEndpointNameFormatter(true));
+                    mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
                 });
 
             services.AddMassTransitHostedService(true);

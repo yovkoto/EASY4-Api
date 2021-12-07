@@ -24,7 +24,7 @@
         public async Task Consume(ConsumeContext<LogWebRequest> context)
         {
             this.logger.LogInformation($"Logger:WebRequest for {context.Message.Username}");
-
+            this.logger.LogInformation($"MessageId: {context.MessageId}");
             try
             {
                 await this.repository.Add(context.Message);
