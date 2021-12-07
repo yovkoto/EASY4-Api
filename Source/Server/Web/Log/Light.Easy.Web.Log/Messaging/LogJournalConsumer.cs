@@ -19,7 +19,7 @@
     {
         private readonly IBus bus;
         private readonly ILogJournalService repository;
-        private readonly ILogger<LogJournalConsumer> logger;
+        private readonly ILogger logger;
         private readonly IMapper mapper;
 
         public LogJournalConsumer(IBus bus, ILogJournalService repository, ILogger<LogJournalConsumer> logger, IMapper mapper)
