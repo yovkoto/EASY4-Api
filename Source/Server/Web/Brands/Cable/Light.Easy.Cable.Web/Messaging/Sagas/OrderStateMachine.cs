@@ -2,8 +2,6 @@
 {
     using AutoMapper;
     using Automatonymous;
-    using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -62,9 +60,8 @@
 
             Initially(
                 When(this.ServicesAddressRequest)
-                .Then(x =>
+                .Then(x => // save the auth token for using when we need the user
                 {
-                    x.Instance.CorrelationId = x.Data.CorrelationId;
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
                 }),
                 When(this.OrderStartRequest)

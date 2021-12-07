@@ -36,7 +36,7 @@
 
             using var request = client.Create(new
             {
-                CorellationId = processId,
+                CorrelationId = processId,
                 OperationContext = new OperationContextTyped<Easy.Domain.Shared.Models.Address>()
                 {
                     Id = processId,
