@@ -5,11 +5,13 @@
     using Light.Easy.Tools.App.Base;
     using Microsoft.Data.SqlClient;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using Serilog;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Text;
     using System.Threading.Tasks;
 
     public class SyncContractSumsTask : EasyTask
@@ -107,8 +109,17 @@ Ussage: SyncContractSumsTask [dbConStr] [cacheConStr] [direction] [skipTransfer]
                     string key = nameSplitted[^1];
                     key = key.Replace(".json", "");
                     bool exists = dict.ContainsKey(key);
+                    var bytes = Encoding.UTF8.GetBytes(File.ReadAllText(file.FullName, Encoding.UTF8));
+                    var serializer = new StackExchange.Redis.Extensions.Newtonsoft.NewtonsoftSerializer();
 
-                    var csCache = JsonConvert.DeserializeObject<ContractSummaryCache>(File.ReadAllText(file.FullName));
+                    var oo = serializer.Deserialize<ContractSummaryCache>(bytes);
+
+                    var tt = System.Text.Json.JsonSerializer.Deserialize<JObject>(File.ReadAllText(file.FullName, Encoding.UTF8));
+
+                    string text = File.ReadAllText(file.FullName, Encoding.UTF8);
+                    var obj = JsonConvert.DeserializeObject<JObject>(File.ReadAllText(file.FullName, Encoding.UTF8));
+
+                    var csCache = JsonConvert.DeserializeObject<ContractSummaryCache>(File.ReadAllText(file.FullName, Encoding.ASCII));
 
                     if (exists)
                     {
