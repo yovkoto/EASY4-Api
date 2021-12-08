@@ -217,7 +217,7 @@
                             EndPoints = { { hosts[0], int.Parse(hosts[1]) } },
                             Ssl = false,
                             AbortOnConnectFail = true,
-                            SyncTimeout = 7000,
+                            SyncTimeout = 7_000,
                         });
                     });
 
@@ -243,7 +243,7 @@
 
                     mt.AddBus(context => this.ConfigureBus(services, context));
 
-                    // mt.SetEndpointNameFormatter(new DefaultEndpointNameFormatter(true));
+                    mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
                 });
 
             services.AddMassTransitHostedService(true);
@@ -268,7 +268,7 @@
                         }
                     },
                     AbortOnConnectFail = true,
-                    SyncTimeout = 7000,
+                    SyncTimeout = 7_000,
                 };
             });
 

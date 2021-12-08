@@ -408,7 +408,7 @@
 
                 if (!string.IsNullOrEmpty(errorText))
                 {
-                    this.SaveXMLtoBlob(xmlElement.OuterXml, EXmlDocumentType.CsCallbackError, contractSummaryId + "-" + Guid.NewGuid().ToString());
+                    // this.SaveXMLtoBlob(xmlElement.OuterXml, EXmlDocumentType.CsCallbackError, contractSummaryId + "-" + Guid.NewGuid().ToString());
 
                     this.logger.LogWarning($"Callback error recieved from LIG: {errorText}");
 
@@ -453,7 +453,7 @@
                 csCache.FileName = savedId;
 
                 await this.cache.SetObjectAsync(csCache.Key, csCache);
-                await this.CsCacheSaveToDb(contractSummaryId);
+                await this.CsCachePersistToDb(contractSummaryId);
 
                 var document = new Document()
                 {
@@ -541,16 +541,16 @@
             CsCallbackError = 4
         }
 
-        void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
-        {
-            bus.Publish<IBlobFileUploadRequest>(new
-            {
-                ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
-                BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId, "xml"),
-                ContentType = "application/soap+xml",
-                Data = new UnicodeEncoding().GetBytes(data)
-            }).Wait();
-        }
+        //void SaveXMLtoBlob(string data, EXmlDocumentType type, string processId)
+        //{
+        //    bus.Publish<IBlobFileUploadRequest>(new
+        //    {
+        //        ContainerName = Constants.BlobContainerNames.ContractSummaryXMLs,
+        //        BlobName = string.Format("{0}-{1}.{2}", type.ToString(), processId, "xml"),
+        //        ContentType = "application/soap+xml",
+        //        Data = new UnicodeEncoding().GetBytes(data)
+        //    }).Wait();
+        //}
 
         public string AssignDummyCustomerNumber(OrderDTO order)
         {
@@ -719,7 +719,7 @@
                     CallbackServiceName = this.callbackUrl,
                 };
 
-                this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), EXmlDocumentType.CsRequest, context.model.Id.ToString()); // do not await it else => OperationContext scope disposed out of order exception
+                // this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), EXmlDocumentType.CsRequest, context.model.Id.ToString()); // do not await it else => OperationContext scope disposed out of order exception
 
                 var sh = new SecurityHeaderType()
                 {
@@ -741,7 +741,7 @@
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
-            this.SaveXMLtoBlob(res.SerializeToXmlString(), EXmlDocumentType.CsResponse, context.model.Id.ToString());
+            // this.SaveXMLtoBlob(res.SerializeToXmlString(), EXmlDocumentType.CsResponse, context.model.Id.ToString());
 
             this.logger.LogInformation("Created new Request to LIG");
 
@@ -761,13 +761,13 @@
 
                 await this.cache.SetObjectAsync(csCache.Key, csCache);
 
-                await this.CsCacheSaveToDb(cacheKey);
+                await this.CsCachePersistToDb(cacheKey);
             }
 
             return inner;
         }
 
-        public async Task CsCacheSaveToDb(string contractSummaryId)
+        public async Task CsCachePersistToDb(string contractSummaryId)
         {
             ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
             var entity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
@@ -781,6 +781,7 @@
             {
                 await this.contractSummaryRepository.Update(entity);
             }
+
         }
     }
 

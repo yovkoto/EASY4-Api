@@ -229,6 +229,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Cache", "Cache", "{5FF879BC
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Core.Cache.DataAccess.Abstractions", "Core\Cache\Light.Easy.Core.Cache.DataAccess.Abstractions\Light.Easy.Core.Cache.DataAccess.Abstractions.csproj", "{D064B8D6-324A-4C80-9A28-E782E3AD9A93}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tools", "Tools", "{B4A3E8FB-0F9D-410A-ABF6-52DF33EA5FB8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tools.App", "Tools\Light.Easy.Tools.App\Light.Easy.Tools.App.csproj", "{E2477714-EB8A-4422-9314-E50532125453}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -571,6 +575,10 @@ Global
 		{D064B8D6-324A-4C80-9A28-E782E3AD9A93}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D064B8D6-324A-4C80-9A28-E782E3AD9A93}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D064B8D6-324A-4C80-9A28-E782E3AD9A93}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E2477714-EB8A-4422-9314-E50532125453}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E2477714-EB8A-4422-9314-E50532125453}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E2477714-EB8A-4422-9314-E50532125453}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E2477714-EB8A-4422-9314-E50532125453}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -667,6 +675,7 @@ Global
 		{597A13E5-A634-4FFC-BEE8-4B4C665AC5D8} = {5FF879BC-3CDB-450D-AEF3-7512FA1FF84B}
 		{5FF879BC-3CDB-450D-AEF3-7512FA1FF84B} = {6C324A06-D5D0-4C94-A701-85B175F6273C}
 		{D064B8D6-324A-4C80-9A28-E782E3AD9A93} = {5FF879BC-3CDB-450D-AEF3-7512FA1FF84B}
+		{E2477714-EB8A-4422-9314-E50532125453} = {B4A3E8FB-0F9D-410A-ABF6-52DF33EA5FB8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}

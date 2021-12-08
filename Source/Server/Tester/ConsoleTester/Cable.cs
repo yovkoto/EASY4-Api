@@ -32,8 +32,8 @@
             // {
             //     ConfigurationOptions = new ConfigurationOptions()
             //     {
-            //         AbortOnConnectFail = false,
-            //         SyncTimeout = 3000,
+            //         AbortOnConnectFail = true,
+            //         SyncTimeout = 7_000,
             //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
             //     }
             // }
@@ -45,7 +45,7 @@
             Light.Easy.Cable.Domain.Model.OrderBase sum = JsonConvert.DeserializeObject<Light.Easy.Cable.Domain.Model.OrderBase>(s);
 
 
-            var op = new OperationContext()
+            var op = new OperationContextTyped<Address>()
             {
                 Principal = EasyPrincipal.ForDemo(),
                 Reaction = new OperationReaction()
