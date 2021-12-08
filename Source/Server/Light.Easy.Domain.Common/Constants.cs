@@ -84,12 +84,15 @@
                     public static string OsfPcatBlobFileMissing = "7x0600011-500";
                     public static string OsfPcatVerBlobFileMissing = "7x0600012-500";
                     public static string OsfContractSummaryConfirmationMissing = "7x0600013-400";
+                    
 
                     public static string OsfCustomerSearchFailed = "7x0600014-500";
                     public static string OsfInstalledBaseFailed = "7x0600015-500";
                     public static string OsfInvalidCallback = "7x0600016-400";
                     public static string OsfKeyMissing = "7x0600017-500";
                     public static string OsfPcatValue = "7x0600018-400";
+
+                    public static string OsfPropertyMapFailed = "7x0600019-500";
                 }
 
                 public static class Otelo
