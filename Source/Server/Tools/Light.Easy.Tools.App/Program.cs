@@ -20,7 +20,7 @@
                     {
                         "SyncContractSumsTask",
                         "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=!!As2345;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;",
-                        "127.0.0.1:6379",
+                        "6",
                         "0",
                         "true"
                     };
