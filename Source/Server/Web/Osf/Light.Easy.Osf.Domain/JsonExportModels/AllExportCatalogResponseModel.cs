@@ -5,6 +5,7 @@ namespace Light.Easy.Osf.Domain.PCat
     using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Osf.Domain.Common;
 
     public partial class AllExportCatalogResponseModel
     {
@@ -265,6 +266,9 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("summary_text")]
         public string SummaryText { get; set; }
 
+        [JsonProperty("characteristics")]
+        public string Characteristics { get; set; }
+
         [JsonProperty("bandwidth_downstream_min")]
         public decimal BandwidthDownMin { get; set; }
 
@@ -339,6 +343,14 @@ namespace Light.Easy.Osf.Domain.PCat
             {
                 return int.Parse(this.SlidingCalculator);    
             }
+        }
+
+        public string GetFeatures(EOsfContainerType container)
+        {
+            if (container == EOsfContainerType.Cable)
+                return this.Characteristics;
+            else
+                return this.SummaryText;
         }
     }
 

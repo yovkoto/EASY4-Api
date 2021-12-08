@@ -71,6 +71,7 @@
         Bandwidth = 3,
         Discount = 4,
         OverwritePrice = 5,
+        AddOptionToBasketIfTargetInBasket = 6,
 
         DiscountDynamicOptionSelected = 104,
         DiscountDynamicAllways = 1004,

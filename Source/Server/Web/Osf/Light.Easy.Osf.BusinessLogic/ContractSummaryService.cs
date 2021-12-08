@@ -796,6 +796,10 @@
                     {
                         this.ApplyPrice(csOrder, csProduct.Key, m);
                     }
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.AddOptionToBasketIfTargetInBasket)
+                    {
+                        await this.AddOptionToTarget(container, csOrder, csProduct, m);
+                    }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
                     {
                         this.ApplyBandwidth(container, csOrder, csProduct.Key, m);
@@ -901,6 +905,31 @@
             this.ApplySlidingPrices(price.PriceInfo, price.Prices);
         }
 
+        private async Task AddOptionToTarget(IOsfContainer container,
+            IOsfOrder order,
+            IOsfProduct product,
+            OsfPropertyMap map)
+        { 
+            var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+            var target = this.pcatService.GetProductAsync(map.TargetId).Result;
+
+            var inBasket = order.Find(product.Key, target.Sku);
+
+            var csOption = this.InitializeOption(container);
+
+            if (inBasket != null)
+            {
+                var option = new OptionDTO()
+                { 
+                    OsfKey = map.SourceId
+                };
+
+                await csOption.ApplyPcat(0, order, option, this.pcatService, product.MinimumRuntime.Runtime, null, true, container);
+
+                product.AddOption(csOption);
+            }
+        }
+
         private void ApplyOrderTotals(IOsfOrder target)
         {
             target.Totals = new PriceInfoType();
@@ -982,7 +1011,8 @@
                             o.PriceInfo.OneTimeTotalIncTax = null;
 
                         // 2021-12-05 sm if the sum of all months equals 0 then remove them
-                        if (o.Prices != null && o.Prices.TotalForPeriod == 0)
+                        // 2021-12-08 sm but if not explicity set to monthly
+                        if (o.Prices != null && o.Prices.TotalForPeriod == 0 && o.PriceInfo.Type != EPriceType.Monthly)
                             o.PriceInfo.SlidingPrice = null;
 
                         // 2021-12-06 sm 
@@ -1100,6 +1130,7 @@
                 order.AddFee(new OsfFee()
                 {
                     Name = option.Name,
+                    
                     Price = (decimal)option.PriceInfo.OneTimeTotalIncTax
                 });
 
@@ -1443,7 +1474,8 @@
                 if (item is IOsfItemWithFeature)
                 {
                     var i = item as IOsfItemWithFeature;
-                    i.Feature = pcat.SummaryText != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                    string features = pcat.GetFeatures(container.GetContainerType());
+                    i.Feature = features != null ? features.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                 }
 
                 if (item is IOsfHardware)
@@ -1539,7 +1571,7 @@
                         i.TechType = osfKey;
 
                         //i.Feature = pcat.DisplayNameInventory != null ? pcat.DisplayNameInventory.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
-                        i.Feature = new string[] { pcat.SummaryText }; // != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
+                        i.Feature = new string[] { pcat.GetFeatures(container.GetContainerType()) }; // != null ? pcat.SummaryText.Split(',').ToList().Select(x => x.Trim()).ToArray() : null;
                     }
                 }
 
