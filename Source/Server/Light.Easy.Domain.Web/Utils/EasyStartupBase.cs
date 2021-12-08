@@ -217,7 +217,7 @@
                             EndPoints = { { hosts[0], int.Parse(hosts[1]) } },
                             Ssl = false,
                             AbortOnConnectFail = true,
-                            SyncTimeout = 7000,
+                            SyncTimeout = 7_000,
                         });
                     });
 
@@ -268,7 +268,7 @@
                         }
                     },
                     AbortOnConnectFail = true,
-                    SyncTimeout = 7000,
+                    SyncTimeout = 7_000,
                 };
             });
 

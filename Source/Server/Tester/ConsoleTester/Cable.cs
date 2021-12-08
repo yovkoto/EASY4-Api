@@ -32,8 +32,8 @@
             // {
             //     ConfigurationOptions = new ConfigurationOptions()
             //     {
-            //         AbortOnConnectFail = false,
-            //         SyncTimeout = 3000,
+            //         AbortOnConnectFail = true,
+            //         SyncTimeout = 7_000,
             //         EndPoints = { { ContainerContext.Current.Configuration.Global.Cache.Connection.Url } }
             //     }
             // }
