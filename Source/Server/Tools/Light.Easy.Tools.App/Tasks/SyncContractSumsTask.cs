@@ -5,7 +5,7 @@
     using Light.Easy.Tools.App.Base;
     using Microsoft.Data.SqlClient;
     using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
+    using Light.Easy.Osf.Domain.Extensions;
     using Serilog;
     using System;
     using System.Collections.Generic;
@@ -14,6 +14,8 @@
     using System.Linq;
     using System.Text;
     using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.XPath;
 
     public class SyncContractSumsTask : EasyTask
     {
@@ -43,7 +45,7 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
             {
                 await con.OpenAsync();
 
-                var dict = con.Query<Osf.Domain.Entities.ContractSummary>("select * from osf.ContractSummary").ToDictionary(k => k.ContractSummaryId, v => v);
+                var dict = con.Query<Osf.Domain.Entities.ContractSummary>("select * from osf.ContractSummary with(nolock)").ToDictionary(k => k.ContractSummaryId, v => v);
                 var dictCache = new Dictionary<string, ContractSummaryCache>();
 
                 var toUpdate = new List<ContractSummaryCache>(dictCache.Count);
@@ -55,7 +57,64 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                     string key = nameSplitted[^1];
                     key = key.Replace(".json", "");
                     bool exists = dict.ContainsKey(key);
+
                     var csCache = JsonConvert.DeserializeObject<ContractSummaryCache>(File.ReadAllText(file.FullName, Encoding.UTF8));
+                    bool changedInCache = false;
+                    if (csCache.ContractSummaryId == null)
+                    {
+                        csCache.ContractSummaryId = key;
+                        changedInCache = true;
+                    }
+
+                    if (string.IsNullOrEmpty(csCache.FileName) && !string.IsNullOrEmpty(csCache.ResponseFromLigCallback))
+                    {
+                        XmlElement xmlElement = csCache.ResponseFromLigCallback.DeserializeFromXmlString<XmlElement>();
+                        XmlDocument doc = new XmlDocument();
+                        doc.LoadXml(xmlElement.OuterXml);
+
+                        var nav = xmlElement.CreateNavigator();
+                        var nsmgr = this.GetAllNamespaces(doc);
+
+                        string xPathPrefixOutput = "/*[local-name() = 'Body']/*[local-name() = 'sendDocumentOmCallbackRequest']/*[local-name() = 'BestaetigeVersandEvent']/*[local-name() = 'bestaetigeVersandOutput']";
+                        string contractSummaryId = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'auftragId']", nsmgr).Value;
+                        if (contractSummaryId != key)
+                        {
+                            Log.Error($"Diffrent contract summary id in callback found: {contractSummaryId} - {key} while try setting the filename from callback");
+                        }
+                        var errorCheck = nav.SelectSingleNode(xPathPrefixOutput + "/*[local-name() = 'errorText']", nsmgr);
+                        string errorText = "";
+
+                        if (errorCheck != null)
+                        {
+                            errorText = errorCheck.Value;
+                        }
+
+                        if (!string.IsNullOrEmpty(errorText))
+                        {
+                            Log.Warning($"Callback error recieved from LIG: {errorText}");
+                        }
+
+                        string xPathPrefixDocument = xPathPrefixOutput + "/*[local-name() = 'ausgabeDokumente']/*[local-name() = 'dokument']";
+                        string base64Pdf = nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'inhaltBase64']", nsmgr).Value;
+                        string docName = contractSummaryId + "_" + nav.SelectSingleNode(xPathPrefixDocument + "/*[local-name() = 'name']", nsmgr).Value;
+
+                        csCache.FileName = docName;
+
+                        changedInCache = true;
+                    }
+
+                    if (csCache.ProcessId == Guid.Empty && csCache.Context != null && csCache.Context.Id != Guid.Empty)
+                    {
+                        csCache.ProcessId = csCache.Context.Id;
+                        changedInCache = true;
+                    }
+
+                    if (changedInCache)
+                    {
+                        Log.Warning($"Fixed file: {file.Name}");
+                        File.WriteAllText(file.FullName, JsonConvert.SerializeObject(csCache), Encoding.UTF8);
+                    }
+
                     dictCache.Add(key, csCache);
 
                     if (exists)
@@ -148,6 +207,28 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                     }
                 }
             }
+        }
+
+        private XmlNamespaceManager GetAllNamespaces(XmlDocument xDoc)
+        {
+            XmlNamespaceManager result = new XmlNamespaceManager(xDoc.NameTable);
+            XPathNavigator xNav = xDoc.CreateNavigator();
+            while (xNav.MoveToFollowing(XPathNodeType.Element))
+            {
+                IDictionary<string, string> localNamespaces = xNav.GetNamespacesInScope(XmlNamespaceScope.Local);
+                foreach (var localNamespace in localNamespaces)
+                {
+                    string prefix = localNamespace.Key;
+                    if (string.IsNullOrEmpty(prefix))
+                    {
+                        prefix = "DEFAULT";
+                    }
+
+                    result.AddNamespace(prefix, localNamespace.Value);
+                }
+            }
+
+            return result;
         }
     }
 

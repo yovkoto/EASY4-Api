@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.BusinessLogic\Light.Easy.Osf.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\Web\Osf\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 
 </Project>
