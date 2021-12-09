@@ -27,7 +27,6 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Osf.Domain.Extensions;
     using Light.Easy.Osf.DataAccess.Abstractions;
@@ -451,9 +450,7 @@
 
                 csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
                 csCache.FileName = savedId;
-
-                await this.cache.SetObjectAsync(csCache.Key, csCache);
-                await this.CsCachePersistToDb(contractSummaryId);
+                await this.CsCacheSave(csCache);
 
                 var document = new Document()
                 {
@@ -745,13 +742,9 @@
 
             this.logger.LogInformation("Created new Request to LIG");
 
-            string cacheKey = inner.ContractId;
-
-            ContractSummaryCache csCache;
-
             if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {
-                csCache = new ContractSummaryCache(cacheKey)
+                ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
                 {
                     ProcessId = Guid.Parse(kommunikationsKonfiguration.externeId.Substring(3)),
                     RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
@@ -759,18 +752,18 @@
                     VoId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username
                 };
 
-                await this.cache.SetObjectAsync(csCache.Key, csCache);
-
-                await this.CsCachePersistToDb(cacheKey);
+                await this.CsCacheSave(csCache);
             }
 
             return inner;
         }
 
-        public async Task CsCachePersistToDb(string contractSummaryId)
+        public async Task CsCacheSave(ContractSummaryCache csCache)
         {
-            ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
-            var entity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
+            await this.cache.SetObjectAsync(csCache.Key, csCache);
+
+            var entity = await this.contractSummaryRepository.GetByKey(csCache.ContractSummaryId);
+
             bool insert = entity == null;
             entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);
             if (insert)

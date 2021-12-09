@@ -26,8 +26,6 @@
 
         Task<string> SaveDocumentCallback(XmlElement element);
 
-        Task CsCachePersistToDb(string contractSummaryId);
-
         Task<Document> GetCallbackDocuByProcessId(Guid processId);
     }
 
