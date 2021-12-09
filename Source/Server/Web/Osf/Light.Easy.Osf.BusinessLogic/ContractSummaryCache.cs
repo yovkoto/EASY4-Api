@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Models;
@@ -16,7 +15,7 @@
         }
 
         // Ex: osf:dealer:cs#50857158:AuftragsId
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#:{this.ContractSummaryId}"; } }
+        public string Key { get { return $"osf:dealer:cs#:{this.ContractSummaryId}"; } }
 
         public OperationContextTyped<ProcessDTO> Context { get; set; }
 
