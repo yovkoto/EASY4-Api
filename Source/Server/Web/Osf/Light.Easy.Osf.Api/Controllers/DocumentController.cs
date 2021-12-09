@@ -550,12 +550,15 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
         {
-            ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(context.model.ContractSummaryId).Key);
-            if (csCache == null)
+            // ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(context.model.ContractSummaryId).Key);
+            var csEntity = await contractSummaryRepository.GetByKey(context.model.ContractSummaryId);
+
+            if (csEntity == null)
             {
-                var csEntity = await contractSummaryRepository.GetByKey(context.model.ContractSummaryId);
-                csCache = mapper.Map<ContractSummaryCache>(csEntity);
+                throw new Easy.Domain.Shared.Error.EasyException(Easy.Domain.Common.Constants.ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
             }
+
+            ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
 
             csCache = this.mapper.Map(context.model, csCache);
 
