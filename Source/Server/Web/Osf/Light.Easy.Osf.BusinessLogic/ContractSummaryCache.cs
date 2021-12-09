@@ -16,7 +16,7 @@
         }
 
         // Ex: osf:dealer:cs#50857158:AuftragsId
-        public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:dealer:cs#:{this.ContractSummaryId}"; } }
+        public string Key { get { return $"osf:dealer:cs#:{this.ContractSummaryId}"; } }
 
         public OperationContextTyped<ProcessDTO> Context { get; set; }
 

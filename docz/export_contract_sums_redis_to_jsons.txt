@@ -1,0 +1,15 @@
+kubectl exec -it redis-0 -- bash
+
+mkdir -p /data/export
+cd /data/export
+redis-cli -c KEYS 'osf:dealer:cs#:*' | xargs -t -I % sh -c '{ redis-cli -c GET % > %.json; }'
+
+cd ..
+tar czf export.tar.gz -C /data/export
+rm -rf /data/export
+
+
+
+redis-cli -c KEYS 'osf:dealer:cs#:*' | wc -l
+ls | wc -l
+
