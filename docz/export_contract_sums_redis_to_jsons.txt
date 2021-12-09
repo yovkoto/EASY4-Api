@@ -9,8 +9,8 @@ redis-cli -c KEYS 'osf:dealer:cs#:*' | xargs -t -I % sh -c '{ redis-cli -c GET %
 
 # Archive and delete /export folder -> download the arhive from blob storage subPath: redis
 cd ..
-tar czf export.tar.gz -C /data/export
-rm -rf /data/export
+tar cvzf export.tar.gz export
+rm -r export
 
 
 # Check Progress
