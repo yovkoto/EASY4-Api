@@ -183,7 +183,7 @@
 
 
         #region IOsfContainer
-        public IOsfContainer Create()
+        public IOsfContainer Create(Action<IOsfContainer> apply)
         {
             csMobilePostPaid t = new csMobilePostPaid()
             {
@@ -388,6 +388,8 @@
         public IEnumerable<IOsfOption> GetOptions() {
             return this.Option;
         }
+
+        public EOsfContainerType ContainerType { get { return EOsfContainerType.Mobile; } }
         #endregion
     }
 
@@ -784,6 +786,8 @@
         {
             return this.Option;
         }
+
+        public EOsfContainerType ContainerType { get { return EOsfContainerType.Fixed; } }
         #endregion
     }
 
@@ -2149,48 +2153,6 @@
             }
         }
 
-        ///// <remarks/>
-        //[System.Xml.Serialization.XmlElementAttribute("Discount")]
-        //public MobileContractTypeDiscount[] Discount
-        //{
-        //    get
-        //    {
-        //        return this.discountField;
-        //    }
-        //    set
-        //    {
-        //        this.discountField = value;
-        //    }
-        //}
-
-        ///// <remarks/>
-        //[System.Xml.Serialization.XmlElementAttribute("Hardware")]
-        //public MobileContractTypeHardware[] Hardware
-        //{
-        //    get
-        //    {
-        //        return this.hardwareField;
-        //    }
-        //    set
-        //    {
-        //        this.hardwareField = value;
-        //    }
-        //}
-
-        ///// <remarks/>
-        //[System.Xml.Serialization.XmlElementAttribute("Fees")]
-        //public MobileContractTypeFees[] Fees
-        //{
-        //    get
-        //    {
-        //        return this.feesField;
-        //    }
-        //    set
-        //    {
-        //        this.feesField = value;
-        //    }
-        //}
-
         /// <remarks/>
         public PriceInfoType Totals
         {
@@ -2203,18 +2165,16 @@
                 this.totalsField = value;
             }
         }
-
-
-
-
         #region IOsfContainer
-        public IOsfContainer Create()
+        public IOsfContainer Create(Action<IOsfContainer> apply)
         {
             CableContractType t = new CableContractType()
             {
                 PackageType = CableContractTypePackageType.KAI,
                 LegalPartnerId = CableContractTypeLegalPartnerId.VKD
             };
+
+            apply?.Invoke(t);
 
             return t;
         }
@@ -2354,6 +2314,8 @@
         {
             return this.Option;
         }
+
+        public EOsfContainerType ContainerType { get { return EOsfContainerType.Cable; } }
         #endregion
 
         #region IOsfBandwidth
@@ -2452,7 +2414,7 @@
 
 
         #region IOsfContainer
-        public IOsfContainer Create()
+        public IOsfContainer Create(Action<IOsfContainer> apply)
         {
             csFixedNet t = new csFixedNet()
             {
@@ -2461,6 +2423,8 @@
                     new FixedNetContractType()
                 }
             };
+
+            apply?.Invoke(t);
 
             return t;
         }

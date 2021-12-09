@@ -664,11 +664,13 @@
             switch (order.BrandId)
             {
                 case BrandKeys.Dsl:
-                    return (new csFixedNet()).Create();
+                    return (new csFixedNet()).Create(null);
                 case BrandKeys.Vodafone:
-                    return (new csMobilePostPaid()).Create();
+                    return (new csMobilePostPaid()).Create(null);
                 case BrandKeys.Cable:
-                    return (new CableContractType()).Create();
+                    return (new CableContractType()).Create((c)=> {
+                        ((CableContractType)c).LegalPartnerId = LigService.GetCableLegalPartner(order);
+                    });
                 default:
                     throw new EasyException(ErrorCodes.Booking.InvalidLigType);
             };
@@ -810,7 +812,9 @@
                         else if (m.ContractSummaryType == EOsfContractSummaryType.Fee)
                         {
                             // 2021-12-04 sm only for BNT
-                            if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases)
+                            // 2021-12-09 sm added for partnerCard
+                            if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases
+                                || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases)
                                 this.ApplyFee(csOrder, csProduct.Key, m);
                         }
                         else if (m.ContractSummaryType == EOsfContractSummaryType.Discount)
@@ -1392,6 +1396,16 @@
             Domain.PCat.Product source)
         {
             this.Prepare(target, source);
+
+            // 2021-12-09 sm fix for VFFlat bei DSL
+            //var prod = order.GetProducts().ElementAt(0);
+            //if (prod.ContainerType == EOsfContainerType.Fixed && source.SlidingCalculator == null && map.TargetId== "V1200TO" && map.ContractSummaryType == EOsfContractSummaryType.Discount)
+            //{
+            //    this.isPercent = false;
+            //    this.isSliding = true;
+            //    this.period = prod.MinimumRuntime.Runtime;
+            //    this.value = -this.value;
+            //}
 
             for (int i = 0; i < period; i++)
             {

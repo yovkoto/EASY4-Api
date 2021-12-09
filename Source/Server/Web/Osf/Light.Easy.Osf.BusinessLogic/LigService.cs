@@ -225,7 +225,7 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
-                            KundennummerArt = this.AssignCorrectKundennummerArt(order),
+                            KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
                             Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,
@@ -569,7 +569,29 @@
             return customerId;
         }
 
-        public string AssignCorrectKundennummerArt(OrderDTO order) //ultimately this will be called twice if MBC cable
+        public static CableContractTypeLegalPartnerId GetCableLegalPartner(OrderDTO order) {
+            CableContractTypeLegalPartnerId result = CableContractTypeLegalPartnerId.VKD;
+
+            switch (order.Selection.Children[0].BusinessUnitId)
+            {
+                case CableBusinessUnitId.VKD:
+                    result = CableContractTypeLegalPartnerId.VKD;
+                    break;
+                case CableBusinessUnitId.UMEHSN:
+                    result = CableContractTypeLegalPartnerId.UnityHE;
+                    break;
+                case CableBusinessUnitId.UMEKBW:
+                    result = CableContractTypeLegalPartnerId.UnityBW;
+                    break;
+                case CableBusinessUnitId.UMENRW:
+                    result = CableContractTypeLegalPartnerId.UnityNRW;
+                    break;
+            }
+
+            return result;
+        }
+
+        public static string AssignCorrectKundennummerArt(OrderDTO order) //ultimately this will be called twice if MBC cable
         {
             string result = nameof(EContractSummaryCustomerType.NULL);
 

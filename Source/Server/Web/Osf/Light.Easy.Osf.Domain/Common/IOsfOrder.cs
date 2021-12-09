@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Osf.Domain.DocumentModels;
+    using System;
     using System.Collections.Generic;
 
     public enum EOsfContainerType
@@ -11,7 +12,7 @@
 
     public interface IOsfContainer
     {
-        IOsfContainer Create();
+        IOsfContainer Create(Action<IOsfContainer> apply);
 
         IOsfOrder GetOrder();
 
@@ -96,6 +97,8 @@
         void RemoveOption(string id);
 
         RuntimeType AutomaticProlongation { get; set; }
+
+        EOsfContainerType ContainerType { get; }
     }
 
     public interface IOsfBandwidth
