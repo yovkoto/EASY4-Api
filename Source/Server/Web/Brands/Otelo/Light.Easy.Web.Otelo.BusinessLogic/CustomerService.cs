@@ -147,7 +147,7 @@
 
                     contract = await this.dealerCache
                         .GetPortfolioForCustomer(
-                            contract, (List<Promotion>)promotions.Data.GetData());
+                            contract, (List<Promotion>)promotions.Data.GetDataWithoutVaucher());
 
                     if (res.Customer.Market == EMarket.PUA)
                     {

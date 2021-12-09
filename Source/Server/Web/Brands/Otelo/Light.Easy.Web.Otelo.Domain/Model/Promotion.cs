@@ -82,16 +82,9 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         [JsonProperty("removed_by_segment_check")]
         public List<string> RemovedBySegmentCheck { get; set; }
 
-        public object GetData()
+        public object GetDataWithoutVaucher()
         {
             var res = new List<Promotion>();
-
-            if (RemovedBySegmentCheck != null)
-            {
-                var resVoucherCode = new List<string>();
-                resVoucherCode = RemovedBySegmentCheck;
-                return resVoucherCode;
-            }
 
             if (this.Bookable != null)
             {
@@ -110,6 +103,18 @@ namespace Light.Easy.Web.Otelo.Domain.Model
             }
 
             return res;
+        }
+
+        public object GetData()
+        {
+            if (RemovedBySegmentCheck != null)
+            {
+                var resVoucherCode = new List<string>();
+                resVoucherCode = RemovedBySegmentCheck;
+                return resVoucherCode;
+            }
+
+            return this.GetDataWithoutVaucher();
         }
     }
 }
