@@ -339,9 +339,9 @@ namespace Light.Easy.Osf.Domain.PCat
 
         public int SlidingCalculatorNumber
         {
-            get 
+            get
             {
-                return int.Parse(this.SlidingCalculator);    
+                return string.IsNullOrEmpty(this.SlidingCalculator) ? -1 : int.Parse(this.SlidingCalculator);
             }
         }
 
