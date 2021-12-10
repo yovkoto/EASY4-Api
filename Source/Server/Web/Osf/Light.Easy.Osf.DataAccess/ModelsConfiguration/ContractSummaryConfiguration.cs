@@ -24,6 +24,8 @@
             builder.Property(x => x.Response).HasColumnType("varchar(max)");
             builder.Property(x => x.Callback).HasColumnType("varchar(max)");
 
+            builder.Property(x => x.Context).HasColumnType("varchar(max)");
+
             builder.Property(x => x.Created).HasDefaultValueSql("getdate()");
         }
     }

@@ -21,5 +21,7 @@
         public string Response { get; set; }
 
         public string Callback { get; set; }
+
+        public string Context { get; set; }
     }
 }

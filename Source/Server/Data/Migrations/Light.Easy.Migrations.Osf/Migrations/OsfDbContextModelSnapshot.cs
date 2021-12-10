@@ -30,6 +30,9 @@ namespace Light.Easy.Migrations.Osf.Migrations
                     b.Property<string>("Callback")
                         .HasColumnType("varchar(max)");
 
+                    b.Property<string>("Context")
+                        .HasColumnType("varchar(max)");
+
                     b.Property<DateTime>("Created")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")

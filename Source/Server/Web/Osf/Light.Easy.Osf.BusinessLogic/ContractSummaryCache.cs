@@ -34,5 +34,7 @@
         public string ResponseFromLigCallback { get; set; }
 
         public string FileName { get; set; }
+
+        public DateTime Created { get; set; }
     }
 }
