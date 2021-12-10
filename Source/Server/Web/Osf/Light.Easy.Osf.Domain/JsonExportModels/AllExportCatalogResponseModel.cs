@@ -337,11 +337,12 @@ namespace Light.Easy.Osf.Domain.PCat
             }
         }
 
+        [JsonIgnore]
         public int SlidingCalculatorNumber
         {
             get
             {
-                return string.IsNullOrEmpty(this.SlidingCalculator) ? -1 : int.Parse(this.SlidingCalculator);
+                return int.Parse(this.SlidingCalculator);
             }
         }
 
