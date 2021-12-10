@@ -53,7 +53,7 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
 
                 foreach (var file in new DirectoryInfo(jsonsPath).GetFiles("*.json"))
                 {
-                    string[] nameSplitted = file.Name.Split(new char[] { '_' }, StringSplitOptions.RemoveEmptyEntries);
+                    string[] nameSplitted = file.Name.Split(new char[] { '-' }, StringSplitOptions.RemoveEmptyEntries);
                     string key = nameSplitted[^1];
                     key = key.Replace(".json", "");
                     bool exists = dict.ContainsKey(key);
