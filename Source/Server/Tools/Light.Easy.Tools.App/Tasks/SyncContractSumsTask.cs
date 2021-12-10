@@ -141,11 +141,12 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                         x.VoId,
                         Callback = x.ResponseFromLigCallback,
                         Request = JsonConvert.SerializeObject(x.RequestToLig),
-                        Response = x.ResponseFromLig
+                        Response = x.ResponseFromLig,
+                        Context = JsonConvert.SerializeObject(x.Context)
                     }).Where(x => x.ContractSummaryId != null).ToArray();
 
-                    var insertCnt = con.Execute(@"insert osf.ContractSummary(ProcessId, ArchivedContractSummaryId, ContractSummaryId, Created, FileName, Void, Callback, Request, Response)
-                                                  values (@ProcessId, @ArchivedContractSummaryId, @ContractSummaryId, getdate(), @FileName, @Void, @Callback, @Request, @Response)", asParams);
+                    var insertCnt = con.Execute(@"insert osf.ContractSummary(ProcessId, ArchivedContractSummaryId, ContractSummaryId, Created, FileName, Void, Callback, Request, Response, Context)
+                                                  values (@ProcessId, @ArchivedContractSummaryId, @ContractSummaryId, getdate(), @FileName, @Void, @Callback, @Request, @Response, @Context)", asParams);
 
                     Log.Information($"Inserted: {insertCnt}");
                 }
@@ -163,7 +164,8 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                             fromDb.VoId != fromCache.VoId ||
                             fromDb.FileName != fromCache.FileName ||
                             fromDb.ArchivedContractSummaryId != fromCache.ArchivedContractSummaryId ||
-                            fromDb.Request != JsonConvert.SerializeObject(fromCache.RequestToLig))
+                            fromDb.Request != JsonConvert.SerializeObject(fromCache.RequestToLig) ||
+                            fromDb.Context != JsonConvert.SerializeObject(fromCache.Context))
                         {
                             realToUpdate.Add(fromCache);
                         }
@@ -183,7 +185,8 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                             x.VoId,
                             Callback = x.ResponseFromLigCallback,
                             Request = JsonConvert.SerializeObject(x.RequestToLig),
-                            Response = x.ResponseFromLig
+                            Response = x.ResponseFromLig,
+                            Context = JsonConvert.SerializeObject(x.Context)
                         }).Where(x => x.ContractSummaryId != null).ToArray();
 
                         var updatedCnt = con.Execute(@"update osf.ContractSummary set
@@ -194,7 +197,8 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                                     Void = @Void, 
                                     Callback = @Callback,
                                     Request = @Request, 
-                                    Response = @Response
+                                    Response = @Response,
+                                    Context = @Context
                                     where ContractSummaryId = @ContractSummaryId", asParams, transactionScope);
 
                         Log.Information($"Updated: {updatedCnt}");
