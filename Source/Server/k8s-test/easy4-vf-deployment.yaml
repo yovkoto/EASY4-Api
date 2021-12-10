@@ -45,7 +45,7 @@ spec:
             failureThreshold: 3
             periodSeconds: 10
             timeoutSeconds: 1
-            initialDelaySeconds: 10
+            initialDelaySeconds: 60
         readinessProbe:
             httpGet:
               path: /health
@@ -53,7 +53,7 @@ spec:
             successThreshold: 3
             periodSeconds: 10
             timeoutSeconds: 1
-            initialDelaySeconds: 10
+            initialDelaySeconds: 60
         startupProbe:
             httpGet:
               path: /health
@@ -61,7 +61,7 @@ spec:
             failureThreshold: 30
             periodSeconds: 10
             timeoutSeconds: 1
-            initialDelaySeconds: 10
+            initialDelaySeconds: 60
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
