@@ -48,6 +48,14 @@ kubectl logs -f jobs/cleanup-job-0
 
 
 # Queues / Topics
+az login
+
+# List subscriptions
+az account subscription list
+
+# Change subscription to easy4PROD
+az account set --subscription "AA_easy4INT"
+
 ## Test
 az servicebus topic list -g GermanyResourceGroup --namespace-name easy4-test | grep name\":
 az servicebus queue list -g GermanyResourceGroup --namespace-name easy4-test | grep name\":
@@ -57,9 +65,10 @@ az servicebus topic delete -g GermanyResourceGroup --namespace-name easy4-test -
 az servicebus queue delete -g GermanyResourceGroup --namespace-name easy4-test --name "light.easy.epos.web.messaging.savetoftpconsumer"
 
 ## Prod
-az servicebus topic list -g GermanyResourceGroup --namespace-name easy4-test | grep name\":
-az servicebus queue list -g GermanyResourceGroup --namespace-name easy4-test | grep name\":
+az account set --subscription "AA_easy4PROD" 
+az servicebus topic list -g easy4ProdResourceGroup --namespace-name easy4prod | grep name\":
+az servicebus queue list -g easy4ProdResourceGroup --namespace-name easy4prod | grep name\":
 
 
-az servicebus queue delete -g GermanyResourceGroup --namespace-name easy4-test --name 
-az servicebus topic delete -g GermanyResourceGroup --namespace-name easy4-test --name "light.easy.cable.web.messaging.messages~iexpired"
+az servicebus topic delete -g easy4ProdResourceGroup --namespace-name easy4prod --name "light.easy.cable.web.messaging.messages~iexpired"
+az servicebus queue delete -g easy4ProdResourceGroup --namespace-name easy4prod --name "light.easy.epos.web.messaging.savetoftpconsumer"
