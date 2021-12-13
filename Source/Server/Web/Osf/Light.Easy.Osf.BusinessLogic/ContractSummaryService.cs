@@ -39,6 +39,7 @@
     using Light.Easy.Domain.Common.Utils;
     using static Light.Easy.Domain.Common.Constants;
     using System.Globalization;
+    using Light.Easy.Osf.BusinessLogic;
 
     internal class ContractSummaryService : IContractSummaryService
     {
@@ -866,6 +867,17 @@
                 entry = order;
             }
 
+            // 2021-12-13 sm clean techtype from virtual id's
+            if (entry != null)
+            {
+                var tt = entry as IOsfTechType;
+
+                if (tt != null)
+                {
+                    tt.TechType = tt.TechType.ApplyVirtual();
+                }
+            }
+
             PropertyInfo[] properties = entry.GetType().GetProperties();
 
             foreach (PropertyInfo property in properties)
@@ -926,7 +938,8 @@
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
             var target = this.pcatService.GetProductAsync(map.TargetId).Result;
 
-            var inBasket = order.Find(product.Key, target.Sku);
+            // 2021-12-13 sm if virtual then use the virtualId to find
+            var inBasket = map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
 
             var csOption = this.InitializeOption(container);
 
@@ -1514,7 +1527,7 @@
                         OneTimeTotalIncTax = pcat.Price
                     };
 
-                    i.TechType = i.Key;
+                    i.TechType = i.Key.ApplyVirtual();
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
                 }

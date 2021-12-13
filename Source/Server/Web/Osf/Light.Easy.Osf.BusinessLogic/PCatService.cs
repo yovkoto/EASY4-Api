@@ -40,11 +40,7 @@
         {
             await this.CheckProductsCache();
 
-            // 2021-12-07 sm logic for virtual services
-            if(sku.IndexOf("!") > 0)
-            {
-                sku = sku.Substring(0, sku.IndexOf("!"));
-            }
+            sku = sku.ApplyVirtual();
 
             if (await this.cache.HashExistsAsync(CacheProductsKey, sku))
             {
@@ -89,6 +85,20 @@
             {
                 return JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
             }
+        }
+    }
+
+    public static class PCatExtension
+    {
+        public static string ApplyVirtual(this string value) {
+            string temp = value;
+            // 2021-12-07 sm logic for virtual services
+            if (temp.IndexOf("!") > 0)
+            {
+                temp = temp.Substring(0, temp.IndexOf("!"));
+            }
+
+            return temp;
         }
     }
 }

@@ -49,14 +49,12 @@
         decimal Price { get; set; }
     }
 
-    public interface IOsfHardware : IOsfItem, IOsfWithPrice
+    public interface IOsfHardware : IOsfItem, IOsfWithPrice, IOsfTechType
     {
-        string TechType { get; set; }
     }
 
-    public interface IOsfOption : IOsfItemWithFeature, IOsfWithPrice
+    public interface IOsfOption : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
     {
-        string TechType { get; set; }
     }
 
     public interface IOsfItem
@@ -80,13 +78,16 @@
         PriceArray Prices { get; set; }
     }
 
-    public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice
+    public interface IOsfTechType
+    {
+        string TechType { get; set; }
+    }
+
+    public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
     {
         RuntimeType MinimumRuntime { get; set; }
 
         RuntimeType CancellationPeriod { get; set; }
-
-        string TechType { get; set; }
 
         void AddOption(IOsfOption option);
 
