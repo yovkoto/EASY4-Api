@@ -766,12 +766,16 @@
 
             if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {
+                string voId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username;
+                context.Principal = null;
                 ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
                 {
-                    ProcessId = Guid.Parse(kommunikationsKonfiguration.externeId.Substring(3)),
+                    ProcessId = context.Id,
                     RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
                     ResponseFromLig = res.SerializeToXmlString(),
-                    VoId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username
+                    VoId = voId,
+                    Created = DateTime.Now,
+                    Context = context
                 };
 
                 await this.CsCacheSave(csCache);

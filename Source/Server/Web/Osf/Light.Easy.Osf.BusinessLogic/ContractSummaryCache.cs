@@ -8,10 +8,14 @@
 
     public class ContractSummaryCache : ICacheable
     {
-        public ContractSummaryCache(string contractSummaryId, OperationContextTyped<ProcessDTO> context = null)
+        public ContractSummaryCache()
+        {
+
+        }
+
+        public ContractSummaryCache(string contractSummaryId)
         {
             this.ContractSummaryId = contractSummaryId;
-            this.Context = context;
         }
 
         // Ex: osf:dealer:cs#50857158:AuftragsId
@@ -34,5 +38,7 @@
         public string ResponseFromLigCallback { get; set; }
 
         public string FileName { get; set; }
+
+        public DateTime Created { get; set; }
     }
 }
