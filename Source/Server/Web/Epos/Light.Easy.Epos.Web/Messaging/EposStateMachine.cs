@@ -103,7 +103,7 @@
 
             During(Submitted,
                  When(CheckResponseSchedule.Received)
-                 .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = NewId.NextGuid() }))));
+                 .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = NewId.NextGuid() })));
 
             DuringAny(
               When(Expired)
