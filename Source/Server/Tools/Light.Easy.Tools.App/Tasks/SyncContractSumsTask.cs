@@ -145,7 +145,7 @@ Ussage: SyncContractSumsTask [dbConStr] [exportedJsonsPath] [target] [dryRun]
                         Context = JsonConvert.SerializeObject(x.Context)
                     }).Where(x => x.ContractSummaryId != null).ToArray();
 
-                    var insertCnt = con.Execute(@"insert osf.ContractSummary(ProcessId, ArchivedContractSummaryId, ContractSummaryId, Created, FileName, Void, Callback, Request, Response, Context)
+                    var insertCnt = con.Execute(@"insert into osf.ContractSummary(ProcessId, ArchivedContractSummaryId, ContractSummaryId, Created, FileName, Void, Callback, Request, Response, Context)
                                                   values (@ProcessId, @ArchivedContractSummaryId, @ContractSummaryId, getdate(), @FileName, @Void, @Callback, @Request, @Response, @Context)", asParams);
 
                     Log.Information($"Inserted: {insertCnt}");
