@@ -1387,8 +1387,14 @@
 
             if (string.IsNullOrEmpty(source.MafDiscountPercent) && source.MafDiscountPercent != "0")
             {
-                // vf allways positive
+                // 2021-12 vf allways positive
                 this.value = Math.Abs(source.MafDiscount);
+
+                // 2021-12-13 sm for dsl take it from MafDoscount but negative 
+                //if (this.type == EOsfContainerType.Fixed)
+                //{
+                //    this.value = Math.Abs(source.MafDiscount);
+                //}
             }
             else
             {
@@ -1419,6 +1425,12 @@
             //    this.period = prod.MinimumRuntime.Runtime;
             //    this.value = -this.value;
             //}
+
+            // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
+            if (this.period == 0)
+            {
+                period = 24;
+            }
 
             for (int i = 0; i < period; i++)
             {
