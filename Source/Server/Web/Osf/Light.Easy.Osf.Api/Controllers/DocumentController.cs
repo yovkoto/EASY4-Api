@@ -62,6 +62,7 @@
 
             // Save the new (ArchivedID) to cache
             csCache.ArchivedContractSummaryId = ligResp.ContractId;
+            csCache.ArhivedDate = DateTime.Now;
 
             // Transfer Cache to Db to save the ArchivedContractSummaryId
             await ((LigService)this.ligService).CsCacheSave(csCache);
