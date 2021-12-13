@@ -46,7 +46,6 @@
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
         public const string OrderToCorrelationMapHashKey = "epos-hash-order-corelation";
-        public const string EposCheckResponseCacheLockKey = "eposCheckResponseRunning";
 
         public EposStateMachine(ILogger<EposStateMachine> logger, IOptionsMonitor<EposSettings> settings, ICache cache)
         {
@@ -104,14 +103,11 @@
 
             During(Submitted,
                  When(CheckResponseSchedule.Received)
-                 .IfAsync(async c => !(await cache.GetObjectAsync<bool>(EposCheckResponseCacheLockKey)), c => c
-                 .ThenAsync(async x => await cache.SetObjectAsync(EposCheckResponseCacheLockKey, true))
                  .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = NewId.NextGuid() }))));
 
             DuringAny(
               When(Expired)
                    .TransitionTo(this.Received)
-                   .ThenAsync(async x => await cache.SetObjectAsync(EposCheckResponseCacheLockKey, false))
                    .ThenAsync(async x =>
                    {
                        await cache.HashDeleteAsync(OrderToCorrelationMapHashKey, x.Instance.OrderId);
@@ -128,7 +124,6 @@
                     c.Instance.HasError = !c.Data.IsOkey;
                     c.Instance.XmlResponse = stream;
                 })
-                .ThenAsync(async x => await cache.SetObjectAsync(EposCheckResponseCacheLockKey, false))
                 .ThenAsync(c => Task.Run(() =>
                 {
                     using var ms = new MemoryStream();

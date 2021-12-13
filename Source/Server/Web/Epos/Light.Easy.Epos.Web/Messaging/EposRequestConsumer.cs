@@ -8,17 +8,20 @@
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Abstractions;
 
-    public class EposRequestConsumer : IConsumer<IEposRequestMessage<Stream>>
+    public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
         private readonly IEposClientService eposClientService;
+        private readonly ICache cache;
 
-        public EposRequestConsumer(IEposClientService eposClientService)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache)
         {
             this.eposClientService = eposClientService;
+            this.cache = cache;
         }
 
-        public async Task Consume(ConsumeContext<IEposRequestMessage<Stream>> context)
+        public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
             string hardcodedResp = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <responses>
@@ -5951,44 +5954,48 @@
 ";
 
             // var doc = XDocument.Parse(hardcodedResp);
+            var sagaState = await this.cache.GetObjectAsync<EposState>(context.Message.CorrelationId.ToString());
 
-            var res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
-
-            if (res != null)
+            if (sagaState != null && sagaState.XmlRequest != null)
             {
-                var doc = XDocument.Load(res.Xml);
-                var responses = doc.ChunkDocument(1, "responses");
+                var res = await this.eposClientService.MakeRequest(sagaState.XmlRequest);
 
-                List<string> respIds = new List<string>();
-
-                foreach (var resp in responses)
+                if (res != null)
                 {
-                    string orderId = resp.GetOrderIdFromDocument("responses");
-                    if (orderId != null)
+                    var doc = XDocument.Load(res.Xml);
+                    var responses = doc.ChunkDocument(1, "responses");
+
+                    List<string> respIds = new List<string>();
+
+                    foreach (var resp in responses)
                     {
-                        var ms = new MemoryStream();
-                        resp.Save(ms);
-                        ms.Position = 0;
-
-                        await context.Publish<IEposResponseMessage>(new
+                        string orderId = resp.GetOrderIdFromDocument("responses");
+                        if (orderId != null)
                         {
-                            IsOkey = !resp.ElementExistsAny("responses", "error"),
-                            OrderId = orderId,
-                            res.IsPdf,
-                            Xml = ms
-                        });
+                            var ms = new MemoryStream();
+                            resp.Save(ms);
+                            ms.Position = 0;
 
-                        string respId = resp.GetResponseIdFromDocument("responses");
-                        if (respId != null)
-                        {
-                            respIds.Add(respId);
+                            await context.Publish<IEposResponseMessage>(new
+                            {
+                                IsOkey = !resp.ElementExistsAny("responses", "error"),
+                                OrderId = orderId,
+                                res.IsPdf,
+                                Xml = ms
+                            });
+
+                            string respId = resp.GetResponseIdFromDocument("responses");
+                            if (respId != null)
+                            {
+                                respIds.Add(respId);
+                            }
                         }
                     }
-                }
 
-                if (respIds.Count > 0)
-                {
-                    await this.eposClientService.AckResponses(respIds);
+                    if (respIds.Count > 0)
+                    {
+                        await this.eposClientService.AckResponses(respIds);
+                    }
                 }
             }
         }

@@ -51,7 +51,7 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (IsXmlResponse(res))
+                if (HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
@@ -72,7 +72,7 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (IsXmlResponse(res))
+                if (HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
@@ -215,7 +215,7 @@
             await networkStream.FlushAsync();
         }
 
-        private bool IsXmlResponse(HttpResponseMessage res)
+        private bool HasContent(HttpResponseMessage res)
         {
             if (res.Content.Headers.ContentLength.HasValue && res.Content.Headers.ContentLength.Value > 0)
             {
