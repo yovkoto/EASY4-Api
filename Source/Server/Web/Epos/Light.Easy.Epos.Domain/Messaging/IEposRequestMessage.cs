@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
-    public interface IEposRequestMessage<T> : IBigXmlMessage<T>, IEposWithOrderIdMessage<string>
+    public interface IEposRequestMessage : IEposWithCorrelationIdMessage<System.Guid>
     {
     }
 }

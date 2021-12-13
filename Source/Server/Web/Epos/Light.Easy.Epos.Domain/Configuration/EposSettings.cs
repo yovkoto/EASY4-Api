@@ -16,6 +16,10 @@
 
         public string ClientIp { get; set; }
 
+        public int EposDelayCheckResponseSecs { get; set; }
+
+        public int EposTimeoutRequestSecs { get; set; }
+
         public string ClientMacAddress { get; set; }
 
         public bool CopyResponseFiles { get; set; }

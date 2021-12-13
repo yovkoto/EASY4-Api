@@ -14,6 +14,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using System.Net.Http;
+    using Light.Easy.Domain.Abstractions;
 
     public class EposState : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {
@@ -44,7 +45,10 @@
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
     {
-        public EposStateMachine(ILogger<EposStateMachine> logger, IOptionsMonitor<EposSettings> settings)
+        public const string OrderToCorrelationMapHashKey = "epos-hash-order-corelation";
+        public const string EposCheckResponseCacheLockKey = "eposCheckResponseRunning";
+
+        public EposStateMachine(ILogger<EposStateMachine> logger, IOptionsMonitor<EposSettings> settings, ICache cache)
         {
             InstanceState(x => x.CurrentState);
 
@@ -53,38 +57,41 @@
                 x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
 
                 x.SetSagaFactory(context =>
-               {
-                   string xmlRaw = context.Message.Xml.Value.GetAwaiter().GetResult();
-                   return new EposState
-                   {
-                       CorrelationId = context.Message.CorrelationId,
-                       ResponseAddress = context.ResponseAddress?.ToString(),
-                       Settings = context.Message.Settings,
-                       OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests"),
-                       XmlRequest = new MemoryStream(Encoding.UTF8.GetBytes(xmlRaw))
-                   };
-               });
+                {
+                    string xmlRaw = context.Message.Xml.Value.GetAwaiter().GetResult();
+                    return new EposState
+                    {
+                        CorrelationId = context.Message.CorrelationId,
+                        ResponseAddress = context.ResponseAddress?.ToString(),
+                        Settings = context.Message.Settings,
+                        OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests"),
+                        XmlRequest = new MemoryStream(Encoding.UTF8.GetBytes(xmlRaw))
+                    };
+                });
             });
-            Event(() => this.EposResponse, x => x.CorrelateBy(x => x.OrderId, x => x.Message.OrderId));
+
+            Event(() => this.EposResponse, x => x.CorrelateById(context => context.Message.CorrelationId));
 
             Schedule(() => this.ProcessExpired, x => x.ExpirationTokenId, x =>
             {
-                x.Delay = TimeSpan.FromSeconds(Constants.EposTimeoutRequestSecs);
+                x.Delay = TimeSpan.FromSeconds(settings.CurrentValue.EposTimeoutRequestSecs);
             });
 
-            Schedule(() => CheckResponseSchedule, instance => instance.CheckResponseTokenId, s =>
+            Schedule(() => this.CheckResponseSchedule, instance => instance.CheckResponseTokenId, s =>
             {
-                s.Delay = TimeSpan.FromSeconds(Constants.EposDelayCheckResponseSecs);
-
-                s.Received = r => r.CorrelateById(context => context.Message.CheckResponseTokenId);
+                s.Delay = TimeSpan.FromSeconds(settings.CurrentValue.EposDelayCheckResponseSecs);
+                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
             });
 
             Initially(
-                When(EposStartRequest)
-                    .PublishAsync(x => x.Init<IEposRequestMessage<Stream>>(new
+                When(this.EposStartRequest)
+                    .Then(async x =>
                     {
-                        x.Instance.OrderId,
-                        Xml = x.Instance.XmlRequest
+                        await cache.HashSetAsync(OrderToCorrelationMapHashKey, x.Instance.OrderId, x.Instance.CorrelationId);
+                    })
+                    .PublishAsync(x => x.Init<IEposRequestMessage>(new
+                    {
+                        x.Instance.CorrelationId
                     }))
                     .Schedule(this.ProcessExpired,
                         context => context.Init<IExpired>(new
@@ -92,35 +99,36 @@
                             context.Instance.CorrelationId,
                             ExpirationTokenId = context.Instance.CorrelationId
                         }))
-                         .Schedule(this.CheckResponseSchedule, context => context.Init<IEposCheckResponseMessage>(new { CheckResponseTokenId = context.Instance.CorrelationId }))
+                    .Schedule(this.CheckResponseSchedule, context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = NewId.NextGuid() }))
                 .TransitionTo(Submitted));
 
             During(Submitted,
                  When(CheckResponseSchedule.Received)
-                 .Schedule(this.CheckResponseSchedule, context => context.Init<IEposCheckResponseMessage>(new { CheckResponseTokenId = context.Instance.CorrelationId }))
-                 .Then(c =>
-                 {
-                     var debug = 2;
-                 })
-                 .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = Guid.NewGuid() })));
+                 .IfAsync(async c => !(await cache.GetObjectAsync<bool>(EposCheckResponseCacheLockKey)), c => c
+                 .ThenAsync(async x => await cache.SetObjectAsync(EposCheckResponseCacheLockKey, true))
+                 .PublishAsync(context => context.Init<IEposCheckResponseMessage>(new { CorrelationId = NewId.NextGuid() }))));
 
             DuringAny(
-              When(this.Expired)
+              When(Expired)
                    .TransitionTo(this.Received)
-                   .Then(x =>
+                   .ThenAsync(async x => await cache.SetObjectAsync(EposCheckResponseCacheLockKey, false))
+                   .ThenAsync(async x =>
                    {
+                       await cache.HashDeleteAsync(OrderToCorrelationMapHashKey, x.Instance.OrderId);
                        logger.LogWarning("timeout!!!!!" + x.Data.CorrelationId);
                    })
                    .Finalize(),
+
               When(EposResponse)
                 .TransitionTo(this.Received)
-                .Then(c =>
+                .Then(async c =>
                 {
-                    Stream stream = c.Data.Xml.Value.GetAwaiter().GetResult();
+                    Stream stream = await c.Data.Xml.Value;
                     c.Instance.IsPdf = c.Data.IsPdf;
                     c.Instance.HasError = !c.Data.IsOkey;
                     c.Instance.XmlResponse = stream;
                 })
+                .ThenAsync(async x => await cache.SetObjectAsync(EposCheckResponseCacheLockKey, false))
                 .ThenAsync(c => Task.Run(() =>
                 {
                     using var ms = new MemoryStream();

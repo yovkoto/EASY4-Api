@@ -2,7 +2,7 @@
 {
     using System.IO;
 
-    public interface IEposResponseMessage : IBigXmlMessage<Stream>, IEposWithOrderIdMessage<string>
+    public interface IEposResponseMessage : IBigXmlMessage<Stream>, IEposWithCorrelationIdMessage<System.Guid>
     {
         bool IsFirst { get; set; }
 
