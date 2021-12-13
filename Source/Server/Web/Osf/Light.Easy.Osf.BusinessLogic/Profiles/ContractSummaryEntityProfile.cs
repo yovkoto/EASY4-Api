@@ -20,6 +20,8 @@
                 .ForMember(dst => dst.Response, src => src.MapFrom(s => s.ResponseFromLig))
                 .ForMember(dst => dst.Callback, src => src.MapFrom(s => s.ResponseFromLigCallback))
                 .ForMember(dst => dst.Created, src => src.MapFrom(s => s.Created)) // if we use MapFrom(s => DateTime.Now) => causing automapper error
+                .ForMember(dst => dst.ArhivedDate, src => src.MapFrom(s => s.ArhivedDate))
+                .ForMember(dst => dst.CallbackDate, src => src.MapFrom(s => s.CallbackDate))
                 .ForMember(dst => dst.Context, src => src.MapFrom(s => JsonConvert.SerializeObject(s.Context)))
                 .ReverseMap()
                 .ForMember(dst => dst.ProcessId, src => src.MapFrom(s => s.ProcessId))
@@ -31,6 +33,8 @@
                 .ForMember(dst => dst.ResponseFromLig, src => src.MapFrom(s => s.Response))
                 .ForMember(dst => dst.ResponseFromLigCallback, src => src.MapFrom(s => s.Callback))
                 .ForMember(dst => dst.Created, src => src.MapFrom(s => s.Created))
+                .ForMember(dst => dst.ArhivedDate, src => src.MapFrom(s => s.ArhivedDate))
+                .ForMember(dst => dst.CallbackDate, src => src.MapFrom(s => s.CallbackDate))
                 .ForMember(dst => dst.Context, src => src.MapFrom(s => JsonConvert.DeserializeObject<OperationContextTyped<ProcessDTO>>(s.Context)))
                 .ForAllOtherMembers(x => x.Ignore());
         }

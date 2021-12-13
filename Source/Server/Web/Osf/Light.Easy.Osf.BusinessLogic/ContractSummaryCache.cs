@@ -40,5 +40,9 @@
         public string FileName { get; set; }
 
         public DateTime Created { get; set; }
+
+        public DateTime? CallbackDate { get; set; }
+
+        public DateTime? ArhivedDate { get; set; }
     }
 }

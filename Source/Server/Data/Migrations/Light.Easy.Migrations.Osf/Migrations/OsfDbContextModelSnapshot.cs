@@ -27,8 +27,14 @@ namespace Light.Easy.Migrations.Osf.Migrations
                     b.Property<string>("ArchivedContractSummaryId")
                         .HasColumnType("varchar(30)");
 
+                    b.Property<DateTime?>("ArhivedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Callback")
                         .HasColumnType("varchar(max)");
+
+                    b.Property<DateTime?>("CallbackDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Context")
                         .HasColumnType("varchar(max)");
