@@ -50,18 +50,10 @@ spec:
             httpGet:
               path: /health
               port: 5012
-            successThreshold: 3
+            successThreshold: 1
+            failureThreshold: 3
             periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 60
-        startupProbe:
-            httpGet:
-              path: /health
-              port: 5012
-            failureThreshold: 30
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 60
+            initialDelaySeconds: 10
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
