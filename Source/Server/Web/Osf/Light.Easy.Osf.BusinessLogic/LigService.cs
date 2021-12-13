@@ -450,6 +450,8 @@
 
                 csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
                 csCache.FileName = savedId;
+                csCache.CallbackDate = DateTime.Now;
+
                 await this.CsCacheSave(csCache);
 
                 var document = new Document()

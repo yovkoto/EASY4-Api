@@ -16,6 +16,10 @@
 
         public DateTime Created { get; set; }
 
+        public DateTime? CallbackDate { get; set; }
+
+        public DateTime? ArhivedDate { get; set; }
+
         public string Request { get; set; }
 
         public string Response { get; set; }
