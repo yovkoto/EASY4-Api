@@ -417,6 +417,10 @@
                         }
                     }
                 }
+
+                // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
+                inventory.products = new List<Domain.InstalledBaseModels.Product>();
+
                 return inventory;
             }
             catch (Exception e)
