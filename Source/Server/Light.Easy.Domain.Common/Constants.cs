@@ -104,6 +104,7 @@
                 public static class Epm
                 {
                     public static string InvalidCreditDebitType = "7x0100001-400";
+                    public static string LoadBasketFailed = "7x0100001-500";
                 }
             }
 

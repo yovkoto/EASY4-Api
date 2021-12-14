@@ -58,22 +58,6 @@
             log.Url = res.Request.Url;
             log.OperationId = model.operationId;
             log.ParentId = model?.parentOperationId;
-            //if (model is IOsfRequestModelWithOperationId)
-            //{
-            //    var m = model as IOsfRequestModelWithOperationId;
-            //    if (m.operationId == Guid.Empty)
-            //    {
-            //        m.operationId = Guid.NewGuid();
-            //    }
-
-            //    log.OperationId = m.operationId;
-            //    log.ParentId = m.parentOperationId;
-            //}
-            //else
-            //{
-            //    log.OperationId = Guid.NewGuid();
-            //    log.ParentId = null;
-            //}
             log.Container = ContainerContext.Current.Configuration.AppKey;
             log.Username = this.httpContextAccessor.HttpContext.User?.Identity?.Name;
             var urlsReturnFiles = new List<string> { "/catalog" };
@@ -103,17 +87,10 @@
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
             log.Request = model == null ? null : JsonConvert.SerializeObject(model);
-            //log.Response = res.Raw;
             log.Ended = res.Ended;
             log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;
             log.Method = res.Request.Method.ToString();
-            await this.bus.Publish<LogWebRequest>(log, x =>
-            {
-                //if (principals != null)
-                //{
-                //    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(principals));
-                //}
-            });
+            await this.bus.Publish<LogWebRequest>(log);
             return response;
         }
 
