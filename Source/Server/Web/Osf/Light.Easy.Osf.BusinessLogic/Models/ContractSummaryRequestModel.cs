@@ -25,9 +25,9 @@
         {
             return new ContractSummaryRequestModel()
             {
-                Cs = cs.SerializeToXmlString(),
-                CommunicationConfiguration = communicationConfiguration.SerializeToXmlString(),
-                CommunicationOrder = communicationOrder.SerializeToXmlString()
+                Cs = cs.SerializeToXmlString(pretty: true),
+                CommunicationConfiguration = communicationConfiguration.SerializeToXmlString(pretty: true),
+                CommunicationOrder = communicationOrder.SerializeToXmlString(pretty: true)
             };
         }
     }

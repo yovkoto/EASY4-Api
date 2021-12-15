@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.Extensions
 {
+    using System.CodeDom.Compiler;
     using System.IO;
     using System.Xml;
     using System.Xml.Serialization;
@@ -31,13 +32,23 @@
             return xd;
         }
 
-        public static string SerializeToXmlString<T>(this T dataToSerialize)
+        public static string SerializeToXmlString<T>(this T dataToSerialize, bool pretty = false)
         {
             try
             {
-                var stringwriter = new System.IO.StringWriter();
+                TextWriter writer = null;
+                var stringwriter = new StringWriter();
+                if (!pretty)
+                {
+                    writer = new StringWriter();
+                }
+                else
+                {
+                    writer = new IndentedTextWriter(stringwriter, "  ");
+                }
+
                 var serializer = new XmlSerializer(typeof(T));
-                serializer.Serialize(stringwriter, dataToSerialize);
+                serializer.Serialize(writer, dataToSerialize);
                 return stringwriter.ToString();
             }
             catch
@@ -50,7 +61,7 @@
         {
             try
             {
-                var stringReader = new System.IO.StringReader(xmlText);
+                var stringReader = new StringReader(xmlText);
                 var serializer = new XmlSerializer(typeof(T));
                 return (T)serializer.Deserialize(stringReader);
             }

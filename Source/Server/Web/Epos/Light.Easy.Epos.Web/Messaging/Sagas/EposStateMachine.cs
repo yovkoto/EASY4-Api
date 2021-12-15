@@ -46,30 +46,6 @@
         {
             InstanceState(x => x.CurrentState);
             Event(() => EposStartRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
-            //Event(() => this.EposStartRequest, x =>
-            //{
-            //    x.CorrelateById(x => x.CorrelationId, m => m.Message.CorrelationId);
-
-            //    x.SetSagaFactory(context =>
-            //    {
-            //        var ms = new MemoryStream();
-
-            //        context.Message.Xml.Value.GetAwaiter().GetResult().CopyTo(ms);
-
-            //        var bytes = ms.ToArray();
-            //        string xmlRaw = Encoding.UTF8.GetString(bytes);
-
-            //        ms.Position = 0;
-            //        return new EposState
-            //        {
-            //            CorrelationId = context.Message.CorrelationId,
-            //            ResponseAddress = context.ResponseAddress?.ToString(),
-            //            // Settings = context.Message.Settings,
-            //            OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests"),
-            //            XmlRequestBytes = bytes
-            //        };
-            //    });
-            //});
 
             Event(() => EposResponse, x => x.CorrelateById(context => context.Message.CorrelationId));
 
@@ -95,6 +71,10 @@
 
                         var bytes = ms.ToArray();
                         string xmlRaw = Encoding.UTF8.GetString(bytes);
+
+                        xmlRaw = xmlRaw
+                        .Replace("Auftraege", "requests", StringComparison.OrdinalIgnoreCase)
+                        .Replace("AuftragsId", "orderId", StringComparison.OrdinalIgnoreCase);
 
                         x.Instance.ResponseAddress = x.Instance.ResponseAddress?.ToString();
                         x.Instance.OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests");
@@ -135,12 +115,13 @@
               .Unschedule(TimeForEposCheck).Unschedule(ProcessExpired)
               .ThenAsync(x => Task.Run(() =>
               {
-                  logger.LogWarning($"Epos Response Received: {x.Instance.CorrelationId}");
+                  logger.LogDebug($"Epos Response Received: {x.Instance.CorrelationId}");
               }))
               .PublishAsync(x => x.Init<IEposOutputMessage>(new
               {
                   x.Instance.CorrelationId,
                   x.Instance.IsPdf,
+                  x.Instance.OrderId,
                   Xml = new MemoryStream(x.Instance.XmlResponseBytes),
                   HasError = !x.Instance.IsOkey
               })).Finalize());
