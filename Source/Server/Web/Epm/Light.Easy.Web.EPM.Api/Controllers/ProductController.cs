@@ -104,7 +104,7 @@
                     products.Add(p);
                 }
             }
-            else if (selection.ActivationType == Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
+            else if (selection.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
             {
                 // only in this case booked contract all the info comes from isntallbase BESIDES the hardware
 
@@ -147,7 +147,7 @@
                 }
                 products.Add(p);
             }
-            else if (selection.ActivationType == Domain.Common.Enums.EActivationType.bookService && selection.BrandKey == BrandKeys.Vodafone)
+            else if (selection.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService && selection.BrandKey == BrandKeys.Vodafone)
             {
                 var p = new ProductDTO();
                 p.OsfKey = selection.OsfKey;
