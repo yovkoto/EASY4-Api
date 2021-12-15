@@ -21,10 +21,9 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            string fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-ResponseRequest.xml";
-            this.logger.LogInformation($"Recieved EposOutputMessage writting file: {fileName}");
+            string fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml";
+
             string filePath = null;
-            ;
             if (!context.Message.IsPdf && !context.Message.HasError)
             {
                 filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
@@ -35,9 +34,11 @@
             }
             else if (context.Message.IsPdf)
             {
-                fileName = fileName.Replace(".xml", ".pdf");
+                fileName = $"{context.Message.OrderId}.pdf";
                 filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
             }
+
+            this.logger.LogDebug($"Recieved EposOutputMessage ({context.Message.CorrelationId}) writting file: {fileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
 
             byte[] buffer = new byte[1024];
             int bytesRead;

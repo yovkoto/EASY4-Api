@@ -13,22 +13,26 @@
     using Microsoft.Extensions.Options;
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Web.Messaging.Sagas;
+    using Microsoft.Extensions.Logging;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
         private readonly IEposClientService eposClientService;
         private readonly ICache cache;
         private readonly EposSettings options;
+        private readonly ILogger logger;
 
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IOptionsMonitor<EposSettings> options)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IOptionsMonitor<EposSettings> options, ILogger<EposRequestConsumer> logger)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.options = options.CurrentValue;
+            this.logger = logger;
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
+            this.logger.LogDebug($"Make request to epos: {context.Message.CorrelationId}");
             string hardcodedResp = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <responses>
   <dslAvailability>

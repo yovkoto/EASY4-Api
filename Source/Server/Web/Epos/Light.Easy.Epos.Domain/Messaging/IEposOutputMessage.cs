@@ -8,5 +8,7 @@
         bool IsPdf { get; set; }
 
         bool HasError { get; set; }
+
+        string OrderId { get; set; }
     }
 }
