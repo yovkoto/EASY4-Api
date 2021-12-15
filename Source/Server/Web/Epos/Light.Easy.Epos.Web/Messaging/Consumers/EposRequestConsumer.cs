@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Epos.Web.Messaging
+﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
@@ -9,16 +9,22 @@
     using Domain.Xml.Extensions;
     using System.Collections.Generic;
     using Light.Easy.Domain.Abstractions;
+    using System;
+    using Microsoft.Extensions.Options;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Web.Messaging.Sagas;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
         private readonly IEposClientService eposClientService;
         private readonly ICache cache;
+        private readonly EposSettings options;
 
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IOptionsMonitor<EposSettings> options)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
+            this.options = options.CurrentValue;
         }
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
@@ -5954,11 +5960,13 @@
 ";
 
             // var doc = XDocument.Parse(hardcodedResp);
-            var sagaState = await this.cache.GetObjectAsync<EposState>(context.Message.CorrelationId.ToString());
+            EposState sagaState = await this.cache.GetObjectAsync<EposState>(context.Message.CorrelationId.ToString());
 
-            if (sagaState != null && sagaState.XmlRequest != null)
+            await cache.HashSetAsync(EposStateMachine.OrderToCorrelationMapHashKey, sagaState.OrderId, sagaState.CorrelationId);
+
+            if (sagaState != null && sagaState.XmlRequestBytes != null)
             {
-                var res = await this.eposClientService.MakeRequest(sagaState.XmlRequest);
+                var res = await this.eposClientService.MakeRequest(new MemoryStream(sagaState.XmlRequestBytes));
 
                 if (res != null)
                 {
@@ -5972,17 +5980,29 @@
                         string orderId = resp.GetOrderIdFromDocument("responses");
                         if (orderId != null)
                         {
-                            var ms = new MemoryStream();
-                            resp.Save(ms);
-                            ms.Position = 0;
-
-                            await context.Publish<IEposResponseMessage>(new
+                            Guid responseCorrelationId = await cache.HashGetAsync<Guid>(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
+                            if (responseCorrelationId != Guid.Empty)
                             {
-                                IsOkey = !resp.ElementExistsAny("responses", "error"),
-                                OrderId = orderId,
-                                res.IsPdf,
-                                Xml = ms
-                            });
+                                sagaState = await this.cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
+                                if (sagaState != null)
+                                {
+                                    sagaState.IsOkey = !resp.ElementExistsAny("responses", "error");
+                                    sagaState.IsPdf = res.IsPdf;
+
+                                    using var ms = new MemoryStream();
+                                    resp.Save(ms);
+                                    sagaState.XmlResponseBytes = ms.ToArray();
+
+                                    await cache.SetObjectAsync(responseCorrelationId.ToString(), sagaState);
+
+                                    await context.Publish<IEposResponseMessage>(new
+                                    {
+                                        CorrelationId = responseCorrelationId
+                                    });
+                                }
+                            }
+
+                            await cache.HashDeleteAsync(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
 
                             string respId = resp.GetResponseIdFromDocument("responses");
                             if (respId != null)

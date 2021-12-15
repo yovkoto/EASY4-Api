@@ -21,9 +21,5 @@
         public int EposTimeoutRequestSecs { get; set; }
 
         public string ClientMacAddress { get; set; }
-
-        public bool CopyResponseFiles { get; set; }
-
-        public CopyResponseFileSettings CopySettings { get; set; }
     }
 }

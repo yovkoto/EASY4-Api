@@ -2,7 +2,7 @@
 {
     using System;
 
-    public interface IEposCheckResponseMessage
+    public interface IEposCheckMessage
     {
         Guid CorrelationId { get; set; }
     }
