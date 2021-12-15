@@ -5966,10 +5966,10 @@
             // var doc = XDocument.Parse(hardcodedResp);
             EposState sagaState = await this.cache.GetObjectAsync<EposState>(context.Message.CorrelationId.ToString());
 
-            await cache.HashSetAsync(EposStateMachine.OrderToCorrelationMapHashKey, sagaState.OrderId, sagaState.CorrelationId);
-
             if (sagaState != null && sagaState.XmlRequestBytes != null)
             {
+                await cache.HashSetAsync(EposStateMachine.OrderToCorrelationMapHashKey, sagaState.OrderId, sagaState.CorrelationId);
+
                 var res = await this.eposClientService.MakeRequest(new MemoryStream(sagaState.XmlRequestBytes));
 
                 if (res != null)

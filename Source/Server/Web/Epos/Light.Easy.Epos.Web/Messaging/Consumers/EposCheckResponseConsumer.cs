@@ -88,10 +88,10 @@
 
                                     await cache.SetObjectAsync(responseCorrelationId.ToString(), sagaState);
 
-                                    //await context.Publish<IEposResponseMessage>(new
-                                    //{
-                                    //    CorrelationId = responseCorrelationId
-                                    //});
+                                    await context.Publish<IEposResponseMessage>(new
+                                    {
+                                        CorrelationId = responseCorrelationId
+                                    });
                                 }
                             }
 
