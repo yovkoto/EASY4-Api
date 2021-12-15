@@ -19,6 +19,8 @@
             {
                 KommunikationsKonfiguration communicationConfig = destination.RequestToLig.CommunicationConfiguration.DeserializeFromXmlString<KommunikationsKonfiguration>();
                 communicationConfig.archiv = true;
+                communicationConfig.kommunikationDurchfuehren = false;
+
                 Domain.DocumentModels.cs cs = destination.RequestToLig.Cs.DeserializeFromXmlString<Domain.DocumentModels.cs>();
 
                 foreach (var order in source.Orders)
