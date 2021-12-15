@@ -31,6 +31,14 @@
             {
                 return el.Value;
             }
+            else
+            {
+                el = doc.XPathSelectElement($"//{parrentElement}//AuftragsId");
+                if (el != null && !string.IsNullOrEmpty(el.Value))
+                {
+                    return el.Value;
+                }
+            }
 
             return null;
         }

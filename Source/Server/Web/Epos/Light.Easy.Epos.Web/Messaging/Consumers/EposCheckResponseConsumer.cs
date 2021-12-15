@@ -62,15 +62,26 @@
             {
                 var res = await this.eposClientService.CheckForResponse();
 
-                if (res != null)
+                if (res != null && res.Xml != null && res.Xml.Length > 0)
                 {
                     List<string> respIds = new List<string>();
 
                     var doc = XDocument.Load(res.Xml);
                     var responses = doc.ChunkDocument(1, "responses");
+
+                    if (responses == null || responses.Count == 0)
+                    {
+                        responses = doc.ChunkDocument(1, "Antworten");
+                    }
+
                     foreach (var resp in responses)
                     {
                         string orderId = resp.GetOrderIdFromDocument("responses");
+                        if (orderId == null)
+                        {
+                            orderId = resp.GetOrderIdFromDocument("Antworten");
+                        }
+
                         if (orderId != null)
                         {
                             Guid responseCorrelationId = await cache.HashGetAsync<Guid>(EposStateMachine.OrderToCorrelationMapHashKey, orderId);

@@ -5977,11 +5977,21 @@
                     var doc = XDocument.Load(res.Xml);
                     var responses = doc.ChunkDocument(1, "responses");
 
+                    if (responses == null || responses.Count == 0)
+                    {
+                        responses = doc.ChunkDocument(1, "Antworten");
+                    }
+
                     List<string> respIds = new List<string>();
 
                     foreach (var resp in responses)
                     {
                         string orderId = resp.GetOrderIdFromDocument("responses");
+                        if (orderId == null)
+                        {
+                            orderId = resp.GetOrderIdFromDocument("Antworten");
+                        }
+
                         if (orderId != null)
                         {
                             Guid responseCorrelationId = await cache.HashGetAsync<Guid>(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
@@ -5990,7 +6000,7 @@
                                 sagaState = await this.cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
                                 if (sagaState != null)
                                 {
-                                    sagaState.IsOkey = !resp.ElementExistsAny("responses", "error");
+                                    sagaState.IsOkey = !resp.ElementExistsAny("responses", "error") || !resp.ElementExistsAny("Antworten", "error");
                                     sagaState.IsPdf = res.IsPdf;
 
                                     using var ms = new MemoryStream();

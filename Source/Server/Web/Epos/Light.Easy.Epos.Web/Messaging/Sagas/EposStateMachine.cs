@@ -72,12 +72,12 @@
                         var bytes = ms.ToArray();
                         string xmlRaw = Encoding.UTF8.GetString(bytes);
 
-                        xmlRaw = xmlRaw
-                        .Replace("Auftraege", "requests", StringComparison.OrdinalIgnoreCase)
-                        .Replace("AuftragsId", "orderId", StringComparison.OrdinalIgnoreCase);
-
                         x.Instance.ResponseAddress = x.Instance.ResponseAddress?.ToString();
-                        x.Instance.OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests");
+                        x.Instance.OrderId = XDocument.Parse(xmlRaw
+                            .Replace("Auftraege", "requests", StringComparison.OrdinalIgnoreCase)
+                            .Replace("AuftragsId", "orderId", StringComparison.OrdinalIgnoreCase))
+                        .GetOrderIdFromDocument("requests");
+
                         x.Instance.XmlRequestBytes = bytes;
                     })
                     .PublishAsync(x => x.Init<IEposRequestMessage>(new
