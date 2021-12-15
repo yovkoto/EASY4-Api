@@ -129,5 +129,8 @@
 
         [XmlIgnore]
         public List<OsfPropertyMap> DynamicMaps { set; get; }
+
+        [XmlIgnore]
+        public string TechType { get; set; }
     }
 }

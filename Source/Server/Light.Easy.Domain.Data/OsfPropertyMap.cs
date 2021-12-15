@@ -67,14 +67,39 @@
     {
         Undefined = 0,
         SetPrice = 1,
+        /// <summary>
+        /// Will append the source to Order object in the Fee area
+        /// </summary>
         Fee = 2,
         Bandwidth = 3,
+        /// <summary>
+        /// 
+        /// </summary>
         Discount = 4,
+        /// <summary>
+        /// Will overwrite the price of target 
+        /// </summary>
         OverwritePrice = 5,
+        /// <summary>
+        /// Will append the Source option if the target is already in basket
+        /// </summary>
         AddOptionToBasketIfTargetInBasket = 6,
 
+        /// <summary>
+        /// We look in this case in pcat for dynamic SKUs e.g. {skoSource}dK{TariffId}{SubId}
+        /// </summary>
         DiscountDynamicOptionSelected = 104,
-        DiscountDynamicAllways = 1004,
-        HardwareNonDiscount = 904
+
+        // 2021-12-15 m not needed
+        //DiscountDynamicAllways = 1004,
+        HardwareNonDiscount = 904,
+
+        /// <summary>
+        /// This type will be applied after all other mappings are done
+        /// Will reset the price for an option to 0, for the period of Source e.g.
+        /// if period ot source is 6 then the prices for target will be
+        /// 1-6 0EUR, 7-END value of target
+        /// </summary>
+        ApplyPeriodShiftFromSource = 105
     }
 }

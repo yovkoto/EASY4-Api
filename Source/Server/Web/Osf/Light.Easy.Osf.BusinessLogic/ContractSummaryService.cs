@@ -826,8 +826,7 @@
                         {
                             this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                         }
-                        else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                            || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicAllways)
+                        else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
                         {
                             bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
@@ -842,6 +841,27 @@
                         System.Diagnostics.Trace.WriteLine(e);
 
                         throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, e);
+                    }
+                }
+
+                //this.containerCache.Maps.Add(new OsfPropertyMap() {
+                //    ContractSummaryType = EOsfContractSummaryType.ApplyPeriodShiftFromSource,
+                //    SourceId = "K6MFF221dKSM2LH20",
+                //    TargetId = "KSOHOV15_1dKSM2LOS"
+                //});
+
+                //this.containerCache.Maps.Add(new OsfPropertyMap()
+                //{
+                //    ContractSummaryType = EOsfContractSummaryType.ApplyPeriodShiftFromSource,
+                //    SourceId = "K6MFF221dKSM2LH20",
+                //    TargetId = "KVFGSAIOHKaDV_4_2017"
+                //});
+
+                foreach (var m in this.containerCache.Maps)
+                {
+                    if (m.ContractSummaryType == EOsfContractSummaryType.ApplyPeriodShiftFromSource)
+                    {
+                        this.ApplyShift(csOrder, csProduct.Key, m);
                     }
                 }
 
@@ -957,6 +977,8 @@
                 await csOption.ApplyPcat(0, order, option, this.pcatService, product.MinimumRuntime.Runtime, null, true, container);
 
                 product.AddOption(csOption);
+
+                this.result.DebugInformation.Add($"AddOptionToTarget {map.SourceId} to {map.TargetId}");
             }
         }
 
@@ -1170,6 +1192,27 @@
             return true;
         }
 
+        private void ApplyShift(IOsfOrder order,
+            string productKey,
+            OsfPropertyMap map)
+        {
+            var target = order.Find(productKey, map.TargetId);
+            var source = order.Find(productKey, map.SourceId);
+
+            if (target == null || source == null)
+            {
+                return;
+            }
+
+            var shifting = source.Prices.GetMonthShifting();
+
+            if(shifting > 0)
+                for (int i = 0; i < shifting; i++)
+                {
+                    target.Prices.Values[i] = 0;
+                }
+        }
+
         private void ApplyPrice(IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
@@ -1276,8 +1319,7 @@
 
             var target = order.Find(productKey, map.TargetId);
 
-            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicAllways)
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
             {
                 string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
 
@@ -1308,7 +1350,7 @@
                             var option = this.InitializeOption(container);
 
                             option.Name = pcat.DisplayNameCommunication;
-                            option.TechType = epm.Id;
+                            option.TechType = dyamaicKey;
                             option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
 
                             if(pcat.SlidingCalculator.IsNumeric())
@@ -1347,6 +1389,8 @@
             {
                 (new DiscountMapper(this.result, container.GetContainerType())).Apply(map, order, target, targetPcat, sourcePcat);
             }
+
+            this.result.DebugInformation.Add($"Apply discount change from {map.SourceId} to {map.TargetId}");
         }
     }
 
@@ -1393,12 +1437,6 @@
             {
                 // 2021-12 vf allways positive
                 this.value = Math.Abs(source.MafDiscount);
-
-                // 2021-12-13 sm for dsl take it from MafDoscount but negative 
-                //if (this.type == EOsfContainerType.Fixed)
-                //{
-                //    this.value = Math.Abs(source.MafDiscount);
-                //}
             }
             else
             {
@@ -1419,16 +1457,6 @@
             Domain.PCat.Product source)
         {
             this.Prepare(target, source);
-
-            // 2021-12-09 sm fix for VFFlat bei DSL
-            //var prod = order.GetProducts().ElementAt(0);
-            //if (prod.ContainerType == EOsfContainerType.Fixed && source.SlidingCalculator == null && map.TargetId== "V1200TO" && map.ContractSummaryType == EOsfContractSummaryType.Discount)
-            //{
-            //    this.isPercent = false;
-            //    this.isSliding = true;
-            //    this.period = prod.MinimumRuntime.Runtime;
-            //    this.value = -this.value;
-            //}
 
             // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
             if (this.period == 0)
@@ -1641,6 +1669,12 @@
                     };
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
+
+                    // 2021-12-14 sm soho rabbat
+                    if (container.GetContainerType() == EOsfContainerType.Mobile && pcat.Maf == 0 && pcat.MafDiscount > 0)
+                    {
+                        i.Prices = new PriceArray(runtime, -Math.Abs(pcat.MafDiscount));
+                    }
                 }
 
                 if (item is IOsfOption && container.GetContainerType() == EOsfContainerType.Mobile)

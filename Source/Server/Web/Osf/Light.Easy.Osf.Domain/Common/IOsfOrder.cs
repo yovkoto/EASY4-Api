@@ -71,7 +71,7 @@
         string[] Feature { get; set; }
     }
 
-    public interface IOsfWithPrice
+    public interface IOsfWithPrice : IOsfTechType
     {
         PriceInfoType PriceInfo { get; set; }
 

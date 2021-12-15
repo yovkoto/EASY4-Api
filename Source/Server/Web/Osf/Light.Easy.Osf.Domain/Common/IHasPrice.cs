@@ -34,6 +34,23 @@
         }
 
         /// <summary>
+        /// Will return the first month in which the pricing has value 0
+        /// - e.g. the start of the shifting period for linked discounts etc.
+        /// </summary>
+        /// <returns></returns>
+        public int GetMonthShifting()
+        {
+            if(this.Values != null)
+                for (int i = 0; i < this.Values.Length; i++)
+                {
+                    if (this.Values[i] == 0)
+                        return i;
+                }
+
+            return 0;
+        }
+
+        /// <summary>
         /// will sum the values of all prices in to a new array of the given size
         /// </summary>
         /// <param name="size"></param>

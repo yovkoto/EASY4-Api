@@ -1905,6 +1905,9 @@
 
         [XmlIgnore]
         public List<OsfPropertyMap> DynamicMaps { set; get; }
+
+        [XmlIgnore]
+        public string TechType { get; set; }
     }
 
     /// <remarks/>
@@ -2059,6 +2062,9 @@
         /// </summary>
         [XmlIgnore]
         public PriceArray Prices { get; set; }
+
+        [XmlIgnore]
+        public string TechType { get; set; }
     }
 
     /// <remarks/>
