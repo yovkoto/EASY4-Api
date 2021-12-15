@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.InstalledBaseModels
 {
+    using System;
     using System.Collections.Generic;
 
     public class InstalledBaseResponseModel
@@ -122,7 +123,31 @@
         public string model { get; set; }
         public string deviceType { get; set; }
         public List<string> phoneNumbers { get; set; }
+
+        public EProductCategory ProductCategory
+        {
+            get
+            {
+                try
+                {
+                    return (EProductCategory)Enum.Parse(typeof(EProductCategory), this.category);
+                }
+                catch { }
+
+                return EProductCategory.undefined;
+            }
+        }
     }
+
+    public enum EProductCategory
+    { 
+        undefined = 0,
+        Tariff = 1,
+        Option = 2,
+        Promotion = 3,
+        FN_Option = 4
+    }
+
 
     public class ProductInventory
     {

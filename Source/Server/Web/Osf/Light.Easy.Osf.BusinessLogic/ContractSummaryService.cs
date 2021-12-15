@@ -444,7 +444,7 @@
                 }
 
                 // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
-                inventory.products = new List<Domain.InstalledBaseModels.Product>();
+                inventory.products = inventory.products.Where(x => x.ProductCategory == EProductCategory.Tariff).ToList();
 
                 return inventory;
             }
@@ -822,7 +822,10 @@
                     csOrder.AddHardware(csHardware);
                 }
 
-                foreach (var m in this.containerCache.Maps)
+
+                var mapsL1 = this.containerCache.Maps.Where(x=>x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
+
+                foreach (var m in mapsL1)
                 {
                     try
                     {
@@ -882,7 +885,8 @@
                 //    TargetId = "KVFGSAIOHKaDV_4_2017"
                 //});
 
-                foreach (var m in this.containerCache.Maps)
+                var mapsL2 = this.containerCache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
+                foreach (var m in mapsL2)
                 {
                     if (m.ContractSummaryType == EOsfContractSummaryType.ApplyPeriodShiftFromSource)
                     {
