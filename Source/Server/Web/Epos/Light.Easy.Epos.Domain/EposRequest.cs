@@ -4,6 +4,6 @@
     {
         public T Xml { get; set; }
 
-        public RequestCallbackSettings Settings { get; set; }
+        // public RequestCallbackSettings Settings { get; set; }
     }
 }

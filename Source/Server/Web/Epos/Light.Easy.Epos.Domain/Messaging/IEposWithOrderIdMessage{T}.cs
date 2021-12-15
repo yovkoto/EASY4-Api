@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
-    public interface IEposWithOrderIdMessage<T>
+    public interface IEposWithCorrelationIdMessage<T>
     {
-        T OrderId { get; set; }
+        T CorrelationId { get; set; }
     }
 }

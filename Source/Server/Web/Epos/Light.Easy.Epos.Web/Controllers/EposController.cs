@@ -1,9 +1,8 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
-    using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.IO;
@@ -23,32 +22,14 @@
             this.logger = logger;
         }
 
-        [HttpPost("[action]")]
-        public async Task MakeRequest(EposRequest<string> request)
+        [HttpPost]
+        public async Task MakeRequest(IFormFile file)
         {
-            await this.bus.Publish<IEposStartRequestMessage<string>>(new
+            await this.bus.Publish<IEposStartRequestMessage<Stream>>(new
             {
                 CorrelationId = NewId.NextGuid(),
-                request.Settings,
-                request.Xml
+                Xml = file.OpenReadStream()
             });
-        }
-
-        [HttpPost("[action]")]
-        public async Task<Stream> MakeSyncRequest(EposRequest<string> request)
-        {
-            var client = this.bus.CreateRequestClient<IEposStartRequestMessage<string>>();
-
-            using var req = client.Create(new
-            {
-                CorrelationId = NewId.NextGuid(),
-                request.Settings,
-                request.Xml
-            });
-
-            var response = await req.GetResponse<IEposResponseMessage>();
-            
-            return await response.Message.Xml.Value;
         }
     }
 }

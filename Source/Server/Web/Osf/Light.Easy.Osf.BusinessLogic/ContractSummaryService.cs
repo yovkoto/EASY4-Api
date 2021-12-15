@@ -39,6 +39,8 @@
     using Light.Easy.Domain.Common.Utils;
     using static Light.Easy.Domain.Common.Constants;
     using System.Globalization;
+    using MassTransit;
+    using Light.Easy.Web.EPM.Domain.Messages;
     using Light.Easy.Osf.BusinessLogic;
 
     internal class ContractSummaryService : IContractSummaryService
@@ -59,8 +61,8 @@
         private ContractSummaryModel result = new ContractSummaryModel();
         private readonly ILogger logger;
         private readonly OsfSettings settings;
-
-        public ContractSummaryService(IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger, IHttpHelperService httpHelperService, IOptionsMonitor<OsfSettings> settings)
+        private readonly IBus bus;
+        public ContractSummaryService(IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger, IHttpHelperService httpHelperService, IOptionsMonitor<OsfSettings> settings, IBus bus)
         {
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
             this.cache = cache;
@@ -69,6 +71,7 @@
             this.httpHelperService = httpHelperService;
             this.containerCache = new ContainerCache(this.cache);
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.bus = bus;
         }
 
         public async Task<object> Process(OperationContext context, bool sendToLig)
@@ -168,13 +171,23 @@
                 for (int i = 0; i < process.Orders.Count; i++)
                 {
                     var el = process.Orders[i];
+                    el.Selection.BrandKey = el.BrandId;
+                    el.Selection.ActivationType = el.ActivationType;
+                    var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
+                    using (var request = client.Create(new
+                    {
+                        CorrelationId = this.context.Id,
+                        context = el
+                    }))
+                    {
+                        var response = await request.GetResponse<ILoadBasketResponse>();
+                        List<ProductDTO> basketFromEPM = response.Message.products.ToList<ProductDTO>();
+                        basketFromEPM[0].ActivationType = el.ActivationType; //even if 2 products activationtype is the same 
+                        basketFromEPM[0].BrandKey = el.BrandId; //even if 2 products brand is the same 
+                        basketFromEPM[0].Index = i;
 
-                    List<ProductDTO> basketFromEPM = this.LoadBasket(el);
-                    basketFromEPM[0].ActivationType = el.ActivationType; //even if 2 products activationtype is the same 
-                    basketFromEPM[0].BrandKey = el.BrandId; //even if 2 products brand is the same 
-                    basketFromEPM[0].Index = i;
-
-                    multiBasketForCrosseling.Add(basketFromEPM);
+                        multiBasketForCrosseling.Add(basketFromEPM);
+                    }
                 }
 
                 // hide for now eventually use the GK endpoint
@@ -196,12 +209,23 @@
                 }
                 else
                 {
-                    this.basket = this.LoadBasket(order);
+                    order.Selection.BrandKey = order.BrandId;
+                    order.Selection.ActivationType = order.ActivationType;
+                    var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
+                    using (var request = client.Create(new
+                    {
+                        CorrelationId = this.context.Id,
+                        context = order
+                    }))
+                    {
+                        var response = await request.GetResponse<ILoadBasketResponse>();
+                        this.basket = response.Message.products.ToList<ProductDTO>();
+                    }
+
+                    await this.Process(container, order, process.eEasy3LogicalBusinessCasesForCS);
+
+                    this.result.cs.AddContainer(container);
                 }
-
-                await this.Process(container, order, process.eEasy3LogicalBusinessCasesForCS);
-
-                this.result.cs.AddContainer(container);
             }
 
             if (process.Orders.Count == 1) //v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
@@ -303,45 +327,46 @@
             data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; //KAD ist kein CommonLayout zugeordnet. v.g.
         }
 
-        List<ProductDTO> LoadBasket(OrderDTO order)
-        {
-            try
-            {
-                var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
+        //async Task<List<ProductDTO>> LoadBasket(OrderDTO order)
+        //{
+        //    try
+        //    {
+        //        var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
-                if (epm == null)
-                {
-                    this.logger.LogWarning("Epm container not found");
-                }
+        //        if (epm == null)
+        //        {
+        //            this.logger.LogWarning("Epm container not found");
+        //        }
 
-                order.Selection.BrandKey = order.BrandId;
+        //        order.Selection.BrandKey = order.BrandId;
 
-                order.Selection.ActivationType = order.ActivationType;
+        //        order.Selection.ActivationType = order.ActivationType;
 
-                var basketResponse = NetHelper.Run(new NetRequest()
-                {
-                    Method = HttpMethod.Post,
-                    Url = NetPath.Combine(epm.Url, "product/basket"),
-                    Headers = new Dictionary<string, string>
-                    {
-                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
-                    },
-                    Data = order.Selection
-                });
 
-                if (basketResponse.StatusCode == HttpStatusCode.OK)
-                {
-                    return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
-                }
-            }
-            catch (Exception ex)
-            {
-                this.logger.LogError($"Cannot load basket: {ex}");
-                throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
-            }
+        //        //var basketResponse = NetHelper.Run(new NetRequest()
+        //        //{
+        //        //    Method = HttpMethod.Post,
+        //        //    Url = NetPath.Combine(epm.Url, "product/basket"),
+        //        //    Headers = new Dictionary<string, string>
+        //        //    {
+        //        //        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
+        //        //    },
+        //        //    Data = order.Selection
+        //        //});
+        //        await this.bus.Publish<Tree>(order.Selection);
+        //        //if (basketResponse.StatusCode == HttpStatusCode.OK)
+        //        //{
+        //        //    return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
+        //        //}
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        this.logger.LogError($"Cannot load basket: {ex}");
+        //        throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
+        //    }
 
-            return null;
-        }
+        //    return null;
+        //}
 
         async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId)
         {

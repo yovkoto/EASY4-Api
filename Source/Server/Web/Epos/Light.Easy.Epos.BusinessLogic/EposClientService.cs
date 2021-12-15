@@ -51,7 +51,7 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (IsXmlResponse(res))
+                if (HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
@@ -72,7 +72,7 @@
 
             if (res.IsSuccessStatusCode)
             {
-                if (IsXmlResponse(res))
+                if (HasContent(res))
                 {
                     return new EposResponse<Stream>()
                     {
@@ -116,7 +116,14 @@
 
         private async Task<HttpResponseMessage> MakeRequestInternal(Stream xmlStream, string fileName)
         {
-            using HttpClient httpClient = new HttpClient();
+            var handler = new HttpClientHandler();
+            handler.ClientCertificateOptions = ClientCertificateOption.Manual;
+            handler.ServerCertificateCustomValidationCallback =
+                (httpRequestMessage, cert, cetChain, policyErrors) =>
+                {
+                    return true;
+                };
+            using HttpClient httpClient = new HttpClient(handler);
 
             using var ms = new MemoryStream();
             using var content = new StreamContent(ms);
@@ -215,7 +222,7 @@
             await networkStream.FlushAsync();
         }
 
-        private bool IsXmlResponse(HttpResponseMessage res)
+        private bool HasContent(HttpResponseMessage res)
         {
             if (res.Content.Headers.ContentLength.HasValue && res.Content.Headers.ContentLength.Value > 0)
             {

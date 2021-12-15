@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Epos.Web.Messaging
+﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Messaging;
@@ -8,17 +8,26 @@
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Abstractions;
+    using System;
+    using Microsoft.Extensions.Options;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Web.Messaging.Sagas;
 
-    public class EposRequestConsumer : IConsumer<IEposRequestMessage<Stream>>
+    public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
         private readonly IEposClientService eposClientService;
+        private readonly ICache cache;
+        private readonly EposSettings options;
 
-        public EposRequestConsumer(IEposClientService eposClientService)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IOptionsMonitor<EposSettings> options)
         {
             this.eposClientService = eposClientService;
+            this.cache = cache;
+            this.options = options.CurrentValue;
         }
 
-        public async Task Consume(ConsumeContext<IEposRequestMessage<Stream>> context)
+        public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
             string hardcodedResp = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <responses>
@@ -5951,44 +5960,62 @@
 ";
 
             // var doc = XDocument.Parse(hardcodedResp);
+            EposState sagaState = await this.cache.GetObjectAsync<EposState>(context.Message.CorrelationId.ToString());
 
-            var res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
+            await cache.HashSetAsync(EposStateMachine.OrderToCorrelationMapHashKey, sagaState.OrderId, sagaState.CorrelationId);
 
-            if (res != null)
+            if (sagaState != null && sagaState.XmlRequestBytes != null)
             {
-                var doc = XDocument.Load(res.Xml);
-                var responses = doc.ChunkDocument(1, "responses");
+                var res = await this.eposClientService.MakeRequest(new MemoryStream(sagaState.XmlRequestBytes));
 
-                List<string> respIds = new List<string>();
-
-                foreach (var resp in responses)
+                if (res != null)
                 {
-                    string orderId = resp.GetOrderIdFromDocument("responses");
-                    if (orderId != null)
+                    var doc = XDocument.Load(res.Xml);
+                    var responses = doc.ChunkDocument(1, "responses");
+
+                    List<string> respIds = new List<string>();
+
+                    foreach (var resp in responses)
                     {
-                        var ms = new MemoryStream();
-                        resp.Save(ms);
-                        ms.Position = 0;
-
-                        await context.Publish<IEposResponseMessage>(new
+                        string orderId = resp.GetOrderIdFromDocument("responses");
+                        if (orderId != null)
                         {
-                            IsOkey = !resp.ElementExistsAny("responses", "error"),
-                            OrderId = orderId,
-                            res.IsPdf,
-                            Xml = ms
-                        });
+                            Guid responseCorrelationId = await cache.HashGetAsync<Guid>(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
+                            if (responseCorrelationId != Guid.Empty)
+                            {
+                                sagaState = await this.cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
+                                if (sagaState != null)
+                                {
+                                    sagaState.IsOkey = !resp.ElementExistsAny("responses", "error");
+                                    sagaState.IsPdf = res.IsPdf;
 
-                        string respId = resp.GetResponseIdFromDocument("responses");
-                        if (respId != null)
-                        {
-                            respIds.Add(respId);
+                                    using var ms = new MemoryStream();
+                                    resp.Save(ms);
+                                    sagaState.XmlResponseBytes = ms.ToArray();
+
+                                    await cache.SetObjectAsync(responseCorrelationId.ToString(), sagaState);
+
+                                    await context.Publish<IEposResponseMessage>(new
+                                    {
+                                        CorrelationId = responseCorrelationId
+                                    });
+                                }
+                            }
+
+                            await cache.HashDeleteAsync(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
+
+                            string respId = resp.GetResponseIdFromDocument("responses");
+                            if (respId != null)
+                            {
+                                respIds.Add(respId);
+                            }
                         }
                     }
-                }
 
-                if (respIds.Count > 0)
-                {
-                    await this.eposClientService.AckResponses(respIds);
+                    if (respIds.Count > 0)
+                    {
+                        await this.eposClientService.AckResponses(respIds);
+                    }
                 }
             }
         }
