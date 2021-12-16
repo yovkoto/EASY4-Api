@@ -18,8 +18,8 @@
             if (destination.RequestToLig != null)
             {
                 KommunikationsKonfiguration communicationConfig = destination.RequestToLig.CommunicationConfiguration.DeserializeFromXmlString<KommunikationsKonfiguration>();
-                communicationConfig.archiv = true;
-                communicationConfig.kommunikationDurchfuehren = false;
+                communicationConfig.archiv = true; // confirm the CS request we send earlyear
+                communicationConfig.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
 
                 Domain.DocumentModels.cs cs = destination.RequestToLig.Cs.DeserializeFromXmlString<Domain.DocumentModels.cs>();
 

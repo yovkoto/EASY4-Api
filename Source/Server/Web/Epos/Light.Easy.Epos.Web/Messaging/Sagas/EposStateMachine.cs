@@ -36,6 +36,8 @@
         public bool IsOkey { get; internal set; }
 
         public bool IsPdf { get; internal set; }
+
+        public string FileName { get; internal set; }
     }
 
     public class EposStateMachine : MassTransitStateMachine<EposState>
@@ -72,12 +74,11 @@
                         var bytes = ms.ToArray();
                         string xmlRaw = Encoding.UTF8.GetString(bytes);
 
-                        xmlRaw = xmlRaw
-                        .Replace("Auftraege", "requests", StringComparison.OrdinalIgnoreCase)
-                        .Replace("AuftragsId", "orderId", StringComparison.OrdinalIgnoreCase);
 
+                        x.Instance.FileName = x.Data.FileName;
                         x.Instance.ResponseAddress = x.Instance.ResponseAddress?.ToString();
-                        x.Instance.OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument("requests");
+                        x.Instance.OrderId = XDocument.Parse(xmlRaw).GetOrderIdFromDocument();
+
                         x.Instance.XmlRequestBytes = bytes;
                     })
                     .PublishAsync(x => x.Init<IEposRequestMessage>(new
@@ -122,6 +123,7 @@
                   x.Instance.CorrelationId,
                   x.Instance.IsPdf,
                   x.Instance.OrderId,
+                  x.Instance.FileName,
                   Xml = new MemoryStream(x.Instance.XmlResponseBytes),
                   HasError = !x.Instance.IsOkey
               })).Finalize());

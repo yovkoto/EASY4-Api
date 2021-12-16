@@ -14,6 +14,7 @@
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Web.Messaging.Sagas;
     using Microsoft.Extensions.Logging;
+    using System.Xml.XPath;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
@@ -5975,13 +5976,14 @@
                 if (res != null)
                 {
                     var doc = XDocument.Load(res.Xml);
-                    var responses = doc.ChunkDocument(1, "responses");
+                    var responses = doc.ChunkDocument();
 
                     List<string> respIds = new List<string>();
 
                     foreach (var resp in responses)
                     {
-                        string orderId = resp.GetOrderIdFromDocument("responses");
+                        string orderId = resp.GetOrderIdFromDocument();
+
                         if (orderId != null)
                         {
                             Guid responseCorrelationId = await cache.HashGetAsync<Guid>(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
@@ -5990,12 +5992,20 @@
                                 sagaState = await this.cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
                                 if (sagaState != null)
                                 {
-                                    sagaState.IsOkey = !resp.ElementExistsAny("responses", "error");
+                                    sagaState.IsOkey = res.EposServerStatus == 0; //!resp.HasError();
                                     sagaState.IsPdf = res.IsPdf;
 
-                                    using var ms = new MemoryStream();
-                                    resp.Save(ms);
-                                    sagaState.XmlResponseBytes = ms.ToArray();
+                                    if (res.IsPdf)
+                                    {
+                                        byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                                        sagaState.XmlResponseBytes = pdfBytes;
+                                    }
+                                    else
+                                    {
+                                        using var ms = new MemoryStream();
+                                        resp.Save(ms);
+                                        sagaState.XmlResponseBytes = ms.ToArray();
+                                    }
 
                                     await cache.SetObjectAsync(responseCorrelationId.ToString(), sagaState);
 

@@ -21,7 +21,7 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            string fileName = $"{context.Message.OrderId}.xml";
+            string fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml";
 
             string filePath = null;
             if (!context.Message.IsPdf && !context.Message.HasError)
@@ -30,6 +30,7 @@
             }
             else if (context.Message.HasError)
             {
+                fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{context.Message.FileName}";
                 filePath = Path.Combine(this.options.WorkFolder, "error", fileName);
             }
             else if (context.Message.IsPdf)

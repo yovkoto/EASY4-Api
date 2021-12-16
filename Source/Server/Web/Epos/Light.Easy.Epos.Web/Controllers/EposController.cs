@@ -2,6 +2,7 @@
 {
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -27,6 +28,7 @@
         {
             await this.bus.Publish<IEposStartRequestMessage<Stream>>(new
             {
+                FileName = file.FileName,
                 CorrelationId = NewId.NextGuid(),
                 Xml = file.OpenReadStream()
             });

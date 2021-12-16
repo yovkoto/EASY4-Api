@@ -10,5 +10,7 @@
         bool HasError { get; set; }
 
         string OrderId { get; set; }
+
+        string FileName { get; set; }
     }
 }

@@ -6,6 +6,6 @@ namespace Light.Easy.Epos.Domain.Messaging
     {
         Guid CorrelationId { get; set; }
 
-        // EposRequestSettings Settings { get; set; }
+        public string FileName { get; set; }
     }
 }
