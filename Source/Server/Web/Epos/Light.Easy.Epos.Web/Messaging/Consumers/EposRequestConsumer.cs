@@ -14,6 +14,7 @@
     using Light.Easy.Epos.Domain.Configuration;
     using Light.Easy.Epos.Web.Messaging.Sagas;
     using Microsoft.Extensions.Logging;
+    using System.Xml.XPath;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
@@ -5975,22 +5976,13 @@
                 if (res != null)
                 {
                     var doc = XDocument.Load(res.Xml);
-                    var responses = doc.ChunkDocument(1, "responses");
-
-                    if (responses == null || responses.Count == 0)
-                    {
-                        responses = doc.ChunkDocument(1, "Antworten");
-                    }
+                    var responses = doc.ChunkDocument();
 
                     List<string> respIds = new List<string>();
 
                     foreach (var resp in responses)
                     {
-                        string orderId = resp.GetOrderIdFromDocument("responses");
-                        if (orderId == null)
-                        {
-                            orderId = resp.GetOrderIdFromDocument("Antworten");
-                        }
+                        string orderId = resp.GetOrderIdFromDocument();
 
                         if (orderId != null)
                         {
@@ -6000,7 +5992,7 @@
                                 sagaState = await this.cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
                                 if (sagaState != null)
                                 {
-                                    sagaState.IsOkey = !resp.ElementExistsAny("responses", "error") || !resp.ElementExistsAny("Antworten", "error");
+                                    sagaState.IsOkey = !resp.HasError();
                                     sagaState.IsPdf = res.IsPdf;
 
                                     using var ms = new MemoryStream();

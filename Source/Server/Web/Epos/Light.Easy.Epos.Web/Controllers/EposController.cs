@@ -2,6 +2,7 @@
 {
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -23,6 +24,7 @@
         }
 
         [HttpPost]
+        [AllowAnonymous] // TODO REMOVE THIS
         public async Task MakeRequest(IFormFile file)
         {
             await this.bus.Publish<IEposStartRequestMessage<Stream>>(new

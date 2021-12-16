@@ -18,8 +18,8 @@
             if (destination.RequestToLig != null)
             {
                 KommunikationsKonfiguration communicationConfig = destination.RequestToLig.CommunicationConfiguration.DeserializeFromXmlString<KommunikationsKonfiguration>();
-                communicationConfig.archiv = true;
-                communicationConfig.kommunikationDurchfuehren = false;
+                communicationConfig.archiv = true; // confirm the CS request we send earlyear
+                communicationConfig.kommunikationDurchfuehren = false; // dont send us pdf callback again we already have it we only want confirm
 
                 Domain.DocumentModels.cs cs = destination.RequestToLig.Cs.DeserializeFromXmlString<Domain.DocumentModels.cs>();
 
