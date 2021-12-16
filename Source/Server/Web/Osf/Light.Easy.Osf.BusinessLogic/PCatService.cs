@@ -93,7 +93,7 @@
         public static string ApplyVirtual(this string value) {
             string temp = value;
             // 2021-12-07 sm logic for virtual services
-            if (temp.IndexOf("!") > 0)
+            if (temp != null && temp.IndexOf("!") > 0)
             {
                 temp = temp.Substring(0, temp.IndexOf("!"));
             }
