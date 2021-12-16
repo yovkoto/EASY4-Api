@@ -56,6 +56,8 @@
                     return new EposResponse<Stream>()
                     {
                         IsPdf = GetFirstHeaderValue(res.Headers, "isPdfResponse") == "true",
+                        // IsOkey = GetFirstHeaderValue(res.Headers, "eposServerStatus") == "0",
+                        EposServerStatus = int.Parse(GetFirstHeaderValue(res.Headers, "eposServerStatus")),
                         Xml = await res.Content.ReadAsStreamAsync()
                     };
                 }

@@ -10,7 +10,6 @@
     <ProjectReference Include="..\Light.Easy.Epos.BusinessLogic.Abstractions\Light.Easy.Epos.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Epos.Domain\Light.Easy.Epos.Domain.csproj" />
-    <PackageReference Include="SharpZipLib" Version="1.3.3" />
   </ItemGroup>
 
 

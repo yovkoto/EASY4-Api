@@ -24,11 +24,11 @@
         }
 
         [HttpPost]
-        [AllowAnonymous] // TODO REMOVE THIS
         public async Task MakeRequest(IFormFile file)
         {
             await this.bus.Publish<IEposStartRequestMessage<Stream>>(new
             {
+                FileName = file.FileName,
                 CorrelationId = NewId.NextGuid(),
                 Xml = file.OpenReadStream()
             });

@@ -5992,12 +5992,20 @@
                                 sagaState = await this.cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
                                 if (sagaState != null)
                                 {
-                                    sagaState.IsOkey = !resp.HasError();
+                                    sagaState.IsOkey = res.EposServerStatus == 0; //!resp.HasError();
                                     sagaState.IsPdf = res.IsPdf;
 
-                                    using var ms = new MemoryStream();
-                                    resp.Save(ms);
-                                    sagaState.XmlResponseBytes = ms.ToArray();
+                                    if (res.IsPdf)
+                                    {
+                                        byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                                        sagaState.XmlResponseBytes = pdfBytes;
+                                    }
+                                    else
+                                    {
+                                        using var ms = new MemoryStream();
+                                        resp.Save(ms);
+                                        sagaState.XmlResponseBytes = ms.ToArray();
+                                    }
 
                                     await cache.SetObjectAsync(responseCorrelationId.ToString(), sagaState);
 
