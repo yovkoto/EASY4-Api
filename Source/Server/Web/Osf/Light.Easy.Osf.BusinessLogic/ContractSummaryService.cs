@@ -238,6 +238,16 @@
             return this.result;
         }
 
+        //void ApplySelection(EOsfContainerType type, Tree selection, int level = 0) {
+        //    if (type == EOsfContainerType.Cable)
+        //    {
+        //        foreach (var c in selection.Children)
+        //        { 
+                    
+        //        }
+        //    }
+        //}
+
         void ConfigureCommunication(ContractSummaryModel data, ProcessDTO process)
         {
             // in the first version we support only single order
@@ -326,47 +336,6 @@
 
             data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; //KAD ist kein CommonLayout zugeordnet. v.g.
         }
-
-        //async Task<List<ProductDTO>> LoadBasket(OrderDTO order)
-        //{
-        //    try
-        //    {
-        //        var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
-
-        //        if (epm == null)
-        //        {
-        //            this.logger.LogWarning("Epm container not found");
-        //        }
-
-        //        order.Selection.BrandKey = order.BrandId;
-
-        //        order.Selection.ActivationType = order.ActivationType;
-
-
-        //        //var basketResponse = NetHelper.Run(new NetRequest()
-        //        //{
-        //        //    Method = HttpMethod.Post,
-        //        //    Url = NetPath.Combine(epm.Url, "product/basket"),
-        //        //    Headers = new Dictionary<string, string>
-        //        //    {
-        //        //        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {this.context.Principal.GetToken()}"}
-        //        //    },
-        //        //    Data = order.Selection
-        //        //});
-        //        await this.bus.Publish<Tree>(order.Selection);
-        //        //if (basketResponse.StatusCode == HttpStatusCode.OK)
-        //        //{
-        //        //    return JsonConvert.DeserializeObject<List<ProductDTO>>(basketResponse.Raw);
-        //        //}
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        this.logger.LogError($"Cannot load basket: {ex}");
-        //        throw new EasyException(ErrorCodes.Container.Osf.OsfLoadBasket, ex);
-        //    }
-
-        //    return null;
-        //}
 
         async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId)
         {
@@ -750,11 +719,11 @@
         async Task Process(IOsfContainer container, OrderDTO order, 
             EEasy3LogicalBusinessCasesForCS csEXistingCustomerLogicalType)
         {
-            var index = -1;
+            var indexProduct = -1;
 
             foreach (var product in this.basket)
             {
-                index++;
+                indexProduct++;
 
                 var csOrder = container.GetOrder();
 
@@ -776,26 +745,30 @@
                 {
                     if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
                     {
-                        await csProduct.ApplyPcat(index, csOrder, productVfOSFkey, this.pcatService, 0, order, false, container);
+                        await csProduct.ApplyPcat(indexProduct, csOrder, productVfOSFkey, this.pcatService, 0, order, false, container);
                     }
                     else
                     {
-                        await csProduct.ApplyPcat(index, csOrder, 
+                        await csProduct.ApplyPcat(indexProduct, csOrder, 
                             container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), 
                             this.pcatService, 0, order, false, container);
                     }
                 }
                 else
                 {
-                    await csProduct.ApplyPcat(index, csOrder, product, this.pcatService, 0, order, false, container);
+                    await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
                 }
 
                 var csHardware = this.InitializeHardware(container);
 
                 if (container.GetContainerType() != EOsfContainerType.Mobile)
                 {
-                    await csHardware.ApplyPcat(index, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                    await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
                 }
+
+                this.ApplySelection(container.GetContainerType(), product, product.Options);
+
+                csOrder.AddProduct(csProduct);
 
                 if (product.Options != null)
                 {
@@ -803,7 +776,7 @@
                     {
                         var csOption = this.InitializeOption(container);
 
-                        await csOption.ApplyPcat(index, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
+                        await csOption.ApplyPcat(indexProduct, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
 
                         if (csOption.Key != null)
                         {
@@ -814,8 +787,6 @@
                         }
                     }
                 }
-
-                csOrder.AddProduct(csProduct);
 
                 if (container.GetContainerType() != EOsfContainerType.Mobile) //v.g. open later for vf only in VVL case as an example
                 {
@@ -906,6 +877,41 @@
             writer.Close();
 
             string test = sb.ToString();
+        }
+
+        /// <summary>
+        /// Will move all child options to the product main options array
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="product"></param>
+        /// <param name="options"></param>
+        private void ApplySelection(EOsfContainerType type, 
+            ProductDTO product, 
+            IEnumerable<OptionDTO> options) {
+            if (type != EOsfContainerType.Cable)
+                return;
+
+            if (options != null && options.Count() > 0)
+            {
+                for (int i = 0; i < options.Count(); i++)
+                {
+                    var o = options.ElementAt(i);
+
+                    if (!product.Options.Select(x => x.Id).ToList().Contains(o.Id))
+                    {
+                        product.Options.Add(new OptionDTO() { 
+                            Id = o.Id,
+                            OsfKey = o.OsfKey,
+                            BrandId = o.BrandId
+                        });
+                    }
+
+                    if (o.children != null && o.children.Count() > 0)
+                    {
+                        this.ApplySelection(type, product, o.children);
+                    }
+                }
+            }
         }
 
         private void Calculate(IOsfOrder order, object entry = null)
@@ -1024,51 +1030,6 @@
             target.Totals.OneTimeTotalIncTax = this.GetTotalsOneTime(target);
 
             return;
-
-            /* sm 2021-12-01 disabled */
-            //if (source != null)
-            //{
-            //    target.Totals.OneTimeTotalIncTax += source.OneTimeTotalIncTax;
-
-            //    if (target.Totals.SlidingPrice == null)
-            //    {
-            //        target.Totals.SlidingPrice = new SlidingPriceType[source.SlidingPrice.Length];
-
-            //        for (int i = 0; i < source.SlidingPrice.Length; i++)
-            //        {
-            //            //only for the product/tariff area executed once
-            //            target.Totals.SlidingPrice[i] = new SlidingPriceType()
-            //            {
-            //                StartingMonth = source.SlidingPrice[i].StartingMonth,
-            //                EndMonth = (source.SlidingPrice[i].EndMonth != null || source.SlidingPrice[i].EndMonth != "0") ? source.SlidingPrice[i].EndMonth : null,
-            //                MonthlyPriceIncTax = source.SlidingPrice[i].MonthlyPriceIncTax
-            //            };
-            //        }
-            //    }
-            //    else
-            //    { //executed after the tariff base is created
-            //        if (source.SlidingPrice != null)
-            //        {
-            //            for (int i = 0; i < target.Totals.SlidingPrice.Length; i++)
-            //            {
-            //                //v.g. for now always take the first element since the tariff base price is already created and we need to add the additional perks
-            //                // like services ,fees, hardware etc
-            //                //things will change when the service might also has a sliding price then the calc will change
-            //                target.Totals.SlidingPrice[i].MonthlyPriceIncTax += source.SlidingPrice[0].MonthlyPriceIncTax;
-            //            }
-            //        }
-            //    }
-            //}
-            //else
-            //{
-            //    if (items != null)
-            //    {
-            //        for (int i = 0; i < items.Values.Length; i++)
-            //        {
-            //            target.Prices.Values[i] += items.Values[i];
-            //        }
-            //    }
-            //}
         }
 
         private List<PriceArray> GetTotals(IOsfOrder target)
@@ -1191,7 +1152,6 @@
             string sourceId,
             IOsfOption option)
         {
-
             if (this.containerCache.Maps == null)
             {
                 throw new EasyException(ErrorCodes.Container.Osf.OsfMapsNull);
@@ -1656,7 +1616,7 @@
                         catch { }
 
                         // for cable we add sliding prices fomr other source
-                        ContractSummaryExtensions.AddMapOverwritePrice(pcat, i);
+                        ContractSummaryExtensions.AddMapOverwritePrice(pcat, i, i as IOsfWithPrice);
                     }
 
                     i.PriceInfo = new PriceInfoType()
@@ -1706,7 +1666,9 @@
                     }
                 }
 
-                if (item is IOsfOption && container.GetContainerType() == EOsfContainerType.Mobile)
+                if (item is IOsfOption && 
+                    isService &&
+                    (container.GetContainerType() == EOsfContainerType.Mobile || container.GetContainerType() == EOsfContainerType.Cable))
                 {
                     var ip = item as IOsfWithPrice;
 
@@ -1727,7 +1689,13 @@
                     // 2021-12-06 sm add option with sliding price depending on the sliding_calculator
                     if (pcat.IsOptionDiscountSliding)
                     {
-                        (new PriceMapper()).Apply(pcat, item);
+                        if (container.GetContainerType() == EOsfContainerType.Cable)
+                        {
+                            var p = order.GetProducts().ElementAt(index);
+                            ContractSummaryExtensions.AddMapOverwritePrice(pcat, p as IOsfProduct, ip as IOsfWithPrice);
+                        }
+                        else
+                            (new PriceMapper()).Apply(pcat, item);
                     }
                 }
             }
@@ -1739,24 +1707,24 @@
         /// </summary>
         /// <param name="pcat"></param>
         /// <param name="item"></param>
-        static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct item)
+        static void AddMapOverwritePrice(Domain.PCat.Product pcat, IOsfProduct product, IOsfWithPrice target)
         {
             try
             {
-                if (item.DynamicMaps == null)
-                    item.DynamicMaps = new List<OsfPropertyMap>();
+                //if (item.DynamicMaps == null)
+                //    item.DynamicMaps = new List<OsfPropertyMap>();
 
-                var map = new OsfPropertyMap()
-                {
-                    ContractSummaryType = EOsfContractSummaryType.OverwritePrice,
-                    TargetId = item.Key
-                };
+                //var map = new OsfPropertyMap()
+                //{
+                //    ContractSummaryType = EOsfContractSummaryType.OverwritePrice,
+                //    TargetId = item.Key
+                //};
 
                 var months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
 
                 var prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : ParsePCatNumber(x)).ToArray();
 
-                PriceArray arr = new PriceArray(int.Parse(item.MinimumRuntime.Amount));
+                PriceArray arr = new PriceArray(int.Parse(product.MinimumRuntime.Amount));
 
                 Func<int, int> getIndex = (check) =>
                 {
@@ -1775,7 +1743,7 @@
                 {
                     int j = getIndex(i);
 
-                    item.Prices.Values[i] = prices[j];
+                    target.Prices.Values[i] = prices[j];
                     //arr.Values[i] = prices[j];
                 }
             }

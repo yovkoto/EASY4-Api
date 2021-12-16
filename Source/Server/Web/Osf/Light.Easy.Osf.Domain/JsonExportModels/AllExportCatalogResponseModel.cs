@@ -328,7 +328,14 @@ namespace Light.Easy.Osf.Domain.PCat
         {
             get
             {
+                // mobile dsl
                 if (this.MafDiscount > 0 && this.SlidingCalculator.IsNumeric())
+                {
+                    return true;
+                }
+
+                // cable 
+                if (this.PriceSliding != null)
                 {
                     return true;
                 }
