@@ -23,6 +23,14 @@
         {
             string fileName = context.Message.FileName;
 
+            if (string.IsNullOrEmpty(fileName))
+            {
+                this.logger.LogWarning("Filеname is empty we set new name.");
+                fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml";
+            }
+
+            this.logger.LogTrace($"Recieved EposOutputMessage ({context.Message.CorrelationId}) writting file: {fileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
+
             string filePath = null;
             if (!context.Message.IsPdf && !context.Message.HasError)
             {
@@ -38,8 +46,6 @@
                 fileName = $"{context.Message.OrderId}.pdf";
                 filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
             }
-
-            this.logger.LogDebug($"Recieved EposOutputMessage ({context.Message.CorrelationId}) writting file: {fileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
 
             byte[] buffer = new byte[1024];
             int bytesRead;
