@@ -721,11 +721,11 @@
         {
             var indexProduct = -1;
 
+            var csOrder = container.GetOrder();
+
             foreach (var product in this.basket)
             {
                 indexProduct++;
-
-                var csOrder = container.GetOrder();
 
                 var csProduct = this.InitializeProduct(container);
 
@@ -864,11 +864,12 @@
                         this.ApplyShift(csOrder, csProduct.Key, m);
                     }
                 }
-
-                this.Calculate(csOrder);
-
-                this.ApplyOrderTotals(csOrder);
             }
+
+            this.Calculate(csOrder);
+
+            this.ApplyOrderTotals(csOrder);
+
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
 
             StringBuilder sb = new StringBuilder();
