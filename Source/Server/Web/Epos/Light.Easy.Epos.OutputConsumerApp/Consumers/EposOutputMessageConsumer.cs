@@ -21,7 +21,7 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            string fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml";
+            string fileName = context.Message.FileName;
 
             string filePath = null;
             if (!context.Message.IsPdf && !context.Message.HasError)
