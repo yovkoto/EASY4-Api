@@ -161,7 +161,7 @@ data:
   cleanup.sql: |
     delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(day, -7, getdate()) as date);
 ---
-apiVersion: batch/v1beta1
+apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: cleanup
