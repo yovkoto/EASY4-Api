@@ -56,12 +56,12 @@
                 x.Delay = TimeSpan.FromSeconds(settings.CurrentValue.EposTimeoutRequestSecs);
             });
 
-            Schedule(() => TimeForEposCheck, instance => instance.EposCheckTokenId, s =>
-            {
-                s.Delay = TimeSpan.FromSeconds(settings.CurrentValue.EposDelayCheckResponseSecs);
+            //Schedule(() => TimeForEposCheck, instance => instance.EposCheckTokenId, s =>
+            //{
+            //    s.Delay = TimeSpan.FromSeconds(settings.CurrentValue.EposDelayCheckResponseSecs);
 
-                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
-            });
+            //    s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
+            //});
 
             Initially(
                 When(EposStartRequest)
@@ -85,10 +85,10 @@
                     {
                         x.Instance.CorrelationId
                     }))
-                    .Schedule(TimeForEposCheck, context => context.Init<ITimeForEposCheck>(new
-                    {
-                        context.Instance.CorrelationId
-                    }))
+                    //.Schedule(TimeForEposCheck, context => context.Init<ITimeForEposCheck>(new
+                    //{
+                    //    context.Instance.CorrelationId
+                    //}))
                     .Schedule(ProcessExpired,
                         context => context.Init<IExpired>(new
                         {
@@ -97,23 +97,23 @@
                         }))
                 .TransitionTo(Submitted));
 
-            this.During(Submitted,
-                 When(TimeForEposCheck.Received)
-                 .PublishAsync(context => context.Init<IEposCheckMessage>(new { CorrelationId = context.Instance.CorrelationId }))
-                 .Schedule(TimeForEposCheck, context => context.Init<ITimeForEposCheck>(new
-                 {
-                     context.Instance.CorrelationId
-                 })));
+            //During(Submitted,
+            //     When(TimeForEposCheck.Received)
+            //     .PublishAsync(context => context.Init<IEposCheckMessage>(new { CorrelationId = context.Instance.CorrelationId }))
+            //     .Schedule(TimeForEposCheck, context => context.Init<ITimeForEposCheck>(new
+            //     {
+            //         context.Instance.CorrelationId
+            //     })));
 
-            DuringAny(
+            During(Submitted,
               When(Expired)
-              .Unschedule(TimeForEposCheck).Unschedule(ProcessExpired)
+              //.Unschedule(TimeForEposCheck).Unschedule(ProcessExpired)
               .ThenAsync(x => Task.Run(() =>
                {
                    logger.LogWarning($"Epos Expired: {x.Instance.CorrelationId}");
                })).Finalize(),
               When(EposResponse)
-              .Unschedule(TimeForEposCheck).Unschedule(ProcessExpired)
+              //.Unschedule(TimeForEposCheck).Unschedule(ProcessExpired)
               .ThenAsync(x => Task.Run(() =>
               {
                   logger.LogDebug($"Epos Response Received: {x.Instance.CorrelationId}");
@@ -135,16 +135,15 @@
 
         public Event<IEposStartRequestMessage<Stream>> EposStartRequest { get; private set; }
         public Event<IEposResponseMessage> EposResponse { get; private set; }
-
         public Event<IExpired> Expired { get; private set; }
 
         public Schedule<EposState, IExpired> ProcessExpired { get; private set; }
-        public Schedule<EposState, ITimeForEposCheck> TimeForEposCheck { get; private set; }
+        // public Schedule<EposState, ITimeForEposCheck> TimeForEposCheck { get; private set; }
 
     }
 
-    public interface ITimeForEposCheck
-    {
-        Guid CorrelationId { get; set; }
-    }
+    //public interface ITimeForEposCheck
+    //{
+    //    Guid CorrelationId { get; set; }
+    //}
 }

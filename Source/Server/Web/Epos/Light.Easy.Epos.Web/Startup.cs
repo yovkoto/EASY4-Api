@@ -25,6 +25,9 @@ namespace Light.Easy.Epos.Web
             services.Configure<EposSettings>(this.configuration.GetSection(nameof(EposSettings)));
 
             services.AddScoped<IEposClientService, EposClientService>();
+
+            services.AddHostedService<EposCheckHostedService>();
+
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

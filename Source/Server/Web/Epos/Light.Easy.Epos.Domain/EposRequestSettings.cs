@@ -5,7 +5,6 @@
 
     public class EposRequestSettings : RequestCallbackSettings
     {
-        // public Action<EposResponse<Stream>> Callback { get; set; }
     }
 
     public class RequestCallbackSettings
