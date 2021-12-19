@@ -24,9 +24,9 @@
         [HttpPost]
         public async Task MakeRequest(IFormFile file)
         {
-            if (string.IsNullOrEmpty(file.Name))
+            if (string.IsNullOrEmpty(file.FileName))
             {
-                throw new System.ArgumentNullException("file.Name");
+                throw new System.ArgumentNullException("file.FileName");
             }
 
             await this.bus.Publish<IEposRequestMessage>(new
