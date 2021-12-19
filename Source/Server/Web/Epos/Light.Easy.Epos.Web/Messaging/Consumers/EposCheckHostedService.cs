@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Epos.Web.Messaging
+﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
@@ -12,16 +12,13 @@
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
-    using Light.Easy.Epos.Web.Messaging.Sagas;
     using System.IO;
     using MassTransit;
-    using Light.Easy.Epos.Domain.Messaging;
     using Microsoft.Extensions.DependencyInjection;
+    using Light.Easy.Epos.Domain.Messaging;
 
     public class EposCheckHostedService : IHostedService, IDisposable
     {
-        const string EposCheckResponseRunningKey = "epos:CheckRunning";
-
         static object _lock = new object();
         private bool _running = false;
 
@@ -63,13 +60,13 @@
                 ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
                 lock (_lock)
                 {
-                    if (cache.GetObjectAsync<bool>(EposCheckResponseRunningKey).Result)
+                    if (cache.GetObjectAsync<bool>(Domain.Constants.Cache.EposCheckResponseRunningKey).Result)
                     {
                         // we dont start multiple instances of this service cause we will do DDOS
                     }
                     else
                     {
-                        cache.SetObjectAsync(EposCheckResponseRunningKey, true).Wait();
+                        cache.SetObjectAsync(Domain.Constants.Cache.EposCheckResponseRunningKey, true).Wait();
                         this._running = true;
 
                         _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(options.CurrentValue.EposDelayCheckResponseSecs));
@@ -92,7 +89,6 @@
                 IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
 
                 var res = await eposClientService.CheckForResponse();
-
                 if (res != null && res.Xml != null && res.Xml.Length > 0)
                 {
                     List<string> respIds = new List<string>();
@@ -106,43 +102,32 @@
 
                         if (orderId != null)
                         {
-                            Guid responseCorrelationId = await cache.HashGetAsync<Guid>(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
-                            if (responseCorrelationId != Guid.Empty)
+                            MemoryStream ms;
+                            if (res.IsPdf)
                             {
-                                EposState sagaState = await cache.GetObjectAsync<EposState>(responseCorrelationId.ToString());
-                                if (sagaState != null)
-                                {
-                                    sagaState.IsOkey = res.EposServerStatus == 0; //!resp.HasError();
-                                    sagaState.IsPdf = res.IsPdf;
-
-                                    if (res.IsPdf)
-                                    {
-                                        byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
-                                        sagaState.XmlResponseBytes = pdfBytes;
-                                    }
-                                    else
-                                    {
-                                        using var ms = new MemoryStream();
-                                        resp.Save(ms);
-                                        sagaState.XmlResponseBytes = ms.ToArray();
-                                    }
-
-                                    await cache.SetObjectAsync(responseCorrelationId.ToString(), sagaState);
-
-                                    await bus.Publish<IEposResponseMessage>(new
-                                    {
-                                        CorrelationId = responseCorrelationId
-                                    });
-                                }
-
-                                await cache.HashDeleteAsync(EposStateMachine.OrderToCorrelationMapHashKey, orderId);
+                                byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                                ms = new MemoryStream(pdfBytes);
+                            }
+                            else
+                            {
+                                ms = new MemoryStream();
+                                resp.Save(ms);
                             }
 
-                            string respId = resp.GetResponseIdFromDocument("responses");
-                            if (respId != null)
+                            await bus.Publish<IEposOutputMessage>(new
                             {
-                                respIds.Add(respId);
-                            }
+                                res.IsPdf,
+                                HasError = res.EposServerStatus != 0,
+                                OrderId = orderId,
+                                FileName = "ResponseRequest.xml",
+                                Xml = ms
+                            });
+                        }
+
+                        string respId = resp.GetResponseIdFromDocument();
+                        if (respId != null)
+                        {
+                            respIds.Add(respId);
                         }
                     }
 
@@ -166,11 +151,11 @@
         public void Dispose()
         {
             _timer?.Dispose();
-            ReleaseRedisLock();
+            TryReleaseRedisLock();
             _running = false;
         }
 
-        private async void ReleaseRedisLock()
+        private async void TryReleaseRedisLock()
         {
             if (_running)
             {
@@ -178,7 +163,7 @@
                 {
                     ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
 
-                    await cache.RemoveAsync(EposCheckResponseRunningKey);
+                    await cache.RemoveAsync(Domain.Constants.Cache.EposCheckResponseRunningKey);
                 }
             }
         }

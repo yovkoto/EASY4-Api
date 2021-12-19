@@ -2,11 +2,9 @@
 {
     using Light.Easy.Epos.Domain.Messaging;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.IO;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -26,10 +24,14 @@
         [HttpPost]
         public async Task MakeRequest(IFormFile file)
         {
-            await this.bus.Publish<IEposStartRequestMessage<Stream>>(new
+            if (string.IsNullOrEmpty(file.Name))
             {
-                FileName = file.FileName,
-                CorrelationId = NewId.NextGuid(),
+                throw new System.ArgumentNullException("file.Name");
+            }
+
+            await this.bus.Publish<IEposRequestMessage>(new
+            {
+                file.FileName,
                 Xml = file.OpenReadStream()
             });
         }

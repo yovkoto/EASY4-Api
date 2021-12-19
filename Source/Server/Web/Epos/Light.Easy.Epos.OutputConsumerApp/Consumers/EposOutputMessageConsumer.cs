@@ -21,30 +21,26 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            string fileName = context.Message.FileName;
+            this.logger.LogTrace($"Recieved EposOutputMessage: Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
 
-            if (string.IsNullOrEmpty(fileName))
-            {
-                this.logger.LogWarning("Filеname is empty we set new name.");
-                fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml";
-            }
-
-            this.logger.LogTrace($"Recieved EposOutputMessage ({context.Message.CorrelationId}) writting file: {fileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
-
+            string fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{context.Message.FileName}";
             string filePath = null;
-            if (!context.Message.IsPdf && !context.Message.HasError)
-            {
-                filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
-            }
-            else if (context.Message.HasError)
-            {
-                fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{context.Message.FileName}";
-                filePath = Path.Combine(this.options.WorkFolder, "error", fileName);
-            }
-            else if (context.Message.IsPdf)
+
+            if (context.Message.IsPdf)
             {
                 fileName = $"{context.Message.OrderId}.pdf";
                 filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
+            }
+            else
+            {
+                if (context.Message.HasError)
+                {
+                    filePath = Path.Combine(this.options.WorkFolder, "error", fileName);
+                }
+                else
+                {
+                    filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
+                }
             }
 
             byte[] buffer = new byte[1024];

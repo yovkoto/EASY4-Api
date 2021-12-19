@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
-    using System;
+    using MassTransit;
     using System.IO;
 
-    public interface IEposOutputMessage : IEposWithCorrelationIdMessage<Guid>, IBigXmlMessage<Stream>
+    public interface IEposOutputMessage
     {
         bool IsPdf { get; set; }
 
@@ -12,5 +12,7 @@
         string OrderId { get; set; }
 
         string FileName { get; set; }
+
+        public MessageData<Stream> Xml { get; set; }
     }
 }

@@ -18,8 +18,6 @@
 
         public int EposDelayCheckResponseSecs { get; set; }
 
-        public int EposTimeoutRequestSecs { get; set; }
-
         public string ClientMacAddress { get; set; }
     }
 }
