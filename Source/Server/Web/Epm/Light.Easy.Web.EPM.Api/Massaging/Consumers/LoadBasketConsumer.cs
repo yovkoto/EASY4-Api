@@ -34,6 +34,7 @@
             var selection = context.Message.Context.Selection;
             this.logger.LogInformation($"LoadBasket MessageId: {context.MessageId}");
             List<ProductDTO> products = new List<ProductDTO>();
+            var keyNotFound = String.Empty;
             try
             {
                 if (selection.BrandKey == BrandKeys.Cable)
@@ -108,12 +109,19 @@
                 else if (selection.ActivationType == Light.Easy.Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
                 {
                     // only in this case booked contract all the info comes from isntallbase BESIDES the hardware
-
                     // probably in dsl or kabel booked contracts from isntallbase the hardware is a separated element
                     var p = new ProductDTO();
                     if (selection.OsfKey == null) // VVLTW this info does not come from installbase fetch it from epm
                     {
-                        p = MappingProfile.MapperInstance.Map<ProductDTO>(await this.productService.GetByKey(selection.Id));
+                        var pObj = await this.productService.GetByKey(selection.Id);
+                        if (pObj == null)
+                        {
+                            keyNotFound += $"Product {selection.Id},";
+                        }
+                        else
+                        {
+                            p = MappingProfile.MapperInstance.Map<ProductDTO>(pObj);
+                        }
                     }
                     else
                     {
@@ -121,11 +129,19 @@
                     }
 
                     var h = new HardwareDTO();
-                    h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
-                    p.Hardware = new List<HardwareDTO>();
-                    p.Hardware.Add(h);
-                    p.Options = new List<OptionDTO>();
+                    var hObj = await this.hardwareService.GetByKey(selection.Children[0].Id);
+                    if (hObj == null)
+                    {
+                        keyNotFound += $"Hardware {selection.Children[0].Id},";
+                    }
+                    else
+                    {
+                        h = MappingProfile.MapperInstance.Map<HardwareDTO>(hObj);
+                        p.Hardware = new List<HardwareDTO>();
+                        p.Hardware.Add(h);
+                    }
 
+                    p.Options = new List<OptionDTO>();
                     foreach (var c in selection.Children[0].Children)
                     {
                         var option = new OptionDTO();
@@ -133,14 +149,22 @@
                         {
                             if (c.OsfKey == null) //vvltw additional service selected by the user
                             {
-                                option = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(c.Id));
+                                var oObj = await this.optionService.GetByKey(c.Id);
+                                if (oObj == null)
+                                {
+                                    keyNotFound += $"Option {c.Id},";
+                                }
+                                else
+                                {
+                                    option = MappingProfile.MapperInstance.Map<OptionDTO>(oObj);
+                                }
                             }
                             else
                             {
                                 option.OsfKey = c.OsfKey;
                             }
 
-                            if (option.OsfKey != null) // not present both in isntallbase or EPM
+                            if (option?.OsfKey != null) // not present both in isntallbase or EPM
                             {
                                 p.Options.Add(option);
                             }
@@ -152,25 +176,43 @@
                 {
                     var p = new ProductDTO();
                     p.OsfKey = selection.OsfKey;
-                    var h = new HardwareDTO();
-                    h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
-                    p.Hardware = new List<HardwareDTO>();
-                    p.Hardware.Add(h);
-                    p.Options = new List<OptionDTO>();
 
+                    var h = new HardwareDTO();
+                    var hObj = await this.hardwareService.GetByKey(selection.Children[0].Id);
+                    if (hObj == null)
+                    {
+                        keyNotFound += $"Hardware {selection.Children[0].Id},";
+                    }
+                    else
+                    {
+                        h = MappingProfile.MapperInstance.Map<HardwareDTO>(hObj);
+                        //h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(selection.Children[0].Id));
+                        p.Hardware = new List<HardwareDTO>();
+                        p.Hardware.Add(h);
+                    }
+
+                    p.Options = new List<OptionDTO>();
                     foreach (var c in selection.Children[0].Children)
                     {
                         var option = new OptionDTO();
                         if (c.OsfKey == null) //vvltw additional service selected by the user
                         {
-                            option = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(c.Id));
+                            var oObj = await this.optionService.GetByKey(c.Id);
+                            if (oObj == null)
+                            {
+                                keyNotFound += $"Option {c.Id},";
+                            }
+                            else
+                            {
+                                option = MappingProfile.MapperInstance.Map<OptionDTO>(oObj);
+                            }
                         }
                         else
                         {
                             option.OsfKey = c.OsfKey;
                         }
 
-                        if (option.OsfKey != null) // not present both in isntallbase or EPM
+                        if (option?.OsfKey != null) // not present both in isntallbase or EPM
                         {
                             p.Options.Add(option);
                         }
@@ -181,32 +223,64 @@
                 {
                     foreach (var c in selection.Children)
                     {
-                        var p = MappingProfile.MapperInstance.Map<ProductDTO>(await this.productService.GetByKey(c.Id));
-                        var h = MappingProfile.MapperInstance.Map<HardwareDTO>(await this.hardwareService.GetByKey(c.Children[0].Id));
-                        p.Hardware = new List<HardwareDTO>() { h };
-
-                        if (c.Children[0].Children.Count > 0)
+                        //TODO must be selection.id?? in normal resqust it is place for hardware
+                        var pObj = await this.productService.GetByKey(c.Id);
+                        if (pObj == null)
                         {
-                            p.Options = new List<OptionDTO>();
-
-                            foreach (var cc in c.Children[0].Children)
+                            keyNotFound += $"Product {c.Id},";
+                        }
+                        else
+                        {
+                            var p = MappingProfile.MapperInstance.Map<ProductDTO>(pObj);
+                            var hObj = await this.hardwareService.GetByKey(c.Children[0].Id);
+                            if (hObj == null)
                             {
-                                if (!string.IsNullOrEmpty(cc.Id))
-                                {
-                                    var o = MappingProfile.MapperInstance.Map<OptionDTO>(await this.optionService.GetByKey(cc.Id));
+                                keyNotFound += $"Hardware {c.Children[0].Id},";
+                            }
+                            else
+                            {
+                                var h = MappingProfile.MapperInstance.Map<HardwareDTO>(hObj);
+                                p.Hardware = new List<HardwareDTO>() { h };
+                            }
 
-                                    if (o != null)
+                            if (c.Children[0].Children.Count > 0)
+                            {
+                                p.Options = new List<OptionDTO>();
+
+                                foreach (var cc in c.Children[0].Children)
+                                {
+                                    if (!string.IsNullOrEmpty(cc.Id))
                                     {
-                                        if (o.OsfKey != null)
+                                        var oObj = await this.optionService.GetByKey(cc.Id);
+                                        if (oObj == null)
                                         {
-                                            p.Options.Add(o);
+                                            keyNotFound += $"Option {cc.Id},";
+                                        }
+                                        else
+                                        {
+                                            var o = MappingProfile.MapperInstance.Map<OptionDTO>(oObj);
+                                            if (o != null)
+                                            {
+                                                if (o.OsfKey != null)
+                                                {
+                                                    p.Options.Add(o);
+                                                }
+                                            }
+
                                         }
                                     }
                                 }
                             }
+
+                            products.Add(p);
                         }
-                        products.Add(p);
                     }
+                }
+
+                //if hardware or option key in not found in the databae or cash throw ex
+                if (!string.IsNullOrEmpty(keyNotFound))
+                {
+                    throw new EasyException(ErrorCodes.Container.Epm.EpmKeyMissing, $"Missing { keyNotFound }");
                 }
 
                 // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
@@ -231,8 +305,8 @@
             }
             catch (Exception ex)
             {
-                this.logger.LogError($"Cannot load Basket: {ex}");
-                throw new EasyException(ErrorCodes.Container.Epm.LoadBasketFailed, ex);
+                this.logger.LogError($"Cannot load Basket with parentid:{context.Message.CorrelationId}{ex.Message}/{ex}");
+                throw;
             }
         }
     }

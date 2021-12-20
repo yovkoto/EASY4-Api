@@ -90,6 +90,8 @@
 
         public async Task<object> Prepare(OperationContext context)
         {
+            var jsonModelLog = JsonConvert.SerializeObject(context.Model);
+            this.logger.LogInformation($"Start Prepare /document/process with id {context.Id} / {jsonModelLog }");
             this.context = context;
 
             var process = context.Model as ProcessDTO;
