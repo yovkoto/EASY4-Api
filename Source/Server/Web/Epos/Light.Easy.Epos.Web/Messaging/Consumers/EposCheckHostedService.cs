@@ -114,6 +114,8 @@
                                 resp.Save(ms);
                             }
 
+                            ms.Seek(0, SeekOrigin.Begin);
+
                             await bus.Publish<IEposOutputMessage>(new
                             {
                                 res.IsPdf,
