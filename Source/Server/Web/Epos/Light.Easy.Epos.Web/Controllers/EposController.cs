@@ -24,9 +24,9 @@
         [HttpPost]
         public async Task MakeRequest(IFormFile file)
         {
-            if (string.IsNullOrEmpty(file.FileName))
+            if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
             {
-                throw new System.ArgumentNullException("file.FileName");
+                throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
             }
 
             await this.bus.Publish<IEposRequestMessage>(new
