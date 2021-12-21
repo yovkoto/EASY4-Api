@@ -37,8 +37,6 @@
                 filePath = Path.Combine(this.options.WorkFolder, "output");
             }
 
-            ConcurrentDictionary<string, bool> filesInFolder = new ConcurrentDictionary<string, bool>(new DirectoryInfo(this.options.WorkFolder).GetFiles().ToDictionary(k => k.Name, v => true));
-
             string fileName;
             if (context.Message.IsPdf)
             {
@@ -51,9 +49,9 @@
                 {
                     now = now.AddSeconds(1);
                     fileName = $"{now:yyyy-MM-dd-hh-mm-ss-fff}-{context.Message.FileName}";
-                } while (filesInFolder.ContainsKey(fileName));
+                } while (Program.filesInFolder.ContainsKey(fileName));
 
-                filesInFolder.TryAdd(fileName, true);
+                Program.filesInFolder.TryAdd(fileName, true);
             }
 
             // append the file name to the path

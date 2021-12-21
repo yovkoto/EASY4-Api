@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Epos.OutputConsumerApp
 {
     using System;
+    using System.Collections.Concurrent;
     using System.Diagnostics;
     using System.Linq;
     using System.Reflection;
@@ -22,6 +23,8 @@
     class Program
     {
         static EasyConfiguration easyConfig;
+
+        internal static ConcurrentDictionary<string, bool> filesInFolder = new ConcurrentDictionary<string, bool>();
 
         static void Main(string[] args) => MainAsync(args).Wait();
 
