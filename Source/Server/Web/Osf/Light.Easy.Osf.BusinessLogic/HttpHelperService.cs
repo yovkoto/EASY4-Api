@@ -88,7 +88,7 @@
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
             log.Request = model == null ? string.Empty : JsonConvert.SerializeObject(model);
-            log.Request += data == null ? string.Empty : $" Body:{JsonConvert.SerializeObject(data)}";
+            log.Request += data == null ? string.Empty : $" Body:{JsonConvert.SerializeObject(data, Formatting.None)}";
             log.Ended = res.Ended;
             log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;
             log.Method = res.Request.Method.ToString();
