@@ -10,6 +10,7 @@
 
     public class EposOutputMessageConsumer : IConsumer<IEposOutputMessage>
     {
+        const int BufferSize = 2048;
         private readonly ILogger logger;
         private readonly AppSettings options;
 
@@ -21,32 +22,42 @@
 
         public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
-            string fileName = context.Message.FileName;
+            this.logger.LogTrace($"Recieved EposOutputMessage: Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
 
-            string filePath = null;
-            if (!context.Message.IsPdf && !context.Message.HasError)
+            string filePath;
+            if (context.Message.HasError)
             {
-                filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
+                filePath = Path.Combine(this.options.WorkFolder, "error");
             }
-            else if (context.Message.HasError)
+            else
             {
-                fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{context.Message.FileName}";
-                filePath = Path.Combine(this.options.WorkFolder, "error", fileName);
+                filePath = Path.Combine(this.options.WorkFolder, "output");
             }
-            else if (context.Message.IsPdf)
+
+            string fileName;
+            if (context.Message.IsPdf)
             {
                 fileName = $"{context.Message.OrderId}.pdf";
-                filePath = Path.Combine(this.options.WorkFolder, "output", fileName);
+            }
+            else
+            {
+                DateTime now = DateTime.Now.AddSeconds(-1);
+                do
+                {
+                    now = DateTime.Now.AddSeconds(1);
+                    fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{context.Message.FileName}";
+                } while (File.Exists(fileName));
             }
 
-            this.logger.LogDebug($"Recieved EposOutputMessage ({context.Message.CorrelationId}) writting file: {fileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
+            // append the file name to the path
+            filePath = Path.Combine(filePath, fileName);
 
-            byte[] buffer = new byte[1024];
+            byte[] buffer = new byte[BufferSize];
             int bytesRead;
 
             Stream xmlStream = await context.Message.Xml.Value;
             using FileStream fs = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            while ((bytesRead = await xmlStream.ReadAsync(buffer, 0, 1024)) > 0)
+            while ((bytesRead = await xmlStream.ReadAsync(buffer, 0, BufferSize)) > 0)
             {
                 fs.Write(buffer, 0, bytesRead);
             }

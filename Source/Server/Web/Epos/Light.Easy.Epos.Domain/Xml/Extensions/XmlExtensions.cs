@@ -26,7 +26,7 @@
                 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
                 49, 50, 51, -9, -9, -9, -9 };
 
-        public static string GetResponseIdFromDocument(this XDocument doc, string parrentElement)
+        public static string GetResponseIdFromDocument(this XDocument doc)
         {
             string respId = doc.XPathSelectElement($"//*/*[@responseId]")?.Attribute("responseId").Value;
             if (respId == null)

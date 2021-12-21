@@ -105,6 +105,7 @@
                 {
                     public static string InvalidCreditDebitType = "7x0100001-400";
                     public static string LoadBasketFailed = "7x0100001-500";
+                    public static string EpmKeyMissing = "7x0100002-500";
                 }
             }
 
