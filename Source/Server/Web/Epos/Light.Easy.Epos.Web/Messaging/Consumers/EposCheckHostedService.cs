@@ -116,6 +116,8 @@
 
                             ms.Seek(0, SeekOrigin.Begin);
 
+                            this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:ResponseRequest.xml");
+
                             await bus.Publish<IEposOutputMessage>(new
                             {
                                 res.IsPdf,

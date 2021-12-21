@@ -60,6 +60,8 @@
 
                         ms.Seek(0, SeekOrigin.Begin);
 
+                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:{context.Message.FileName}");
+
                         await context.Publish<IEposOutputMessage>(new
                         {
                             res.IsPdf,
