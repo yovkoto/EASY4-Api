@@ -238,16 +238,6 @@
             return this.result;
         }
 
-        //void ApplySelection(EOsfContainerType type, Tree selection, int level = 0) {
-        //    if (type == EOsfContainerType.Cable)
-        //    {
-        //        foreach (var c in selection.Children)
-        //        { 
-                    
-        //        }
-        //    }
-        //}
-
         void ConfigureCommunication(ContractSummaryModel data, ProcessDTO process)
         {
             // in the first version we support only single order
@@ -793,8 +783,7 @@
                     csOrder.AddHardware(csHardware);
                 }
 
-
-                var mapsL1 = this.containerCache.Maps.Where(x=>x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
+                var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
 
                 foreach (var m in mapsL1)
                 {
@@ -879,6 +868,11 @@
 
             string test = sb.ToString();
         }
+
+        //private List<OsfPropertyMap> FilterMaps(List<OsfPropertyMap>) 
+        //{ 
+            
+        //}
 
         /// <summary>
         /// Will move all child options to the product main options array
@@ -1059,7 +1053,7 @@
                             o.PriceInfo.SlidingPrice = null;
 
                         // 2021-12-06 sm 
-                        if (o.PriceInfo.OneTimeTotalIncTax == null && o.PriceInfo.SlidingPrice == null)
+                        if (o.PriceInfo != null && o.PriceInfo.OneTimeTotalIncTax == null && o.PriceInfo.SlidingPrice == null)
                         {
                             o.PriceInfo.OneTimeTotalIncTax = 0;
                         }
@@ -1603,6 +1597,13 @@
                         try
                         {
                             i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
+
+                            // 2021-12-21 sm fix for cable TV 1 month
+                            if (i.MinimumRuntime.Runtime == 0)
+                            {
+                                i.MinimumRuntime.Runtime = 1;
+                                i.MinimumRuntime.PeriodType = RuntimeTypePeriodType.Month;
+                            }
 
                             i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 

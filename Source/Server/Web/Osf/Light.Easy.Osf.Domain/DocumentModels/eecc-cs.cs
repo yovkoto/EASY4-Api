@@ -1564,7 +1564,10 @@
         }
 
         [XmlIgnore]
-        public int Runtime { get { return int.Parse(this.amountField); } }
+        public int Runtime { 
+            get { return int.Parse(this.amountField); }
+            set { this.amountField = value.ToString(); }
+        }
     }
 
     /// <remarks/>
