@@ -39,15 +39,15 @@
         public string id { get; set; }
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid? parentOperationId { get; set; } = null;
 
         [Required]
-        public string correlationId { get; set; }
-        [Required]
-        public string originator { get; set; }
+        public string originator { get; set; } = "easyportal";
 
         public string phoneNumber { get; set; }
 

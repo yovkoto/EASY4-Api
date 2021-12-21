@@ -24,15 +24,15 @@
         }
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid? parentOperationId { get; set; } = null;
 
         [Required]
-        public string originator { get; set; }
-        [Required]
-        public string correlationId { get; set; }
+        public string originator { get; set; } = "easyportal";
 
         public string osfCustomerId { get; set; }
 

@@ -36,17 +36,16 @@
         }
         public string id { get; set; }
 
-        [BindNever]
+        [BindNever] //not be shown in swagger
+        [IgnoreDataMember] //not serialize in parameters body
         public Guid operationId { get; set; } = Guid.NewGuid();
 
-        [BindNever]
+        [BindNever] //not be shown in swagger
+        [IgnoreDataMember] //not serialize in parameters body
         public Guid? parentOperationId { get; set; } = null;
 
         [Required]
-        public string correlationId { get; set; }
-
-        [Required]
-        public string originator { get; set; }
+        public string originator { get; set; } = "easyportal";
 
         public string phoneNumber { get; set; }
 

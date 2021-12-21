@@ -343,15 +343,11 @@
                     city = customer.Address.City,
                     postalCode = customer.Address.Zip,
                     birthDate = customer.Birthday?.ToString("yyyy-MM-dd"),
-                    correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
-                    originator = "easyportal",
                     parentOperationId = mainOperationId
                 };
 
                 InstalledBaseRequestModel modelIB = new InstalledBaseRequestModel()
                 {
-                    correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(), //api does not accept guid, keep this for now - not perfect
-                    originator = "easyportal",
                     parentOperationId = mainOperationId,
                     phoneNumber = MsisdnHelper.ToGermanMsisdn(customer.Contracts[0].Msisdn)
                 };
@@ -424,9 +420,7 @@
                 var endPoint = "/bundle/eligibility";
                 var headerModel = new BundleRequestModel
                 {
-                    correlationId = rnd.Next(1001, 2000).ToString() + "1234" + rnd.Next(10, 1000).ToString(),
-                    originator = "easyportal",
-                    operationId = mainOperationId
+                    parentOperationId = mainOperationId,
                 };
 
                 var bodyModel = new BundleEligibilityRequestModel();

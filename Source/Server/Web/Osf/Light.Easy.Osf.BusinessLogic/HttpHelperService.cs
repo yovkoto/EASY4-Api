@@ -41,6 +41,7 @@
             var token = await this.service.FindSession(this.uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
+            settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
 
             var res = await NetHelper.RunClientAsync(new NetRequest
             {
@@ -53,7 +54,7 @@
 
             var response = Process<T>(res, this.httpContextAccessor);
 
-
+            // for low in database WeblogRequst table
             var log = new LogWebRequest();
             log.Url = res.Request.Url;
             log.OperationId = model.operationId;
@@ -86,7 +87,8 @@
 
             log.ResponseHeaders = response.GetHeaders();
             log.RequestHeaders = res.Request.GetHeaders();
-            log.Request = model == null ? null : JsonConvert.SerializeObject(model);
+            log.Request = model == null ? string.Empty : JsonConvert.SerializeObject(model);
+            log.Request += data == null ? string.Empty : $" Body:{JsonConvert.SerializeObject(data)}";
             log.Ended = res.Ended;
             log.HttpCode = response.Error != null ? response.Error.Status : (int)res.StatusCode;
             log.Method = res.Request.Method.ToString();

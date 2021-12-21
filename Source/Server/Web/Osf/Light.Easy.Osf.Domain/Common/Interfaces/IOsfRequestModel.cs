@@ -4,9 +4,12 @@ namespace Light.Easy.Osf.Domain.Common.Interfaces
 {
     public interface IOsfRequestModel
     {
-        string correlationId { get; set; }
+        //use operationID as correlationId for identity of api/call requst for tracing info
+        //public string correlationId { get; set; }
+        //string correlationId { get; set; }
 
         string originator { get; set; }
+
 
         public Guid operationId { get; set; }
 
