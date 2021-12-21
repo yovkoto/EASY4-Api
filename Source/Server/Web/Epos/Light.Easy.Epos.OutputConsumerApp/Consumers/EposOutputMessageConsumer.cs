@@ -44,7 +44,7 @@
                 DateTime now = DateTime.Now.AddSeconds(-1);
                 do
                 {
-                    now = DateTime.Now.AddSeconds(1);
+                    now = now.AddSeconds(1);
                     fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{context.Message.FileName}";
                 } while (File.Exists(fileName));
             }
