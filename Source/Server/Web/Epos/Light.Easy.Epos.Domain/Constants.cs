@@ -8,7 +8,6 @@
         public static class Cache
         {
             public const string EposCheckResponseRunningKey = "epos:CheckResponseRunning";
-            public const string EposOrdersHashMap = "epos:OrdersHashMap";
         }
     }
 }
