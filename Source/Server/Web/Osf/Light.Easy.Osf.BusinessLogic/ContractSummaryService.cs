@@ -96,6 +96,9 @@
 
             var process = context.Model as ProcessDTO;
 
+            // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
+            this.SplitCable(ref process);
+
             List<IEnumerable<ProductDTO>> multiBasketForCrosseling = new List<IEnumerable<ProductDTO>>();
 
             this.result.cs = new cs()
@@ -305,6 +308,37 @@
             };
 
             this.ApplyCustomerType(data.communicationOrder, order);
+        }
+
+        void SplitCable(ref ProcessDTO process)
+        {
+            for (int i = 0; i < process.Orders.Count; i++)
+            {
+                var o = process.Orders[i];
+
+                if (o.BrandId == BrandKeys.Cable)
+                {
+                    if (o.Selection.Children.Count > 1)
+                    {
+                        for (int j = 1; j < o.Selection.Children.Count; j++)
+                        {
+                            process.Orders.Add(new OrderDTO()
+                            {
+                                Id = Guid.NewGuid(),
+                                BrandId = o.BrandId,
+                                Selection = new Tree()
+                                {
+                                    Children = new List<Tree>() {
+                                        o.Selection.Children[j]
+                                    }
+                                }
+                            });
+                        }
+
+                        o.Selection.Children = o.Selection.Children.Take(1).ToList();
+                    }
+                }
+            }
         }
 
         void ApplyCustomerType(KommunikationsAuftrag data, OrderDTO order)

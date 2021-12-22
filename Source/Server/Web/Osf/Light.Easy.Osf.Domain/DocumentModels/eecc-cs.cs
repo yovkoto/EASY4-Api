@@ -106,14 +106,14 @@
                 //v.g. 27.10.2021 fix this whole section make it dynamic!!!!
                 if (this.cableField == null)
                 {
-                    this.cableField = new CableContractType[1];
+                    this.cableField = new CableContractType[0];
                 }
                     
 
-                if (this.cableField.Length > 1)
+                //if (this.cableField.Length > 0)
                     Array.Resize(ref this.cableField, this.cableField.Length + 1);
 
-                this.cableField[0] = container as CableContractType;
+                this.cableField[this.cableField.Length-1] = container as CableContractType;
             }
         }
 
