@@ -175,6 +175,7 @@
             }
 
             client.DefaultRequestHeaders.Add("User-Agent", "nethelper");
+            //client.DefaultRequestHeaders.Add("x-correlation-id")
             client.DefaultRequestHeaders.Add("AllowAutoRedirect", net.FollowRedirect.ToString());
             client.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue(Constants.HttpContentType.ApplicationJson));
@@ -283,6 +284,7 @@
             return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
         }
     }
+
     public class NetCredentials
     {
         public string Username { get; set; }

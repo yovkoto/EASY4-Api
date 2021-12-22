@@ -77,18 +77,17 @@
         }
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid? parentOperationId { get; set; } = null;
 
         public string id { get; set; }
 
         [Required]
-        public string correlationId { get; set; }
-
-        [Required]
-        public string originator { get; set; }
+        public string originator { get; set; } = "easyportal";
 
         [Required]
         public string accountName { get; set; }

@@ -35,6 +35,9 @@
         [JsonProperty("contract_id")]
         public string ContractId { get; set; }
 
+        [JsonProperty("porting_contract_id")]
+        public string PortingContractId { get; set; }
+
         [JsonProperty("customer_id")]
         public string CustomerId { get; set; }
     }

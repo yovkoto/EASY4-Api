@@ -217,6 +217,8 @@
             public static string ReadHeaderCrashed = "InvalidHeader";
 
             public static string XTransaction = "X-Transaction-ID";
+
+            public static string CorrelationId = "x-correlation-id";
         }
 
         public static class AuthTypes

@@ -309,11 +309,19 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 // if removeService or addService there is no data
                 if (data != null)
                 {
-                    order.Contract.RemoteCustomerId = data.CustomerId;
+                    //v.g. 21.12.2021 -> https://lightds.atlassian.net/browse/EO-707
+                    if (order.ActivationType == EActivationType.belatedPorting)
+                    {
+                        order.Contract.ContractId = data.PortingContractId;
+                    }
+                    else
+                    {
+                        order.Contract.RemoteCustomerId = data.CustomerId;
 
-                    order.Contract.ContractId = data.ContractId;
+                        order.Contract.ContractId = data.ContractId;
+                    }                   
                 }
-
+                             
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
                 await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");

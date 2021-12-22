@@ -41,6 +41,7 @@
 
         public EposClientService(IOptionsMonitor<EposSettings> settings, ILogger<EposClientService> logger)
         {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             this.settings = settings.CurrentValue;
             this.logger = logger;
         }
@@ -140,7 +141,7 @@
             await this.AddFormField(ms, "clientMacAddress", settings.ClientMacAddress);
 
             // this.logger.LogInformation("EposRequest" + xmlStream);
-
+            
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 

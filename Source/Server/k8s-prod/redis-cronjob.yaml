@@ -13,7 +13,8 @@ data:
     # Clean redis
     redis-cli -c -h redis --scan --pattern 'urn:redis:*' | xargs -I% redis-cli -c -h redis del %
     redis-cli -c -h redis --scan --pattern 'osf:global' | xargs -I% redis-cli -c -h redis del %
-    redis-cli -c -h redis --scan --pattern 'osf:dealer:*' | xargs -I% redis-cli -c -h redis del %
+    redis-cli -c -h redis --scan --pattern 'otelo:dealer*' | xargs -I% redis-cli -c -h redis del %
+    
     # redis-cli -c -h redis --cluster rebalance --cluster-use-empty-masters $(echo `redis-cli -c -h redis CLUSTER NODES | grep myself | awk '{print $2}'` | sed "s/@16379//g")
 ---
 apiVersion: batch/v1beta1
