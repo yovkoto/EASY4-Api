@@ -44,7 +44,6 @@
         [IgnoreDataMember] //not serialize in parameters body
         public Guid? parentOperationId { get; set; } = null;
 
-        [Required]
         public string originator { get; set; } = "easyportal";
 
         public string phoneNumber { get; set; }

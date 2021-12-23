@@ -31,7 +31,6 @@
         [IgnoreDataMember]
         public Guid? parentOperationId { get; set; } = null;
 
-        [Required]
         public string originator { get; set; } = "easyportal";
 
         public string osfCustomerId { get; set; }

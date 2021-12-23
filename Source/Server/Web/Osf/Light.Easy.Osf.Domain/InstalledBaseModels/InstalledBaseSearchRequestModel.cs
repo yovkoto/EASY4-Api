@@ -25,6 +25,7 @@
         }
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
         [BindNever]
@@ -33,8 +34,6 @@
 
         public string id { get; set; }
 
-        [Required]
-        [IgnoreDataMember]
         public string originator { get; set; } = "easyportal";
 
         public string phoneNumber { get; set; }

@@ -38,12 +38,13 @@
         public string id { get; set; }
 
         [BindNever]
+        [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();
 
-        [BindNever]
+        [BindNever] //not be shown in swagger
+        [IgnoreDataMember] //not serialize in parameters body
         public Guid? parentOperationId { get; set; } = null;
 
-        [Required]
         public string originator { get; set; } = "easyportal";
 
         public string subscriberNumber { get; set; }

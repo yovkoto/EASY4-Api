@@ -86,7 +86,6 @@
 
         public string id { get; set; }
 
-        [Required]
         public string originator { get; set; } = "easyportal";
 
         [Required]
