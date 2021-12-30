@@ -224,11 +224,11 @@
                         var response = await request.GetResponse<ILoadBasketResponse>();
                         this.basket = response.Message.products.ToList<ProductDTO>();
                     }
-
-                    await this.Process(container, order, process.eEasy3LogicalBusinessCasesForCS);
-
-                    this.result.cs.AddContainer(container);
                 }
+
+                await this.Process(container, order, process.eEasy3LogicalBusinessCasesForCS);
+
+                this.result.cs.AddContainer(container);
             }
 
             if (process.Orders.Count == 1) //v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
@@ -1218,11 +1218,11 @@
 
             var shifting = source.Prices.GetMonthShifting();
 
-            if(shifting > 0)
-                for (int i = 0; i < shifting; i++)
-                {
-                    target.Prices.Values[i] = 0;
-                }
+            if (shifting > 0)
+            for (int i = 0; i < shifting; i++)
+            {
+                target.Prices.Values[i] = 0;
+            }
         }
 
         private void ApplyPrice(IOsfOrder order,
