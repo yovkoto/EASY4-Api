@@ -319,9 +319,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         order.Contract.RemoteCustomerId = data.CustomerId;
 
                         order.Contract.ContractId = data.ContractId;
-                    }                   
+                    }
                 }
-                             
+
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
                 await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");

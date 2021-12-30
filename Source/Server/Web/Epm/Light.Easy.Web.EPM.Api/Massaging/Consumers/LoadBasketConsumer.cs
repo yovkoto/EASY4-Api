@@ -106,7 +106,8 @@
                         products.Add(p);
                     }
                 }
-                else if (selection.ActivationType == Light.Easy.Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
+                // 2021-12-29 sm disabled => with root
+                else if (false && selection.ActivationType == Light.Easy.Domain.Common.Enums.EActivationType.updateContract && selection.BrandKey == BrandKeys.Vodafone)
                 {
                     // only in this case booked contract all the info comes from isntallbase BESIDES the hardware
                     // probably in dsl or kabel booked contracts from isntallbase the hardware is a separated element
