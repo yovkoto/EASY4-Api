@@ -12,6 +12,7 @@
     using Microsoft.Extensions.Options;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
@@ -32,7 +33,16 @@
         {
             this.logger.LogDebug($"Make request to epos");
 
-            var res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
+            var stream = (MemoryStream)(await context.Message.Xml.Value);
+            await context.Publish<IBlobFileUploadRequest>(new
+            {
+                ContainerName = Light.Easy.Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,
+                BlobName = context.Message.FileName,
+                ContentType = "application/xml",
+                Data = stream.ToArray()
+            });
+
+            var res = await this.eposClientService.MakeRequest(stream);
             if (res != null)
             {
                 var doc = XDocument.Load(res.Xml);
