@@ -36,7 +36,7 @@
             var stream = (MemoryStream)(await context.Message.Xml.Value);
             await context.Publish<IBlobFileUploadRequest>(new
             {
-                ContainerName = Light.Easy.Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,
                 BlobName = context.Message.FileName,
                 ContentType = "application/xml",
                 Data = stream.ToArray()

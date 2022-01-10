@@ -5,8 +5,6 @@
         public static class BlobContainerNames
         {
             public const string EposInput = "epos-input";
-            public const string EposOutput = "epos-output";
-            public const string EposDocs = "epos-docs";
 
             public const string CallbackDocuments = "callback-documents";
             public const string Contracts = "contracts";
