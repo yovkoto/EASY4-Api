@@ -14,6 +14,7 @@
         [JsonIgnore]
         public EOrderType OrderType { get; set; }
 
+        [JsonIgnore]
         public Product Product { get; set; }
 
         public Customer.Customer Customer { get; set; }
