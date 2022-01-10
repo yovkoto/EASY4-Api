@@ -208,6 +208,12 @@
 
             this.ApplySelection(data, order.Product, data.Selection);
 
+            //v.g. 10.01.2022  --> https://lightds.atlassian.net/browse/EO-820
+            if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
+            {
+                order.Product = null;
+            }
+          
             return order;
         }
 
