@@ -35,7 +35,11 @@ spec:
           value: Test
         - name: ASPNETCORE_URLS
           value: http://+:5012
-
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
         image: lightds.azurecr.io/easy4-epos:latest
         imagePullPolicy: Always
         livenessProbe:
@@ -60,7 +64,8 @@ spec:
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
-              subPath: epos
+              subPathExpr: epos/$(POD_NAME)
+              readOnly: false
         name: easy4-epos
         ports:
         - containerPort: 5012
