@@ -28,6 +28,7 @@
         private readonly IBus bus;
 
         private Timer _timer = null!;
+        private bool isStarting;
 
         public EposCheckHostedService(ILogger<EposCheckHostedService> logger, IServiceProvider services, IOptionsMonitor<EposSettings> options, IBus bus)
         {
@@ -35,57 +36,67 @@
             this.services = services;
             this.options = options;
             this.bus = bus;
-            options.OnChange((vals) =>
+
+            options?.OnChange((vals) =>
             {
                 // TODO fires multiple times but this is not an issue for now
                 lock (_lock)
                 {
                     logger.LogInformation($"Epos Settings have changed");
-                    if (_running)
-                    {
-                        this.logger.LogWarning("Updating timer for epos check");
-                        if (this._timer != null)
-                        {
-                            _timer?.Change(100, vals.EposDelayCheckResponseSecs * 1000);
-                        }
-                    }
+                    TryStartInternal();
                 }
             });
         }
 
         public Task StartAsync(CancellationToken stoppingToken)
         {
-            using (var scope = this.services.CreateScope())
+            TryStartInternal();
+
+            return Task.CompletedTask;
+        }
+
+        public Task StopAsync(CancellationToken stoppingToken)
+        {
+            logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
+
+            _timer?.Change(Timeout.Infinite, 0);
+
+            return Task.CompletedTask;
+        }
+
+        public void Dispose()
+        {
+            _timer?.Dispose();
+            _running = false;
+        }
+
+        private void TryStartInternal()
+        {
+            lock (_lock)
             {
-                ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
-                lock (_lock)
+                if (this.options.CurrentValue.IsMasterNode && !isStarting)
                 {
-                    if (cache.GetObjectAsync<bool>(Domain.Constants.Cache.EposCheckResponseRunningKey).Result)
+                    isStarting = true;
+                    this._running = true;
+                    if (_timer != null)
                     {
-                        // we dont start multiple instances of this service cause we will do DDOS
+                        _timer?.Change(Timeout.Infinite, 0);
                     }
-                    else
-                    {
-                        cache.SetObjectAsync(Domain.Constants.Cache.EposCheckResponseRunningKey, true).Wait();
-                        this._running = true;
 
-                        _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(options.CurrentValue.EposDelayCheckResponseSecs));
+                    _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(this.options.CurrentValue.EposDelayCheckResponseSecs));
 
-                        this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
-                    }
+                    this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
                 }
-
-                return Task.CompletedTask;
             }
         }
 
         private async void DoWork(object state)
         {
+            isStarting = false;
             this.logger.LogDebug($"Make check to epos");
 
             using (var scope = this.services.CreateScope())
             {
-                ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
                 IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
 
                 var res = await eposClientService.CheckForResponse();
@@ -139,35 +150,6 @@
                     {
                         await eposClientService.AckResponses(respIds);
                     }
-                }
-            }
-        }
-
-        public Task StopAsync(CancellationToken stoppingToken)
-        {
-            logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
-
-            _timer?.Change(Timeout.Infinite, 0);
-
-            return Task.CompletedTask;
-        }
-
-        public void Dispose()
-        {
-            _timer?.Dispose();
-            TryReleaseRedisLock();
-            _running = false;
-        }
-
-        private async void TryReleaseRedisLock()
-        {
-            if (_running)
-            {
-                using (var scope = this.services.CreateScope())
-                {
-                    ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
-
-                    await cache.RemoveAsync(Domain.Constants.Cache.EposCheckResponseRunningKey);
                 }
             }
         }

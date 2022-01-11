@@ -19,5 +19,10 @@
         public int EposDelayCheckResponseSecs { get; set; }
 
         public string ClientMacAddress { get; set; }
+
+        /// <summary>
+        /// When true this node is used to check responses from the Epos Server with timeout set to => EposDelayCheckResponseSecs.
+        /// </summary>
+        public bool IsMasterNode { get; set; }
     }
 }

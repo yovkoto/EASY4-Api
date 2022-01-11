@@ -7,7 +7,7 @@
 
         public static class Cache
         {
-            public const string EposCheckResponseRunningKey = "epos:CheckResponseRunning";
+
         }
     }
 }
