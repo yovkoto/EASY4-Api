@@ -71,18 +71,25 @@
                         }
 
                         ms.Seek(0, SeekOrigin.Begin);
-                        bool hasError = true;
+                        bool hasError = res.EposServerStatus != 0;
                         this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, RequestFileName:{context.Message.FileName}");
 
-                        string fileName = $"{orderId}.pdf";
-                        // fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-ResponseRequest.xml.combined.{i}";
+                        string fileName;
+                        if (res.IsPdf)
+                        {
+                            fileName = $"{orderId}.pdf";
+                        }
+                        else
+                        {
+                            fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-{context.Message.FileName}";
+                        }
 
                         // save to blob based on if is pdf or if it has error or just its output file etc
                         await context.Publish<IBlobFileUploadRequest>(new
                         {
-                            ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError,
+                            ContainerName = res.IsPdf ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDocs : hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                             BlobName = fileName,
-                            ContentType = "application/xml",
+                            ContentType = res.IsPdf ? "application/pdf" : "application/xml",
                             Data = ms.ToArray()
                         });
 
