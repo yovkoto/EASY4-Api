@@ -13,6 +13,6 @@
 
         string FileName { get; set; }
 
-        public MessageData<Stream> Xml { get; set; }
+        MessageData<Stream> Xml { get; set; }
     }
 }
