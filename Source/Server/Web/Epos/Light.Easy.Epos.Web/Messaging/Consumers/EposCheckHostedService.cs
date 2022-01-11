@@ -20,7 +20,6 @@
     public class EposCheckHostedService : IHostedService, IDisposable
     {
         static object _lock = new object();
-        private bool _running = false;
 
         private readonly ILogger logger;
         private readonly IServiceProvider services;
@@ -43,14 +42,14 @@
                 lock (_lock)
                 {
                     logger.LogInformation($"Epos Settings have changed");
-                    TryStartInternal();
+                    SettingsChanged();
                 }
             });
         }
 
         public Task StartAsync(CancellationToken stoppingToken)
         {
-            TryStartInternal();
+            SettingsChanged();
 
             return Task.CompletedTask;
         }
@@ -67,32 +66,37 @@
         public void Dispose()
         {
             _timer?.Dispose();
-            _running = false;
         }
 
-        private void TryStartInternal()
+        private void SettingsChanged()
         {
             lock (_lock)
             {
-                if (this.options.CurrentValue.IsMasterNode && !isStarting)
+                if (!isStarting)
                 {
                     isStarting = true;
-                    this._running = true;
-                    if (_timer != null)
+                    if (this.options.CurrentValue.IsMasterNode)
+                    {
+                        if (_timer != null)
+                        {
+                            _timer?.Change(Timeout.Infinite, 0);
+                        }
+
+                        _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(this.options.CurrentValue.EposDelayCheckResponseSecs));
+
+                        this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
+                    }
+                    else if (_timer != null)
                     {
                         _timer?.Change(Timeout.Infinite, 0);
+                        _timer.Dispose();
                     }
-
-                    _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(this.options.CurrentValue.EposDelayCheckResponseSecs));
-
-                    this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
                 }
             }
         }
 
         private async void DoWork(object state)
         {
-            isStarting = false;
             this.logger.LogDebug($"Make check to epos");
 
             using (var scope = this.services.CreateScope())
