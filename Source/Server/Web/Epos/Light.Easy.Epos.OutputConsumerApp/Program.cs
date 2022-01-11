@@ -132,7 +132,7 @@
                     mt.AddSagas(entryAssembly);
                     mt.AddActivities(entryAssembly);
 
-                    mt.AddBus(context => ConfigureBus(services, context));
+                    mt.AddBus(context => ConfigureBus(context));
 
                     mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
                 });
@@ -140,7 +140,7 @@
             services.AddMassTransitHostedService(true);
         }
 
-        private static IBusControl ConfigureBus(IServiceCollection services, IBusRegistrationContext context)
+        private static IBusControl ConfigureBus(IBusRegistrationContext context)
         {
             IBusControl bus = null;
             if (easyConfig.Global.Bus.BrokerType == EBrokerType.Rabbit)

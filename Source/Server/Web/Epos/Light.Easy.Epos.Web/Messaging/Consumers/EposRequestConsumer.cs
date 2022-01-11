@@ -34,7 +34,9 @@
         {
             this.logger.LogDebug($"Make request to epos");
 
-            var stream = (MemoryStream)(await context.Message.Xml.Value);
+            using MemoryStream stream = new MemoryStream();
+            await (await context.Message.Xml.Value).CopyToAsync(stream);
+
             await context.Publish<IBlobFileUploadRequest>(new
             {
                 ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,

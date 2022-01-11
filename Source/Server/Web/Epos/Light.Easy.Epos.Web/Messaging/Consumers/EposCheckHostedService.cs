@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
-    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Hosting;
