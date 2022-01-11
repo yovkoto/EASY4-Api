@@ -38,12 +38,10 @@
 
             options?.OnChange((vals) =>
             {
-                // TODO fires multiple times but this is not an issue for now
-                lock (_lock)
-                {
-                    logger.LogInformation($"Epos Settings have changed");
-                    SettingsChanged();
-                }
+                // fires multiple times but this is not an issue for now
+
+                logger.LogInformation($"Epos Settings have changed");
+                SettingsChanged();
             });
         }
 
@@ -68,91 +66,90 @@
             _timer?.Dispose();
         }
 
-        private void SettingsChanged()
+        private async Task SettingsChanged()
         {
-            lock (_lock)
+            if (!isStarting)
             {
-                if (!isStarting)
+                isStarting = true;
+                if (this.options.CurrentValue.IsMasterNode)
                 {
-                    isStarting = true;
-                    if (this.options.CurrentValue.IsMasterNode)
-                    {
-                        if (_timer != null)
-                        {
-                            _timer?.Change(Timeout.Infinite, 0);
-                        }
+                    _timer?.Change(Timeout.Infinite, 0);
 
-                        _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(this.options.CurrentValue.EposDelayCheckResponseSecs));
+                    _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(this.options.CurrentValue.EposDelayCheckResponseSecs));
 
-                        this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
-                    }
-                    else if (_timer != null)
-                    {
-                        _timer?.Change(Timeout.Infinite, 0);
-                        _timer.Dispose();
-                    }
+                    this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
                 }
+                else
+                {
+                    _timer?.Change(Timeout.Infinite, 0);
+                }
+
+                await Task.Delay(10_000);
+                isStarting = false;
             }
         }
 
         private async void DoWork(object state)
         {
-            this.logger.LogDebug($"Make check to epos");
-
-            using (var scope = this.services.CreateScope())
+            if (this.options.CurrentValue.IsMasterNode)
             {
-                IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
+                this.logger.LogDebug($"Make check to epos");
 
-                var res = await eposClientService.CheckForResponse();
-                if (res != null && res.Xml != null && res.Xml.Length > 0)
+                using (var scope = this.services.CreateScope())
                 {
-                    List<string> respIds = new List<string>();
+                    IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
 
-                    var doc = XDocument.Load(res.Xml);
-                    var responses = doc.ChunkDocument();
-
-                    foreach (var resp in responses)
+                    var res = await eposClientService.CheckForResponse();
+                    if (res != null && res.Xml != null && res.Xml.Length > 0)
                     {
-                        string orderId = resp.GetOrderIdFromDocument();
+                        List<string> respIds = new List<string>();
 
-                        if (orderId != null)
+                        var doc = XDocument.Load(res.Xml);
+                        var responses = doc.ChunkDocument();
+
+                        foreach (var resp in responses)
                         {
-                            MemoryStream ms;
-                            if (res.IsPdf)
+                            string orderId = resp.GetOrderIdFromDocument();
+
+                            if (orderId != null)
                             {
-                                byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
-                                ms = new MemoryStream(pdfBytes);
+                                MemoryStream ms;
+                                if (res.IsPdf)
+                                {
+                                    byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
+                                    ms = new MemoryStream(pdfBytes);
+                                }
+                                else
+                                {
+                                    ms = new MemoryStream();
+                                    resp.Save(ms);
+                                }
+
+                                ms.Seek(0, SeekOrigin.Begin);
+
+                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:ResponseRequest.xml");
+
+                                await bus.Publish<IEposOutputMessage>(new
+                                {
+                                    res.IsPdf,
+                                    HasError = res.EposServerStatus != 0,
+                                    OrderId = orderId,
+                                    FileName = "ResponseRequest.xml",
+                                    Xml = ms
+                                });
                             }
-                            else
+
+                            string respId = resp.GetResponseIdFromDocument();
+                            if (respId != null)
                             {
-                                ms = new MemoryStream();
-                                resp.Save(ms);
+                                respIds.Add(respId);
                             }
-
-                            ms.Seek(0, SeekOrigin.Begin);
-
-                            this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:ResponseRequest.xml");
-
-                            await bus.Publish<IEposOutputMessage>(new
-                            {
-                                res.IsPdf,
-                                HasError = res.EposServerStatus != 0,
-                                OrderId = orderId,
-                                FileName = "ResponseRequest.xml",
-                                Xml = ms
-                            });
                         }
 
-                        string respId = resp.GetResponseIdFromDocument();
-                        if (respId != null)
+                        if (respIds.Count > 0)
                         {
-                            respIds.Add(respId);
+                            await eposClientService.AckResponses(respIds);
                         }
-                    }
-
-                    if (respIds.Count > 0)
-                    {
-                        await eposClientService.AckResponses(respIds);
                     }
                 }
             }
