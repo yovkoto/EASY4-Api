@@ -13,6 +13,7 @@
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using System;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
@@ -50,8 +51,9 @@
 
                 List<string> respIds = new List<string>();
 
-                foreach (var resp in responses)
+                for (int i = 0; i < responses.Count; i++)
                 {
+                    var resp = responses[i];
                     string orderId = resp.GetOrderIdFromDocument();
 
                     if (orderId != null)
@@ -69,15 +71,27 @@
                         }
 
                         ms.Seek(0, SeekOrigin.Begin);
+                        bool hasError = true;
+                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, RequestFileName:{context.Message.FileName}");
 
-                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:{context.Message.FileName}");
+                        string fileName = $"{orderId}.pdf";
+                        // fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-ResponseRequest.xml.combined.{i}";
+
+                        // save to blob based on if is pdf or if it has error or just its output file etc
+                        await context.Publish<IBlobFileUploadRequest>(new
+                        {
+                            ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError,
+                            BlobName = fileName,
+                            ContentType = "application/xml",
+                            Data = ms.ToArray()
+                        });
 
                         await context.Publish<IEposOutputMessage>(new
                         {
                             res.IsPdf,
-                            HasError = res.EposServerStatus != 0,
+                            HasError = hasError,
                             OrderId = orderId,
-                            context.Message.FileName,
+                            FileName = fileName,
                             Xml = ms
                         });
                     }

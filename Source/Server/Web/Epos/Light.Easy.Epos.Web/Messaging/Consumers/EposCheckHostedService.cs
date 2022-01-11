@@ -16,6 +16,7 @@
     using MassTransit;
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
 
     public class EposCheckHostedService : IHostedService, IDisposable
     {
@@ -105,8 +106,9 @@
                         var doc = XDocument.Load(res.Xml);
                         var responses = doc.ChunkDocument();
 
-                        foreach (var resp in responses)
+                        for (int i = 0; i < responses.Count; i++)
                         {
+                            var resp = responses[i];
                             string orderId = resp.GetOrderIdFromDocument();
 
                             if (orderId != null)
@@ -124,15 +126,34 @@
                                 }
 
                                 ms.Seek(0, SeekOrigin.Begin);
+                                bool hasError = res.EposServerStatus != 0;
+                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, RequestFileName:ResponseRequest.xml");
 
-                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:ResponseRequest.xml");
+                                string fileName;
+                                if (res.IsPdf)
+                                {
+                                    fileName = $"{orderId}.pdf";
+                                }
+                                else
+                                {
+                                    fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-ResponseRequest.xml.combined.{i}";
+                                }
 
-                                await bus.Publish<IEposOutputMessage>(new
+                                // save to blob based on if is pdf or if it has error or just its output file etc
+                                await this.bus.Publish<IBlobFileUploadRequest>(new
+                                {
+                                    ContainerName = res.IsPdf ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDocs : res.EposServerStatus != 0 ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
+                                    BlobName = fileName,
+                                    ContentType = res.IsPdf ? "application/pdf" : "application/xml",
+                                    Data = ms.ToArray()
+                                });
+
+                                await this.bus.Publish<IEposOutputMessage>(new
                                 {
                                     res.IsPdf,
-                                    HasError = res.EposServerStatus != 0,
+                                    HasError = hasError,
                                     OrderId = orderId,
-                                    FileName = "ResponseRequest.xml",
+                                    FileName = fileName,
                                     Xml = ms
                                 });
                             }
