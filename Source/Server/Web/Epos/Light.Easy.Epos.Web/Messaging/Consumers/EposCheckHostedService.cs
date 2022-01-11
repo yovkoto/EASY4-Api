@@ -36,20 +36,18 @@
             this.options = options;
             this.bus = bus;
 
-            options?.OnChange((vals) =>
+            options?.OnChange(async (vals) =>
             {
                 // fires multiple times but this is not an issue for now
 
                 logger.LogInformation($"Epos Settings have changed");
-                SettingsChanged();
+                await SettingsChanged();
             });
         }
 
-        public Task StartAsync(CancellationToken stoppingToken)
+        public async Task StartAsync(CancellationToken stoppingToken)
         {
-            SettingsChanged();
-
-            return Task.CompletedTask;
+            await SettingsChanged();
         }
 
         public Task StopAsync(CancellationToken stoppingToken)
