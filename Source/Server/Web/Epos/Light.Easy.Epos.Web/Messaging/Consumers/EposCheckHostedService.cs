@@ -146,7 +146,7 @@
                                 // save to blob based on if is pdf or if it has error or just its output file etc
                                 await this.bus.Publish<IBlobFileUploadRequest>(new
                                 {
-                                    ContainerName = res.IsPdf ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDocs : hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
+                                    ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                                     BlobName = fileName,
                                     ContentType = res.IsPdf ? "application/pdf" : "application/xml",
                                     Data = ms.ToArray()
