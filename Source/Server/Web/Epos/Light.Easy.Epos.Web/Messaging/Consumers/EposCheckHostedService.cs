@@ -1,33 +1,31 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
-    using System.Collections.Generic;
     using System.Threading;
     using System.Threading.Tasks;
-    using System.Xml.Linq;
-    using Domain.Xml.Extensions;
-    using System.IO;
     using MassTransit;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Xml.Extensions;
+    using System.Collections.Generic;
+    using System.Xml.Linq;
+    using System.IO;
     using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Messaging;
 
-    public class EposCheckHostedService : IHostedService, IDisposable
+    public class EposCheckHostedService : IHostedService
     {
-        static object _lock = new object();
-
         private readonly ILogger logger;
         private readonly IServiceProvider services;
         private readonly IOptionsMonitor<EposSettings> options;
         private readonly IBus bus;
+        bool lastIsMaster = false;
 
-        private Timer _timer = null!;
-        private bool isStarting;
+        static ManualResetEvent _lock = new ManualResetEvent(true);
 
         public EposCheckHostedService(ILogger<EposCheckHostedService> logger, IServiceProvider services, IOptionsMonitor<EposSettings> options, IBus bus)
         {
@@ -35,62 +33,40 @@
             this.services = services;
             this.options = options;
             this.bus = bus;
+            this.lastIsMaster = this.options.CurrentValue.IsMasterNode;
 
-            options?.OnChange(async (vals) =>
+            options.OnChange((vals) =>
             {
-                // fires multiple times but this is not an issue for now
-
-                logger.LogInformation($"Epos Settings have changed");
-                await SettingsChanged();
+                this.logger.LogWarning("Settings changed");
+                bool temp = lastIsMaster;
+                lastIsMaster = vals.IsMasterNode;
+                if (!temp && vals.IsMasterNode)
+                {
+                    this.DoWork();
+                }
             });
         }
 
-        public async Task StartAsync(CancellationToken stoppingToken)
+        public Task StartAsync(CancellationToken stoppingToken)
         {
-            await SettingsChanged();
+            return Task.Run(() => DoWork());
         }
 
         public Task StopAsync(CancellationToken stoppingToken)
         {
             logger.LogInformation($"{nameof(EposCheckHostedService)} is stopping.");
 
-            _timer?.Change(Timeout.Infinite, 0);
-
             return Task.CompletedTask;
         }
 
-        public void Dispose()
+        private async void DoWork()
         {
-            _timer?.Dispose();
-        }
-
-        private async Task SettingsChanged()
-        {
-            if (!isStarting)
+            this.logger.LogInformation("DoWork called");
+            while (options.CurrentValue.IsMasterNode)
             {
-                isStarting = true;
-                if (this.options.CurrentValue.IsMasterNode)
-                {
-                    _timer?.Change(Timeout.Infinite, 0);
-
-                    _timer = new Timer(DoWork, null, TimeSpan.Zero, TimeSpan.FromSeconds(this.options.CurrentValue.EposDelayCheckResponseSecs));
-
-                    this.logger.LogInformation($"{nameof(EposCheckHostedService)} running.");
-                }
-                else
-                {
-                    _timer?.Change(Timeout.Infinite, 0);
-                }
-
-                await Task.Delay(10_000);
-                isStarting = false;
-            }
-        }
-
-        private async void DoWork(object state)
-        {
-            if (this.options.CurrentValue.IsMasterNode)
-            {
+                DateTime start = DateTime.Now;
+                _lock.WaitOne();
+                _lock.Reset();
                 this.logger.LogDebug($"Make check to epos");
 
                 using (var scope = this.services.CreateScope())
@@ -126,8 +102,6 @@
 
                                 ms.Seek(0, SeekOrigin.Begin);
                                 bool hasError = res.EposServerStatus != 0;
-                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, RequestFileName:ResponseRequest.xml");
-
                                 string fileName;
                                 if (res.IsPdf)
                                 {
@@ -142,13 +116,16 @@
                                     fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-ResponseRequest.xml.combined.{i}";
                                 }
 
+                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
+
+                                var bytes = ms.ToArray();
                                 // save to blob based on if is pdf or if it has error or just its output file etc
                                 await this.bus.Publish<IBlobFileUploadRequest>(new
                                 {
                                     ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                                     BlobName = fileName,
                                     ContentType = res.IsPdf ? "application/pdf" : "application/xml",
-                                    Data = ms.ToArray()
+                                    Data = bytes
                                 });
 
                                 await this.bus.Publish<IEposOutputMessage>(new
@@ -174,7 +151,17 @@
                         }
                     }
                 }
+
+                int elapsedSecs = (int)Math.Floor((DateTime.Now - start).TotalSeconds);
+                if (elapsedSecs - 1 < options.CurrentValue.EposDelayCheckResponseSecs)
+                {
+                    _lock.WaitOne((options.CurrentValue.EposDelayCheckResponseSecs - elapsedSecs) * 1000);
+                }
+
+                _lock.Set();
             }
+
+            this.logger.LogWarning("Exit DoWork");
         }
     }
 }

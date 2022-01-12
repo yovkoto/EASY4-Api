@@ -74,8 +74,6 @@
 
                         ms.Seek(0, SeekOrigin.Begin);
                         bool hasError = res.EposServerStatus != 0;
-                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, RequestFileName:{context.Message.FileName}");
-
                         string fileName;
                         if (res.IsPdf)
                         {
@@ -85,6 +83,8 @@
                         {
                             fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-{context.Message.FileName}";
                         }
+
+                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:{context.Message.FileName}");
 
                         // save to blob based on if is pdf or if it has error or just its output file etc
                         await context.Publish<IBlobFileUploadRequest>(new
