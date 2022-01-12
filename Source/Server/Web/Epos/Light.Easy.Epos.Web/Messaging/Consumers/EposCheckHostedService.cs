@@ -64,7 +64,8 @@
             this.logger.LogInformation("DoWork called");
             while (options.CurrentValue.IsMasterNode)
             {
-                DateTime start = DateTime.Now;
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+
                 _lock.WaitOne();
                 _lock.Reset();
                 this.logger.LogDebug($"Make check to epos");
@@ -152,10 +153,13 @@
                     }
                 }
 
-                int elapsedSecs = (int)Math.Floor((DateTime.Now - start).TotalSeconds);
-                if (elapsedSecs - 1 < options.CurrentValue.EposDelayCheckResponseSecs)
+                watch.Stop();
+                int elapsedMs = (int)watch.ElapsedMilliseconds;
+                int eposDelayMs = options.CurrentValue.EposDelayCheckResponseSecs * 1000;
+
+                if (elapsedMs < eposDelayMs)
                 {
-                    _lock.WaitOne((options.CurrentValue.EposDelayCheckResponseSecs - elapsedSecs) * 1000);
+                    Thread.Sleep(eposDelayMs - elapsedMs);
                 }
 
                 _lock.Set();
