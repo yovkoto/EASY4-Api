@@ -9,5 +9,7 @@
         OperationContextTyped<ProcessDTO> OperationContext { get; }
 
         Guid CorrelationId { get; set; }
+        string Error { get; set; }
     }
+
 }

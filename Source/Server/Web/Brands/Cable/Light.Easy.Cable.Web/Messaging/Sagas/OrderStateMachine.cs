@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Automatonymous;
+    using Light.Easy.Cable.Web.Messaging.Consumers;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -10,6 +11,21 @@
     using Microsoft.Extensions.Logging;
     using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+
+    //public class ProcessOrderConsumer : IConsumer<ISendOrderDocumentsRequest>
+    //{
+    //    public async Task Consume(ConsumeContext<ISendOrderDocumentsRequest> context)
+    //    {
+    //        await context.RespondAsync<IOrderSendRejectedResponse>(new
+    //        {
+    //            context.Message.CorrelationId,
+    //            Error = "result.Error.Detail.Text"
+    //        });
+    //    }
+    //}
+
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
     {
@@ -36,6 +52,9 @@
         public int Version { get; set; }
 
         public string ServicessAddressId { get; set; }
+
+        public Uri ResponseAddress { get; set; }
+        public Guid? RequestId { get; set; }
     }
 
 
@@ -44,12 +63,12 @@
         private readonly ILogger logger;
         private readonly IMapper mapper;
 
-        public OrderStateMachine(ILogger<OrderStateMachine> logger, IMapper mapper)
+        public OrderStateMachine(ILogger<OrderStateMachine> logger, IMapper mapper, IEndpointNameFormatter formatter)
         {
             this.logger = logger;
             this.mapper = mapper;
 
-            InstanceState(x => x.CurrentState, Started);
+            InstanceState(x => x.CurrentState, Started, Completed);
 
             Event(() => ServicesAddressRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
             Event(() => ServicesAddressResponse, x => x.CorrelateById(context => context.Message.CorrelationId));
@@ -60,6 +79,20 @@
             {
                 x.Delay = TimeSpan.FromSeconds(Domain.Constants.OrderTimeoutRequestSecs);
             });
+
+            //Request(() => SendOrderDocuments, x => x.RequestId, x =>
+            //{
+            //    var endpoint = formatter.Consumer<SendOrderDocumentsRequest>();
+
+            //    x.ServiceAddress = new Uri($"queue:{endpoint}");
+            //    x.Timeout = TimeSpan.FromSeconds(10);
+            //});
+
+            Request(() => SendOrderDocuments, order => order.RequestId, config =>
+            {
+                config.Timeout = TimeSpan.Zero;
+            });
+            // Event(() => FulfillOrderFaulted, x => x.CorrelateById(m => m.Message.Message.CorrelationId).SelectId(m => m.Message.Message.CorrelationId));
 
             Initially(
                 When(this.ServicesAddressRequest)
@@ -77,16 +110,86 @@
                 }),
                 When(this.OrderStartRequest)
                 .Then(x => this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(x.Instance.AuthToken).Identity.Name}"))
-                .PublishAsync(x => x.Init<ISendOrderDocumentsRequest>(new
+                .Then(context =>
+                {
+                    context.Instance.CorrelationId = context.Data.CorrelationId;
+                    if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrderStartRequestMessage> payload))
+                        throw new Exception("Unable to retrieve required payload for callback data.");
+
+                    context.Instance.RequestId = payload.RequestId;
+                    context.Instance.ResponseAddress = payload.ResponseAddress;
+                })
+                .Request(SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
                 {
                     CorrelationId = x.Instance.CorrelationId,
                     Context = x.Data.OperationContext
                 }))
-                // .Then(async x => await this.brandService.InitiateAsync(x.Data.OperationContext.Unwrap()))
-                .Then(x => { }) // TODO
-                .TransitionTo(Started));
+                //.PublishAsync(x => x.Init<ISendOrderDocumentsRequest>(new
+                //{
+                //    CorrelationId = x.Instance.CorrelationId,
+                //    Context = x.Data.OperationContext
+                //}))
 
-            During(this.Started, When(this.PdfRecieved)
+                //.ThenAsync(async context =>
+                //{
+                //    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                //    //await endpoint.Send(new OrderCancelled(context.Instance.OrderId, "Faulted"), r => r.RequestId = context.Instance.RequestId);
+                //    await endpoint.Send(x =>
+                //        //new OrderCancelled(context.Instance.OrderId, "Faulted")
+
+                //        x.Init<ISendOrderDocumentsRequest>(new
+                //        {
+                //            CorrelationId = x.Instance.CorrelationId,
+                //            Context = x.Data.OperationContext
+                //        }), r => r.RequestId = context.Instance.RequestId);
+                //})
+                // .Then(async x => await this.brandService.InitiateAsync(x.Data.OperationContext.Unwrap()))
+                //.Then(x => { }) // TODO
+                .TransitionTo(SendOrderDocuments.Pending));
+
+
+            //.ThenAsync(async context =>
+            //{
+            //}),
+            //.RespondAsync(context => context.Init<IOrderSendRejectedResponse>(new
+            //{
+            //    CorrelationId = context.Instance.CorrelationId,
+            //    Error = "context.Data.Exceptions.FirstOrDefault()?.Message"
+            //}))
+            //.ThenAsync(async context =>
+            //{
+            //    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+            //    await endpoint.Send(context.Instance, r => r.RequestId = context.Instance.RequestId);
+            //}));
+
+            //During(this.Started,
+            During(SendOrderDocuments.Pending,
+               When(SendOrderDocuments.Completed)
+                .TransitionTo(Completed)
+                .ThenAsync(async context =>
+                {
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    await endpoint.Send(context.Instance, r => r.RequestId = context.Instance.RequestId);
+                }),
+                When(SendOrderDocuments.Faulted)
+               .TransitionTo(Rejected)
+                   .RespondAsync(context => context.Init<IOrderSendRejectedResponse>(new
+                   {
+                       CorrelationId = context.Instance.CorrelationId,
+                       Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                   }
+                )),
+                //.ThenAsync(async context =>
+                //{
+                //    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                //    await endpoint.Send(new OrderSendRejectedResponse(context.Instance., "Faulted"), r => r.RequestId = context.Instance.RequestId);
+                //}),
+                //.ThenAsync(async context =>
+                //{
+                //    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                //    await endpoint.Send(context.Instance, r => r.RequestId = context.Instance.RequestId);
+                //})
+                When(this.PdfRecieved)
                 .Then(async x =>
                 {
                     for (int i = 0; i < x.Data.Items.Length; i++)
@@ -110,7 +213,8 @@
         }
 
         public State Started { get; private set; }
-
+        public State Completed { get; private set; }
+        public State Rejected { get; private set; }
         public Event<IServicesAddressRequest> ServicesAddressRequest { get; private set; }
 
         public Event<IServicesAddressResponse> ServicesAddressResponse { get; private set; }
@@ -122,5 +226,7 @@
         public Event<ISendOrderDocumentsResponse> PdfRecieved { get; private set; }
 
         public Schedule<OrderState, IExpired> ProcessExpired { get; private set; }
+        public Request<OrderState, ISendOrderDocumentsRequest, IOrderSendRejectedResponse,IOrderSendResponse> SendOrderDocuments { get; private set; }
+        //public Event<Fault<ISendOrderDocumentsRequest>> FulfillOrderFaulted { get; private set; }
     }
 }
