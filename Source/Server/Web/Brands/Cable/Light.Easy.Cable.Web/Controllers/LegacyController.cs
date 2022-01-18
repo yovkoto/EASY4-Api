@@ -2,18 +2,11 @@
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
     using System.Threading.Tasks;
 
 
