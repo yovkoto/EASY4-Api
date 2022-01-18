@@ -1,7 +1,13 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
-    public interface IOrderStartResponseMessage : ISendOrderDocumentsResponse
+    using System.Collections.Generic;
+
+    public interface IOrderStartResponseMessage
     {
-        public string Error { get; set; }
+        List<byte[]> Pdfs { get; set; }
+
+        List<string> PdfFileNames { get; set; }
+
+        string Error { get; }
     }
 }

@@ -54,13 +54,21 @@
             this.logger = logger;
             this.mapper = mapper;
 
-            InstanceState(x => x.CurrentState, OrderDocuments);
+            InstanceState(x => x.CurrentState, StepServiceAddress);
 
             Event(() => ServicesAddressRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
 
             Event(() => ServicesAddressResponse, x => x.CorrelateById(context => context.Message.CorrelationId));
 
-            Event(() => OrderStartRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
+            Event(() => OrderStartRequest, e =>
+            {
+                e.CorrelateById(context => context.Message.CorrelationId);
+
+                e.OnMissingInstance(m =>
+                {
+                    return m.ExecuteAsync(x => x.RespondAsync<IOrderStartResponseMessage>(new { Error = "Cannot find this request" }));
+                });
+            });
 
             Event(() => Expired, x => x.CorrelateById(context => context.Message.CorrelationId));
 
@@ -73,56 +81,63 @@
 
             Initially(
                 When(ServicesAddressRequest)
+                .Schedule(ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
-                }),
+                }).TransitionTo(StepServiceAddress));
 
+            During(StepServiceAddress,
                 When(ServicesAddressResponse)
-                .Then(x => // save the servicess address id response for using when we need it
-                {
-                    if (x.Data.ServiceAddresses != null && x.Data.ServiceAddresses.Count > 0 && !string.IsNullOrEmpty(x.Data.ServiceAddresses[0].addressId))
-                    {
-                        x.Instance.ServicessAddressId = x.Data.ServiceAddresses[0].addressId;
-                    }
-                }),
+               .Then(x => // save the servicess address id response for using when we need it
+               {
+                   if (x.Data.ServiceAddresses != null && x.Data.ServiceAddresses.Count > 0 && !string.IsNullOrEmpty(x.Data.ServiceAddresses[0].addressId))
+                   {
+                       x.Instance.ServicessAddressId = x.Data.ServiceAddresses[0].addressId;
+                   }
+               }),
 
-                When(OrderStartRequest)
-                .Then(x => this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(x.Instance.AuthToken).Identity.Name}"))
-                .Then(context =>
-                {
-                    if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrderStartRequestMessage> payload))
-                    {
-                        throw new Exception("Unable to retrieve required payload for callback data.");
-                    }
+               When(OrderStartRequest)
+               .Then(context =>
+               {
+                   if (!string.IsNullOrEmpty(context.Instance.AuthToken))
+                   {
+                       this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
+                   }
+               })
+               .Then(context =>
+               {
+                   if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrderStartRequestMessage> payload))
+                   {
+                       throw new Exception("Unable to retrieve required payload for callback data.");
+                   }
 
-                    context.Instance.RequestId = payload.RequestId;
-                    context.Instance.ResponseAddress = payload.ResponseAddress;
-                })
-                .Request(SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
-                {
-                    x.Instance.CorrelationId,
-                    Context = x.Data.OperationContext
-                })).TransitionTo(SendOrderDocuments.Pending));
+                   context.Instance.RequestId = payload.RequestId;
+                   context.Instance.ResponseAddress = payload.ResponseAddress;
+               })
+               .Request(SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
+               {
+                   x.Instance.CorrelationId,
+                   Context = x.Data.OperationContext
+               })).TransitionTo(SendOrderDocuments.Pending));
 
             During(SendOrderDocuments.Pending,
                 When(SendOrderDocuments.Completed)
-               .Then(async x =>
-               {
-                   for (int i = 0; i < x.Data.Items.Length; i++)
-                   {
-                       var pdfBytes = await x.Data.Items[i].Pdf.Value;
-                       string fileName = x.Data.Items[i].FileName;
-                       x.Instance.Pdfs.Add(pdfBytes);
-                       x.Instance.PdfFileNames.Add(fileName);
-                   }
-               })
                .ThenAsync(async context =>
                {
+                   for (int i = 0; i < context.Data.Items.Length; i++)
+                   {
+                       var pdfBytes = await context.Data.Items[i].Pdf.Value;
+                       string fileName = context.Data.Items[i].FileName;
+                       context.Instance.Pdfs.Add(pdfBytes);
+                       context.Instance.PdfFileNames.Add(fileName);
+                   }
+
                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                    await endpoint.Send<IOrderStartResponseMessage>(new
                    {
-                       context.Data.Items
+                       context.Instance.Pdfs,
+                       context.Instance.PdfFileNames
                    }, r => r.RequestId = context.Instance.RequestId);
                }).Finalize(),
 
@@ -132,7 +147,6 @@
                   var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                   await endpoint.Send<IOrderStartResponseMessage>(new
                   {
-                      context.Instance.CorrelationId,
                       Error = context.Data.Exceptions.FirstOrDefault()?.Message
                   }, r => r.RequestId = context.Instance.RequestId);
               }).Finalize());
@@ -148,7 +162,7 @@
             SetCompletedWhenFinalized();
         }
 
-        public State OrderDocuments { get; private set; }
+        public State StepServiceAddress { get; private set; }
 
         public Event<IServicesAddressRequest> ServicesAddressRequest { get; private set; }
 
