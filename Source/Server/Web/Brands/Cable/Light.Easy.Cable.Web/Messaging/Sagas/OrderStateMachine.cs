@@ -120,7 +120,10 @@
                .ThenAsync(async context =>
                {
                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                   await endpoint.Send<IOrderStartResponseMessage>(new { }, r => r.RequestId = context.Instance.RequestId);
+                   await endpoint.Send<IOrderStartResponseMessage>(new
+                   {
+                       context.Data.Items
+                   }, r => r.RequestId = context.Instance.RequestId);
                }).Finalize(),
 
               When(SendOrderDocuments.Faulted)
