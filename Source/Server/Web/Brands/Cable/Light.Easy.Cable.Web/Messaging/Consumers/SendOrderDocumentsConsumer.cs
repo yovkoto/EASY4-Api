@@ -43,7 +43,7 @@
                     order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
                 };
 
-                IApiResponse<OrderResponse> result = this.brandApiService.Run<OrderResponseModel, OrderResponse>(new OrderRequest(new OperationContext() { Model = orderBase }));
+                IApiResponse<OrderResponse> result = this.brandApiService.Run<OrderResponseModel, OrderResponse>(new OrderDocumentsRequest(new OperationContext() { Model = orderBase }));
 
                 if (!result.Ok)
                 {

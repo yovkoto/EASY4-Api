@@ -5,6 +5,7 @@
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
@@ -20,6 +21,21 @@
         {
             this.cableService = cableService;
             this.bus = bus;
+        }
+        [HttpPost("[action]")] // POST: Legacy/Orders
+        public async Task<ActionResult> Orders([FromBody] OperationContextTyped<ProcessDTO> model)
+        {
+            //model.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
+
+            var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
+            using var request = client.Create(new
+            {
+                CorrelationId = model.Id,
+                OperationContext = model
+            });
+
+            var odersResponse = await request.GetResponse<IOrdersResponseMessage>();
+            return Ok(odersResponse.Message);
         }
 
         [HttpPost("[action]")] // POST: Legacy/ServiceAddresses

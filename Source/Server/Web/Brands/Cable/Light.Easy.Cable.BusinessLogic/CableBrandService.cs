@@ -88,6 +88,17 @@
             return adr.Data;
         }
 
+        public OrderResponse GetOrdersId(OperationContextTyped<ProcessDTO> context)
+        {
+            context.Unwrap();
+            var orderBase = new OrderBase()
+            {
+                order = JsonConvert.DeserializeObject<Domain.Model.OrderBase.Order>(context.model.Orders[0].SupportData.ToString())
+            };
+
+            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(new OrderRequest(new OperationContext() { Model = orderBase }));
+            return orders.Data;
+        }
         public Marketability GetMarketability(OperationContext context)
         {
             var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
@@ -97,7 +108,7 @@
 
         public DocumentDTO ContractSummary(OperationContext context)
         {
-            var prod = this.brandApiService.Run<ContractSummaryResponse, ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
+            var prod = this.brandApiService.Run<ContractSummaryResponse, Domain.Model.ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
 
             return new DocumentDTO();
         }

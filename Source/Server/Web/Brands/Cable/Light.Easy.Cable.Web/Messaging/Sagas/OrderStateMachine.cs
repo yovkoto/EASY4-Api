@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Automatonymous;
+    using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -41,6 +42,7 @@
         public Uri ResponseAddress { get; set; }
 
         public Guid? RequestId { get; set; }
+        public OrderResponse OrdersIds { get; set; }
     }
 
 
@@ -70,6 +72,16 @@
                 });
             });
 
+            Event(() => OrdersStartRequest, e =>
+            {
+                e.CorrelateById(context => context.Message.CorrelationId);
+
+                e.OnMissingInstance(m =>
+                {
+                    return m.ExecuteAsync(x => x.RespondAsync<IOrdersResponseMessage>(new { Error = "Cannot find this request" }));
+                });
+            });
+
             Event(() => Expired, x => x.CorrelateById(context => context.Message.CorrelationId));
 
             Schedule(() => ProcessExpired, x => x.ExpirationTokenId, x =>
@@ -78,6 +90,8 @@
             });
 
             Request(() => SendOrderDocuments);
+            Request(() => SendOrders);
+
 
             Initially(
                 When(ServicesAddressRequest)
@@ -85,7 +99,8 @@
                 .Then(x => // save the auth token for using when we need the user
                 {
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
-                }).TransitionTo(StepServiceAddress));
+                })
+                .TransitionTo(StepServiceAddress));
 
             During(StepServiceAddress,
                 When(ServicesAddressResponse)
@@ -119,7 +134,61 @@
                {
                    x.Instance.CorrelationId,
                    Context = x.Data.OperationContext
-               })).TransitionTo(SendOrderDocuments.Pending));
+               }))
+               .TransitionTo(SendOrderDocuments.Pending),
+
+
+             When(OrdersStartRequest)
+              .Then(context =>
+              {
+                  if (!string.IsNullOrEmpty(context.Instance.AuthToken))
+                  {
+                      this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
+                  }
+              })
+              .Then(context =>
+              {
+                  if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrdersRequestMessage> payload))
+                  {
+                      throw new Exception("Unable to retrieve required payload for callback data.");
+                  }
+
+                  context.Instance.RequestId = payload.RequestId;
+                  context.Instance.ResponseAddress = payload.ResponseAddress;
+
+              })
+              .Request(SendOrders, x => x.Init<IOrdersRequest>(new
+              {
+                  CorrelationId = x.Instance.CorrelationId,
+                  OperationContext = x.Data.OperationContext
+              }))
+              .TransitionTo(SendOrders.Pending));
+
+
+            During(SendOrders.Pending,
+                When(SendOrders.Completed)
+               .ThenAsync(async context =>
+               {
+                   var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                   await endpoint.Send<IOrdersResponseMessage>(new
+                   {
+                       context.Instance.CorrelationId,
+                       context.Instance.OrdersIds
+                   }, r => r.RequestId = context.Instance.RequestId);
+               }).Finalize(),
+
+              When(SendOrders.Faulted)
+              .ThenAsync(async context =>
+              {
+                  var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                  await endpoint.Send<IOrdersResponseMessage>(new
+                  {
+                      Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                  }, r => r.RequestId = context.Instance.RequestId);
+              })
+              .Finalize());
+
+
 
             During(SendOrderDocuments.Pending,
                 When(SendOrderDocuments.Completed)
@@ -175,5 +244,8 @@
         public Schedule<OrderState, IExpired> ProcessExpired { get; private set; }
 
         public Request<OrderState, ISendOrderDocumentsRequest, ISendOrderDocumentsResponse> SendOrderDocuments { get; private set; }
+
+        public Request<OrderState, IOrdersRequest, IOrdersResponse> SendOrders { get; private set; }
+        public Event<IOrdersRequestMessage> OrdersStartRequest { get; private set; }
     }
 }

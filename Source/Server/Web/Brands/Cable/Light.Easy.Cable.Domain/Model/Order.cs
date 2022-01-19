@@ -263,11 +263,18 @@ namespace Light.Easy.Cable.Domain.Model
             public VendorIdentification vendorIdentification { get; set; }
             public Private Private { get; set; }
         }
+        public class ContractSummary
+        {
+            public string contractSummaryId { get; set; }
+            public bool readContractSummary { get; set; }
+        }
 
         public class Agreements
         {
             public bool readAgb { get; set; }
+            public ContractSummary contractSummary { get; set; }
         }
+
 
         public class Order
         {
