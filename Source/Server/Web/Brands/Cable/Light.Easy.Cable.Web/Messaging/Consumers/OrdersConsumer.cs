@@ -26,9 +26,9 @@
                 throw new Exception(res.Error.ApiError.Detail.Text);
             }
 
-            //await context.Publish<IOrdersResponse>(new { context.Message.CorrelationId, OrdersIds = res.orders });
+            await context.Publish<IOrdersResponse>(new { context.Message.CorrelationId, OrdersIds = res });
 
-            await context.RespondAsync<IOrdersResponse>(new { context.Message.CorrelationId, OrdersIds = res.orders });
+            await context.RespondAsync<IOrdersResponse>(new { context.Message.CorrelationId, OrdersIds = res });
         }
 
     }

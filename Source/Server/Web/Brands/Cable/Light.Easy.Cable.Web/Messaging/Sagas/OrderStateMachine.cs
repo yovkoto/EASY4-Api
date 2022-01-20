@@ -78,7 +78,7 @@
 
                 e.OnMissingInstance(m =>
                 {
-                    return m.ExecuteAsync(x => x.RespondAsync<IOrdersResponseMessage>(new { Error = "Cannot find this request" }));
+                    return m.ExecuteAsync(x => x.RespondAsync<IOrdersResponseMessage>(new { Error = "Cannot find this request(Previous step might be ended with error)" }));
                 });
             });
 
@@ -135,35 +135,68 @@
                    x.Instance.CorrelationId,
                    Context = x.Data.OperationContext
                }))
-               .TransitionTo(SendOrderDocuments.Pending),
+               .TransitionTo(SendOrderDocuments.Pending));
 
+            During(Accepted,
+                        When(OrdersStartRequest)
+                         .Then(context =>
+                         {
+                             if (!string.IsNullOrEmpty(context.Instance.AuthToken))
+                             {
+                                 this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
+                             }
+                         })
+                         .Then(context =>
+                         {
+                             if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrdersRequestMessage> payload))
+                             {
+                                 throw new Exception("Unable to retrieve required payload for callback data.");
+                             }
 
-             When(OrdersStartRequest)
-              .Then(context =>
-              {
-                  if (!string.IsNullOrEmpty(context.Instance.AuthToken))
-                  {
-                      this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
-                  }
-              })
-              .Then(context =>
-              {
-                  if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrdersRequestMessage> payload))
-                  {
-                      throw new Exception("Unable to retrieve required payload for callback data.");
-                  }
+                             context.Instance.RequestId = payload.RequestId;
+                             context.Instance.ResponseAddress = payload.ResponseAddress;
 
-                  context.Instance.RequestId = payload.RequestId;
-                  context.Instance.ResponseAddress = payload.ResponseAddress;
+                         })
+                         .Request(SendOrders, x => x.Init<IOrdersRequest>(new
+                         {
+                             CorrelationId = x.Instance.CorrelationId,
+                             OperationContext = x.Data.OperationContext
+                         }))
+                         .TransitionTo(SendOrders.Pending));
 
-              })
-              .Request(SendOrders, x => x.Init<IOrdersRequest>(new
-              {
-                  CorrelationId = x.Instance.CorrelationId,
-                  OperationContext = x.Data.OperationContext
-              }))
-              .TransitionTo(SendOrders.Pending));
+            During(SendOrderDocuments.Pending,
+                When(SendOrderDocuments.Completed)
+                .ThenAsync(async context =>
+                {
+                    for (int i = 0; i < context.Data.Items.Length; i++)
+                    {
+                        var pdfBytes = await context.Data.Items[i].Pdf.Value;
+                        string fileName = context.Data.Items[i].FileName;
+                        context.Instance.Pdfs.Add(pdfBytes);
+                        context.Instance.PdfFileNames.Add(fileName);
+                    }
 
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    await endpoint.Send<IOrderStartResponseMessage>(new
+                    {
+                        context.Instance.Pdfs,
+                        context.Instance.PdfFileNames
+                    }, r => r.RequestId = context.Instance.RequestId);
+                })
+                .TransitionTo(Accepted),
+            //.Finalize(),
+
+            When(SendOrderDocuments.Faulted)
+            .ThenAsync(async context =>
+            {
+                var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                await endpoint.Send<IOrderStartResponseMessage>(new
+                {
+                    Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                }, r => r.RequestId = context.Instance.RequestId);
+            })
+            //.TransitionTo(Canceled),
+            .Finalize());
 
             During(SendOrders.Pending,
                 When(SendOrders.Completed)
@@ -172,8 +205,7 @@
                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                    await endpoint.Send<IOrdersResponseMessage>(new
                    {
-                       context.Instance.CorrelationId,
-                       context.Instance.OrdersIds
+                       OrdersIds = context.Data.OrdersIds
                    }, r => r.RequestId = context.Instance.RequestId);
                }).Finalize(),
 
@@ -189,37 +221,6 @@
               .Finalize());
 
 
-
-            During(SendOrderDocuments.Pending,
-                When(SendOrderDocuments.Completed)
-               .ThenAsync(async context =>
-               {
-                   for (int i = 0; i < context.Data.Items.Length; i++)
-                   {
-                       var pdfBytes = await context.Data.Items[i].Pdf.Value;
-                       string fileName = context.Data.Items[i].FileName;
-                       context.Instance.Pdfs.Add(pdfBytes);
-                       context.Instance.PdfFileNames.Add(fileName);
-                   }
-
-                   var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                   await endpoint.Send<IOrderStartResponseMessage>(new
-                   {
-                       context.Instance.Pdfs,
-                       context.Instance.PdfFileNames
-                   }, r => r.RequestId = context.Instance.RequestId);
-               }).Finalize(),
-
-              When(SendOrderDocuments.Faulted)
-              .ThenAsync(async context =>
-              {
-                  var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                  await endpoint.Send<IOrderStartResponseMessage>(new
-                  {
-                      Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                  }, r => r.RequestId = context.Instance.RequestId);
-              }).Finalize());
-
             DuringAny(
               When(Expired)
                    .Then(x =>
@@ -232,6 +233,7 @@
         }
 
         public State StepServiceAddress { get; private set; }
+        public State Accepted { get; private set; }
 
         public Event<IServicesAddressRequest> ServicesAddressRequest { get; private set; }
 

@@ -22,9 +22,11 @@
             this.cableService = cableService;
             this.bus = bus;
         }
+
         [HttpPost("[action]")] // POST: Legacy/Orders
         public async Task<ActionResult> Orders([FromBody] OperationContextTyped<ProcessDTO> model)
         {
+
             //model.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
 
             var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
@@ -34,7 +36,7 @@
                 OperationContext = model
             });
 
-            var odersResponse = await request.GetResponse<IOrdersResponseMessage>();
+            Response<IOrdersResponseMessage> odersResponse = await request.GetResponse<IOrdersResponseMessage>();
             return Ok(odersResponse.Message);
         }
 

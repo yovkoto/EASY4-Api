@@ -40,32 +40,7 @@
 
             return Ok(response.Message);
         }
-        [HttpPost("[action]")] // POST: Legacy/Orders
-        public async Task<ActionResult> Orders([FromBody] OperationContextTyped<ProcessDTO> model)
-        {
-            model.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
 
-            var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
-            using var request = client.Create(new
-            {
-                CorrelationId = model.Id,
-                OperationContext = model
-            });
-
-            Response<IOrdersResponseMessage> odersResponse = await request.GetResponse<IOrdersResponseMessage>();
-
-            if (odersResponse.Message == null)
-            {
-                return BadRequest(); // Here is one return type
-            }
-            if (odersResponse.Message != null)
-            {
-                //return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
-            }
-            return Ok(odersResponse.Message.OrdersIds);
-        }
-
-        [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
         {
             return await EasyWrapper<ContractDTO>.RunAutoAsync(async () =>
