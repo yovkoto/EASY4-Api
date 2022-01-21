@@ -26,9 +26,6 @@
         [HttpPost("[action]")] // POST: Legacy/Orders
         public async Task<ActionResult> Orders([FromBody] OperationContextTyped<ProcessDTO> model)
         {
-
-            //model.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
-
             var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
             using var request = client.Create(new
             {

@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
-    using System;
 
     public interface ISendOrderDocumentsRequest : ICableBaseMessage
     {

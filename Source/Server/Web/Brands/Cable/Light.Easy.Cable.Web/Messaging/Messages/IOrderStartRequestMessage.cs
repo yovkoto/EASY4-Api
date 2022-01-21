@@ -9,7 +9,5 @@
         Guid? RequestId { get; }
 
         OperationContextTyped<ProcessDTO> OperationContext { get; }
-
-        string Error { get; set; }
     }
 }

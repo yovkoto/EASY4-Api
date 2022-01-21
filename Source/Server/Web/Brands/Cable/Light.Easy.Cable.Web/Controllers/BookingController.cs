@@ -41,18 +41,19 @@
             return Ok(response.Message);
         }
 
+        [HttpPost("[action]")]
         public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync(async () =>
+            var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
+            using var request = client.Create(new
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                CorrelationId = context.Id,
+                OperationContext = context
+            });
 
-                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
+            var response = await request.GetResponse<IOrdersResponseMessage>();
 
-                return await this.brandService.ConfirmAsync(context.Unwrap());
-            },
-            context,
-            null);
+            return Ok(response.Message);
         }
     }
 }

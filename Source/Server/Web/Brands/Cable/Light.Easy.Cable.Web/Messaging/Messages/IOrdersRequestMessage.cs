@@ -3,12 +3,8 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
-    public interface IOrdersRequestMessage
-    : ICableBaseMessage
+    public interface IOrdersRequestMessage : ICableBaseMessage
     {
         Guid? RequestId { get; }
 
