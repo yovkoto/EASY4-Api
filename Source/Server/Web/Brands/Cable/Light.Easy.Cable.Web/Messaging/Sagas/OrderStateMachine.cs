@@ -37,8 +37,6 @@
 
         public int Version { get; set; }
 
-        public string ServicessAddressId { get; set; }
-
         public Uri ResponseAddress { get; set; }
 
         public Guid? RequestId { get; set; }
@@ -56,11 +54,7 @@
             this.logger = logger;
             this.mapper = mapper;
 
-            InstanceState(x => x.CurrentState, StepServiceAddress);
-
-            Event(() => ServicesAddressRequest, x => x.CorrelateById(context => context.Message.CorrelationId));
-
-            Event(() => ServicesAddressResponse, x => x.CorrelateById(context => context.Message.CorrelationId));
+            InstanceState(x => x.CurrentState);
 
             Event(() => OrderStartRequest, e =>
             {
@@ -69,16 +63,6 @@
                 e.OnMissingInstance(m =>
                 {
                     return m.ExecuteAsync(x => x.RespondAsync<IOrderStartResponseMessage>(new { Error = "Cannot find this request" }));
-                });
-            });
-
-            Event(() => OrdersStartRequest, e =>
-            {
-                e.CorrelateById(context => context.Message.CorrelationId);
-
-                e.OnMissingInstance(m =>
-                {
-                    return m.ExecuteAsync(x => x.RespondAsync<IOrdersResponseMessage>(new { Error = "Cannot find this request(Previous step might be ended with error)" }));
                 });
             });
 
@@ -92,27 +76,13 @@
             Request(() => SendOrderDocuments);
             Request(() => SendOrders);
 
-
             Initially(
-                When(ServicesAddressRequest)
+               When(OrderStartRequest)
                 .Schedule(ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
                 .Then(x => // save the auth token for using when we need the user
                 {
                     x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
                 })
-                .TransitionTo(StepServiceAddress));
-
-            During(StepServiceAddress,
-                When(ServicesAddressResponse)
-               .Then(x => // save the servicess address id response for using when we need it
-               {
-                   if (x.Data.ServiceAddresses != null && x.Data.ServiceAddresses.Count > 0 && !string.IsNullOrEmpty(x.Data.ServiceAddresses[0].addressId))
-                   {
-                       x.Instance.ServicessAddressId = x.Data.ServiceAddresses[0].addressId;
-                   }
-               }),
-
-               When(OrderStartRequest)
                .Then(context =>
                {
                    if (!string.IsNullOrEmpty(context.Instance.AuthToken))
@@ -136,33 +106,6 @@
                    Context = x.Data.OperationContext
                }))
                .TransitionTo(SendOrderDocuments.Pending));
-
-            During(Accepted,
-                        When(OrdersStartRequest)
-                         .Then(context =>
-                         {
-                             if (!string.IsNullOrEmpty(context.Instance.AuthToken))
-                             {
-                                 this.logger.LogInformation($"booking by: {EasyPrincipal.FromToken(context.Instance.AuthToken).Identity.Name}");
-                             }
-                         })
-                         .Then(context =>
-                         {
-                             if (!context.TryGetPayload(out SagaConsumeContext<OrderState, IOrdersRequestMessage> payload))
-                             {
-                                 throw new Exception("Unable to retrieve required payload for callback data.");
-                             }
-
-                             context.Instance.RequestId = payload.RequestId;
-                             context.Instance.ResponseAddress = payload.ResponseAddress;
-
-                         })
-                         .Request(SendOrders, x => x.Init<IOrdersRequest>(new
-                         {
-                             CorrelationId = x.Instance.CorrelationId,
-                             OperationContext = x.Data.OperationContext
-                         }))
-                         .TransitionTo(SendOrders.Pending));
 
             During(SendOrderDocuments.Pending,
                 When(SendOrderDocuments.Completed)
@@ -232,12 +175,7 @@
             SetCompletedWhenFinalized();
         }
 
-        public State StepServiceAddress { get; private set; }
         public State Accepted { get; private set; }
-
-        public Event<IServicesAddressRequest> ServicesAddressRequest { get; private set; }
-
-        public Event<IServicesAddressResponse> ServicesAddressResponse { get; private set; }
 
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
 
