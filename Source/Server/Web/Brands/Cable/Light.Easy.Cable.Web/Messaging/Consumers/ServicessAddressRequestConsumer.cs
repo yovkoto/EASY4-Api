@@ -18,6 +18,8 @@
         {
             var res = this.cableService.GetAddress(context.Message.OperationContext);
 
+            await context.Publish<IServicesAddressResponse>(new { context.Message.CorrelationId, ServiceAddresses = res.serviceAddresses }); // to catch it in saga
+
             await context.RespondAsync<IServicesAddressResponse>(new { context.Message.CorrelationId, ServiceAddresses = res.serviceAddresses }); // to return it to controller
         }
     }
