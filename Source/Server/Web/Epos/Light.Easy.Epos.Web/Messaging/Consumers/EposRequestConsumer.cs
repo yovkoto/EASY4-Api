@@ -86,13 +86,14 @@
 
                         this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:{context.Message.FileName}");
 
+                        var bytes = ms.ToArray();
                         // save to blob based on if is pdf or if it has error or just its output file etc
                         await context.Publish<IBlobFileUploadRequest>(new
                         {
                             ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                             BlobName = fileName,
                             ContentType = res.IsPdf ? "application/pdf" : "application/xml",
-                            Data = ms.ToArray()
+                            Data = bytes
                         });
 
                         await context.Publish<IEposOutputMessage>(new
@@ -101,7 +102,7 @@
                             HasError = hasError,
                             OrderId = orderId,
                             FileName = fileName,
-                            Xml = ms
+                            Xml = bytes
                         });
                     }
 

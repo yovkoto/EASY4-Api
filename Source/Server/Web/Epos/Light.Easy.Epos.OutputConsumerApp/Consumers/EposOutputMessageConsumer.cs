@@ -55,7 +55,7 @@
             filePath = Path.Combine(filePath, fileName);
 
             using FileStream fs = new FileStream(filePath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            using Stream xmlStream = await context.Message.Xml.Value;
+            using MemoryStream xmlStream = new MemoryStream(await context.Message.Xml.Value);
 
             byte[] buffer = new byte[BufferSize];
             int bytesRead;

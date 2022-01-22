@@ -2,7 +2,6 @@
 {
     using MassTransit;
     using MassTransit.Topology;
-    using System.IO;
 
     [EntityName("epos-parser")]
     public interface IEposOutputMessage
@@ -15,6 +14,6 @@
 
         string FileName { get; set; }
 
-        MessageData<Stream> Xml { get; set; }
+        MessageData<byte[]> Xml { get; set; }
     }
 }

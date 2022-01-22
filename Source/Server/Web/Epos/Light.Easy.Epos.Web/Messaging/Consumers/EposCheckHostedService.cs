@@ -135,7 +135,7 @@
                                     HasError = hasError,
                                     OrderId = orderId,
                                     FileName = fileName,
-                                    Xml = ms
+                                    Xml = bytes
                                 });
                             }
 
