@@ -89,26 +89,25 @@
 
                             if (orderId != null)
                             {
-                                MemoryStream ms;
+                                bool hasError = res.EposServerStatus != 0;
                                 if (res.IsPdf)
                                 {
                                     byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
-                                    ms = new MemoryStream(pdfBytes);
-                                }
-                                else
-                                {
-                                    ms = new MemoryStream();
-                                    resp.Save(ms);
+                                    await this.bus.Publish<IBlobFileUploadRequest>(new
+                                    {
+                                        ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
+                                        BlobName = $"docs/{orderId}.pdf",
+                                        ContentType = "application/pdf",
+                                        Data = pdfBytes
+                                    });
                                 }
 
+                                MemoryStream ms = new MemoryStream();
+                                resp.Save(ms);
                                 ms.Seek(0, SeekOrigin.Begin);
-                                bool hasError = res.EposServerStatus != 0;
+
                                 string fileName;
-                                if (res.IsPdf)
-                                {
-                                    fileName = $"{orderId}.pdf";
-                                }
-                                else if (hasError)
+                                if (hasError)
                                 {
                                     fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-{orderId}.xml";
                                 }
@@ -125,7 +124,7 @@
                                 {
                                     ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
                                     BlobName = fileName,
-                                    ContentType = res.IsPdf ? "application/pdf" : "application/xml",
+                                    ContentType = "application/xml",
                                     Data = bytes
                                 });
 
