@@ -80,11 +80,11 @@
                         string fileName;
                         if (hasError)
                         {
-                            fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-{orderId}.xml";
+                            fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
                         }
                         else
                         {
-                            fileName = $"{DateTime.Now.ToString("yyyy-MM-dd-hh-mm-ss")}-ResponseRequest.xml.combined.{i}";
+                            fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                         }
 
                         this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
@@ -100,14 +100,14 @@
                             Xml = bytes
                         });
 
-                        // save to blob based on if is pdf or if it has error or just its output file etc
-                        await context.Publish<IBlobFileUploadRequest>(new
-                        {
-                            ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
-                            BlobName = fileName,
-                            ContentType = "application/xml",
-                            Data = bytes
-                        });
+                        //// save to blob based on if is pdf or if it has error or just its output file etc
+                        //await context.Publish<IBlobFileUploadRequest>(new
+                        //{
+                        //    ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
+                        //    BlobName = fileName,
+                        //    ContentType = "application/xml",
+                        //    Data = bytes
+                        //});
                     }
 
                     string respId = resp.GetResponseIdFromDocument();
