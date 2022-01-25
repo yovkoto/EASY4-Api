@@ -29,6 +29,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
+            context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
+
             var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
             using var request = client.Create(new
             {
@@ -40,19 +42,17 @@
 
             return Ok(response.Message);
         }
-
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
+        public async Task<ActionResult> Confirm([FromBody] OperationContextTyped<ProcessDTO> model)
         {
             var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
             using var request = client.Create(new
             {
-                CorrelationId = context.Id,
-                OperationContext = context
+                CorrelationId = model.Id,
+                OperationContext = model
             });
 
             var response = await request.GetResponse<IOrdersResponseMessage>();
-
             return Ok(response.Message);
         }
     }

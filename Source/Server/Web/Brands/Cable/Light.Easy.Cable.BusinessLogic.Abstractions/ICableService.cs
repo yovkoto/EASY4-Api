@@ -7,6 +7,8 @@
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Cable.Domain.Response;
+    using Light.Easy.Domain.Common.Enums;
+    using System;
 
     public interface ICableService : IBrandContainerService
     {
@@ -14,8 +16,14 @@
         ApiPortfolio GetPortfolio(OperationContext context);
         Marketability GetMarketability(OperationContext context);
         OrderResponse GetOrdersId(OperationContextTyped<ProcessDTO> context);
+        IApiResponse<OrderResponse> GetDocuments(OperationContextTyped<ProcessDTO> context);
         DocumentDTO ContractSummary(OperationContext context);
-        Task<OrderDTO> InitiateAsync(OperationContext context);
-        Task<ContractDTO> ConfirmAsync(OperationContext context);
+        //Task<OrderDTO> InitiateAsync(OperationContext context);
+        //Task<ContractDTO> ConfirmAsync(OperationContext context);
+        public Task PublishJournalAsync(Guid contextId,
+          EasyPrincipal principal,
+          ERequestState status,
+          EJournalType type,
+          string text);
     }
 }

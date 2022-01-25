@@ -113,11 +113,12 @@
                    context.Instance.ResponseAddress = payload.ResponseAddress;
                })
                .Request(SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
-               {
-                   x.Instance.CorrelationId,
-                   Context = x.Data.OperationContext
-               }))
-               .TransitionTo(SendOrderDocuments.Pending));
+                {
+                    x.Instance.CorrelationId,
+                    Context = x.Data.OperationContext
+                }))
+                .TransitionTo(SendOrderDocuments.Pending));
+
 
             During(SendOrderDocuments.Pending,
                 When(SendOrderDocuments.Completed)
@@ -138,8 +139,7 @@
                         context.Instance.PdfFileNames
                     }, r => r.RequestId = context.Instance.RequestId);
                 })
-                .TransitionTo(Accepted),
-
+                .TransitionTo(Initiated),
                 When(SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
                 {
@@ -151,7 +151,7 @@
                 })
                 .Finalize());
 
-            During(Accepted,
+            During(Initiated,
                 When(OrdersStartRequest)
                 .Then(context =>
                 {
@@ -172,32 +172,32 @@
                 })
                 .Request(SendOrders, x => x.Init<IOrdersRequest>(new
                 {
-                    x.Instance.CorrelationId,
-                    x.Data.OperationContext
+                    CorrelationId = x.Instance.CorrelationId,
+                    OperationContext = x.Data.OperationContext,
+                    AuthToken = x.Instance.AuthToken
                 }))
                 .TransitionTo(SendOrders.Pending));
 
             During(SendOrders.Pending,
                 When(SendOrders.Completed)
-               .ThenAsync(async context =>
-               {
-                   var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                   await endpoint.Send<IOrdersResponseMessage>(new
-                   {
-                       OrdersIds = context.Data.OrdersIds
-                   }, r => r.RequestId = context.Instance.RequestId);
-               }).Finalize(),
-
-              When(SendOrders.Faulted)
-              .ThenAsync(async context =>
-              {
-                  var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
-                  await endpoint.Send<IOrdersResponseMessage>(new
-                  {
-                      Error = context.Data.Exceptions.FirstOrDefault()?.Message
-                  }, r => r.RequestId = context.Instance.RequestId);
-              })
-              .Finalize());
+                .ThenAsync(async context =>
+                {
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    await endpoint.Send<IOrdersResponseMessage>(new
+                    {
+                        OrdersIds = context.Data.OrdersIds
+                    }, r => r.RequestId = context.Instance.RequestId);
+                }).Finalize(),
+                When(SendOrders.Faulted)
+                .ThenAsync(async context =>
+                {
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    await endpoint.Send<IOrdersResponseMessage>(new
+                    {
+                        Error = context.Data.Exceptions.FirstOrDefault()?.Message
+                    }, r => r.RequestId = context.Instance.RequestId);
+                })
+                .Finalize());
 
 
             DuringAny(
@@ -211,8 +211,8 @@
             SetCompletedWhenFinalized();
         }
 
-        public State Accepted { get; private set; }
-
+        public State Initiated { get; private set; }
+        public State Confirmed { get; private set; }
         public Event<IOrderStartRequestMessage> OrderStartRequest { get; private set; }
 
         public Event<IExpired> Expired { get; private set; }

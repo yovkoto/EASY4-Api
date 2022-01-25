@@ -9,5 +9,7 @@
 
         OperationContextTyped<ProcessDTO> OperationContext { get; set; }
 
+        public string AuthToken { get; internal set; }
+
     }
 }

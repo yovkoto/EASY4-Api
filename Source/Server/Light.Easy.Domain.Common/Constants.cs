@@ -190,7 +190,7 @@
             public static string Log => "log";
             public static string TesterMvc => "testerMvc";
 
-
+            public static string Cable => "cable";
             public static string Easy3 => "easy3";
         }
 
