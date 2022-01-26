@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Light.Easy.Domain.Common.Extensions
 {
@@ -35,6 +36,14 @@ namespace Light.Easy.Domain.Common.Extensions
             DateTime d = new DateTime();
 
             return DateTime.TryParse(value.ToString(), out d);
+        }
+
+        const string HTML_TAG_PATTERN = "<.*?>";
+
+        public static string StripHTML(string inputString)
+        {
+            return Regex.Replace
+              (inputString, HTML_TAG_PATTERN, string.Empty);
         }
     }
 }

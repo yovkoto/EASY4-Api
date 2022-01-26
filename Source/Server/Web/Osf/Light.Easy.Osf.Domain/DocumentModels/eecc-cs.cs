@@ -1609,7 +1609,8 @@
         Undefined,
         Monthly,
         OneTime,
-        Both
+        Both,
+        Discounted
     }
 
     /// <remarks/>
@@ -1700,6 +1701,9 @@
 
         [XmlIgnore]
         public EPriceType Type { get; set; }
+
+        [XmlIgnore]
+        public bool SkipFurtherPriceing { get; set; }
     }
 
     /// <remarks/>

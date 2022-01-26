@@ -842,13 +842,17 @@
                         {
                             this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                         }
-                        else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
+                        else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
+                            || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
                         {
                             bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
                             // not in the options list and type needs to be selected
-                            if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected && !inOptions)
+                            if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption) 
+                                && !inOptions)
+                            {
                                 continue;
+                            }
 
                             this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
                         }
@@ -860,20 +864,8 @@
                     }
                 }
 
-                //this.containerCache.Maps.Add(new OsfPropertyMap() {
-                //    ContractSummaryType = EOsfContractSummaryType.ApplyPeriodShiftFromSource,
-                //    SourceId = "K6MFF221dKSM2LH20",
-                //    TargetId = "KSOHOV15_1dKSM2LOS"
-                //});
-
-                //this.containerCache.Maps.Add(new OsfPropertyMap()
-                //{
-                //    ContractSummaryType = EOsfContractSummaryType.ApplyPeriodShiftFromSource,
-                //    SourceId = "K6MFF221dKSM2LH20",
-                //    TargetId = "KVFGSAIOHKaDV_4_2017"
-                //});
-
                 var mapsL2 = this.containerCache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
+
                 foreach (var m in mapsL2)
                 {
                     if (m.ContractSummaryType == EOsfContractSummaryType.ApplyPeriodShiftFromSource)
@@ -896,11 +888,6 @@
 
             string test = sb.ToString();
         }
-
-        //private List<OsfPropertyMap> FilterMaps(List<OsfPropertyMap>) 
-        //{ 
-            
-        //}
 
         /// <summary>
         /// Will move all child options to the product main options array
@@ -1149,6 +1136,10 @@
                 return;
             }
 
+            // prices is calculated over virtual discounts-options so dont touch it 
+            if (price.SkipFurtherPriceing)
+                return;
+
             decimal prev = decimal.MinValue;
             decimal cur = 0;
             int startMonth = 0, endMonth = 0;
@@ -1331,7 +1322,8 @@
 
             var target = order.Find(productKey, map.TargetId);
 
-            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
+            if (    map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
+                ||  map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
             {
                 string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
 
@@ -1373,16 +1365,7 @@
 
                             option.PriceInfo = new PriceInfoType()
                             {
-                                Type = EPriceType.Monthly,
-                                //SlidingPrice = new SlidingPriceType[1]
-                                //{ 
-                                //    new SlidingPriceType()
-                                //    {
-                                //        StartingMonth = "1",
-                                //        EndMonth = pcat.SlidingCalculator,
-                                //        MonthlyPriceIncTax = ((decimal)epm.MonthlyFee.Price) / 100
-                                //    }
-                                //}
+                                Type = EPriceType.Monthly
                             };
 
                             prod[0].AddOption(option);
@@ -1509,17 +1492,37 @@
                 });
             }
             else
+            {
                 priceInfo.AddSliding(new SlidingPriceType()
                 {
                     StartingMonth = 1.ToString(),
                     MonthlyPriceIncTax = this.value
                 });
+            }
 
-            order.AddDiscount(new OsfDiscount
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
             {
-                Name = source.Name,
-                PriceInfo = priceInfo
-            });
+                order.AddDiscount(new OsfDiscount
+                {
+                    Name = source.Name,
+                    PriceInfo = priceInfo
+                });
+            }
+            else if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
+            {
+                //readd discoutn as option
+                var p = order.GetProducts().First() as IOsfProduct;
+
+                priceInfo.Type = EPriceType.Monthly;
+                p.AddOption(new MobileProductType()
+                {
+                    TechType = source.Sku,
+                    Name = source.Name,
+                    Feature = new string[] { Light.Easy.Domain.Common.Extensions.StringExtensions.StripHTML(source.ServiceDescription) },
+                    PriceInfo = priceInfo,
+                    Prices = new PriceArray(p.Prices.Period)
+                });
+            }
         }
     }
 

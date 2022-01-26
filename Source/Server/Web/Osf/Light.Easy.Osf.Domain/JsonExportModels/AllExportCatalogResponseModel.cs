@@ -170,6 +170,9 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("display_name_communication")]
         public string DisplayNameCommunication { get; set; }
 
+        [JsonProperty("service_description")]
+        public string ServiceDescription { get; set; }
+
         [JsonProperty("hierarchy_value")]
         public long HierarchyValue { get; set; }
 

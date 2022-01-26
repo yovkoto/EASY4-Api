@@ -303,6 +303,7 @@
 
             MappingProfile.MapperInstance.Map<ContractDTO, Contract>(contract, c);
 
+            // this will mean the contract is final and activated/booked
             c.BookingDate = DateTime.Now;
 
             await this.contractRepository.Update(c);

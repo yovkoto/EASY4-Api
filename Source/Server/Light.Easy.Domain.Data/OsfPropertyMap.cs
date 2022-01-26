@@ -89,6 +89,10 @@
         /// We look in this case in pcat for dynamic SKUs e.g. {skoSource}dK{TariffId}{SubId}
         /// </summary>
         DiscountDynamicOptionSelected = 104,
+        /// <summary>
+        /// Same as 104, but the discount is not added to order. Instead of it we add a virtual option with the discount settings. Discount is applied to tariff.
+        /// </summary>
+        DiscountDynamicOptionSelectedLeaveAsOption = 204,
 
         // 2021-12-15 m not needed
         //DiscountDynamicAllways = 1004,

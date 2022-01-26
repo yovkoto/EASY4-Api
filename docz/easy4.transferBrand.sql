@@ -1,5 +1,18 @@
 DECLARE @brandId int = 999;
 
+/*	
+	[easy4int].[easy4_test]
+*/
+
+select s.l_key, s.name, s.brand_id, o.[key]
+from [sql1\sql1].[otelo_raw].dbo.epm_act_service s 
+left outer join [easy4prod].[easy4_prod].epm.[option] o on o.[key] = s.l_key
+where 
+		1 = 1 
+	and s.brand_id in (1, 100) 
+	and s.l_key in (select part from otelo_raw.dbo.fn_split('MAILBOX;MESSAGE;NRDEFJA;SO_SO;YOUAGEVAL', ';'))
+;
+
 DELETE o
 FROM [easy4int].[easy4_test].epm.[OptionMap] o
 INNER JOIN [easy4int].[easy4_test].epm.productHardware ph on ph.id = o.productHardwareId

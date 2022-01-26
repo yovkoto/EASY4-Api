@@ -124,6 +124,9 @@
     {
         public string Name { get; set; }
         public string Key { get; set; }
+
+        public string[] Feature { get; set; }
+
         public PriceInfoType PriceInfo { get; set; }
         public PriceArray Prices { get; set; }
 
