@@ -1,8 +1,9 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
     using MassTransit;
-    using System.IO;
+    using MassTransit.Topology;
 
+    [EntityName("epos-parser")]
     public interface IEposOutputMessage
     {
         bool IsPdf { get; set; }
@@ -13,6 +14,6 @@
 
         string FileName { get; set; }
 
-        public MessageData<Stream> Xml { get; set; }
+        MessageData<byte[]> Xml { get; set; }
     }
 }

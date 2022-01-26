@@ -1,12 +1,9 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
     using MassTransit;
-    using System;
 
-    public interface ISendOrderDocumentsResponse
+    public interface ISendOrderDocumentsResponse : ICableBaseMessage
     {
-        Guid CorrelationId { get; set; }
-
         SendOrderDocumentsResponseItem[] Items { get; set; }
     }
 

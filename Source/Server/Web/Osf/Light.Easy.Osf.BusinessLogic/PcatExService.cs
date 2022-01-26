@@ -72,11 +72,11 @@
                 string filePath;
                 if (model.osfChannel.Equals(Domain.Constants.OsfChannels.Telesales))
                 {
-                    filePath = $"Data/{Domain.Constants.OsfChannels.TelesalesFileName}";
+                    filePath = $"Data/{Domain.Constants.OsfChannels.TelesalesJsonFileName}";
                 }
                 else
                 {
-                    filePath = $"Data/{Domain.Constants.OsfChannels.RetailFileName}";
+                    filePath = $"Data/{Domain.Constants.OsfChannels.RetailJsonFileName}";
                 }
 
                 if (!File.Exists(filePath))
@@ -106,7 +106,6 @@
                     string versionsStr = string.Empty;
                     var versionFileName = $"{Easy.Domain.Common.Enums.EContainerNames.osf}_{Easy.Domain.Common.Enums.ECashType.pcatVersion}_{model.osfChannel.ToLower()}.json";
                     string versionFilePath = Path.Combine("Data", versionFileName);
-                    var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{model.osfChannel.ToLower()}";
 
                     if (!File.Exists(versionFilePath))
                     {
@@ -142,24 +141,26 @@
                         {
                             StreamReader reader = new StreamReader(respCat.Data as Stream);
                             string json = reader.ReadToEnd();
+
+                            // its for testing if the remote api returned correct catalog / dont remove below line
                             var testModel = JsonConvert.DeserializeObject<AllExportCatalogResponseModel>(json);
 
                             bool savedFile = false;
                             if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
                             {
-                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.RetailFileName), json);
+                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.RetailJsonFileName), json);
                                 savedFile = true;
                             }
                             else if (model.osfChannel == Domain.Constants.OsfChannels.Telesales)
                             {
-                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.TelesalesFileName), json);
+                                File.WriteAllText(Path.Combine("Data", Domain.Constants.OsfChannels.TelesalesJsonFileName), json);
                                 savedFile = true;
                             }
 
                             if (savedFile)
                             {
                                 File.WriteAllText(versionFilePath, JsonConvert.SerializeObject(remoteVersions));
-                                var isFileWritten = await this.cache.SetObjectAsyncResult(pcatFileKey, testModel);
+                                var isFileWritten = true;
 
                                 await this.cache.RemoveAsync(PCatService.CacheProductsKey);
                                 this.logger.LogInformation("Cleared products cache");
@@ -179,7 +180,7 @@
                             resp.Raw = $"No new version {versionsStr}";
                             this.logger.LogError("Cannot export PCAT");
                         }
-                        return respCat;//api error
+                        return respCat; // api error
                     }
                     resp.Ok = true;
                     return resp;

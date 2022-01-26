@@ -1,43 +1,55 @@
+az extension add --name aks-preview
+
+az extension update --name aks-preview
+
+
+
 az login
 
 # List subscriptions
 az account subscription list
 
 # Change subscription to easy4PROD
-az account set --subscription "AA_easy4INT"
+az account set --subscription "AA_easy4PROD"
 
-$env:RESOURCE_GROUP="GermanyResourceGroup"
-$env:CLUSTER_NAME="k8s-test"
+$env:RESOURCE_GROUP="easy4ProdResourceGroup"
+$env:CLUSTER_NAME="k8s-prod"
 
-# Create new pool with 2 nodes
-az aks nodepool add --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --node-vm-size Standard_B2_ms --name nodepool1 --node-count 2
+az aks get-versions --location germanywestcentral --output table
 
-# Get node names
-kubectl get nodes -o wide
+az aks show --resource-group $env:RESOURCE_GROUP --name $env:CLUSTER_NAME
 
-# Drain all services from first nodepool
-kubectl drain aks-nodepool-13160437-vmss000000
-kubectl drain aks-nodepool-13160437-vmss000001
+# Needed because new version of kubernetes not compatible with our nginx load balancer (controller)
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo update
+helm upgrade --set controller.watchIngressWithoutClass=true nginx-ingress ingress-nginx/ingress-nginx --set=image.tag=1.0.0
 
 # Get upgrades available
 az aks get-upgrades --resource-group $env:RESOURCE_GROUP --name $env:CLUSTER_NAME
 
 # Upgrade only the control-plane-only
-az aks upgrade --resource-group $env:RESOURCE_GROUP --name $env:CLUSTER_NAME --kubernetes-version 1.17.9 --control-plane-only
+az aks upgrade --resource-group $env:RESOURCE_GROUP --name $env:CLUSTER_NAME --kubernetes-version 1.22.2 --control-plane-only
+
+# Create new pool with 2 nodes
+az aks nodepool add --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --node-vm-size standard_b2ms --name nodepool --mode System --node-count 2 --kubernetes-version 1.22.2 --zones 1 2 3
+
+# Get node names
+kubectl get nodes -o wide
+
+# Drain all services from first nodepool
+kubectl drain aks-agentpool-21719839-vmss000000 aks-agentpool-21719839-vmss000001 --ignore-daemonsets  --delete-emptydir-data
 
 # Upg the nodepool with name nodepool 
-az aks nodepool upgrade --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --kubernetes-version 1.17.9 --name nodepool
+az aks nodepool upgrade --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --kubernetes-version 1.21.7 --name agentpool
  
 # Uncordon all nodes in upgraded node => MARK THEM AS SCHEDULABLE
-kubectl uncordon node/aks-nodepool-13160437-vmss000000
-kubectl uncordon node/aks-nodepool-13160437-vmss000001
+kubectl uncordon node/aks-nodepool-25049792-vmss000006 node/aks-nodepool-25049792-vmss000007
 
 # Drain all nodes in the other nodepool
-kubectl drain aks-nodepool1-13160437-vmss000000
-kubectl drain aks-nodepool1-13160437-vmss000001
+kubectl drain node/aks-nodepool1-25095231-vmss000000 node/aks-nodepool1-25095231-vmss000001 --delete-emptydir-data --ignore-daemonsets
 
 # But be aware that you need at least one node pool in the status of System, otherwise you won’t be able to delete the other one.
-az aks nodepool update --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --name nodepool --mode System 
+az aks nodepool update --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --name nodepool1 --mode System 
 
 # Delete node pool
 az aks nodepool delete --resource-group $env:RESOURCE_GROUP --cluster-name $env:CLUSTER_NAME --name nodepool1

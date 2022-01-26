@@ -184,7 +184,18 @@
                     //todo: handle smarter ... details is object or string
                     try
                     {
-                        response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                        response.Error = new ApiError()
+                        {
+
+                            Detail = new ApiErrorDetail
+                            {
+                                Text = result.Raw
+                            },
+                            Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
+                            Status = Convert.ToInt32(result.StatusCode)
+                        };
+                        //dont try to deserialize the response  - put themem in Raw state
+                        //response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
 
                         if (response.Data == null)
                         {

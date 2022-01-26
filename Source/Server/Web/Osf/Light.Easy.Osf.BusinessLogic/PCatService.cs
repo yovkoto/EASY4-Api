@@ -70,21 +70,7 @@
 
         private async Task<T> GetModel<T>(string type)
         {
-            if (type == "All")
-            {
-                var pcatFileKey = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.pcatCategory}:{Domain.Constants.OsfChannels.Retail.ToLower()}";
-                var objFromCache = await this.cache.GetObjectAsync<T>(pcatFileKey);
-                if (objFromCache == null)
-                {
-                    objFromCache = JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
-                    await this.cache.SetObjectAsync(pcatFileKey, objFromCache);
-                }
-                return objFromCache;
-            }
-            else // for types != All
-            {
-                return JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
-            }
+            return JsonConvert.DeserializeObject<T>(await File.ReadAllTextAsync($"./Data/{type}_Retail.json"));
         }
     }
 

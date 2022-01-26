@@ -13,9 +13,9 @@ data:
     # Clean redis
     redis-cli --cluster call redis:6379 keys 'urn:redis:*'  | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}
     redis-cli --cluster call redis:6379 keys 'osf:global*'  | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}
-    redis-cli --cluster call redis:6379 keys 'otelo:dealer*' | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}
+    redis-cli --cluster call redis:6379 keys 'otelo:dealer*' | cut -f 2 -d ' ' | xargs -I {} redis-cli -h redis -c del {}    
     
-    redis-cli -c -h redis --cluster rebalance --cluster-use-empty-masters $(echo `redis-cli -c -h redis CLUSTER NODES | grep myself | awk '{print $2}'` | sed "s/@16379//g")
+    # redis-cli -c -h redis --cluster rebalance --cluster-use-empty-masters $(echo `redis-cli -c -h redis CLUSTER NODES | grep myself | awk '{print $2}'` | sed "s/@16379//g")
 ---
 apiVersion: batch/v1
 kind: CronJob

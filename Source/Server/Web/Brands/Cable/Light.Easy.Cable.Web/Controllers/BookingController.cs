@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
@@ -9,10 +8,8 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Security.Claims;
     using System.Threading.Tasks;
-    using System.IdentityModel.Tokens;
-    using System.IdentityModel.Tokens.Jwt;
+    using Light.Easy.Cable.Web.Messaging.Messages;
 
     [ApiController]
     [Route("[controller]")]
@@ -32,42 +29,31 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
-            context.Unwrap();
+            context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
 
-            context.Data = new OperationData()
+            var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
+            using var request = client.Create(new
             {
-                Authorization = Request.Headers["Authorization"]
-            };
-
-            await this.bus.Publish<Messaging.Messages.IOrderStartRequestMessage>(new
-            {
-                OperationContext = context,
-                CorrelationId = NewId.NextGuid()
+                CorrelationId = context.Id,
+                OperationContext = context
             });
 
-            return Ok();
+            var response = await request.GetResponse<IOrderStartResponseMessage>();
 
-            //return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
-            //{
-            //    return await this.brandService.InitiateAsync(context);
-            //},
-            //context,
-            //null);
+            return Ok(response.Message);
         }
-
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
+        public async Task<ActionResult> Confirm([FromBody] OperationContextTyped<ProcessDTO> model)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
+            var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
+            using var request = client.Create(new
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                CorrelationId = model.Id,
+                OperationContext = model
+            });
 
-                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
-
-                return await this.brandService.ConfirmAsync(context.Unwrap());
-            },
-            context,
-            null);
+            var response = await request.GetResponse<IOrdersResponseMessage>();
+            return Ok(response.Message);
         }
     }
 }

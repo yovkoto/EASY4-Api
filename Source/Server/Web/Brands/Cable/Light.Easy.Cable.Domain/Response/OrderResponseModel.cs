@@ -15,9 +15,15 @@
         public class OrderResponseModelInner
         {
             public OrderResponseModelInnerCable cable { get; set; }
+            public OrderResponseModelInnerDsl dsl { get; set; }
         }
 
         public class OrderResponseModelInnerCable
+        {
+            public string id { get; set; }
+        }
+
+        public class OrderResponseModelInnerDsl
         {
             public string id { get; set; }
         }

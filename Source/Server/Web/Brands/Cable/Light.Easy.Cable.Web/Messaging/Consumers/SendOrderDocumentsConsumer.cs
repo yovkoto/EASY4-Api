@@ -1,14 +1,18 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
     using AutoMapper;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.MessageData;
     using Microsoft.Extensions.Logging;
@@ -21,56 +25,115 @@
     public class SendOrderDocumentsConsumer : IConsumer<ISendOrderDocumentsRequest>
     {
         private readonly IMessageDataRepository messageDataRepository;
-        private readonly IBrandApiService brandApiService;
+        private readonly ICableService cableService;
         private readonly IMapper mapper;
         private readonly IBus bus;
         private readonly ILogger logger;
 
-        public SendOrderDocumentsConsumer(IMessageDataRepository messageDataRepository, IBrandApiService brandApiService, IMapper mapper, IBus bus, ILogger<SendOrderDocumentsConsumer> logger)
+        private readonly IBookingService bookingService;
+        public SendOrderDocumentsConsumer(IMessageDataRepository messageDataRepository,
+            ICableService cableService, IMapper mapper,
+            IBus bus, ILogger<SendOrderDocumentsConsumer> logger,
+            IBookingService bookingService)
         {
             this.messageDataRepository = messageDataRepository;
-            this.brandApiService = brandApiService;
+            this.cableService = cableService;
             this.mapper = mapper;
             this.bus = bus;
             this.logger = logger;
+            this.bus = bus;
+            this.bookingService = bookingService;
         }
 
         public async Task Consume(ConsumeContext<ISendOrderDocumentsRequest> context)
         {
-            var orderBase = new OrderBase()
+            try
             {
-                order = JsonConvert.DeserializeObject<Domain.Model.OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
-            };
-
-            IApiResponse<OrderResponse> result = this.brandApiService.Run<OrderResponseModel, OrderResponse>(new OrderRequest(new OperationContext() { Model = orderBase }));
-
-            if (!result.Ok)
-            {
-                throw new EasyException(ErrorCodes.Booking.InitiateFailed, result.Error);
-            }
-
-            var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(result.Result.Raw);
-            List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
-            foreach (var file in req.orderDocuments.cable)
-            {
-                byte[] bytes = Convert.FromBase64String(file.data);
-                string fileName = $"{context.Message.Context.Id}_{file.filename}";
-                await bus.Publish<IBlobFileUploadRequest>(new
+                var orderBase = new OrderBase()
                 {
-                    ContainerName = BlobContainers.Contracts,
-                    BlobName = fileName,
-                    ContentType = "application/pdf",
-                    Data = bytes
-                });
+                    order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
+                };
 
-                sendBack.Add(new SendOrderDocumentsResponseItem()
+                var res = this.cableService.GetDocuments(context.Message.Context);
+
+                if (!res.Ok)
                 {
-                    Pdf = await this.messageDataRepository.PutBytes(bytes),
-                    FileName = $"{context.Message.Context.Id}_{fileName}"
+                    throw new Exception(res.Error.Detail.Text);
+                }
+
+                var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
+                List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
+
+                var contextModel = context.Message.Context.Unwrap().Model;
+                ProcessDTO process = contextModel as ProcessDTO;
+                process.Id = context.Message.CorrelationId;
+                EasyPrincipal contextPrincipal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization);
+                this.ValidateProcess(process, contextPrincipal);
+                process = await this.bookingService.Auto(process);
+                //await this.dealerCache.Init(contextPrincipal);
+                OrderDTO currentOrder = process.Orders[0];
+                currentOrder.Customer = process.Customer;
+                var fileNames = string.Empty;
+
+                foreach (var file in req.orderDocuments.cable)
+                {
+                    byte[] bytes = Convert.FromBase64String(file.data);
+                    string fileName = $"{context.Message.Context.Id}_{file.filename}";
+                    fileNames += fileName;
+                    await bus.Publish<IBlobFileUploadRequest>(new
+                    {
+                        ContainerName = BlobContainers.Contracts,
+                        BlobName = fileName,
+                        ContentType = "application/pdf",
+                        Data = bytes
+                    });
+
+                    var sendOrderDocuments = new SendOrderDocumentsResponseItem()
+                    {
+                        Pdf = await this.messageDataRepository.PutBytes(bytes),
+                        FileName = $"{fileName}"
+                    };
+                    sendBack.Add(sendOrderDocuments);
+
+                    currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+                    {
+                        orderId = currentOrder.Id,
+                        document = new Easy.Domain.Shared.Models.Document
+                        {
+                            //ContractSummaryId = orderBase.order.agreements.contractSummary.contractSummaryId,
+                            Name = sendOrderDocuments.FileName,
+                            Type = EDocumentType.contract | EDocumentType.contractsummary,
+                            Content = file.data,
+                            ContentType = "application/pdf"
+                        },
+                        username = contextPrincipal.Username
+                    });
+                }
+
+                await this.cableService.PublishJournalAsync(context.Message.CorrelationId, contextPrincipal, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{fileNames}");
+                await context.RespondAsync<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError($"Problem with init Order:{context.Message.CorrelationId}{ex.Message}/{ex}");
+                throw;
+            }
+        }
+
+        private void ValidateProcess(ProcessDTO process,
+            EasyPrincipal user)
+        {
+            process.Created = DateTime.Now;
+            process.Creator = user.Identity.Name;
+
+            if (process.Orders != null)
+            {
+                process.Orders.ForEach(x =>
+                {
+                    x.Created = DateTime.Now;
+                    x.Creator = user.Identity.Name;
                 });
             }
-
-            await this.bus.Publish<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
         }
     }
 }

@@ -89,6 +89,7 @@
 
             if (sb.Length > 0)
             {
+                elements.First().Parent.Remove(); // remove the <file or <Datei element as we need to return this to parser
                 byte[] bytes = expandBase64FileToByteArray(sb.ToString());
                 return bytes;
             }

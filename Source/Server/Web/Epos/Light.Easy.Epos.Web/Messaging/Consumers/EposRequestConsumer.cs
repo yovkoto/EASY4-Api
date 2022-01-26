@@ -12,6 +12,8 @@
     using Microsoft.Extensions.Options;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using System;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
@@ -32,7 +34,18 @@
         {
             this.logger.LogDebug($"Make request to epos");
 
-            var res = await this.eposClientService.MakeRequest(await context.Message.Xml.Value);
+            using MemoryStream stream = new MemoryStream();
+            await (await context.Message.Xml.Value).CopyToAsync(stream);
+
+            await context.Publish<IBlobFileUploadRequest>(new
+            {
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposInput,
+                BlobName = context.Message.FileName,
+                ContentType = "application/xml",
+                Data = stream.ToArray()
+            });
+
+            var res = await this.eposClientService.MakeRequest(stream);
             if (res != null)
             {
                 var doc = XDocument.Load(res.Xml);
@@ -40,36 +53,61 @@
 
                 List<string> respIds = new List<string>();
 
-                foreach (var resp in responses)
+                for (int i = 0; i < responses.Count; i++)
                 {
+                    var resp = responses[i];
                     string orderId = resp.GetOrderIdFromDocument();
 
                     if (orderId != null)
                     {
-                        MemoryStream ms;
+                        bool hasError = res.EposServerStatus != 0;
                         if (res.IsPdf)
                         {
                             byte[] pdfBytes = resp.ExtractPdfFromXmlResponse();
-                            ms = new MemoryStream(pdfBytes);
+                            await context.Publish<IBlobFileUploadRequest>(new
+                            {
+                                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposDones,
+                                BlobName = $"docs/{orderId}.pdf",
+                                ContentType = "application/pdf",
+                                Data = pdfBytes
+                            });
+                        }
+
+                        MemoryStream ms = new MemoryStream();
+                        resp.Save(ms);
+                        ms.Seek(0, SeekOrigin.Begin);
+
+                        string fileName;
+                        if (hasError)
+                        {
+                            fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
                         }
                         else
                         {
-                            ms = new MemoryStream();
-                            resp.Save(ms);
+                            fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                         }
 
-                        ms.Seek(0, SeekOrigin.Begin);
+                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
 
-                        this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{res.EposServerStatus != 0}, OrderId:{orderId}, FileName:{context.Message.FileName}");
+                        var bytes = ms.ToArray();
 
                         await context.Publish<IEposOutputMessage>(new
                         {
                             res.IsPdf,
-                            HasError = res.EposServerStatus != 0,
+                            HasError = hasError,
                             OrderId = orderId,
-                            context.Message.FileName,
-                            Xml = ms
+                            FileName = fileName,
+                            Xml = bytes
                         });
+
+                        //// save to blob based on if is pdf or if it has error or just its output file etc
+                        //await context.Publish<IBlobFileUploadRequest>(new
+                        //{
+                        //    ContainerName = hasError ? Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposError : Core.Storage.Azure.Domain.Constants.BlobContainerNames.EposOutput,
+                        //    BlobName = fileName,
+                        //    ContentType = "application/xml",
+                        //    Data = bytes
+                        //});
                     }
 
                     string respId = resp.GetResponseIdFromDocument();

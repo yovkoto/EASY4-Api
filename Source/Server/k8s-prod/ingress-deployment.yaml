@@ -1,3 +1,16 @@
+apiVersion: v1
+data:
+  X-Easy-Req-Id: "$req_id"
+  Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+  X-Content-Type-Options: "nosniff"
+  X-XSS-Protection: "1; mode=block"
+  X-Frame-Options: "DENY"
+  Referrer-Policy: "no-referrer"
+kind: ConfigMap
+metadata:
+  name: custom-headers
+  namespace: easy4
+---
 kind: ConfigMap
 apiVersion: v1
 metadata:
@@ -7,9 +20,12 @@ data:
   ssl-session-tickets: "false"
   ssl-stapling: "true"
   enable-ocsp: "true"
-  http-snippet: |
+  add-headers: "easy4/custom-headers"
+  http-snippets: |
     ssl_stapling on;
     ssl_stapling_verify on;
+    ssl_session_timeout 1d;
+    ssl_session_cache shared:SSL:10m;  # about 40000 sessions
   ssl-protocols: "TLSv1.2 TLSv1.3"
   ssl-ciphers: "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256"
   ssl-prefer-server-ciphers: "true"

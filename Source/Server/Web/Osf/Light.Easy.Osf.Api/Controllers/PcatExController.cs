@@ -74,7 +74,7 @@
 
             if (model.osfChannel == Domain.Constants.OsfChannels.Retail)
             {
-                fileName = Domain.Constants.OsfChannels.RetailFileName;
+                fileName = Domain.Constants.OsfChannels.RetailJsonFileName;
             }
             else if (model.osfChannel == Domain.Constants.OsfChannels.Telesales)
             {

@@ -5,6 +5,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -34,6 +35,24 @@
                 file.FileName,
                 Xml = file.OpenReadStream()
             });
+        }
+
+        [HttpPost("[action]")]
+        public async Task MakeRequestMulti(IEnumerable<IFormFile> files)
+        {
+            foreach (var file in files)
+            {
+                if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
+                {
+                    throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
+                }
+
+                await this.bus.Publish<IEposRequestMessage>(new
+                {
+                    file.FileName,
+                    Xml = file.OpenReadStream()
+                });
+            }
         }
     }
 }

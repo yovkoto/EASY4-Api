@@ -4,10 +4,10 @@
     using Light.Easy.Models.DTO.Booking;
     using System;
 
-    public interface IOrderStartRequestMessage
+    public interface IOrderStartRequestMessage : ICableBaseMessage
     {
-        OperationContextTyped<ProcessDTO> OperationContext { get; }
+        Guid? RequestId { get; }
 
-        Guid CorrelationId { get; set; }
+        OperationContextTyped<ProcessDTO> OperationContext { get; }
     }
 }
