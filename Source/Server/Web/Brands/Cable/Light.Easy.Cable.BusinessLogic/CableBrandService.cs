@@ -84,25 +84,14 @@
 
             return adr.Data;
         }
-        public OrderResponse GetOrdersId(OperationContextTyped<ProcessDTO> context)
+        public OrderResponse GetOrdersId(OperationContext context)
         {
-            context.Unwrap();
-            var orderBase = new OrderBase()
-            {
-                order = JsonConvert.DeserializeObject<Domain.Model.OrderBase.Order>(context.model.Orders[0].SupportData.ToString())
-            };
-
-            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(new OrderRequest(new OperationContext() { Model = orderBase }));
+            var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
             return orders.Data;
         }
-        public IApiResponse<OrderResponse> GetDocuments(OperationContextTyped<ProcessDTO> context)
+        public IApiResponse<OrderResponse> GetDocuments(OperationContext context)
         {
-            context.Unwrap();
-            var orderBase = new OrderBase()
-            {
-                order = JsonConvert.DeserializeObject<Domain.Model.OrderBase.Order>(context.model.Orders[0].SupportData.ToString())
-            };
-            var documents = this.brandApiService.Run<OrderResponseModel, OrderResponse>(new OrderDocumentsRequest(new OperationContext() { Model = orderBase }));
+            var documents = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderDocumentsRequest(context)));
             return documents;
         }
 
