@@ -113,11 +113,11 @@
                    context.Instance.ResponseAddress = payload.ResponseAddress;
                })
                .Request(SendOrderDocuments, x => x.Init<ISendOrderDocumentsRequest>(new
-                {
-                    x.Instance.CorrelationId,
-                    Context = x.Data.OperationContext
-                }))
-                .TransitionTo(SendOrderDocuments.Pending));
+               {
+                   x.Instance.CorrelationId,
+                   Context = x.Data.OperationContext
+               }))
+               .TransitionTo(SendOrderDocuments.Pending));
 
 
             During(SendOrderDocuments.Pending,
@@ -139,8 +139,9 @@
                         context.Instance.PdfFileNames
                     }, r => r.RequestId = context.Instance.RequestId);
                 })
-                .TransitionTo(Initiated),
-                When(SendOrderDocuments.Faulted)
+                 //.TransitionTo(Initiated)
+                 .Finalize(),
+            When(SendOrderDocuments.Faulted)
                 .ThenAsync(async context =>
                 {
                     var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
@@ -151,8 +152,14 @@
                 })
                 .Finalize());
 
-            During(Initiated,
+            //During(Initiated,
+            Initially(
                 When(OrdersStartRequest)
+                .Schedule(ProcessExpired, context => context.Init<IExpired>(new { context.Instance.CorrelationId, context.Instance.ExpirationTokenId }))
+                .Then(x => // save the auth token for using when we need the user
+                {
+                    x.Instance.AuthToken = x.Data.OperationContext.Data.Authorization;
+                })
                 .Then(context =>
                 {
                     if (!string.IsNullOrEmpty(context.Instance.AuthToken))
@@ -173,8 +180,7 @@
                 .Request(SendOrders, x => x.Init<IOrdersRequest>(new
                 {
                     CorrelationId = x.Instance.CorrelationId,
-                    OperationContext = x.Data.OperationContext,
-                    AuthToken = x.Instance.AuthToken
+                    OperationContext = x.Data.OperationContext
                 }))
                 .TransitionTo(SendOrders.Pending));
 

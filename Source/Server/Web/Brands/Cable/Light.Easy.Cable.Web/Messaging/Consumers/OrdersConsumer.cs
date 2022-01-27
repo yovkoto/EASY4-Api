@@ -39,7 +39,7 @@
     }
         public async Task Consume(ConsumeContext<IOrdersRequest> context)
         {
-            EasyPrincipal contextPrincipal = EasyPrincipal.FromToken(context.Message.AuthToken);
+            var contextPrincipal = EasyPrincipal.FromToken(context.Message.OperationContext.Data.Authorization);
             try
             {
                 var orderBase = new OrderBase()

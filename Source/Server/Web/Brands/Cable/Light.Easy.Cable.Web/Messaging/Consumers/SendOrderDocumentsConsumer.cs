@@ -74,7 +74,7 @@
                 var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
                 List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
 
-                var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;
+                //var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;
                 var addressIdOrderBase = orderBase.order.cable?.Private?.customer?.addressId;
 
                 var contextModel = context.Message.Context.Unwrap().Model;
@@ -111,7 +111,7 @@
                         orderId = currentOrder.Id,
                         document = new Easy.Domain.Shared.Models.Document
                         {
-                            ContractSummaryId = contractSummaryOrderBase,
+                            //ContractSummaryId = contractSummaryOrderBase,
                             Name = sendOrderDocuments.FileName,
                             Type = EDocumentType.contract | EDocumentType.contractsummary,
                             Content = file.data,
@@ -126,8 +126,8 @@
                     contextPrincipal, ERequestState.done, EJournalType.bookingPrint,
                     $"ActivationType:{currentOrder.ActivationType}" +
                     $"/FileNames:{fileNames}" +
-                    $"/AddressId:{addressIdOrderBase ?? string.Empty}" +
-                    $"/CotractSummaryId:{contractSummaryOrderBase ?? string.Empty}");
+                    $"/AddressId:{addressIdOrderBase ?? string.Empty}");
+                // +$"/CotractSummaryId:{contractSummaryOrderBase ?? string.Empty}");
                 await context.RespondAsync<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
             }
             catch (Exception ex)
