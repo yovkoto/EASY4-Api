@@ -15,12 +15,10 @@
         ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context);
         ApiPortfolio GetPortfolio(OperationContext context);
         Marketability GetMarketability(OperationContext context);
-        OrderResponse GetOrdersId(OperationContextTyped<ProcessDTO> context);
-        IApiResponse<OrderResponse> GetDocuments(OperationContextTyped<ProcessDTO> context);
+        OrderResponse GetOrdersId(OperationContext context);
+        IApiResponse<OrderResponse> GetDocuments(OperationContext context);
         DocumentDTO ContractSummary(OperationContext context);
-        //Task<OrderDTO> InitiateAsync(OperationContext context);
-        //Task<ContractDTO> ConfirmAsync(OperationContext context);
-        public Task PublishJournalAsync(Guid contextId,
+        Task PublishJournalAsync(Guid contextId,
           EasyPrincipal principal,
           ERequestState status,
           EJournalType type,

@@ -47,6 +47,8 @@
 
         public async Task Consume(ConsumeContext<ISendOrderDocumentsRequest> context)
         {
+            var contextPrincipal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization);
+
             try
             {
                 var orderBase = new OrderBase()
@@ -54,7 +56,15 @@
                     order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
                 };
 
-                var res = this.cableService.GetDocuments(context.Message.Context);
+                var oContextOrederBase = new OperationContext()
+                {
+                    ParentId = context.Message.CorrelationId,
+                    Model = orderBase,
+                    Principal = contextPrincipal,
+                    Id = System.Guid.NewGuid()
+                };
+
+                var res = this.cableService.GetDocuments(oContextOrederBase);
 
                 if (!res.Ok)
                 {
@@ -64,15 +74,16 @@
                 var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
                 List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
 
+                //var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;
+                var addressIdOrderBase = orderBase.order.cable?.Private?.customer?.addressId;
+
                 var contextModel = context.Message.Context.Unwrap().Model;
                 ProcessDTO process = contextModel as ProcessDTO;
                 process.Id = context.Message.CorrelationId;
-                EasyPrincipal contextPrincipal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization);
                 this.ValidateProcess(process, contextPrincipal);
-                process = await this.bookingService.Auto(process);
-                //await this.dealerCache.Init(contextPrincipal);
+                process = await this.bookingService.Auto(process); //automapper is not working for adress flat to class Prosess to ProcessDto
                 OrderDTO currentOrder = process.Orders[0];
-                currentOrder.Customer = process.Customer;
+                //currentOrder.Customer = process.Customer;
                 var fileNames = string.Empty;
 
                 foreach (var file in req.orderDocuments.cable)
@@ -100,7 +111,7 @@
                         orderId = currentOrder.Id,
                         document = new Easy.Domain.Shared.Models.Document
                         {
-                            //ContractSummaryId = orderBase.order.agreements.contractSummary.contractSummaryId,
+                            //ContractSummaryId = contractSummaryOrderBase,
                             Name = sendOrderDocuments.FileName,
                             Type = EDocumentType.contract | EDocumentType.contractsummary,
                             Content = file.data,
@@ -110,12 +121,21 @@
                     });
                 }
 
-                await this.cableService.PublishJournalAsync(context.Message.CorrelationId, contextPrincipal, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{fileNames}");
+                //take info for logs only from original request-Support Data- not from previos saga instanse info
+                await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
+                    contextPrincipal, ERequestState.done, EJournalType.bookingPrint,
+                    $"ActivationType:{currentOrder.ActivationType}" +
+                    $"/FileNames:{fileNames}" +
+                    $"/AddressId:{addressIdOrderBase ?? string.Empty}");
+                // +$"/CotractSummaryId:{contractSummaryOrderBase ?? string.Empty}");
                 await context.RespondAsync<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
             }
             catch (Exception ex)
             {
                 this.logger.LogError($"Problem with init Order:{context.Message.CorrelationId}{ex.Message}/{ex}");
+                await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
+                   contextPrincipal, ERequestState.failed, EJournalType.exception,
+                       $"error{context.Message.CorrelationId}{ex.Message}/{ex}");
                 throw;
             }
         }
