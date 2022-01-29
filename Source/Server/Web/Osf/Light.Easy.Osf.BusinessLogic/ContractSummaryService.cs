@@ -107,7 +107,8 @@
             if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
             {
                 var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
-                process = MapInfoForTheBookedContract(productInventory, process);
+                // 2022-01-29 sm disabled becaust it empties the selection object
+                // process = MapInfoForTheBookedContract(productInventory, process);
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
             {
@@ -768,7 +769,8 @@
                     else
                     {
                         await csProduct.ApplyPcat(indexProduct, csOrder, 
-                            container.GetContainerType() == EOsfContainerType.Mobile && (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling)) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), 
+                            container.GetContainerType() == EOsfContainerType.Mobile && 
+                                (order.ActivationType == Easy.Domain.Common.Enums.EActivationType.updateContract && csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.crosseling) ? productVfOSFkey : (product.OsfKey + product.Hardware[0].OsfKey), 
                             this.pcatService, 0, order, false, container);
                     }
                 }
