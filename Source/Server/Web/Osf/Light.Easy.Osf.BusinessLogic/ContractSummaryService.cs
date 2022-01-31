@@ -162,10 +162,10 @@
                 // inside we will have product sub booked services PLUS services the user added
                 // call customersearch installbase NO GIGAKOMBI
 
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
+                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id,process.Orders[0].BrandId);
                 process = MapInfoForTheBookedContract(productInventory, process);
 
-                process = MapInfoForTheBookedContract(productInventory, process);
+               // process = MapInfoForTheBookedContract(productInventory, process);
             }
             else if (process.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling)
             {
@@ -362,7 +362,7 @@
             data.MasterData.DispatchInfo.Receiver.Kundenklasse = "KDR"; //KAD ist kein CommonLayout zugeordnet. v.g.
         }
 
-        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId)
+        async Task<ProductInventory> LoadCustomerFromCustomerSearchAndInstallBase(CustomerDTO customer, Guid mainOperationId,string brandKey = null)
         {
             try
             {
@@ -396,8 +396,16 @@
 
                     //the possibilities are the customer might have a VF contract and  a kabel contract , find the vf one, also isnide the account[] we might have double info about 2 vf contracts
                     // the good things is customerid is always the same in this two vf contracts
-                    Domain.CustomerSearchModels.Customer customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Mobile");
-
+                    Domain.CustomerSearchModels.Customer customerFromCustomerSearch = new Domain.CustomerSearchModels.Customer();
+                    if(brandKey!=null && brandKey == BrandKeys.Dsl)
+                    {
+                        customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
+                    }
+                    else
+                    {
+                        customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Mobile");
+                    }
+                  
                     if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
                     {
                         var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
@@ -425,7 +433,17 @@
                         {
                             var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
 
-                            var productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
+                            var productInventory = new ProductInventory();
+
+                            if(brandKey!=null && brandKey == BrandKeys.Dsl)
+                            {
+                                productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL);
+                            }
+                            else
+                            {
+                              productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
+                            }
+                            
                             customer.PartyId = productInventory.partyId;
                             customer.ProductInventoryIdFromInstallBase = productInventory.id;
                             inventory = productInventory;
@@ -433,8 +451,12 @@
                     }
                 }
 
-                // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
-                inventory.products = inventory.products.Where(x => x.ProductCategory == EProductCategory.Tariff).ToList();
+                if (brandKey == null) //for dsl we need it
+                {
+                    // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
+                    inventory.products = inventory.products.Where(x => x.ProductCategory == EProductCategory.Tariff).ToList();
+                }
+
 
                 return inventory;
             }

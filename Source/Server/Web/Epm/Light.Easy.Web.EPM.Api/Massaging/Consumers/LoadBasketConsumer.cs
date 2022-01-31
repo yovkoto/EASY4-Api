@@ -173,7 +173,7 @@
                     }
                     products.Add(p);
                 }
-                else if (selection.ActivationType == Light.Easy.Domain.Common.Enums.EActivationType.bookService && selection.BrandKey == BrandKeys.Vodafone)
+                else if (selection.ActivationType == Light.Easy.Domain.Common.Enums.EActivationType.bookService && ( selection.BrandKey == BrandKeys.Vodafone || selection.BrandKey == BrandKeys.Dsl))
                 {
                     var p = new ProductDTO();
                     p.OsfKey = selection.OsfKey;
