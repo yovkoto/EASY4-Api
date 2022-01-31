@@ -93,6 +93,8 @@
                     public static string OsfPcatValue = "7x0600018-400";
 
                     public static string OsfPropertyMapFailed = "7x0600019-500";
+
+                    public static string OsfMissingCustomerId = "7x0600020-400";
                 }
 
                 public static class Otelo

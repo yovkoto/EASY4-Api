@@ -28,6 +28,11 @@ namespace Light.Easy.Domain.Common.Extensions
             return double.TryParse(value.ToString(), out d);
         }
 
+        public static string ToNummericString(this string value) {
+            Regex rgx = new Regex("[^0-9]");
+            return rgx.Replace(value, "");
+        }
+
         public static bool IsDate(this object value)
         {
             if (value == null)

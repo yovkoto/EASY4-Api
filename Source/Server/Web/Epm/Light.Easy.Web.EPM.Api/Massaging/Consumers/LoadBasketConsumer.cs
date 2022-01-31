@@ -287,7 +287,11 @@
                 // Todo: 2021-12-05 sm easy3 bugs -> some options are delivered more than once (mandatory, inclusve, optional) so filter them 
                 foreach (var p in products)
                 {
+                    if (p.Options == null)
+                        continue;
+
                     List<OptionDTO> options = new List<OptionDTO>();
+
                     foreach (var o in p.Options)
                     {
                         if (!options.Select(x => x.Id).Contains(o.Id))

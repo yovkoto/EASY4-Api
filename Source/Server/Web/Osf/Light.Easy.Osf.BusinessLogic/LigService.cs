@@ -834,6 +834,9 @@
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.vodafoneBookService:
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff:
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff:
+                    if (process.Customer.CustomerId == null)
+                        throw new EasyException(ErrorCodes.Container.Osf.OsfMissingCustomerId);
+
                     kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = process.Customer.CustomerId;
                     break;
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases:

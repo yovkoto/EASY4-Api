@@ -400,6 +400,11 @@
                     if(brandKey!=null && brandKey == BrandKeys.Dsl)
                     {
                         customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
+
+                        if (string.IsNullOrEmpty(customer.CustomerId))
+                        {
+                            customer.CustomerId = customerFromCustomerSearch.id.ToNummericString();
+                        }
                     }
                     else
                     {
