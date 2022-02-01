@@ -69,29 +69,29 @@
                 OrderDTO currentOrder = process.Orders[0];
                 currentOrder.Customer = process.Customer; //automap is not working for contract customerID
                 var ordersName = string.Empty;
+
+                //TODO allow many contract ids within the same orderid
                 if (!String.IsNullOrEmpty(res.orders?.cable?.id))
                 {
-                    var cableid = res.orders.cable.id;
-                    ordersName += $"oder cable {cableid}";
-                    await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
-                    {
-                        c.ContractId = cableid;
-                    });
-                }
-                if (!String.IsNullOrEmpty(res.orders?.dsl?.id))
-                {
-                    var dslid = res.orders.dsl.id;
-                    ordersName += $"oder dsl {dslid}";
-                    await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
-                    {
-                        c.ContractId = dslid;
-                    });
+                    ordersName += $"{res.orders.cable.id},";
                 }
 
+                if (!String.IsNullOrEmpty(res.orders?.dsl?.id))
+                {
+                    ordersName += $"{res.orders.dsl.id}";
+                }
+
+                if (!String.IsNullOrEmpty(ordersName))
+                {
+                    await this.bookingService.AddContractToOrderAsync(currentOrder, (c) =>
+                    {
+                        c.ContractId = ordersName;
+                    });
+                }
                 await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
                     contextPrincipal, ERequestState.done, EJournalType.bookingConfirm,
                         $"ActivationType:{currentOrder.ActivationType}" +
-                        $"/OrderIds:{ordersName}" +
+                        $"/OrderIds(cable,dsl):{ordersName}" +
                         $"/AddressId:{addressIdOrderBase ?? string.Empty}" +
                         $"/CotractSummaryId:{contractSummaryOrderBase ?? string.Empty}");
                 await context.RespondAsync<IOrdersResponse>(new { context.Message.CorrelationId, OrdersIds = res });
