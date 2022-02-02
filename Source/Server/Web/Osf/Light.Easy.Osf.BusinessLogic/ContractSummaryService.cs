@@ -410,7 +410,7 @@
                     {
                         customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Mobile");
                     }
-                  
+
                     if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
                     {
                         var addressFromCustomerSearch = customerFromCustomerSearch.contactMedium.FirstOrDefault(x => x.mediumType == "Address");
@@ -440,15 +440,15 @@
 
                             var productInventory = new ProductInventory();
 
-                            if(brandKey!=null && brandKey == BrandKeys.Dsl)
+                            if(brandKey != null && brandKey == BrandKeys.Dsl)
                             {
                                 productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL);
                             }
                             else
                             {
-                              productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
+                                productInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
                             }
-                            
+
                             customer.PartyId = productInventory.partyId;
                             customer.ProductInventoryIdFromInstallBase = productInventory.id;
                             inventory = productInventory;
@@ -461,7 +461,6 @@
                     // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
                     inventory.products = inventory.products.Where(x => x.ProductCategory == EProductCategory.Tariff).ToList();
                 }
-
 
                 return inventory;
             }
@@ -908,6 +907,8 @@
 
             this.ApplyOrderTotals(csOrder);
 
+            //csOrder.GetProducts().ElementAt(0).PriceInfo
+
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
 
             StringBuilder sb = new StringBuilder();
@@ -1023,9 +1024,12 @@
             }
         }
 
-        private void CalculateObject(IOsfOrder order, IOsfWithPrice price)
+        private void CalculateObject(IOsfOrder order, IOsfWithPrice source)
         {
-            this.ApplySlidingPrices(price.PriceInfo, price.Prices);
+            if(source is IOsfTariff)
+                this.ApplySlidingPrices(source.PriceInfo, source.PricesOriginal);
+            else 
+                this.ApplySlidingPrices(source.PriceInfo, source.Prices);
         }
 
         private async Task AddOptionToTarget(IOsfContainer container,
@@ -1633,6 +1637,7 @@
                         i.AutomaticProlongation = new RuntimeType(pcat.AdditionalPeriod, pcat.CancellationPeriodMobileUnit);
 
                         i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+                        i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
                         i.SetBandwidth(new OsfBandWidth()
                         {
@@ -1651,6 +1656,7 @@
                         i.MinimumRuntime = new RuntimeType(pcat.MinimumContractDuration, pcat.MinimumContractDurationUnit);
 
                         i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+                        i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
                     }
                     else
                     {
@@ -1666,6 +1672,7 @@
                             }
 
                             i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
+                            i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
                             i.AutomaticProlongation = new RuntimeType(int.Parse(pcat.ProlongationPeriodCable), pcat.ProlongationPeriodCableUnit);
 
@@ -1682,10 +1689,10 @@
                     }
 
                     i.PriceInfo = new PriceInfoType()
-                        {
-                            // ToDo: [cs - sm] - check SET to null
-                            OneTimeTotalIncTax = pcat.Price
-                        };
+                    {
+                        // ToDo: [cs - sm] - check SET to null
+                        OneTimeTotalIncTax = pcat.Price
+                    };
 
                     if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
                     {

@@ -131,6 +131,9 @@
         public PriceArray Prices { get; set; }
 
         [XmlIgnore]
+        public PriceArray PricesOriginal { get; set; }
+
+        [XmlIgnore]
         public List<OsfPropertyMap> DynamicMaps { set; get; }
 
         [XmlIgnore]

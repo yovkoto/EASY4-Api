@@ -75,6 +75,8 @@
     {
         PriceInfoType PriceInfo { get; set; }
 
+        PriceArray PricesOriginal { get; set; }
+
         PriceArray Prices { get; set; }
     }
 
@@ -82,6 +84,8 @@
     {
         string TechType { get; set; }
     }
+
+    public interface IOsfTariff { }
 
     public interface IOsfProduct : IOsfItemWithFeature, IOsfWithPrice, IOsfTechType
     {

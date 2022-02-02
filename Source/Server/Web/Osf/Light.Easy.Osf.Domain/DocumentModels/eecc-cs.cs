@@ -352,7 +352,7 @@
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class MobileContractTypeTariff : MobileProductType, IOsfProduct
+    public partial class MobileContractTypeTariff : MobileProductType, IOsfProduct, IOsfTariff
     {
         private MobileProductType[] optionField;
 
@@ -798,7 +798,7 @@
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetProductType : ProductType, IOsfOption, IOsfBandwidth
+    public partial class FixedNetProductType : ProductType, IOsfOption, IOsfBandwidth, IOsfTariff
     {
         private FixedNetProductTypeBandwidth bandwidthField;
 
@@ -1229,6 +1229,9 @@
 
         [XmlIgnore]
         public PriceArray Prices { get; set; }
+
+        [XmlIgnore]
+        public PriceArray PricesOriginal { get; set; }
 
         [XmlIgnore]
         public string Key { get; set; }
@@ -1800,7 +1803,7 @@
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class CableProductType : ProductType, IOsfOption
+    public partial class CableProductType : ProductType, IOsfOption, IOsfTariff
     {
 
         private CableProductTypeBandwidth bandwidthField;
@@ -1908,6 +1911,9 @@
         public PriceArray Prices { get; set; }
 
         [XmlIgnore]
+        public PriceArray PricesOriginal { get; set; }
+
+        [XmlIgnore]
         public string Key { get; set; }
 
         [XmlIgnore]
@@ -1998,6 +2004,9 @@
         public PriceArray Prices { get; set; }
 
         [XmlIgnore]
+        public PriceArray PricesOriginal { get; set; }
+
+        [XmlIgnore]
         public string Key { get; set; }
 
         [XmlIgnore]
@@ -2069,6 +2078,9 @@
         /// </summary>
         [XmlIgnore]
         public PriceArray Prices { get; set; }
+
+        [XmlIgnore]
+        public PriceArray PricesOriginal { get; set; }
 
         [XmlIgnore]
         public string TechType { get; set; }
