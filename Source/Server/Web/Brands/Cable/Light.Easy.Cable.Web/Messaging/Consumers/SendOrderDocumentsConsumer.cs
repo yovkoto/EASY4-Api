@@ -74,7 +74,6 @@
                 var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
                 List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
 
-                //var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;
                 var addressIdOrderBase = orderBase.order.cable?.Private?.customer?.addressId;
 
                 var contextModel = context.Message.Context.Unwrap().Model;
@@ -83,7 +82,6 @@
                 this.ValidateProcess(process, contextPrincipal);
                 process = await this.bookingService.Auto(process); //automapper is not working for adress flat to class Prosess to ProcessDto
                 OrderDTO currentOrder = process.Orders[0];
-                //currentOrder.Customer = process.Customer;
                 var fileNames = string.Empty;
 
                 foreach (var file in req.orderDocuments.cable)
@@ -111,7 +109,6 @@
                         orderId = currentOrder.Id,
                         document = new Easy.Domain.Shared.Models.Document
                         {
-                            //ContractSummaryId = contractSummaryOrderBase,
                             Name = sendOrderDocuments.FileName,
                             Type = EDocumentType.contract | EDocumentType.contractsummary,
                             Content = file.data,
@@ -127,7 +124,6 @@
                     $"ActivationType:{currentOrder.ActivationType}" +
                     $"/FileNames:{fileNames}" +
                     $"/AddressId:{addressIdOrderBase ?? string.Empty}");
-                // +$"/CotractSummaryId:{contractSummaryOrderBase ?? string.Empty}");
                 await context.RespondAsync<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
             }
             catch (Exception ex)

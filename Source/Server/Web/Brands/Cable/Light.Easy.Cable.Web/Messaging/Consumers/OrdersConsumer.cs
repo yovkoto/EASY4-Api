@@ -67,7 +67,7 @@
                 var contextModel = context.Message.OperationContext.Unwrap().Model;
                 ProcessDTO process = contextModel as ProcessDTO;
                 OrderDTO currentOrder = process.Orders[0];
-                currentOrder.Customer = process.Customer; //automap is not working for contract customerID
+                currentOrder.Customer = process.Customer;
                 var ordersName = string.Empty;
 
                 //TODO allow many contract ids within the same orderid

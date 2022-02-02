@@ -44,7 +44,19 @@
             });
             */
 
-            this.CreateMap<CustomerDTO, Customer>();
+            //this.CreateMap<CustomerDTO, Customer>();
+            this.CreateMap<Customer, CustomerDTO>()
+              .ForMember(
+                  dest => dest.Address,
+                  opt => opt.MapFrom(
+                  src => new Light.Easy.Domain.Shared.Models.Address
+                  {
+                      City = src.City,
+                      Zip = src.Zip,
+                      Nr = src.Nr,
+                      Street = src.Street
+                      // District = src.Nre
+                  }));
 
             this.CreateMap<ContractDTO, Contract>();
 
@@ -101,7 +113,13 @@
                     };
                 });
 
-            this.CreateMap<Customer, CustomerDTO>();
+            this.CreateMap<CustomerDTO, Customer>()
+               .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
+               .ForMember(dest => dest.Nr, opt => opt.MapFrom(src => src.Address.Nr))
+               .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address.Zip))
+               .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
+
+            //this.CreateMap<Customer, CustomerDTO>();
 
             this.CreateMap<Contract, ContractDTO>();
 
