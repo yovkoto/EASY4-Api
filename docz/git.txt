@@ -164,3 +164,9 @@ kubectl config get-contexts
 kubectl logs -f easy4-otelo-0
 
 kubectl logs -f easy4-otelo-1
+
+# list pods
+kubectl get po
+
+# delete pod
+kubectl delete po/easy4-osf-0 po/easy4-osf-1
