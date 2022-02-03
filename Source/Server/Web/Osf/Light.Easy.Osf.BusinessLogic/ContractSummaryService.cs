@@ -214,7 +214,7 @@
                 else
                 {
                     order.Selection.BrandKey = order.BrandId;
-                    order.Selection.ActivationType = order.ActivationType;
+                    order.Selection.ActivationType = order.ActivationType;       
                     var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
                     using (var request = client.Create(new
                     {
@@ -808,11 +808,19 @@
 
                 var csHardware = this.InitializeHardware(container);
 
-                if (container.GetContainerType() != EOsfContainerType.Mobile)
+                csHardware = new MobileContractTypeHardware();
+
+             
+                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.vvlMitVfHardware)
+                {
+                    await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + order.selectedPhone.id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                }
+                else
                 {
                     await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
                 }
 
+                             
                 this.ApplySelection(container.GetContainerType(), product, product.Options);
 
                 csOrder.AddProduct(csProduct);
@@ -835,7 +843,11 @@
                     }
                 }
 
-                if (container.GetContainerType() != EOsfContainerType.Mobile) //v.g. open later for vf only in VVL case as an example
+                if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.vvlMitVfHardware)
+                {
+                    csOrder.AddHardware(csHardware);
+                }
+                else if (container.GetContainerType() != EOsfContainerType.Mobile)
                 {
                     csOrder.AddHardware(csHardware);
                 }
