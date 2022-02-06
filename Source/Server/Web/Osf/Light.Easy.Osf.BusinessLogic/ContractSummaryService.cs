@@ -62,6 +62,7 @@
         private readonly ILogger logger;
         private readonly OsfSettings settings;
         private readonly IBus bus;
+
         public ContractSummaryService(IPCatService pcatService, ICache cache, ILigService ligService, ILogger<ContractSummaryService> logger, IHttpHelperService httpHelperService, IOptionsMonitor<OsfSettings> settings, IBus bus)
         {
             this.pcatService = pcatService ?? throw new ArgumentNullException(nameof(pcatService));
@@ -366,7 +367,7 @@
         {
             try
             {
-                Random rnd = new Random();
+                //Random rnd = new Random();
                 ProductInventory inventory = new ProductInventory();
                 CustomerRequestModel modelCS = new CustomerRequestModel()
                 {
@@ -397,6 +398,7 @@
                     //the possibilities are the customer might have a VF contract and  a kabel contract , find the vf one, also isnide the account[] we might have double info about 2 vf contracts
                     // the good things is customerid is always the same in this two vf contracts
                     Domain.CustomerSearchModels.Customer customerFromCustomerSearch = new Domain.CustomerSearchModels.Customer();
+
                     if(brandKey!=null && brandKey == BrandKeys.Dsl)
                     {
                         customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].name == "Fixed");
