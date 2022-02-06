@@ -153,4 +153,24 @@ namespace Light.Easy.Domain.Shared.Models.Selections
         public int Start { get; set; }
         public int End { get; set; }
     }
+
+    [Serializable]
+    public class PhoneInfo
+    {
+        public string SubKey { get; set; }
+        public List<string> Services { get; set; }
+        public string PhoneName { get; set; }
+        public string id { get; set; }
+        public PhonePrice PriceUI { get; set; }
+    }
+
+    [Serializable]
+    public class PhonePrice
+    {
+        public string MwSt { get; set; } = "1900";
+        public string Nettopreis { get; set; }
+
+        public string NetoPrice { get; set; }
+        public string VATpercent { get; set; }
+    }
 }

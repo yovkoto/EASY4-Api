@@ -68,7 +68,7 @@
 
                 if (!res.Ok)
                 {
-                    throw new Exception(res.Error.Detail.Text);
+                    throw new Exception($"{res.Error.Detail.Text};{res.Error.Status}");
                 }
 
                 var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);

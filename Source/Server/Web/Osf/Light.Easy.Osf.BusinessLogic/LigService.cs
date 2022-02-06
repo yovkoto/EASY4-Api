@@ -742,8 +742,7 @@
 
                 // this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), EXmlDocumentType.CsRequest, context.model.Id.ToString()); // do not await it else => OperationContext scope disposed out of order exception
 
-              //  var test = documentRequest.SerializeToXmlString();
-
+                
                 var sh = new SecurityHeaderType()
                 {
                 };
