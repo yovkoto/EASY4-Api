@@ -1,11 +1,19 @@
 ﻿using Light.Easy.Domain.Common.Extensions;
+using Light.Easy.Domain.Common.Utils;
+using Light.Easy.Domain.Security;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
+using Light.Easy.Osf.Domain.Common;
+using Light.Easy.Osf.Domain.Customer;
 using Light.Easy.Osf.Domain.CustomerSearchModels;
+using Light.Easy.Osf.Domain.InstalledBaseModels;
 using Light.Easy.Osf.Domain.Settings;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,27 +21,51 @@ using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Osf.BusinessLogic
 {
-    public class CustomerService
+    public class CustomerService : ICustomerService
     {
         private readonly IHttpHelperService httpHelperService;
-
+        private ILogger<CustomerService> logger;
         private readonly OsfSettings settings;
 
-        public void Load(CustomerDTO customer)
+        public CustomerService(ILogger<CustomerService> logger,
+            IHttpHelperService httpHelperService,
+            IOptionsMonitor<OsfSettings> settings)
         {
+            this.httpHelperService = httpHelperService;
+            this.logger = logger;
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        private async Task LoadCustomerForBrand(string brand, CustomerDTO customer)
+        public async Task<CustomerResultModel> Load(string brand, OperationContext context)
         {
+            var customer = context.Model as CustomerDTO;
+
+            CustomerResultModel res = await this.LoadCustomer(brand, customer);
+
+            await this.LoadProducts(brand, res);
+
+            return res;
+        }
+
+        private async Task<CustomerResultModel> LoadCustomer(string brand,
+            CustomerDTO model)
+        {
+            CustomerResultModel result = new CustomerResultModel()
+            {
+                Msisdn = MsisdnHelper.ToGermanMsisdn(model.Contracts[0].Msisdn)
+            };
+
             CustomerRequestModel modelCS = new CustomerRequestModel()
             {
-                phoneNumber = customer.Contracts[0].Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
-                givenName = customer.Firstname,
-                familyName = customer.Surname,
-                city = customer.Address.City,
-                postalCode = customer.Address.Zip,
-                birthDate = customer.Birthday?.ToString("yyyy-MM-dd"),
-                //parentOperationId = mainOperationId
+                phoneNumber = model.Contracts[0].Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
+                /*
+                givenName = model.Firstname,
+                familyName = model.Surname,
+                city = model.Address.City,
+                postalCode = model.Address.Zip,
+                birthDate = model.Birthday?.ToString("yyyy-MM-dd"),
+                parentOperationId = Guid.NewGuid()
+                */
             };
 
             var endPoint = "/search";
@@ -44,20 +76,19 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 CustomerResponseModel respModel = JsonConvert.DeserializeObject<CustomerResponseModel>(resp.Data.ToString());
 
-                Customer customerFromCustomerSearch = new Customer();
+                Domain.CustomerSearchModels.Customer customerFromCustomerSearch = new Domain.CustomerSearchModels.Customer();
 
-                if (brand != null && brand == BrandKeys.Dsl)
+                if (brand == BrandKeys.Dsl)
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
 
-                    if (string.IsNullOrEmpty(customer.CustomerId))
-                    {
-                        customer.CustomerId = customerFromCustomerSearch.id.ToNummericString();
-                    }
+                    result.CustomerId = customerFromCustomerSearch.id;
                 }
                 else
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Mobile);
+
+                    result.CustomerId = customerFromCustomerSearch.id;
                 }
 
                 if (customerFromCustomerSearch != null && customerFromCustomerSearch.contactMedium != null)
@@ -66,18 +97,47 @@ namespace Light.Easy.Osf.BusinessLogic
 
                     if (addressFromCustomerSearch != null)
                     {
-                        customer.Address.Id = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
-                        //osfCustomerId = customerFromCustomerSearch.id;
+                        result.AddressId = addressFromCustomerSearch.characteristic.ToList().Select(x => x.id).First();
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        private async Task LoadProducts(string brand, CustomerResultModel model)
+        {
+            string endPoint = "/installedbase";
+
+            InstalledBaseRequestModel modelIB = new InstalledBaseRequestModel()
+            {
+                phoneNumber = model.Msisdn,
+                osfCustomerId = model.CustomerId
+            };
+
+            var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
+
+            if (respIB.Ok)
+            {
+                StreamReader reader = new StreamReader(respIB.Data as Stream);
+                string json = reader.ReadToEnd();
+
+                if (!string.IsNullOrEmpty(json))
+                {
+                    var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
+
+                    var productInventory = new ProductInventory();
+
+                    if (brand != null && brand == BrandKeys.Dsl)
+                    {
+                        model.ProductInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL);
+                    }
+                    else
+                    {
+                        model.ProductInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
                     }
                 }
             }
         }
-    }
-
-    public class CustomerServiceResultModel
-    {
-        public string AddressId { get; set; }
-
-        public string CustomerId { get; set; }
     }
 }

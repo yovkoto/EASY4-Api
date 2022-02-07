@@ -40,7 +40,8 @@
                     .AddScoped<IPCatService, PCatService>()
                     .AddScoped<IContractSummaryService, ContractSummaryService>()
                     .AddScoped<IBundleService, BundleService>()
-                    .AddScoped<IPcatExService, PcatExService>();
+                    .AddScoped<IPcatExService, PcatExService>()
+                    .AddScoped<ICustomerService, CustomerService>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 

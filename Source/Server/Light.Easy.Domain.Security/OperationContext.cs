@@ -47,6 +47,7 @@
             }
 
             o.Model = this.model as T;
+
             return o;
         }
 
