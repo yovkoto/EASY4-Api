@@ -5,6 +5,7 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -33,7 +34,8 @@
             await this.bus.Publish<IEposRequestMessage>(new
             {
                 file.FileName,
-                Xml = file.OpenReadStream()
+                Xml = file.OpenReadStream(),
+                InputCreated = DateTime.Now
             });
         }
 
@@ -50,7 +52,8 @@
                 await this.bus.Publish<IEposRequestMessage>(new
                 {
                     file.FileName,
-                    Xml = file.OpenReadStream()
+                    Xml = file.OpenReadStream(),
+                    InputCreated = DateTime.Now
                 });
             }
         }

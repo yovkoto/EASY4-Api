@@ -32,7 +32,7 @@
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
-            this.logger.LogDebug($"Make request to epos");
+            this.logger.LogDebug($"Make request to epos: {context.Message.FileName}");
 
             using MemoryStream stream = new MemoryStream();
             await (await context.Message.Xml.Value).CopyToAsync(stream);

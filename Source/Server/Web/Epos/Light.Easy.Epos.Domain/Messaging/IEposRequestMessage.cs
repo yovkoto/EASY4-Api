@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
     using MassTransit;
+    using System;
     using System.IO;
 
     public interface IEposRequestMessage
@@ -10,5 +11,7 @@
         public string FileName { get; set; }
 
         public MessageData<Stream> Xml { get; set; }
+
+        DateTime InputCreated { get; set; }
     }
 }
