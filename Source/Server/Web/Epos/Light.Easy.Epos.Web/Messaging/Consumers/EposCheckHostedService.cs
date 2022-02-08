@@ -16,22 +16,25 @@
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
 
     public class EposCheckHostedService : IHostedService
     {
         private readonly ILogger logger;
         private readonly IServiceProvider services;
         private readonly IOptionsMonitor<EposSettings> options;
+        private readonly ICache cache;
         private readonly IBus bus;
         bool lastIsMaster = false;
 
         static ManualResetEvent _lock = new ManualResetEvent(true);
 
-        public EposCheckHostedService(ILogger<EposCheckHostedService> logger, IServiceProvider services, IOptionsMonitor<EposSettings> options, IBus bus)
+        public EposCheckHostedService(ILogger<EposCheckHostedService> logger, IServiceProvider services, IOptionsMonitor<EposSettings> options, ICache cache, IBus bus)
         {
             this.logger = logger;
             this.services = services;
             this.options = options;
+            this.cache = cache;
             this.bus = bus;
             this.lastIsMaster = this.options.CurrentValue.IsMasterNode;
 
@@ -90,7 +93,8 @@
                             if (orderId != null)
                             {
                                 // try extract creation date of input file
-                                DateTime? inputCreatedDate = null;
+                                DateTime? inputCreatedDate = await this.cache.GetAndRemoveObjectAsync<DateTime?>($"{orderId}_Created");
+
                                 bool hasError = res.EposServerStatus != 0;
                                 if (res.IsPdf)
                                 {

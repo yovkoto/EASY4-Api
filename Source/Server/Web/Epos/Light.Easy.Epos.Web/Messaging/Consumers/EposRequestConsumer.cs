@@ -34,6 +34,7 @@
         {
             using MemoryStream stream = new MemoryStream();
             await (await context.Message.Xml.Value).CopyToAsync(stream);
+            stream.Seek(0, SeekOrigin.Begin);
             var inputDoc = XDocument.Load(stream);
             string orderId = inputDoc.GetOrderIdFromDocument();
             this.logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
