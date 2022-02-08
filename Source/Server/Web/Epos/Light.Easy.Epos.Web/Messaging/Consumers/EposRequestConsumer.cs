@@ -32,10 +32,16 @@
 
         public async Task Consume(ConsumeContext<IEposRequestMessage> context)
         {
-            this.logger.LogDebug($"Make request to epos: {context.Message.FileName}");
-
             using MemoryStream stream = new MemoryStream();
             await (await context.Message.Xml.Value).CopyToAsync(stream);
+            var inputDoc = XDocument.Load(stream);
+            string orderId = inputDoc.GetOrderIdFromDocument();
+            this.logger.LogDebug("Make request to epos: {OrderId} {FileName} {Xml}", orderId, context.Message.FileName, inputDoc.ToString());
+
+            if (!string.IsNullOrEmpty(orderId))
+            {
+                await cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
+            }
 
             await context.Publish<IBlobFileUploadRequest>(new
             {
@@ -56,9 +62,8 @@
                 for (int i = 0; i < responses.Count; i++)
                 {
                     var resp = responses[i];
-                    string orderId = resp.GetOrderIdFromDocument();
 
-                    if (orderId != null)
+                    if (!string.IsNullOrEmpty(orderId))
                     {
                         bool hasError = res.EposServerStatus != 0;
                         if (res.IsPdf)
@@ -87,6 +92,8 @@
                             fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                         }
 
+                        this.logger.LogDebug("Response from epos: {OrderId} {FileName} {Xml}", orderId, fileName, doc.ToString());
+
                         this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
 
                         var bytes = ms.ToArray();
@@ -97,7 +104,9 @@
                             HasError = hasError,
                             OrderId = orderId,
                             FileName = fileName,
-                            Xml = bytes
+                            Xml = bytes,
+                            OutputRecieved = DateTime.Now,
+                            context.Message.InputCreated
                         });
 
                         //// save to blob based on if is pdf or if it has error or just its output file etc

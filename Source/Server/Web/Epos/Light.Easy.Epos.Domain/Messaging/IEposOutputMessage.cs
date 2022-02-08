@@ -19,6 +19,6 @@
 
         DateTime OutputRecieved { get; set; }
 
-        DateTime InputCreated { get; set; }
+        DateTime? InputCreated { get; set; }
     }
 }

@@ -89,6 +89,8 @@
 
                             if (orderId != null)
                             {
+                                // try extract creation date of input file
+                                DateTime? inputCreatedDate = null;
                                 bool hasError = res.EposServerStatus != 0;
                                 if (res.IsPdf)
                                 {
@@ -116,7 +118,11 @@
                                     fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                                 }
 
+                                this.logger.LogDebug("Response from epos: {OrderId} {FileName} {Xml}", orderId, fileName, doc.ToString());
+
+
                                 this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
+
 
                                 var bytes = ms.ToArray();
                                 await this.bus.Publish<IEposOutputMessage>(new
@@ -125,7 +131,9 @@
                                     HasError = hasError,
                                     OrderId = orderId,
                                     FileName = fileName,
-                                    Xml = bytes
+                                    Xml = bytes,
+                                    OutputRecieved = DateTime.Now,
+                                    InputCreated = inputCreatedDate
                                 });
 
                                 //// save to blob based on if is pdf or if it has error or just its output file etc
