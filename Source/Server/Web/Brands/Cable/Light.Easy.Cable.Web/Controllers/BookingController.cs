@@ -40,8 +40,6 @@
 
             var response = await request.GetResponse<IOrderStartResponseMessage>();
 
-           // return Ok(response.Message);
-
             if (response == null)
             {
                 return BadRequest(); // Here is one return type
@@ -52,7 +50,6 @@
                 return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
             }
             return Ok(response.Message);
-            //return StatusCode(201, response.Message);
         }
         [HttpPost("[action]")]
         public async Task<ActionResult> Confirm([FromBody] OperationContextTyped<ProcessDTO> model)
@@ -75,7 +72,6 @@
                 var errorArr = response.Message.Error.Split(";");
                 return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
             }
-            //return StatusCode(201, response.Message);
             return Ok(response.Message);
         }
     }

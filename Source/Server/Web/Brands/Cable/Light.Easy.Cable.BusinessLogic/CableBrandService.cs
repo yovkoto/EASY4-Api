@@ -11,26 +11,13 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Domain.Response;
-    using Light.Easy.Web.Otelo.Domain.Response;
     using System.Threading.Tasks;
     using System;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using System.Linq;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Messaging.Services;
-    using AutoMapper;
-    using System.Collections.Generic;
-    using Microsoft.AspNetCore.Http;
-    using System.Security.Claims;
-    using Newtonsoft.Json;
-    using static Light.Easy.Cable.Domain.Model.OrderBase;
+
 
     public class CableBrandService : ICableService
     {
@@ -38,25 +25,23 @@
         readonly IStoreWebService storeWebService;
         private readonly IBus bus;
         readonly ICache cache;
-        private readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
 
         public CableBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBus bus,
-            ICache cache,
-            ILogger<CableBrandService> logger)
+            ICache cache)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.bus = bus;
             this.cache = cache;
-            this.logger = logger;
             this.journalService = new JournalBusService(this.bus);
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
+            //not used for now
             BrandDTO brand = new BrandDTO() { Id = ContainerContext.Current.Configuration.AppKey };
 
             brand = await this.cache.GetObjectAsync<BrandDTO>(brand);

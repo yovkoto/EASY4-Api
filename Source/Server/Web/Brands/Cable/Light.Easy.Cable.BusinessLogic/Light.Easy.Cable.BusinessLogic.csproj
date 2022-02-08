@@ -9,6 +9,7 @@
     <ProjectReference Include="..\..\..\..\Essentials\Booking\Light.Easy.Booking.DataAccess.Abstractions\Light.Easy.Booking.DataAccess.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Domain\Light.Easy.Brand.Domain.csproj" />
+    <ProjectReference Include="..\..\..\..\Essentials\Cache\Light.Easy.Cache.Redis\Light.Easy.Cache.Redis.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />

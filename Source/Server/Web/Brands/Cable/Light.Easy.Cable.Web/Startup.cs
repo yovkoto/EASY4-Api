@@ -40,6 +40,8 @@
             .AddScoped<IBrandApiService, BrandApiService>()
             .AddScoped<IStoreWebService, StoreWebService>()
 
+            .AddScoped<CableCache, CableCache>()
+
             .AddSqlServerDb<BookingDbContext, BookingDbContext>()
             .AddScoped<IBookingRepository, BookingRepository>()
             .AddScoped<IOrderRepository, OrderRepository>()

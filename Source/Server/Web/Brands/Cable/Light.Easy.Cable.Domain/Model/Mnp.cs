@@ -1,4 +1,7 @@
-﻿namespace Light.Easy.Cable.Domain.Model
+﻿using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Data.DTO.Base;
+
+namespace Light.Easy.Cable.Domain.Model
 {
     public class Mnp
     {
@@ -74,5 +77,10 @@
         public string carrierCustomerId { get; set; }
 
         public PhoneNumber identificationPhoneNumber { get; set; }
+    }
+
+    public class ApiMnp : BaseModelContext<string>, IContainsError
+    {
+        public Mnp mnp { get; set; }
     }
 }
