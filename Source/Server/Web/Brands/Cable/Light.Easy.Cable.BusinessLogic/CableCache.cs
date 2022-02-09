@@ -77,7 +77,7 @@
 
             if (mnp.Ok)
             {
-                this._data.MnpProviders = mnp.Data;//.ToDTO();
+                this._data.MnpProviders = mnp.Data;
             }
 
             await this.cache.SetObjectAsync(this.Key, this._data);

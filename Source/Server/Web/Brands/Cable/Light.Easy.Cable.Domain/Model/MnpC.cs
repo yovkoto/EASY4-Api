@@ -6,11 +6,6 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class MnpC
-    {
-        public List<Carrier> carriers { get; set; }
-        public List<CarriersDsl> carriersDsl { get; set; }
-    }
     public class Carrier
     {
         public string id { get; set; }
@@ -26,6 +21,7 @@
 
     public class ApiMnpC : BaseModelContext<string>, IContainsError
     {
-        public MnpC mnp { get; set; }
+        public List<Carrier> carriers { get; set; }
+        public List<CarriersDsl> carriersDsl { get; set; }
     }
 }
