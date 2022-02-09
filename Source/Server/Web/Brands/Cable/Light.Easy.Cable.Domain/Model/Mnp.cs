@@ -79,8 +79,4 @@ namespace Light.Easy.Cable.Domain.Model
         public PhoneNumber identificationPhoneNumber { get; set; }
     }
 
-    public class ApiMnp : BaseModelContext<string>, IContainsError
-    {
-        public Mnp mnp { get; set; }
-    }
 }

@@ -49,7 +49,7 @@
                 var res = this.cableService.GetOrdersId(oContextOrederBase);
                 if (res.Error?.ApiError != null)
                 {
-                    throw new Exception($"{res.Error.ApiError.Detail.Text};{res.Error.ApiError}");
+                    throw new Exception($"{res.Error.ApiError.Detail.Text};{res.Error.ApiError.Status}");
                 }
 
                 var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;

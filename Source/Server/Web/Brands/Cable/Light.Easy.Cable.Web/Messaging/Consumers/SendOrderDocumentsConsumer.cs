@@ -73,7 +73,7 @@
                 ProcessDTO process = contextModel as ProcessDTO;
                 process.Id = context.Message.CorrelationId;
                 this.ValidateProcess(process, contextPrincipal);
-                process = await this.bookingService.Auto(process); //automapper is not working for adress flat to class Prosess to ProcessDto
+                process = await this.bookingService.Auto(process);
                 OrderDTO currentOrder = process.Orders[0];
                 var fileNames = string.Empty;
 
