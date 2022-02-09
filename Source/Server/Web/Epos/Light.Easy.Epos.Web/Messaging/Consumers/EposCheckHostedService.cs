@@ -62,14 +62,14 @@
 
         private async void DoWork()
         {
-            this.logger.LogInformation("DoWork called");
+            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval");
             while (options.CurrentValue.IsMasterNode)
             {
                 var watch = System.Diagnostics.Stopwatch.StartNew();
 
                 _lock.WaitOne();
                 _lock.Reset();
-                this.logger.LogDebug($"Make check to epos");
+                // this.logger.LogDebug($"Make check to epos"); // to much logging
 
                 using (var scope = this.services.CreateScope())
                 {
@@ -121,11 +121,7 @@
                                     fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                                 }
 
-                                this.logger.LogDebug("Response from epos: {OrderId} {FileName} {Xml}", orderId, fileName, doc.ToString());
-
-
-                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
-
+                                this.logger.LogDebug("Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {OrderId} {FileName} {Xml}", orderId, fileName, doc.ToString());
 
                                 var bytes = ms.ToArray();
                                 await this.bus.Publish<IEposOutputMessage>(new
