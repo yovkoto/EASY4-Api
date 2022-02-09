@@ -121,7 +121,7 @@
                                     fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                                 }
 
-                                this.logger.LogDebug("Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {OrderId} {FileName} {Xml}", orderId, fileName, doc.ToString());
+                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
                                 var bytes = ms.ToArray();
                                 await this.bus.Publish<IEposOutputMessage>(new
