@@ -31,7 +31,6 @@
     <ProjectReference Include="..\..\..\Tester\DemoData\DemoData.csproj" />
     <ProjectReference Include="..\..\Brands\Cable\Light.Easy.Cable.Domain\Light.Easy.Cable.Domain.csproj" />
     <ProjectReference Include="..\..\Brands\Dsl\Light.Easy.Dsl.Domain\Light.Easy.Dsl.Domain.csproj" />
-    <ProjectReference Include="..\..\Brands\Unity\Light.Easy.Unity.Domain\Light.Easy.Unity.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.BusinessLogic\Light.Easy.Store.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.DataAccess.Abstractions\Light.Easy.Store.DataAccess.Abstractions.csproj" />
   </ItemGroup>
