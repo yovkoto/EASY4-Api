@@ -1,12 +1,8 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
-    using AutoMapper;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Cable.Domain.Request;
-    using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common.Enums;
@@ -26,22 +22,19 @@
     {
         private readonly IMessageDataRepository messageDataRepository;
         private readonly ICableService cableService;
-        private readonly IMapper mapper;
         private readonly IBus bus;
         private readonly ILogger logger;
 
         private readonly IBookingService bookingService;
         public SendOrderDocumentsConsumer(IMessageDataRepository messageDataRepository,
-            ICableService cableService, IMapper mapper,
+            ICableService cableService,
             IBus bus, ILogger<SendOrderDocumentsConsumer> logger,
             IBookingService bookingService)
         {
             this.messageDataRepository = messageDataRepository;
             this.cableService = cableService;
-            this.mapper = mapper;
             this.bus = bus;
             this.logger = logger;
-            this.bus = bus;
             this.bookingService = bookingService;
         }
 
@@ -80,7 +73,7 @@
                 ProcessDTO process = contextModel as ProcessDTO;
                 process.Id = context.Message.CorrelationId;
                 this.ValidateProcess(process, contextPrincipal);
-                process = await this.bookingService.Auto(process); //automapper is not working for adress flat to class Prosess to ProcessDto
+                process = await this.bookingService.Auto(process);
                 OrderDTO currentOrder = process.Orders[0];
                 var fileNames = string.Empty;
 

@@ -16,6 +16,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
 
     public class EposCheckHostedService : IHostedService
     {
@@ -61,14 +62,14 @@
 
         private async void DoWork()
         {
-            this.logger.LogInformation("DoWork called");
+            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval");
             while (options.CurrentValue.IsMasterNode)
             {
                 var watch = System.Diagnostics.Stopwatch.StartNew();
 
                 _lock.WaitOne();
                 _lock.Reset();
-                this.logger.LogDebug($"Make check to epos");
+                // this.logger.LogDebug($"Make check to epos"); // to much logging
 
                 using (var scope = this.services.CreateScope())
                 {
@@ -89,6 +90,10 @@
 
                             if (orderId != null)
                             {
+                                ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
+                                // try extract creation date of input file
+                                DateTime? inputCreatedDate = await cache.GetAndRemoveObjectAsync<DateTime?>($"{orderId}_Created");
+
                                 bool hasError = res.EposServerStatus != 0;
                                 if (res.IsPdf)
                                 {
@@ -116,7 +121,7 @@
                                     fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
                                 }
 
-                                this.logger.LogDebug($"Publishing: IsPdf:{res.IsPdf}, HasError:{hasError}, OrderId:{orderId}, FileName:{fileName}, InputFileName:'None'");
+                                this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
                                 var bytes = ms.ToArray();
                                 await this.bus.Publish<IEposOutputMessage>(new
@@ -125,7 +130,9 @@
                                     HasError = hasError,
                                     OrderId = orderId,
                                     FileName = fileName,
-                                    Xml = bytes
+                                    Xml = bytes,
+                                    OutputRecieved = DateTime.Now,
+                                    InputCreated = inputCreatedDate
                                 });
 
                                 //// save to blob based on if is pdf or if it has error or just its output file etc

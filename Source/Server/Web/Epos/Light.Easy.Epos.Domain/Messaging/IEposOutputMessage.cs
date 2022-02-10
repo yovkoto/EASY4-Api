@@ -2,6 +2,7 @@
 {
     using MassTransit;
     using MassTransit.Topology;
+    using System;
 
     [EntityName("epos-parser")]
     public interface IEposOutputMessage
@@ -15,5 +16,9 @@
         string FileName { get; set; }
 
         MessageData<byte[]> Xml { get; set; }
+
+        DateTime OutputRecieved { get; set; }
+
+        DateTime? InputCreated { get; set; }
     }
 }

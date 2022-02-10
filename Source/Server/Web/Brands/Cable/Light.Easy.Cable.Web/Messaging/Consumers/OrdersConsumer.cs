@@ -5,38 +5,29 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Messaging.Services;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class OrdersConsumer : IConsumer<IOrdersRequest>
     {
-        private readonly IBus bus;
         private readonly IBookingService bookingService;
         private readonly ICableService cableService;
         private readonly ILogger logger;
 
 
         public OrdersConsumer(ICableService cableService,
-            IBus bus,
             IBookingService bookingService,
             ILogger<OrdersConsumer> logger)
         {
             this.cableService = cableService;
-            this.bus = bus;
             this.bookingService = bookingService;
             this.logger = logger;
-    }
+        }
         public async Task Consume(ConsumeContext<IOrdersRequest> context)
         {
             var contextPrincipal = EasyPrincipal.FromToken(context.Message.OperationContext.Data.Authorization);
@@ -58,7 +49,7 @@
                 var res = this.cableService.GetOrdersId(oContextOrederBase);
                 if (res.Error?.ApiError != null)
                 {
-                    throw new Exception($"{res.Error.ApiError.Detail.Text};{res.Error.ApiError}");
+                    throw new Exception($"{res.Error.ApiError.Detail.Text};{res.Error.ApiError.Status}");
                 }
 
                 var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;

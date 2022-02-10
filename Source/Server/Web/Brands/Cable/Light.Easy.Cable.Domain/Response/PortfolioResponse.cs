@@ -1,8 +1,7 @@
-﻿namespace Light.Easy.Web.Otelo.Domain.Response
+﻿namespace Light.Easy.Cable.Domain.Response
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Cable.Domain.Response;
 
     public class PortfolioResponse : CableBaseResponse, IApiResponse<PortfolioRoot>
     {
