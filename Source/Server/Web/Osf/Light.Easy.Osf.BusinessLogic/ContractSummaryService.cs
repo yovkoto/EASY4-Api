@@ -829,6 +829,39 @@
             if(csHardware != null)
                 csOrder.AddHardware(csHardware);
 
+            await this.ApplyMaps(product, order, container, csOrder, csProduct);
+
+            this.Calculate(csOrder);
+
+            this.ApplyOrderTotals(csOrder);
+
+            XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
+
+            StringBuilder sb = new StringBuilder();
+            using XmlWriter writer = XmlWriter.Create(sb);
+            xmlserializer.Serialize(writer, container);
+            writer.Close();
+
+            string test = sb.ToString();
+        }
+
+        /// <summary>
+        /// Will apply all mappings to the current configuration
+        /// </summary>
+        /// <param name="product"></param>
+        /// <param name="order"></param>
+        /// <param name="container"></param>
+        /// <param name="csOrder"></param>
+        /// <param name="csProduct"></param>
+        /// <returns></returns>
+        async Task ApplyMaps(ProductDTO product,
+            CsOrder order,
+            IOsfContainer container,
+            IOsfOrder csOrder,
+            IOsfProduct csProduct)
+        {
+            var mapsAll = this.FilterMaps(product);
+
             var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
 
             foreach (var m in mapsL1)
@@ -852,7 +885,7 @@
                     {
                         // 2021-12-04 sm only for BNT
                         // 2021-12-09 sm added for partnerCard
-                        if(order.ActivationType == EActivationType.actDefault
+                        if (    order.ActivationType == EActivationType.actDefault
                             || order.ActivationType == EActivationType.portDefault
                             || order.ActivationType == EActivationType.partnerCard
                             || order.ActivationType == EActivationType.partnerCardPortation)
@@ -870,7 +903,7 @@
                         bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
                         // not in the options list and type needs to be selected
-                        if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption) 
+                        if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
                             && !inOptions)
                         {
                             continue;
@@ -879,7 +912,8 @@
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
                     }
                 }
-                catch (Exception e) {
+                catch (Exception e)
+                {
                     System.Diagnostics.Trace.WriteLine(e);
 
                     throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, e);
@@ -895,19 +929,16 @@
                     this.ApplyShift(csOrder, csProduct.Key, m);
                 }
             }
+        }
 
-            this.Calculate(csOrder);
-
-            this.ApplyOrderTotals(csOrder);
-
-            XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
-
-            StringBuilder sb = new StringBuilder();
-            using XmlWriter writer = XmlWriter.Create(sb);
-            xmlserializer.Serialize(writer, container);
-            writer.Close();
-
-            string test = sb.ToString();
+        /// <summary>
+        /// Filters maps which are applicable to the product and its hw and options
+        /// </summary>
+        /// <param name="parent"></param>
+        /// <returns></returns>
+        List<OsfPropertyMap> FilterMaps(ProductDTO parent)
+        {
+            return this.containerCache.Maps;
         }
 
         /// <summary>
