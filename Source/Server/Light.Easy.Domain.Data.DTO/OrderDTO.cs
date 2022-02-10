@@ -36,6 +36,7 @@
         public List<PricePerMonth> TotalPrices { get; set; }
 
         public string PromoCode {get;set;} = null;
+
         /// <summary>
         /// Represents the basket in the UI
         /// - first element is allways root, and the children property contains the products

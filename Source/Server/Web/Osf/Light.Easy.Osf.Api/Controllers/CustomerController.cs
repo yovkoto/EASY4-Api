@@ -15,9 +15,9 @@ namespace Light.Easy.Osf.Api.Controllers
 {
     public class CustomerController : ApiController
     {
-        ICustomerService customerService;
+        IOsfCustomerService customerService;
 
-        public CustomerController(ICustomerService customerService)
+        public CustomerController(IOsfCustomerService customerService)
         {
             this.customerService = customerService;
         }

@@ -8,6 +8,6 @@
     public interface ILoadBasketResponse
     {
         Guid CorrelationId { get; set; }
-        ProductDTO[] products { get; set; }
+        ProductDTO[] Products { get; set; }
     }
 }

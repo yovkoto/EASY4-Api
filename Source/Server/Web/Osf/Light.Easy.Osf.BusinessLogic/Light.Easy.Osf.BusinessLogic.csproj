@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\ContractSummary\Light.Easy.ContractSummary.Domain\Light.Easy.ContractSummary.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\Epm\Light.Easy.Web.EPM.Domain\Light.Easy.Web.EPM.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.BusinessLogic.Abstractions\Light.Easy.Osf.BusinessLogic.Abstractions.csproj" />

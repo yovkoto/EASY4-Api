@@ -6,6 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\ContractSummary\Light.Easy.ContractSummary.Domain\Light.Easy.ContractSummary.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 

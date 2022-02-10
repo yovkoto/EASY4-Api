@@ -34,6 +34,8 @@
     using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.Domain.Security;
     using Microsoft.EntityFrameworkCore;
+    using Light.Easy.ContractSummary.Domain;
+    using Light.Easy.Domain.Common.Enums;
 
     internal class LigService : ILigService
     {
@@ -88,10 +90,10 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, OperationContextTyped<ProcessDTO> context)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs, OperationContextTyped<CsProcess> context)
         {
-            ProcessDTO process = context.model as ProcessDTO;
-            OrderDTO order = process.Orders[0];
+            CsProcess process = context.model as CsProcess;
+            CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -139,10 +141,10 @@
             return res;
         }
 
-        public async Task<LigDataModel> SendDocumentFixed(cs cs, OperationContextTyped<ProcessDTO> context)
+        public async Task<LigDataModel> SendDocumentFixed(cs cs, OperationContextTyped<CsProcess> context)
         {
-            ProcessDTO process = context.model as ProcessDTO;
-            OrderDTO order = process.Orders[0];
+            CsProcess process = context.model as CsProcess;
+            CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -192,10 +194,10 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
-        public async Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<ProcessDTO> context)
+        public async Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<CsProcess> context)
         {
-            ProcessDTO process = context.model as ProcessDTO;
-            OrderDTO order = process.Orders[0];
+            CsProcess process = context.model as CsProcess;
+            CsOrder order = process.Orders[0];
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -242,9 +244,9 @@
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
         }
 
-        public async Task<LigDataModel> SendDocumentMulti(cs cs, OperationContextTyped<ProcessDTO> context)
+        public async Task<LigDataModel> SendDocumentMulti(cs cs, OperationContextTyped<CsProcess> context)
         {
-            ProcessDTO process = context.model as ProcessDTO;
+            CsProcess process = context.model as CsProcess;
 
             var kommunikationsKonfiguration = new KommunikationsKonfiguration()
             {
@@ -571,7 +573,7 @@
             return customerId;
         }
 
-        public static CableContractTypeLegalPartnerId GetCableLegalPartner(OrderDTO order) {
+        public static CableContractTypeLegalPartnerId GetCableLegalPartner(CsOrder order) {
             CableContractTypeLegalPartnerId result = CableContractTypeLegalPartnerId.VKD;
 
             switch (order.Selection.Children[0].BusinessUnitId)
@@ -593,7 +595,7 @@
             return result;
         }
 
-        public static string AssignCorrectKundennummerArt(OrderDTO order) //ultimately this will be called twice if MBC cable
+        public static string AssignCorrectKundennummerArt(CsOrder order) //ultimately this will be called twice if MBC cable
         {
             string result = nameof(EContractSummaryCustomerType.NULL);
 
@@ -683,7 +685,7 @@
         public async Task<LigDataModel> SendRequestToLig(KommunikationsKonfiguration kommunikationsKonfiguration,
             KommunikationsAuftrag kommunikationsAuftrag,
             cs cs,
-            OperationContextTyped<ProcessDTO> context,
+            OperationContextTyped<CsProcess> context,
             ConfirmSummaryRequestModel confirm = null)
         {
             LigDataModel inner = new LigDataModel();
@@ -813,7 +815,7 @@
 
         public void Apply(KommunikationsAuftrag ka,
             cs cs,
-            ProcessDTO process = null,
+            CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
             this.inConfirmation = confirm != null;
@@ -825,9 +827,26 @@
         }
 
         void ApplyCustomerNumber(KommunikationsAuftrag kommunikationsAuftrag,
-            ProcessDTO process = null,
+            CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
+            if (process.IsCrossSelling)
+            {
+                List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all =
+                    new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);
+
+                var parent = all.Where(x => x.art == CustomerMapper.FindCustomerType(BrandKeys.Vodafone)).First();
+
+                parent.Value = process.GetCustomerId();
+            }
+
+            if (this.NeedsCustomerId(process))
+            {
+                // if null leave it empty
+                kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = process.GetCustomerId() ?? kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer;
+            }
+
+            /*
             switch (process.eEasy3LogicalBusinessCasesForCS)
             {
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.vodafoneBookService:
@@ -842,12 +861,26 @@
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases:
                     break;
                 case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling:
-                    List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all = new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);
+                    List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all = 
+                        new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);
+
                     var parent = all.Where(x => x.art == CustomerMapper.FindCustomerType(BrandKeys.Vodafone)).First();
 
                     parent.Value = process.Customer.CustomerId;
                     break;
             }
+            */
+        }
+
+        bool NeedsCustomerId(CsProcess process)
+        {
+            if (process.HasActivationTypeOnly(EActivationType.bookService)
+                || process.HasActivationTypeOnly(EActivationType.updateContract))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         public static string FindCustomerType(string brandId)

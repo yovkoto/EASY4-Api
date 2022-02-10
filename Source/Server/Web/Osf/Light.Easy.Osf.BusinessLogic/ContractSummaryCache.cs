@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
@@ -21,7 +22,7 @@
         // Ex: osf:dealer:cs#50857158:AuftragsId
         public string Key { get { return $"osf:dealer:cs#:{this.ContractSummaryId}"; } }
 
-        public OperationContextTyped<ProcessDTO> Context { get; set; }
+        public OperationContextTyped<CsProcess> Context { get; set; }
 
         public Guid ProcessId { get; set; }
 

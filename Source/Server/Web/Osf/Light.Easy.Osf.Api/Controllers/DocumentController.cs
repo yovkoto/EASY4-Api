@@ -15,6 +15,7 @@
     using System.Xml;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.DataAccess.Abstractions;
+    using Light.Easy.ContractSummary.Domain;
 
     public class DocumentController : ApiController
     {
@@ -72,6 +73,7 @@
             return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csCache));
         }
 
+        /*
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, Guid processId)
         {
@@ -106,10 +108,42 @@
             {
                 output = await this.ligService.SendDocumentMulti(res.cs, context);
             }
-            //else
-            //{
-            //    output = await this.ligService.SendDocument(res);
-            //}
+
+            res.Lig = output;
+
+            var response = new ConfirmSummaryResponseModel()
+            {
+                ContractSummaryId = res.Lig.ContractId,
+                ProcessId = context.GetModel().Id
+            };
+
+            return Ok(response);
+        }
+        */
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)
+        {
+            var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
+
+            LigDataModel output;
+
+            if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null)
+            {
+                output = await this.ligService.SendDocumentMobile(res.cs, context);
+            }
+            else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null)
+            {
+                output = await this.ligService.SendDocumentFixed(res.cs, context);
+            }
+            else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null)
+            {
+                output = await this.ligService.SendDocumentCable(res.cs, context);
+            }
+            else 
+            {
+                output = await this.ligService.SendDocumentMulti(res.cs, context);
+            }
 
             res.Lig = output;
 

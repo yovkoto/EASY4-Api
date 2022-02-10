@@ -1,0 +1,274 @@
+﻿using Light.Easy.ContractSummary.Domain;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Security;
+using Light.Easy.Domain.Shared.Error;
+using Light.Easy.Osf.BusinessLogic.Abstractions;
+using Light.Easy.Osf.Domain.Customer;
+using Light.Easy.Web.EPM.Domain.Messages;
+using MassTransit;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using static Light.Easy.Domain.Common.Constants;
+
+namespace Light.Easy.Osf.BusinessLogic
+{
+    public class OsfBasketService : IOsfBasketService
+    {
+        private readonly IBus bus;
+        private readonly IOsfCustomerService customerService;
+        private readonly IPCatService pcatService;
+
+        OperationContext context;
+        CustomerResultModel customerData;
+
+        public OsfBasketService(IBus bus,
+            IOsfCustomerService customerService,
+            IPCatService pcatService)
+        {
+            this.bus = bus;
+            this.customerService = customerService;
+            this.pcatService = pcatService;
+        }
+
+        public async Task<IEnumerable<KeyValuePair<Guid,ProductDTO>>> Prepare(OperationContext context)
+        {
+            this.context = context;
+
+            var model = this.context.Model as CsProcess;
+
+            await this.LoadCustomer(model);
+
+            return await this.Compile();
+        }
+
+        async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()
+        {
+            List<KeyValuePair<Guid,ProductDTO>> result = new List<KeyValuePair<Guid, ProductDTO>>();
+
+            var model = this.context.Model as CsProcess;
+
+            foreach (var o in model.Orders.OrderBy(x => x.Id))
+            {
+                // dont touch parent if otelo
+                if (o.Id == Guid.Empty && o.BrandId == BrandKeys.Otelo)
+                    continue;
+
+                if (o.Id != Guid.Empty && this.NeedsParent(o))
+                    this.AppendFromParent(o, model);
+
+                // translate with epm
+                var product = await this.LoadOsfKeys(o);
+
+                // for parent only - unable to load from epm so get it from installed
+                if (o.Id == Guid.Empty && product == null)
+                    product = await this.GetBookedFromInstalled(this.customerData);
+                    
+                // append services from installed
+                // - cross selling -> add to parent
+                // - normal -> add to current
+                if (
+                        (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o))
+                        ||
+                        (o.Id != Guid.Empty && this.NeedsInstalled(o)) 
+                    )
+                    this.AppendFromInstalled(product, this.customerData);
+
+                this.MapServices(product, this.customerData);
+
+                await this.Filter(product);
+
+                // after all remove services which are makret as toremove in UI
+                if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x=>!string.IsNullOrEmpty(x)).ToList().Count > 0)
+                    await this.RemoveServices(product, o);
+
+                // an order goes to CS if is not parent and if crossselling
+                if(
+                    o.Id != Guid.Empty
+                    ||
+                    (o.Id == Guid.Empty && model.IsCrossSelling)
+                )
+                    result.Add(new KeyValuePair<Guid, ProductDTO>(o.Id, product));
+            }
+
+            return result;
+        }
+
+        async Task<ProductDTO> GetBookedFromInstalled(CustomerResultModel crm)
+        {
+            var result = new ProductDTO() {
+                Options = new List<OptionDTO>()
+            };
+
+            var suitable = crm.ProductInventory.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
+
+            var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff).First();
+
+            if (p.productOffering.id.EndsWith("OS"))
+            {
+                result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 2);
+                result.Hardware = new List<HardwareDTO>() { 
+                    new HardwareDTO() {
+                        Id = "OS",
+                        OsfKey = "OS"
+                    }
+                };
+            }
+            else
+            {
+                result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 3);
+                result.Hardware = new List<HardwareDTO>() {
+                    new HardwareDTO() {
+                        Id = p.productOffering.id.Substring(p.productOffering.id.Length - 3),
+                        OsfKey = p.productOffering.id.Substring(p.productOffering.id.Length - 3)
+                    }
+                };
+            }
+
+            foreach (var o in suitable.Where(x => x.ProductCategory != Domain.InstalledBaseModels.EProductCategory.Tariff))
+            {
+                result.Options.Add(new OptionDTO() { 
+                    Id = o.productOffering.id,
+                    OsfKey = o.productOffering.id
+                });
+            }
+
+            return result;
+        }
+
+        async Task RemoveServices(ProductDTO product, CsOrder order)
+        {
+            // new dummy with tariff etc
+            CsOrder dummy = new CsOrder();
+
+            dummy.Selection = JsonConvert.DeserializeObject<CsTree>(JsonConvert.SerializeObject(order.Selection));
+
+            // push the services to check
+            dummy.Selection.Children[0].Children[0].Children = order.ServicesRemoveList
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Select(x => new CsTree()
+                {
+                    Id = x
+                }).ToList();
+
+            var basket = await this.LoadOsfKeys(dummy);
+
+            if (basket.Options != null)
+            {
+                var toremove = basket.Options.Select(x => x.OsfKey).ToList();
+
+                product.Options = product.Options.Where(x => !toremove.Contains(x.OsfKey)).ToList();
+            }
+        }
+
+        async Task LoadCustomer(CsProcess process)
+        {
+            var parent = process.GetParent();
+
+            if(parent != null)
+                this.customerData = await this.customerService.Load(parent.BrandId, context.Clone(process.Customer));
+        }
+
+        async Task Filter(ProductDTO product)
+        {
+            List<OptionDTO> options = new List<OptionDTO>();
+
+            // not empty
+            product.Options = product.Options.Where(x => !string.IsNullOrEmpty(x.OsfKey)).ToList();
+
+            // in pcat
+            foreach (var o in product.Options)
+            {
+                var pcat = await this.pcatService.GetProductAsync(o.OsfKey);
+                if (pcat != null)
+                {
+                    options.Add(o);
+                }
+            }
+
+            product.Options = options;
+        }
+
+        void MapServices(ProductDTO product, CustomerResultModel crm)
+        {
+            if (crm == null || crm.ProductInventory == null) return;
+
+            var suitable = crm.ProductInventory.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
+
+            foreach (var o in product.Options)
+            {
+                if (string.IsNullOrEmpty(o.OsfKey))
+                {
+                    var c = suitable.Where(x => x.id == o.Id || x.productOffering.id == "K" + o.Id).FirstOrDefault();
+
+                    if (c != null)
+                    {
+                        o.OsfKey = c.productOffering.id;
+                    }
+                }
+            }
+        }
+
+        public bool NeedsInstalled(CsOrder order)
+        {
+            if (order.ActivationType == EActivationType.bookService
+                || order.ActivationType == EActivationType.updateContract)
+                return true;
+
+            return false;
+        }
+
+        public bool NeedsParent(CsOrder order)
+        {
+            if (order.ActivationType == EActivationType.bookService
+                || order.ActivationType == EActivationType.updateContract)
+                return true;
+
+            return false;
+        }
+
+        void AppendFromInstalled(ProductDTO product, CustomerResultModel crm)
+        {
+            var booked = crm.ProductInventory.products
+                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Option)
+                .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
+                .ToList();
+
+            foreach (var b in booked)
+            {
+                if(!product.HasOption(b.productOffering.id))
+                    product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
+            }
+        }
+
+        void AppendFromParent(CsOrder order, CsProcess process) {
+            var parent = process.Orders.Where(x => x.Id == Guid.Empty).First();
+
+            foreach (var s in parent.Selection.Children[0].Children[0].Children)
+                if (!order.Selection.Children[0].Children[0].HasChild(s.Id))
+                {
+                    order.Selection.Children[0].Children[0].Children.Add(new CsTree() { Id = s.Id });
+                }
+        }
+
+        async Task<ProductDTO> LoadOsfKeys(CsOrder order)
+        {
+            var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
+
+            using (var request = client.Create(new
+            {
+                CorrelationId = this.context.Id,
+                Context = order
+            }))
+            {
+                var response = await request.GetResponse<ILoadBasketResponse>();
+
+                return response.Message.Products != null ? response.Message.Products[0] : null;
+            }
+        }
+    }
+}

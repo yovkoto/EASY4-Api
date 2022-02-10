@@ -157,5 +157,4 @@
         public List<Product> products { get; set; }
         public List<string> bundleEntitles { get; set; }
     }
-
 }

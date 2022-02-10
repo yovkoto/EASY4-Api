@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    public interface ICustomerService
+    public interface IOsfCustomerService
     {
         Task<CustomerResultModel> Load(string brand, OperationContext context);
     }

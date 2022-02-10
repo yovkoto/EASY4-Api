@@ -12,6 +12,14 @@
         }
 
         public List<Tree> Children { get; set; } = new List<Tree>();
+
+        public bool HasChild(string id)
+        {
+            if (this.Children == null)
+                return false;
+
+            return this.Children.Where(x => x.Id == id).Count() > 0;
+        }
     }
 
     public class TreeK<T>

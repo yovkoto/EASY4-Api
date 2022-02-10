@@ -86,6 +86,9 @@
 
         public List<string> GetOptionIds() =>
             this.Options == null ? new List<string>() : this.Options.Select(x => x.Id).ToList();
+
+        public bool HasOption(string id) =>
+            this.Options == null ? false : this.Options.Where(x => x.Id == id).Count() > 0;
     }
 
     /// <summary>

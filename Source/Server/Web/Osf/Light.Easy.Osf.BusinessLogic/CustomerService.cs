@@ -21,13 +21,13 @@ using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Osf.BusinessLogic
 {
-    public class CustomerService : ICustomerService
+    public class OsfCustomerService : IOsfCustomerService
     {
         private readonly IHttpHelperService httpHelperService;
-        private ILogger<CustomerService> logger;
+        private ILogger<OsfCustomerService> logger;
         private readonly OsfSettings settings;
 
-        public CustomerService(ILogger<CustomerService> logger,
+        public OsfCustomerService(ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
             IOptionsMonitor<OsfSettings> settings)
         {
@@ -38,6 +38,13 @@ namespace Light.Easy.Osf.BusinessLogic
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
         {
+#if DEBUG
+            string f = "f:\\cs.json";
+            if (File.Exists(f))
+            {
+                return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
+            }
+#endif 
             var customer = context.Model as CustomerDTO;
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
@@ -57,7 +64,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
             CustomerRequestModel modelCS = new CustomerRequestModel()
             {
-                phoneNumber = model.Contracts[0].Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
+                phoneNumber = result.Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
                 /*
                 givenName = model.Firstname,
                 familyName = model.Surname,
@@ -81,6 +88,12 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (brand == BrandKeys.Dsl)
                 {
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
+
+                    result.CustomerId = customerFromCustomerSearch.id;
+                }
+                else if (brand == BrandKeys.Cable || brand == BrandKeys.Unity)
+                {
+                    customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Cable);
 
                     result.CustomerId = customerFromCustomerSearch.id;
                 }
@@ -120,6 +133,7 @@ namespace Light.Easy.Osf.BusinessLogic
             if (respIB.Ok)
             {
                 StreamReader reader = new StreamReader(respIB.Data as Stream);
+
                 string json = reader.ReadToEnd();
 
                 if (!string.IsNullOrEmpty(json))

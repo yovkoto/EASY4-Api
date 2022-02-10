@@ -1,0 +1,62 @@
+﻿using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Models.DTO.Booking;
+using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Linq;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Data.DTO;
+
+namespace Light.Easy.ContractSummary.Domain
+{
+    public class CsProcess : ProcessDTO
+    {
+        public new List<CsOrder> Orders { get; set; }
+
+        public CsOrder GetParent()
+        {
+            if (this.Orders != null)
+                return this.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+
+            return null;
+        }
+
+        public bool HasActivationTypeOnly(EActivationType type)
+        {
+            var all = this.Orders.Where(x => x.Id != Guid.Empty).ToList();
+            var intype = this.Orders.Where(x => x.ActivationType == type && x.Id != Guid.Empty).ToList();
+
+            return all.Count == intype.Count;
+        }
+
+        public string GetCustomerId()
+        {
+            if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0 )
+            {
+                return this.Customer.Contracts[0].ContractId;
+            }
+
+            return null;
+            /*
+            var p = this.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+
+            if (p != null)
+                return p.Contract.ContractId;
+            */
+        }
+    }
+
+    public class CsOrder : OrderDTO
+    {
+        public new CsTree Selection { get; set; }
+    }
+
+    public class CsTree : Tree
+    {
+        public new List<CsTree> Children { get; set; }
+
+        public string OsfKey { get; set; }
+
+        public string BusinessUnitId { get; set; }
+    }
+}
