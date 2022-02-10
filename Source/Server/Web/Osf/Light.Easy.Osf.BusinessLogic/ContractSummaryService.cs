@@ -285,6 +285,7 @@
             {
                 var temp = this.basket.Where(x => x.Key == order.Id).FirstOrDefault();
 
+                // parent orders will be removed in some cases so if not found in basket then dont process it
                 if (temp.Value == null)
                     continue;
 
@@ -778,15 +779,29 @@
 
             var csHardware = this.InitializeHardware(container);
 
-            csHardware = new MobileContractTypeHardware();
-
-            if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == Easy.Domain.Common.Enums.EActivationType.vvlMitVfHardware)
+            if (container.GetContainerType() == EOsfContainerType.Mobile
+                && order.ActivationType == EActivationType.vvlMitVfHardware)
             {
-                await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + order.selectedPhone.id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                if (order.Articles == null || order.Articles.Count == 0)
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfArticleMissing);
+                }
+
+                var article = order.Articles.First();
+
+                await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + article.Id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+
+                csHardware.PriceInfo.Type = EPriceType.OneTime;
+                csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) / 100;
+                csHardware.Prices = null;
             }
             else if (container.GetContainerType() != EOsfContainerType.Mobile)
             {
                 await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+            }
+            else
+            {
+                csHardware = null;
             }
 
             this.ApplySelection(container.GetContainerType(), product, product.Options);
@@ -811,14 +826,8 @@
                 }
             }
 
-            if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.vvlMitVfHardware)
-            {
+            if(csHardware != null)
                 csOrder.AddHardware(csHardware);
-            }
-            else if (container.GetContainerType() != EOsfContainerType.Mobile)
-            {
-                csOrder.AddHardware(csHardware);
-            }
 
             var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
 

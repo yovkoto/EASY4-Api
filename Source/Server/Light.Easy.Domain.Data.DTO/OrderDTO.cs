@@ -15,6 +15,8 @@
 
     public class OrderDTO : BaseModelContext<Guid>, IContainsError
     {
+        public List<ArticleDTO> Articles { get; set; }
+
         public Guid AvailabilityId { get; set; }
 
         public EActivationType ActivationType { get; set; }
@@ -87,14 +89,12 @@
         /// </summary>
         public object Products { get; set; }
 
-        public bool IsUpdateContract() {
+        public bool IsUpdateContract()
+        {
             return this.BusinessCase == EBusinessCase.tw
                 || this.BusinessCase == EBusinessCase.vvl
                 || this.BusinessCase == EBusinessCase.vvltw;
         }
-
-        [NotMapped]
-        public PhoneInfo selectedPhone { get; set; }
     }
 
     internal class SelectionsConverter : JsonConverter
