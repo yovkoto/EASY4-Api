@@ -184,18 +184,24 @@
                     //todo: handle smarter ... details is object or string
                     try
                     {
-                        response.Error = new ApiError()
+                        try
                         {
+                            response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
 
-                            Detail = new ApiErrorDetail
+                            response.Error.Inner = result.Request;
+                        }
+                        catch
+                        {
+                            response.Error = new ApiError()
                             {
-                                Text = result.Raw
-                            },
-                            Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
-                            Status = Convert.ToInt32(result.StatusCode)
-                        };
-                        //dont try to deserialize the response  - put themem in Raw state
-                        //response.Error = JsonConvert.DeserializeObject<ApiError>(result.Raw);
+                                Detail = new ApiErrorDetail
+                                {
+                                    Text = result.Raw
+                                },
+                                Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
+                                Status = Convert.ToInt32(result.StatusCode)
+                            };
+                        }
 
                         if (response.Data == null)
                         {
@@ -210,7 +216,7 @@
                         // no need to further processing is being stored 
                     }
                 }
-           }
+            }
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToString());
