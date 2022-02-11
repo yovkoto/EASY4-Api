@@ -17,6 +17,8 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
+    using Medallion.Threading.Redis;
+    using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposCheckHostedService : IHostedService
     {
@@ -111,15 +113,34 @@
                                 resp.Save(ms);
                                 ms.Seek(0, SeekOrigin.Begin);
 
+                                IRedisDatabase cacheInternalDb = scope.ServiceProvider.GetRequiredService<IRedisDatabase>();
+
                                 string fileName;
-                                if (hasError)
+                                bool filenameIsUnique = false;
+                                do
                                 {
-                                    fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
+                                    DateTime now = DateTime.Now;
+                                    if (hasError)
+                                    {
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
+                                    }
+                                    else
+                                    {
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
+                                    }
+
+                                    var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
+                                    using var handle = myDistributedLock.TryAcquire();
+                                    if (handle != null)
+                                    {
+                                        filenameIsUnique = true;
+                                    }
+                                    else
+                                    {
+                                        i++;
+                                    }
                                 }
-                                else
-                                {
-                                    fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
-                                }
+                                while (!filenameIsUnique);
 
                                 this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
