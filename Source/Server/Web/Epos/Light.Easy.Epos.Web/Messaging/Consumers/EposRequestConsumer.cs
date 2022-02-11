@@ -9,8 +9,6 @@
     using Domain.Xml.Extensions;
     using System.Collections.Generic;
     using Light.Easy.Domain.Abstractions;
-    using Microsoft.Extensions.Options;
-    using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using System;
@@ -22,15 +20,13 @@
         private readonly IEposClientService eposClientService;
         private readonly ICache cache;
         private readonly IRedisDatabase cacheInternalDb;
-        private readonly EposSettings options;
         private readonly ILogger logger;
 
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, IOptionsMonitor<EposSettings> options, ILogger<EposRequestConsumer> logger)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
             this.cacheInternalDb = cacheInternalDb;
-            this.options = options.CurrentValue;
             this.logger = logger;
         }
 
@@ -87,8 +83,9 @@
                         resp.Save(ms);
                         ms.Seek(0, SeekOrigin.Begin);
 
+                        RedisDistributedLockHandle distributedLockHandle = null;
                         string fileName;
-                        bool filenameIsUnique = false;
+                        int j = 0;
                         do
                         {
                             DateTime now = DateTime.Now;
@@ -98,21 +95,14 @@
                             }
                             else
                             {
-                                fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
+                                fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j}";
                             }
 
                             var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
-                            using var handle = myDistributedLock.TryAcquire();
-                            if (handle != null)
-                            {
-                                filenameIsUnique = true;
-                            }
-                            else
-                            {
-                                i++;
-                            }
+                            distributedLockHandle = await myDistributedLock.TryAcquireAsync();
+                            j++;
                         }
-                        while (!filenameIsUnique);
+                        while (distributedLockHandle == null);
 
                         this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 

@@ -115,8 +115,9 @@
 
                                 IRedisDatabase cacheInternalDb = scope.ServiceProvider.GetRequiredService<IRedisDatabase>();
 
+                                RedisDistributedLockHandle distributedLockHandle = null;
                                 string fileName;
-                                bool filenameIsUnique = false;
+                                int j = 0;
                                 do
                                 {
                                     DateTime now = DateTime.Now;
@@ -126,21 +127,14 @@
                                     }
                                     else
                                     {
-                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j}";
                                     }
 
                                     var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
-                                    using var handle = myDistributedLock.TryAcquire();
-                                    if (handle != null)
-                                    {
-                                        filenameIsUnique = true;
-                                    }
-                                    else
-                                    {
-                                        i++;
-                                    }
+                                    distributedLockHandle = await myDistributedLock.TryAcquireAsync();
+                                    j++;
                                 }
-                                while (!filenameIsUnique);
+                                while (distributedLockHandle == null);
 
                                 this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, InputFileName: 'None', {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
