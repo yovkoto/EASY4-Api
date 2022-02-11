@@ -225,6 +225,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tools.App", "Too
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Epos.OutputConsumerApp", "Web\Epos\Light.Easy.Epos.OutputConsumerApp\Light.Easy.Epos.OutputConsumerApp.csproj", "{DF2C9D4B-8904-4487-A033-578AEC677CEB}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ContractSummary", "ContractSummary", "{2BCA3EE2-0666-4E38-ACA9-52939CED24D0}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.ContractSummary.Domain", "Essentials\ContractSummary\Light.Easy.ContractSummary.Domain\Light.Easy.ContractSummary.Domain.csproj", "{83E6BFD8-CD72-4BB9-8266-45CEE98C6E93}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -559,6 +563,10 @@ Global
 		{DF2C9D4B-8904-4487-A033-578AEC677CEB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DF2C9D4B-8904-4487-A033-578AEC677CEB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DF2C9D4B-8904-4487-A033-578AEC677CEB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83E6BFD8-CD72-4BB9-8266-45CEE98C6E93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83E6BFD8-CD72-4BB9-8266-45CEE98C6E93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83E6BFD8-CD72-4BB9-8266-45CEE98C6E93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83E6BFD8-CD72-4BB9-8266-45CEE98C6E93}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -652,6 +660,8 @@ Global
 		{D064B8D6-324A-4C80-9A28-E782E3AD9A93} = {5FF879BC-3CDB-450D-AEF3-7512FA1FF84B}
 		{E2477714-EB8A-4422-9314-E50532125453} = {B4A3E8FB-0F9D-410A-ABF6-52DF33EA5FB8}
 		{DF2C9D4B-8904-4487-A033-578AEC677CEB} = {F69FAAB7-6EE4-4B05-9E87-53D390608F64}
+		{2BCA3EE2-0666-4E38-ACA9-52939CED24D0} = {B3DF945E-93E3-44F9-A8CD-EFF7C097FBF1}
+		{83E6BFD8-CD72-4BB9-8266-45CEE98C6E93} = {2BCA3EE2-0666-4E38-ACA9-52939CED24D0}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
