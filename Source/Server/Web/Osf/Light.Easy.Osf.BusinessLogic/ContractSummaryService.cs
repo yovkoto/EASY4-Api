@@ -793,7 +793,6 @@
 
                 csHardware.PriceInfo.Type = EPriceType.OneTime;
                 csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) / 100;
-                csHardware.Prices = null;
             }
             else if (container.GetContainerType() != EOsfContainerType.Mobile)
             {
