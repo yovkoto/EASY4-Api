@@ -85,6 +85,7 @@
                         var doc = XDocument.Load(res.Xml);
                         var responses = doc.ChunkDocument();
 
+                        int j = 0;
                         for (int i = 0; i < responses.Count; i++)
                         {
                             var resp = responses[i];
@@ -117,7 +118,7 @@
 
                                 RedisDistributedLockHandle distributedLockHandle = null;
                                 string fileName;
-                                int j = 0;
+
                                 do
                                 {
                                     DateTime now = DateTime.Now;
@@ -127,12 +128,11 @@
                                     }
                                     else
                                     {
-                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j}";
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + ++j}";
                                     }
 
                                     var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
                                     distributedLockHandle = await myDistributedLock.TryAcquireAsync();
-                                    j++;
                                 }
                                 while (distributedLockHandle == null);
 
