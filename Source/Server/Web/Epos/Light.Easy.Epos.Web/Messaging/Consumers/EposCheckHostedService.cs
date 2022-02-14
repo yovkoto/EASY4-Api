@@ -128,7 +128,7 @@
                                     }
                                     else
                                     {
-                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + ++j}";
+                                        fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + j++}";
                                     }
 
                                     var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
