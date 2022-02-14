@@ -13,6 +13,11 @@ namespace Light.Easy.ContractSummary.Domain
     {
         public new List<CsOrder> Orders { get; set; }
 
+        /// <summary>
+        /// If true the customer id will appear on the CS
+        /// </summary>
+        public bool NeedsCustomerId { get; set; }
+
         public CsOrder GetParent()
         {
             if (this.Orders != null)

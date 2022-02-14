@@ -90,7 +90,8 @@
             return res.customerReactionStatusResponse.requestId;
         }
 
-        public async Task<LigDataModel> SendDocumentMobile(cs cs, OperationContextTyped<CsProcess> context)
+        public async Task<LigDataModel> SendDocumentMobile(cs cs,
+            OperationContextTyped<CsProcess> context)
         {
             CsProcess process = context.model as CsProcess;
             CsOrder order = process.Orders[0];
@@ -742,9 +743,6 @@
                     CallbackServiceName = this.callbackUrl,
                 };
 
-                // this.SaveXMLtoBlob(documentRequest.SerializeToXmlString(), EXmlDocumentType.CsRequest, context.model.Id.ToString()); // do not await it else => OperationContext scope disposed out of order exception
-
-                
                 var sh = new SecurityHeaderType()
                 {
                 };
@@ -764,8 +762,6 @@
             SendDocumentResponse1 res = await task;
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
-
-            // this.SaveXMLtoBlob(res.SerializeToXmlString(), EXmlDocumentType.CsResponse, context.model.Id.ToString());
 
             this.logger.LogInformation("Created new Request to LIG");
 
@@ -875,7 +871,8 @@
         bool NeedsCustomerId(CsProcess process)
         {
             if (process.HasActivationTypeOnly(EActivationType.bookService)
-                || process.HasActivationTypeOnly(EActivationType.updateContract))
+                || process.HasActivationTypeOnly(EActivationType.updateContract)
+                || process.NeedsCustomerId)
             {
                 return true;
             }

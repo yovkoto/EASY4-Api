@@ -275,8 +275,6 @@
             // 2022-02-14 sm vf crosselling should be filtered
             process = this.FilterOrders(process);
 
-            List<IEnumerable<ProductDTO>> multiBasketForCrosseling = new List<IEnumerable<ProductDTO>>();
-
             this.result.cs = new cs()
             {
                 ContractSummaryId = process.Id.ToString()
@@ -381,7 +379,11 @@
             // a Vf customer can start crosseliing but it's not a crosseslling 
             if (process.HasBrandOnly(BrandKeys.Vodafone) && process.IsCrossSelling)
             {
+                // no more as crosselling
                 process.IsCrossSelling = false;
+                // but 
+                process.NeedsCustomerId = true;
+
                 process.Orders = process.Orders.Where(x => x.Id != Guid.Empty).ToList();
             }
 
