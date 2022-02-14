@@ -792,7 +792,7 @@
                 await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + article.Id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
 
                 csHardware.PriceInfo.Type = EPriceType.OneTime;
-                csHardware.PriceInfo.OneTimeTotalIncTax = decimal.Parse(article.NetoPrice) / 100;
+                csHardware.PriceInfo.OneTimeTotalIncTax = (decimal.Parse(article.NetoPrice) * (decimal)1.19) / 100;
             }
             else if (container.GetContainerType() != EOsfContainerType.Mobile)
             {

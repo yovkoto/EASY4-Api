@@ -9,24 +9,24 @@
     using Domain.Xml.Extensions;
     using System.Collections.Generic;
     using Light.Easy.Domain.Abstractions;
-    using Microsoft.Extensions.Options;
-    using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using System;
+    using Medallion.Threading.Redis;
+    using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposRequestConsumer : IConsumer<IEposRequestMessage>
     {
         private readonly IEposClientService eposClientService;
         private readonly ICache cache;
-        private readonly EposSettings options;
+        private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IOptionsMonitor<EposSettings> options, ILogger<EposRequestConsumer> logger)
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
-            this.options = options.CurrentValue;
+            this.cacheInternalDb = cacheInternalDb;
             this.logger = logger;
         }
 
@@ -59,7 +59,7 @@
                 var responses = doc.ChunkDocument();
 
                 List<string> respIds = new List<string>();
-
+                int j = 0;
                 for (int i = 0; i < responses.Count; i++)
                 {
                     var resp = responses[i];
@@ -83,15 +83,25 @@
                         resp.Save(ms);
                         ms.Seek(0, SeekOrigin.Begin);
 
+                        RedisDistributedLockHandle distributedLockHandle = null;
                         string fileName;
-                        if (hasError)
+
+                        do
                         {
-                            fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
+                            DateTime now = DateTime.Now;
+                            if (hasError)
+                            {
+                                fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-{orderId}.xml";
+                            }
+                            else
+                            {
+                                fileName = $"{now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i + ++j}";
+                            }
+
+                            var myDistributedLock = new RedisDistributedLock(fileName, cacheInternalDb.Database);
+                            distributedLockHandle = await myDistributedLock.TryAcquireAsync();
                         }
-                        else
-                        {
-                            fileName = $"{DateTime.Now:yyyy-MM-dd-hh-mm-ss}-ResponseRequest.xml.combined.{i}";
-                        }
+                        while (distributedLockHandle == null);
 
                         this.logger.LogDebug($"Response from epos: IsPdf: {res.IsPdf}, HasError: {hasError}, {{OrderId}} {{FileName}} {{Xml}}", orderId, fileName, doc.ToString());
 
