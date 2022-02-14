@@ -872,6 +872,7 @@
         {
             if (process.HasActivationTypeOnly(EActivationType.bookService)
                 || process.HasActivationTypeOnly(EActivationType.updateContract)
+                || process.HasActivationTypeOnly(EActivationType.partnerCardPortation)
                 || process.NeedsCustomerId)
             {
                 return true;
@@ -901,7 +902,7 @@
         }
 
         void ApplyOrderNumber(cs cs,
-            ProcessDTO process = null,
+            CsProcess process = null,
             ConfirmSummaryRequestModel confirm = null)
         {
             foreach (var o in process.Orders)
