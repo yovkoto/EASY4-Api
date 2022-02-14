@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Profiles
 {
     using AutoMapper;
+    using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
@@ -35,7 +36,7 @@
                 .ForMember(dst => dst.Created, src => src.MapFrom(s => s.Created))
                 .ForMember(dst => dst.ArhivedDate, src => src.MapFrom(s => s.ArhivedDate))
                 .ForMember(dst => dst.CallbackDate, src => src.MapFrom(s => s.CallbackDate))
-                .ForMember(dst => dst.Context, src => src.MapFrom(s => JsonConvert.DeserializeObject<OperationContextTyped<ProcessDTO>>(s.Context)))
+                .ForMember(dst => dst.Context, src => src.MapFrom(s => JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(s.Context)))
                 .ForAllOtherMembers(x => x.Ignore());
         }
     }
