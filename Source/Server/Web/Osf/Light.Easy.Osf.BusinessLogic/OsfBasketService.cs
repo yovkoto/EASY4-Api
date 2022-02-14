@@ -274,7 +274,8 @@ namespace Light.Easy.Osf.BusinessLogic
                         Id = ph.Hardware,
                         OsfKey = ph.Hardware,
                     }
-                }
+                },
+                Options = new List<OptionDTO>()
             };
         }
 

@@ -29,6 +29,13 @@ namespace Light.Easy.ContractSummary.Domain
             return all.Count == intype.Count;
         }
 
+        public bool HasBrandOnly(string brand)
+        {
+            var intype = this.Orders.Where(x => x.BrandId == brand).ToList();
+
+            return this.Orders.Count == intype.Count;
+        }
+
         public string GetCustomerId()
         {
             if (this.Customer.Contracts != null && this.Customer.Contracts.Count() > 0 )

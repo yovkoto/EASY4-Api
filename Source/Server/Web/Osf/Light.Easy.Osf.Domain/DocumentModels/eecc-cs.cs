@@ -108,13 +108,30 @@
                 {
                     this.cableField = new CableContractType[0];
                 }
-                    
 
                 //if (this.cableField.Length > 0)
                     Array.Resize(ref this.cableField, this.cableField.Length + 1);
 
                 this.cableField[this.cableField.Length-1] = container as CableContractType;
             }
+        }
+
+        public bool HasContainer(Type type)
+        {
+            if (type == typeof(csMobilePostPaid) && this.MobilePostPaid != null)
+            {
+                return true;
+            }
+            else if (type == typeof(csFixedNet) && this.fixedNetField != null)
+            {
+                return true;
+            }
+            else if (type == typeof(CableContractType) && this.cableField != null)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         public IOsfContainer GetContainer(string brand)

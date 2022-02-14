@@ -272,6 +272,9 @@
             // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
             this.SplitCable(ref process);
 
+            // 2022-02-14 sm vf crosselling should be filtered
+            process = this.FilterOrders(process);
+
             List<IEnumerable<ProductDTO>> multiBasketForCrosseling = new List<IEnumerable<ProductDTO>>();
 
             this.result.cs = new cs()
@@ -281,7 +284,7 @@
 
             this.basket = (await this.basketService.Prepare(context)).ToList();
 
-            foreach (var order in process.Orders)
+            foreach (var order in process.Orders.OrderBy(x => x.Id))
             {
                 var temp = this.basket.Where(x => x.Key == order.Id).FirstOrDefault();
 
@@ -372,6 +375,18 @@
 
         //    this.ApplyCustomerType(data.communicationOrder, order);
         //}
+
+        CsProcess FilterOrders(CsProcess process)
+        {
+            // a Vf customer can start crosseliing but it's not a crosseslling 
+            if (process.HasBrandOnly(BrandKeys.Vodafone) && process.IsCrossSelling)
+            {
+                process.IsCrossSelling = false;
+                process.Orders = process.Orders.Where(x => x.Id != Guid.Empty).ToList();
+            }
+
+            return process;
+        }
 
         void SplitCable(ref CsProcess process)
         {
