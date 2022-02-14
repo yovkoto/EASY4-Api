@@ -98,6 +98,7 @@
 
                     public static string OsfParentMissing = "7x0600021-400";
                     public static string OsfArticleMissing = "7x0600022-400";
+                    public static string OsfInstalledbaseNoProduct = "7x0600023-500";
                 }
 
                 public static class Otelo

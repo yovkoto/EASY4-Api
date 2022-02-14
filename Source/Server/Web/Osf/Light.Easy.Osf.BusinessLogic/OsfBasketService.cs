@@ -1,7 +1,9 @@
 ﻿using Light.Easy.ContractSummary.Domain;
+using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
+using Light.Easy.Domain.Shared.Brand;
 using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Customer;
@@ -76,7 +78,7 @@ namespace Light.Easy.Osf.BusinessLogic
                         ||
                         (o.Id != Guid.Empty && this.NeedsInstalled(o)) 
                     )
-                    this.AppendFromInstalled(product, this.customerData);
+                    this.AppendFromInstalled(ref product, this.customerData);
 
                 this.MapServices(product, this.customerData);
 
@@ -231,18 +233,49 @@ namespace Light.Easy.Osf.BusinessLogic
             return false;
         }
 
-        void AppendFromInstalled(ProductDTO product, CustomerResultModel crm)
+        void AppendFromInstalled(ref ProductDTO product, CustomerResultModel crm)
         {
+            var bookedProduct = crm.ProductInventory.products
+                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff)
+                .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
+                .FirstOrDefault();
+
+            if (bookedProduct == null)
+                throw new Exception(ErrorCodes.Container.Osf.OsfInstalledbaseNoProduct);
+
             var booked = crm.ProductInventory.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Option)
                 .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
                 .ToList();
+
+            if (product == null)
+            {
+                product = this.ProductDTOFromInstalled(bookedProduct);
+            }
 
             foreach (var b in booked)
             {
                 if(!product.HasOption(b.productOffering.id))
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
             }
+        }
+
+        ProductDTO ProductDTOFromInstalled(Domain.InstalledBaseModels.Product product)
+        {
+            var ph = VodafoneProductHardware.Parse(product.productOffering.id);
+
+            return new ProductDTO()
+            {
+                Id = ph.Id,
+                OsfKey = ph.Id,
+                Hardware = new List<HardwareDTO>()
+                { 
+                    new HardwareDTO() {
+                        Id = ph.Hardware,
+                        OsfKey = ph.Hardware,
+                    }
+                }
+            };
         }
 
         void AppendFromParent(CsOrder order, CsProcess process) {
