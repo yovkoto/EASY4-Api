@@ -747,7 +747,7 @@
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetContractTypeTariff : FixedNetProductType, IOsfProduct
+    public partial class FixedNetContractTypeTariff : FixedNetProductType, IOsfProduct, IOsfTariff
     {
         private FixedNetProductType[] optionField;
 
@@ -798,7 +798,7 @@
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
-    public partial class FixedNetProductType : ProductType, IOsfOption, IOsfBandwidth, IOsfTariff
+    public partial class FixedNetProductType : ProductType, IOsfOption, IOsfBandwidth
     {
         private FixedNetProductTypeBandwidth bandwidthField;
 

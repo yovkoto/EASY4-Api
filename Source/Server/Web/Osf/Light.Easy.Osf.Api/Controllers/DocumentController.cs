@@ -140,7 +140,7 @@
             {
                 output = await this.ligService.SendDocumentCable(res.cs, context);
             }
-            else 
+            else
             {
                 output = await this.ligService.SendDocumentMulti(res.cs, context);
             }

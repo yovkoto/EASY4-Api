@@ -915,7 +915,7 @@
                 {
                     System.Diagnostics.Trace.WriteLine(e);
 
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, e);
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.TargetId);
                 }
             }
 
@@ -1753,6 +1753,14 @@
                     if (container.GetContainerType() == EOsfContainerType.Mobile && pcat.Maf == 0 && pcat.MafDiscount > 0)
                     {
                         i.Prices = new PriceArray(runtime, -Math.Abs(pcat.MafDiscount));
+                    }
+
+                    // 2021-02-14 sm dsl regio
+                    if (container.GetContainerType() == EOsfContainerType.Fixed && pcat.Maf > 0)
+                    {
+                        i.PriceInfo.OneTimeTotalIncTax = null;
+                        i.PriceInfo.Type = EPriceType.Monthly;
+                        i.Prices = new PriceArray(runtime, pcat.Maf);
                     }
                 }
 

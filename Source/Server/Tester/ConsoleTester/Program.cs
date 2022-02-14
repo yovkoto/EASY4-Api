@@ -142,6 +142,10 @@
                        {
                            await serviceProvider.GetRequiredService<WebLogTester>().Run1();
                        }
+                       else if (s == "cs")
+                       {
+                           await serviceProvider.GetRequiredService<CsTester>().Run();
+                       }
                        else if (s == "token")
                        {
                            Console.WriteLine(EasyPrincipal.GetToken(EasyPrincipal.GetSystem()));
