@@ -6,6 +6,7 @@ using System.Text;
 using System.Linq;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Data;
+using System.Threading.Tasks;
 
 namespace ConsoleTester
 {
@@ -18,7 +19,7 @@ namespace ConsoleTester
             this.config = config;
         }
 
-        public void Run()
+        public async Task Run()
         {
             using (var epm = new EpmDbContext(this.config))
             {
