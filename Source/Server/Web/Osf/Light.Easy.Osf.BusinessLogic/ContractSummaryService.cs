@@ -272,7 +272,7 @@
             // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
             this.SplitCable(ref process);
 
-            // 2022-02-14 sm vf crosselling should be filtered
+            // 2022-02-14 sm vf crosselling should be filtered - in case vf-vf
             process = this.FilterOrders(process);
 
             this.result.cs = new cs()

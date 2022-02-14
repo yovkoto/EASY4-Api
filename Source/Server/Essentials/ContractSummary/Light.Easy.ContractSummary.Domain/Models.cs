@@ -6,6 +6,7 @@ using System.Text;
 using System.Linq;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.ContractSummary.Domain
 {
@@ -61,6 +62,14 @@ namespace Light.Easy.ContractSummary.Domain
     public class CsOrder : OrderDTO
     {
         public new CsTree Selection { get; set; }
+
+        public bool IsCableUnity
+        {
+            get
+            {
+                return this.BrandId == BrandKeys.Cable || this.BrandId == BrandKeys.Unity;
+            }
+        }
     }
 
     public class CsTree : Tree

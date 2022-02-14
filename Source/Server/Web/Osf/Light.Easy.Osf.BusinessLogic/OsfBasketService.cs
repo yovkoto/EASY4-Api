@@ -144,6 +144,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
         async Task RemoveServices(ProductDTO product, CsOrder order)
         {
+            // 2022-02-14 sm no need for these brands
+            if (order.BrandId == BrandKeys.Cable || order.BrandId == BrandKeys.Unity)
+                return;
+
             // new dummy with tariff etc
             CsOrder dummy = new CsOrder();
 
@@ -291,6 +295,12 @@ namespace Light.Easy.Osf.BusinessLogic
 
         async Task<ProductDTO> LoadOsfKeys(CsOrder order)
         {
+            // 2022-02-14 sm cable&unity are being directly transformed to ProductDTO
+            if (order.IsCableUnity)
+            {
+                return await this.LoadOsfKeysCable(order);
+            }
+
             var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
 
             using (var request = client.Create(new
@@ -302,6 +312,54 @@ namespace Light.Easy.Osf.BusinessLogic
                 var response = await request.GetResponse<ILoadBasketResponse>();
 
                 return response.Message.Products != null ? response.Message.Products[0] : null;
+            }
+        }
+
+        /// <summary>
+        /// Will map a cable order with pcat
+        /// </summary>
+        /// <param name="order"></param>
+        /// <returns></returns>
+        async Task<ProductDTO> LoadOsfKeysCable(CsOrder order)
+        {
+            ProductDTO product = new ProductDTO()
+            {
+                Id = order.Selection.Children[0].Id,
+                OsfKey = order.Selection.Children[0].OsfKey,
+                Hardware = new List<HardwareDTO>(),
+                Options = new List<OptionDTO>()
+            };
+
+            await this.AddOsfKeysCable(product, order.Selection.Children[0].Children);
+
+            return product;
+        }
+
+        async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
+        {
+            foreach (var c in children)
+            {
+                // 2022-02-14 sm rufnummerneuvergabe without osfkey
+                if (string.IsNullOrEmpty(c.OsfKey))
+                    continue;
+
+                var pc = await this.pcatService.GetProductAsync(c.OsfKey);
+
+                if (pc == null)
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfPcatNoProduct);
+                else
+                {
+                    // todo: move to some enum - strings are stupid
+                    if (pc.PackageSubtypeId.ToLower() == "hardware")
+                        product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
+                    else
+                        product.Options.Add(new OptionDTO() { Id = c.Id, OsfKey = c.OsfKey });
+
+                    if (c.Children != null && c.Children.Count > 0)
+                    {
+                        await this.AddOsfKeysCable(product, c.Children);
+                    }
+                }
             }
         }
     }
