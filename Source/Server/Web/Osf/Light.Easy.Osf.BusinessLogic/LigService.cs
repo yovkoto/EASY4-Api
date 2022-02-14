@@ -873,6 +873,7 @@
             if (process.HasActivationTypeOnly(EActivationType.bookService)
                 || process.HasActivationTypeOnly(EActivationType.updateContract)
                 || process.HasActivationTypeOnly(EActivationType.partnerCardPortation)
+                || process.HasActivationTypeOnly(EActivationType.partnerCard)
                 || process.NeedsCustomerId)
             {
                 return true;
