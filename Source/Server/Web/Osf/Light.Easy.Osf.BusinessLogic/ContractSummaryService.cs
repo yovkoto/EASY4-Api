@@ -67,7 +67,7 @@
         private readonly IOsfBasketService basketService;
 
         public ContractSummaryService(IPCatService pcatService,
-            ICache cache, 
+            ICache cache,
             ILigService ligService,
             ILogger<ContractSummaryService> logger, 
             IHttpHelperService httpHelperService,
@@ -964,7 +964,7 @@
         /// <param name="product"></param>
         /// <param name="options"></param>
         private void ApplySelection(EOsfContainerType type,
-            ProductDTO product, 
+            ProductDTO product,
             IEnumerable<OptionDTO> options) {
             if (type != EOsfContainerType.Cable)
                 return;
@@ -1074,7 +1074,7 @@
             IOsfOrder order,
             IOsfProduct product,
             OsfPropertyMap map)
-        { 
+        {
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
             var target = this.pcatService.GetProductAsync(map.TargetId).Result;
 

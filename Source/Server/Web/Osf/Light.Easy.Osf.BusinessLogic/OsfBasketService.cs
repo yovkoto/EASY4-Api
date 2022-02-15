@@ -1,4 +1,5 @@
 ﻿using Light.Easy.ContractSummary.Domain;
+using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
@@ -24,20 +25,26 @@ namespace Light.Easy.Osf.BusinessLogic
         private readonly IBus bus;
         private readonly IOsfCustomerService customerService;
         private readonly IPCatService pcatService;
+        private readonly ICache cache;
 
         OperationContext context;
         CustomerResultModel customerData;
+        ContainerCache containerCache;
 
         public OsfBasketService(IBus bus,
             IOsfCustomerService customerService,
-            IPCatService pcatService)
+            IPCatService pcatService,
+            ICache cache)
         {
             this.bus = bus;
             this.customerService = customerService;
             this.pcatService = pcatService;
+            this.cache = cache;
+
+            this.containerCache = new ContainerCache(this.cache);
         }
 
-        public async Task<IEnumerable<KeyValuePair<Guid,ProductDTO>>> Prepare(OperationContext context)
+        public async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Prepare(OperationContext context)
         {
             this.context = context;
 
@@ -50,7 +57,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
         async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()
         {
-            List<KeyValuePair<Guid,ProductDTO>> result = new List<KeyValuePair<Guid, ProductDTO>>();
+            List<KeyValuePair<Guid, ProductDTO>> result = new List<KeyValuePair<Guid, ProductDTO>>();
 
             var model = this.context.Model as CsProcess;
 
@@ -69,14 +76,14 @@ namespace Light.Easy.Osf.BusinessLogic
                 // for parent only - unable to load from epm so get it from installed
                 if (o.Id == Guid.Empty && product == null)
                     product = await this.GetBookedFromInstalled(this.customerData);
-                    
+
                 // append services from installed
                 // - cross selling -> add to parent
                 // - normal -> add to current
                 if (
                         (model.IsCrossSelling && o.Id == Guid.Empty && this.NeedsInstalled(o))
                         ||
-                        (o.Id != Guid.Empty && this.NeedsInstalled(o)) 
+                        (o.Id != Guid.Empty && this.NeedsInstalled(o))
                     )
                     this.AppendFromInstalled(ref product, this.customerData);
 
@@ -110,13 +117,13 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff).First();
 
-            if (p.productOffering.id.EndsWith("OS"))
+            if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
             {
                 result.Id = result.OsfKey = p.productOffering.id.Substring(0, p.productOffering.id.Length - 2);
                 result.Hardware = new List<HardwareDTO>() { 
                     new HardwareDTO() {
-                        Id = "OS",
-                        OsfKey = "OS"
+                        Id = VodafoneProductHardware.NoHardware,
+                        OsfKey = VodafoneProductHardware.NoHardware
                     }
                 };
             }
@@ -133,7 +140,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
             foreach (var o in suitable.Where(x => x.ProductCategory != Domain.InstalledBaseModels.EProductCategory.Tariff))
             {
-                result.Options.Add(new OptionDTO() { 
+                result.Options.Add(new OptionDTO()
+                {
                     Id = o.productOffering.id,
                     OsfKey = o.productOffering.id
                 });
@@ -337,6 +345,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
         async Task AddOsfKeysCable(ProductDTO product, List<CsTree> children)
         {
+            var hw = this.containerCache.Hardware.Select(x => x.Id).ToList();
+
             foreach (var c in children)
             {
                 // 2022-02-14 sm rufnummerneuvergabe without osfkey
@@ -350,7 +360,9 @@ namespace Light.Easy.Osf.BusinessLogic
                 else
                 {
                     // todo: move to some enum - strings are stupid
-                    if (pc.PackageSubtypeId.ToLower() == "hardware")
+                    // 2022-02-15 sm -> PCAT not reliable, wlan_vodafone_station_gratis delivered als Option
+                    // if (pc.PackageSubtypeId.ToLower() == "hardware")
+                    if(hw.Contains(c.Id))
                         product.Hardware.Add(new HardwareDTO() { Id = c.Id, OsfKey = c.OsfKey });
                     else
                         product.Options.Add(new OptionDTO() { Id = c.Id, OsfKey = c.OsfKey });

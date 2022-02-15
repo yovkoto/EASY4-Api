@@ -39,11 +39,11 @@ namespace Light.Easy.Osf.BusinessLogic
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
         {
 #if DEBUG
-            string f = "f:\\cs.json";
-            if (File.Exists(f))
-            {
-                return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
-            }
+            //string f = "f:\\cs.json";
+            //if (File.Exists(f))
+            //{
+            //    return JsonConvert.DeserializeObject<CustomerResultModel>(File.ReadAllText(f));
+            //}
 #endif 
             var customer = context.Model as CustomerDTO;
 
