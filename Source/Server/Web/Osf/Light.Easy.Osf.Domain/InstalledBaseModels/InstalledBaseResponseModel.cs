@@ -140,14 +140,17 @@
     }
 
     public enum EProductCategory
-    { 
+    {
         undefined = 0,
-        Tariff = 1,
-        Option = 2,
-        Promotion = 3,
-        FN_Option = 4
+        Tariff,
+        Option,
+        Promotion,
+        FN_Option,
+        Discount,
+        access_technology,
+        Goody,
+        Hardware
     }
-
 
     public class ProductInventory
     {

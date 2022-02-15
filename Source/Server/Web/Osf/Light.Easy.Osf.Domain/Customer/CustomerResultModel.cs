@@ -6,6 +6,9 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Linq;
+using Light.Easy.Domain.Shared.Brand;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Osf.Domain.Customer
 {
@@ -17,10 +20,12 @@ namespace Light.Easy.Osf.Domain.Customer
 
         public string Msisdn { get; set; }
 
+        public string BrandId { get; set; }
+
         [JsonIgnore]
         public ProductInventory ProductInventory { get; set; }
 
-        public List<ProductDTO> Product { get; set; }
+        public List<ProductDTO> Products { get; set; }
 
         public void SetInventory(ProductInventory value)
         {
@@ -31,10 +36,74 @@ namespace Light.Easy.Osf.Domain.Customer
 
         void ParseInventory()
         {
-            foreach (var p in this.ProductInventory.products)
-            { 
-                
+            this.Products = new List<ProductDTO>();
+
+            var pi = this.ProductInventory.products
+                .Where(x => x.ProductCategory == EProductCategory.Tariff)
+                .FirstOrDefault();
+
+            ProductDTO product = null;
+
+            if (this.BrandId == BrandKeys.Vodafone)
+            {
+                VodafoneProductHardware ph = VodafoneProductHardware.Parse(pi.id);
+
+                product = new ProductDTO()
+                {
+                    Id = ph.Id,
+                    OsfKey = pi.productOffering.id,
+                    Hardware = new List<HardwareDTO>() {
+                        new HardwareDTO() {
+                            Id = ph.Hardware
+                        }
+                    },
+                    Options = new List<OptionDTO>()
+                };
             }
+            else
+            {
+                product = new ProductDTO()
+                {
+                    Id = pi.id,
+                    OsfKey = pi.productOffering.id,
+                    Name = pi.name,
+                    Hardware = new List<HardwareDTO>(),
+                    Options = new List<OptionDTO>()
+                };
+
+                var hw = this.ProductInventory.products
+                    .Where(x => x.ProductCategory == EProductCategory.Hardware)
+                    .ToList();
+
+                if(hw != null)
+                    foreach (var h in hw)
+                    {
+                        product.Hardware.Add(new HardwareDTO() {
+                            Id = h.id,
+                            OsfKey = h.productOffering != null ? h.productOffering.id : h.id,
+                            Name = h.name,
+                        });
+                    }
+
+            }
+
+            foreach (var o in this.ProductInventory.products)
+            {
+                if (o.ProductCategory == EProductCategory.Tariff || o.ProductCategory == EProductCategory.Hardware)
+                    continue;
+                else
+                {
+                    product.Options.Add(new OptionDTO()
+                    {
+                        Id = o.id,
+                        OsfKey = o.productOffering != null ? o.productOffering.id : o.id,
+                        Name = o.name,
+                    });
+                }
+            }
+
+            if(product != null)
+                this.Products.Add(product);
         }
     }
 }

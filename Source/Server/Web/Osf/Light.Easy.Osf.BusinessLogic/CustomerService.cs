@@ -59,7 +59,8 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             CustomerResultModel result = new CustomerResultModel()
             {
-                Msisdn = MsisdnHelper.ToGermanMsisdn(model.Contracts[0].Msisdn)
+                Msisdn = MsisdnHelper.ToGermanMsisdn(model.Contracts[0].Msisdn),
+                BrandId = brand
             };
 
             CustomerRequestModel modelCS = new CustomerRequestModel()
