@@ -144,11 +144,11 @@ namespace Light.Easy.Osf.BusinessLogic
 
                     if (brand != null && brand == BrandKeys.Dsl)
                     {
-                        model.ProductInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL);
+                        model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL));
                     }
                     else
                     {
-                        model.ProductInventory = respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid);
+                        model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid));
                     }
                 }
             }

@@ -57,7 +57,9 @@
 
             ContractSummaryModel res = csCache.RequestToLig.ToContractSummaryModel();
 
-            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, res.communicationOrder, res.cs,
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, 
+                res.communicationOrder, 
+                res.cs,
                 csCache.Context,
                 context.model);
 

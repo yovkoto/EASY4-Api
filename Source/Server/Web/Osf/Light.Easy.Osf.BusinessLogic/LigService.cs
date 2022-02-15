@@ -910,7 +910,8 @@
             {
                 var confirmation = confirm.Orders.Where(x => x.OrderId == o.Id).FirstOrDefault();
 
-                if (confirmation == null)
+                // parent orders can be not present in the confirmation
+                if (confirmation == null && o.Id != Guid.Empty)
                     throw new EasyException(ErrorCodes.Container.Osf.OsfContractSummaryConfirmationMissing);
 
                 var container = cs.GetContainer(o.BrandId);
