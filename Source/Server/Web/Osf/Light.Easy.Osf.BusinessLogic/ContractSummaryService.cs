@@ -570,7 +570,7 @@
 
                 contracts.ForEach(x =>
                 {
-                    if (x.ToList()[0].BrandKey == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.updateContract)
+                    if (x.ToList()[0].BrandId == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.updateContract)
                     {
                         List<ProductDTO> basketExistingContract = x.ToList();
                         ProductDTO product = basketExistingContract[0]; // for now it always will be one product existing
@@ -593,7 +593,7 @@
 
                         containers.Add(container);
                     }
-                    else if (x.ToList()[0].BrandKey == BrandKeys.Dsl && x.ToList()[0].ActivationType == EActivationType.actDefault)
+                    else if (x.ToList()[0].BrandId == BrandKeys.Dsl && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
                         List<ProductDTO> basketExistingContract = x.ToList();
                         ProductDTO product = basketExistingContract[0]; // for now dsl does not offer multiple product select
@@ -625,12 +625,12 @@
 
                         containers.Add(container);
                     }
-                    else if (x.ToList()[0].BrandKey == BrandKeys.Cable && x.ToList()[0].ActivationType == EActivationType.actDefault)
+                    else if (x.ToList()[0].BrandId == BrandKeys.Cable && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     { //for now in this case where we do crosseling  kabel multibasekt case will not be possible cuz we will limit the GK UI
                       // maybe in the future kabel multibcase should have the kip product as a third separated element
 
                     }
-                    else if (x.ToList()[0].BrandKey == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.actDefault)
+                    else if (x.ToList()[0].BrandId == BrandKeys.Vodafone && x.ToList()[0].ActivationType == EActivationType.actDefault)
                     {
 
                     }

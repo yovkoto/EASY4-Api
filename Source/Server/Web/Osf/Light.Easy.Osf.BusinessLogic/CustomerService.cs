@@ -143,6 +143,9 @@ namespace Light.Easy.Osf.BusinessLogic
 
                     var productInventory = new ProductInventory();
 
+                    model.SetInventory(respModel.productInventory.ToList());
+
+                    /*
                     if (brand != null && brand == BrandKeys.Dsl)
                     {
                         model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL));
@@ -151,6 +154,7 @@ namespace Light.Easy.Osf.BusinessLogic
                     {
                         model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid));
                     }
+                    */
                 }
             }
         }

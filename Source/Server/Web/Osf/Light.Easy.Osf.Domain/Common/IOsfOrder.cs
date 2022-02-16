@@ -4,6 +4,7 @@
     using Light.Easy.Osf.Domain.DocumentModels;
     using System;
     using System.Collections.Generic;
+    using static Light.Easy.Domain.Common.Constants;
 
     public enum EOsfContainerType
     { 
@@ -148,6 +149,16 @@
         public static string KabelTV = "Cable_TV";
         public static string KabelIndep = "Cable_Independent";
         public static string DSL = "Fixed";
+
+        public static string GetBrandId(string productLine)
+        {
+            if (productLine == MobilePostpaid || productLine == MobilePrepaid)
+                return BrandKeys.Vodafone;
+            else if (productLine == KabelKIP || productLine == KabelTV || productLine == KabelIndep)
+                return BrandKeys.Cable;
+            else
+                return BrandKeys.Dsl;
+        }
     }
 
     public class OSFProductInventoryCategory

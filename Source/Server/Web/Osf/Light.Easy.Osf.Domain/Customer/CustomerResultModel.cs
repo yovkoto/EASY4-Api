@@ -9,6 +9,8 @@ using System.Text;
 using System.Linq;
 using Light.Easy.Domain.Shared.Brand;
 using static Light.Easy.Domain.Common.Constants;
+using Light.Easy.Osf.Domain.Common;
+using Light.Easy.Domain.Common.Utils;
 
 namespace Light.Easy.Osf.Domain.Customer
 {
@@ -23,22 +25,23 @@ namespace Light.Easy.Osf.Domain.Customer
         public string BrandId { get; set; }
 
         [JsonIgnore]
-        public ProductInventory ProductInventory { get; set; }
+        public List<ProductInventory> ProductInventory { get; set; }
 
         public List<ProductDTO> Products { get; set; }
 
-        public void SetInventory(ProductInventory value)
+        public void SetInventory(List<ProductInventory> value)
         {
             this.ProductInventory = value;
 
-            this.ParseInventory();
-        }
-
-        void ParseInventory()
-        {
             this.Products = new List<ProductDTO>();
 
-            var pi = this.ProductInventory.products
+            foreach(var p in this.ProductInventory)
+                this.ParseInventory(p);
+        }
+
+        void ParseInventory(ProductInventory current)
+        {
+            var pi = current.products
                 .Where(x => x.ProductCategory == EProductCategory.Tariff)
                 .FirstOrDefault();
 
@@ -51,6 +54,7 @@ namespace Light.Easy.Osf.Domain.Customer
                 product = new ProductDTO()
                 {
                     Id = ph.Id,
+                    BrandId = OSFBookedContractCategory.GetBrandId(current.productLineCategory),
                     OsfKey = pi.productOffering.id,
                     Hardware = new List<HardwareDTO>() {
                         new HardwareDTO() {
@@ -71,7 +75,7 @@ namespace Light.Easy.Osf.Domain.Customer
                     Options = new List<OptionDTO>()
                 };
 
-                var hw = this.ProductInventory.products
+                var hw = current.products
                     .Where(x => x.ProductCategory == EProductCategory.Hardware)
                     .ToList();
 
@@ -87,7 +91,9 @@ namespace Light.Easy.Osf.Domain.Customer
 
             }
 
-            foreach (var o in this.ProductInventory.products)
+            product.Msisdn = current.id;
+
+            foreach (var o in current.products)
             {
                 if (o.ProductCategory == EProductCategory.Tariff || o.ProductCategory == EProductCategory.Hardware)
                     continue;
@@ -104,6 +110,13 @@ namespace Light.Easy.Osf.Domain.Customer
 
             if(product != null)
                 this.Products.Add(product);
+        }
+
+        public ProductInventory GetCurrentProduct()
+        {
+            return this.ProductInventory
+                .Where(x => MsisdnHelper.ToGermanMsisdn(x.id) == this.Msisdn)
+                .FirstOrDefault();
         }
     }
 }

@@ -113,7 +113,9 @@ namespace Light.Easy.Osf.BusinessLogic
                 Options = new List<OptionDTO>()
             };
 
-            var suitable = crm.ProductInventory.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
+            var current = crm.GetCurrentProduct();
+
+            var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
             var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff).First();
 
@@ -211,7 +213,9 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             if (crm == null || crm.ProductInventory == null) return;
 
-            var suitable = crm.ProductInventory.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
+            var current = crm.GetCurrentProduct();
+
+            var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
             foreach (var o in product.Options)
             {
@@ -247,7 +251,9 @@ namespace Light.Easy.Osf.BusinessLogic
 
         void AppendFromInstalled(ref ProductDTO product, CustomerResultModel crm)
         {
-            var bookedProduct = crm.ProductInventory.products
+            var current = crm.GetCurrentProduct();
+
+            var bookedProduct = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff)
                 .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
                 .FirstOrDefault();
@@ -255,7 +261,7 @@ namespace Light.Easy.Osf.BusinessLogic
             if (bookedProduct == null)
                 throw new Exception(ErrorCodes.Container.Osf.OsfInstalledbaseNoProduct);
 
-            var booked = crm.ProductInventory.products
+            var booked = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Option)
                 .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
                 .ToList();
