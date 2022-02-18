@@ -914,6 +914,10 @@
                 if (confirmation == null && o.Id != Guid.Empty)
                     throw new EasyException(ErrorCodes.Container.Osf.OsfContractSummaryConfirmationMissing);
 
+                // parent orders no confirm
+                if (confirmation == null && o.Id == Guid.Empty)
+                    continue;
+
                 var container = cs.GetContainer(o.BrandId);
 
                 container.OrderNumber = confirmation.OrderNumber;

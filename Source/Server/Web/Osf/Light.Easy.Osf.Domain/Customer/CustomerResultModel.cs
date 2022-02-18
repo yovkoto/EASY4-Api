@@ -91,7 +91,7 @@ namespace Light.Easy.Osf.Domain.Customer
 
             }
 
-            product.Msisdn = current.id;
+            product.Msisdn = MsisdnHelper.ToGermanMsisdn(current.id);
 
             foreach (var o in current.products)
             {
