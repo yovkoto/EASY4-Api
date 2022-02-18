@@ -876,7 +876,7 @@
             IOsfOrder csOrder,
             IOsfProduct csProduct)
         {
-            var mapsAll = this.FilterMaps(product);
+            var mapsAll = this.FilterMaps(product, order.BrandId);
 
             var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
 
@@ -952,9 +952,85 @@
         /// </summary>
         /// <param name="parent"></param>
         /// <returns></returns>
-        List<OsfPropertyMap> FilterMaps(ProductDTO parent)
+        List<OsfPropertyMap> FilterMaps(ProductDTO parent, string brand)
         {
-            return this.containerCache.Maps;
+
+            Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseek = null;
+            fseek = x =>
+            this.containerCache.Maps.Where(pc => pc.TargetId == x.First().SourceId).ToList();
+
+            Func<List<OsfPropertyMap>, List<OsfPropertyMap>> frecur = null;
+            frecur = x =>
+            {
+                var mnp = new List<OsfPropertyMap>();
+                while (x.Count != 0)
+                {
+                    x = fseek(x);
+                    if (x.Count() == 0)
+                    {
+                        return mnp;
+                    }
+                    mnp.AddRange(x);
+                }
+                return mnp;
+            };
+
+
+            var listP = new List<ProductDTO>();
+            listP.Add(parent);
+
+            if (brand == BrandKeys.Vodafone)//for hardware and product together in osfPropertyMaps
+            {
+                var keyPH = parent.OsfKey + parent.Hardware.First().OsfKey;
+                listP.First().OsfKey = keyPH;
+                var j = (from m in this.containerCache.Maps
+                         join p in listP on m.TargetId equals p.OsfKey into g
+                         from result in g.DefaultIfEmpty()
+                         join o in parent.Options on m.TargetId equals o.OsfKey into gg
+                         from result1 in gg.DefaultIfEmpty()
+                         select new
+                         {
+                             maps = m,
+                             Pr = (result != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                             Op = (result1 != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                         })
+                         .Where(x => x.Pr != null || x.Op != null)
+                         .ToList();
+
+                var maps = j.Select(s => s.maps).ToList();
+                var opDtoRecursive = j.Where(x => x.Op != null).SelectMany(s => s.Op).ToList();
+                var opProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
+                maps.AddRange(opDtoRecursive);
+                maps.AddRange(opProductRecursive);
+                return maps;
+            }
+            else
+            {
+
+                var j = (from m in this.containerCache.Maps
+                         join p in listP on m.TargetId equals p.OsfKey into g
+                         from result in g.DefaultIfEmpty()
+                         join o in parent.Options on m.TargetId equals o.OsfKey into gg
+                         from result1 in gg.DefaultIfEmpty()
+                         join h in parent.Hardware on m.TargetId equals h.OsfKey into ggg
+                         from result2 in ggg.DefaultIfEmpty()
+                         select new
+                         {
+                             maps = m,
+                             Pr = (result != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                             Op = (result1 != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                             Hw = result2
+                         })
+                         .Where(x => x.Pr != null || x.Op != null || x.Hw != null)
+                         .ToList();
+
+                var maps = j.Select(s => s.maps).ToList();
+                var opDtoRecursive = j.Where(x => x.Op != null).SelectMany(s => s.Op).ToList();
+                var opProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
+                maps.AddRange(opDtoRecursive);
+                maps.AddRange(opProductRecursive);
+                return maps;
+            }
         }
 
         /// <summary>
