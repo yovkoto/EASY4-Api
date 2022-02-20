@@ -954,6 +954,7 @@
         /// <returns></returns>
         List<OsfPropertyMap> FilterMaps(ProductDTO parent, string brand)
         {
+            return this.containerCache.Maps;
 
             Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseek = null;
             fseek = x =>
@@ -974,7 +975,6 @@
                 }
                 return mnp;
             };
-
 
             var listP = new List<ProductDTO>();
             listP.Add(parent);
@@ -1002,11 +1002,11 @@
                 var opProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
                 maps.AddRange(opDtoRecursive);
                 maps.AddRange(opProductRecursive);
+                maps.AddRange(this.containerCache.Maps.Where(x=>x.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected));
                 return maps;
             }
             else
             {
-
                 var j = (from m in this.containerCache.Maps
                          join p in listP on m.TargetId equals p.OsfKey into g
                          from result in g.DefaultIfEmpty()
