@@ -49,7 +49,9 @@ spec:
             timeoutSeconds: 10
         ports:
          - containerPort: 6379
-        resources: {}
+        resources:
+          requests:
+            memory: "4Gi"
       restartPolicy: Always
       volumes:
           - name: static-data
