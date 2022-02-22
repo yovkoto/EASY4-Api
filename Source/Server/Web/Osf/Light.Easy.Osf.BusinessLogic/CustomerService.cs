@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Domain.Common.Extensions;
 using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Security;
+using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Common;
@@ -48,6 +49,9 @@ namespace Light.Easy.Osf.BusinessLogic
             var customer = context.Model as CustomerDTO;
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
+
+            if (string.IsNullOrEmpty(res.CustomerId))
+                throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
 
             await this.LoadProducts(brand, res);
 
