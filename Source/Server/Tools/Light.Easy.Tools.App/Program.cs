@@ -16,14 +16,14 @@
 #if DEBUG
                 if (args.Length == 0)
                 {
-                    args = new string[]
-                    {
-                        "SyncContractSumsTask",
-                        "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=!!As2345;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;",
-                        @"C:\Users\KRASTANP\Desktop\cs-exported2\",
-                        "0",
-                        "true"
-                    };
+                    //args = new string[]
+                    //{
+                    //    "SyncContractSumsTask",
+                    //    "Server=tcp:easy4-srv.database.windows.net,1433;Initial Catalog=easy4_test;Persist Security Info=False;User ID=easy4_admin;Password=!!As2345;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;",
+                    //    @"C:\Users\KRASTANP\Desktop\cs-exported2\",
+                    //    "0",
+                    //    "true"
+                    //};
                 }
 #endif
                 Log.Logger = new LoggerConfiguration()

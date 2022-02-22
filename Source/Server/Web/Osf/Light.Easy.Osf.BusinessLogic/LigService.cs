@@ -36,6 +36,7 @@
     using Microsoft.EntityFrameworkCore;
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
 
     internal class LigService : ILigService
     {
@@ -439,28 +440,32 @@
                 var savedId = response.Message.Id;
 
                 //return "";
-                ContractSummaryCache csCache = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
+                //ContractSummaryCache csEntity = await this.cache.GetObjectAsync<ContractSummaryCache>(new ContractSummaryCache(contractSummaryId).Key);
 
-                if (csCache == null)
+                var csEntity = await this.contractSummaryRepository.GetByKey(contractSummaryId);
+
+                OperationContextTyped<CsProcess> context = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
+
+                if (csEntity == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCacheProblem);
                 }
 
                 var op = new Easy.Domain.Security.OperationContext()
                 {
-                    Id = csCache.Context.Id
+                    Id = context.Id
                 };
 
-                csCache.ResponseFromLigCallback = doc.SerializeToXmlString();
-                csCache.FileName = savedId;
-                csCache.CallbackDate = DateTime.Now;
+                csEntity.Callback = doc.SerializeToXmlString();
+                csEntity.FileName = savedId;
+                csEntity.CallbackDate = DateTime.Now;
 
-                await this.CsCacheSave(csCache);
+                await this.CsCacheSave(csEntity);
 
                 var document = new Document()
                 {
                     Name = docName,
-                    ContractSummaryId = csCache.ContractSummaryId,
+                    ContractSummaryId = contractSummaryId,
                     Content = base64Pdf,
                     ContentType = "application/pdf",
                     Type = Easy.Domain.Common.Enums.EDocumentType.contractsummary
@@ -470,15 +475,15 @@
 
                 op.Model = document;
 
-                if (csCache.Context.Reaction != null)
+                if (context.Reaction != null)
                 {
-                    var order = csCache.Context.model;
+                    var order = context.model;
 
                     document.OrderId = order.Id;
 
                     // var test = JsonConvert.SerializeObject(document);
 
-                    csCache.Context.React(document);
+                    context.React(document);
                 }
 
             }
@@ -769,14 +774,14 @@
             {
                 string voId = context.Principal.Username.Length > 8 ? context.Principal.Username.Substring(0, 8) : context.Principal.Username;
                 context.Principal = null;
-                ContractSummaryCache csCache = new ContractSummaryCache(inner.ContractId)
+                Domain.Entities.ContractSummary csCache = new Domain.Entities.ContractSummary()
                 {
-                    ProcessId = context.Id,
-                    RequestToLig = ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag),
-                    ResponseFromLig = res.SerializeToXmlString(),
+                    ProcessId = context.Id.ToString(),
+                    Request = JsonConvert.SerializeObject(ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag)),
+                    Response = res.SerializeToXmlString(),
                     VoId = voId,
                     Created = DateTime.Now,
-                    Context = context
+                    Context = JsonConvert.SerializeObject(context)
                 };
 
                 await this.CsCacheSave(csCache);
@@ -785,14 +790,14 @@
             return inner;
         }
 
-        public async Task CsCacheSave(ContractSummaryCache csCache)
+        public async Task CsCacheSave(Domain.Entities.ContractSummary csCache, bool insert = false)
         {
-            await this.cache.SetObjectAsync(csCache.Key, csCache);
+            // await this.cache.SetObjectAsync(csCache.Key, csCache);
 
             var entity = await this.contractSummaryRepository.GetByKey(csCache.ContractSummaryId);
 
-            bool insert = entity == null;
-            entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);
+            // bool insert = entity == null;
+            // entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);
             if (insert)
             {
                 await this.contractSummaryRepository.Add(entity);
