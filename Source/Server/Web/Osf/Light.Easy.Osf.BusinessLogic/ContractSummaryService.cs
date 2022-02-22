@@ -955,15 +955,29 @@
         List<OsfPropertyMap> FilterMaps(ProductDTO parent, string brand)
         {
             return this.containerCache.Maps;
+            var dynamickeys = new Tuple<string, string>("dynamic", "d");
+
+            Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseekTarget = null;
+            fseekTarget = x =>
+                this.containerCache.Maps
+                    .Where(pc => pc.TargetId == x.First().SourceId)
+                    .ToList();
+
+            Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseekSourse = null;
+            fseekSourse = x =>
+                this.containerCache.Maps
+                    .Where(pc => pc.SourceId == x.First().TargetId)
+                    .ToList();
 
             Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseek = null;
-            fseek = x =>
-            this.containerCache.Maps.Where(pc => pc.TargetId == x.First().SourceId).ToList();
 
-            Func<List<OsfPropertyMap>, List<OsfPropertyMap>> frecur = null;
-            frecur = x =>
+            //0-Target;1-Source;
+            Func<int, List<OsfPropertyMap>, List<OsfPropertyMap>> frecur = null;
+            frecur = (direction, x) =>
             {
                 var mnp = new List<OsfPropertyMap>();
+                fseek = (direction == 0 ? fseekTarget : fseekSourse);
+                //x.ForEach(y => Console.WriteLine($"{y.TargetId}/{y.SourceId}"));
                 while (x.Count != 0)
                 {
                     x = fseek(x);
@@ -976,6 +990,7 @@
                 return mnp;
             };
 
+
             var listP = new List<ProductDTO>();
             listP.Add(parent);
 
@@ -984,51 +999,124 @@
                 var keyPH = parent.OsfKey + parent.Hardware.First().OsfKey;
                 listP.First().OsfKey = keyPH;
                 var j = (from m in this.containerCache.Maps
-                         join p in listP on m.TargetId equals p.OsfKey into g
-                         from result in g.DefaultIfEmpty()
-                         join o in parent.Options on m.TargetId equals o.OsfKey into gg
-                         from result1 in gg.DefaultIfEmpty()
+                         join p in listP on m.TargetId equals p.OsfKey into g_p
+                         from result_p in g_p.DefaultIfEmpty()
+                         join o in parent.Options on m.TargetId equals o.OsfKey into g_o
+                         from result_o in g_o.DefaultIfEmpty()
+                         join oo in parent.Options on m.SourceId equals oo.OsfKey into g_oo //for dynamic joins on product
+                         from result_oo in g_oo.DefaultIfEmpty()
+                         where
+                          (m.TargetId != null || m.SourceId != null)
+                          &&
+                          (result_p != null || result_o != null || result_oo != null)
+
                          select new
                          {
                              maps = m,
-                             Pr = (result != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
-                             Op = (result1 != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
+                             Pr = (result_p != null ? frecur(0, new List<OsfPropertyMap>() { m }) : null),
+                             OpTarget = (result_o != null ? frecur(0, new List<OsfPropertyMap>() { m }) : null),
+                             OpSource = (result_oo != null ? frecur(1, new List<OsfPropertyMap>() { m }) : null),
                          })
-                         .Where(x => x.Pr != null || x.Op != null)
                          .ToList();
-
+                // here logic for dynamic  /source+target option + product/hardware -> KKK*d/KMLOH5
+                var dynamicProduct = j.Where(x => x.OpSource != null && x.maps.TargetId.Contains(dynamickeys.Item2))
+                .Select(c =>
+                {
+                    c.maps.TargetId = c.maps.SourceId + c.maps.TargetId;
+                    c.maps.SourceId = j.Where(x => x.Pr != null).Select(x => x.maps.TargetId).FirstOrDefault();
+                    return c;
+                }).ToList();
                 var maps = j.Select(s => s.maps).ToList();
-                var opDtoRecursive = j.Where(x => x.Op != null).SelectMany(s => s.Op).ToList();
-                var opProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
-                maps.AddRange(opDtoRecursive);
-                maps.AddRange(opProductRecursive);
-                maps.AddRange(this.containerCache.Maps.Where(x=>x.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected));
+                var opTarget_DtoRecursive = j.Where(x => x.OpTarget != null).SelectMany(s => s.OpTarget).ToList();
+                var opSource_DtoRecursive = j.Where(x => x.OpSource != null).SelectMany(s => s.OpSource).ToList();
+                var opTarget_ProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
+                maps.AddRange(opTarget_DtoRecursive);
+                maps.AddRange(opSource_DtoRecursive);
+                maps.AddRange(opTarget_ProductRecursive);
                 return maps;
             }
             else
             {
+
                 var j = (from m in this.containerCache.Maps
-                         join p in listP on m.TargetId equals p.OsfKey into g
-                         from result in g.DefaultIfEmpty()
-                         join o in parent.Options on m.TargetId equals o.OsfKey into gg
-                         from result1 in gg.DefaultIfEmpty()
-                         join h in parent.Hardware on m.TargetId equals h.OsfKey into ggg
-                         from result2 in ggg.DefaultIfEmpty()
+                         join p in listP on m.TargetId equals p.OsfKey into g_p
+                         from result_p in g_p.DefaultIfEmpty()
+                         join h in parent.Hardware on m.TargetId equals h.OsfKey into g_h
+                         from result_h in g_h.DefaultIfEmpty()
+                         join ho in parent.Hardware.SelectMany(x => x.Options) on m.TargetId equals ho.OsfKey into g_ho
+                         from result_ho in g_ho.DefaultIfEmpty()
+                         join hoo in parent.Hardware.SelectMany(x => x.Options) on m.SourceId equals hoo.OsfKey into g_hoo
+                         from result_hoo in g_hoo.DefaultIfEmpty()
+                         join o in parent.Options on m.TargetId equals o.OsfKey into g_o
+                         from result_o in g_o.DefaultIfEmpty()
+                         join oo in parent.Options on m.SourceId equals oo.OsfKey into g_oo //for dynamic joins on product
+                         from result_oo in g_oo.DefaultIfEmpty()
+                         where
+                         (m.TargetId != null || m.SourceId != null)
+                         &&
+                         (result_p != null || result_h != null || result_ho != null || result_hoo != null || result_o != null || result_oo != null)
                          select new
                          {
                              maps = m,
-                             Pr = (result != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
-                             Op = (result1 != null ? frecur(new List<OsfPropertyMap>() { m }) : null),
-                             Hw = result2
+                             //Product/option
+                             Pr = (result_p != null ? frecur(0, new List<OsfPropertyMap>() { m }) : null),
+                             OpPrTarget = (result_o != null ? frecur(0, new List<OsfPropertyMap>() { m }) : null),
+                             OpPrSource = (result_oo != null ? frecur(1, new List<OsfPropertyMap>() { m }) : null),
+                             //Hardware/option
+                             Hws = result_h,
+                             Hw = (result_h != null ? frecur(0, new List<OsfPropertyMap>() { m }) : null),
+                             OpHwTarget = (result_ho != null ? frecur(0, new List<OsfPropertyMap>() { m }) : null),
+                             OpHwSource = (result_hoo != null ? frecur(1, new List<OsfPropertyMap>() { m }) : null),
                          })
-                         .Where(x => x.Pr != null || x.Op != null || x.Hw != null)
                          .ToList();
 
+                //dynamic option over product
+                var dynamicProduct = j.Where(x => x.OpPrSource != null && x.maps.TargetId.Contains(dynamickeys.Item2))
+                    .Select(c =>
+                    {
+                        c.maps.TargetId = c.maps.SourceId + c.maps.TargetId;
+                        c.maps.SourceId = j.Where(x => x.Pr != null).Select(x => x.maps.TargetId).FirstOrDefault();
+                        return c;
+                    }).ToList();
+
+                //dynamic option over hardware- with many Hardwares 
+                var dh = j.Where(x => x.OpHwSource != null && x.maps.TargetId.Contains(dynamickeys.Item2))
+                    .ToList();
+                if (dh.Count() > 0)
+                {
+                    var dhl = j.Where(x => x.Hw != null).Select(x => x.Hws);
+                    var dynamicHw = (from dhw in dh.Select(x => x.maps)
+                                     join dohw in dhl.SelectMany(x => x.Options)
+                                     on dhw.SourceId equals dohw.OsfKey
+                                     select new
+                                     {
+                                         maps = dhw,
+                                         TargetId = dhw.SourceId + dhw.TargetId,
+                                         SourceId = dhl.FirstOrDefault(x => x.Options.Contains(dohw)).OsfKey
+                                     }).ToList();
+
+                    var dynamicHarware = dynamicHw.Select(c =>
+                    {
+                        c.maps.TargetId = c.TargetId;
+                        c.maps.SourceId = c.SourceId;
+                        return c;
+                    }).ToList();
+                }
+
                 var maps = j.Select(s => s.maps).ToList();
-                var opDtoRecursive = j.Where(x => x.Op != null).SelectMany(s => s.Op).ToList();
-                var opProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
-                maps.AddRange(opDtoRecursive);
-                maps.AddRange(opProductRecursive);
+                var opPrTarget_DtoRecursive = j.Where(x => x.OpPrTarget != null).SelectMany(s => s.OpPrTarget).ToList();
+                var opPrSource_DtoRecursive = j.Where(x => x.OpPrSource != null).SelectMany(s => s.OpPrSource).ToList();
+                var opPrTarget_ProductRecursive = j.Where(x => x.Pr != null).SelectMany(s => s.Pr).ToList();
+                maps.AddRange(opPrTarget_DtoRecursive);
+                maps.AddRange(opPrSource_DtoRecursive);
+                maps.AddRange(opPrTarget_ProductRecursive);
+
+                var opHwTarget_DtoRecursive = j.Where(x => x.OpHwTarget != null).SelectMany(s => s.OpHwTarget).ToList();
+                var opHwSource_DtoRecursive = j.Where(x => x.OpHwSource != null).SelectMany(s => s.OpHwSource).ToList();
+                var opHwTarget_ProductRecursive = j.Where(x => x.Hw != null).SelectMany(s => s.Hw).ToList();
+                maps.AddRange(opHwTarget_DtoRecursive);
+                maps.AddRange(opHwSource_DtoRecursive);
+                maps.AddRange(opHwTarget_ProductRecursive);
                 return maps;
             }
         }
