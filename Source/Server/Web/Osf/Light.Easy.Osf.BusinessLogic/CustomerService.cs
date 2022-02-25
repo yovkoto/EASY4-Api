@@ -63,13 +63,15 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             CustomerResultModel result = new CustomerResultModel()
             {
-                Msisdn = MsisdnHelper.ToGermanMsisdn(model.Contracts[0].Msisdn),
+                Msisdn = MsisdnHelper.ToGermanMobile(model.Contracts[0].Msisdn),
                 BrandId = brand
             };
 
             CustomerRequestModel modelCS = new CustomerRequestModel()
             {
-                phoneNumber = result.Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
+                subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
+                phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
+                //phoneNumber = result.Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
                 /*
                 givenName = model.Firstname,
                 familyName = model.Surname,
@@ -80,7 +82,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 */
             };
 
-            var endPoint = "/search";
+            var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
 
             var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
 

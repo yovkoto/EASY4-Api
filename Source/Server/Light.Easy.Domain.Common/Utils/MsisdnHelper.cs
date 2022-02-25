@@ -38,5 +38,11 @@
                 return value;
             }
         }
+
+        public static string ToGermanMobile(string value) {
+            string number = MsisdnHelper.ToGermanMsisdn(value);
+
+            return "0" + number.Substring(2);
+        }
     }
 }

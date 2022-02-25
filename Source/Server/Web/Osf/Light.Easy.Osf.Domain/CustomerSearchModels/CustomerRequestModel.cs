@@ -46,6 +46,8 @@
 
         public string originator { get; set; } = "easyportal";
 
+        public string subscriberNumber { get; set; }
+
         public string phoneNumber { get; set; }
 
         public string givenName { get; set; }
