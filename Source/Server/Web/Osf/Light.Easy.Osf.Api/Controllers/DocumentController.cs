@@ -16,6 +16,8 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.ContractSummary.Domain;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class DocumentController : ApiController
     {
@@ -42,37 +44,60 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> context)
+        public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
-            var csEntity = await contractSummaryRepository.GetByKey(context.model.ContractSummaryId);
+            var csEntity = await contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
 
             if (csEntity == null)
             {
                 throw new Easy.Domain.Shared.Error.EasyException(Easy.Domain.Common.Constants.ErrorCodes.Container.Osf.OsfContractSummaryNotFoundInDb);
             }
 
-            ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
+            //ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
 
-            csCache = this.mapper.Map(context.model, csCache);
+            //csCache = this.mapper.Map(context.model, csCache);
 
-            ContractSummaryModel res = csCache.RequestToLig.ToContractSummaryModel();
+            ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryModel>(csEntity.Request);
 
-            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration, 
-                res.communicationOrder, 
+            res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
+            res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
+
+            Domain.DocumentModels.cs cs = res.cs;
+
+            ConfirmSummaryRequestModel model = req.model;
+            foreach (var order in model.Orders)
+            {
+                if (order.BrandId == BrandKeys.Vodafone)
+                {
+                    cs.MobilePostPaid.OrderNumber = order.OrderNumber;
+                }
+                else if (order.BrandId == BrandKeys.Cable)
+                {
+                    // TODO: SUPPORT MULTIPLE CABLE ORDERS HERE NOT ONLY FIRST
+                    cs.Cable[0].OrderNumber = order.OrderNumber;
+                }
+                else if (order.BrandId == BrandKeys.Dsl)
+                {
+                    cs.FixedNet.OrderNumber = order.OrderNumber;
+                }
+            }
+            //var context = JsonConvert.DeserializeObject<ContractSummaryModel>(csEntity.Request);
+            var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration,
+                res.communicationOrder,
                 res.cs,
-                csCache.Context,
-                context.model);
+                JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context),
+                model);
 
             // Save the new (ArchivedID) to cache
-            csCache.ArchivedContractSummaryId = ligResp.ContractId;
-            csCache.ArhivedDate = DateTime.Now;
+            csEntity.ArchivedContractSummaryId = ligResp.ContractId;
+            csEntity.ArhivedDate = DateTime.Now;
 
             // Transfer Cache to Db to save the ArchivedContractSummaryId
-            await ((LigService)this.ligService).CsCacheSave(csCache);
+            //await ((LigService)this.ligService).CsCacheSave(csCache);
 
-            await this.cache.RemoveAsync(csCache.Key);
+            //await this.cache.RemoveAsync(csCache.Key);
 
-            return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csCache));
+            return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
         }
 
         /*

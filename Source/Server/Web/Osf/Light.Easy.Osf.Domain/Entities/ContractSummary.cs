@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.Entities
 {
+    using Light.Easy.Domain.Security;
     using System;
 
     public class ContractSummary
