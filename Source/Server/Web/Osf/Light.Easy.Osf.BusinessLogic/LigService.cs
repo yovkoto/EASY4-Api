@@ -768,7 +768,14 @@
 
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
-            this.logger.LogInformation("Created new Request to LIG");
+            if (!kommunikationsKonfiguration.archiv)
+            {
+                this.logger.LogInformation("Created new Request to LIG");
+            }
+            else
+            {
+                this.logger.LogInformation("Confirmed Request to LIG");
+            }
 
             if (!kommunikationsKonfiguration.archiv) // we create lig request so arhive is false
             {

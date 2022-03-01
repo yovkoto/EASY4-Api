@@ -56,8 +56,7 @@
             //ContractSummaryCache csCache = mapper.Map<ContractSummaryCache>(csEntity);
 
             //csCache = this.mapper.Map(context.model, csCache);
-
-            ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryModel>(csEntity.Request);
+            ContractSummaryModel res = JsonConvert.DeserializeObject<ContractSummaryRequestModel>(csEntity.Request).ToContractSummaryModel();
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
             res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
@@ -93,7 +92,7 @@
             csEntity.ArhivedDate = DateTime.Now;
 
             // Transfer Cache to Db to save the ArchivedContractSummaryId
-            //await ((LigService)this.ligService).CsCacheSave(csCache);
+            await ((LigService)this.ligService).CsCacheSave(csEntity);
 
             //await this.cache.RemoveAsync(csCache.Key);
 
