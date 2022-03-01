@@ -60,7 +60,7 @@
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
             res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
-            res.communicationConfiguration.Item = LigReference.KommunikationsArt.archive;
+            
             Domain.DocumentModels.cs cs = res.cs;
 
             ConfirmSummaryRequestModel model = req.model;
