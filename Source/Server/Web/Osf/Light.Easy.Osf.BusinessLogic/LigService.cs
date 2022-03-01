@@ -794,23 +794,29 @@
 
                 await this.CsCacheSave(csCache, true);
             }
+            else // its confirmation => we re-save the request / response and new contract summary id (ArchivedContractSummaryId) based on the Old (confirm.ContractSummaryId)
+            {
+                Domain.Entities.ContractSummary csEntity = await this.contractSummaryRepository.GetByKey(confirm.ContractSummaryId);
+                csEntity.ArhivedDate = DateTime.Now;
+                csEntity.ArchivedContractSummaryId = inner.ContractId;
+                csEntity.Request = JsonConvert.SerializeObject(ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag));
+                csEntity.Response = res.SerializeToXmlString();
+
+                await this.CsCacheSave(csEntity);
+            }
 
             return inner;
         }
 
-        public async Task CsCacheSave(Domain.Entities.ContractSummary csCache, bool insert = false)
+        public async Task CsCacheSave(Domain.Entities.ContractSummary csEntity, bool insert = false)
         {
-            // await this.cache.SetObjectAsync(csCache.Key, csCache);
-            // bool insert = entity == null;
-            // entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);
             if (insert)
             {
-                await this.contractSummaryRepository.Add(csCache);
+                await this.contractSummaryRepository.Add(csEntity);
             }
             else
             {
-                // var entity = await this.contractSummaryRepository.GetByKey(csCache.ContractSummaryId);
-                await this.contractSummaryRepository.Update(csCache);
+                await this.contractSummaryRepository.Update(csEntity);
             }
 
         }

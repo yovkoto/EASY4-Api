@@ -60,7 +60,7 @@
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
             res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
-
+            res.communicationConfiguration.Item = LigReference.KommunikationsArt.archive;
             Domain.DocumentModels.cs cs = res.cs;
 
             ConfirmSummaryRequestModel model = req.model;
@@ -87,14 +87,7 @@
                 JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context),
                 model);
 
-            // Save the new (ArchivedID) to cache
             csEntity.ArchivedContractSummaryId = ligResp.ContractId;
-            csEntity.ArhivedDate = DateTime.Now;
-
-            // Transfer Cache to Db to save the ArchivedContractSummaryId
-            await ((LigService)this.ligService).CsCacheSave(csEntity);
-
-            //await this.cache.RemoveAsync(csCache.Key);
 
             return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
         }
