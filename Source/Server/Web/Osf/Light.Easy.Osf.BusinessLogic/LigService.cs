@@ -776,6 +776,7 @@
                 context.Principal = null;
                 Domain.Entities.ContractSummary csCache = new Domain.Entities.ContractSummary()
                 {
+                    ContractSummaryId = inner.ContractId,
                     ProcessId = context.Id.ToString(),
                     Request = JsonConvert.SerializeObject(ContractSummaryRequestModel.FromRequest(kommunikationsKonfiguration, cs, kommunikationsAuftrag)),
                     Response = res.SerializeToXmlString(),
@@ -784,7 +785,7 @@
                     Context = JsonConvert.SerializeObject(context)
                 };
 
-                await this.CsCacheSave(csCache);
+                await this.CsCacheSave(csCache, true);
             }
 
             return inner;
@@ -793,18 +794,16 @@
         public async Task CsCacheSave(Domain.Entities.ContractSummary csCache, bool insert = false)
         {
             // await this.cache.SetObjectAsync(csCache.Key, csCache);
-
-            var entity = await this.contractSummaryRepository.GetByKey(csCache.ContractSummaryId);
-
             // bool insert = entity == null;
             // entity = this.mapper.Map<ContractSummaryCache, Domain.Entities.ContractSummary>(csCache, entity);
             if (insert)
             {
-                await this.contractSummaryRepository.Add(entity);
+                await this.contractSummaryRepository.Add(csCache);
             }
             else
             {
-                await this.contractSummaryRepository.Update(entity);
+                // var entity = await this.contractSummaryRepository.GetByKey(csCache.ContractSummaryId);
+                await this.contractSummaryRepository.Update(csCache);
             }
 
         }
