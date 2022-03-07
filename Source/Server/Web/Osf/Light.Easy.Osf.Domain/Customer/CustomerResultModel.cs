@@ -115,7 +115,7 @@ namespace Light.Easy.Osf.Domain.Customer
         public ProductInventory GetCurrentProduct()
         {
             return this.ProductInventory
-                .Where(x => MsisdnHelper.ToGermanMsisdn(x.id) == this.Msisdn)
+                .Where(x => MsisdnHelper.ToGermanMobile(x.id) == MsisdnHelper.ToGermanMobile(this.Msisdn))
                 .FirstOrDefault();
         }
     }
