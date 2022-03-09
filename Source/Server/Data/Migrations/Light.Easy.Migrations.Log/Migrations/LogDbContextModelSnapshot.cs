@@ -45,6 +45,9 @@ namespace Light.Easy.Migrations.Log.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Container")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
