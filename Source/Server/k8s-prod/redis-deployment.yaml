@@ -51,7 +51,7 @@ spec:
          - containerPort: 6379
         resources:
           requests:
-            memory: "2Gi"
+            memory: "1Gi"
       restartPolicy: Always
       volumes:
           - name: static-data
