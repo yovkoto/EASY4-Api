@@ -3,6 +3,7 @@
     using AutoMapper;
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Messages;
 
     public class LogProfile : Profile
     {
@@ -13,6 +14,8 @@
                 .ForMember(src => src.Message, dst => dst.MapFrom(d => d.ForwardedMessage))
                 .ForMember(src => src.QueueType, dst => dst.MapFrom(d => d.QueueType == "deadLetter" ? EBusQueueType.Dead : EBusQueueType.Normal))
                 .ReverseMap();
+
+            this.CreateMap<ISendMessageLog, SendMessageLogEntity>().ForMember(dst => dst.Id, src => src.Ignore());
         }
     }
 }

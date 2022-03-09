@@ -32,6 +32,8 @@
 
         public DbSet<BusMessageEntity> BusMessages { get; set; }
 
+        public DbSet<SendMessageLogEntity> SendMessages { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(LogDbContext).Assembly);

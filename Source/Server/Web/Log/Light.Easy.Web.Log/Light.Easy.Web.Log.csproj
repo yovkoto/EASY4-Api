@@ -20,5 +20,9 @@
     <ProjectReference Include="..\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Messaging\Messages\" />
+  </ItemGroup>
+
 
 </Project>
