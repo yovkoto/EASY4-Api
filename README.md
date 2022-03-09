@@ -58,6 +58,30 @@
     
         ```kubectl apply -f minikube.yaml -n easy4```
 
+
+4. Migrations
+   
+   1. Check connection strings (**and ensure the point to Test**) inside: Data/Migrations/***Light.Easy.Migrations.Executor***/**appsettings.Migrations.json**
+   2. Set the project: **Light.Easy.Migrations.Executor** as Startup project.
+   3. Open `Nuget Package Managment Console`
+   4. Set default project inside console to your desired Migrations assembly: 
+
+       - Light.Easy.Migrations.Booking
+       - Light.Easy.Migrations.Epm
+       - Light.Easy.Migrations.Log
+       - Light.Easy.Migrations.Osf
+
+   5. run in console: `Add-Migration createTblLogSendMessages -Context LogDbContext`
+   
+   6. run in console: `Update-Database -Context LogDbContext`
+
+        - Context parameter is based on the database (schema) we want to apply our migration to: LogDbContext | EpmDbContext | BookingDbContext | OsfDbContext
+
+   7. Apply the migration manually on prod Manually:
+   
+        - use DDL sql (create table, alter table alter column)
+        - insert a record to: __EFMigrationsHistory with the last record witch was applied to test on step 6.
+
 ---
 
 ## Start build on Test / Deploy to Azure K8s
