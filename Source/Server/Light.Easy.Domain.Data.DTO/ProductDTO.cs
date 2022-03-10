@@ -91,6 +91,9 @@
 
         public bool HasOption(string id) =>
             this.Options == null ? false : this.Options.Where(x => x.Id == id).Count() > 0;
+
+        public bool HasOptionOsf(string id) =>
+            this.Options == null ? false : this.Options.Where(x => x.OsfKey == id).Count() > 0;
     }
 
     /// <summary>

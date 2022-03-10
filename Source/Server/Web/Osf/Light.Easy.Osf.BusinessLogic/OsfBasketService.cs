@@ -67,8 +67,9 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (o.Id == Guid.Empty && o.BrandId == BrandKeys.Otelo)
                     continue;
 
-                if (o.Id != Guid.Empty && this.NeedsParent(o))
-                    this.AppendFromParent(o, model);
+                // 2022-03-10 sm, sp = remove epos services https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1154
+                //if (o.Id != Guid.Empty && this.NeedsParent(o))
+                //    this.AppendFromParent(o, model);
 
                 // translate with epm
                 var product = await this.LoadOsfKeys(o);
@@ -262,7 +263,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 throw new Exception(ErrorCodes.Container.Osf.OsfInstalledbaseNoProduct);
 
             var booked = current.products
-                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Option)
+                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Option || x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Discount)
                 .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
                 .ToList();
 
@@ -273,7 +274,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
             foreach (var b in booked)
             {
-                if(!product.HasOption(b.productOffering.id))
+                if(!product.HasOption(b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
             }
         }
