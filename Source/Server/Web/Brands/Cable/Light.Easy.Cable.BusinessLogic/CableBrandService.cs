@@ -52,7 +52,7 @@
 
                 var prod = this.brandApiService.Run<PortfolioResponse, PortfolioRoot>(this.PrepareRequest(new PortfolioRequest() { Operation = context }));
 
-                await this.cache.SetObjectAsync(brand.Key, brand);
+                await this.cache.SetObjectAsync(brand.Key, brand, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
             }
 
             return brand;
