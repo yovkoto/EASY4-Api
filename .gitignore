@@ -34,18 +34,23 @@ x86/
 [Aa][Rr][Mm]64/
 bld/
 k8s-local/
-[Ll]og/
-!Source/Server/Data/Migrations/Light.Easy.Migrations.Log/
-!Source/Server/Data/Migrations/Light.Easy.Migrations.Log/*
-!Source/Server/Data/Migrations/Light.Easy.Migrations.Log/**/*
-!Source/Server/Web/Log/
-!Source/Server/Web/Log/*
-!Source/Server/Web/Log/**/*
+
+[Ll]ogs/
+*.log
+**/Log/*
+**/log/*
+
+!**/Migrations/Light.Easy.Migrations.Log
+!**/Log/Light.Easy.Web.Log.Domain
+!**/Log/Light.Easy.Web.Log.DataAccess
+!**/Log/Light.Easy.Web.Log.Abstractions
+!**/Log/Light.Easy.Web.Log.BusinessLogic
+!**/Log/Light.Easy.Web.Log
 
 [Bb]in/
 [Oo]bj/
 [Ll]ogs/
-[Dd]ist/
+# [Dd]ist/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -106,8 +111,6 @@ StyleCopReport.xml
 *_wpftmp.csproj
 
 
-
-*.log
 
 *.vspscc
 *.vssscc
