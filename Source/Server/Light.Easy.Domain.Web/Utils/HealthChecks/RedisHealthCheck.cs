@@ -27,7 +27,7 @@
             try
             {
                 string id = Guid.NewGuid().ToString();
-                await this.cache.SetObjectAsync(id, 1);
+                await this.cache.SetObjectAsync(id, 1, 1);
                 await this.cache.RemoveAsync(id);
             }
             catch (Exception ex)

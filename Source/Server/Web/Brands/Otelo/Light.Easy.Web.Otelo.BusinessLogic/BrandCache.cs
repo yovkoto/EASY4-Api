@@ -91,7 +91,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this._data.Consents = con.Data;
             }
 
-            await this.cache.SetObjectAsync(this.Key, this._data);
+            await this.cache.SetObjectAsync(this.Key, this._data, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
 
             return this._data;
         }

@@ -92,7 +92,7 @@
 
         void Save()
         {
-            _ = this.cache.SetObjectAsync(this);
+            _ = this.cache.SetObjectAsync(this, (int)(System.DateTime.Today.AddHours(24) - System.DateTime.Now).TotalMinutes);
         }
     }
 }

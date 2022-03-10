@@ -33,7 +33,8 @@ namespace Light.Trustlight.Web.Log
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
                 .AddScoped<ILogWebRequestService, LogWebRequestRepository>()
                 .AddScoped<ILogJournalService, LogJournalRepository>()
-                .AddScoped<IBusMessageRepository, BusMessageRepository>();
+                .AddScoped<IBusMessageRepository, BusMessageRepository>()
+                .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>();
         }
     }
 }

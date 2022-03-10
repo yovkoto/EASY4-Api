@@ -23,11 +23,15 @@ namespace Light.Easy.Cache.Redis
         public override async Task RemoveAsync(string key)
             => await this.cache.RemoveAsync(key);
 
-        public override async Task Refresh(string key, int minutesExpiration = 0)
+        public override Task<bool> UpdateExpiryAsync(string key, int minutesExpiration = 0)
         {
-            if (minutesExpiration > 0)
+            if (minutesExpiration == 0)
             {
-                await this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(Defaults.DefaultCacheLifetime));
+                return this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(Defaults.DefaultCacheLifetime));
+            }
+            else
+            {
+                return this.cache.UpdateExpiryAsync(key, TimeSpan.FromMinutes(minutesExpiration));
             }
         }
 

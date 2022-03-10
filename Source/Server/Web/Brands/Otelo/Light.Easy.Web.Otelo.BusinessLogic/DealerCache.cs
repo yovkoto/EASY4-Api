@@ -17,6 +17,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Response;
     using Light.Easy.Web.Otelo.Domain.Utils;
     using Newtonsoft.Json;
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -79,7 +80,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 this.tariffs = pc.tariffs;
                 this.promotions = pc.promotions;
 
-                await this.cache.Refresh(this.Key);
+                await this.cache.UpdateExpiryAsync(this.Key);
             }
         }
 
@@ -102,15 +103,21 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             this.tariffs = new List<ProductDTO>();
 
             if (prodRemotePUC.Ok)
+            {
                 this.AddTariffsToBookable(EMarket.PUC, tariffs, prodRemotePUC.Data.Tariffs); // this.tariffs.AddRange(prodRemotePUC.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+            }
 
             if (prodRemotePUA.Ok)
+            {
                 this.AddTariffsToBookable(EMarket.PUA, tariffs, prodRemotePUA.Data.Tariffs); //this.tariffs.AddRange(prodRemotePUA.data.tariffs.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)));
+            }
 
             if (promPUC.Ok)
+            {
                 this.promotions = promPUC.Data;
+            }
 
-            this.cache.SetObjectAsync(this).GetAwaiter().GetResult();
+            this.cache.SetObjectAsync(this, Easy.Domain.Common.Defaults.DefaultCacheLifetime).GetAwaiter().GetResult();
         }
 
         void AddTariffsToBookable(EMarket market,
@@ -187,7 +194,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var hardware = t.Hardware;
 
                     if (hardware == null)
+                    {
                         hardware = new List<HardwareDTO>();
+                    }
 
                     // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
                     if (epm.CreditDebitType == ECreditDebitType.postpaid
@@ -216,7 +225,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         };
 
                         if (t.Mnp)
+                        {
                             product.ActivationType |= EActivationType.portDefault;
+                        }
 
                         brand.BookableProducts.Add(product);
 
@@ -245,7 +256,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                             // is suitable for portation 
                             if (t.Mnp)
+                            {
                                 prod.ActivationType |= EActivationType.portDefault;
+                            }
 
                             brand.BookableProducts.Add(prod);
                         }
@@ -254,7 +267,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
         }
 
-       //public async Task<BrandDTO> GetBrandCustomer(ContractDTO contract,
+        //public async Task<BrandDTO> GetBrandCustomer(ContractDTO contract,
         //    List<Promotion> promotions)
         //{
         //    BrandDTO brand = await this.cache.GetObjectAsync<BrandDTO>(this.GetKeyCustomer(contract.msisdn));
@@ -269,7 +282,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         //    foreach (var p in promotions)
         //        this.ProcessPromotion(brand, p);
 
-        //    await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.msisdn), brand);
+        //    await this.cache.SetObjectAsynxx(this.GetKeyCustomer(contract.msisdn), brand);
 
         //    return brand;
         //}
@@ -286,7 +299,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                     var hardware = t.Hardware;
 
                     if (hardware == null)
+                    {
                         hardware = new List<HardwareDTO>();
+                    }
 
                     // otelo postpaid BNT is allways with SIM, but its not being delivered so add it
                     if (epm.CreditDebitType == ECreditDebitType.postpaid
@@ -318,7 +333,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                         // is suitable for portation 
                         if (t.Mnp)
+                        {
                             prod.ActivationType |= EActivationType.portDefault;
+                        }
 
                         brand.Products.Add(prod);
 
@@ -347,7 +364,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                             // is suitable for portation 
                             if (t.Mnp)
+                            {
                                 prod.ActivationType |= EActivationType.portDefault;
+                            }
 
                             brand.Products.Add(prod);
                         }
@@ -409,15 +428,23 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
                         if (cVVLwithHw == null)
+                        {
                             bb.Hardware = new List<Hardware>();
+                        }
 
                         if (cVVLnoHw != null)
+                        {
                             bb.SetSimOnly();
+                        }
 
-                        if(isCurrent)
+                        if (isCurrent)
+                        {
                             config.TariffsVVL.Add(bb);
+                        }
                         else
+                        {
                             config.TariffsVVLTW.Add(bb);
+                        }
                     }
 
                     if (!isCurrent && cTWwithHw != null || cTWnoHw != null)
@@ -425,10 +452,14 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         var bb = JsonConvert.DeserializeObject<BookableTariff>(JsonConvert.SerializeObject(b));
 
                         if (cTWwithHw == null)
+                        {
                             bb.Hardware = new List<Hardware>();
+                        }
 
                         if (cTWnoHw != null)
+                        {
                             bb.SetSimOnly();
+                        }
 
                         if (bb.DoesNotRequiresContractRenewal)
                         {
@@ -436,16 +467,23 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         }
                         else
                         {
-                            if(!config.TariffsVVLTW.Select(x=>x.Id).ToList().Contains(bb.Id))
+                            if (!config.TariffsVVLTW.Select(x => x.Id).ToList().Contains(bb.Id))
+                            {
                                 config.TariffsVVLTW.Add(bb);
+                            }
                         }
                     }
                 }
 
                 if (config.TariffsVVL.Count > 0)
+                {
                     config.RenewContractPossible = true;
+                }
+
                 if (config.TariffsVVLTW.Count > 0 || config.TariffsTW.Count > 0)
+                {
                     config.TariffChangePossible = true;
+                }
 
                 config.TariffsVVLTW.ForEach(x => x.BusinessCase = EBusinessCase.vvltw);
                 config.TariffsVVL.ForEach(x => x.BusinessCase = EBusinessCase.vvl);
@@ -490,7 +528,8 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return config;
         }
 
-        public async Task RemoveCustomer(string msisdn) {
+        public async Task RemoveCustomer(string msisdn)
+        {
             await this.cache.GetAndRemoveObjectAsync<ContractDTO>(this.GetKeyCustomer(msisdn));
         }
 
@@ -535,13 +574,15 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 }
             }
 
-            //override them for 
+            // override them for 
             contract.BookableProducts = products;
 
-            if(contract.BookableProducts.Count > 0)
+            if (contract.BookableProducts.Count > 0)
+            {
                 this.AddPromotionsToBookable(contract.BookableProducts, promotions);
+            }
 
-            await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.Msisdn), contract);
+            await this.cache.SetObjectAsync(this.GetKeyCustomer(contract.Msisdn), contract, Easy.Domain.Common.Defaults.DefaultCacheLifetime);
 
             return contract;
         }
@@ -551,7 +592,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             List<Promotion> promotions)
         {
             if (promotions == null)
+            {
                 return;
+            }
 
             foreach (var p in promotions)
             {
@@ -581,7 +624,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                         //todo: remove later --- tempfix
                         if (hardwareId.StartsWith("*"))
+                        {
                             hardwareId = "HW-I-V-" + h.Replace("*", "") + "-1";
+                        }
 
                         //find the product+hw from the bookable list
                         var pbra = bookableProducts.Where(x => x.Id == c
