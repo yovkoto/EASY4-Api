@@ -73,6 +73,9 @@ spec:
         ports:
         - containerPort: 5001
           name: web
+        resources:
+          requests:
+            memory: "400Mi"
       restartPolicy: Always
       volumes:
           - name: static-data

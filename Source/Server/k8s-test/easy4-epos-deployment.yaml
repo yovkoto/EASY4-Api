@@ -69,7 +69,9 @@ spec:
         name: easy4-epos
         ports:
         - containerPort: 5012
-        resources: {}
+        resources:
+          requests:
+            memory: "200Mi"
       restartPolicy: Always
       volumes:
           - name: static-data
