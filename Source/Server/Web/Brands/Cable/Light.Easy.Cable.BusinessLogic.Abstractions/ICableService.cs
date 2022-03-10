@@ -14,6 +14,7 @@
     {
         ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context);
         ApiPortfolio GetPortfolio(OperationContext context);
+
         Marketability GetMarketability(OperationContext context);
         OrderResponse GetOrdersId(OperationContext context);
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);

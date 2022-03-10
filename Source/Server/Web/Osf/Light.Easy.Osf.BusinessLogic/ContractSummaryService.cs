@@ -100,169 +100,6 @@
             return result;
         }
 
-        /*
-        public async Task<object> Prepare1(OperationContext context)
-        {
-            this.context = context;
-
-            var process = context.Model as ProcessDTO;
-
-            // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
-            this.SplitCable(ref process);
-
-            List<IEnumerable<ProductDTO>> multiBasketForCrosseling = new List<IEnumerable<ProductDTO>>();
-
-            this.result.cs = new cs()
-            {
-                ContractSummaryId = process.Id.ToString()
-            };
-
-            if (process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff)
-            {
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
-                // 2022-01-29 sm disabled becaust it empties the selection object
-                // process = MapInfoForTheBookedContract(productInventory, process);
-            }
-            else if (process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
-            {
-                // call isntallbase again but mark only the services and add the new ones obviously the product sub will not be there 
-                // mark services only from installbase if the user deselected one of them - remove it 
-                // add the services the user have decided to add on his own too by the ui
-                //  in this case the booked  services will not be there , but new ones selected from user will be 
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id);
-
-                if (productInventory.products != null && productInventory.products.Count > 0)
-                {
-                    var services = productInventory.products.Where(x => (x.category == OSFProductInventoryCategory.Option || x.category == OSFProductInventoryCategory.Discount)
-                     && x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
-
-                    //dont map product or hardware(DSL only)
-                    // in this case the booked products osfkeys will come from installbase, the ones the user has selected manually osfkeys will come from EPM
-                    // product  osfkeys comes from EPM
-
-                    Tree selection = process.Orders[0].Selection; //always will be one in this BC              
-
-                    if (process.Orders[0].ServicesRemoveList.Count > 0 && process.Orders[0].ServicesRemoveList[0] == "")
-                    {
-                        process.Orders[0].ServicesRemoveList = new List<string>();
-                    }
-
-                    services.ForEach(ser =>
-                    {
-                        Tree treeElement = new Tree(ser.id);
-                        treeElement.OsfKey = ser.productOffering.id;
-                        treeElement.Category = ser.category;
-
-                        if (process.Orders[0].ServicesRemoveList.Count > 0)
-                        {
-                            if (!process.Orders[0].ServicesRemoveList.Any(s => ser.id.Contains(s))) // if true dont add, the user wants one of his booked services removed
-                            {
-                                selection.Children[0].Children.Add(treeElement);
-                            }
-                        }
-                        else
-                        {
-                            selection.Children[0].Children.Add(treeElement);
-                        }
-                    });
-
-                    process.Orders[0].Selection = selection;
-                }
-            }
-            else if (process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.vodafoneBookService)
-            {
-                // PRocessdto with one orderdto
-                // inside we will have product sub booked services PLUS services the user added
-                // call customersearch installbase NO GIGAKOMBI
-
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id, process.Orders[0].BrandId);
-                process = MapInfoForTheBookedContract(productInventory, process);
-
-               // process = MapInfoForTheBookedContract(productInventory, process);
-            }
-            else if (process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.crosseling)
-            {
-                var productInventory = await this.LoadCustomerFromCustomerSearchAndInstallBase(process.Customer, this.context.Id); // responsible only for the bookedContract
-
-                process = MapInfoForTheBookedContract(productInventory, process);
-
-                for (int i = 0; i < process.Orders.Count; i++)
-                {
-                    var el = process.Orders[i];
-                    el.Selection.BrandKey = el.BrandId;
-                    el.Selection.ActivationType = el.ActivationType;
-                    var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
-                    using (var request = client.Create(new
-                    {
-                        CorrelationId = this.context.Id,
-                        context = el
-                    }))
-                    {
-                        var response = await request.GetResponse<ILoadBasketResponse>();
-                        List<ProductDTO> basketFromEPM = response.Message.products.ToList<ProductDTO>();
-                        basketFromEPM[0].ActivationType = el.ActivationType; //even if 2 products activationtype is the same 
-                        basketFromEPM[0].BrandKey = el.BrandId; //even if 2 products brand is the same 
-                        basketFromEPM[0].Index = i;
-
-                        multiBasketForCrosseling.Add(basketFromEPM);
-                    }
-                }
-
-                // hide for now eventually use the GK endpoint
-                //var responseGK = await this.LoadGigakombiEligibility(process.Customer, multiBasketForCrosseling);
-            }
-
-            var indexOrder = -1;
-
-            foreach (var order in process.Orders)
-            {
-                indexOrder++;
-
-                var container = this.InitializeContainer(order);
-
-                // v.g. this step will now happen here (used to be within Process) in crosseling when we can do a GK in order to do the GK req we need the mapped osfkeys from
-                // both epm and installbase
-                if (process.eEasy3LogicalBusinessCasesForCS == EEasy3LogicalBusinessCasesForCS.crosseling)
-                {
-                    var foundBasket = multiBasketForCrosseling.FirstOrDefault(x => x.ToList()[0].Index == indexOrder);
-                    this.basket = foundBasket;
-                }
-                else
-                {
-                    order.Selection.BrandKey = order.BrandId;
-
-                    order.Selection.ActivationType = order.ActivationType;
-
-                    var client = this.bus.CreateRequestClient<ILoadBasketRequest>();
-
-                    using (var request = client.Create(new
-                    {
-                        CorrelationId = this.context.Id,
-                        context = order
-                    }))
-                    {
-                        var response = await request.GetResponse<ILoadBasketResponse>();
-
-                        this.basket = response.Message.products.ToList<ProductDTO>();
-                    }
-                }
-
-                await this.Process(container, order, process.eEasy3LogicalBusinessCasesForCS);
-
-                this.result.cs.AddContainer(container);
-            }
-
-            if (process.Orders.Count == 1) //v.g. 19.07.2021 monitor this section, probably not needed since we map this section in the xml individually by containertype, for multicase is not usable
-            {
-                //this.ConfigureCommunication(this.result, process);
-            }
-
-            var test = JsonConvert.SerializeObject(this.result.cs);
-
-            return this.result;
-        }
-        */
-
         public async Task<object> Prepare(OperationContext context)
         {
             this.context = context;
@@ -306,73 +143,6 @@
 
             return this.result;
         }
-
-        //void ConfigureCommunication(ContractSummaryModel data, ProcessDTO process)
-        //{
-        //    // in the first version we support only single order
-        //    var order = process.Orders.First();
-        //    var product = this.basket.Where(x => x.Id == order.Selection.Children[0].Id).First();
-
-        //    data.communicationConfiguration = new KommunikationsKonfiguration()
-        //    {
-        //        kommunikationsZeitpunkt = DateTime.Now,
-        //        dokumentenFormat = DokumentenFormat.letter,
-        //        Item = KommunikationsArt.esb,
-        //        //mandant = Mandant.KD,
-        //        //useCase = "CableCS",
-        //        archiv = false, //ToDo: <!-->var: Bei der erstellen der CS auf "false" setzen, wenn der Auftrag erfolgreich durchgegangen ist auf "true" <!-->  
-        //        kommunikationDurchfuehren = true,
-        //        quellenId = ContractSummaryService.easyPortal,
-        //        auftraggeber = ContractSummaryService.easyPortal,
-        //        externeId = order.Id.ToString(),
-        //        kostenTraeger = ContractSummaryService.easyPortal,
-        //        suppressionBestaetigeVersandEvent = false
-        //    };
-
-        //    if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.postpaid)
-        //    {
-        //        data.communicationConfiguration.mandant = Mandant.MMC;
-        //    }
-        //    else if (order.BrandId == BrandKeys.Vodafone && product.CreditDebitType == Easy.Domain.Common.Enums.ECreditDebitType.prepaid)
-        //    {
-        //        data.communicationConfiguration.mandant = Mandant.MMO;
-        //    }
-        //    else if (order.BrandId == BrandKeys.Dsl)
-        //    {
-        //        data.communicationConfiguration.mandant = Mandant.A;
-        //    }
-        //    else
-        //    {
-        //        data.communicationConfiguration.mandant = Mandant.KD;
-        //    }
-
-        //    data.communicationOrder = new KommunikationsAuftrag()
-        //    {
-        //        version = "01.00",
-        //        applikationsId = ContractSummaryService.easyPortal,
-        //        MasterData = new MasterData()
-        //        {
-        //            Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
-        //            DispatchInfo = new DispatchInfoType()
-        //            {
-        //                Receiver = new DispatchInfoTypeReceiver()
-        //                {
-        //                    Kundennummer = "000000000", //for BNT allways Zeros
-        //                    //KundennummerArt = "VKD",
-        //                    //Kundenklasse = "KDR",
-        //                    Sprache = DispatchInfoTypeReceiverSprache.ger,
-        //                    ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
-        //                    Items = new string[] { string.Empty, order.Customer == null ? process.Customer.Surname : order.Customer.Surname },
-        //                    Ort = order.Customer == null ? process.Customer.Address.City : order.Customer.Address.City,
-        //                },
-        //                Briefdatum = DateTime.Now.Date,
-        //            },
-        //        },
-        //        Inhalt = new Inhalt() { mitRueckantwort = false },
-        //    };
-
-        //    this.ApplyCustomerType(data.communicationOrder, order);
-        //}
 
         CsProcess FilterOrders(CsProcess process)
         {
@@ -909,7 +679,8 @@
                         //if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases)
 
                     }
-                    else if (m.ContractSummaryType == EOsfContractSummaryType.Discount)
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.Discount
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption)
                     {
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
@@ -954,7 +725,7 @@
         /// <returns></returns>
         List<OsfPropertyMap> FilterMaps(ProductDTO parent, string brand)
         {
-            return this.containerCache.Maps;
+            //return this.containerCache.Maps;
 
             var dynamickeys = new Tuple<string, string>("dynamic", "d");
 
@@ -1675,11 +1446,13 @@
             }
             else
             {
-                priceInfo.AddSliding(new SlidingPriceType()
+                var sp = new SlidingPriceType()
                 {
                     StartingMonth = 1.ToString(),
                     MonthlyPriceIncTax = this.value
-                });
+                };
+
+                priceInfo.AddSliding(sp);
             }
 
             if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
@@ -1690,17 +1463,26 @@
                     PriceInfo = priceInfo
                 });
             }
-            else if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
+            else if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption)
             {
                 //readd discoutn as option
                 var p = order.GetProducts().First() as IOsfProduct;
 
                 priceInfo.Type = EPriceType.Monthly;
+
+                if (!this.isSliding && this.period != p.Prices.Period)
+                {
+                    priceInfo.SlidingPrice[0].MonthlyPriceIncTax = -Math.Abs(priceInfo.SlidingPrice[0].MonthlyPriceIncTax);
+                    priceInfo.SlidingPrice[0].EndMonth = this.period.ToString();
+                    priceInfo.SkipFurtherPriceing = true;
+                }
+
                 p.AddOption(new MobileProductType()
                 {
                     TechType = source.Sku,
                     Name = source.Name,
-                    Feature = new string[] { Light.Easy.Domain.Common.Extensions.StringExtensions.StripHTML(source.ServiceDescription) },
+                    Feature = new string[] { Light.Easy.Domain.Common.Extensions.StringExtensions.StripHTML(source.ServiceDescription ?? source.DisplayNameCart) },
                     PriceInfo = priceInfo,
                     Prices = new PriceArray(p.Prices.Period)
                 });

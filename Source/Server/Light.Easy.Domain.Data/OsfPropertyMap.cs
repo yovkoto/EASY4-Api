@@ -73,7 +73,7 @@
         Fee = 2,
         Bandwidth = 3,
         /// <summary>
-        /// 
+        /// Will apply some prices to target, but will be not visible
         /// </summary>
         Discount = 4,
         /// <summary>
@@ -93,6 +93,11 @@
         /// Same as 104, but the discount is not added to order. Instead of it we add a virtual option with the discount settings. Discount is applied to tariff.
         /// </summary>
         DiscountDynamicOptionSelectedLeaveAsOption = 204,
+
+        /// <summary>
+        /// Discount will be applied to target, and an virtual option with the info will be added
+        /// </summary>
+        DiscountAsOption = 304,
 
         // 2021-12-15 m not needed
         //DiscountDynamicAllways = 1004,

@@ -37,7 +37,12 @@
                 return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
             }
             return Ok(res.portfolio.cable);
+        }
 
+        [HttpGet("[action]")] ///legacy/marketability
+        public async Task<IActionResult> Availability([FromQuery] Address model)
+        {
+            return null;
         }
 
         [HttpGet("[action]")] ///legacy/marketability
