@@ -12,6 +12,7 @@
     using Domain.PCat;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
+    using System;
 
     internal class PCatService : IPCatService
     {
@@ -58,6 +59,7 @@
                 var dict = (await this.GetAll()).ExportCatalogResponse.Products.ToDictionary(k => k.Sku, v => v);
 
                 await this.cache.HashSetAsync(CacheProductsKey, dict);
+                await this.cache.UpdateExpiryAsync(CacheProductsKey, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes);
             }
         }
 
