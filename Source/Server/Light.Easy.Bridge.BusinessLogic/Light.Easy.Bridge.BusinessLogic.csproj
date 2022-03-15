@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="2.10.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Light.Easy.Bridge.Abstractions\Light.Easy.Bridge.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Bridge.Domain\Light.Easy.Bridge.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
