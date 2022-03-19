@@ -263,33 +263,33 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
-  # easy4-epos:
-  #   image: lightds.azurecr.io/easy4-epos:latest
-  #   container_name: easy4-epos
-  #   build:
-  #     context: .
-  #     dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
-  #     args:
-  #       - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/netcoreapp3.1
-  #   networks:
-  #     backend:
-  #   ports:
-  #     - "5012"
-  #   labels:
-  #     kompose.image-pull-policy: Always
-  #     co.elastic.logs/json.keys_under_root: 'true'
-  #   environment:
-  #     - ASPNETCORE_ENVIRONMENT=Test
-  #     - ASPNETCORE_URLS=http://+:5012
-  #     - Easy__Global__Bus__BrokerType=AzureServiceBus
-  #     - Easy__Global__Bus__MessageData__Type=InMemory
-  #     - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
-  #     - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
-  #     - Easy__Global__Bus__Connection__Url=${BUS_URL}
-  #     - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
-  #     - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
-  #     - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
-  #     - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+  easy4-epos:
+    image: lightds.azurecr.io/easy4-epos:latest
+    container_name: easy4-epos
+    build:
+      context: .
+      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
+      args:
+        - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/netcoreapp3.1
+    networks:
+      backend:
+    ports:
+      - "5012"
+    labels:
+      kompose.image-pull-policy: Always
+      co.elastic.logs/json.keys_under_root: 'true'
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Test
+      - ASPNETCORE_URLS=http://+:5012
+      - Easy__Global__Bus__BrokerType=AzureServiceBus
+      - Easy__Global__Bus__MessageData__Type=InMemory
+      - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+      - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+      - Easy__Global__Bus__Connection__Url=${BUS_URL}
+      - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+      - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+      - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+      - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-log:
     image: lightds.azurecr.io/easy4-log

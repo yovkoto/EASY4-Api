@@ -51,7 +51,9 @@
         public string TemporaryEndpoint(string tag)
         {
             if (string.IsNullOrWhiteSpace(tag))
+            {
                 tag = "endpoint";
+            }
 
             var host = HostMetadataCache.Host;
 
@@ -60,14 +62,18 @@
             foreach (var c in host.MachineName)
             {
                 if (char.IsLetterOrDigit(c) || c == '_')
+                {
                     sb.Append(c);
+                }
             }
 
             sb.Append('_');
             foreach (var c in host.ProcessName)
             {
                 if (char.IsLetterOrDigit(c) || c == '_')
+                {
                     sb.Append(c);
+                }
             }
 
             sb.Append('_');
@@ -122,9 +128,9 @@
         string GetConsumerName<T>()
         {
             if (typeof(T).IsGenericType)
+            {
                 return SanitizeName(FormatName(typeof(T).GetGenericArguments()[0]));
-
-            const string consumer = "Consumer";
+            }
 
             var consumerName = FormatName(typeof(T));
 
@@ -137,7 +143,9 @@
         string GetMessageName(Type type)
         {
             if (type.IsGenericType)
+            {
                 return SanitizeName(FormatName(type.GetGenericArguments()[0]));
+            }
 
             var messageName = type.Name;
 
@@ -151,7 +159,9 @@
             var sagaName = FormatName(typeof(T));
 
             if (sagaName.EndsWith(saga, StringComparison.InvariantCultureIgnoreCase))
+            {
                 sagaName = sagaName.Substring(0, sagaName.Length - saga.Length);
+            }
 
             return SanitizeName(sagaName);
         }
@@ -163,7 +173,9 @@
             var activityName = FormatName(typeof(T));
 
             if (activityName.EndsWith(activity, StringComparison.InvariantCultureIgnoreCase))
+            {
                 activityName = activityName.Substring(0, activityName.Length - activity.Length);
+            }
 
             return SanitizeName(activityName);
         }

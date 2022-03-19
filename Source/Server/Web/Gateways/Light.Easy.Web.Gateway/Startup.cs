@@ -5,6 +5,8 @@
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Bridge.Abstractions;
+    using Light.Easy.Bridge.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
@@ -39,6 +41,8 @@
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<IBookingService, BookingService>()
+                .AddScoped<IBridgeApiService, BridgeApiService>()
+                .AddScoped<IBridgeService, BridgeService>()
                 .AddScoped<IContractManager, ContractManagerService>();
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");

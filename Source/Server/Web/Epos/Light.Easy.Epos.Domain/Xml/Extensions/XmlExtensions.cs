@@ -116,12 +116,13 @@
                     MemoryStream byteArrayOutputStream = null;
                     byte[] arrayOfByte1 = new byte[2048];
 
-                    int j = 0;
                     try
                     {
                         byteArrayOutputStream = new MemoryStream();
                         byteArrayInputStream = new MemoryStream(arrayOfByte);
                         gZIPInputStream = new GZipInputStream(byteArrayInputStream);
+
+                        int j;
                         while ((j = gZIPInputStream.Read(arrayOfByte1)) > 0)
                         {
                             byteArrayOutputStream.Write(arrayOfByte1, 0, j);
@@ -139,17 +140,17 @@
                         {
                             byteArrayOutputStream.Close();
                         }
-                        catch (Exception exception) { }
+                        catch { throw; }
                         try
                         {
                             gZIPInputStream.Close();
                         }
-                        catch (Exception exception) { }
+                        catch { throw; }
                         try
                         {
                             byteArrayInputStream.Close();
                         }
-                        catch (Exception exception) { }
+                        catch { throw; }
                     }
                 }
             }

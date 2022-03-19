@@ -250,12 +250,33 @@ namespace Light.Easy.Cable.Domain.Model
         public class Selection
         {
             public List<Portfolio> portfolio { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public NumberPorting numberPorting { get; set; }
         }
 
         public class Private
         {
             public Customer customer { get; set; }
             public Selection selection { get; set; }
+        }
+
+        public class NumberPorting
+        {
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public HandDataInLater handDataInLater { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public PortingInformation portingInformation { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public CancelContractWithoutPorting cancelContractWithoutPorting { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public CancelCarrierContract cancelCarrierContract { get; set; }
+
+            //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            //public CarrierIdentification carrierIdentification { get; set; }
         }
 
         public class Cable

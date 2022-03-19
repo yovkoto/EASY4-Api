@@ -205,6 +205,7 @@
         public static class InterfaceKeys
         {
             public static string ApiBrand = "apiBrand";
+            public static string ApiBridge = "apiBridge";
 
             public static string RemoteJournal = "remoteJournal";
         }
