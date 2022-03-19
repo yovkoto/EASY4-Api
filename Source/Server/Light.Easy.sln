@@ -1,6 +1,6 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29519.181
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.32014.148
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -234,6 +234,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Epos.BusinessLogic", "Web\Epos\Light.Easy.Epos.BusinessLogic\Light.Easy.Epos.BusinessLogic.csproj", "{D1436F78-5BD0-4B0B-A37D-63DB18ED563F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Epos.Web", "Web\Epos\Light.Easy.Epos.Web\Light.Easy.Epos.Web.csproj", "{5F4932D2-10B9-4E88-BDA9-AF28B9388BC6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppRunner", "Tester\AppRunner\AppRunner.csproj", "{669876EB-E45F-42A6-9C58-B669A54EF055}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -581,6 +583,10 @@ Global
 		{5F4932D2-10B9-4E88-BDA9-AF28B9388BC6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5F4932D2-10B9-4E88-BDA9-AF28B9388BC6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5F4932D2-10B9-4E88-BDA9-AF28B9388BC6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{669876EB-E45F-42A6-9C58-B669A54EF055}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{669876EB-E45F-42A6-9C58-B669A54EF055}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{669876EB-E45F-42A6-9C58-B669A54EF055}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{669876EB-E45F-42A6-9C58-B669A54EF055}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -679,6 +685,7 @@ Global
 		{105AE4F3-EC26-4CBD-8BAC-D52D9553414A} = {77E72A57-6807-423D-8A8B-D67B60F534DC}
 		{D1436F78-5BD0-4B0B-A37D-63DB18ED563F} = {77E72A57-6807-423D-8A8B-D67B60F534DC}
 		{5F4932D2-10B9-4E88-BDA9-AF28B9388BC6} = {77E72A57-6807-423D-8A8B-D67B60F534DC}
+		{669876EB-E45F-42A6-9C58-B669A54EF055} = {A3E2DF60-8564-4077-BD6E-7AA11EE7CB7E}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
