@@ -22,6 +22,8 @@
     using System.Security.Cryptography.X509Certificates;
     using System.Net.Security;
     using Light.Easy.Domain.Data.DTO.Base;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
 
     public class BrandApiService : IBrandApiService
     {
@@ -45,6 +47,23 @@
             this.logger = logger;
 
             this.bus = bus;
+        }
+
+        public async Task<ConcurrentBag<IApiResponse<D>>> RunParallelAsync<T, D>(List<IApiRequest> request)
+            where T : IApiResponse<D>, new()
+            where D : new()
+        {
+            ConcurrentBag<IApiResponse<D>> resultCollection = new ConcurrentBag<IApiResponse<D>>();
+            var options = new ParallelOptions { MaxDegreeOfParallelism = 5 };
+            var t = await Task.Run(() =>
+            {
+                ParallelLoopResult result = Parallel.ForEach(request, options, item =>
+                {
+                    resultCollection.Add(this.Run<T, D>(item));
+                });
+                return resultCollection;
+            });
+            return t;
         }
 
         public async Task<IApiResponse<D>> RunAsync<T, D>(IApiRequest request)
