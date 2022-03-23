@@ -646,7 +646,7 @@
             IOsfOrder csOrder,
             IOsfProduct csProduct)
         {
-            var mapsAll = this.FilterMaps(product, order.BrandId);
+            var mapsAll = this.FilterMaps(null, product.GetOsfKeys(order.BrandId == BrandKeys.Vodafone));
 
             var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
 
@@ -719,14 +719,41 @@
         }
 
         /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="target">Temp array of maps</param>
+        /// <param name="selection">OsfKeys to be checked</param>
+        /// <returns></returns>
+        List<OsfPropertyMap> FilterMaps(List<OsfPropertyMap> target,
+            List<string> selection)
+        {
+            if (target == null)
+                target = new List<OsfPropertyMap>();
+
+            foreach (var cur in selection)
+            {
+                var all = this.containerCache.Maps.Where(x => (x.SourceId == cur || x.TargetId == cur) && !target.Select(x => x.Id).Contains(x.Id)).ToList();
+
+                target.AddRange(all);
+
+                foreach (var a in all)
+                {
+                    this.FilterMaps(target, new List<string>() { cur == a.TargetId ? a.SourceId : a.TargetId });
+                }
+            }
+
+            return target;
+        }
+
+        /// <summary>
         /// Filters maps which are applicable to the product and its hw and options
         /// </summary>
         /// <param name="parent"></param>
         /// <returns></returns>
-        List<OsfPropertyMap> FilterMaps(ProductDTO parent, string brand)
+        List<OsfPropertyMap> FilterMapsError(ProductDTO parent, string brand)
         {
             //return this.containerCache.Maps;
-
+            
             var dynamickeys = new Tuple<string, string>("dynamic", "d");
 
             Func<List<OsfPropertyMap>, List<OsfPropertyMap>> fseekTarget = null;

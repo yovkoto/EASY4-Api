@@ -94,6 +94,27 @@
 
         public bool HasOptionOsf(string id) =>
             this.Options == null ? false : this.Options.Where(x => x.OsfKey == id).Count() > 0;
+
+        public List<string> GetOsfKeys(bool combineHardware = false)
+        {
+            List<string> res = new List<string>();
+
+            // combine product and ahrdware
+            if (combineHardware && this.Hardware != null)
+                res.AddRange(this.Hardware.Select(x => this.OsfKey + x.OsfKey).ToList());
+            else
+            {
+                res.Add(this.OsfKey);
+
+                if (this.Hardware != null)
+                    res.AddRange(this.Hardware.Select(x => x.OsfKey).ToList());
+            }
+
+            if(this.Options != null)
+                res.AddRange(this.Options.Select(x => x.OsfKey).ToList());
+
+            return res;
+        }
     }
 
     /// <summary>
