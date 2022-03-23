@@ -973,7 +973,7 @@
 
         private void CalculateObject(IOsfOrder order, IOsfWithPrice source)
         {
-            if(source is IOsfTariff)
+            if(source is IOsfTariff && source is IOsfProduct)
                 this.ApplySlidingPrices(source.PriceInfo, source.PricesOriginal);
             else 
                 this.ApplySlidingPrices(source.PriceInfo, source.Prices);
