@@ -163,6 +163,17 @@ spec:
               name: temo-web
               port:
                 name: web
+    - host: easy4-ui.tradelight.net
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-ui
+              port:
+                name: web
+                
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
@@ -176,4 +187,5 @@ spec:
             - easy4-otelo.tradelight.net
             - easy4-cable.tradelight.net
             - temo.tradelight.net
+            - easy4-ui.tradelight.net
           secretName: easy4-cert
