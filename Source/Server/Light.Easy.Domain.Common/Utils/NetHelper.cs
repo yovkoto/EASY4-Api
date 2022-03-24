@@ -76,6 +76,8 @@
                 if (net.Credentials != null)
                 {
                     request.Credentials = new NetworkCredential(net.Credentials.Username, net.Credentials.Password);
+
+                    request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
                 }
 
                 if (net.Cookies != null)
@@ -293,6 +295,15 @@
         public string Username { get; set; }
 
         public string Password { get; set; }
+
+        public string GetBasic()
+        {
+            string encoded = System.Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1")
+                                           .GetBytes(Username + ":" + Password));
+
+            return encoded;
+            //httpWebRequest.Headers.Add("Authorization", "Basic " + encoded);
+        }
     }
 
     public class NetResult
