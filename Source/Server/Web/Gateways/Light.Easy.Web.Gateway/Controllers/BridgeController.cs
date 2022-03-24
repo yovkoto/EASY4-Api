@@ -25,31 +25,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Send([FromBody] OperationContextTyped<Bridges> context)
         {
-            var resp = string.Empty;
             context.Principal = EasyPrincipal.FromContext(HttpContext);
-            var bag = await this.bridgeService.Send(context.Unwrap());
-            IApiResponse<BridgeResponseModel> response;
-            while (!bag.IsEmpty)
-            {
-                if (bag.TryTake(out response))
-                {
-                    if (!response.Ok)
-                    {
-                        resp += $"Smes:{(response.Error.Inner as Smes)?.Mobile} " +
-                           $"Email:{(response.Error.Inner as Mail)?.Email} " +
-                           $"State:";
-                        resp += $"Error:{response.Error.Status}/{response.Error.Detail.Text} - ";
-                    }
-                    else
-                    {
-                        resp += $"Smes:{(response.Result.Request.Data as Smes)?.Mobile} " +
-                           $"Email:{(response.Result.Request.Data as Mail)?.Email} " +
-                           $"State:";
-                        resp += $"{response.Result.Raw} - ";
-                    }
-                }
-            }
-
+            var resp = await this.bridgeService.Send(context.Unwrap());
             return Ok(resp);
         }
     }

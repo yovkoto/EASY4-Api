@@ -10,6 +10,6 @@ namespace Light.Easy.Bridge.Abstractions
 {
     public interface IBridgeService : IContainerService
     {
-        Task<ConcurrentBag<IApiResponse<BridgeResponseModel>>> Send(OperationContext context);
+        Task<string> Send(OperationContext context);
     }
 }
