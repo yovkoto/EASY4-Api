@@ -6,6 +6,10 @@
     using Light.Easy.Bridge.Domain.Request;
     using Light.Easy.Bridge.Domain.Response;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Messages;
+    using MassTransit;
     using Serilog;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
@@ -14,14 +18,17 @@
 
     public class BridgeService : IBridgeService
     {
-        private readonly IBrandApiService apiService;
+        private readonly IBridgeApiService apiService;
+        private readonly IBus bus;
         public BridgeService(
-            IBrandApiService apiService)
+            IBus bus,
+            IBridgeApiService apiService)
         {
             this.apiService = apiService;
+            this.bus = bus;
         }
 
-        public async Task<ConcurrentBag<IApiResponse<BridgeResponseModel>>> Send(OperationContext context)
+        public async Task<string> Send(OperationContext context)
         {
             List<IApiRequest> requests = new List<IApiRequest>();
             var bridges = context.Model as Bridges;
@@ -32,13 +39,35 @@
                 requests.Add(this.PrepareRequest(new BridgeRequest(cnt)));
             });
 
-            bridges.Emails?.ForEach(x =>
-            {
-                var cnt = context.Clone(x);
-                requests.Add(this.PrepareRequest(new BridgeRequest(cnt)));
-            });
 
-            return await this.apiService.RunParallelAsync<BridgeResponse, BridgeResponseModel>(requests);
+            var bag = await this.apiService.RunParallelAsync<BridgeResponse, BridgeResponseModel>(requests);
+            IApiResponse<BridgeResponseModel> response;
+
+            var resp = string.Empty;
+            while (!bag.IsEmpty)
+            {
+                if (bag.TryTake(out response))
+                {
+                    if (!response.Ok)
+                    {
+                        resp += $"Smes:{(response.Error.Inner as Smes)?.Mobile} " +
+                           $"State:";
+                        resp += $"Error:{response.Error.Status}/{response.Error.Detail.Text} - ";
+
+                    }
+                    else
+                    {
+                        var sms = response.Result.Request.Data as Smes;
+                        var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(sms);
+                        await this.bus.Publish<ISendMessageLog>(message);
+
+                        resp += $"Smes:{(response.Result.Request.Data as Smes)?.Mobile} " +                           //$"Email:{(response.Result.Request.Data as Mail)?.Email} " +
+                           $"State:";
+                        resp += $"{response.Result.Raw} - ";
+                    }
+                }
+            }
+            return resp;
         }
 
         IApiRequest PrepareRequest(IApiRequest request)

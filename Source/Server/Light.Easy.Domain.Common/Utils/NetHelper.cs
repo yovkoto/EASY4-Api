@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Newtonsoft.Json;
+    using Newtonsoft.Json.Serialization;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -89,8 +90,10 @@
 
                         if (net.Data is string)
                             sw.Write(net.Data);
-                        else 
+                        else
+                        {
                             sw.Write(JsonConvert.SerializeObject(net.Data));
+                        }
                     }
 
                     sw.Close();

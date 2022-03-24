@@ -83,7 +83,6 @@
             where D : new()
         {
             var log = new LogWebRequest();
-
             var netRequest = this.PrepareRequest(request);
 
             var nr = NetHelper.Run(netRequest);
