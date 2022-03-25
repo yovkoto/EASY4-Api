@@ -89,7 +89,6 @@
 
                     if (net.Data != null)
                     {
-
                         if (net.Data is string)
                             sw.Write(net.Data);
                         else

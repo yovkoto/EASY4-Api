@@ -25,6 +25,10 @@
         [Route("propertymap")]
         public ActionResult<IEnumerable<OsfPropertyMap>> GetOsfPropertyMaps() => this.Ok(this.osfService.GetPropertyMaps());
 
+        [HttpGet]
+        [Route("optionmap")]
+        public ActionResult<IEnumerable<ProductHardwareOption>> GetOptionMaps() => this.Ok(this.osfService.GetOptionMaps());
+
         [HttpPost]
         public async Task<IActionResult> Create(OsfPropertyMapDTO model)
         {

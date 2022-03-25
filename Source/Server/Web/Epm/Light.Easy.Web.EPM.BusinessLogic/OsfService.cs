@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Web.EPM.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,27 @@
         public async Task<OsfPropertyMap> GetByKey(params object[] keyValues) => await this.mainRepository.GetByKey(keyValues);
 
         public IEnumerable<OsfPropertyMap> GetPropertyMaps() => this.dbContext.OsfPropertyMaps.ToList();
+
+        public IEnumerable<ProductHardwareOption> GetOptionMaps()
+        {
+            return this.dbContext.OptionMap
+                .Join(this.dbContext.Option, m => m.OptionId, o => o.Id, (m, o) => new { M = m, O = o })
+                .Join(this.dbContext.ProductHardware, x => x.M.ProductHardwareId, ph => ph.Id, (x, ph) => new { M = x.M, O = x.O, PH = ph })
+                .Join(this.dbContext.Products, x => x.PH.ProductId, p => p.Id, (x, p) => new { M = x.M, O = x.O, PH = x.PH, P = p })
+                .Join(this.dbContext.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = h })
+                .Join(this.dbContext.Brand, x => x.P.BrandId, b => b.Id, (x, b) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = x.H, B = b })
+                .Where(x => x.B.Key == "vf")
+                .Select(x => new ProductHardwareOption()
+                {
+                    Brand = x.B.Key,
+                    ProductKey = x.P.Key,
+                    ProductOsfKey = x.P.OsfKey,
+                    HardwareKey = x.H.Key,
+                    HardwareOsfKey = x.H.OsfKey,
+                    OptionKey = x.O.Key,
+                    OptionOsfKey = x.O.OsfKey,
+                }).ToList();
+        }
 
         public async Task Update(OsfPropertyMap entity)
         {

@@ -23,6 +23,8 @@
 
         public List<HardwareDTO> Hardware { get; set; }
 
+        public List<ProductHardwareOption> OptionMaps { get; set; }
+
         private readonly ICache cache;
 
         public ContainerCache(ICache cache)
@@ -47,6 +49,7 @@
             {
                 this.Maps = c.Maps;
                 this.Hardware = c.Hardware;
+                this.OptionMaps = c.OptionMaps;
             }
         }
 
@@ -60,6 +63,21 @@
                 {
                     Method = HttpMethod.Get,
                     Url = NetPath.Combine(epm.Url, "osf/propertymap"),
+                    Headers = new Dictionary<string, string>
+                    {
+                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                    },
+                });
+
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.OptionMaps = JsonConvert.DeserializeObject<List<ProductHardwareOption>>(res.Raw);
+                }
+
+                res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "osf/optionmap"),
                     Headers = new Dictionary<string, string>
                     {
                         {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
