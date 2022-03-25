@@ -41,7 +41,7 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.OptionMaps == null)
             {
                 this.LoadPropertyMap();
             }
@@ -71,7 +71,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.OptionMaps = JsonConvert.DeserializeObject<List<ProductHardwareOption>>(res.Raw);
+                    this.Maps = JsonConvert.DeserializeObject<List<OsfPropertyMap>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
@@ -86,7 +86,7 @@
 
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
-                    this.Maps = JsonConvert.DeserializeObject<List<OsfPropertyMap>>(res.Raw);
+                    this.OptionMaps = JsonConvert.DeserializeObject<List<ProductHardwareOption>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()

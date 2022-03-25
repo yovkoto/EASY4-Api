@@ -72,14 +72,17 @@
         /// </summary>
         Fee = 2,
         Bandwidth = 3,
+
         /// <summary>
         /// Will apply some prices to target, but will be not visible
         /// </summary>
         Discount = 4,
+
         /// <summary>
         /// Will overwrite the price of target 
         /// </summary>
         OverwritePrice = 5,
+
         /// <summary>
         /// Will append the Source option if the target is already in basket
         /// </summary>
@@ -89,6 +92,7 @@
         /// We look in this case in pcat for dynamic SKUs e.g. {skoSource}dK{TariffId}{SubId}
         /// </summary>
         DiscountDynamicOptionSelected = 104,
+
         /// <summary>
         /// Same as 104, but the discount is not added to order. Instead of it we add a virtual option with the discount settings. Discount is applied to tariff.
         /// </summary>
@@ -109,6 +113,13 @@
         /// if period ot source is 6 then the prices for target will be
         /// 1-6 0EUR, 7-END value of target
         /// </summary>
-        ApplyPeriodShiftFromSource = 105
+        ApplyPeriodShiftFromSource = 105,
+
+        /// <summary>
+        /// This one will check for a specific sourceId prefix inside the IB options and if 
+        /// necessarry will apply the one which is appropriate for the current tariff. If no
+        /// option is availabel for it -> the one delivered will be removed
+        /// </summary>
+        ExistingCustomerGigaKombi = 7,
     }
 }

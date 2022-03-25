@@ -594,6 +594,13 @@
 
             csOrder.AddProduct(csProduct);
 
+            // 2022-03-25 sm 
+            if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
+            {
+                (new OptionMapper()).Apply(this.containerCache, product);
+                //await this.ApplyOptionMapping(product);
+            }
+
             if (product.Options != null)
             {
                 foreach (var option in product.Options)
@@ -1366,6 +1373,47 @@
             }
 
             this.result.DebugInformation.Add($"Apply discount change from {map.SourceId} to {map.TargetId}");
+        }
+    }
+
+    public class OptionMapper
+    {
+        public void Apply(ContainerCache cache, ProductDTO product)
+        {
+            if (product.Options == null || product.Options.Count == 0)
+                return;
+
+            var all = cache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.ExistingCustomerGigaKombi).ToList();
+
+            foreach (var m in all)
+            {
+                var options = product.Options.Where(x => x.OsfKey.StartsWith(m.SourceId)).ToList();
+
+                // this rule applies only for a single option
+                if (options.Count > 1)
+                    continue;
+
+                if (options.Count == 1)
+                {
+                    var o = options.First();
+
+                    var applicable = cache.OptionMaps
+                        .Where(x=>x.ProductKey == product.Id && x.HardwareKey == product.Hardware[0].Id && x.OptionOsfKey != null &&  x.OptionOsfKey.StartsWith(m.SourceId))
+                        .FirstOrDefault();
+
+                    // found => so add the applicable id
+                    if (applicable != null)
+                    {
+                        o.Id = applicable.OptionOsfKey;
+                        o.OsfKey = applicable.OptionOsfKey;
+                    }
+                    else
+                    {
+                        // remove it
+                        product.Options = product.Options.Where(x => !x.OsfKey.StartsWith(m.SourceId)).ToList();
+                    }
+                }
+            }
         }
     }
 
