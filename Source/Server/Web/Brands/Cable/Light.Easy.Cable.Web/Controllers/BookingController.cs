@@ -10,6 +10,9 @@
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
     using Light.Easy.Cable.Web.Messaging.Messages;
+    using System;
+    using System.Text;
+    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
@@ -39,17 +42,32 @@
             });
 
             var response = await request.GetResponse<IOrderStartResponseMessage>();
-
             if (response == null)
             {
                 return BadRequest(); // Here is one return type
             }
-            if (response.Message.Error != null)
+            if (response.Message?.Error != null)
             {
                 var errorArr = response.Message.Error.Split(";");
-                return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
+                if (errorArr.Length > 1)
+                {
+                    return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
+                }
+                return StatusCode(500, errorArr[0]);// problem with database errorArr[0]
             }
-            return Ok(response.Message);
+
+            var Pdfs = new List<byte[]>();
+            var PdfFileNames = new List<string>();
+            for (int i = 0; i < response.Message.Items.Length; i++)
+            {
+                Pdfs.Add(await response.Message.Items[i].Pdf.Value);
+                PdfFileNames.Add(response.Message.Items[i].FileName);
+            }
+            return Ok(new
+            {
+                Pdfs,
+                PdfFileNames
+            });
         }
         [HttpPost("[action]")]
         public async Task<ActionResult> Confirm([FromBody] OperationContextTyped<ProcessDTO> model)
