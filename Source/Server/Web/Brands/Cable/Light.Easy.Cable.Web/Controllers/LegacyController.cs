@@ -8,6 +8,7 @@
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using System;
     using System.Threading.Tasks;
 
 
@@ -39,7 +40,31 @@
             return Ok(res.portfolio.cable);
         }
 
-        [HttpGet("[action]")] ///legacy/marketability
+        [HttpGet("[action]/{processId}")] ///legacy/serviceaddresses/{processIdGuid}
+        public async Task<ActionResult> ServiceAddresses([FromRoute] Guid processId, [FromQuery] Easy.Domain.Shared.Models.Address model)
+        {
+            var client = this.bus.CreateRequestClient<IServicesAddressRequest>();
+
+            using var request = client.Create(new
+            {
+                CorellationId = processId,
+                OperationContext = new OperationContextTyped<Easy.Domain.Shared.Models.Address>()
+                {
+                    Id = processId,
+                    Data = new OperationData()
+                    {
+                        Authorization = Request.Headers["Authorization"]
+                    },
+                    model = model
+                }
+            });
+
+            Response<IServicesAddressResponse> addrResponse = await request.GetResponse<IServicesAddressResponse>();
+
+            return Ok(addrResponse.Message.ServiceAddresses);
+        }
+
+        [HttpGet("[action]")] ///legacy/availability
         public async Task<IActionResult> Availability([FromQuery] Address model)
         {
             return null;

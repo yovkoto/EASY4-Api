@@ -1146,7 +1146,6 @@
 
             price.AddSliding(startMonth + 1, null, prev);
         }
-
         private bool ApplyMap(
             IOsfOrder order,
             string targetId,
@@ -1181,7 +1180,6 @@
 
             return true;
         }
-
         private void ApplyShift(IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
@@ -1700,14 +1698,15 @@
                         OneTimeTotalIncTax = pcat.Price
                     };
 
-                    if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
-                    {
+                    // 2022-03-28 sm allways osfkey
+                    //if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
+                    //{
                         i.TechType = osfKey;
-                    }
-                    else
-                    {
-                        i.TechType = orderDTO.Selection.Children[index].Id;
-                    }
+                    //}
+                    //else
+                    //{
+                    //    i.TechType = orderDTO.Selection.Children[index].Id;
+                    //}
 
                 }
                 else if (item is IOsfOption && isService)
