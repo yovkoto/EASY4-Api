@@ -77,7 +77,7 @@
                 {
                     request.Credentials = new NetworkCredential(net.Credentials.Username, net.Credentials.Password);
 
-                    request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
+                    //request.Headers.Add(Constants.Security.Authorization, string.Format("Basic {0}", net.Credentials.GetBasic()));
                 }
 
                 if (net.Cookies != null)
