@@ -1,13 +1,20 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
+    using Light.Easy.Cable.Web.Messaging.Sagas;
+    using MassTransit;
     using System.Collections.Generic;
+
 
     public interface IOrderStartResponseMessage
     {
-        List<byte[]> Pdfs { get; set; }
-
-        List<string> PdfFileNames { get; set; }
-
+        OrderStartResponseMessage[] Items { get; set; }
         string Error { get; }
+    }
+
+    public class OrderStartResponseMessage
+    {
+        public MessageData<byte[]> Pdf { get; set; }
+
+        public string FileName { get; set; }
     }
 }

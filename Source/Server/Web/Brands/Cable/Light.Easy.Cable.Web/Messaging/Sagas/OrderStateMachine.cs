@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
+    using MassTransit.MessageData;
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
     using System;
@@ -15,10 +16,11 @@
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
     {
+
         public OrderState()
         {
-            this.Pdfs = new List<byte[]>();
-            this.PdfFileNames = new List<string>();
+            //this.Pdfs = new List<byte[]>();
+            //this.PdfFileNames = new List<string>();
         }
 
         public int CurrentState { get; set; }
@@ -31,9 +33,9 @@
 
         public OperationContextTyped<ProcessDTO> OperationContext { get; internal set; }
 
-        public List<byte[]> Pdfs { get; set; }
+        //public List<byte[]> Pdfs { get; set; }
 
-        public List<string> PdfFileNames { get; set; }
+        //public List<string> PdfFileNames { get; set; }
 
         public int Version { get; set; }
 
@@ -50,7 +52,7 @@
         private readonly ILogger logger;
         private readonly IMapper mapper;
 
-        public OrderStateMachine(ILogger<OrderStateMachine> logger, IMapper mapper, IEndpointNameFormatter formatter)
+        public OrderStateMachine(ILogger<OrderStateMachine> logger, IMapper mapper, IEndpointNameFormatter formatter, IMessageDataRepository messageDataRepository)
         {
             this.logger = logger;
             this.mapper = mapper;
@@ -124,19 +126,18 @@
                 When(SendOrderDocuments.Completed)
                 .ThenAsync(async context =>
                 {
+                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
+                    List<OrderStartResponseMessage> respList = new List<OrderStartResponseMessage>();
                     for (int i = 0; i < context.Data.Items.Length; i++)
                     {
-                        var pdfBytes = await context.Data.Items[i].Pdf.Value;
-                        string fileName = context.Data.Items[i].FileName;
-                        context.Instance.Pdfs.Add(pdfBytes);
-                        context.Instance.PdfFileNames.Add(fileName);
+                        var orm = new OrderStartResponseMessage();
+                        orm.Pdf = context.Data.Items[i].Pdf;
+                        orm.FileName = context.Data.Items[i].FileName;
+                        respList.Add(orm);
                     }
-
-                    var endpoint = await context.GetSendEndpoint(context.Instance.ResponseAddress);
                     await endpoint.Send<IOrderStartResponseMessage>(new
                     {
-                        context.Instance.Pdfs,
-                        context.Instance.PdfFileNames
+                        Items = respList.ToArray()
                     }, r => r.RequestId = context.Instance.RequestId);
                 })
                  //.TransitionTo(Initiated)
