@@ -179,6 +179,13 @@ namespace Light.Easy.Osf.BusinessLogic
                 var toremove = basket.Options.Select(x => x.OsfKey).ToList();
 
                 product.Options = product.Options.Where(x => !toremove.Contains(x.OsfKey)).ToList();
+
+                // 2022-03-30 sm special case vf
+                if (order.BrandId == BrandKeys.Vodafone && basket.Options.Where(x => x.Id.StartsWith("VFAIO2MRK")).Count() > 0)
+                {
+                    List<string> hardcoded = "VFAIO2MRK;KVFAIO2MRK;KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').ToList();
+                    product.Options = product.Options.Where(x => !hardcoded.Contains(x.Id)).ToList();
+                }
             }
         }
 
