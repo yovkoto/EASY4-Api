@@ -108,9 +108,12 @@
                     Network = data.Mnp.Network,
                     Provider = data.Mnp.Provider,
                     PortingConsent = data.Mnp.PortingConsent,
-                    Firstname = data.Customer.Firstname,
-                    Surname = data.Customer.Surname,
-                    BirthDate = data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Mnp.Customer.Firstname : data.Customer.Firstname,
+                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Mnp.Customer.Surname : data.Customer.Surname,
+                    BirthDate =
+                    data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
+                    ? data.Mnp.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
