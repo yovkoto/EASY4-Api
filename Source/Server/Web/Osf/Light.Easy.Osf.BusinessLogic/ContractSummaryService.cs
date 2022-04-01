@@ -129,6 +129,8 @@
 
                 var container = this.InitializeContainer(order);
 
+                order.InCurrent = process.InCurrent;
+
                 await this.Process(container, order);
 
                 this.result.cs.AddContainer(container);
@@ -597,7 +599,7 @@
             // 2022-03-25 sm 
             if (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.updateContract)
             {
-                (new OptionMapper()).Apply(this.containerCache, product);
+                (new OptionMapper()).Apply(order, this.containerCache, product);
                 //await this.ApplyOptionMapping(product);
             }
 
@@ -997,12 +999,17 @@
             // 2021-12-13 sm if virtual then use the virtualId to find
             var inBasket = map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
 
+            // 2022-04-01 sm check if source already in basket, since some of the services come from IB
+            var inBasketSource = order.Find(product.Key, map.SourceId);
+            if (inBasketSource != null)
+                return;
+
             var csOption = this.InitializeOption(container);
 
             if (inBasket != null)
             {
                 var option = new OptionDTO()
-                { 
+                {
                     OsfKey = map.SourceId
                 };
 
@@ -1146,6 +1153,7 @@
 
             price.AddSliding(startMonth + 1, null, prev);
         }
+
         private bool ApplyMap(
             IOsfOrder order,
             string targetId,
@@ -1180,6 +1188,7 @@
 
             return true;
         }
+
         private void ApplyShift(IOsfOrder order,
             string productKey,
             OsfPropertyMap map)
@@ -1376,7 +1385,10 @@
 
     public class OptionMapper
     {
-        public void Apply(ContainerCache cache, ProductDTO product)
+        public void Apply(
+            CsOrder order,
+            ContainerCache cache, 
+            ProductDTO product)
         {
             if (product.Options == null || product.Options.Count == 0)
                 return;
@@ -1389,14 +1401,22 @@
 
                 // this rule applies only for a single option
                 if (options.Count > 1)
-                    continue;
+                {
+                    var first = options.First();
+
+                    product.Options = product.Options.Where(x => !x.OsfKey.StartsWith(m.SourceId)).ToList();
+
+                    product.Options.Add(first);
+
+                    options = product.Options.Where(x => x.OsfKey.StartsWith(m.SourceId)).ToList();
+                }
 
                 if (options.Count == 1)
                 {
                     var o = options.First();
 
                     var applicable = cache.OptionMaps
-                        .Where(x=>x.ProductKey == product.Id && x.HardwareKey == product.Hardware[0].Id && x.OptionOsfKey != null &&  x.OptionOsfKey.StartsWith(m.SourceId))
+                        .Where(x => x.ProductKey == product.Id && x.HardwareKey == product.Hardware[0].Id && x.OptionOsfKey != null &&  x.OptionOsfKey.StartsWith(m.SourceId))
                         .FirstOrDefault();
 
                     // found => so add the applicable id
@@ -1408,7 +1428,8 @@
                     else
                     {
                         // remove it
-                        product.Options = product.Options.Where(x => !x.OsfKey.StartsWith(m.SourceId)).ToList();
+                        if(!order.InCurrent)
+                            product.Options = product.Options.Where(x => !x.OsfKey.StartsWith(m.SourceId)).ToList();
                     }
                 }
             }

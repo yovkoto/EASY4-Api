@@ -7,6 +7,7 @@ using System.Linq;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
 using static Light.Easy.Domain.Common.Constants;
+using Newtonsoft.Json;
 
 namespace Light.Easy.ContractSummary.Domain
 {
@@ -57,6 +58,31 @@ namespace Light.Easy.ContractSummary.Domain
                 return p.Contract.ContractId;
             */
         }
+
+        public bool InCurrent
+        {
+            get
+            {
+                try
+                {
+                    if (this.Orders.Count > 1 
+                        && this.HasBrandOnly(BrandKeys.Vodafone) 
+                        && this.HasActivationTypeOnly(EActivationType.updateContract))
+                    {
+                        var org = this.Orders.Where(x => x.Id == Guid.Empty).First();
+                        var nex = this.Orders.Where(x => x.Id != Guid.Empty).First();
+
+                        if (org.Selection.ProductAndHardware == nex.Selection.ProductAndHardware)
+                            return true;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+
+                return false;
+            }
+        }
     }
 
     public class CsOrder : OrderDTO
@@ -70,6 +96,8 @@ namespace Light.Easy.ContractSummary.Domain
                 return this.BrandId == BrandKeys.Cable || this.BrandId == BrandKeys.Unity;
             }
         }
+
+        public bool InCurrent { get; set; }
     }
 
     public class CsTree : Tree
@@ -79,5 +107,17 @@ namespace Light.Easy.ContractSummary.Domain
         public string OsfKey { get; set; }
 
         public string BusinessUnitId { get; set; }
+
+        [JsonIgnore]
+        public string ProductAndHardware
+        {
+            get
+            {
+                if (this.Children != null)
+                    return string.Format("{0}{1}", this.Children[0].Id, this.Children[0].Children[0].Id);
+                else
+                    return null;
+            }
+        }
     }
 }
