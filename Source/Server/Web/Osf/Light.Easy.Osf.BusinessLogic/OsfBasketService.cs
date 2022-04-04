@@ -118,7 +118,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
-            var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff).First();
+            var p = suitable.Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff).First();
 
             if (p.productOffering.id.EndsWith(VodafoneProductHardware.NoHardware))
             {
@@ -141,7 +141,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 };
             }
 
-            foreach (var o in suitable.Where(x => x.ProductCategory != Domain.InstalledBaseModels.EProductCategory.Tariff))
+            foreach (var o in suitable.Where(x => x.ProductCategory != Domain.InstalledBaseModels.EOsfProductCategory.Tariff))
             {
                 result.Options.Add(new OptionDTO()
                 {
@@ -262,7 +262,7 @@ namespace Light.Easy.Osf.BusinessLogic
             var current = crm.GetCurrentProduct();
 
             var bookedProduct = current.products
-                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Tariff)
+                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff)
                 .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
                 .FirstOrDefault();
 
@@ -270,7 +270,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 throw new Exception(ErrorCodes.Container.Osf.OsfInstalledbaseNoProduct);
 
             var booked = current.products
-                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Option || x.ProductCategory == Domain.InstalledBaseModels.EProductCategory.Discount)
+                .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Option || x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Discount)
                 .Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility)
                 .ToList();
 

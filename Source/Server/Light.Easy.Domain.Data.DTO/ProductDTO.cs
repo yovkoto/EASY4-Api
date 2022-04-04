@@ -44,6 +44,13 @@
         /// </summary>
         public string BusinessUnitId { get; set; }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        public int CategoryId { get; set; }
+
+        public int FamilyId { get; set; }
+
         // can be used for mnp
         public bool Mnp { get; set; }
 
@@ -76,6 +83,13 @@
 
         //[JsonIgnore]
         public bool ChangeTariffFlag { get; set; }
+
+        //[JsonIgnore]
+        //public EProductCategory Category
+        //{
+        //    get { return (EProductCategory)this.CategoryId; }
+        //    set { this.CategoryId = (int)value; }
+        //}
 
         [JsonIgnore]
         public bool RenewContractFlag { get; set; }

@@ -35,6 +35,7 @@
         public DbSet<PropertyType> PropertyType { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductFamily> ProductFamily { get; set; }
+        public DbSet<ProductCategory> ProductCategory { get; set; }
         public DbSet<ProductHardware> ProductHardware { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

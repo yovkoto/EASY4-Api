@@ -21,6 +21,8 @@
 
         public List<OsfPropertyMap> Maps { get; set; }
 
+        public List<ProductDTO> Products { get; set; }
+
         public List<HardwareDTO> Hardware { get; set; }
 
         public List<ProductHardwareOption> OptionMaps { get; set; }
@@ -41,19 +43,20 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null || c.OptionMaps == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null)
             {
-                this.LoadPropertyMap();
+                this.LoadData();
             }
             else
             {
                 this.Maps = c.Maps;
                 this.Hardware = c.Hardware;
                 this.OptionMaps = c.OptionMaps;
+                this.Products = c.Products;
             }
         }
 
-        void LoadPropertyMap()
+        void LoadData()
         {
             var epm = ContainerContext.Current.Configuration.Global.Containers.Where(x => x.Key == Containers.EPM).FirstOrDefault();
 
@@ -102,6 +105,21 @@
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
                     this.Hardware = JsonConvert.DeserializeObject<List<HardwareDTO>>(res.Raw);
+                }
+
+                res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "product/list"),
+                    Headers = new Dictionary<string, string>
+                    {
+                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                    },
+                });
+
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.Products = JsonConvert.DeserializeObject<List<ProductDTO>>(res.Raw);
                 }
 
                 this.Save();

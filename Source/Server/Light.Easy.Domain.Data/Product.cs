@@ -19,7 +19,11 @@
 
         public int FamilyId { get; set; }
 
+        public int CategoryId { get; set; }
+
         public virtual ProductFamily Family { get; set; }
+
+        public virtual ProductCategory Category { get; set; }
 
         public virtual Brand Brand { get; set; }
 

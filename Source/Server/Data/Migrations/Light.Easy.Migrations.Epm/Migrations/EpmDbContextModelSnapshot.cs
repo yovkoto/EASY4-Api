@@ -208,6 +208,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("Changed")
                         .HasColumnType("datetime2");
 
@@ -230,9 +233,29 @@ namespace Light.Easy.Migrations.Epm.Migrations
 
                     b.HasIndex("BrandId");
 
+                    b.HasIndex("CategoryId");
+
                     b.HasIndex("FamilyId");
 
                     b.ToTable("Product", "epm");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.ProductCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("Sort")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProductCategory", "epm");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.ProductFamily", b =>
@@ -392,6 +415,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Light.Easy.Domain.Data.ProductCategory", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Light.Easy.Domain.Data.ProductFamily", "Family")
                         .WithMany("Products")
                         .HasForeignKey("FamilyId")
@@ -399,6 +428,8 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .IsRequired();
 
                     b.Navigation("Brand");
+
+                    b.Navigation("Category");
 
                     b.Navigation("Family");
                 });
@@ -460,6 +491,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("ProductHardware");
 
                     b.Navigation("Properties");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.ProductCategory", b =>
+                {
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.ProductFamily", b =>

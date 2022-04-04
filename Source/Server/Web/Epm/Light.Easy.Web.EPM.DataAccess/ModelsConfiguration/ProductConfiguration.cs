@@ -33,11 +33,9 @@
                    .WithMany(x => x.Products)
                    .HasForeignKey(x => x.BrandId);
 
-            builder.HasOne(x => x.Family)
+            builder.HasOne(x => x.Category)
                    .WithMany(x => x.Products)
-                   .HasForeignKey(x => x.FamilyId);
-
-            //builder.Ignore(x => x.CreditDebitType);
+                   .HasForeignKey(x => x.CategoryId);
 
             builder.Ignore(x => x.CreditDebit);
         }

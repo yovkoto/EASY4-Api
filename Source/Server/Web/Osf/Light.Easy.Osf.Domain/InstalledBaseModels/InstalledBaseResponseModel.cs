@@ -124,22 +124,22 @@
         public string deviceType { get; set; }
         public List<string> phoneNumbers { get; set; }
 
-        public EProductCategory ProductCategory
+        public EOsfProductCategory ProductCategory
         {
             get
             {
                 try
                 {
-                    return (EProductCategory)Enum.Parse(typeof(EProductCategory), this.category);
+                    return (EOsfProductCategory)Enum.Parse(typeof(EOsfProductCategory), this.category);
                 }
                 catch { }
 
-                return EProductCategory.undefined;
+                return EOsfProductCategory.undefined;
             }
         }
     }
 
-    public enum EProductCategory
+    public enum EOsfProductCategory
     {
         undefined = 0,
         Tariff,

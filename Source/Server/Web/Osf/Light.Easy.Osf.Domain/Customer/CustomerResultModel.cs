@@ -42,7 +42,7 @@ namespace Light.Easy.Osf.Domain.Customer
         void ParseInventory(ProductInventory current)
         {
             var pi = current.products
-                .Where(x => x.ProductCategory == EProductCategory.Tariff)
+                .Where(x => x.ProductCategory == EOsfProductCategory.Tariff)
                 .FirstOrDefault();
 
             ProductDTO product = null;
@@ -76,7 +76,7 @@ namespace Light.Easy.Osf.Domain.Customer
                 };
 
                 var hw = current.products
-                    .Where(x => x.ProductCategory == EProductCategory.Hardware)
+                    .Where(x => x.ProductCategory == EOsfProductCategory.Hardware)
                     .ToList();
 
                 if(hw != null)
@@ -95,7 +95,7 @@ namespace Light.Easy.Osf.Domain.Customer
 
             foreach (var o in current.products)
             {
-                if (o.ProductCategory == EProductCategory.Tariff || o.ProductCategory == EProductCategory.Hardware)
+                if (o.ProductCategory == EOsfProductCategory.Tariff || o.ProductCategory == EOsfProductCategory.Hardware)
                     continue;
                 else
                 {

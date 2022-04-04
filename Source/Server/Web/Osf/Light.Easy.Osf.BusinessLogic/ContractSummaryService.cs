@@ -109,6 +109,9 @@
             // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
             this.SplitCable(ref process);
 
+            // 2022-04-04 sm do some magic to cable Tv orders if necessarry
+            this.ApplyCableTv(ref process);
+
             // 2022-02-14 sm vf crosselling should be filtered - in case vf-vf
             process = this.FilterOrders(process);
 
@@ -188,6 +191,26 @@
                         }
 
                         o.Selection.Children = o.Selection.Children.Take(1).ToList();
+                    }
+                }
+            }
+        }
+
+        void ApplyCableTv(ref CsProcess process)
+        {
+            foreach (var o in process.Orders)
+            {
+                if (o.BrandId == BrandKeys.Cable)
+                {
+                    var p = this.containerCache.Products.Where(x => x.Id == o.Selection.Children[0].Id).FirstOrDefault();
+
+                    if (p != null && p.CategoryId == (int) EProductCategory.Tv && o.Selection.Children[0].OsfKey.StartsWith("C"))
+                    {
+                        var key = o.Selection.Children[0].OsfKey;
+
+                        o.Selection.Children[0].OsfKey = string.Format("{0}:{1}",
+                            key.Substring(1, 3),
+                            key.Substring(4));
                     }
                 }
             }
@@ -313,7 +336,7 @@
                 if (brandKey == null) //for dsl we need it
                 {
                     // 2021-12-14 sm, js - remove products etc because of SpeedUp 1 GB in vf vvl
-                    inventory.products = inventory.products.Where(x => x.ProductCategory == EProductCategory.Tariff).ToList();
+                    inventory.products = inventory.products.Where(x => x.ProductCategory == EOsfProductCategory.Tariff).ToList();
                 }
 
                 return inventory;
