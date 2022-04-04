@@ -18,6 +18,11 @@
         public const string E3User = "E3_User";
         public const string VBtool = "VBtool";
 
+        public static class Bridge
+        {
+            public const string SmsSender = "SmsSender";
+        }
+
         public static class Positions
         {
             public const string Hl = Roles.Hotline;

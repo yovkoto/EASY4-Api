@@ -7,6 +7,7 @@
     using Light.Easy.Bridge.Domain.Response;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
@@ -15,6 +16,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BridgeService : IBridgeService
     {
@@ -31,7 +33,14 @@
         public async Task<string> Send(OperationContext context)
         {
             List<IApiRequest> requests = new List<IApiRequest>();
+
             var bridges = context.Model as Bridges;
+
+            // 2022-04-04 sm multiple evtl. in the future 
+            if (bridges.Smeses.Count > 1)
+            {
+                throw new EasyException(ErrorCodes.Container.Gateway.SingleSmsAllowed);
+            }
 
             bridges.Smeses?.ForEach(x =>
             {

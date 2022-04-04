@@ -13,10 +13,11 @@
 
     [ApiController]
     [Route("[controller]")]
-    //[Authorize(Roles = Roles.PortalAdministrator)]
+    [Authorize(Roles = Roles.Bridge.SmsSender)]
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;
+
         public BridgeController(IBridgeService bridgeService)
         {
             this.bridgeService = bridgeService;

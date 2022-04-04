@@ -115,6 +115,11 @@
                     public static string LoadBasketFailed = "7x0100001-500";
                     public static string EpmKeyMissing = "7x0100002-500";
                 }
+
+                public static class Gateway
+                {
+                    public static string SingleSmsAllowed = "7x0500001-400";
+                }
             }
 
             public static class Customer
