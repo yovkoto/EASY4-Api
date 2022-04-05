@@ -1,5 +1,11 @@
 FROM mcr.microsoft.com/dotnet/aspnet:3.1 AS base
 
+# In order to allow ipsec (strongswan) via the default azure load balancer
+# We need to create additonal nodepool (virtual machine scaleset "vmss")
+# With the option: "public ip address per instance"
+# In this way the ipsec trafic is not going thru the load balancer -> else its blocked:
+# ref: https://blog.azureinfra.com/2016/07/09/azure-3rd-party-firewalls-and-vpn/
+
 # To not ask questions about our timezone during apt install cmd
 ENV TZ=Europe/Berlin
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
