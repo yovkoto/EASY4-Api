@@ -1,8 +1,33 @@
 FROM mcr.microsoft.com/dotnet/aspnet:3.1 AS base
 
+# To not ask questions about our timezone during apt install cmd
+ENV TZ=Europe/Berlin
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+# Strongswan
+RUN DEV_PACKAGES="git autoconf automake libtool pkg-config make gcc libcurl4-openssl-dev libgmp3-dev perl python flex bison gettext gperf" && \
+  apt -y update && \
+  apt -y install \
+    xl2tpd bind9 libcurl4 libgmp10 libssl1.1 \
+    $DEV_PACKAGES && \
+    mkdir /strongswan-build && \
+    git clone https://wtxy3jj2ulxmjpr3kcfvojh7b54uafrwing7ednvmqvwj6lh5rga@dev.azure.com/lightds/Easy4/_git/StrongSwanEdited-5.9.5 /strongswan-build && \
+    cd /strongswan-build && \
+    chmod 700 . -R && \
+    ./autogen.sh && \
+    ./configure --sysconfdir=/etc && make all && make install && \
+# Clean up
+    cd / && rm -R /strongswan-build && \  
+    apt -y remove $DEV_PACKAGES && \
+    apt -y autoremove && \
+    apt clean
+
+EXPOSE 500/udp 1701/udp 4500/udp 5012/tcp
+
+# Dot NET
 WORKDIR /build2
 
 ARG BuildPathSuffix
 COPY ${BuildPathSuffix} .
 
-ENTRYPOINT ["dotnet", "Light.Easy.Epos.Web.dll"]
+CMD ipsec start && mkdir -p /var/run/xl2tpd && xl2tpd && dotnet "Light.Easy.Epos.Web.dll"
