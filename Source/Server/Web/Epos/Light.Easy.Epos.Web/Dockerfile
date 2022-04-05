@@ -14,7 +14,7 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 RUN DEV_PACKAGES="git autoconf automake libtool pkg-config make gcc libcurl4-openssl-dev libgmp3-dev perl python flex bison gettext gperf" && \
   apt -y update && \
   apt -y install \
-    xl2tpd bind9 libcurl4 libgmp10 libssl1.1 \
+    xl2tpd bind9 libcurl4 libgmp10 libssl1.1 iproute2 \
     $DEV_PACKAGES && \
     mkdir /strongswan-build && \
     git clone https://wtxy3jj2ulxmjpr3kcfvojh7b54uafrwing7ednvmqvwj6lh5rga@dev.azure.com/lightds/Easy4/_git/StrongSwanEdited-5.9.5 /strongswan-build && \
