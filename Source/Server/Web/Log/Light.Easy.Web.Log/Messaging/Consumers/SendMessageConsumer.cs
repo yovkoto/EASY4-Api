@@ -5,7 +5,6 @@
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System;
     using System.Threading.Tasks;
 
     public class SendMessageConsumer : IConsumer<ISendMessageLog>
@@ -21,6 +20,10 @@
             this.mapper = mapper;
         }
 
-        public Task Consume(ConsumeContext<ISendMessageLog> context) => repository.Add(mapper.Map<SendMessageLogEntity>(context.Message));
+        public async Task Consume(ConsumeContext<ISendMessageLog> context)
+        {
+            logger.LogInformation(context.Message.MessageType.ToString() + " send.");
+            await repository.Add(mapper.Map<SendMessageLogEntity>(context.Message));
+        }
     }
 }
