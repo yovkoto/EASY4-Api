@@ -48,6 +48,12 @@ spec:
     spec:
       containers:
       - env:
+        - name: EposSettings__ClientMacAddress
+          value: "$(POD_MAC)"
+        - name: EposSettings__ClientIp
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
         - name: TZ
           value: Europe/Berlin
         - name: ASPNETCORE_ENVIRONMENT
@@ -60,7 +66,16 @@ spec:
               apiVersion: v1
               fieldPath: metadata.name
         image: lightdsprod.azurecr.io/easy4-epos:latest
-        command: ["/bin/bash","-c","ipsec start && ipsec up voda && mkdir -p /var/run/xl2tpd && xl2tpd && sleep 3 && dotnet 'Light.Easy.Epos.Web.dll'"]
+        command: ["/bin/sh", "-c"]
+        args:
+          - echo starting;
+            ipsec start;
+            mkdir -p /var/run/xl2tpd;
+            xl2tpd;
+            echo done;
+            export POD_MAC="`cat /sys/class/net/eth0/address`";
+            sleep 3;
+            dotnet "Light.Easy.Epos.Web.dll";
         imagePullPolicy: Always
         securityContext:
           privileged: true

@@ -64,7 +64,7 @@
 
         private async void DoWork()
         {
-            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval");
+            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval; IP: {this.options.CurrentValue.ClientIp} MAC: {this.options.CurrentValue.ClientMacAddress}");
             while (options.CurrentValue.IsMasterNode)
             {
                 var watch = System.Diagnostics.Stopwatch.StartNew();
