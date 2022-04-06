@@ -21,6 +21,7 @@
         const string Boundary = "----<!>--<!--<!--</?>";
         const string BoundaryHeaderValue = "--<!>--<!--<!--</?>";
         const int BufferSize = 2048;
+        const int MaxRequestRetryCount = 3;
         const string ResponseRequestFileName = "ResponseRequest.xml";
         const string ResponseRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Abholen xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_RESPONSE_REQUEST_2011_001.xsd"">
@@ -141,7 +142,7 @@
             await this.AddFormField(ms, "clientMacAddress", settings.ClientMacAddress);
 
             // this.logger.LogInformation("EposRequest" + xmlStream);
-            
+
             await this.AddFileField(ms, xmlStream, fileName);
             await this.AddRequestEof(ms);
 
@@ -166,7 +167,30 @@
             request.Headers.TryAddWithoutValidation("Accept", "text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2");
 
             ms.Seek(0, SeekOrigin.Begin);
-            return await httpClient.SendAsync(request);
+            HttpResponseMessage res = null;
+            byte retryCount = 0;
+            bool successHttpClientRequest = false;
+            do
+            {
+                try
+                {
+                    retryCount++;
+                    res = await httpClient.SendAsync(request);
+                    successHttpClientRequest = true;
+                }
+                catch
+                {
+                    if (MaxRequestRetryCount == retryCount)
+                    {
+                        throw;
+                    }
+
+                    logger.LogWarning("Request to epos server failed.");
+                    await Task.Delay(2000);
+                }
+            } while (!successHttpClientRequest);
+
+            return res;
         }
 
         private async Task AddFormField(Stream networkStream, string paramName, string paramValue)
