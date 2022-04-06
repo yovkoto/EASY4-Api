@@ -31,7 +31,7 @@
                 throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
             }
 
-            logger.LogInformation($"Recieved input file from: {Request.Host.Value}");
+            logger.LogInformation($"Recieved input file from: {Request.HttpContext.Connection.RemoteIpAddress}, {Request.Headers["X-Forwarded-Host"]}, {Request.Headers["X-Forwarded-For"]}");
 
             await this.bus.Publish<IEposRequestMessage>(new
             {
