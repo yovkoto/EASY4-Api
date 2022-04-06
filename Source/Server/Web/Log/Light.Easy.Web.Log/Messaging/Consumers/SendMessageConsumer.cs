@@ -22,7 +22,6 @@
 
         public async Task Consume(ConsumeContext<ISendMessageLog> context)
         {
-            logger.LogInformation(context.Message.MessageType.ToString() + " send.");
             await repository.Add(mapper.Map<SendMessageLogEntity>(context.Message));
         }
     }

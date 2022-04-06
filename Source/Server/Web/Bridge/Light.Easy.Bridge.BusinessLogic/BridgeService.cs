@@ -11,6 +11,7 @@
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
+    using Microsoft.Extensions.Logging;
     using Serilog;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
@@ -20,12 +21,15 @@
 
     public class BridgeService : IBridgeService
     {
+        private readonly ILogger<BridgeService> logger;
         private readonly IBridgeApiService apiService;
         private readonly IBus bus;
-        public BridgeService(
+
+        public BridgeService(ILogger<BridgeService> logger,
             IBus bus,
             IBridgeApiService apiService)
         {
+            this.logger = logger;
             this.apiService = apiService;
             this.bus = bus;
         }
@@ -69,7 +73,7 @@
                         var sms = response.Result.Request.Data as Smes;
                         var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(sms);
                         await this.bus.Publish<ISendMessageLog>(message);
-
+                        logger.LogInformation(message.MessageType.ToString() + " send.");
                         resp += $"Smes:{(response.Result.Request.Data as Smes)?.Mobile} " +                           //$"Email:{(response.Result.Request.Data as Mail)?.Email} " +
                            $"State:";
                         resp += $"{response.Result.Raw} - ";
