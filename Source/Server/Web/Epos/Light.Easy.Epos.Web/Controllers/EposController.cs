@@ -36,7 +36,7 @@
             await this.bus.Publish<IEposRequestMessage>(new
             {
                 file.FileName,
-                Requestor = Request.Host.Value,
+                Requestor = Request.HttpContext.Connection.RemoteIpAddress.ToString(),
                 Xml = file.OpenReadStream(),
                 InputCreated = DateTime.Now
             });
@@ -55,6 +55,7 @@
                 await this.bus.Publish<IEposRequestMessage>(new
                 {
                     file.FileName,
+                    Requestor = Request.HttpContext.Connection.RemoteIpAddress.ToString(),
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now
                 });
