@@ -60,6 +60,8 @@ spec:
               apiVersion: v1
               fieldPath: metadata.name
         image: lightds.azurecr.io/easy4-epos:latest
+        command: ["/bin/sh","-c"]
+        args: ["ipsec start ; ipsec up voda ; mkdir -p /var/run/xl2tpd && xl2tpd && sleep 3 && dotnet 'Light.Easy.Epos.Web.dll'"]
         imagePullPolicy: Always
         securityContext:
           privileged: true
