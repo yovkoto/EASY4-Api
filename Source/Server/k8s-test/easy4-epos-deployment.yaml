@@ -46,6 +46,7 @@ spec:
       labels:
         app: easy4-epos # has to match .spec.selector.matchLabels
     spec:
+      terminationGracePeriodSeconds: 7
       containers:
       - env:
         - name: EposSettings__ClientIp
