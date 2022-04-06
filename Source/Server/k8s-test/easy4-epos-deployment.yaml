@@ -69,8 +69,10 @@ spec:
           - echo starting;
             ipsec start;
             mkdir -p /var/run/xl2tpd;
+            sleep 2;
             xl2tpd;
-            sleep 3;
+            export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
+            sleep 2;
             dotnet "Light.Easy.Epos.Web.dll";
         imagePullPolicy: Always
         securityContext:

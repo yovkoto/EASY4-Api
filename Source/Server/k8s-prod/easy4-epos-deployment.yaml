@@ -40,7 +40,7 @@ spec:
     matchLabels:
       app: easy4-epos # has to match .spec.template.metadata.labels
   serviceName: "easy4-epos"
-  replicas: 0
+  replicas: 1
   template:
     metadata:
       labels:
@@ -48,8 +48,6 @@ spec:
     spec:
       containers:
       - env:
-        - name: EposSettings__ClientMacAddress
-          value: "$(POD_MAC)"
         - name: EposSettings__ClientIp
           valueFrom:
             fieldRef:
@@ -71,10 +69,10 @@ spec:
           - echo starting;
             ipsec start;
             mkdir -p /var/run/xl2tpd;
+            sleep 2;
             xl2tpd;
-            echo done;
-            export POD_MAC="`cat /sys/class/net/eth0/address`";
-            sleep 3;
+            export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
+            sleep 2;
             dotnet "Light.Easy.Epos.Web.dll";
         imagePullPolicy: Always
         securityContext:
@@ -82,22 +80,22 @@ spec:
           capabilities:
             add:
               - NET_ADMIN
-        livenessProbe:
-            httpGet:
-              path: /health
-              port: 5012
-            failureThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 60
-        readinessProbe:
-            httpGet:
-              path: /health
-              port: 5012
-            successThreshold: 1
-            failureThreshold: 3
-            periodSeconds: 10
-            initialDelaySeconds: 10
+        # livenessProbe:
+        #     httpGet:
+        #       path: /health
+        #       port: 5012
+        #     failureThreshold: 3
+        #     periodSeconds: 10
+        #     timeoutSeconds: 1
+        #     initialDelaySeconds: 60
+        # readinessProbe:
+        #     httpGet:
+        #       path: /health
+        #       port: 5012
+        #     successThreshold: 1
+        #     failureThreshold: 3
+        #     periodSeconds: 10
+        #     initialDelaySeconds: 10
         volumeMounts:
             # Dot NET
             - name: static-data

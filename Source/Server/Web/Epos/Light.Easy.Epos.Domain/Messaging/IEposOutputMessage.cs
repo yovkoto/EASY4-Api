@@ -9,7 +9,7 @@
     {
         bool IsPdf { get; set; }
 
-        public string Requestor { get; set; }
+        string Requestor { get; set; }
 
         bool HasError { get; set; }
 
