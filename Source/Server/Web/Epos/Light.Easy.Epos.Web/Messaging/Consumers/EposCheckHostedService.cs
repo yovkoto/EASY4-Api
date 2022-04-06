@@ -71,7 +71,7 @@
 
                 _lock.WaitOne();
                 _lock.Reset();
-                // this.logger.LogDebug($"Make check to epos"); // to much logging
+                this.logger.LogDebug($"Make check to epos"); // to much logging
 
                 using (var scope = this.services.CreateScope())
                 {
