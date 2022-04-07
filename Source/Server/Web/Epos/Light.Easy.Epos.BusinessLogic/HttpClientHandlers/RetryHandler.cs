@@ -10,6 +10,7 @@
         // probably not the most user friendly way you could respond to "the
         // network cable got pulled out."
         private const byte MaxRetries = 3;
+        private const byte RetryDelaySecs = 2;
 
         public RetryHandler(HttpMessageHandler innerHandler)
             : base(innerHandler)
@@ -32,6 +33,8 @@
                     {
                         throw;
                     }
+
+                    await Task.Delay(RetryDelaySecs * 1000);
                 }
             }
 
