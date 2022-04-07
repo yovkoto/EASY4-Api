@@ -68,6 +68,7 @@
             });
         }
 
+        /*
         [HttpGet("[action]")]
         public async Task<IActionResult> Availability([FromQuery] string adressId)
         {
@@ -83,6 +84,7 @@
             }
             return Ok(res.portfolio.cable);
         }
+        */
 
         [HttpGet("[action]")] ///legacy/marketability
         public object Marketability([FromQuery] Address model)
