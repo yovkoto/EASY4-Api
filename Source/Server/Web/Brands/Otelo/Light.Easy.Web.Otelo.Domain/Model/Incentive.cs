@@ -19,6 +19,8 @@ namespace Light.Easy.Web.Otelo.Domain.Model
 
         public string Title { get; set; }
 
+        public string Description { get; set; }
+
         [JsonConverter(typeof(StringEnumConverter))]
         public EIncentiveTargetType Target { get; set; }
 

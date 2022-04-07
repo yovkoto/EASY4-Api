@@ -41,7 +41,6 @@
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
         {
-            //not used for now
             BrandDTO brand = new BrandDTO() { Id = ContainerContext.Current.Configuration.AppKey };
 
             brand = await this.cache.GetObjectAsync<BrandDTO>(brand);
@@ -63,6 +62,7 @@
             var prod = this.brandApiService.Run<PortfolioApiResponse, ApiPortfolio>(this.PrepareRequest(new PortfolioRequest() { Operation = context }));
             return prod.Data;
         }
+
         public ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {
             var adr = this.brandApiService.Run<AddressResponse, ServiceAddresses>(this.PrepareRequest(new AddressRequest(context)));
@@ -81,6 +81,13 @@
         }
 
         public Marketability GetMarketability(OperationContext context)
+        {
+            var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
+
+            return adr.Data;
+        }
+
+        public Marketability GetAvailability(OperationContext context)
         {
             var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
 

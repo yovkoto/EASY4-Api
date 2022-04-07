@@ -40,10 +40,12 @@
             return Ok(res.portfolio.cable);
         }
 
-        [HttpGet("[action]/{processId}")] ///legacy/serviceaddresses/{processIdGuid}
-        public async Task<ActionResult> ServiceAddresses([FromRoute] Guid processId, [FromQuery] Easy.Domain.Shared.Models.Address model)
+        [HttpGet("[action]")] ///legacy/serviceaddresses/{processIdGuid}
+        public async Task<ActionResult> ServiceAddresses([FromQuery] Easy.Domain.Shared.Models.Address model)
         {
             var client = this.bus.CreateRequestClient<IServicesAddressRequest>();
+
+            var processId = Guid.NewGuid();
 
             using var request = client.Create(new
             {
@@ -61,13 +63,25 @@
 
             Response<IServicesAddressResponse> addrResponse = await request.GetResponse<IServicesAddressResponse>();
 
-            return Ok(addrResponse.Message.ServiceAddresses);
+            return Ok(new {
+                serviceAddresses = addrResponse.Message.ServiceAddresses
+            });
         }
 
-        [HttpGet("[action]")] ///legacy/availability
-        public async Task<IActionResult> Availability([FromQuery] Address model)
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Availability([FromQuery] string adressId)
         {
-            return null;
+            var res = this.cableService.(new OperationContext());
+
+            if (res == null)
+            {
+                return BadRequest(); // Here is one return type
+            }
+            if (res.Error?.ApiError != null)
+            {
+                return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
+            }
+            return Ok(res.portfolio.cable);
         }
 
         [HttpGet("[action]")] ///legacy/marketability

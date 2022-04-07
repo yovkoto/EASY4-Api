@@ -14,8 +14,6 @@
         {
             var model = context.Model as Light.Easy.Cable.Domain.Model.Address;
             this.Operation = context;
-            //this.Url = $"/marketability?addressId={model.addressId}";
-            //this.Url = $"/marketability/addressId={model.addressId}";
             this.Url = $"/marketability/{model.addressId}";
 
         }
