@@ -178,14 +178,14 @@
                     res = await httpClient.SendAsync(request);
                     successHttpClientRequest = true;
                 }
-                catch
+                catch (Exception ex)
                 {
                     if (MaxRequestRetryCount == retryCount)
                     {
                         throw;
                     }
 
-                    logger.LogWarning("Request to epos server failed.");
+                    logger.LogWarning($"Request to epos server failed: {ex}");
                     await Task.Delay(2000);
                 }
             } while (!successHttpClientRequest);
