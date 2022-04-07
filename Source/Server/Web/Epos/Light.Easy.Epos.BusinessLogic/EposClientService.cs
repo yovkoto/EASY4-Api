@@ -2,6 +2,7 @@
 {
     using Ionic.Zip;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.HttpClientHandlers;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
@@ -127,7 +128,8 @@
                 {
                     return true;
                 };
-            using HttpClient httpClient = new HttpClient(handler);
+
+            using HttpClient httpClient = new HttpClient(new RetryHandler(handler));
 
             using var ms = new MemoryStream();
             using var content = new StreamContent(ms);
@@ -167,30 +169,8 @@
             request.Headers.TryAddWithoutValidation("Accept", "text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2");
 
             ms.Seek(0, SeekOrigin.Begin);
-            HttpResponseMessage res = null;
-            byte retryCount = 0;
-            bool successHttpClientRequest = false;
-            do
-            {
-                try
-                {
-                    retryCount++;
-                    res = await httpClient.SendAsync(request);
-                    successHttpClientRequest = true;
-                }
-                catch (Exception ex)
-                {
-                    if (MaxRequestRetryCount == retryCount)
-                    {
-                        throw;
-                    }
 
-                    logger.LogWarning($"Request to epos server failed: {ex}");
-                    await Task.Delay(2000);
-                }
-            } while (!successHttpClientRequest);
-
-            return res;
+            return await httpClient.SendAsync(request);
         }
 
         private async Task AddFormField(Stream networkStream, string paramName, string paramValue)
