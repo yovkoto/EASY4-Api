@@ -64,14 +64,14 @@
 
         private async void DoWork()
         {
-            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval");
+            this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval; IP: {this.options.CurrentValue.ClientIp} MAC: {this.options.CurrentValue.ClientMacAddress}");
             while (options.CurrentValue.IsMasterNode)
             {
                 var watch = System.Diagnostics.Stopwatch.StartNew();
 
                 _lock.WaitOne();
                 _lock.Reset();
-                // this.logger.LogDebug($"Make check to epos"); // to much logging
+                this.logger.LogDebug($"Make check to epos"); // to much logging
 
                 using (var scope = this.services.CreateScope())
                 {
@@ -96,7 +96,7 @@
                                 ICache cache = scope.ServiceProvider.GetRequiredService<ICache>();
                                 // try extract creation date of input file
                                 DateTime? inputCreatedDate = await cache.GetAndRemoveObjectAsync<DateTime?>($"{orderId}_Created");
-
+                                string requestor = await cache.GetAndRemoveObjectAsync<string>($"{orderId}_Requestor");
                                 bool hasError = res.EposServerStatus != 0;
                                 if (res.IsPdf)
                                 {
@@ -142,6 +142,7 @@
                                 await this.bus.Publish<IEposOutputMessage>(new
                                 {
                                     res.IsPdf,
+                                    Requestor = requestor,
                                     HasError = hasError,
                                     OrderId = orderId,
                                     FileName = fileName,

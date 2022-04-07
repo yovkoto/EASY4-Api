@@ -1,12 +1,8 @@
 namespace Light.Trustlight.Web.Log
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Web;
     using Light.Easy.Web.Log.Abstractions;
-    using Light.Easy.Web.Log.BusinessLogic;
     using Light.Easy.Web.Log.DataAccess;
-    using Light.Easy.Web.Log.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

@@ -42,6 +42,7 @@
             if (!string.IsNullOrEmpty(orderId))
             {
                 await cache.SetObjectAsync($"{orderId}_Created", context.Message.InputCreated, 60);
+                await cache.SetObjectAsync($"{orderId}_Requestor", context.Message.Requestor, 60);
             }
 
             await context.Publish<IBlobFileUploadRequest>(new
@@ -110,6 +111,7 @@
                         await context.Publish<IEposOutputMessage>(new
                         {
                             res.IsPdf,
+                            context.Message.Requestor,
                             HasError = hasError,
                             OrderId = orderId,
                             FileName = fileName,

@@ -23,9 +23,9 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> LogWebRequest(LogWebRequest request) {
-            this.logWebRequestService.Add(request);
-
+        public async Task<IActionResult> LogWebRequest(LogWebRequest request)
+        {
+            await this.logWebRequestService.Add(request);
             return Ok();
         }
 
@@ -35,10 +35,10 @@
         {
             try
             {
-                await this.logJournalService
-                    .Add(MappingProfile.MapperInstance.Map<LogJournal>(request));
+                await this.logJournalService.Add(MappingProfile.MapperInstance.Map<LogJournal>(request));
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 System.Diagnostics.Trace.WriteLine(e);
             }
 

@@ -10,6 +10,8 @@
 
         public string FileName { get; set; }
 
+        public string Requestor { get; set; }
+
         public MessageData<Stream> Xml { get; set; }
 
         DateTime InputCreated { get; set; }
