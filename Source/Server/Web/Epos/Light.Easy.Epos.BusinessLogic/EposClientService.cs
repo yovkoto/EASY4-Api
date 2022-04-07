@@ -22,7 +22,6 @@
         const string Boundary = "----<!>--<!--<!--</?>";
         const string BoundaryHeaderValue = "--<!>--<!--<!--</?>";
         const int BufferSize = 2048;
-        const int MaxRequestRetryCount = 3;
         const string ResponseRequestFileName = "ResponseRequest.xml";
         const string ResponseRequest = @"<?xml version=""1.0"" encoding=""UTF-8""?>
 <Abholen xmlns:xsi=""http://www.w3.org/2001/XMLSchema-instance"" xsi:noNamespaceSchemaLocation=""DEU_RESPONSE_REQUEST_2011_001.xsd"">
