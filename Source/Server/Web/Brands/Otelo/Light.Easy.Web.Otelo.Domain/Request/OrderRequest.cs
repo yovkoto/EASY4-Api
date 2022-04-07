@@ -88,8 +88,9 @@
                 {
                     CustomerIp = this.Operation.Data.ClientIp,
                     UserAgent = this.Operation.Data.UserAgent,
-                    RetailerId = this.Operation.Principal.VoId,
-                    Market = market
+                    RetailerId = this.Operation.Principal.VoId,               
+                    Market = market,
+                    InceptionDate = data.ActivationDate.Date == DateTime.Today ? null : data.ActivationDate.ToString("yyyy-MM-dd")
                 },
                 Bill = new Model.Billing.Bill()
                 {
