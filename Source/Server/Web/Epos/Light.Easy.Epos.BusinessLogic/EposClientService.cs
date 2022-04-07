@@ -180,12 +180,12 @@
                 }
                 catch (Exception ex)
                 {
+                    logger.LogWarning($"Request to epos server failed: {ex}");
                     if (MaxRequestRetryCount == retryCount)
                     {
                         throw;
                     }
 
-                    logger.LogWarning($"Request to epos server failed: {ex}");
                     await Task.Delay(2000);
                 }
             } while (!successHttpClientRequest);
