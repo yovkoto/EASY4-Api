@@ -35,7 +35,10 @@
                     }
 
                     await Task.Delay(RetryDelaySecs * 1000);
+                    continue;
                 }
+
+                break;
             }
 
             return response;
