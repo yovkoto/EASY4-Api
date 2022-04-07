@@ -31,12 +31,14 @@
                 throw new System.ArgumentException("Invalid file (Missing filename or file size is 0 or is not .xml extension");
             }
 
-            logger.LogInformation($"Recieved input file from: {Request.HttpContext.Connection.RemoteIpAddress}, {Request.Headers["X-Forwarded-Host"]}, {Request.Headers["X-Forwarded-For"]}, {Request.Headers["X-Real-IP"]}");
+            string requestor = Request.Headers["X-Forwarded-For"].ToString();
+
+            logger.LogInformation($"Recieved input file from: {requestor}");
 
             await this.bus.Publish<IEposRequestMessage>(new
             {
                 file.FileName,
-                Requestor = Request.HttpContext.Connection.RemoteIpAddress.ToString(),
+                Requestor = requestor,
                 Xml = file.OpenReadStream(),
                 InputCreated = DateTime.Now
             });
@@ -45,6 +47,8 @@
         [HttpPost("[action]")]
         public async Task MakeRequestMulti(IEnumerable<IFormFile> files)
         {
+            string requestor = Request.Headers["X-Forwarded-For"].ToString();
+
             foreach (var file in files)
             {
                 if (file == null || file.Length == 0 || string.IsNullOrEmpty(file.FileName) || !file.FileName.EndsWith(".xml"))
@@ -55,7 +59,7 @@
                 await this.bus.Publish<IEposRequestMessage>(new
                 {
                     file.FileName,
-                    Requestor = Request.HttpContext.Connection.RemoteIpAddress.ToString(),
+                    Requestor = requestor,
                     Xml = file.OpenReadStream(),
                     InputCreated = DateTime.Now
                 });
