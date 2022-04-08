@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: clean-blobs-cfg
+data:
+  cleanup.sh: |
+    #!/bin/bash
+    apt update && apt install curl -y
+
+    # Clean Azure Container Repository
+    curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+
+    # Clean Blob Storage
+    az storage blob delete-batch -s message-data
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: clean-blobs
+  namespace: easy4
+  labels:
+    k8s-app: clean-blobs
+spec:
+  schedule: "0 4 * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          name: clean-blobs
+          labels:
+            k8s-app: clean-blobs
+        spec:
+          restartPolicy: "Never"
+          volumes:
+          - name: clean-blobs-cfg
+            configMap:
+              name: clean-blobs-cfg
+          containers:
+          - name: ingestor
+            volumeMounts:
+            - name: clean-blobs-cfg
+              mountPath: /usr/local
+            image: bitnami/minideb:latest
+            env:
+              - name: AZURE_STORAGE_ACCOUNT
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: AZURE_STORAGE_ACCOUNT
+             
+              - name: AZURE_STORAGE_CONNECTION_STRING
+                valueFrom:
+                  secretKeyRef:
+                    name: easy4-prod-secrets
+                    key: AZURE_STORAGE_CONNECTION_STRING
+              - name: DEBIAN_FRONTEND
+                value: nonintercative
+            args: ["/bin/bash", "/usr/local/cleanup.sh"]
+      backoffLimit: 1
