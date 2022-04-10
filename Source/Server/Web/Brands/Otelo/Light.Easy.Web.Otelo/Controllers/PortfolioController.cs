@@ -131,7 +131,7 @@
 
         [HttpGet]
         [Route("promotions")]
-        public async Task<IActionResult> GetPromotions(string market, string retailer,string promocode)
+        public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
             return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
             {

@@ -1,6 +1,9 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc
 {
     using Microsoft.AspNetCore.Mvc;
+    using System.IO;
+    using System.Text;
+    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
@@ -9,5 +12,13 @@
         public const string PathSeparator = "/";
 
         public const string Id = "{id}";
+
+        public async Task<string> GetBodyAsync()
+        {
+            using (StreamReader reader = new StreamReader(this.Request.Body, Encoding.UTF8))
+            {
+                return await reader.ReadToEndAsync();
+            }
+        }
     }
 }

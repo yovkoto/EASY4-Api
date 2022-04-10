@@ -63,6 +63,18 @@
             return prod.Data;
         }
 
+        public LegacyResult GetAvailability(OperationContext context)
+        {
+            var prod = this.brandApiService.Run<LegacyResponse, LegacyResult>(this.PrepareRequest(context.Model as AvailabilityGetRequest));
+            return prod.Data;
+        }
+
+        public LegacyResult PutAvailability(OperationContext context)
+        {
+            var prod = this.brandApiService.Run<LegacyResponse, LegacyResult>(this.PrepareRequest(context.Model as AvailabilityPutRequest));
+            return prod.Data;
+        }
+
         public ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context)
         {
             var adr = this.brandApiService.Run<AddressResponse, ServiceAddresses>(this.PrepareRequest(new AddressRequest(context)));
@@ -81,13 +93,6 @@
         }
 
         public Marketability GetMarketability(OperationContext context)
-        {
-            var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
-
-            return adr.Data;
-        }
-
-        public Marketability GetAvailability(OperationContext context)
         {
             var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
 

@@ -24,6 +24,7 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Shared.Interfaces;
 
     public class BrandApiService : IBrandApiService
     {
@@ -136,7 +137,7 @@
             var nr = new NetRequest()
             {
                 Url = NetPath.Combine(url, request.Url),
-                Data = request.Model,
+                Data = request is ILegacyRequest ? (request as ILegacyRequest).Data : request.Model,
                 Method = request.Method,
                 Headers = request.Headers,
                 Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials()
@@ -174,27 +175,35 @@
                     response.Ok = true;
                     response.Result = result;
 
-                    //todo : solve smarter
-                    if (response.Data == null)
+                    if (request is ILegacy && response is ILegacyResponse)
                     {
-                        // ins some cases the response for a api is not the same and is being worked in ApplyAfter
-                        try
+                        response.Data = new D();
+                        (response as ILegacyResponse).Set(result.Raw);
+                    }
+                    else
+                    { 
+                        //todo : solve smarter
+                        if (response.Data == null)
                         {
-                            response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                            // ins some cases the response for a api is not the same and is being worked in ApplyAfter
+                            try
+                            {
+                                response.Data = JsonConvert.DeserializeObject<D>(result.Raw);
+                            }
+                            catch (Exception ex) {
+                                System.Diagnostics.Trace.WriteLine(ex);
+                            }
                         }
-                        catch(Exception ex) {
-                            System.Diagnostics.Trace.WriteLine(ex);
+
+                        if (response is IApiAfterApply)
+                        {
+                            ((IApiAfterApply)response).ApplyAfter(request);
                         }
-                    }
 
-                    if (response is IApiAfterApply)
-                    {
-                        ((IApiAfterApply)response).ApplyAfter(request);
-                    }
-
-                    if (response.Data != null && response.Data is IEasyCompatible)
-                    {
-                        ((IEasyCompatible)response.Data).Compatibility = request.Operation.Compatibility;
+                        if (response.Data != null && response.Data is IEasyCompatible)
+                        {
+                            ((IEasyCompatible)response.Data).Compatibility = request.Operation.Compatibility;
+                        }
                     }
                 }
                 else

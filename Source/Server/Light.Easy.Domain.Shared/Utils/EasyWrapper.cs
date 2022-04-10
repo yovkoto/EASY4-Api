@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
@@ -165,6 +166,7 @@
             var e = data as IContainsError;
             var output = data;
             bool isfile = false;
+            bool isLegacy = false;
 
             HttpStatusCode customStatus = HttpStatusCode.OK;
 
@@ -181,6 +183,11 @@
                     if (ec != null)
                     {
                         output = ec.GetData();
+                    }
+                    else if (data is ILegacyData)
+                    {
+                        isLegacy = true;
+                        output = (data as ILegacyData).Raw;
                     }
 
                     if (data is IContainsBinary)
@@ -206,7 +213,7 @@
             {
                 return new ContentResult()
                 {
-                    Content = output == null ? "" : JsonConvert.SerializeObject(output),
+                    Content = output == null ? "" : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
                     ContentType = Constants.HttpContentType.ApplicationJson,
                     StatusCode = (int)(data == null || e.Error == null ? (int) customStatus : e.Error.GetHttpStatus())
                 };

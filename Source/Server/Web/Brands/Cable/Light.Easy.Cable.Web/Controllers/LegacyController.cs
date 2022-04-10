@@ -2,18 +2,24 @@
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
+    using Light.Easy.Cable.Domain.Request;
+    using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System;
+    using System.IO;
+    using System.Text;
     using System.Threading.Tasks;
 
 
     [Route("[controller]")]
-    public class LegacyController : ApiController
+    public class LegacyController : EasyBaseController
     {
         private readonly ICableService cableService;
         private readonly IBus bus;
@@ -68,23 +74,41 @@
             });
         }
 
-        /*
-        [HttpGet("[action]")]
-        public async Task<IActionResult> Availability([FromQuery] string adressId)
+        [HttpGet("availability/{addressId}")]
+        public async Task<IActionResult> Availability(string addressId) //[FromBody] string value)
         {
-            var res = this.cableService.(new OperationContext());
+            return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
+            {
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                    c.Model = new AvailabilityGetRequest(addressId)
+                    {
+                        Operation = c
+                    };
+                });
 
-            if (res == null)
-            {
-                return BadRequest(); // Here is one return type
-            }
-            if (res.Error?.ApiError != null)
-            {
-                return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
-            }
-            return Ok(res.portfolio.cable);
+                return this.cableService.GetAvailability(oc);
+            }, null);
         }
-        */
+
+        [HttpPut("availability/{addressId}")]
+        public async Task<IActionResult> AvailabilityPut(string addressId) //[FromBody] string value)
+        {
+            return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
+            {
+                var data = await this.GetBodyAsync();
+                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
+                {
+                    c.Model = new AvailabilityPutRequest(addressId)
+                    {
+                        Data = data,
+                        Operation = c
+                    };
+                });
+
+                return this.cableService.PutAvailability(oc);
+            }, null);
+        }
 
         [HttpGet("[action]")] ///legacy/marketability
         public object Marketability([FromQuery] Address model)
