@@ -129,6 +129,9 @@
 
             return res;
         }
+
+        // dynamic properties
+        public dynamic Ui { get; set; }
     }
 
     /// <summary>

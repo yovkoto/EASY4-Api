@@ -13,6 +13,7 @@
     using System.Threading.Tasks;
     using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Web.EPM.Domain;
 
     [Route("[controller]")]
     public class ProductController : ReadController<Product, string>
@@ -36,7 +37,7 @@
         {
             var r = (await base.Get());
 
-            var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
+            //var t = r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList();
 
             return Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
         }
@@ -65,6 +66,12 @@
             await this.productService.RemoveByKey(id);
 
             return Ok();
+        }
+
+        [HttpGet("[action]/{id}")]
+        public async Task<IActionResult> Export(string id)
+        {
+            return Ok(await this.productService.Export(id));
         }
     }
 }

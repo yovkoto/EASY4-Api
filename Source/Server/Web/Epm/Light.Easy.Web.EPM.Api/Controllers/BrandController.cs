@@ -108,5 +108,11 @@
 
             return Ok();
         }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Export()
+        { 
+            return null;
+        }
     }
 }

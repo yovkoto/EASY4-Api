@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess.ModelsConfiguration
 {
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.Base;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -15,7 +16,7 @@
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
 
-            builder.Property(x => x.ActiveStatus).HasDefaultValue(Domain.Data.Base.EEntityActiveStatus.Active);
+            builder.Property(x => x.ActiveStatus).HasDefaultValue(EEntityActiveStatus.Active);
 
             builder.HasOne(x => x.Family)
                 .WithMany(x => x.Products)

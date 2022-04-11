@@ -2,17 +2,25 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Web.EPM.DataAccess;
+    using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
 
     public class ProductService : IProductService
     {
         private readonly IProductRepository mainRepository;
+        private readonly EpmDbContext dbContext;
 
-        public ProductService(IProductRepository mainRepository)
+        public ProductService(EpmDbContext dbContext,
+            IProductRepository mainRepository)
         {
+            this.dbContext = dbContext;
             this.mainRepository = mainRepository ?? throw new ArgumentNullException(nameof(mainRepository));
         }
 
@@ -58,5 +66,22 @@
 
             await this.mainRepository.Update(entity);
         }
+
+        public async Task<ProductDTO> Export(string id)
+        {
+            var o = await this.GetByKey(id);
+            var p = MappingProfile.MapperInstance.Map<ProductDTO>(o);
+            var pt = (List<PropertyType>)this.GetPropertyTypes();
+            var pv = (List<ProductProperty>)this.GetProductProperties(o.Id);
+
+            //var ui = pt.Where(x => x.Name == "UI").FirstOrDefault();
+            ProductEPM res = new ProductEPM(o.Id, p);
+            return res.Auto(pt, pv);
+        }
+
+        public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();
+
+        public IEnumerable<ProductProperty> GetProductProperties(int id) 
+            => this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
     }
 }
