@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Shared.Models.Base;
+    using Newtonsoft.Json;
 
     public class Address : BaseModel<string>
     {
@@ -10,5 +11,8 @@
         public string City { get; set; }
 
         public string District { get; set; }
+
+        [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+        public string HouseNumberExtra { get; set; }
     }
 }
