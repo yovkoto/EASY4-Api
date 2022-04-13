@@ -11,11 +11,11 @@
     {
         public AutoMapperProfile()
         {
-            this.CreateMap<Smes, SendMessageLogEntity>()
+            this.CreateMap<Sms, SendMessageLogEntity>()
             .ForMember(t => t.MessageType, s => s.MapFrom(d => d.Type))
                 .ForMember(t => t.Reciever, s => s.MapFrom(d => d.Mobile));
 
-            this.CreateMap<SendMessageLogEntity, Smes>()
+            this.CreateMap<SendMessageLogEntity, Sms>()
              .ForMember(t => t.Type, s => s.MapFrom(d => d.MessageType))
                 .ForMember(t => t.Mobile, s => s.MapFrom(d => d.Reciever));
 

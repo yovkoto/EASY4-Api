@@ -11,23 +11,23 @@ namespace Light.Easy.Bridge.Domain.Model
 {
     public class Bridges : BaseModelContext<string>, IContainsError
     {
-        public List<Smes> Smeses { get; set; }
+        public List<Sms> Messages { get; set; }
         //public List<Mail> Emails { get; set; }
     }
-    public class Smes
+    public class Sms
     {
         public int Type { get; private set; } = (int)Light.Easy.Domain.Common.Enums.EComType.SMSDirtect;
 
-        public Smes()
+        public Sms()
         {
         }
 
         [JsonConstructor]
-        public Smes(string msisdn)
+        public Sms(string msisdn)
         {
             this.Mobile = msisdn;
         }
-        public string Subject { get; set; } = "Subject";
+        //public string Subject { get; set; } = "Subject";
         public string Mobile { get; set; }
         public string Sender { get; set; }
         public string Body { get; set; }

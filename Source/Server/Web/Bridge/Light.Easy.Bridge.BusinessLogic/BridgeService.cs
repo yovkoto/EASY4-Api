@@ -41,12 +41,12 @@
             var bridges = context.Model as Bridges;
 
             // 2022-04-04 sm multiple evtl. in the future 
-            if (bridges.Smeses.Count > 1)
+            if (bridges.Messages.Count > 1)
             {
                 throw new EasyException(ErrorCodes.Container.Gateway.SingleSmsAllowed);
             }
 
-            bridges.Smeses?.ForEach(x =>
+            bridges.Messages?.ForEach(x =>
             {
                 var cnt = context.Clone(x);
                 requests.Add(this.PrepareRequest(new BridgeRequest(cnt)));
@@ -63,18 +63,17 @@
                 {
                     if (!response.Ok)
                     {
-                        resp += $"Smes:{(response.Error.Inner as Smes)?.Mobile} " +
+                        resp += $"Smes:{(response.Error.Inner as Sms)?.Mobile} " +
                            $"State:";
                         resp += $"Error:{response.Error.Status}/{response.Error.Detail.Text} - ";
-
                     }
                     else
                     {
-                        var sms = response.Result.Request.Data as Smes;
+                        var sms = response.Result.Request.Data as Sms;
                         var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(sms);
                         await this.bus.Publish<ISendMessageLog>(message);
                         logger.LogInformation(message.MessageType.ToString() + " send.");
-                        resp += $"Smes:{(response.Result.Request.Data as Smes)?.Mobile} " +                           //$"Email:{(response.Result.Request.Data as Mail)?.Email} " +
+                        resp += $"Smes:{(response.Result.Request.Data as Sms)?.Mobile} " +                           //$"Email:{(response.Result.Request.Data as Mail)?.Email} " +
                            $"State:";
                         resp += $"{response.Result.Raw} - ";
                     }

@@ -30,5 +30,22 @@
             var resp = await this.bridgeService.Send(context.Unwrap());
             return Ok(resp);
         }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Sms(Sms message)
+        {
+            OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
+            {
+                Principal = EasyPrincipal.FromContext(HttpContext),
+                Model = new Bridges()
+                {
+                    Messages = new System.Collections.Generic.List<Sms>() { message }
+                }
+            };
+
+            var resp = await this.bridgeService.Send(context.Unwrap());
+
+            return Ok(resp);
+        }
     }
 }
