@@ -12,7 +12,7 @@
         public const string PathSeparator = "/";
         public const string Id = "{id}";
 
-        public async Task<string> GetBodyAsync()
+        protected async Task<string> GetBodyAsync()
         {
             using (StreamReader reader = new StreamReader(this.Request.Body, Encoding.UTF8))
             {
