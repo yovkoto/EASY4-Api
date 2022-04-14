@@ -4,7 +4,7 @@
     using System;
     using System.IO;
 
-    public interface IEposRequestMessage
+    public interface IEposRequestBasicMessage
     {
         // Guid CorrelationId { get; set; }
 
@@ -15,5 +15,9 @@
         public MessageData<Stream> Xml { get; set; }
 
         DateTime InputCreated { get; set; }
+    }
+
+    public interface IEposRequestMessage : IEposRequestBasicMessage
+    {
     }
 }

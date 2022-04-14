@@ -14,15 +14,31 @@
     using System;
     using Medallion.Threading.Redis;
     using StackExchange.Redis.Extensions.Core.Abstractions;
+    using MassTransit.ConsumeConfigurators;
 
-    public class EposRequestConsumer : IConsumer<IEposRequestMessage>
+    public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
+    {
+        public EposOutputMessageConsumerDefinition()
+        {
+            // override the default endpoint name, for whatever reason
+            EndpointName = $"epos-request-{Environment.MachineName}";
+
+            // limit the number of messages consumed concurrently
+            // this applies to the consumer only, not the endpoint; needs to be > 0
+            ConcurrentMessageLimit = 1;
+        }
+
+        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator) => base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
+    }
+
+    public class EposRequestConsumerBase
     {
         private readonly IEposClientService eposClientService;
-        private readonly ICache cache;
+        private protected ICache cache;
         private readonly IRedisDatabase cacheInternalDb;
         private readonly ILogger logger;
 
-        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
+        public EposRequestConsumerBase(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger)
         {
             this.eposClientService = eposClientService;
             this.cache = cache;
@@ -30,7 +46,8 @@
             this.logger = logger;
         }
 
-        public async Task Consume(ConsumeContext<IEposRequestMessage> context)
+
+        public virtual async Task Consume(ConsumeContext<IEposRequestBasicMessage> context)
         {
             using MemoryStream stream = new MemoryStream();
             await (await context.Message.Xml.Value).CopyToAsync(stream);
@@ -142,6 +159,18 @@
                     await this.eposClientService.AckResponses(respIds);
                 }
             }
+        }
+    }
+
+    public class EposRequestConsumer : EposRequestConsumerBase, IConsumer<IEposRequestMessage>
+    {
+        public EposRequestConsumer(IEposClientService eposClientService, ICache cache, IRedisDatabase cacheInternalDb, ILogger<EposRequestConsumer> logger) : base(eposClientService, cache, cacheInternalDb, logger)
+        {
+        }
+
+        public async Task Consume(ConsumeContext<IEposRequestMessage> context)
+        {
+            await base.Consume(context);
         }
     }
 }

@@ -129,6 +129,7 @@
                 };
 
             using HttpClient httpClient = new HttpClient(new RetryHandler(handler));
+            httpClient.Timeout = TimeSpan.FromSeconds(10);
 
             using var ms = new MemoryStream();
             using var content = new StreamContent(ms);
