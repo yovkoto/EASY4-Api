@@ -29,6 +29,8 @@
         public DbSet<Hardware> Hardware { get; set; }
         public DbSet<Option> Option { get; set; }
         public DbSet<OptionExclude> OptionExcluse { get; set; }
+        public DbSet<OptionAction> OptionAction { get; set; }
+        public DbSet<OptionRule> OptionRule { get; set; }
         public DbSet<OptionMap> OptionMap { get; set; }
         public DbSet<OsfPropertyMap> OsfPropertyMaps { get; set; }
         public DbSet<ProductProperty> ProductProperty { get; set; }

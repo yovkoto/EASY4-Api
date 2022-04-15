@@ -22,6 +22,12 @@
 
         public virtual ICollection<OptionExclude> ExcludedByOptions { get; set; }
 
+        public virtual ICollection<OptionAction> OptionActions { get; set; }
+
+        public virtual ICollection<OptionAction> OptionTargetActions { get; set; }
+
+        public virtual ICollection<OptionRule> OptionRules { get; set; }
+
         public IEnumerable<string> Excludes { get; set; }
 
         public override int GetHashCode() => this.Id;

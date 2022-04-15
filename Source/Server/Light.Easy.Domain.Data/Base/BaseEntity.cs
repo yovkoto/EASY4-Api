@@ -26,7 +26,6 @@
     {
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
-
     public class BaseEntityCreated<T> : BaseEntity<T>
     {
         public DateTime Created { get; set; } = DateTime.Now;
@@ -45,6 +44,11 @@
     public class BaseEntityNameKeyActive<T> : BaseEntityNameKey<T>, IActivatable
     {
         public EEntityActiveStatus ActiveStatus { get; set; }
+    }
+
+    public class BaseEntityChanged
+    {
+        public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
     public enum EEntityActiveStatus

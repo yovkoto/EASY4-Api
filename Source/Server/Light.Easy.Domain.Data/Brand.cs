@@ -19,5 +19,6 @@
         public List<OptionMap> Maps { get; set; }
 
         public List<OptionExclude> Excludes { get; set; }
+
     }
 }

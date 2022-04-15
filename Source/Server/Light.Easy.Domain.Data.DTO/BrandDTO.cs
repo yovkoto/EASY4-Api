@@ -38,6 +38,10 @@
 
         public List<OptionMapDTO> Maps { get; set; }
 
+        //public List<OptionActionDTO> OptionActions { get; set; }
+
+        //public List<OptionRuleDTO> OptionRules { get; set; }
+
         [JsonIgnore]
         public string Key
         {

@@ -2,6 +2,10 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Web.EPM.DataAccess;
+    using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -11,10 +15,15 @@
     public class BrandService : IBrandService
     {
         private readonly IBrandRepository mainRepository;
+        private readonly EpmDbContext dbContext;
 
-        public BrandService(IBrandRepository mainRepository) => this.mainRepository = mainRepository;
+        public BrandService(IBrandRepository mainRepository, EpmDbContext dbContext)
+        {
+            this.dbContext = dbContext;
+            this.mainRepository = mainRepository;
+        }
 
-        public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
+    public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
 
         public Task<IEnumerable<Brand>> AddRange(IEnumerable<Brand> entities) => throw new NotSupportedException();
 
@@ -59,7 +68,6 @@
 
             return b;
         }
-
         public async Task Remove(Brand entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
@@ -85,5 +93,50 @@
 
             await this.mainRepository.Update(entity);
         }
+
+        public dynamic Export(string key)
+        {
+            var b = this.GetBrandByKey(key);
+            var br = MappingProfile.MapperInstance.Map<BrandDTO>(b);
+            if (b != null)
+            {
+                var optionActions = new List<OptionAction>();
+                var optionRules = new List<OptionRule>();
+                var o = (List<Option>)this.GetOptions(b.Id);
+                if (o.Count() > 0)
+                {
+                    var oIds = o.Select(x => x.Id).ToList();
+                    if (oIds.Count() > 0)
+                    {
+                        optionActions = this.GetOptionsActionsForExport(oIds).ToList();
+                        optionRules = this.GetOptionRulesForExport(oIds).ToList();
+                    }
+                }
+                BrandEPM res = new BrandEPM(b.Id, b.Key, br);
+                return res.Auto(optionActions, optionRules);
+
+            }
+            return null;
+        }
+
+        public IEnumerable<Option> GetOptions(int id)
+            => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
+
+        public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
+           => //this.dbContext.OptionRule.Where(x => x.OptionId == 207).ToList();
+        this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
+            //.AsNoTracking()
+            .ToList();
+
+        public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
+          => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
+            //.AsNoTracking()
+            .ToList();
+
+        public Brand GetBrandByKey(params object[] keyValues)
+        => this.dbContext.Brand.Where(x => x.Key == keyValues[0].ToString())
+            //.AsNoTracking()
+            .FirstOrDefault();
+
     }
 }

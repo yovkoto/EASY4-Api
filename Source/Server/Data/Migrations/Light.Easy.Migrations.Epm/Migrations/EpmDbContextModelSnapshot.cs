@@ -114,6 +114,27 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.ToTable("Option", "epm");
                 });
 
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionAction", b =>
+                {
+                    b.Property<int>("OptionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TargetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ActionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("OptionId", "TargetId");
+
+                    b.HasIndex("TargetId");
+
+                    b.ToTable("OptionAction", "epm");
+                });
+
             modelBuilder.Entity("Light.Easy.Domain.Data.OptionExclude", b =>
                 {
                     b.Property<int>("OptionId")
@@ -161,6 +182,22 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.HasIndex("ProductHardwareId");
 
                     b.ToTable("OptionMap", "epm");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionRule", b =>
+                {
+                    b.Property<int>("OptionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RemoveSOC")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("OptionId", "TypeId");
+
+                    b.ToTable("OptionRule", "epm");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.OsfPropertyMap", b =>
@@ -369,6 +406,25 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("Brand");
                 });
 
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionAction", b =>
+                {
+                    b.HasOne("Light.Easy.Domain.Data.Option", "Option")
+                        .WithMany("OptionActions")
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Domain.Data.Option", "Target")
+                        .WithMany("OptionTargetActions")
+                        .HasForeignKey("TargetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Option");
+
+                    b.Navigation("Target");
+                });
+
             modelBuilder.Entity("Light.Easy.Domain.Data.OptionExclude", b =>
                 {
                     b.HasOne("Light.Easy.Domain.Data.Option", "Exclude")
@@ -405,6 +461,17 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("Option");
 
                     b.Navigation("ProductHardware");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionRule", b =>
+                {
+                    b.HasOne("Light.Easy.Domain.Data.Option", "Option")
+                        .WithMany("OptionRules")
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Option");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.Product", b =>
@@ -484,6 +551,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("ExcludedByOptions");
 
                     b.Navigation("ExcludesOptions");
+
+                    b.Navigation("OptionActions");
+
+                    b.Navigation("OptionRules");
+
+                    b.Navigation("OptionTargetActions");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.Product", b =>
