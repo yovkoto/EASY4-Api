@@ -2,7 +2,6 @@
 {
     using Ionic.Zip;
     using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.BusinessLogic.HttpClientHandlers;
     using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
     using Microsoft.Extensions.Logging;
@@ -128,7 +127,7 @@
                     return true;
                 };
 
-            using HttpClient httpClient = new HttpClient(new RetryHandler(handler));
+            using HttpClient httpClient = new HttpClient(handler);
             httpClient.Timeout = TimeSpan.FromSeconds(10);
 
             using var ms = new MemoryStream();
