@@ -100,12 +100,14 @@
             var br = MappingProfile.MapperInstance.Map<BrandDTO>(b);
             if (b != null)
             {
+                var hardwares = new List<dynamic>();
                 var optionActions = new List<OptionAction>();
                 var optionRules = new List<OptionRule>();
-                var o = (List<Option>)this.GetOptions(b.Id);
-                if (o.Count() > 0)
+                var options = (List<Option>)this.GetOptions(b.Id);
+                hardwares = this.GetOptionMaps(key).ToList();
+                if (options.Count() > 0)
                 {
-                    var oIds = o.Select(x => x.Id).ToList();
+                    var oIds = options.Select(x => x.Id).ToList();
                     if (oIds.Count() > 0)
                     {
                         optionActions = this.GetOptionsActionsForExport(oIds).ToList();
@@ -113,18 +115,39 @@
                     }
                 }
                 BrandEPM res = new BrandEPM(b.Id, b.Key, br);
-                return res.Auto(optionActions, optionRules);
+                return res.Auto(optionActions, optionRules, hardwares);
 
             }
             return null;
         }
 
+
+        public IEnumerable<dynamic> GetOptionMaps(string brandKey)
+        {
+            return this.dbContext.OptionMap
+                .Join(this.dbContext.Option, m => m.OptionId, o => o.Id, (m, o) => new { M = m, O = o })
+                .Join(this.dbContext.ProductHardware, x => x.M.ProductHardwareId, ph => ph.Id, (x, ph) => new { M = x.M, O = x.O, PH = ph })
+                .Join(this.dbContext.Products, x => x.PH.ProductId, p => p.Id, (x, p) => new { M = x.M, O = x.O, PH = x.PH, P = p })
+                .Join(this.dbContext.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = h })
+                .Join(this.dbContext.Brand, x => x.P.BrandId, b => b.Id, (x, b) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = x.H, B = b })
+                .Where(x => x.B.Key == brandKey)
+            //.Select(x => new
+            //{
+            //    x.M.BusinessCaseId,
+            //    x.M.Mandatory,
+            //    x.H.Key,
+            //    optionKey = x.O.Key,
+            //    x.PH.UltraCard
+            //}
+            .Select(x => new Tuple<int, bool?, string, string, int?>
+                (x.M.BusinessCaseId, x.M.Mandatory, x.H.Key, x.O.Key, x.PH.UltraCard)
+            ).ToList();
+        }
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
-           => //this.dbContext.OptionRule.Where(x => x.OptionId == 207).ToList();
-        this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
+           => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
             //.AsNoTracking()
             .ToList();
 

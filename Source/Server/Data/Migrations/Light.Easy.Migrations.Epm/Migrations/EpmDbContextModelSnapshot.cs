@@ -332,6 +332,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UltraCard")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("HardwareId");

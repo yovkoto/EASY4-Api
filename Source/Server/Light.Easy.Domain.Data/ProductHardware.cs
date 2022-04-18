@@ -15,5 +15,7 @@
         public virtual Hardware Hardware { get; set; }
 
         public ICollection<OptionMap> OptionMaps { get; set; }
+
+        public int? UltraCard { get; set; }
     }
 }

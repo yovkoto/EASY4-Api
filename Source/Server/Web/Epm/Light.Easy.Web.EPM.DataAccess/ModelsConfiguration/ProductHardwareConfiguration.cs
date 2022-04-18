@@ -22,6 +22,9 @@
             builder.Ignore(x => x.BusinessCase);
 
             builder.Ignore(x => x.ActivationType);
+
+            builder.Property(x => x.UltraCard)
+                  .IsRequired(false);
         }
 
     }
