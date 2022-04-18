@@ -162,7 +162,7 @@ spec:
 
         resources:
           requests:
-            memory: "200Mi"
+            memory: "150Mi"
       restartPolicy: Always
       volumes:
           - name: static-data

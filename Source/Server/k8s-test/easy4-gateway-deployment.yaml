@@ -75,7 +75,7 @@ spec:
           name: web
         resources:
           requests:
-            memory: "150Mi"
+            memory: "120Mi"
       restartPolicy: Always
       volumes:
           - name: static-data
