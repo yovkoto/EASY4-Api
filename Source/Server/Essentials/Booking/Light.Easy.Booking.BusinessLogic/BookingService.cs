@@ -232,11 +232,6 @@
             return oo;
         }
 
-        //async Task<OrderDTO> GetOrderAsync(Guid id)
-        //{
-        //    return MappingProfile.MapperInstance.Map<OrderDTO>(await this.orderRepository.GetByKey(id));
-        //}
-
         public async Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id)
         {
             var p = await this.bookingReposiotry.Query()

@@ -57,6 +57,7 @@
             IApiResponse<BridgeResponseModel> response;
 
             var resp = string.Empty;
+
             while (!bag.IsEmpty)
             {
                 if (bag.TryTake(out response))
@@ -79,6 +80,7 @@
                     }
                 }
             }
+
             return resp;
         }
 
