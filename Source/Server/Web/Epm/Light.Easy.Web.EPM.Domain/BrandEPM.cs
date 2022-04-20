@@ -30,6 +30,7 @@
         string nameOptionAction;
         string nameOptionRule;
         string nameHardware;
+        string nameProducts;
 
         public BrandEPM(int id, string key, BrandDTO dto)
         {
@@ -39,14 +40,14 @@
             this.mainkey = nameof(Brand);
             this.nameOptionAction = "optionAtions";
             this.nameOptionRule = "optionRules";
-            this.nameHardware = "hardwares";
+            this.nameHardware = "hardware";
+            this.nameProducts = "products";
         }
 
         public dynamic Auto(
             List<OptionAction> oa,
             List<OptionRule> or,
-            List<dynamic> pho)
-            //List<Tuple<int, bool?, string, string, int?>> pho)
+            Brand b)
         {
 
             var ord = or
@@ -54,38 +55,63 @@
             {
                 OptionId = b.Option.Key,
                 b.TypeId
-            });
+            }).ToList();
 
             var oad = oa
             .Select(b => new
             {
                 TargetId = b.Target.Key,
                 b.ActionId
-            });
+            }).ToList();
 
-            var phod = pho
-                .Select(x => (x as Tuple<int, bool?, string, string, int?>))
+
+            var pod = b.Products
                 .GroupBy(x => new
                 {
-                    id = x.Item3,
-                    b = x.Item1,
-                    u = x.Item5,
-                    m = x.Item2
+                    productId = x.Id,
+                    familyId = x.FamilyId,
                 })
                 .Select(x => new
                 {
-                    id = x.Key.id,
-                    b = x.Key.b,
-                    u = x.Key.u,
-                    sl = x.Select(s => new
+                    id = x.Min(x => x.Key),
+                    name = x.Min(x => x.Name),
+                    familyId = x.Min(f => f.FamilyId),
+                    familySort = x.Min(f => f.Family.Sort),
+                    familyName = x.Min(f => f.Family.Name),
+                    hardware = x.Min(h => h.ProductHardware)
+                     .SelectMany(c => c.OptionMaps, (c, p) => new
+                     {
+                         options = p.Option,
+                         hardwareid = c.HardwareId,
+                         hardwareKey = c.Hardware.Key,
+                         ultracard = c.UltraCard,
+                         mandatority = p.Mandatory,
+                         optiomapsbusnessCase = p.BusinessCaseId,
+                     })
+                     .OrderBy(x => x.optiomapsbusnessCase)
+
+                    .GroupBy(h => new
                     {
-                        id = s.Item4,
-                        m = (Convert.ToInt32(s.Item2)),
-                    }).ToList()
-                })
-                //.OrderBy(x => x.id)
-                //    .ThenBy(x => x.b)
-                .ToList();
+                        hardwareid = h.hardwareid,
+                        hardwareKey = h.hardwareKey,
+                        ultracard = h.ultracard,
+                        optiomapsbusnessCase = h.optiomapsbusnessCase,
+
+                    })
+                           .Select(h => new
+                           {
+                               id = h.Key.hardwareKey,
+                               b = h.Key.optiomapsbusnessCase,
+                               u = h.Key.ultracard,
+                               sl = h
+                               .Select(o => new
+                               {
+                                   id = o.options.Key,
+                                   m = (Convert.ToInt32(o.mandatority)),
+                               }).ToList()
+                           }).ToList()
+                }).ToList();
+
 
             var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;
@@ -95,7 +121,7 @@
             childDynamic.Add(nameof(MainProperties.name), this.dto.Name);
             childDynamic.Add(this.nameOptionAction, oad);
             childDynamic.Add(this.nameOptionRule, ord);
-            childDynamic.Add(this.nameHardware, phod);
+            childDynamic.Add(this.nameProducts, pod);
             dtoDynamic[mainkey] = childDynamic;
             return dtoDynamic;
         }
