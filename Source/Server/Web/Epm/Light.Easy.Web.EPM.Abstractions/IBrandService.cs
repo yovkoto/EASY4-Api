@@ -7,6 +7,6 @@
 
     public interface IBrandService : IReadWriteService<Brand>
     {
-        dynamic Export(string key);
+        Task<dynamic> Export(string key);
     }
 }

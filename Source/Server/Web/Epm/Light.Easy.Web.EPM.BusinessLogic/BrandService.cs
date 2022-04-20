@@ -51,14 +51,14 @@
         public async Task<Brand> GetByKey(params object[] keyValues)
         {
             var b = await this.mainRepository.Query()
-                .Where(x => x.Key == keyValues[0].ToString())
-                .Include(x => x.Products).ThenInclude(x => x.Family)
-                .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
-                //.ThenInclude(z => z.productHardware)
-                //.ThenInclude(y => y.optionMaps)
-                .Include(x => x.Options)
-                .Include(x => x.Hardware)
-                .FirstOrDefaultAsync();
+                  .Where(x => x.Key == keyValues[0].ToString())
+                  .Include(x => x.Products).ThenInclude(x => x.Family)
+                  .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+                  //.ThenInclude(z => z.productHardware)
+                  //.ThenInclude(y => y.optionMaps)
+                  .Include(x => x.Options)
+                  .Include(x => x.Hardware)
+                  .FirstOrDefaultAsync();
 
             b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
 
@@ -94,17 +94,18 @@
             await this.mainRepository.Update(entity);
         }
 
-        public dynamic Export(string key)
+        public async Task<dynamic> Export(string key)
         {
             var b = this.GetBrandByKey(key);
             var br = MappingProfile.MapperInstance.Map<BrandDTO>(b);
             if (b != null)
             {
-                var hardwares = new List<dynamic>();
                 var optionActions = new List<OptionAction>();
                 var optionRules = new List<OptionRule>();
-                var options = (List<Option>)this.GetOptions(b.Id);
-                hardwares = this.GetOptionMaps(key).ToList();
+
+                var products = await this.GetByKeyProduct(key);
+
+                var options = this.GetOptions(b.Id).ToList();
                 if (options.Count() > 0)
                 {
                     var oIds = options.Select(x => x.Id).ToList();
@@ -115,8 +116,7 @@
                     }
                 }
                 BrandEPM res = new BrandEPM(b.Id, b.Key, br);
-                return res.Auto(optionActions, optionRules, hardwares);
-
+                return res.Auto(optionActions, optionRules, products);
             }
             return null;
         }
@@ -131,17 +131,30 @@
                 .Join(this.dbContext.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = h })
                 .Join(this.dbContext.Brand, x => x.P.BrandId, b => b.Id, (x, b) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = x.H, B = b })
                 .Where(x => x.B.Key == brandKey)
-            //.Select(x => new
-            //{
-            //    x.M.BusinessCaseId,
-            //    x.M.Mandatory,
-            //    x.H.Key,
-            //    optionKey = x.O.Key,
-            //    x.PH.UltraCard
-            //}
             .Select(x => new Tuple<int, bool?, string, string, int?>
                 (x.M.BusinessCaseId, x.M.Mandatory, x.H.Key, x.O.Key, x.PH.UltraCard)
             ).ToList();
+        }
+
+        public async Task<Brand> GetByKeyProduct(params object[] keyValues)
+        {
+            var b = await this.mainRepository.Query()
+               .Where(x => x.Key == keyValues[0].ToString())
+               .Include(x => x.Products).ThenInclude(x => x.Family)
+               .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+               .Include(x => x.Products)
+                   .ThenInclude(x => x.ProductHardware)
+                   .ThenInclude(x => x.OptionMaps)
+                   .ThenInclude(x => x.Option)
+               .FirstOrDefaultAsync();
+
+            b.ProductHardware = this.mainRepository.GetProductHardware().Include(x => x.Hardware).ToList();
+
+            b.Maps = this.mainRepository.GetMaps().ToList();
+
+            b.Excludes = this.mainRepository.GetExcludes().ToList();
+
+            return b;
         }
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
