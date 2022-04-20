@@ -131,8 +131,8 @@
                 .Join(this.dbContext.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = h })
                 .Join(this.dbContext.Brand, x => x.P.BrandId, b => b.Id, (x, b) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = x.H, B = b })
                 .Where(x => x.B.Key == brandKey)
-            .Select(x => new Tuple<int, bool?, string, string, int?>
-                (x.M.BusinessCaseId, x.M.Mandatory, x.H.Key, x.O.Key, x.PH.UltraCard)
+            .Select(x => new Tuple<int, bool?, string, string>
+                (x.M.BusinessCaseId, x.M.Mandatory, x.H.Key, x.O.Key)
             ).ToList();
         }
 
@@ -141,7 +141,7 @@
             var b = await this.mainRepository.Query()
                .Where(x => x.Key == keyValues[0].ToString())
                .Include(x => x.Products).ThenInclude(x => x.Family)
-               .Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
+               //.Include(x => x.Products).ThenInclude(x => x.Properties).ThenInclude(x => x.Property)
                .Include(x => x.Products)
                    .ThenInclude(x => x.ProductHardware)
                    .ThenInclude(x => x.OptionMaps)
@@ -150,9 +150,9 @@
 
             b.ProductHardware = this.mainRepository.GetProductHardware().Include(x => x.Hardware).ToList();
 
-            b.Maps = this.mainRepository.GetMaps().ToList();
+            //b.Maps = this.mainRepository.GetMaps().ToList();
 
-            b.Excludes = this.mainRepository.GetExcludes().ToList();
+            //b.Excludes = this.mainRepository.GetExcludes().ToList();
 
             return b;
         }

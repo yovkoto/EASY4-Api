@@ -79,37 +79,31 @@
                     familySort = x.Min(f => f.Family.Sort),
                     familyName = x.Min(f => f.Family.Name),
                     hardware = x.Min(h => h.ProductHardware)
-                     .SelectMany(c => c.OptionMaps, (c, p) => new
-                     {
-                         options = p.Option,
-                         hardwareid = c.HardwareId,
-                         hardwareKey = c.Hardware.Key,
-                         ultracard = c.UltraCard,
-                         mandatority = p.Mandatory,
-                         optiomapsbusnessCase = p.BusinessCaseId,
-                     })
-                     .OrderBy(x => x.optiomapsbusnessCase)
-
-                    .GroupBy(h => new
-                    {
-                        hardwareid = h.hardwareid,
-                        hardwareKey = h.hardwareKey,
-                        ultracard = h.ultracard,
-                        optiomapsbusnessCase = h.optiomapsbusnessCase,
-
-                    })
-                           .Select(h => new
-                           {
-                               id = h.Key.hardwareKey,
-                               b = h.Key.optiomapsbusnessCase,
-                               u = h.Key.ultracard,
-                               sl = h
-                               .Select(o => new
-                               {
-                                   id = o.options.Key,
-                                   m = (Convert.ToInt32(o.mandatority)),
-                               }).ToList()
-                           }).ToList()
+                         .SelectMany(c => c.OptionMaps, (c, p) => new
+                         {
+                             options = p.Option,
+                             hardwareid = c.HardwareId,
+                             hardwareKey = c.Hardware.Key,
+                             mandatority = p.Mandatory,
+                             optiomapsbusnessCase = p.BusinessCaseId,
+                         })
+                        .OrderBy(x => x.optiomapsbusnessCase)
+                        .GroupBy(h => new
+                        {
+                            hardwareid = h.hardwareid,
+                            hardwareKey = h.hardwareKey,
+                            optiomapsbusnessCase = h.optiomapsbusnessCase,
+                        })
+                        .Select(h => new
+                        {
+                            id = h.Key.hardwareKey,
+                            b = h.Key.optiomapsbusnessCase,
+                            sl = h.Select(o => new
+                            {
+                                id = o.options.Key,
+                                m = (Convert.ToInt32(o.mandatority)),
+                            }).ToList()
+                        }).ToList()
                 }).ToList();
 
 
