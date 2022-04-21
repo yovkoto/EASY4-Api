@@ -70,15 +70,7 @@
                 {
                     productId = x.Id,
                     familyId = x.FamilyId,
-                })
-                .Select(x => new
-                {
-                    id = x.Min(x => x.Key),
-                    name = x.Min(x => x.Name),
-                    familyId = x.Min(f => f.FamilyId),
-                    familySort = x.Min(f => f.Family.Sort),
-                    familyName = x.Min(f => f.Family.Name),
-                    hardware = x.Min(h => h.ProductHardware)
+                    producthardware = x.ProductHardware
                          .SelectMany(c => c.OptionMaps, (c, p) => new
                          {
                              options = p.Option,
@@ -88,6 +80,25 @@
                              optiomapsbusnessCase = p.BusinessCaseId,
                          })
                         .OrderBy(x => x.optiomapsbusnessCase)
+                })
+                .Select(x => new
+                {
+                    id = x.Min(p => p.Key),
+                    name = x.Min(p => p.Name),
+                    catKey = x.Min(c => c.Category.Key),
+                    familyId = x.Min(f => f.FamilyId),
+                    familySort = x.Min(f => f.Family.Sort),
+                    familyName = x.Min(f => f.Family.Name),
+                    age = x.Min(p =>p.)
+                    activationFee = x.Min(x => x.ActivationFee),
+                    monthlyFee = x.Min(x => x.MonthlyFee),
+
+                    businessCases = x.Key.producthardware
+                        .Select(h => h.optiomapsbusnessCase)
+                        .Distinct(),
+                    activationType = x.Min(p => p.ActivationTypeId),
+                    creditDebitType = x.Min(p => p.CreditDebitType),
+                    hardware = x.Key.producthardware
                         .GroupBy(h => new
                         {
                             hardwareid = h.hardwareid,

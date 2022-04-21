@@ -21,6 +21,7 @@
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(x => x.RemoveSOC)
+               //.HasColumnType("varchar(50)")
                    .IsRequired(false);
         }
     }
