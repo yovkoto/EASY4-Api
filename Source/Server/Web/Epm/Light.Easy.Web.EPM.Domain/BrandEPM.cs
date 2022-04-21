@@ -53,14 +53,14 @@
             var ord = or
             .Select(b => new
             {
-                OptionId = b.Option.Key,
+                OptionId = b.Option?.Key,
                 b.TypeId
             }).ToList();
 
             var oad = oa
             .Select(b => new
             {
-                TargetId = b.Target.Key,
+                TargetId = b.Target?.Key,
                 b.ActionId
             }).ToList();
 
@@ -75,7 +75,7 @@
                          {
                              options = p.Option,
                              hardwareid = c.HardwareId,
-                             hardwareKey = c.Hardware.Key,
+                             hardwareKey = c.Hardware?.Key,
                              mandatority = p.Mandatory,
                              optiomapsbusnessCase = p.BusinessCaseId,
                          })
@@ -83,16 +83,16 @@
                 })
                 .Select(x => new
                 {
-                    id = x.Min(p => p.Key),
+                    id = x.Min(p => p?.Key),
                     name = x.Min(p => p.Name),
-                    catKey = x.Min(c => c.Category.Key),
+                    catKey = x.Min(c => c.Category?.Key),
                     familyId = x.Min(f => f.FamilyId),
                     familySort = x.Min(f => f.Family.Sort),
                     familyName = x.Min(f => f.Family.Name),
-                    age = x.Min(p =>p.)
+                    customerType = x.Min(p =>p.CustomerTypeId),
+                    age = x.Min(p => p.AgeValidation),
                     activationFee = x.Min(x => x.ActivationFee),
                     monthlyFee = x.Min(x => x.MonthlyFee),
-
                     businessCases = x.Key.producthardware
                         .Select(h => h.optiomapsbusnessCase)
                         .Distinct(),
@@ -111,7 +111,7 @@
                             b = h.Key.optiomapsbusnessCase,
                             sl = h.Select(o => new
                             {
-                                id = o.options.Key,
+                                id = o.options?.Key,
                                 m = (Convert.ToInt32(o.mandatority)),
                             }).ToList()
                         }).ToList()

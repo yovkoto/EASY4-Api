@@ -193,7 +193,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("RemoveSOC")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(50)");
 
                     b.HasKey("OptionId", "TypeId");
 
@@ -237,10 +237,16 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("ActivationFee")
                         .HasColumnType("int");
 
+                    b.Property<int>("ActivationTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ActiveStatus")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(1);
+
+                    b.Property<string>("AgeValidation")
+                        .HasColumnType("varchar(40)");
 
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
@@ -254,11 +260,17 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("CreditDebitType")
                         .HasColumnType("int");
 
+                    b.Property<int>("CustomerTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("FamilyId")
                         .HasColumnType("int");
 
                     b.Property<string>("Key")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MonthlyFee")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -283,6 +295,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .UseIdentityColumn();
+
+                    b.Property<string>("Key")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");

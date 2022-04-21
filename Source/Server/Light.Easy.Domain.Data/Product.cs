@@ -51,6 +51,10 @@
 
         public int ActivationTypeId { get; set; }
 
+        public string AgeValidation { get; set; }
+
+        public int CustomerTypeId { get; set; }
+
         public override int GetHashCode() => this.Id;
     }
 }

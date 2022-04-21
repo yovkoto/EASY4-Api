@@ -45,6 +45,10 @@
 
             builder.Property(x => x.MonthlyFee)
                  .IsRequired(false);
+
+            builder.Property(x => x.AgeValidation)
+            .HasColumnType("varchar(40)")
+                .IsRequired(false);
         }
     }
 }
