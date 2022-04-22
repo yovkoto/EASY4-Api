@@ -1,6 +1,6 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.32014.148
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.32126.315
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -144,6 +144,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF84AA-868F-4A88-9162-E06FE89E8909}"
 	ProjectSection(SolutionItems) = preProject
 		Data\Scripts\create.sql = Data\Scripts\create.sql
+		update_20220421112206.sql = update_20220421112206.sql
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Data\Light.Easy.Data\Light.Easy.Data.csproj", "{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}"

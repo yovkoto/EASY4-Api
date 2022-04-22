@@ -39,6 +39,16 @@
                    .HasForeignKey(x => x.CategoryId);
 
             builder.Ignore(x => x.CreditDebit);
+
+            builder.Property(x => x.ActivationFee)
+                 .IsRequired(false);
+
+            builder.Property(x => x.MonthlyFee)
+                 .IsRequired(false);
+
+            builder.Property(x => x.AgeValidation)
+            .HasColumnType("varchar(40)")
+                .IsRequired(false);
         }
     }
 }

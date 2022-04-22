@@ -16,12 +16,13 @@
             builder.HasKey(x => new { x.OptionId, x.TypeId });
 
             builder.HasOne(x => x.Option)
-                   .WithMany(x => x.OptionRules)
-                   .HasForeignKey(x => x.OptionId)
-                   .OnDelete(DeleteBehavior.Restrict);
+                .WithMany(x => x.OptionRules)
+                .HasForeignKey(x => x.OptionId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(x => x.RemoveSOC)
-                   .IsRequired(false);
+                .HasColumnType("varchar(50)")
+                .IsRequired(false);
         }
     }
 }

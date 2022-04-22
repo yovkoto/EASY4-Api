@@ -5,6 +5,7 @@
     using System;
     using System.Collections.Generic;
     using System.Dynamic;
+    using System.Linq;
     using System.Text;
 
     public class MainProperties
@@ -15,12 +16,21 @@
 
     public class BrandEPM
     {
+
+        private class MainProperties
+        {
+            public string id { get; set; }
+            public string name { get; set; }
+        }
+
         BrandDTO dto;
         int id;
         string key;
         string mainkey;
-        string nameTblAction;
-        string nameTblRule;
+        string nameOptionAction;
+        string nameOptionRule;
+        string nameHardware;
+        string nameProducts;
 
         public BrandEPM(int id, string key, BrandDTO dto)
         {
@@ -28,34 +38,95 @@
             this.id = id;
             this.key = key;
             this.mainkey = nameof(Brand);
-            this.nameTblAction = "optionAtions"; //nameof(BrandDTO.OptionRules);
-            this.nameTblRule = "optionRules"; //nameof(BrandDTO.OptionRules);
+            this.nameOptionAction = "optionAtions";
+            this.nameOptionRule = "optionRules";
+            this.nameHardware = "hardware";
+            this.nameProducts = "products";
         }
 
         public dynamic Auto(
             List<OptionAction> oa,
-            List<OptionRule> or)
+            List<OptionRule> or,
+            Brand b)
         {
+
             var ord = or
-             .ConvertAll(b => new
-             {
-                 OptionId = b.Option.Key,
-                 b.TypeId
-             });
+            .Select(b => new
+            {
+                OptionId = b.Option?.Key,
+                b.TypeId
+            }).ToList();
 
             var oad = oa
-            .ConvertAll(b => new
+            .Select(b => new
             {
-                TargetId = b.Target.Key,
+                TargetId = b.Target?.Key,
                 b.ActionId
-            });
+            }).ToList();
+
+
+            var pod = b.Products
+                .GroupBy(x => new
+                {
+                    productId = x.Id,
+                    familyId = x.FamilyId,
+                    producthardware = x.ProductHardware
+                         .SelectMany(c => c.OptionMaps, (c, p) => new
+                         {
+                             options = p.Option,
+                             hardwareid = c.HardwareId,
+                             hardwareKey = c.Hardware?.Key,
+                             mandatority = p.Mandatory,
+                             optiomapsbusnessCase = p.BusinessCaseId,
+                         })
+                        .OrderBy(x => x.optiomapsbusnessCase)
+                })
+                .Select(x => new
+                {
+                    id = x.Min(p => p?.Key),
+                    name = x.Min(p => p.Name),
+                    catKey = x.Min(c => c.Category?.Key),
+                    familyId = x.Min(f => f.FamilyId),
+                    familySort = x.Min(f => f.Family.Sort),
+                    familyName = x.Min(f => f.Family.Name),
+                    customerType = x.Min(p =>p.CustomerTypeId),
+                    age = x.Min(p => p.AgeValidation),
+                    activationFee = x.Min(x => x.ActivationFee),
+                    monthlyFee = x.Min(x => x.MonthlyFee),
+                    businessCases = x.Key.producthardware
+                        .Select(h => h.optiomapsbusnessCase)
+                        .Distinct(),
+                    activationType = x.Min(p => p.ActivationTypeId),
+                    creditDebitType = x.Min(p => p.CreditDebitType),
+                    hardware = x.Key.producthardware
+                        .GroupBy(h => new
+                        {
+                            hardwareid = h.hardwareid,
+                            hardwareKey = h.hardwareKey,
+                            optiomapsbusnessCase = h.optiomapsbusnessCase,
+                        })
+                        .Select(h => new
+                        {
+                            id = h.Key.hardwareKey,
+                            b = h.Key.optiomapsbusnessCase,
+                            sl = h.Select(o => new
+                            {
+                                id = o.options?.Key,
+                                m = (Convert.ToInt32(o.mandatority)),
+                            }).ToList()
+                        }).ToList()
+                }).ToList();
+
+
             var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;
+
             dtoDynamic.Add(mainkey, null);
             childDynamic.Add(nameof(MainProperties.id), this.key);
             childDynamic.Add(nameof(MainProperties.name), this.dto.Name);
-            childDynamic.Add(this.nameTblAction, oad);
-            childDynamic.Add(this.nameTblRule, ord);
+            childDynamic.Add(this.nameOptionAction, oad);
+            childDynamic.Add(this.nameOptionRule, ord);
+            childDynamic.Add(this.nameProducts, pod);
             dtoDynamic[mainkey] = childDynamic;
             return dtoDynamic;
         }

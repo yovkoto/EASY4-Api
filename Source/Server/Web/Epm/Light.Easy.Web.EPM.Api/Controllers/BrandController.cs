@@ -110,11 +110,9 @@
         }
 
         [HttpGet("[action]/{key}")]
-        //public async Task<IActionResult> Export(string key)
-        public IActionResult Export(string key)
+        public async Task<IActionResult> Export(string key)
         {
-            //return Ok(await this.brandService.Export(key));
-            return Ok(this.brandService.Export(key));
+            return Ok(await this.brandService.Export(key));
         }
     }
 }

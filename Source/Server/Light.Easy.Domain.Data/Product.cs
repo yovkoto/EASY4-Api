@@ -47,6 +47,14 @@
         [JsonIgnore]
         public int? ActivationFee { get; set; }
 
+        public int? MonthlyFee { get; set; }
+
+        public int ActivationTypeId { get; set; }
+
+        public string AgeValidation { get; set; }
+
+        public int CustomerTypeId { get; set; }
+
         public override int GetHashCode() => this.Id;
     }
 }
