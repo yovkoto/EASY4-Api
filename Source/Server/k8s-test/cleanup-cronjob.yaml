@@ -127,7 +127,7 @@ data:
   cleanup.sh: |
     #!/bin/bash
     apt update
-    apt install python pip curl nodejs npm -y
+    apt install python3 pip curl nodejs npm -y
     pip install -U elasticsearch-curator
 
     export PATH=/root/.local/bin:$PATH

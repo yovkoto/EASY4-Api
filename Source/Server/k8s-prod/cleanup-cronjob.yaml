@@ -127,7 +127,7 @@ data:
   cleanup.sh: |
     #!/bin/bash
     apt update
-    apt install python pip curl nodejs npm -y
+    apt install python3 pip curl nodejs npm -y
     pip install -U elasticsearch-curator
 
     export PATH=/root/.local/bin:$PATH
@@ -162,7 +162,7 @@ data:
     insert into [log].[WebRequest_old] select * from [log].[WebRequest] with(nolock) where cast(changed as date) < cast(DATEADD(month, -2, getdate()) as date);
     delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(month, -2, getdate()) as date);
 ---
-apiVersion: batch/v1beta1
+apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: cleanup
