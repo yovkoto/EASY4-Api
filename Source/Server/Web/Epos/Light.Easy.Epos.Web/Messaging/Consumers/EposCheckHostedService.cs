@@ -83,11 +83,15 @@
                     {
                         res = await eposClientService.CheckForResponse();
                     }
+                    catch (TaskCanceledException)
+                    {
+                        Thread.Sleep(2_000); // wait 2 secs -> maybe vpn is re-connecting at this time
+                    }
                     catch (Exception ex)
                     {
                         logger.LogWarning($"Failed to check for epos response: {ex}");
-                        Thread.Sleep(2_000); // wait 2 secs -> maybe vpn is re-connecting at this time
                     }
+
                     if (res != null && res.Xml != null && res.Xml.Length > 0)
                     {
                         List<string> respIds = new List<string>();

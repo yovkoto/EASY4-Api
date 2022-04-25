@@ -15,9 +15,14 @@
     using Medallion.Threading.Redis;
     using StackExchange.Redis.Extensions.Core.Abstractions;
     using MassTransit.ConsumeConfigurators;
+    using GreenPipes;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
     {
+        const int RetryCount = 3;
+        const int RetryInterval = 2_000;
+        const int ThreadsCount = 2;
+
         public EposOutputMessageConsumerDefinition()
         {
             // override the default endpoint name, for whatever reason
@@ -25,10 +30,15 @@
 
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = 1;
+            ConcurrentMessageLimit = ThreadsCount;
         }
 
-        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator) => base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
+        protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposRequestConsumer> consumerConfigurator)
+        {
+            endpointConfigurator.UseMessageRetry(r => r.Interval(RetryCount, RetryInterval));
+
+            base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
+        }
     }
 
     public class EposRequestConsumerBase
