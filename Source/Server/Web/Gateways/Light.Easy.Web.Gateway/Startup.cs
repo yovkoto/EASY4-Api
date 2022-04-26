@@ -41,7 +41,11 @@
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
+#if DEBUG
                 .AddScoped<IBookingService, BookingService2>()
+#else 
+                .AddScoped<IBookingService, BookingService>()
+#endif
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
