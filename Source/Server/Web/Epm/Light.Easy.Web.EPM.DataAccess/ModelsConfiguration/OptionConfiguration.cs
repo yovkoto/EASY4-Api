@@ -18,7 +18,8 @@
 
             builder.Property(x => x.ActiveStatus).HasDefaultValue(EEntityActiveStatus.Active);
 
-            builder.Property(x => x.Key).HasColumnType("varchar(40)");
+            builder.Property(x => x.Key).HasColumnType("varchar(63)");
+            builder.HasIndex(x => x.Key).IsUnique(true).HasDatabaseName("uidx_option_key");
 
             builder.HasOne(x => x.Brand)
                    .WithMany(x => x.Options)

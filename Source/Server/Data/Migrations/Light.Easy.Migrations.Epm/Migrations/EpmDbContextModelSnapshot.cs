@@ -56,7 +56,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Key")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(63)");
 
                     b.Property<int?>("MonthlyFee")
                         .HasColumnType("int");
@@ -70,6 +70,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BrandId");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("uidx_hardware_key")
+                        .HasFilter("[Key] IS NOT NULL");
 
                     b.ToTable("Hardware", "epm");
                 });
@@ -93,7 +98,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Key")
-                        .HasColumnType("varchar(40)");
+                        .HasColumnType("varchar(63)");
 
                     b.Property<int?>("MonthlyFee")
                         .HasColumnType("int");
@@ -110,6 +115,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BrandId");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("uidx_option_key")
+                        .HasFilter("[Key] IS NOT NULL");
 
                     b.ToTable("Option", "epm");
                 });
@@ -267,7 +277,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Key")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(63)");
 
                     b.Property<int?>("MonthlyFee")
                         .HasColumnType("int");
@@ -285,6 +295,11 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("FamilyId");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("uidx_product_key")
+                        .HasFilter("[Key] IS NOT NULL");
 
                     b.ToTable("Product", "epm");
                 });

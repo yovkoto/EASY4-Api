@@ -22,6 +22,9 @@
                    .WithMany(x => x.Hardware)
                    .HasForeignKey(x => x.BrandId);
 
+            builder.Property(x => x.Key).HasColumnType("varchar(63)");
+            builder.HasIndex(x => x.Key).IsUnique(true).HasDatabaseName("uidx_hardware_key");
+
             builder.Property(x => x.ActivationFee)
                    .IsRequired(false);
 
