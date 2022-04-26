@@ -281,9 +281,37 @@ namespace Light.Easy.Osf.BusinessLogic
 
             foreach (var b in booked)
             {
-                if(!product.HasOption(b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
+                bool first = false, second = false;
+
+                if (!product.HasOption(b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
+                    first = true;
+
+                if (this.ValidateWithEpm(b))
+                    second = true;
+
+                if(first && second)
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
             }
+        }
+
+        bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
+        {
+            if (this.containerCache.Options.Select(x => x.Id).Contains(product.id))
+                return true;
+
+            if (this.containerCache.Options.Select(x => x.OsfKey).Contains(product.id))
+                return true;
+
+            if (this.containerCache.Options.Select(x => x.OsfKey).Contains("K" + product.id))
+                return true;
+
+            if (this.containerCache.Maps.Where(x => x.SourceId ==  product.id || x.TargetId == product.id).Count() > 0)
+                return true;
+
+            if (this.containerCache.Maps.Where(x => x.SourceId == "K" + product.id || x.TargetId == "K" + product.id).Count() > 0)
+                return true;
+
+            return false;
         }
 
         ProductDTO ProductDTOFromInstalled(Domain.InstalledBaseModels.Product product)

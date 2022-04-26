@@ -5,7 +5,7 @@
     using Light.Easy.Models.DTO.Booking;
     using Microsoft.AspNetCore.Mvc;
 
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class BookingController : ControllerBase
     {
@@ -17,6 +17,7 @@
         }
 
         [HttpPost]
+        [Route("[action]")]
         public async Task<ProcessDTO> Synchronise(ProcessDTO process)
         {
             return await this.bookingService.Auto(process);

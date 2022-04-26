@@ -26,10 +26,7 @@
 
         [HttpGet("[action]")]
         public async Task<ActionResult<IEnumerable<OptionDTO>>> List()
-        {
-            this.logger.LogInformation("log list");
-            return this.Ok((await this.optionService.Get()).Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)));
-        }
+            => this.Ok((await this.optionService.Get()).Select(x => MappingProfile.MapperInstance.Map<OptionDTO>(x)));
 
         [HttpPost]
         public async Task<IActionResult> Create(OptionDTO model)

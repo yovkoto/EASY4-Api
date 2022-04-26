@@ -4,4 +4,9 @@
     {
         undefined, AS_SOON_AS_POSSIBLE, CONTRACT_END
     }
+
+    public enum EPortingNumberAmount
+    { 
+        undefined, single, multiple
+    }
 }

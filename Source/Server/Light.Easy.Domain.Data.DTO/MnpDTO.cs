@@ -13,6 +13,9 @@
 
         public string Provider { get; set; }
 
+        /// <summary>
+        /// represents the customerid at previous provider
+        /// </summary>
         public string CustomerNumber { get; set; }
 
         public string PortingNumber { get; set; }
@@ -20,6 +23,8 @@
         public bool PortingConsent { get; set; }
 
         public EPortingDateType PortingType { get; set; }
+
+        public EPortingNumberAmount PortingAmount { get; set; }
 
         public DateTime? PortingDate { get; set; }
 

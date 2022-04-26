@@ -25,6 +25,8 @@
 
         public List<HardwareDTO> Hardware { get; set; }
 
+        public List<OptionDTO> Options { get; set; }
+
         public List<ProductHardwareOption> OptionMaps { get; set; }
 
         private readonly ICache cache;
@@ -43,7 +45,7 @@
         {
             var c = this.cache.GetObject<ContainerCache>(this.Key);
 
-            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null)
+            if (c == null || c.Maps == null || c.Hardware == null || c.Products == null || c.Options == null)
             {
                 this.LoadData();
             }
@@ -52,6 +54,7 @@
                 this.Maps = c.Maps;
                 this.Hardware = c.Hardware;
                 this.OptionMaps = c.OptionMaps;
+                this.Options = c.Options;
                 this.Products = c.Products;
             }
         }
@@ -105,6 +108,21 @@
                 if (res.StatusCode == HttpStatusCode.OK)
                 {
                     this.Hardware = JsonConvert.DeserializeObject<List<HardwareDTO>>(res.Raw);
+                }
+
+                res = NetHelper.Run(new NetRequest()
+                {
+                    Method = HttpMethod.Get,
+                    Url = NetPath.Combine(epm.Url, "option/list"),
+                    Headers = new Dictionary<string, string>
+                    {
+                        {Constants.HttpHeaders.Authorization, $"{AuthTypes.Bearer} {EasyPrincipal.GetSystem().GetToken()}"}
+                    },
+                });
+
+                if (res.StatusCode == HttpStatusCode.OK)
+                {
+                    this.Options = JsonConvert.DeserializeObject<List<OptionDTO>>(res.Raw);
                 }
 
                 res = NetHelper.Run(new NetRequest()
