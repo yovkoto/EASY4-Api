@@ -43,6 +43,9 @@
             builder.Property(x => x.ActivationFee)
                  .IsRequired(false);
 
+            builder.Property(x => x.Key).HasColumnType("varchar(63)");
+            builder.HasIndex(x => x.Key).IsUnique(true).HasDatabaseName("uidx_product_key");
+
             builder.Property(x => x.MonthlyFee)
                  .IsRequired(false);
 
