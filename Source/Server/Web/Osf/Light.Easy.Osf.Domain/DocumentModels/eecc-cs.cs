@@ -106,8 +106,9 @@
                 if (this.mobilePostPaidField != null && this.mobilePostPaidField.Subscriber.Length > 0)
                 {
                     var temp = container as csMobilePostPaid;
-                    Array.Resize(ref this.mobilePostPaidField.subscriberField, this.mobilePostPaidField.Subscriber.Length + 1);
-                    this.mobilePostPaidField.Subscriber[this.mobilePostPaidField.Subscriber.Length - 1] = temp.Subscriber[0];
+                    temp.AddSubscriber(temp.Subscriber[0]);
+                    //Array.Resize(ref this.mobilePostPaidField.subscriberField, this.mobilePostPaidField.Subscriber.Length + 1);
+                    //this.mobilePostPaidField.Subscriber[this.mobilePostPaidField.Subscriber.Length - 1] = temp.Subscriber[0];
                 }
                 else
                 {
@@ -168,7 +169,7 @@
     {
         private string orderNumberField;
 
-        public MobileContractType[] subscriberField;
+        private MobileContractType[] subscriberField;
 
         private string skeletonContractNoField;
 
@@ -212,6 +213,11 @@
             }
         }
 
+        public void AddSubscriber(MobileContractType next)
+        {
+            Array.Resize(ref this.subscriberField, this.subscriberField.Length + 1);
+            this.subscriberField[this.subscriberField.Length - 1] = next;
+        }
 
         #region IOsfContainer
         public IOsfContainer Create(Action<IOsfContainer> apply)
