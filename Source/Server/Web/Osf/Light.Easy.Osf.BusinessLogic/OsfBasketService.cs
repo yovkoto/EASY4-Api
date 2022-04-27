@@ -305,6 +305,9 @@ namespace Light.Easy.Osf.BusinessLogic
             if (this.containerCache.Options.Select(x => x.OsfKey).Contains("K" + product.id))
                 return true;
 
+            if (product.productOffering != null && this.containerCache.Options.Select(x => x.OsfKey).Contains(product.productOffering.id))
+                return true;
+
             if (this.containerCache.Maps.Where(x => x.SourceId ==  product.id || x.TargetId == product.id).Count() > 0)
                 return true;
 
