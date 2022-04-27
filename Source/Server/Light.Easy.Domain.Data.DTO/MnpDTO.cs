@@ -1,12 +1,15 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using System;
 
     public class MnpDTO : Mnp
     {
+        public Guid Id { get; set; }
+
         public CustomerDTO Customer { get; set; }
 
         public string Network { get; set; }
@@ -31,7 +34,5 @@
         public bool Consent { get; set; }
 
         public Guid OrderId { get; set; }
-
-        public int Id { get; set; }
     }
 }

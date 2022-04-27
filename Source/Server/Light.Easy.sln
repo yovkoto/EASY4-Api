@@ -145,6 +145,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF
 	ProjectSection(SolutionItems) = preProject
 		Data\Scripts\create.sql = Data\Scripts\create.sql
 		update_20220421112206.sql = update_20220421112206.sql
+		update_20220427085210.sql = update_20220427085210.sql
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Data\Light.Easy.Data\Light.Easy.Data.csproj", "{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}"

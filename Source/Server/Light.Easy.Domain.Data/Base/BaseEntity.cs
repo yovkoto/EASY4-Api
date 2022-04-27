@@ -3,10 +3,12 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Newtonsoft.Json;
     using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class BaseEntity<T>
     {
         [JsonProperty("id")]
+        //[Column(Order = 0)]
         public T Id { get; set; }
     }
 
