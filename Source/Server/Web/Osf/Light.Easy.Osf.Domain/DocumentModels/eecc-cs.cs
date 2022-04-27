@@ -103,7 +103,7 @@
                 if (this.mobilePostPaidField != null && this.mobilePostPaidField.Subscriber.Length > 0)
                 {
                     var temp = container as csMobilePostPaid;
-                    temp.AddSubscriber(temp.Subscriber[0]);
+                    this.mobilePostPaidField.AddSubscriber(temp.Subscriber[0]);
                 }
                 else
                 {
