@@ -105,9 +105,9 @@
 
                 if (this.mobilePostPaidField != null && this.mobilePostPaidField.Subscriber.Length > 0)
                 {
-                    var test = container as csMobilePostPaid;
+                    var temp = container as csMobilePostPaid;
                     Array.Resize(ref this.mobilePostPaidField.subscriberField, this.mobilePostPaidField.Subscriber.Length + 1);
-                    this.mobilePostPaidField.Subscriber[this.mobilePostPaidField.Subscriber.Length - 1] = test.Subscriber[0];
+                    this.mobilePostPaidField.Subscriber[this.mobilePostPaidField.Subscriber.Length - 1] = temp.Subscriber[0];
                 }
                 else
                 {
