@@ -95,20 +95,15 @@
             }
         }
 
-
         public void AddContainer(IOsfContainer container) {
             if (container is csFixedNet)
                 this.fixedNetField = container as csFixedNet;
             else if (container is csMobilePostPaid)
             {
-                //this.mobilePostPaidField = container as csMobilePostPaid;
-
                 if (this.mobilePostPaidField != null && this.mobilePostPaidField.Subscriber.Length > 0)
                 {
                     var temp = container as csMobilePostPaid;
                     temp.AddSubscriber(temp.Subscriber[0]);
-                    //Array.Resize(ref this.mobilePostPaidField.subscriberField, this.mobilePostPaidField.Subscriber.Length + 1);
-                    //this.mobilePostPaidField.Subscriber[this.mobilePostPaidField.Subscriber.Length - 1] = temp.Subscriber[0];
                 }
                 else
                 {
