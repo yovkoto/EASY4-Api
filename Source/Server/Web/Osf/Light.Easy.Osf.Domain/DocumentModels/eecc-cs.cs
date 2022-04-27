@@ -100,7 +100,20 @@
             if (container is csFixedNet)
                 this.fixedNetField = container as csFixedNet;
             else if (container is csMobilePostPaid)
-                this.mobilePostPaidField = container as csMobilePostPaid;
+            {
+                //this.mobilePostPaidField = container as csMobilePostPaid;
+
+                if (this.mobilePostPaidField != null && this.mobilePostPaidField.Subscriber.Length > 0)
+                {
+                    var test = container as csMobilePostPaid;
+                    Array.Resize(ref this.mobilePostPaidField.subscriberField, this.mobilePostPaidField.Subscriber.Length + 1);
+                    this.mobilePostPaidField.Subscriber[this.mobilePostPaidField.Subscriber.Length - 1] = test.Subscriber[0];
+                }
+                else
+                {
+                    this.mobilePostPaidField = container as csMobilePostPaid;
+                }
+            }
             else if (container is CableContractType)
             {
                 //v.g. 27.10.2021 fix this whole section make it dynamic!!!!
@@ -155,7 +168,7 @@
     {
         private string orderNumberField;
 
-        private MobileContractType[] subscriberField;
+        public MobileContractType[] subscriberField;
 
         private string skeletonContractNoField;
 
