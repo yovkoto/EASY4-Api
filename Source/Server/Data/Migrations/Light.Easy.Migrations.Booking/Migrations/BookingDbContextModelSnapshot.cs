@@ -415,10 +415,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Mnp", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime?>("Birthday")
                         .HasColumnType("datetime2");
@@ -511,6 +510,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<string>("BrandId")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("BusinessCaseId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");

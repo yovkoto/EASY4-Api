@@ -5,8 +5,9 @@
     using System;
     using System.Text.Json.Serialization;
 
-    public class Mnp : BaseEntity<int>
+    public class Mnp : BaseEntity<Guid> //BaseEntityCreatedChanged<Guid>
     {
+
         public Guid OrderId { get; set; }
 
         public int TypeId { get; set; }

@@ -14,6 +14,5 @@
 
         public DateTime? ContractEndDate { get; set; }
 
-        //public EPortingDateType PortingType { get; set; }
     }
 }

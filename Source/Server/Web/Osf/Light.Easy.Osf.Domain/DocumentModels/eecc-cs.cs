@@ -95,12 +95,21 @@
             }
         }
 
-
         public void AddContainer(IOsfContainer container) {
             if (container is csFixedNet)
                 this.fixedNetField = container as csFixedNet;
             else if (container is csMobilePostPaid)
-                this.mobilePostPaidField = container as csMobilePostPaid;
+            {
+                if (this.mobilePostPaidField != null && this.mobilePostPaidField.Subscriber.Length > 0)
+                {
+                    var temp = container as csMobilePostPaid;
+                    temp.AddSubscriber(temp.Subscriber[0]);
+                }
+                else
+                {
+                    this.mobilePostPaidField = container as csMobilePostPaid;
+                }
+            }
             else if (container is CableContractType)
             {
                 //v.g. 27.10.2021 fix this whole section make it dynamic!!!!
@@ -199,6 +208,11 @@
             }
         }
 
+        public void AddSubscriber(MobileContractType next)
+        {
+            Array.Resize(ref this.subscriberField, this.subscriberField.Length + 1);
+            this.subscriberField[this.subscriberField.Length - 1] = next;
+        }
 
         #region IOsfContainer
         public IOsfContainer Create(Action<IOsfContainer> apply)
