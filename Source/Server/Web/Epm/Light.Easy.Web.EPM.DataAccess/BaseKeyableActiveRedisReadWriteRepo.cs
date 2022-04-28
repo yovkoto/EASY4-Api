@@ -29,6 +29,7 @@
                 if (obj != null)
                 {
                     await cache.HashSetAsync(this.HashSetKey, this.GetEntityCacheKey(obj), obj);
+                    await cache.UpdateExpiryAsync(this.HashSetKey, (int)(DateTime.Today.AddHours(24) - DateTime.Now).TotalMinutes)
                 }
             }
             return obj;
