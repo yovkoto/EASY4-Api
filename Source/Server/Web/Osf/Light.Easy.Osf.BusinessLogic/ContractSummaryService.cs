@@ -107,7 +107,7 @@
             var process = context.Model as CsProcess;
 
             // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
-            this.SplitCable(ref process);
+            this.SplitOrders(ref process);
 
             // 2022-04-04 sm do some magic to cable Tv orders if necessarry
             this.ApplyCableTv(ref process);
@@ -165,7 +165,7 @@
             return process;
         }
 
-        void SplitCable(ref CsProcess process)
+        void SplitOrders(ref CsProcess process)
         {
             for (int i = 0; i < process.Orders.Count; i++)
             {
@@ -181,6 +181,7 @@
                             {
                                 Id = Guid.NewGuid(),
                                 BrandId = o.BrandId,
+                                ActivationType = o.ActivationType,
                                 Selection = new CsTree()
                                 {
                                     Children = new List<CsTree>() {
