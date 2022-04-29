@@ -37,30 +37,31 @@ spec:
           value: http://+:5011        
         image: lightds.azurecr.io/easy4-dsl:latest
         imagePullPolicy: Always
-        livenessProbe:
-            httpGet:
-              path: /health
-              port: 5011
-            failureThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 60
+        # livenessProbe:
+        #     httpGet:
+        #       path: /health
+        #       port: 5011
+        #     failureThreshold: 3
+        #     periodSeconds: 10
+        #     timeoutSeconds: 1
+        #     initialDelaySeconds: 60
         readinessProbe:
             httpGet:
               path: /health
               port: 5011
-            successThreshold: 3
-            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 2
+            periodSeconds: 5
             timeoutSeconds: 1
-            initialDelaySeconds: 60
-        startupProbe:
-            httpGet:
-              path: /health
-              port: 5011
-            failureThreshold: 30
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 60
+            initialDelaySeconds: 6
+        # startupProbe:
+        #     httpGet:
+        #       path: /health
+        #       port: 5011
+        #     failureThreshold: 30
+        #     periodSeconds: 10
+        #     timeoutSeconds: 1
+        #     initialDelaySeconds: 60
         volumeMounts:
             - name: static-data
               mountPath: /build2/shared
