@@ -28,7 +28,7 @@
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.8.3928.0")]
     [System.SerializableAttribute()]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    //[System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     [System.Xml.Serialization.XmlRootAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc", IsNullable = false)]

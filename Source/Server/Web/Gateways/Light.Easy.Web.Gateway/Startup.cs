@@ -32,7 +32,6 @@
         {
             this.ConfigureServicesBase(services);
 
-
             services
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
@@ -50,7 +49,6 @@
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
                 .AddScoped<IContractManager, ContractManagerService>();
-
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

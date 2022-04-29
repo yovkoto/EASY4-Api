@@ -22,7 +22,10 @@
 
         [HttpGet("list")]
         public async Task<IActionResult> List()
-            => Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList());
+        {
+            var data = (await base.Get()).Select(x => MappingProfile.MapperInstance.Map<HardwareDTO>(x)).ToList();
+            return Ok(data);
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(HardwareDTO model)

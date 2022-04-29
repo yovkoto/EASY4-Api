@@ -107,7 +107,7 @@
             var process = context.Model as CsProcess;
 
             // 2021-12-22 sm split cable orders in separate items so tehy appear on separate CS
-            this.SplitCable(ref process);
+            this.SplitOrders(ref process);
 
             // 2022-04-04 sm do some magic to cable Tv orders if necessarry
             this.ApplyCableTv(ref process);
@@ -165,13 +165,13 @@
             return process;
         }
 
-        void SplitCable(ref CsProcess process)
+        void SplitOrders(ref CsProcess process)
         {
             for (int i = 0; i < process.Orders.Count; i++)
             {
                 var o = process.Orders[i];
 
-                if (o.BrandId == BrandKeys.Cable)
+                if (o.BrandId == BrandKeys.Cable || o.BrandId == BrandKeys.Vodafone)
                 {
                     if (o.Selection.Children.Count > 1)
                     {
@@ -181,6 +181,7 @@
                             {
                                 Id = Guid.NewGuid(),
                                 BrandId = o.BrandId,
+                                ActivationType = o.ActivationType,
                                 Selection = new CsTree()
                                 {
                                     Children = new List<CsTree>() {
@@ -204,10 +205,11 @@
                 {
                     var p = this.containerCache.Products.Where(x => x.Id == o.Selection.Children[0].Id).FirstOrDefault();
 
-                    if (p != null && p.CategoryId == (int) EProductCategory.Tv && o.Selection.Children[0].OsfKey.StartsWith("C"))
-                    {
-                        var key = o.Selection.Children[0].OsfKey;
+                    var key = o.Selection.Children[0].OsfKey;
 
+                    // 2022-04-28 sm check length added because of tv_vodafone = CKH8
+                    if (p != null && p.CategoryId == (int)EProductCategory.Tv && key.StartsWith("C") && key.Length >= 7)
+                    {
                         o.Selection.Children[0].OsfKey = string.Format("{0}:{1}",
                             key.Substring(1, 3),
                             key.Substring(4));
@@ -1837,15 +1839,6 @@
         {
             try
             {
-                //if (item.DynamicMaps == null)
-                //    item.DynamicMaps = new List<OsfPropertyMap>();
-
-                //var map = new OsfPropertyMap()
-                //{
-                //    ContractSummaryType = EOsfContractSummaryType.OverwritePrice,
-                //    TargetId = item.Key
-                //};
-
                 var months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
 
                 var prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : ParsePCatNumber(x)).ToArray();
