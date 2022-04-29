@@ -208,11 +208,14 @@
                     var key = o.Selection.Children[0].OsfKey;
 
                     // 2022-04-28 sm check length added because of tv_vodafone = CKH8
-                    if (p != null && p.CategoryId == (int)EProductCategory.Tv && key.StartsWith("C") && key.Length >= 7)
+                    if (p != null && p.CategoryId == (int)EProductCategory.Tv && key.StartsWith("C"))
                     {
-                        o.Selection.Children[0].OsfKey = string.Format("{0}:{1}",
-                            key.Substring(1, 3),
-                            key.Substring(4));
+                        if (key.Length >= 7)
+                            o.Selection.Children[0].OsfKey = string.Format("{0}:{1}",
+                                key.Substring(1, 3),
+                                key.Substring(4));
+                        else
+                            o.Selection.Children[0].OsfKey = o.Selection.Children[0].OsfKey.Substring(1);
                     }
                 }
             }
@@ -1839,9 +1842,21 @@
         {
             try
             {
-                var months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
+                int[] months = new int[0];
+                decimal[] prices = new decimal[0];
 
-                var prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : ParsePCatNumber(x)).ToArray();
+                if (pcat.PriceSliding == null)
+                {
+                    months = new int[1] { int.Parse(product.MinimumRuntime.Amount) };
+
+                    prices = new decimal[1] { ParsePCatNumber(pcat.PriceRepeated) };
+                }
+                else
+                {
+                    months = pcat.PriceSliding.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : int.Parse(x)).ToArray();
+
+                    prices = pcat.PriceRepeated.Split(':').Select(x => string.IsNullOrEmpty(x) ? 0 : ParsePCatNumber(x)).ToArray();
+                }
 
                 PriceArray arr = new PriceArray(int.Parse(product.MinimumRuntime.Amount));
 
