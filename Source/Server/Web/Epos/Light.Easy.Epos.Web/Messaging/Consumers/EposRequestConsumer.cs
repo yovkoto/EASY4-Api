@@ -20,7 +20,7 @@
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
     {
         const int RetryCount = 3;
-        const int RetryInterval = 2_000;
+        const int RetryInterval = 5_000;
         const int ThreadsCount = 2;
 
         public EposOutputMessageConsumerDefinition()
