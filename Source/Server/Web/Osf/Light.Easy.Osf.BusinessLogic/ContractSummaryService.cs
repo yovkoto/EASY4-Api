@@ -215,7 +215,7 @@
                                 key.Substring(1, 3),
                                 key.Substring(4));
                         else
-                            o.Selection.Children[0].OsfKey = o.Selection.Children[0].OsfKey.Substring(1);
+                            o.Selection.Children[0].OsfKey = key.Substring(1);
                     }
                 }
             }
