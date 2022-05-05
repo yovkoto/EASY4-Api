@@ -90,6 +90,11 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 this.MapServices(product, this.customerData);
 
+                if (o.ActivationType == EActivationType.multiSimBooking)
+                {
+                    this.SmartTechOneNumberCheck(product, this.customerData,o);
+                }
+               
                 await this.Filter(product);
 
                 // after all remove services which are makret as toremove in UI
@@ -193,8 +198,14 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             var parent = process.GetParent();
 
-            if(parent != null)
+            if (parent != null)
+            {
                 this.customerData = await this.customerService.Load(parent.BrandId, context.Clone(process.Customer));
+            }
+            else if (process.HasActivationTypeOnly(EActivationType.multiSimBooking))
+            {
+                this.customerData = await this.customerService.Load(BrandKeys.Vodafone, context.Clone(process.Customer));
+            }
         }
 
         async Task Filter(ProductDTO product)
@@ -239,10 +250,38 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
+        void SmartTechOneNumberCheck(ProductDTO product, CustomerResultModel crm, CsOrder order)
+        {
+            if (crm == null || crm.ProductInventory == null)
+                return; //think of what will happen if they fail the check can not be made 
+
+            bool smartTechIsBooked = false;
+            ProductDTO searchCriteria = this.containerCache.Products.Where(x => x.FamilyId == 23).FirstOrDefault();
+            //v.g. e.g -> despite the fact that we are loggedin with GSM1733622693 the tariff is booked by GSM1622613623
+            //so just check in general if it is even there
+            crm.ProductInventory.ForEach(x =>
+            {
+                x.products.ForEach(y =>
+                {
+                    if (y.id != null && y.id.StartsWith(searchCriteria.Id))
+                    {
+                        smartTechIsBooked = true;
+                    }
+                });
+            });
+
+            order.DynamicObject = smartTechIsBooked;
+            if (!smartTechIsBooked)
+            {
+                OptionDTO optionMultiSim = this.containerCache.Options.Where(x => x.Type == EServiceType.multisimBookingAlwaysAdd).FirstOrDefault();
+                product.Options.Add(optionMultiSim);
+            }  
+        }
+
         public bool NeedsInstalled(CsOrder order)
         {
             if (order.ActivationType == EActivationType.bookService
-                || order.ActivationType == EActivationType.updateContract)
+                || order.ActivationType == EActivationType.updateContract || order.ActivationType == EActivationType.multiSimBooking)
                 return true;
 
             return false;

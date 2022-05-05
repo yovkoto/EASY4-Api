@@ -17,5 +17,7 @@
         public string HouseNumberExtra { get { return this.Nre; } set { this.Nre = value; } }
 
         public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
+
+        public string Zipcode { get; set; }
     }
 }
