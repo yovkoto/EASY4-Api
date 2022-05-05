@@ -95,6 +95,11 @@
                 || this.BusinessCase == EBusinessCase.vvl
                 || this.BusinessCase == EBusinessCase.vvltw;
         }
+
+        /// <summary>
+        /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap
+        /// </summary>
+        public dynamic DynamicObject { get; set; }
     }
 
     internal class SelectionsConverter : JsonConverter

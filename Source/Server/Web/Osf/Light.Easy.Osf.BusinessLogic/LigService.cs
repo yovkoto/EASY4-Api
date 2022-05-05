@@ -891,6 +891,7 @@
                 || process.HasActivationTypeOnly(EActivationType.updateContract)
                 || process.HasActivationTypeOnly(EActivationType.partnerCardPortation)
                 || process.HasActivationTypeOnly(EActivationType.partnerCard)
+                || process.HasActivationTypeOnly(EActivationType.multiSimBooking)
                 || process.NeedsCustomerId)
             {
                 return true;

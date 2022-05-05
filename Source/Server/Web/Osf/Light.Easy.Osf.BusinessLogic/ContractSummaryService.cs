@@ -683,7 +683,7 @@
             var mapsAll = this.FilterMaps(null, product.GetOsfKeys(order.BrandId == BrandKeys.Vodafone));
 
             var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
-
+          
             foreach (var m in mapsL1)
             {
                 try
@@ -719,18 +719,34 @@
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
                     {
+                        //if(m.TargetId == "KONENUMBERrc1_5")
+                        //{
+                        //    Console.WriteLine(); //v.g. keep until 11.04 for faster testing
+                        //}
+
+                        if(order.ActivationType == EActivationType.multiSimBooking)
+                        {
+                            if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject==false)
+                            {
+                                continue;
+                            }
+                        }
+                       
                         bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
-                        // not in the options list and type needs to be selected
-                        if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
-                            && !inOptions)
+                       
+                        if (m.TargetId != "KONENUMBERrc1_5") //v.g. find a batter way before 11.04.2022
                         {
-                            continue;
+                            if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
+                            && !inOptions)  // s.m. not in the options list and type needs to be selected
+                            {
+                                continue;
+                            }
                         }
 
-                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
+                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product, order.ActivationType == EActivationType.multiSimBooking);
                     }
                 }
                 catch (Exception e)
@@ -1335,14 +1351,14 @@
             string productKey,
             OsfPropertyMap map,
             List<OsfPropertyMap> hardwareMaps,
-            ProductDTO product)
+            ProductDTO product,bool? skipForMultiSimbooking = null)
         {
             Domain.PCat.Product sourcePcat, targetPcat;
 
             var target = order.Find(productKey, map.TargetId);
 
-            if (    map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                ||  map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
+            if ((map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption) && skipForMultiSimbooking==null)
             {
                 string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
 
@@ -1357,7 +1373,7 @@
                 p.RemoveOption(map.SourceId);
 
                 // try to find an hardware related to it
-                if(hardwareMaps != null && product != null)
+                if (hardwareMaps != null && product != null)
                 {
                     var hw = hardwareMaps.Where(x => x.TargetId == map.SourceId && x.ContractSummaryType == EOsfContractSummaryType.HardwareNonDiscount).FirstOrDefault();
                     if (hw != null)
@@ -1376,10 +1392,10 @@
                             option.TechType = dyamaicKey;
                             option.Prices = new PriceArray(prod[0].MinimumRuntime.Runtime);
 
-                            if(pcat.SlidingCalculator.IsNumeric())
+                            if (pcat.SlidingCalculator.IsNumeric())
                                 for (int i = 0; i < int.Parse(pcat.SlidingCalculator); i++)
                                 {
-                                    option.Prices.Values[i] = ((decimal) epm.MonthlyFee.Price) / 100;
+                                    option.Prices.Values[i] = ((decimal)epm.MonthlyFee.Price) / 100;
                                 }
 
                             option.PriceInfo = new PriceInfoType()
@@ -1574,7 +1590,7 @@
                 priceInfo.AddSliding(sp);
             }
 
-            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
             {
                 order.AddDiscount(new OsfDiscount
                 {

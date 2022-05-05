@@ -121,5 +121,10 @@
         /// option is availabel for it -> the one delivered will be removed
         /// </summary>
         ExistingCustomerGigaKombi = 7,
+
+        /// <summary>
+        /// in multisimbooking if smartech oneNumber is booked we need to add 3 services, otherwise only 1 https://lightds.atlassian.net/browse/EPS-471
+        /// </summary>
+        SmartTechIsBookedSkipDiscount = 8
     }
 }
