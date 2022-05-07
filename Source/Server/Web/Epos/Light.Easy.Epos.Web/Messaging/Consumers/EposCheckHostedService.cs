@@ -23,13 +23,15 @@
 
     public class EposCheckHostedService : IHostedService
     {
+        const int MaxRetryCounter = 2;
+        const int RetryTimeoutSecs = 2;
+
         private readonly ILogger logger;
         private readonly IServiceProvider services;
         private readonly IOptionsMonitor<EposSettings> options;
         private readonly IBus bus;
-        bool lastIsMaster = false;
 
-        static ManualResetEvent _lock = new ManualResetEvent(true);
+        private bool lastIsMaster = false;
 
         public EposCheckHostedService(ILogger<EposCheckHostedService> logger, IServiceProvider services, IOptionsMonitor<EposSettings> options, IBus bus)
         {
@@ -66,14 +68,12 @@
         private async void DoWork()
         {
             this.logger.LogInformation($"DoWork called with: {this.options.CurrentValue.EposDelayCheckResponseSecs} interval; IP: {this.options.CurrentValue.ClientIp} MAC: {this.options.CurrentValue.ClientMacAddress}");
+            var watch = new System.Diagnostics.Stopwatch();
+            int currentRetry = 0;
             while (options.CurrentValue.IsMasterNode)
             {
-                var watch = System.Diagnostics.Stopwatch.StartNew();
-
-                _lock.WaitOne();
-                _lock.Reset();
+                watch.Restart();
                 this.logger.LogDebug($"Make check to epos"); // to much logging
-
                 using (var scope = this.services.CreateScope())
                 {
                     IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
@@ -82,14 +82,21 @@
                     try
                     {
                         res = await eposClientService.CheckForResponse();
+                        currentRetry = 0;
                     }
-                    catch (TaskCanceledException)
+                    catch (TaskCanceledException) // vpn down
                     {
-                        Thread.Sleep(2_000); // wait 2 secs -> maybe vpn is re-connecting at this time
+                        currentRetry++;
+                        Thread.Sleep(RetryTimeoutSecs * 1000); // wait some timeout -> maybe vpn is re-connecting at this time
+                        if (currentRetry > MaxRetryCounter)
+                        {
+                            throw; // will crash the pod making it in restart state
+                        }
                     }
                     catch (Exception ex)
                     {
                         logger.LogWarning($"Failed to check for epos response: {ex}");
+                        throw;
                     }
 
                     if (res != null && res.Xml != null && res.Xml.Length > 0)
@@ -197,8 +204,6 @@
                 {
                     Thread.Sleep(eposDelayMs - elapsedMs);
                 }
-
-                _lock.Set();
             }
 
             this.logger.LogWarning("Exit DoWork");
