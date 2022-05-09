@@ -1,10 +1,9 @@
-
+--ActiveSatus is Set to 0 
 -- 1. insert missing Option from easy3 in easy 4 
 
 declare @rn as int
 DECLARE @tbl TABLE
 (
-	--[Id] [int] IDENTITY(1,1) NOT NULL,
 	[OsfKey] [nvarchar](max) NULL,
 	[BrandId] [int] NOT NULL,
 	[Type] [int] NOT NULL,
@@ -16,7 +15,6 @@ DECLARE @tbl TABLE
 )
 
 insert into @tbl
---[EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Option]
 select * from
 (
 	select 
@@ -27,7 +25,7 @@ select * from
 	ss.monthly_fee [MonthlyFee],
 	ss.name [Name],
 	ss.l_key [Key],
-	0 [ActiveStatus]
+	0 [ActiveStatus] -->ActiveSatus is Set to 0 
 	from otelo_raw..epm_act_validation_group as vg
 	join otelo_raw..epm_act_service ss on ss.l_id = vg.service_id
 	left  join [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Option] o on o.[Key] = ss.l_key
@@ -68,7 +66,6 @@ GO
 declare @rn as int
 DECLARE @tbl TABLE
 (
-	--[Id] [int] IDENTITY(1,1) NOT NULL,
 	[OsfKey] [nvarchar](max) NULL,
 	[BrandId] [int] NOT NULL,
 	[Type] [int] NOT NULL,
@@ -80,7 +77,6 @@ DECLARE @tbl TABLE
 )
 
 insert into @tbl
---[EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Option]
 select * from
 (
 	select 
@@ -141,7 +137,6 @@ GO
 declare @rn as int
 DECLARE @tbl TABLE
 (
-	--[Id] [int] IDENTITY(1,1) NOT NULL,
 	[OsfKey] [nvarchar](max) NULL,
 	[BrandId] [int] NOT NULL,
 	[FamilyId] [int] NOT NULL,
@@ -159,7 +154,6 @@ DECLARE @tbl TABLE
 )
 
 insert into @tbl
---[EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Option]
 select * from
 (
 	select distinct
@@ -183,7 +177,6 @@ select * from
 	where pp.Id is null 
 ) t
 
---select * from @tbl
 set @rn = @@ROWCOUNT
 if @rn>0
 begin
@@ -227,7 +220,68 @@ print 'insert missing Products'
 GO
 
 
---4. Check for Hardwares
+--4. Check for missing Hardwares from easy 3 in easy 4
+
+declare @rn as int
+DECLARE @tbl TABLE
+(
+	--[Id] [int] IDENTITY(1,1) NOT NULL,
+	[OsfKey] [nvarchar](max) NULL,
+	[BrandId] [int] NOT NULL,
+	[ActivationFee] [int] NULL,
+	[MonthlyFee] [int] NULL,
+	[Name] [nvarchar](max) NULL,
+	[Key] [varchar](63) NULL,
+	[ActiveStatus] [int] NOT NULL
+)
+
+insert into @tbl
+select * from
+(
+	select 
+	s.osf_id,
+	s.brand_id [BrandId],
+	s.activation_fee [ActivationFee],
+	s.monthly_fee [MonthlyFee],
+	s.name [Name],
+	s.l_key [Key],
+	0 [ActiveStatus]
+	from otelo_raw..epm_act_validation_group as vg
+	join otelo_raw..epm_act_sub s on s.l_id = vg.sub_id
+	left  join [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Hardware] h on h.[Key] = s.l_key
+	where h.Id is null 
+		
+
+
+) t
+
+set @rn = @@ROWCOUNT
+if @rn>0
+begin
+	insert into [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Hardware] 
+	(
+		[OsfKey]
+      ,[BrandId]
+      ,[ActivationFee]
+      ,[MonthlyFee]
+      ,[Name]
+      ,[Key]
+      ,[ActiveStatus]
+	)
+
+	select [OsfKey]
+      ,[BrandId]
+      ,[ActivationFee]
+      ,[MonthlyFee]
+      ,[Name]
+      ,[Key]
+      ,[ActiveStatus]
+	 from @tbl
+end
+
+print 'insert missing Hardwares'
+GO
+
 
 --5. Insert OptionGroup and OptionGroupOption from easy 3 into easy 4
 
@@ -283,7 +337,8 @@ insert into [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[OptionGroup]
 	on ss.l_id = vg.service_id
 	order by p.l_key,s.l_key,ss.l_key 
 
-
+print 'inserting OptionGroup'
+GO
 
 DECLARE @DataID int, @DataIDMin int;
 SELECT @DataID = Max([Id]) ,
@@ -337,7 +392,6 @@ from [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[OptionGroup]
 	    join [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[Option] o on o.[Key] = ss.l_key
 	) ss
 	on ss.l_id = vg.service_id
-	--order by p.l_key,s.l_key,ss.l_key
 	) t2
 
 	left join
@@ -350,4 +404,7 @@ from [EASY4-SRV.DATABASE.WINDOWS.NET].easy4_test.epm.[OptionGroup]
 set @DataID =  @DataID  - 1
 select @DataID
 END
+
+print 'inserting OptionGroupOption'
+GO
 
