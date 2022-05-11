@@ -28,6 +28,8 @@
 
         IEnumerable<IOsfProduct> GetProducts();
 
+        IEnumerable<IOsfDiscount> GetDiscounts();
+
         void AddHardware(IOsfHardware hardware);
 
         IEnumerable<IOsfHardware> GetHardware();

@@ -245,12 +245,6 @@
 
         private MobileContractTypeTariff[] tariffField;
 
-        //private MobileContractTypeDiscount[] discountField;
-
-       // private MobileContractTypeHardware[] hardwareField;
-
-        //private MobileContractTypeFees[] feesField;
-
         private PriceInfoType totalsField;
 
         /// <remarks/>
@@ -279,48 +273,6 @@
                 this.tariffField = value;
             }
         }
-
-        ///// <remarks/>
-        //[System.Xml.Serialization.XmlElementAttribute("Discount")]
-        //public MobileContractTypeDiscount[] Discount
-        //{
-        //    get
-        //    {
-        //        return this.discountField;
-        //    }
-        //    set
-        //    {
-        //        this.discountField = value;
-        //    }
-        //}
-
-        ///// <remarks/>
-        //[System.Xml.Serialization.XmlElementAttribute("Hardware")]
-        //public MobileContractTypeHardware[] Hardware
-        //{
-        //    get
-        //    {
-        //        return this.hardwareField;
-        //    }
-        //    set
-        //    {
-        //        this.hardwareField = value;
-        //    }
-        //}
-
-        ///// <remarks/>
-        //[System.Xml.Serialization.XmlElementAttribute("Fees")]
-        //public MobileContractTypeFees[] Fees
-        //{
-        //    get
-        //    {
-        //        return this.feesField;
-        //    }
-        //    set
-        //    {
-        //        this.feesField = value;
-        //    }
-        //}
 
         /// <remarks/>
         public PriceInfoType Totals

@@ -4,9 +4,11 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -74,9 +76,14 @@
             var pt = (List<PropertyType>)this.GetPropertyTypes();
             var pv = (List<ProductProperty>)this.GetProductProperties(o.Id);
 
+            var res = MappingProfile.MapperInstance
+                        .Map(o, new ProductEPM());
+
+            var s = JsonConvert.SerializeObject(res, Formatting.Indented, new ProductJsonConverter(typeof(ProductEPM)));
+
             //var ui = pt.Where(x => x.Name == "UI").FirstOrDefault();
-            ProductEPM res = new ProductEPM(o.Id, p);
-            return res.Auto(pt, pv);
+            //ProductEPM res = (ProductEPM)p;
+            return res.Auto(pt, pv.Where(x=>x.ProductId == o.Id).ToList());
         }
 
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();

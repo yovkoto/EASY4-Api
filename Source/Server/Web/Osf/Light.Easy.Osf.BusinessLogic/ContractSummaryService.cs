@@ -722,7 +722,8 @@
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption 
+                        || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
                     {
                         //if(m.TargetId == "KONENUMBERrc1_5")
                         //{
@@ -736,10 +737,9 @@
                                 continue;
                             }
                         }
-                       
+
                         bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
-                       
                         if (m.TargetId != "KONENUMBERrc1_5") //v.g. find a batter way before 11.04.2022
                         {
                             if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
@@ -1152,6 +1152,14 @@
                         res += o.PriceInfo.OneTimeTotalIncTax.HasValue ? o.PriceInfo.OneTimeTotalIncTax.Value : 0;
                     }
 
+                var discounts = target.GetDiscounts();
+
+                if (discounts != null)
+                    foreach (var d in discounts)
+                    {
+                        res += d.PriceInfo.OneTimeTotalIncTax.HasValue ? d.PriceInfo.OneTimeTotalIncTax.Value : 0;
+                    }
+
                 var hw = target.GetHardware();
 
                 if (hw != null)
@@ -1543,7 +1551,7 @@
             Domain.PCat.Product source)
         {
             this.Prepare(target, source);
-
+            
             // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
             if (this.period == 0)
             {
@@ -1591,6 +1599,13 @@
                 };
 
                 priceInfo.AddSliding(sp);
+            }
+
+            // 2022-05-11 sm in some cases we need to display 2 prices e.g. smarttech discount 
+            if (source.Price == 0 && source.Maf == 0 && source.PriceDiscount != 0)
+            {
+                priceInfo.Type = EPriceType.Both;
+                priceInfo.OneTimeTotalIncTax = -Math.Abs(source.PriceDiscount);
             }
 
             if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)

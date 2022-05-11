@@ -31,7 +31,7 @@
 
         public List<OptionDTO> Options { get; set; }
 
-        public List<PropertyDTO> Properties { get; set; }
+        //public List<PropertyDTO> Properties { get; set; }
 
         /// <summary>
         /// in case of otelo
@@ -130,8 +130,11 @@
             return res;
         }
 
-        // dynamic properties
+        [PropertyTree(Path = "ui")]
         public dynamic Ui { get; set; }
+
+        [PropertyTree(Path = "booking")]
+        public dynamic Booking { get; set; }
     }
 
     /// <summary>

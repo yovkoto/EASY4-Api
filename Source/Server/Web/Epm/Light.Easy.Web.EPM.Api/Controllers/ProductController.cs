@@ -71,7 +71,8 @@
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Export(string id)
         {
-            return Ok(await this.productService.Export(id));
+            var p = await this.productService.Export(id);
+            return Ok(p);
         }
     }
 }

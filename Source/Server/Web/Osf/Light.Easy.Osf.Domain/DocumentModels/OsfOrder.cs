@@ -111,6 +111,11 @@
         {
             return this.hardwareField;
         }
+
+        public IEnumerable<IOsfDiscount> GetDiscounts()
+        {
+            return this.discountField;
+        }
     }
 
     public class OsfFee : IOsfFee

@@ -8,17 +8,13 @@
     using System.Text;
     using System.Linq;
 
-    public class ProductEPM 
+    public class ProductEPM : ProductDTO
     {
-        ProductDTO dto;
-        int id;
 
-        public ProductEPM(int id, ProductDTO dto) {
-            this.dto = dto;
-            this.id = id;
+        public ProductEPM() {
         }
 
-        public ProductDTO Auto(
+        public ProductEPM Auto(
             List<PropertyType> maps,
             List<ProductProperty> values)
         {
@@ -28,9 +24,9 @@
 
             this.Apply(ref d, ui, maps, values);
 
-            this.dto.Ui = d;
+            this.Ui = d;
 
-            return this.dto;
+            return this; //this.dto;
         }
 
         private void Apply(
@@ -40,7 +36,7 @@
             List<ProductProperty> values)
         {
             var children = maps.Where(x => x.ParentId == current.Id).ToList();
-            var value = values.Where(x => x.ProductId == this.id && x.PropertyId == current.Id).FirstOrDefault();
+            var value = values.Where(x => x.PropertyId == current.Id).FirstOrDefault();
             if (children.Count > 0)
             {
                 foreach (var c in children)

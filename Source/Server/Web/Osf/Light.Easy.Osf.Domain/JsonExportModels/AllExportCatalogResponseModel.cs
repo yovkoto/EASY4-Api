@@ -143,6 +143,9 @@ namespace Light.Easy.Osf.Domain.PCat
         [JsonProperty("price")]
         public decimal Price { get; set; }
 
+        [JsonProperty("price_discount")]
+        public decimal PriceDiscount { get; set; }
+
         [JsonProperty("discount_period_amount")]
         public int DiscountPeriodAmount { get; set; }
 
