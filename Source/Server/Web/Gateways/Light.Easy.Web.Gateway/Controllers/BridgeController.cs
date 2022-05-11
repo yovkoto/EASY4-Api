@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Linq;
     using System.Threading.Tasks;
 
     [ApiController]
@@ -24,19 +25,15 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Send([FromBody] OperationContextTyped<Bridges> context)
+        public IActionResult Send([FromBody] OperationContextTyped<Bridges> context)
         {
             context.Principal = EasyPrincipal.FromContext(HttpContext);
-            var resp = await this.bridgeService.Send(context.Unwrap());
-            BridgeClientResponseModel item;
-            if (resp.IsAddingCompleted)
+            var resp = this.bridgeService.Send(context.Unwrap());
+            if (resp.Count() == 1)
             {
-                if (resp.Count == 1 && resp.TryTake(out item))
+                if (resp.First().Error)
                 {
-                    if (item.Error)
-                    {
-                        return StatusCode(item.Status, item);
-                    }
+                    return StatusCode(resp.First().Status, resp.First());
                 }
             }
             return Ok(resp);
@@ -54,18 +51,24 @@
                 }
             };
 
-            var resp = await this.bridgeService.Send(context);
-            BridgeClientResponseModel item;
-            if (resp.IsAddingCompleted)
+            var resp = this.bridgeService.Send(context);
+            if (resp.Count() == 1)
             {
-                if (resp.Count == 1 && resp.TryTake(out item))
+                if (resp.First().Error)
                 {
-                    if (item.Error)
-                    {
-                        return StatusCode(item.Status, item);
-                    }
+                    return StatusCode(resp.First().Status, resp.First());
                 }
             }
+            return Ok(resp);
+        }
+
+
+        [HttpPost("[action]")]
+        [ApiExplorerSettings(IgnoreApi = true)] // hide the action - not visible for multiple parallel smes
+        public async Task<IActionResult> SendAsyncParallel([FromBody] OperationContextTyped<Bridges> context)
+        {
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            var resp = await this.bridgeService.SendAsyncParallel(context.Unwrap());
             return Ok(resp);
         }
     }

@@ -38,7 +38,7 @@
             this.bus = bus;
         }
 
-        public async Task<BlockingCollection<BridgeClientResponseModel>> Send(OperationContext context)
+        public List<BridgeClientResponseModel> Send(OperationContext context)
         {
             List<IApiRequest> requests = new List<IApiRequest>();
 
@@ -49,6 +49,43 @@
             {
                 throw new EasyException(ErrorCodes.Container.Gateway.SingleSmsAllowed);
             }
+
+            var lstresp = new List<BridgeClientResponseModel>();
+            bridges.Messages?.ForEach(x =>
+            {
+                var cnt = context.Clone(x);
+                var response = this.apiService.Run<BridgeResponse, BridgeResponseModel>(this.PrepareRequest(new BridgeRequest(cnt)));
+                var rm = new BridgeClientResponseModel();
+
+                if (!response.Ok)
+                {
+                    rm.Error = true;
+                    rm.Text = response.Error.Detail.Text;
+                    rm.Msisdn = (response.Error.Inner as Sms)?.Mobile;
+                    rm.Status = response.Error.Status;
+                    lstresp.Add(rm);
+                }
+                else
+                {
+                    var smses = response.Result.Request.Data as Sms;
+                    var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
+                    this.bus.Publish<ISendMessageLog>(message);
+                    logger.LogInformation(message.MessageType.ToString() + " send.");
+
+                    rm.Error = false;
+                    rm.Text = response.Result.Raw;
+                    rm.Msisdn = (response.Result.Request.Data as Sms)?.Mobile;
+                    lstresp.Add(rm);
+                }
+            });
+            return lstresp;
+        }
+
+        public async Task<BlockingCollection<BridgeClientResponseModel>> SendAsyncParallel(OperationContext context)
+        {
+            List<IApiRequest> requests = new List<IApiRequest>();
+
+            var bridges = context.Model as Bridges;
 
             bridges.Messages?.ForEach(x =>
             {
@@ -72,6 +109,7 @@
                         rm.Msisdn = (response.Error.Inner as Sms)?.Mobile;
                         rm.Status = response.Error.Status;
                         lstresp.Add(rm);
+                        await Task.Delay(100);
                     }
                     else
                     {
@@ -87,10 +125,10 @@
                     }
                 }
             }
-            lstresp.CompleteAdding();
+            
+            //lstresp.CompleteAdding();
             return lstresp;
         }
-
         IApiRequest PrepareRequest(IApiRequest request)
         {
             return request;

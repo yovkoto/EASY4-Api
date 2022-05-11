@@ -11,6 +11,7 @@ namespace Light.Easy.Bridge.Abstractions
 {
     public interface IBridgeService : IContainerService
     {
-        Task<BlockingCollection<BridgeClientResponseModel>> Send(OperationContext context);
+        Task<BlockingCollection<BridgeClientResponseModel>> SendAsyncParallel(OperationContext context);
+        List<BridgeClientResponseModel> Send(OperationContext context);
     }
 }
