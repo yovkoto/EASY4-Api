@@ -5,11 +5,12 @@ using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Brand.Abstractions;
 using System.Threading.Tasks;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 
 namespace Light.Easy.Bridge.Abstractions
 {
     public interface IBridgeService : IContainerService
     {
-        Task<string> Send(OperationContext context);
+        Task<BlockingCollection<BridgeClientResponseModel>> Send(OperationContext context);
     }
 }

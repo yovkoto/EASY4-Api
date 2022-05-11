@@ -124,20 +124,6 @@
         }
 
 
-        public IEnumerable<dynamic> GetOptionMaps(string brandKey)
-        {
-            return this.dbContext.OptionMap
-                .Join(this.dbContext.Option, m => m.OptionId, o => o.Id, (m, o) => new { M = m, O = o })
-                .Join(this.dbContext.ProductHardware, x => x.M.ProductHardwareId, ph => ph.Id, (x, ph) => new { M = x.M, O = x.O, PH = ph })
-                .Join(this.dbContext.Products, x => x.PH.ProductId, p => p.Id, (x, p) => new { M = x.M, O = x.O, PH = x.PH, P = p })
-                .Join(this.dbContext.Hardware, x => x.PH.HardwareId, h => h.Id, (x, h) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = h })
-                .Join(this.dbContext.Brand, x => x.P.BrandId, b => b.Id, (x, b) => new { M = x.M, O = x.O, PH = x.PH, P = x.P, H = x.H, B = b })
-                .Where(x => x.B.Key == brandKey)
-            .Select(x => new Tuple<int, bool?, string, string>
-                (x.M.BusinessCaseId, x.M.Mandatory, x.H.Key, x.O.Key)
-            ).ToList();
-        }
-
         public async Task<Brand> GetByKeyProduct(params object[] keyValues)
         {
             var b = await this.mainRepository.Query()

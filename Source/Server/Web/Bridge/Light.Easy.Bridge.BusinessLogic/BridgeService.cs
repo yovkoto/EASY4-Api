@@ -12,9 +12,13 @@
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json.Linq;
     using Serilog;
+    using System;
+    using System.Collections;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.Dynamic;
     using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
@@ -34,7 +38,7 @@
             this.bus = bus;
         }
 
-        public async Task<string> Send(OperationContext context)
+        public async Task<BlockingCollection<BridgeClientResponseModel>> Send(OperationContext context)
         {
             List<IApiRequest> requests = new List<IApiRequest>();
 
@@ -55,33 +59,36 @@
 
             var bag = await this.apiService.RunParallelAsync<BridgeResponse, BridgeResponseModel>(requests);
             IApiResponse<BridgeResponseModel> response;
-
-            var resp = string.Empty;
-
+            var lstresp = new BlockingCollection<BridgeClientResponseModel>();// use BC to add data in a singele list/collection
             while (!bag.IsEmpty)
             {
                 if (bag.TryTake(out response))
                 {
+                    var rm = new BridgeClientResponseModel();
                     if (!response.Ok)
                     {
-                        resp += $"Smes:{(response.Error.Inner as Sms)?.Mobile} " +
-                           $"State:";
-                        resp += $"Error:{response.Error.Status}/{response.Error.Detail.Text} - ";
+                        rm.Error = true;
+                        rm.Text = response.Error.Detail.Text;
+                        rm.Msisdn = (response.Error.Inner as Sms)?.Mobile;
+                        rm.Status = response.Error.Status;
+                        lstresp.Add(rm);
                     }
                     else
                     {
-                        var sms = response.Result.Request.Data as Sms;
-                        var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(sms);
+                        var smses = response.Result.Request.Data as Sms;
+                        var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
                         await this.bus.Publish<ISendMessageLog>(message);
                         logger.LogInformation(message.MessageType.ToString() + " send.");
-                        resp += $"Smes:{(response.Result.Request.Data as Sms)?.Mobile} " +                           //$"Email:{(response.Result.Request.Data as Mail)?.Email} " +
-                           $"State:";
-                        resp += $"{response.Result.Raw} - ";
+
+                        rm.Error = false;
+                        rm.Text = response.Result.Raw;
+                        rm.Msisdn = (response.Result.Request.Data as Sms)?.Mobile;
+                        lstresp.Add(rm);
                     }
                 }
             }
-
-            return resp;
+            lstresp.CompleteAdding();
+            return lstresp;
         }
 
         IApiRequest PrepareRequest(IApiRequest request)

@@ -12,7 +12,6 @@ namespace Light.Easy.Bridge.Domain.Model
     public class Bridges : BaseModelContext<string>, IContainsError
     {
         public List<Sms> Messages { get; set; }
-        //public List<Mail> Emails { get; set; }
     }
     public class Sms
     {
@@ -32,12 +31,4 @@ namespace Light.Easy.Bridge.Domain.Model
         public string Sender { get; set; }
         public string Body { get; set; }
     }
-
-    //public class Mail
-    //{
-    //    public int Type { get; set; }
-    //    public string Email { get; set; }
-    //    public string Body { get; set; }
-    //}
-
 }

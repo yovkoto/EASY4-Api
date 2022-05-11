@@ -28,6 +28,17 @@
         {
             context.Principal = EasyPrincipal.FromContext(HttpContext);
             var resp = await this.bridgeService.Send(context.Unwrap());
+            BridgeClientResponseModel item;
+            if (resp.IsAddingCompleted)
+            {
+                if (resp.Count == 1 && resp.TryTake(out item))
+                {
+                    if (item.Error)
+                    {
+                        return StatusCode(item.Status, item);
+                    }
+                }
+            }
             return Ok(resp);
         }
 
@@ -43,8 +54,18 @@
                 }
             };
 
-            var resp = await this.bridgeService.Send(context.Unwrap());
-
+            var resp = await this.bridgeService.Send(context);
+            BridgeClientResponseModel item;
+            if (resp.IsAddingCompleted)
+            {
+                if (resp.Count == 1 && resp.TryTake(out item))
+                {
+                    if (item.Error)
+                    {
+                        return StatusCode(item.Status, item);
+                    }
+                }
+            }
             return Ok(resp);
         }
     }

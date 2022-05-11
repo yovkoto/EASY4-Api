@@ -14,5 +14,13 @@
 
     public class BridgeResponseModel : BaseModelContext<string>, IContainsError
     {
+
+    }
+    public class BridgeClientResponseModel
+    {
+        public bool Error { get; set; }
+        public int Status { get; set; }
+        public string Text { get; set; }
+        public string Msisdn { get; set; }
     }
 }
