@@ -335,7 +335,7 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 bool first = false, second = false;
 
-                if (!product.HasOption(b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
+                if (!product.HasOption(b.productOffering.id.StartsWith("K") ? b.productOffering.id.Substring(1) : b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
                     first = true;
 
                 if (this.ValidateWithEpm(b))

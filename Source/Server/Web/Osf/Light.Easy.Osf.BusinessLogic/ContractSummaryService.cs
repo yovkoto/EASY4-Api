@@ -686,7 +686,7 @@
             var mapsAll = this.FilterMaps(null, product.GetOsfKeys(order.BrandId == BrandKeys.Vodafone));
 
             var mapsL1 = this.containerCache.Maps.Where(x => x.ContractSummaryType != EOsfContractSummaryType.ApplyPeriodShiftFromSource).ToList();
-          
+
             foreach (var m in mapsL1)
             {
                 try
@@ -704,20 +704,24 @@
                     {
                         this.ApplyBandwidth(container, csOrder, csProduct.Key, m);
                     }
-                    else if (m.ContractSummaryType == EOsfContractSummaryType.Fee)
+                    else if (m.ContractSummaryType == EOsfContractSummaryType.Fee
+                        || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
                     {
                         // 2021-12-04 sm only for BNT
                         // 2021-12-09 sm added for partnerCard
+                        // 2022-05-11 sm multisimbooking added 
                         if (    order.ActivationType == EActivationType.actDefault
                             || order.ActivationType == EActivationType.portDefault
                             || order.ActivationType == EActivationType.partnerCard
-                            || order.ActivationType == EActivationType.partnerCardPortation)
-                            this.ApplyFee(csOrder, csProduct.Key, m);
+                            || order.ActivationType == EActivationType.partnerCardPortation
+                            || order.ActivationType == EActivationType.multiSimBooking)
+                            this.ApplyFee(container.GetContainerType(), order, csOrder, csProduct.Key, m);
                         //if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases)
 
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.Discount
-                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption)
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount)
                     {
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
@@ -725,11 +729,6 @@
                         || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption 
                         || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
                     {
-                        //if (m.TargetId == "KONENUMBERrc1_5")
-                        //{
-                        //    Console.WriteLine(); //v.g. keep until 11.04 for faster testing
-                        //}
-
                         if (order.ActivationType == EActivationType.multiSimBooking)
                         {
                             if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject==false)
@@ -749,7 +748,7 @@
                             }
                         }
 
-                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product, order.ActivationType == EActivationType.multiSimBooking);
+                        this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, product);
                     }
                 }
                 catch (Exception e)
@@ -780,8 +779,13 @@
         List<OsfPropertyMap> FilterMaps(List<OsfPropertyMap> target,
             List<string> selection)
         {
+            bool main = false;
+
             if (target == null)
+            {
                 target = new List<OsfPropertyMap>();
+                main = true;
+            }
 
             foreach (var cur in selection)
             {
@@ -793,6 +797,12 @@
                 {
                     this.FilterMaps(target, new List<string>() { cur == a.TargetId ? a.SourceId : a.TargetId });
                 }
+            }
+
+            // 2022-05-11 sm for the top level add addtional maps which do not belong to any element
+            if (main)
+            {
+                target.AddRange(this.containerCache.Maps.Where(x=>x.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber).ToList());
             }
 
             return target;
@@ -1331,21 +1341,54 @@
             }
         }
 
-        private void ApplyFee(IOsfOrder order,
-         string productKey,
-         OsfPropertyMap map)
+        private void ApplyFee(
+            EOsfContainerType type,
+            CsOrder order,
+            IOsfOrder osfOrder,
+            string productKey,
+            OsfPropertyMap map)
         {
+            OsfFee fee = null;
 
-            var target = order.Find(productKey, map.TargetId);
+            var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
-            if (target != null)
+            if (type == EOsfContainerType.Mobile && map.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
             {
-                var source = this.pcatService.GetProductAsync(map.SourceId).Result;
-                order.AddFee(new OsfFee()
+                var f = osfOrder.GetFees();
+
+                if (f != null && f.Count() > 0)
                 {
-                    Name = source.Name,
-                    Price = source.Price
-                });
+                    osfOrder.RemoveFees();
+                }
+
+                if (map.TargetId != null && map.TargetId.Split(Defaults.DefaultListSeparator[0]).Select(x => int.Parse(x)).ToList().Contains((int)order.ActivationType))
+                {
+                    fee = new OsfFee()
+                    {
+                        TechType = source.Sku,
+                        Name = source.Name,
+                        Price = source.Price
+                    };
+                }
+            }
+            else
+            {
+                var target = osfOrder.Find(productKey, map.TargetId);
+
+                if (target != null)
+                {
+                    fee = new OsfFee()
+                    {
+                        TechType = source.Sku,
+                        Name = source.Name,
+                        Price = source.Price
+                    };
+                }
+            }
+
+            if (fee != null)
+            {
+                osfOrder.AddFee(fee);
 
                 result.DebugInformation.Add($"Fee applied {map.SourceId} -> {map.TargetId} with value {source.Price}");
             }
@@ -1362,14 +1405,14 @@
             string productKey,
             OsfPropertyMap map,
             List<OsfPropertyMap> hardwareMaps,
-            ProductDTO product,bool? skipForMultiSimbooking = null)
+            ProductDTO product)
         {
             Domain.PCat.Product sourcePcat, targetPcat;
 
             var target = order.Find(productKey, map.TargetId);
 
             if ((map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption) && skipForMultiSimbooking==null)
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption))
             {
                 string dyamaicKey = $"{map.SourceId}{map.TargetId}{productKey}";
 
@@ -1608,7 +1651,9 @@
                 priceInfo.OneTimeTotalIncTax = -Math.Abs(source.PriceDiscount);
             }
 
-            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
+            if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount 
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected 
+                || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
             {
                 order.AddDiscount(new OsfDiscount
                 {

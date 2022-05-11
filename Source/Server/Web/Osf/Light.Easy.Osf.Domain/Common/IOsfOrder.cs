@@ -36,6 +36,8 @@
 
         IEnumerable<IOsfFee> GetFees();
 
+        void RemoveFees();
+
         void AddFee(IOsfFee fee);
 
         void AddDiscount(IOsfDiscount discount);
@@ -50,6 +52,8 @@
         string Name { get; set; }
 
         decimal Price { get; set; }
+
+        string TechType { get; set; }
     }
 
     public interface IOsfHardware : IOsfItem, IOsfWithPrice, IOsfTechType

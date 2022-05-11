@@ -60,10 +60,12 @@
         [XmlIgnore]
         public PriceArray Prices { get; set; }
 
-        public void AddFee(IOsfFee fee) {
+        public void AddFee(IOsfFee fee)
+        {
             ArrayExtension.Append<MobileContractTypeFees>(ref this.feesField, new MobileContractTypeFees()
             {
                 Name = fee.Name,
+                TechType = fee.TechType,
                 PriceInfo = new PriceInfoType()
                 {
                     OneTimeTotalIncTax = fee.Price
@@ -71,9 +73,14 @@
             });
         }
 
+        public void RemoveFees()
+        {
+            this.feesField = new MobileContractTypeFees[0];
+        }
+
         public IEnumerable<IOsfFee> GetFees()
         {
-            return this.Fees != null ? this.Fees.Select(x=> new OsfFee() { 
+            return this.Fees != null ? this.Fees.Select(x => new OsfFee() { 
                 Name = x.Name,
                 Price = x.PriceInfo.OneTimeTotalIncTax.HasValue ? x.PriceInfo.OneTimeTotalIncTax.Value : 0
             }).ToList() : null;
@@ -123,6 +130,8 @@
         public string Name { get; set; }
 
         public decimal Price { get; set; }
+
+        public string TechType { get; set; }
     }
 
     public class OsfDiscount : IOsfDiscount
