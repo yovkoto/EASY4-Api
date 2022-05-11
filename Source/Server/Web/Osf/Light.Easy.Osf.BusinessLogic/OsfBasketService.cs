@@ -256,7 +256,9 @@ namespace Light.Easy.Osf.BusinessLogic
                 return; //think of what will happen if they fail the check can not be made 
 
             bool smartTechIsBooked = false;
+            bool serviceIsBooked = false;
             ProductDTO searchCriteria = this.containerCache.Products.Where(x => x.FamilyId == 23).FirstOrDefault();
+            OptionDTO optionMultiSim = this.containerCache.Options.Where(x => x.Type == EServiceType.multisimBookingAlwaysAdd).FirstOrDefault();
             //v.g. e.g -> despite the fact that we are loggedin with GSM1733622693 the tariff is booked by GSM1622613623
             //so just check in general if it is even there
             crm.ProductInventory.ForEach(x =>
@@ -267,14 +269,25 @@ namespace Light.Easy.Osf.BusinessLogic
                     {
                         smartTechIsBooked = true;
                     }
+
+                    if (y.id != null && y.id.StartsWith(optionMultiSim.OsfKey))
+                    {
+                        serviceIsBooked = true;
+                    }
                 });
             });
 
             order.DynamicObject = smartTechIsBooked;
             if (!smartTechIsBooked)
-            {
-                OptionDTO optionMultiSim = this.containerCache.Options.Where(x => x.Type == EServiceType.multisimBookingAlwaysAdd).FirstOrDefault();
+            {               
                 product.Options.Add(optionMultiSim);
+            }
+            else
+            {
+                if (!serviceIsBooked)
+                {
+                    product.Options.Add(optionMultiSim);
+                }
             }  
         }
 

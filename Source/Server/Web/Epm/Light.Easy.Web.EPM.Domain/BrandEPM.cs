@@ -29,8 +29,9 @@
         string mainkey;
         string nameOptionAction;
         string nameOptionRule;
-        string nameHardware;
+        //string nameHardware;
         string nameProducts;
+        string nameOptionGroup;
 
         public BrandEPM(int id, string key, BrandDTO dto)
         {
@@ -40,13 +41,15 @@
             this.mainkey = nameof(Brand);
             this.nameOptionAction = "optionAtions";
             this.nameOptionRule = "optionRules";
-            this.nameHardware = "hardware";
+            //this.nameHardware = "hardware";
             this.nameProducts = "products";
+            this.nameOptionGroup = "optionGroup";
         }
 
         public dynamic Auto(
             List<OptionAction> oa,
             List<OptionRule> or,
+            List<dynamic> og,
             Brand b)
         {
 
@@ -64,6 +67,28 @@
                 b.ActionId
             }).ToList();
 
+            var ogd = og
+               .Select(x => (x as Tuple<string, string, string, string, int?, int?, string>))
+                .GroupBy(x => new
+                {
+                    brand = x.Item1,
+                    product = x.Item2,
+                    hardware = x.Item3,
+                    option = x.Item4,
+                    businesscaseId = x.Item5,
+                    ativationType = x.Item6
+                })
+               .Select(x => new
+               {
+                   brand = x.Key.brand,
+                   productId = x.Key.product ?? "null",
+                   hardwareId = x.Key.hardware ?? "null",
+                   optionId = x.Key.option ?? "null",
+                   businessCase = x.Key.businesscaseId,
+                   activationType = x.Key.ativationType,
+                   options = x.Select(o => o.Item7)
+               })
+               .ToList();
 
             var pod = b.Products
                 .GroupBy(x => new
@@ -89,7 +114,7 @@
                     familyId = x.Min(f => f.FamilyId),
                     familySort = x.Min(f => f.Family.Sort),
                     familyName = x.Min(f => f.Family.Name),
-                    customerType = x.Min(p =>p.CustomerTypeId),
+                    customerType = x.Min(p => p.CustomerTypeId),
                     age = x.Min(p => p.AgeValidation),
                     activationFee = x.Min(x => x.ActivationFee),
                     monthlyFee = x.Min(x => x.MonthlyFee),
@@ -124,9 +149,12 @@
             dtoDynamic.Add(mainkey, null);
             childDynamic.Add(nameof(MainProperties.id), this.key);
             childDynamic.Add(nameof(MainProperties.name), this.dto.Name);
+
+            childDynamic.Add(this.nameProducts, pod);
             childDynamic.Add(this.nameOptionAction, oad);
             childDynamic.Add(this.nameOptionRule, ord);
-            childDynamic.Add(this.nameProducts, pod);
+            childDynamic.Add(this.nameOptionGroup, ogd);
+
             dtoDynamic[mainkey] = childDynamic;
             return dtoDynamic;
         }

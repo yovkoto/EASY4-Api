@@ -725,12 +725,12 @@
                         || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption 
                         || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
                     {
-                        //if(m.TargetId == "KONENUMBERrc1_5")
+                        //if (m.TargetId == "KONENUMBERrc1_5")
                         //{
                         //    Console.WriteLine(); //v.g. keep until 11.04 for faster testing
                         //}
 
-                        if(order.ActivationType == EActivationType.multiSimBooking)
+                        if (order.ActivationType == EActivationType.multiSimBooking)
                         {
                             if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject==false)
                             {
