@@ -729,6 +729,12 @@
                         || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption 
                         || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
                     {
+                        // 2022-05-12 sm fix no rabat on vvl
+                        if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.ActivationType != EActivationType.multiSimBooking)
+                        {
+                            continue;
+                        }
+
                         if (order.ActivationType == EActivationType.multiSimBooking)
                         {
                             if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject==false)
