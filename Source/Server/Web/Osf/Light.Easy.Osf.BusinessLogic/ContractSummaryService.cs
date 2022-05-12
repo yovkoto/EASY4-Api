@@ -1360,15 +1360,15 @@
 
             if (type == EOsfContainerType.Mobile && map.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
             {
-                var f = osfOrder.GetFees();
-
-                if (f != null && f.Count() > 0)
-                {
-                    osfOrder.RemoveFees();
-                }
-
                 if (map.TargetId != null && map.TargetId.Split(Defaults.DefaultListSeparator[0]).Select(x => int.Parse(x)).ToList().Contains((int)order.ActivationType))
                 {
+                    var f = osfOrder.GetFees();
+
+                    if (f != null && f.Count() > 0)
+                    {
+                        osfOrder.RemoveFees();
+                    }
+
                     fee = new OsfFee()
                     {
                         TechType = source.Sku,
