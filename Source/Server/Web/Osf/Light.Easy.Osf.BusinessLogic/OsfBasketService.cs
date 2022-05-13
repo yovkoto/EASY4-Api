@@ -294,7 +294,7 @@ namespace Light.Easy.Osf.BusinessLogic
         public bool NeedsInstalled(CsOrder order)
         {
             if (order.ActivationType == EActivationType.bookService
-                || order.ActivationType == EActivationType.updateContract || order.ActivationType == EActivationType.multiSimBooking)
+                || order.ActivationType == EActivationType.updateContract || order.ActivationType == EActivationType.multiSimBooking || order.ActivationType == EActivationType.vvlMitVfHardware)
                 return true;
 
             return false;

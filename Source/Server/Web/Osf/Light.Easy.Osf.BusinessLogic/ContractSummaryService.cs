@@ -610,6 +610,7 @@
 
                 csHardware.PriceInfo.Type = EPriceType.OneTime;
                 csHardware.PriceInfo.OneTimeTotalIncTax = (decimal.Parse(article.NetoPrice) * (decimal)1.19) / 100;
+                csHardware.PriceInfo.SkipFurtherPriceing = true;
             }
             else if (container.GetContainerType() != EOsfContainerType.Mobile)
             {
@@ -655,8 +656,13 @@
             await this.ApplyMaps(product, order, container, csOrder, csProduct);
 
             this.Calculate(csOrder);
-
+          
             this.ApplyOrderTotals(csOrder);
+
+            if (order.ActivationType == EActivationType.vvlMitVfHardware)
+            {
+                csHardware.PriceInfo.SlidingPrice = null;
+            }
 
             XmlSerializer xmlserializer = new XmlSerializer(container.GetType()); //keep for testing
 
