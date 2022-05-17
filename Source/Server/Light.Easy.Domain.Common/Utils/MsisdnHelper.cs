@@ -42,7 +42,7 @@
         public static string ToGermanMobile(string value) {
             string number = MsisdnHelper.ToGermanMsisdn(value);
 
-            return "0" + number.Substring(2);
+            return "0" + (number.Length > 2 ? number.Substring(2) : number);
         }
     }
 }

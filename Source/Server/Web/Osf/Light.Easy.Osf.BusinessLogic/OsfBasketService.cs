@@ -279,14 +279,16 @@ namespace Light.Easy.Osf.BusinessLogic
 
             order.DynamicObject = smartTechIsBooked;
             if (!smartTechIsBooked)
-            {               
-                product.Options.Add(optionMultiSim);
+            {
+                if (!product.Options.Select(x => x.Id).ToList().Contains(optionMultiSim.Id))
+                    product.Options.Add(optionMultiSim);
             }
             else
             {
                 if (!serviceIsBooked)
                 {
-                    product.Options.Add(optionMultiSim);
+                    if(!product.Options.Select(x=>x.Id).ToList().Contains(optionMultiSim.Id))
+                        product.Options.Add(optionMultiSim);
                 }
             }  
         }

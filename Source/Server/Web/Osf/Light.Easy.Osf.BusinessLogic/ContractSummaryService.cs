@@ -1650,7 +1650,8 @@
                 var sp = new SlidingPriceType()
                 {
                     StartingMonth = 1.ToString(),
-                    MonthlyPriceIncTax = this.value
+                    //Todo: 2022-05-12 sm -> communicate with SP & TG
+                    MonthlyPriceIncTax = -Math.Abs(this.value) //this.value //new: -Math.Abs(this.value)
                 };
 
                 priceInfo.AddSliding(sp);
