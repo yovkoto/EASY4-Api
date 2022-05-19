@@ -8,42 +8,30 @@
     using System.Linq;
     using System.Text;
 
-    public class MainProperties
-    {
-        public string id { get; set; }
-        public string name { get; set; }
-    }
-
     public class BrandEPM
     {
 
-        private class MainProperties
+        private readonly string brandName;
+        private readonly string brandKey;
+        private readonly string nameMainKey;
+        private readonly string nameOptionAction;
+        private readonly string nameOptionRule;
+        private readonly string nameProducts;
+        private readonly string nameOptionGroup;
+        private readonly string nameMainPropertiesId;
+        private readonly string nameMainPropertiesName;
+        public BrandEPM(int brandId, string brandKey, string brandName)
         {
-            public string id { get; set; }
-            public string name { get; set; }
-        }
-
-        BrandDTO dto;
-        int id;
-        string key;
-        string mainkey;
-        string nameOptionAction;
-        string nameOptionRule;
-        //string nameHardware;
-        string nameProducts;
-        string nameOptionGroup;
-
-        public BrandEPM(int id, string key, BrandDTO dto)
-        {
-            this.dto = dto;
-            this.id = id;
-            this.key = key;
-            this.mainkey = nameof(Brand);
+            this.brandName = brandName;
+            this.brandKey = brandKey;
+            //for later reading from database or other structura
+            this.nameMainKey = "Brand";
             this.nameOptionAction = "optionAtions";
             this.nameOptionRule = "optionRules";
-            //this.nameHardware = "hardware";
             this.nameProducts = "products";
             this.nameOptionGroup = "optionGroup";
+            this.nameMainPropertiesId = "id";
+            this.nameMainPropertiesName = "name";
         }
 
         public dynamic Auto(
@@ -68,7 +56,7 @@
             }).ToList();
 
             var ogd = og
-               .Select(x => (x as Tuple<string, string, string, string, int?, int?, string>))
+               .Select(x => (x as Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>))
                 .GroupBy(x => new
                 {
                     brand = x.Item1,
@@ -76,7 +64,8 @@
                     hardware = x.Item3,
                     option = x.Item4,
                     businesscaseId = x.Item5,
-                    ativationType = x.Item6
+                    ativationType = x.Item6,
+                    typeId = x.Item7
                 })
                .Select(x => new
                {
@@ -86,7 +75,8 @@
                    optionId = x.Key.option ?? "null",
                    businessCase = x.Key.businesscaseId,
                    activationType = x.Key.ativationType,
-                   options = x.Select(o => o.Item7)
+                   typeId = x.Key.typeId,
+                   options = x.Select(o => o.Rest.Item1)
                })
                .ToList();
 
@@ -146,16 +136,16 @@
             var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;
 
-            dtoDynamic.Add(mainkey, null);
-            childDynamic.Add(nameof(MainProperties.id), this.key);
-            childDynamic.Add(nameof(MainProperties.name), this.dto.Name);
+            dtoDynamic.Add(this.nameMainKey, null);
+            childDynamic.Add(this.nameMainPropertiesId, this.brandKey);
+            childDynamic.Add(this.nameMainPropertiesName, this.brandName);
 
             childDynamic.Add(this.nameProducts, pod);
             childDynamic.Add(this.nameOptionAction, oad);
             childDynamic.Add(this.nameOptionRule, ord);
             childDynamic.Add(this.nameOptionGroup, ogd);
 
-            dtoDynamic[mainkey] = childDynamic;
+            dtoDynamic[this.nameMainKey] = childDynamic;
             return dtoDynamic;
         }
     }

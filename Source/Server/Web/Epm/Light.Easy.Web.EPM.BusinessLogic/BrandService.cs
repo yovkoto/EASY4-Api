@@ -105,8 +105,8 @@
                 var optionGroup = new List<dynamic>();
 
                 var products = await this.GetByKeyProduct(key);
-
                 var options = this.GetOptions(b.Id).ToList();
+
                 if (options.Count() > 0)
                 {
                     var oIds = options.Select(x => x.Id).ToList();
@@ -117,7 +117,7 @@
                     }
                 }
                 optionGroup = this.GetOptionGroup(key).ToList();
-                BrandEPM res = new BrandEPM(b.Id, b.Key, br);
+                BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
                 return res.Auto(optionActions, optionRules, optionGroup, products);
             }
             return null;
@@ -159,7 +159,7 @@
               .GroupJoin(this.dbContext.Option, x => x.OGO.OptionId, oo => oo.Id, (x, oo) => new { G = x, OO = oo, O = x.O, H = x.H, P = x.P, B = x.B })
                   .SelectMany(xo => xo.OO.DefaultIfEmpty(), (x, oo) => new { G = x.G, OO = oo, O = x.O, H = x.H, P = x.P, B = x.B })
               .Where(x => x.B == brandKey)
-                 .Select(x => new Tuple<string, string, string, string, int?, int?, string>
+                 .Select(x => new Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>
                  (
 
                      x.B,
@@ -168,7 +168,8 @@
                      x.O.Key,
                      x.G.G.G.G.BusinesscaseId,
                      x.G.G.G.G.ActivationTypeId,
-                     x.OO.Key
+                     x.G.G.G.G.TypeId,
+                     new Tuple<string>(x.OO.Key)
                   )).ToList();
 
             return og;
@@ -177,23 +178,22 @@
 
 
 
-    public IEnumerable<Option> GetOptions(int id)
+        public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
-           => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-            //.AsNoTracking()
-            .ToList();
+            => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
+                .AsNoTracking()
+                .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
-          => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
-            //.AsNoTracking()
-            .ToList();
+            => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
+                .AsNoTracking()
+                .ToList();
 
         public Brand GetBrandByKey(params object[] keyValues)
         => this.dbContext.Brand.Where(x => x.Key == keyValues[0].ToString())
-            //.AsNoTracking()
+            .AsNoTracking()
             .FirstOrDefault();
-
     }
 }
