@@ -16,7 +16,6 @@
         public DbSet<OptionMap> GetMaps() => this.GetDbContext().Set<OptionMap>();
 
         public DbSet<OptionExclude> GetExcludes() => this.GetDbContext().Set<OptionExclude>();
-
         protected override DbContext GetDbContext() => this.dbContext;
     }
 }

@@ -2,8 +2,6 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
@@ -16,37 +14,16 @@
     {
         private readonly IBrandRepository mainRepository;
         private readonly EpmDbContext dbContext;
-        private readonly IProductService productService;
 
-        public BrandService(IBrandRepository mainRepository,
-            IProductService productService,
-            EpmDbContext dbContext)
+        public BrandService(IBrandRepository mainRepository, EpmDbContext dbContext)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
-            this.productService = productService;
         }
 
     public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
 
         public Task<IEnumerable<Brand>> AddRange(IEnumerable<Brand> entities) => throw new NotSupportedException();
-
-        public async Task<Brand> All()
-        {
-            var b = await this.mainRepository.Query()
-                .Include(x => x.Products)
-                .Include(x => x.Options)
-                .Include(x => x.Hardware)
-                .FirstOrDefaultAsync();
-
-            b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
-
-            b.Maps = this.mainRepository.GetMaps().ToList();
-
-            b.Excludes = this.mainRepository.GetExcludes().ToList();
-
-            return b;
-        }
 
         public void Clear() => throw new NotSupportedException();
 
@@ -73,6 +50,22 @@
             return b;
         }
 
+        public async Task<Brand> All()
+        {
+            var b = await this.mainRepository.Query()
+                .Include(x => x.Products)
+                .Include(x => x.Options)
+                .Include(x => x.Hardware)
+                .FirstOrDefaultAsync();
+
+            b.ProductHardware = this.mainRepository.GetProductHardware().ToList();
+
+            b.Maps = this.mainRepository.GetMaps().ToList();
+
+            b.Excludes = this.mainRepository.GetExcludes().ToList();
+
+            return b;
+        }
         public async Task Remove(Brand entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
@@ -99,40 +92,68 @@
             await this.mainRepository.Update(entity);
         }
 
+
+
         public async Task<dynamic> Export(string key)
         {
-            var b = this.GetBrandByKey(key);
-            var br = MappingProfile.MapperInstance.Map<BrandDTO>(b);
+            var b = await this.GetByKeyProduct(key);
             if (b != null)
             {
                 var optionActions = new List<OptionAction>();
-
                 var optionRules = new List<OptionRule>();
-
                 var optionGroup = new List<dynamic>();
-
-                var products = await this.GetByKeyProduct(key);
-
                 var options = this.GetOptions(b.Id).ToList();
 
                 if (options.Count() > 0)
                 {
                     var oIds = options.Select(x => x.Id).ToList();
-
                     if (oIds.Count() > 0)
                     {
                         optionActions = this.GetOptionsActionsForExport(oIds).ToList();
                         optionRules = this.GetOptionRulesForExport(oIds).ToList();
                     }
                 }
-
                 optionGroup = this.GetOptionGroup(key).ToList();
-
-                BrandEPM res = new BrandEPM(b.Id, b.Key, br);
-
-                return res.Auto(optionActions, optionRules, optionGroup, products);
+                BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
+                return res.Auto(optionActions, optionRules, optionGroup, b);
             }
             return null;
+        }
+
+
+        public async Task<dynamic> Export()
+        {
+            var brandDynamic = new List<dynamic>();
+            var brands = await this.GetAllProducts();
+            foreach (var b in brands)
+            {
+                b.ProductHardware = this.mainRepository.GetProductHardware()
+                    .Include(x => x.Hardware)
+                    .ToList();
+
+                if (b != null)
+                {
+                    var optionActions = new List<OptionAction>();
+                    var optionRules = new List<OptionRule>();
+                    var optionGroup = new List<dynamic>();
+
+                    var options = this.GetOptions(b.Id).ToList();
+
+                    if (options.Count() > 0)
+                    {
+                        var oIds = options.Select(x => x.Id).ToList();
+                        if (oIds.Count() > 0)
+                        {
+                            optionActions = this.GetOptionsActionsForExport(oIds).ToList();
+                            optionRules = this.GetOptionRulesForExport(oIds).ToList();
+                        }
+                    }
+                    optionGroup = this.GetOptionGroup(b.Key).ToList();
+                    BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
+                    brandDynamic.Add(res.Auto(optionActions, optionRules, optionGroup, b));
+                }
+            }
+            return brandDynamic;
         }
 
         public async Task<Brand> GetByKeyProduct(params object[] keyValues)
@@ -152,6 +173,22 @@
             return b;
         }
 
+        public async Task<IEnumerable<Brand>> GetAllProducts()
+        {
+            var b =
+            this.mainRepository.Query()
+               .Include(x => x.Products).ThenInclude(x => x.Family)
+               .Include(x => x.Products)
+                   .ThenInclude(x => x.ProductHardware)
+                   .ThenInclude(x => x.OptionMaps)
+                   .ThenInclude(x => x.Option)
+                   .AsAsyncEnumerable();
+
+            return (IEnumerable<Brand>)b;
+
+        }
+
+
         public IEnumerable<dynamic> GetOptionGroup(string brandKey)
         {
 
@@ -170,36 +207,37 @@
               .GroupJoin(this.dbContext.Option, x => x.OGO.OptionId, oo => oo.Id, (x, oo) => new { G = x, OO = oo, O = x.O, H = x.H, P = x.P, B = x.B })
                   .SelectMany(xo => xo.OO.DefaultIfEmpty(), (x, oo) => new { G = x.G, OO = oo, O = x.O, H = x.H, P = x.P, B = x.B })
               .Where(x => x.B == brandKey)
-                 .Select(x => new Tuple<string, string, string, string, int?, int?, string>
+                 .Select(x => new Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>
                  (
+
                      x.B,
                      x.P.Key,
                      x.H.Key,
                      x.O.Key,
                      x.G.G.G.G.BusinesscaseId,
                      x.G.G.G.G.ActivationTypeId,
-                     x.OO.Key
+                     x.G.G.G.G.TypeId,
+                     new Tuple<string>(x.OO.Key)
                   )).ToList();
 
             return og;
         }
 
+
+
+
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
-           => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-            .ToList();
+            => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
+                .AsNoTracking()
+                .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
-          => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
-            //.AsNoTracking()
-            .ToList();
-
-        public Brand GetBrandByKey(params object[] keyValues)
-        => this.dbContext.Brand.Where(x => x.Key == keyValues[0].ToString())
-            //.AsNoTracking()
-            .FirstOrDefault();
+            => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
+                .AsNoTracking()
+                .ToList();
 
     }
 }

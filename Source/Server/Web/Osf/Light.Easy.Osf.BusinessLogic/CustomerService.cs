@@ -94,8 +94,13 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 if (brand == BrandKeys.Dsl)
                 {
+                    //v.g. 20220517 information for the future -> https://lightds.atlassian.net/browse/EO-1460
+                    // the case was dsl login + crosseling TV
+                    //mistake number 1 -> we take the msisdn from the booked contract and use it as a search criteria in cust search, we should take the login fn number
+                    // mistake number 2 -> presumambly in this case the response is 5 fn contracts and since we are taking the first fn we use the wrong one for INTSB
+                    // we can use the cutsomerid from subhandy(epos) to filter the correct  contract
+                    //ultimately we have decided to totally limit parent adding (easy3) in dsl login when we are doing crosseling with tv, for now .....
                     customerFromCustomerSearch = respModel.customers.FirstOrDefault(x => x.account.ToList()[0].Type == EAccountType.Fixed);
-
                     result.CustomerId = customerFromCustomerSearch.id;
                 }
                 else if (brand == BrandKeys.Cable || brand == BrandKeys.Unity)
@@ -134,35 +139,43 @@ namespace Light.Easy.Osf.BusinessLogic
                 phoneNumber = model.Msisdn,
                 osfCustomerId = model.CustomerId
             };
-
-            var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
-
-            if (respIB.Ok)
+            try
             {
-                StreamReader reader = new StreamReader(respIB.Data as Stream);
+                var respIB = await this.httpHelperService.MakeRequest<Stream>(modelIB, settings.InstalledBase, endPoint);
 
-                string json = reader.ReadToEnd();
-
-                if (!string.IsNullOrEmpty(json))
+                if (respIB.Ok)
                 {
-                    var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
+                    StreamReader reader = new StreamReader(respIB.Data as Stream);
 
-                    var productInventory = new ProductInventory();
+                    string json = reader.ReadToEnd();
 
-                    model.SetInventory(respModel.productInventory.ToList());
-
-                    /*
-                    if (brand != null && brand == BrandKeys.Dsl)
+                    if (!string.IsNullOrEmpty(json))
                     {
-                        model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL));
+                        var respModel = JsonConvert.DeserializeObject<InstalledBaseResponseModel>(json);
+
+                        var productInventory = new ProductInventory();
+
+                        model.SetInventory(respModel.productInventory.ToList());
+
+                        /*
+                        if (brand != null && brand == BrandKeys.Dsl)
+                        {
+                            model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL));
+                        }
+                        else
+                        {
+                            model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid));
+                        }
+                        */
                     }
-                    else
-                    {
-                        model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid));
-                    }
-                    */
                 }
             }
+            catch (Exception e)
+            {
+
+                throw e;
+            }
+            
         }
     }
 }
