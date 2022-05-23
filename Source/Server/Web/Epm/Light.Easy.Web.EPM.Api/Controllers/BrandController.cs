@@ -114,5 +114,11 @@
         {
             return Ok(await this.brandService.Export(key));
         }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> Export()
+        {
+            return Ok(await this.brandService.Export());
+        }
     }
 }

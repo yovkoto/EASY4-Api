@@ -29,7 +29,6 @@
         public virtual ICollection<OptionRule> OptionRules { get; set; }
 
         public virtual ICollection<OptionGroup> OptionGroups { get; set; }
-        //public virtual ICollection<OptionGroupOption> OptionGroupOptions { get; set; }
 
         public IEnumerable<string> Excludes { get; set; }
 

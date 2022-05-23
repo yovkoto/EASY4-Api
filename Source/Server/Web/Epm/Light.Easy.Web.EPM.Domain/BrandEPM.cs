@@ -25,7 +25,7 @@
             this.brandName = brandName;
             this.brandKey = brandKey;
             //for later reading from database or other structura
-            this.nameMainKey = "Brand";
+            this.nameMainKey = "brand";
             this.nameOptionAction = "optionAtions";
             this.nameOptionRule = "optionRules";
             this.nameProducts = "products";
