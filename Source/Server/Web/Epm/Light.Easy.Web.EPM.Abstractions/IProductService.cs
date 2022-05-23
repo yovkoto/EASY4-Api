@@ -8,6 +8,6 @@
 
     public interface IProductService : IReadWriteService<Product>
     {
-        Task<ProductDTO> Export(string id);
+        Task<ProductEPM> Export(string id);
     }
 }

@@ -16,11 +16,15 @@
     {
         private readonly IBrandRepository mainRepository;
         private readonly EpmDbContext dbContext;
+        private readonly IProductService productService;
 
-        public BrandService(IBrandRepository mainRepository, EpmDbContext dbContext)
+        public BrandService(IBrandRepository mainRepository,
+            IProductService productService,
+            EpmDbContext dbContext)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
+            this.productService = productService;
         }
 
     public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
@@ -68,6 +72,7 @@
 
             return b;
         }
+
         public async Task Remove(Brand entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
@@ -101,28 +106,34 @@
             if (b != null)
             {
                 var optionActions = new List<OptionAction>();
+
                 var optionRules = new List<OptionRule>();
+
                 var optionGroup = new List<dynamic>();
 
                 var products = await this.GetByKeyProduct(key);
 
                 var options = this.GetOptions(b.Id).ToList();
+
                 if (options.Count() > 0)
                 {
                     var oIds = options.Select(x => x.Id).ToList();
+
                     if (oIds.Count() > 0)
                     {
                         optionActions = this.GetOptionsActionsForExport(oIds).ToList();
                         optionRules = this.GetOptionRulesForExport(oIds).ToList();
                     }
                 }
+
                 optionGroup = this.GetOptionGroup(key).ToList();
+
                 BrandEPM res = new BrandEPM(b.Id, b.Key, br);
+
                 return res.Auto(optionActions, optionRules, optionGroup, products);
             }
             return null;
         }
-
 
         public async Task<Brand> GetByKeyProduct(params object[] keyValues)
         {
@@ -161,7 +172,6 @@
               .Where(x => x.B == brandKey)
                  .Select(x => new Tuple<string, string, string, string, int?, int?, string>
                  (
-
                      x.B,
                      x.P.Key,
                      x.H.Key,
@@ -174,15 +184,11 @@
             return og;
         }
 
-
-
-
-    public IEnumerable<Option> GetOptions(int id)
+        public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
            => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-            //.AsNoTracking()
             .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)

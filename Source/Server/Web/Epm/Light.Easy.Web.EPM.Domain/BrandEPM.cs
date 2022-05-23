@@ -29,7 +29,7 @@
         string mainkey;
         string nameOptionAction;
         string nameOptionRule;
-        //string nameHardware;
+        string nameHardware;
         string nameProducts;
         string nameOptionGroup;
 
@@ -41,7 +41,7 @@
             this.mainkey = nameof(Brand);
             this.nameOptionAction = "optionAtions";
             this.nameOptionRule = "optionRules";
-            //this.nameHardware = "hardware";
+            this.nameHardware = "hardware";
             this.nameProducts = "products";
             this.nameOptionGroup = "optionGroup";
         }
@@ -52,23 +52,22 @@
             List<dynamic> og,
             Brand b)
         {
-
             var ord = or
-            .Select(b => new
-            {
-                OptionId = b.Option?.Key,
-                b.TypeId
-            }).ToList();
+                .Select(b => new
+                {
+                    OptionId = b.Option?.Key,
+                    b.TypeId
+                }).ToList();
 
             var oad = oa
-            .Select(b => new
-            {
-                TargetId = b.Target?.Key,
-                b.ActionId
-            }).ToList();
+                .Select(b => new
+                {
+                    TargetId = b.Target?.Key,
+                    b.ActionId
+                }).ToList();
 
             var ogd = og
-               .Select(x => (x as Tuple<string, string, string, string, int?, int?, string>))
+                .Select(x => (x as Tuple<string, string, string, string, int?, int?, string>))
                 .GroupBy(x => new
                 {
                     brand = x.Item1,

@@ -129,12 +129,6 @@
 
             return res;
         }
-
-        [PropertyTree(Path = "ui")]
-        public dynamic Ui { get; set; }
-
-        [PropertyTree(Path = "booking")]
-        public dynamic Booking { get; set; }
     }
 
     /// <summary>
