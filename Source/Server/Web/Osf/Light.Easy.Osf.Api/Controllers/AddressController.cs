@@ -25,13 +25,12 @@
         [HttpGet(GetSearchUrl)] // /address/search?
         public async Task<IActionResult> Search([FromQuery] AddressRequestModel model)
         {
-            var res =  await this.service.GetAddress(model, GetSearchUrl.ToLower());
+            var res = await this.service.GetAddress(model, (Address + PathSeparator + GetSearchUrl).ToLower());
             if (res.Error != null)
             {
                 return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
             return Ok(res);
-  
         }
 
     }
