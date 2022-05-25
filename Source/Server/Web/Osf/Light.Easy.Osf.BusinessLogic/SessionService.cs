@@ -54,11 +54,24 @@
 
         public async Task<ResponseCacheModel> SetSession(string id)
         {
+            string sessionUrl;
+            dynamic sessionHeaders;
+            if (id.Split(":")[1] == Easy.Domain.Common.Enums.ECashType.vodafonAuthToken.ToString())
+            {
+                sessionUrl = this.settings.SessionVodafon.Url;
+                sessionHeaders = this.settings.SessionVodafon.Headers;
+            }
+            else
+            {
+                sessionUrl = this.settings.Session.Url;
+                sessionHeaders = this.settings.Session.Headers;
+            }
+
             var res = await NetHelper.RunClientAsync(new NetRequest
             {
                 Method = HttpMethod.Post,
-                Url = this.settings.Session.Url,
-                Headers = this.settings.Session.Headers,
+                Url = sessionUrl,
+                Headers = sessionHeaders,
                 ContentType = Constants.HttpContentType.ApplicationFormUrlEncoded,
                 Data = this.settings.Session.Data,
             }, client);

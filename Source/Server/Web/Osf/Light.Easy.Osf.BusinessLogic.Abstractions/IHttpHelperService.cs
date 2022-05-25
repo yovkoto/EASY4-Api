@@ -6,6 +6,7 @@
 
     public interface IHttpHelperService
     {
-        Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, object data = null);
+        Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, object data = null,
+            Easy.Domain.Common.Enums.ECashType tokenType = Easy.Domain.Common.Enums.ECashType.awsAuthToken);
     }
 }

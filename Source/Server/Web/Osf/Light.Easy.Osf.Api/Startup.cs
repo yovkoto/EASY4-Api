@@ -42,7 +42,8 @@
                     .AddScoped<IBundleService, BundleService>()
                     .AddScoped<IPcatExService, PcatExService>()
                     .AddScoped<IOsfCustomerService, OsfCustomerService>()
-                    .AddScoped<IOsfBasketService, OsfBasketService>();
+                    .AddScoped<IOsfBasketService, OsfBasketService>()
+                   .AddScoped<IAddressService, AddressService>();
 
             services.Configure<OsfSettings>(this.configuration.GetSection(nameof(OsfSettings)));
 

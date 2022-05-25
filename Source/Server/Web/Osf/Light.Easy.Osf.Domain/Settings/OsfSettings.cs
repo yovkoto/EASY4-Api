@@ -6,11 +6,15 @@
 
         public APIsSettings Session { get; set; }
 
+        public APIsSettings SessionVodafon { get; set; }
+
         public APIsSettings CustomerSearch { get; set; }
 
         public APIsSettings InstalledBase { get; set; }
 
         public APIsSettings PcatExport { get; set; }
+
+        public APIsSettings Address { get; set; }
 
         public override string ToString() => $"Lig: {Lig?.LigUrl}, {Lig?.CallbackUrl}\n" +
             $"Pcat: {PcatExport?.Url}\n" +

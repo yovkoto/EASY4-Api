@@ -9,6 +9,7 @@
         authToken = 0,
         awsAuthToken = 1,
         pcatCategory = 2,
-        pcatVersion = 3
+        pcatVersion = 3,
+        vodafonAuthToken = 4
     }
 }

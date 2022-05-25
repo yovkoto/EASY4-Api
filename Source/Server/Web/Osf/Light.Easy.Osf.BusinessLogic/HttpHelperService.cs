@@ -33,12 +33,13 @@
             this.service = service;
             this.client = client;
             this.httpContextAccessor = httpContextAccessor;
-            this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}:{Easy.Domain.Common.Enums.ECashType.awsAuthToken}";
+            this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, object data)
+        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, object data, Easy.Domain.Common.Enums.ECashType tokeType)
         {
-            var token = await this.service.FindSession(this.uid);
+            var uid = $"{this.uid}:{tokeType}";
+            var token = await this.service.FindSession(uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
