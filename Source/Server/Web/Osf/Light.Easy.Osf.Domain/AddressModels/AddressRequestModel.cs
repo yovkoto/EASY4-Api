@@ -25,5 +25,7 @@
         public string city { get; set; }
 
         public string zip { get; set; }
+
+        public string streetNumber { get; set; }
     }
 }
