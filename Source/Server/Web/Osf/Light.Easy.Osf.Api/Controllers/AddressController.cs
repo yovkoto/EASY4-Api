@@ -37,8 +37,15 @@
 
 
         [HttpGet(GetFileUrl)]
-        public async Task<dynamic> File([FromQuery] AddressRequestModel model)
-          => await this.service.GetCity(model);
-
+        public async Task<IActionResult> File([FromQuery] AddressRequestModel model)
+        {
+            var res = await this.service.GetCity(model);
+            if (res.Error != null)
+            {
+                return StatusCode(res.Error.Status, res.Error.Detail.Text);
+            }
+            return Ok(res);
+        }
+         
     }
 }

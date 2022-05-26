@@ -33,7 +33,7 @@
             => await this.httpHelperService.MakeRequest<AddressResponseModel>(model, settings.Address, sharedUrl,
                 default, Easy.Domain.Common.Enums.ECashType.vodafonAuthToken);
 
-        public async Task<dynamic> GetCity(AddressRequestModel model)
+        public async Task<ApiResponse> GetCity(AddressRequestModel model)
         {
             //  var tmpResult = JObject.Parse(await File.ReadAllTextAsync($"./Data/cities.json"));
             //  var resultObject = tmpResult[0].Values(0).Values<JObject>()
@@ -41,16 +41,18 @@
             //  .Select(x => x).ToArray();
             //// .Select(n => new { Location = n, Context = n.Parent }).ToArray();
             //  return resultObject;
+            ApiResponse apiResponse = new ApiResponse();
             var res = JsonConvert.DeserializeObject<AddressResponseModel>(await File.ReadAllTextAsync($"./Data/cities.json"));
             if (model.city != null)
             {
-                res.cities.Where(x => x.city.StartsWith(model.city)).Select(x => x.city);
+                apiResponse.Data = res.cities.Where(x => x.city.StartsWith(model.city)).Select(x => x).ToList();
             }
             if (model.zip != null)
             {
-                return res.cities.Where(x => x.zip.StartsWith(model.zip)).Select(x => x.city).ToList();
+                apiResponse.Data = res.cities.Where(x => x.zip.StartsWith(model.zip)).Select(x => x).ToList();
             }
-            return null;
+      
+            return apiResponse;
         }
     }
 }
