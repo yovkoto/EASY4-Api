@@ -11,6 +11,7 @@
     public interface IAddressService
     {
         Task<ApiResponse> GetAddress(AddressRequestModel model, string sharedUrl);
+        Task<dynamic> GetCity(AddressRequestModel model);
 
     }
 }

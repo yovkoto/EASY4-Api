@@ -7,8 +7,12 @@
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
     using System.Text;
     using System.Threading.Tasks;
 
@@ -28,6 +32,26 @@
         public async Task<ApiResponse> GetAddress(AddressRequestModel model, string sharedUrl)
             => await this.httpHelperService.MakeRequest<AddressResponseModel>(model, settings.Address, sharedUrl,
                 default, Easy.Domain.Common.Enums.ECashType.vodafonAuthToken);
+
+        public async Task<dynamic> GetCity(AddressRequestModel model)
+        {
+            //  var tmpResult = JObject.Parse(await File.ReadAllTextAsync($"./Data/cities.json"));
+            //  var resultObject = tmpResult[0].Values(0).Values<JObject>()
+            //  .Where(n => n[0].Value<string>().StartsWith(model.city))
+            //  .Select(x => x).ToArray();
+            //// .Select(n => new { Location = n, Context = n.Parent }).ToArray();
+            //  return resultObject;
+            var res = JsonConvert.DeserializeObject<AddressResponseModel>(await File.ReadAllTextAsync($"./Data/cities.json"));
+            if (model.city != null)
+            {
+                res.cities.Where(x => x.city.StartsWith(model.city)).Select(x => x.city);
+            }
+            if (model.zip != null)
+            {
+                return res.cities.Where(x => x.zip.StartsWith(model.zip)).Select(x => x.city).ToList();
+            }
+            return null;
+        }
     }
 }
 

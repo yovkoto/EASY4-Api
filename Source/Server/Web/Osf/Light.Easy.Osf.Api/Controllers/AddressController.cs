@@ -7,12 +7,14 @@
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.AddressModels;
+    using System.IO;
+    using System.Net.Http;
 
     public class AddressController : ApiController
     {
         private const string Address = nameof(Address);
         private const string GetSearchUrl = nameof(Search); //Address + PathSeparator +
-
+        private const string GetFileUrl = nameof(File);
         private readonly IAddressService service;
 
         public AddressController(IAddressService service)
@@ -32,6 +34,11 @@
             }
             return Ok(res);
         }
+
+
+        [HttpGet(GetFileUrl)]
+        public async Task<dynamic> File([FromQuery] AddressRequestModel model)
+          => await this.service.GetCity(model);
 
     }
 }
