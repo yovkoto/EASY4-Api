@@ -25,7 +25,8 @@
 
         //public string Options { get; set; }
         public virtual ICollection<Option> Options { get; set; }
-        //public virtual ICollection<OptionGroupOption> OptionGroupOptions { get; set; }
+
+        public virtual ICollection<OptionGroupOption> OptionGroupOptions { get; set; }
 
         public int? TypeId { get; set; }
 

@@ -101,7 +101,7 @@
             {
                 var optionActions = new List<OptionAction>();
                 var optionRules = new List<OptionRule>();
-                var optionGroup = new List<dynamic>();
+                var optionGroup = await this.GetByKeyOptionGroup(key);
                 var options = this.GetOptions(b.Id).ToList();
 
                 if (options.Count() > 0)
@@ -113,7 +113,6 @@
                         optionRules = this.GetOptionRulesForExport(oIds).ToList();
                     }
                 }
-                optionGroup = this.GetOptionGroup(key).ToList();
                 BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
                 return res.Auto(optionActions, optionRules, optionGroup, b);
             }
@@ -123,8 +122,11 @@
 
         public async Task<dynamic> Export()
         {
+
             var brandDynamic = new List<dynamic>();
             var brands = await this.GetAllProducts();
+            var optionGroups = await this.GetAllOptionsGroup();
+
             foreach (var b in brands)
             {
                 b.ProductHardware = this.mainRepository.GetProductHardware()
@@ -135,8 +137,6 @@
                 {
                     var optionActions = new List<OptionAction>();
                     var optionRules = new List<OptionRule>();
-                    var optionGroup = new List<dynamic>();
-
                     var options = this.GetOptions(b.Id).ToList();
 
                     if (options.Count() > 0)
@@ -148,9 +148,8 @@
                             optionRules = this.GetOptionRulesForExport(oIds).ToList();
                         }
                     }
-                    optionGroup = this.GetOptionGroup(b.Key).ToList();
                     BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
-                    brandDynamic.Add(res.Auto(optionActions, optionRules, optionGroup, b));
+                    brandDynamic.Add(res.Auto(optionActions, optionRules, optionGroups.First(og => og.Id == b.Id), b));
                 }
             }
             return brandDynamic;
@@ -188,56 +187,58 @@
 
         }
 
-
-        public IEnumerable<dynamic> GetOptionGroup(string brandKey)
+        public async Task<IEnumerable<Brand>> GetAllOptionsGroup()
         {
-
-            var og =
-              this.dbContext.OptionGroup
-              .Join(this.dbContext.Brand, x => x.BrandId, b => b.Id, (x, b) => new { G = x, B = b.Key })
-              .GroupJoin(this.dbContext.Option, x => x.G.OptionId, o => o.Id, (x, o) => new { G = x, O = o, B = x.B })
-                  .SelectMany(xo => xo.O.DefaultIfEmpty(), (x, o) => new { G = x.G, O = o, B = x.B })
-              .GroupJoin(this.dbContext.Hardware, x => x.G.G.HardwareId, h => h.Id, (x, h) => new { G = x.G, O = x.O, H = h, B = x.B })
-                  .SelectMany(xh => xh.H.DefaultIfEmpty(), (x, h) => new { G = x.G, O = x.O, H = h, B = x.B })
-              .GroupJoin(this.dbContext.Products, x => x.G.G.ProductId, p => p.Id, (x, p) => new { G = x.G, O = x.O, H = x.H, P = p, B = x.B })
-                  .SelectMany(xp => xp.P.DefaultIfEmpty(), (x, p) => new { G = x.G, O = x.O, H = x.H, P = p, B = x.B })
-
-              .GroupJoin(this.dbContext.OptionGroupOption, x => x.G.G.Id, ogo => ogo.OptionGroupId, (x, ogo) => new { G = x, OGO = ogo, O = x.O, H = x.H, P = x.P, B = x.B })
-                  .SelectMany(xo => xo.OGO.DefaultIfEmpty(), (x, ogo) => new { G = x.G, OGO = ogo, O = x.O, H = x.H, P = x.P, B = x.B })
-              .GroupJoin(this.dbContext.Option, x => x.OGO.OptionId, oo => oo.Id, (x, oo) => new { G = x, OO = oo, O = x.O, H = x.H, P = x.P, B = x.B })
-                  .SelectMany(xo => xo.OO.DefaultIfEmpty(), (x, oo) => new { G = x.G, OO = oo, O = x.O, H = x.H, P = x.P, B = x.B })
-              .Where(x => x.B == brandKey)
-                 .Select(x => new Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>
-                 (
-
-                     x.B,
-                     x.P.Key,
-                     x.H.Key,
-                     x.O.Key,
-                     x.G.G.G.G.BusinesscaseId,
-                     x.G.G.G.G.ActivationTypeId,
-                     x.G.G.G.G.TypeId,
-                     new Tuple<string>(x.OO.Key)
-                  )).ToList();
-
-            return og;
+            var b = this.mainRepository.Query()
+               .Include(x => x.OptionGroups)
+                    .ThenInclude(x => x.Option)
+                .Include(x => x.OptionGroups)
+                    .ThenInclude(x => x.Product)
+                .Include(x => x.OptionGroups)
+                    .ThenInclude(x => x.Hardware)
+                .Include(x => x.OptionGroups)
+                    .ThenInclude(x => x.OptionGroupOptions)
+                    .ThenInclude(x => x.Option)
+                 .AsAsyncEnumerable();
+            return (IEnumerable<Brand>)b;
         }
 
+        public async Task<Brand> GetByKeyOptionGroup(params object[] keyValues)
+        {
+            var b = await this.mainRepository.Query()
+                  .Where(x => x.Key == keyValues[0].ToString())
+              .Include(x => x.OptionGroups)
+                   .ThenInclude(x => x.Option)
+               .Include(x => x.OptionGroups)
+                   .ThenInclude(x => x.Product)
+               .Include(x => x.OptionGroups)
+                   .ThenInclude(x => x.Hardware)
+               .Include(x => x.OptionGroups)
+                   .ThenInclude(x => x.OptionGroupOptions)
+                   .ThenInclude(x => x.Option)
+                .FirstOrDefaultAsync();
+            return b;
+        }
 
-
-
+        //use this only for propertie which is not in brand directly
+        //with no tracking and Include - will take the data faster from db
+        //with tracking will take the current context chenges in Export from first brand query
         public IEnumerable<Option> GetOptions(int id)
-            => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
+            => this.dbContext.Option.Where(x => x.BrandId == id)
+            //.AsNoTracking()
+            .ToList();
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
             => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-                .AsNoTracking()
-                .ToList();
+            .Include(x => x.Option)
+            .AsNoTracking()
+              .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
             => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
-                .AsNoTracking()
-                .ToList();
+            //.Include(x => x.Target)
+            // .AsNoTracking()
+             .ToList();
 
     }
 }

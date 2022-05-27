@@ -37,48 +37,38 @@
         public dynamic Auto(
             List<OptionAction> oa,
             List<OptionRule> or,
-            List<dynamic> og,
+            Brand og,
             Brand b)
         {
 
             var ord = or
             .Select(b => new
             {
-                OptionId = b.Option?.Key,
-                b.TypeId
+                optionId = b.Option?.Key,
+                typeId = b.TypeId
             }).ToList();
 
             var oad = oa
             .Select(b => new
             {
-                TargetId = b.Target?.Key,
-                b.ActionId
+                optionId = b.Option?.Key,
+                targetId = b.Target?.Key,
+                actionId = b.ActionId
             }).ToList();
 
-            var ogd = og
-               .Select(x => (x as Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>))
-                .GroupBy(x => new
-                {
-                    brand = x.Item1,
-                    product = x.Item2,
-                    hardware = x.Item3,
-                    option = x.Item4,
-                    businesscaseId = x.Item5,
-                    ativationType = x.Item6,
-                    typeId = x.Item7
-                })
-               .Select(x => new
-               {
-                   brand = x.Key.brand,
-                   productId = x.Key.product ?? "null",
-                   hardwareId = x.Key.hardware ?? "null",
-                   optionId = x.Key.option ?? "null",
-                   businessCase = x.Key.businesscaseId,
-                   activationType = x.Key.ativationType,
-                   typeId = x.Key.typeId,
-                   options = x.Select(o => o.Rest.Item1)
-               })
-               .ToList();
+            var ogd = og.OptionGroups.GroupBy(x => x.Id)
+            .Select(b => new
+            {
+
+                brand = b.Min(x => x.Brand?.Key),
+                optionId = b.Min(x => x.Option?.Key ?? "null"),
+                productId = b.Min(x => x.Product?.Key ?? "null"),
+                hardwareId = b.Min(x => x.Hardware?.Key ?? "null"),
+                businessCase = b.Min(x => x.BusinesscaseId),
+                activationType = b.Min(x => x.ActivationTypeId),
+                typeId = b.Min(x => x.TypeId),
+                options = b.Min(x => x.OptionGroupOptions?.Select(o => o.Option.Key)).ToList()
+            }).ToList();
 
             var pod = b.Products
                 .GroupBy(x => new
