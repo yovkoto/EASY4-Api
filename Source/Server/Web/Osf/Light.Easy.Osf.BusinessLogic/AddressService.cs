@@ -35,23 +35,22 @@
 
         public async Task<ApiResponse> GetCity(AddressRequestModel model)
         {
-            //  var tmpResult = JObject.Parse(await File.ReadAllTextAsync($"./Data/cities.json"));
-            //  var resultObject = tmpResult[0].Values(0).Values<JObject>()
-            //  .Where(n => n[0].Value<string>().StartsWith(model.city))
-            //  .Select(x => x).ToArray();
-            //// .Select(n => new { Location = n, Context = n.Parent }).ToArray();
-            //  return resultObject;
             ApiResponse apiResponse = new ApiResponse();
             var res = JsonConvert.DeserializeObject<AddressResponseModel>(await File.ReadAllTextAsync($"./Data/cities.json"));
-            if (model.city != null)
+            if (!string.IsNullOrEmpty(model.city))
             {
-                apiResponse.Data = res.cities.Where(x => x.city.StartsWith(model.city)).Select(x => x).ToList();
+                var city = model.city.TrimStart().TrimEnd().ToLower();
+                apiResponse.Data = res.cities.Where(x => x.city
+                    .TrimStart().TrimEnd().ToLower()
+                    .StartsWith(city)).Select(x => x).ToList();
             }
-            if (model.zip != null)
+            if (!string.IsNullOrEmpty(model.zip))
             {
-                apiResponse.Data = res.cities.Where(x => x.zip.StartsWith(model.zip)).Select(x => x).ToList();
+                var zip = model.zip.TrimStart().TrimEnd().ToLower();
+                apiResponse.Data = res.cities.Where(x => x.zip
+                    .TrimStart().TrimEnd().ToLower()
+                    .StartsWith(zip)).Select(x => x).ToList();
             }
-      
             return apiResponse;
         }
     }

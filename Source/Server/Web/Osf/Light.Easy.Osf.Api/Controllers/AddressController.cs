@@ -36,7 +36,7 @@
         }
 
 
-        [HttpGet(GetFileUrl)]
+        [HttpGet(GetFileUrl)] //address/file?city=Gr
         public async Task<IActionResult> File([FromQuery] AddressRequestModel model)
         {
             var res = await this.service.GetCity(model);
@@ -46,6 +46,5 @@
             }
             return Ok(res);
         }
-         
     }
 }
