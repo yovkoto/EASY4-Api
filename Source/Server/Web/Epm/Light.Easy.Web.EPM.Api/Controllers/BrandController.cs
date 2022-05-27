@@ -109,13 +109,13 @@
             return Ok();
         }
 
-        [HttpGet("[action]/{key}")]
+        [HttpGet("[action]/{key}")] //Brand/Export/vf
         public async Task<IActionResult> Export(string key)
         {
             return Ok(await this.brandService.Export(key));
         }
 
-        [HttpGet("[action]")]
+        [HttpGet("[action]")] //Brand/Export
         public async Task<IActionResult> Export()
         {
             return Ok(await this.brandService.Export());
