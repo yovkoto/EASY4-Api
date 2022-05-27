@@ -230,8 +230,8 @@
 
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
             => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-            .Include(x => x.Option)
-            .AsNoTracking()
+            //.Include(x => x.Option)
+            //.AsNoTracking()
               .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
