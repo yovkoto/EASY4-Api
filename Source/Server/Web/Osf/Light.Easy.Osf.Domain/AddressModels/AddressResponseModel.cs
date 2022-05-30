@@ -8,14 +8,15 @@
 
     public class AddressResponseModel : OsfErrorRequestModel
     {
-        public AddressSearch Addresses { get; set; }
-    }
-    public class AddressSearch
-    {
-        public string street { get; set; }
+        public class City
+        {
+            public int id { get; set; }
+            public string zip { get; set; }
+            public string city { get; set; }
+        }
 
-        public string city { get; set; }
+        public List<City> cities { get; set; }
 
-        public string zip { get; set; }
     }
+
 }
