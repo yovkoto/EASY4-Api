@@ -144,7 +144,7 @@
                 return null;
 
             if (bc == EBusinessCase.vvl)
-                return this.Conditions.Where(x => x.RequiresContractRenewal  && x.IncludesHardware == hardware).FirstOrDefault();
+                return this.Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware == hardware).FirstOrDefault();
             else
                 return this.Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware == hardware).FirstOrDefault();
 

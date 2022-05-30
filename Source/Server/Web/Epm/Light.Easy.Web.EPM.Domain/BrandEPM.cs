@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using System;
@@ -20,8 +21,19 @@
         private readonly string nameOptionGroup;
         private readonly string nameMainPropertiesId;
         private readonly string nameMainPropertiesName;
-        public BrandEPM(int brandId, string brandKey, string brandName)
+
+        List<PropertyType> propertyTypes;
+        List<ProductProperty> productProperties;
+
+        public BrandEPM(int brandId, 
+            string brandKey, 
+            string brandName,
+            List<PropertyType> propertyTypes,
+            List<ProductProperty> productProperties)
         {
+            this.propertyTypes = propertyTypes;
+            this.productProperties = productProperties;
+
             this.brandName = brandName;
             this.brandKey = brandKey;
             //for later reading from database or other structura
@@ -40,23 +52,22 @@
             List<dynamic> og,
             Brand b)
         {
-
             var ord = or
-            .Select(b => new
-            {
-                OptionId = b.Option?.Key,
-                b.TypeId
-            }).ToList();
+                .Select(b => new
+                {
+                    OptionId = b.Option?.Key,
+                    b.TypeId
+                }).ToList();
 
             var oad = oa
-            .Select(b => new
-            {
-                TargetId = b.Target?.Key,
-                b.ActionId
-            }).ToList();
+                .Select(b => new
+                {
+                    TargetId = b.Target?.Key,
+                    b.ActionId
+                }).ToList();
 
             var ogd = og
-               .Select(x => (x as Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>))
+                .Select(x => (x as Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>))
                 .GroupBy(x => new
                 {
                     brand = x.Item1,
@@ -70,9 +81,9 @@
                .Select(x => new
                {
                    brand = x.Key.brand,
-                   productId = x.Key.product ?? "null",
-                   hardwareId = x.Key.hardware ?? "null",
-                   optionId = x.Key.option ?? "null",
+                   productId = x.Key.product,
+                   hardwareId = x.Key.hardware,
+                   optionId = x.Key.option,
                    businessCase = x.Key.businesscaseId,
                    activationType = x.Key.ativationType,
                    typeId = x.Key.typeId,
@@ -92,33 +103,34 @@
                              hardwareid = c.HardwareId,
                              hardwareKey = c.Hardware?.Key,
                              mandatority = p.Mandatory,
-                             optiomapsbusnessCase = p.BusinessCaseId,
+                             optiomapsbusinessCase = p.BusinessCaseId,
                          })
-                        .OrderBy(x => x.optiomapsbusnessCase)
+                        .OrderBy(x => x.optiomapsbusinessCase)
                 })
-                .Select(x => new
+                .Select(x => new ProductEPM()
                 {
-                    id = x.Min(p => p?.Key),
-                    name = x.Min(p => p.Name),
-                    catKey = x.Min(c => c.Category?.Key),
-                    familyId = x.Min(f => f.FamilyId),
-                    familySort = x.Min(f => f.Family.Sort),
-                    familyName = x.Min(f => f.Family.Name),
-                    customerType = x.Min(p => p.CustomerTypeId),
-                    age = x.Min(p => p.AgeValidation),
-                    activationFee = x.Min(x => x.ActivationFee),
-                    monthlyFee = x.Min(x => x.MonthlyFee),
-                    businessCases = x.Key.producthardware
-                        .Select(h => h.optiomapsbusnessCase)
-                        .Distinct(),
-                    activationType = x.Min(p => p.ActivationTypeId),
-                    creditDebitType = x.Min(p => p.CreditDebitType),
-                    hardware = x.Key.producthardware
+                    Id = x.Min(p => p?.Key),
+                    Name = x.Min(p => p.Name),
+                    CatKey = x.Min(c => c.Category?.Key),
+                    FamilyId = x.Min(f => f.FamilyId),
+                    FamilySort = x.Min(f => f.Family.Sort),
+                    FamilyName = x.Min(f => f.Family.Name),
+                    CustomerType = x.Min(p => p.CustomerTypeId),
+                    Age = x.Min(p => p.AgeValidation),
+                    ActivationFee = FeeDTO.Create(x.Min(x => x.ActivationFee)),
+                    MonthlyFee = FeeDTO.Create(x.Min(x => x.MonthlyFee)),
+                    BusinessCases = x.Key.producthardware
+                        .Select(h => h.optiomapsbusinessCase)
+                        .Distinct()
+                        .ToList(),
+                    ActivationType = (EActivationType) x.Min(p => p.ActivationTypeId),
+                    CreditDebitType = (ECreditDebitType) x.Min(p => p.CreditDebitType),
+                    Hardware = x.Key.producthardware
                         .GroupBy(h => new
                         {
-                            hardwareid = h.hardwareid,
+                            hardwareId = h.hardwareid,
                             hardwareKey = h.hardwareKey,
-                            optiomapsbusnessCase = h.optiomapsbusnessCase,
+                            optiomapsbusnessCase = h.optiomapsbusinessCase,
                         })
                         .Select(h => new
                         {
@@ -129,9 +141,12 @@
                                 id = o.options?.Key,
                                 m = (Convert.ToInt32(o.mandatority)),
                             }).ToList()
-                        }).ToList()
+                        }).ToList(),
+                    PropertyTypes = this.propertyTypes,
+                    PropertyValues = this.productProperties.Where(y => y.ProductId == x.Min(f => f.Id)).ToList()
                 }).ToList();
 
+            pod.ForEach(x => PropertyTreeJson.Apply(x));
 
             var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;
@@ -139,6 +154,7 @@
             dtoDynamic.Add(this.nameMainKey, null);
             childDynamic.Add(this.nameMainPropertiesId, this.brandKey);
             childDynamic.Add(this.nameMainPropertiesName, this.brandName);
+            childDynamic.Add("nullo", null);
 
             childDynamic.Add(this.nameProducts, pod);
             childDynamic.Add(this.nameOptionAction, oad);

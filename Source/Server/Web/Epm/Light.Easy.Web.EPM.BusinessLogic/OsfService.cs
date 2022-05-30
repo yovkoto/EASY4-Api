@@ -51,6 +51,8 @@
                     HardwareOsfKey = x.H.OsfKey,
                     OptionKey = x.O.Key,
                     OptionOsfKey = x.O.OsfKey,
+                    BusinessCase = x.M.BusinessCase,
+                    ActivationType = x.M.ActivationType
                 }).ToList();
         }
 

@@ -19,6 +19,20 @@
         [PropertyTree(Path = "booking")]
         public dynamic Booking { get; set; }
 
+        public string CatKey { get; set; }
+
+        public int? FamilySort { get; set; }
+
+        public string FamilyName { get; set; }
+
+        public int CustomerType { get; set; }
+
+        public string Age { get; set; }
+
+        public new List<int> BusinessCases { get; set; }
+
+        public new dynamic Hardware { get; set; }
+
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }
 
@@ -102,7 +116,7 @@
             foreach (var p in props)
             {
                 var attr = AttributeHelper.GetPropertyAttribute<ProductEPM, PropertyTreeAttribute>(p.Name);
-                
+
                 p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
             }
 
@@ -130,7 +144,9 @@
             List<ProductProperty> values)
         {
             var children = maps.Where(x => x.ParentId == current.Id).ToList();
+
             var value = values.Where(x => x.PropertyId == current.Id).FirstOrDefault();
+
             if (children.Count > 0)
             {
                 foreach (var c in children)
@@ -152,10 +168,12 @@
             }
             else
             {
-                if (target.ContainsKey(current.Name))
-                    target[current.Name] = value == null ? null : value.Value;
-                else
-                    target.Add(current.Name, value == null ? null : value.Value);
+                //if (target.ContainsKey(current.Name))
+                //    target[current.Name] = value == null ? null : value.Value;
+                //else
+                //    target.Add(current.Name, value == null ? null : value.Value);
+                if(value != null && value.Value != null)
+                    target.Add(current.Name, value.Value);
             }
         }
     }

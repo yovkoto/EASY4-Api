@@ -10,6 +10,13 @@
 
         public FeeDTO() { }
 
+        public static FeeDTO Create(int? value) {
+            if (value.HasValue)
+                return new FeeDTO(value.Value);
+
+            return null;
+        }
+
         public FeeDTO(int value) =>
             this.Price = value;
     }

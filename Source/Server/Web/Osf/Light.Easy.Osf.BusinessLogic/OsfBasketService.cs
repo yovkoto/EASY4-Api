@@ -335,7 +335,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
             foreach (var b in booked)
             {
-                bool first = false, second = false;
+                bool first = false, second = false, third = true;
+                string productId = product.Id;
 
                 if (!product.HasOption(b.productOffering.id.StartsWith("K") ? b.productOffering.id.Substring(1) : b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
                     first = true;
@@ -343,7 +344,10 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (this.ValidateWithEpm(b))
                     second = true;
 
-                if(first && second)
+                if (this.containerCache.OptionMaps.Where(x => x.ProductKey == productId && x.OptionKey == b.id).Count() == 0)
+                    third = false;
+
+                if(first && second && third)
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
             }
         }

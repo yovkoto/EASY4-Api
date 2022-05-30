@@ -109,16 +109,20 @@
             return Ok();
         }
 
-        [HttpGet("[action]/{key}")]
-        public async Task<IActionResult> Export(string key)
-        {
-            return Ok(await this.brandService.Export(key));
-        }
+        //[HttpGet("[action]/{key}")]
+        //public async Task<IActionResult> Export(string key)
+        //{
+        //    return Ok(await this.brandService.Export(key));
+        //}
 
         [HttpGet("[action]")]
         public async Task<IActionResult> Export()
         {
-            return Ok(await this.brandService.Export());
+            var p = await this.brandService.Export();
+
+            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
+
+            return Ok(p);
         }
     }
 }

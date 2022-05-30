@@ -9,6 +9,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BrandService : IBrandService
     {
@@ -21,7 +22,7 @@
             this.mainRepository = mainRepository;
         }
 
-    public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
+        public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
 
         public Task<IEnumerable<Brand>> AddRange(IEnumerable<Brand> entities) => throw new NotSupportedException();
 
@@ -92,40 +93,44 @@
             await this.mainRepository.Update(entity);
         }
 
+        //public async Task<dynamic> Export(string key)
+        //{
+        //    var b = await this.GetByKeyProduct(key);
 
+        //    if (b != null)
+        //    {
+        //        var propertyTypes = this.GetPropertyTypes();
+        //        var productProperties = this.GetPropertyTypes();
+        //        var optionActions = new List<OptionAction>();
+        //        var optionRules = new List<OptionRule>();
+        //        var optionGroup = new List<dynamic>();
+        //        var options = this.GetOptions(b.Id).ToList();
 
-        public async Task<dynamic> Export(string key)
-        {
-            var b = await this.GetByKeyProduct(key);
-            if (b != null)
-            {
-                var optionActions = new List<OptionAction>();
-                var optionRules = new List<OptionRule>();
-                var optionGroup = new List<dynamic>();
-                var options = this.GetOptions(b.Id).ToList();
+        //        if (options.Count() > 0)
+        //        {
+        //            var oIds = options.Select(x => x.Id).ToList();
+        //            if (oIds.Count() > 0)
+        //            {
+        //                optionActions = this.GetOptionsActionsForExport(oIds).ToList();
+        //                optionRules = this.GetOptionRulesForExport(oIds).ToList();
+        //            }
+        //        }
 
-                if (options.Count() > 0)
-                {
-                    var oIds = options.Select(x => x.Id).ToList();
-                    if (oIds.Count() > 0)
-                    {
-                        optionActions = this.GetOptionsActionsForExport(oIds).ToList();
-                        optionRules = this.GetOptionRulesForExport(oIds).ToList();
-                    }
-                }
-                optionGroup = this.GetOptionGroup(key).ToList();
-                BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
-                return res.Auto(optionActions, optionRules, optionGroup, b);
-            }
-            return null;
-        }
+        //        optionGroup = this.GetOptionGroup(key).ToList();
 
+        //        BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
+
+        //        return res.Auto(optionActions, optionRules, optionGroup, b);
+        //    }
+        //    return null;
+        //}
 
         public async Task<dynamic> Export()
         {
             var brandDynamic = new List<dynamic>();
             var brands = await this.GetAllProducts();
-            foreach (var b in brands)
+
+            foreach (var b in brands.Where(x=>x.Key == BrandKeys.Vodafone))
             {
                 b.ProductHardware = this.mainRepository.GetProductHardware()
                     .Include(x => x.Hardware)
@@ -149,7 +154,7 @@
                         }
                     }
                     optionGroup = this.GetOptionGroup(b.Key).ToList();
-                    BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
+                    BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name, this.GetPropertyTypes().ToList(), this.GetProductProperties().ToList());
                     brandDynamic.Add(res.Auto(optionActions, optionRules, optionGroup, b));
                 }
             }
@@ -185,9 +190,7 @@
                    .AsAsyncEnumerable();
 
             return (IEnumerable<Brand>)b;
-
         }
-
 
         public IEnumerable<dynamic> GetOptionGroup(string brandKey)
         {
@@ -223,9 +226,6 @@
             return og;
         }
 
-
-
-
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id).ToList();
 
@@ -239,5 +239,9 @@
                 .AsNoTracking()
                 .ToList();
 
+        public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();
+
+        public IEnumerable<ProductProperty> GetProductProperties(int id = 0)
+            => id == 0 ? this.dbContext.ProductProperty.ToList() : this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
     }
 }
