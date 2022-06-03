@@ -13,10 +13,10 @@
 
     public class ProductEPM : ProductDTO, IWithDynamicProperties
     {
-        [PropertyTree(Path = "ui")]
+        [PropertyTree(Path = "root/product/dynamic/ui")]
         public dynamic Ui { get; set; }
 
-        [PropertyTree(Path = "booking")]
+        [PropertyTree(Path = "root/product/dynamic/ui")]
         public dynamic Booking { get; set; }
 
         public string CatKey { get; set; }
@@ -113,6 +113,9 @@
             var props = target.GetType().GetProperties().Where(
                 prop => Attribute.IsDefined(prop, typeof(PropertyTreeAttribute)));
 
+            var pr = ((ProductEPM)target);
+            System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
+
             foreach (var p in props)
             {
                 var attr = AttributeHelper.GetPropertyAttribute<ProductEPM, PropertyTreeAttribute>(p.Name);
@@ -158,6 +161,8 @@
                     if (cc.Count == 0) // no chidren anymore so add as dummy
                         next.Add(c.Name, null);
 
+                    System.Diagnostics.Trace.WriteLine("add " + c.Name + " by " + c.Id + "->" + current.Id);
+
                     Apply(ref next, c, maps, values);
 
                     if (cc.Count > 0) // has children so add it as object
@@ -172,7 +177,7 @@
                 //    target[current.Name] = value == null ? null : value.Value;
                 //else
                 //    target.Add(current.Name, value == null ? null : value.Value);
-                if(value != null && value.Value != null)
+                if(value != null && value.Value != null && !target.ContainsKey(current.Name))
                     target.Add(current.Name, value.Value);
             }
         }

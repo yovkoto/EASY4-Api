@@ -49,7 +49,7 @@
         public dynamic Auto(
             List<OptionAction> oa,
             List<OptionRule> or,
-            List<dynamic> og,
+            Brand og,
             Brand b)
         {
             var ord = or
@@ -66,30 +66,18 @@
                     b.ActionId
                 }).ToList();
 
-            var ogd = og
-                .Select(x => (x as Tuple<string, string, string, string, int?, int?, int?, Tuple<string>>))
-                .GroupBy(x => new
+            var ogd = og.OptionGroups.GroupBy(x => x.Id)
+                .Select(b => new
                 {
-                    brand = x.Item1,
-                    product = x.Item2,
-                    hardware = x.Item3,
-                    option = x.Item4,
-                    businesscaseId = x.Item5,
-                    ativationType = x.Item6,
-                    typeId = x.Item7
-                })
-               .Select(x => new
-               {
-                   brand = x.Key.brand,
-                   productId = x.Key.product,
-                   hardwareId = x.Key.hardware,
-                   optionId = x.Key.option,
-                   businessCase = x.Key.businesscaseId,
-                   activationType = x.Key.ativationType,
-                   typeId = x.Key.typeId,
-                   options = x.Select(o => o.Rest.Item1)
-               })
-               .ToList();
+                    brand = b.Min(x => x.Brand?.Key),
+                    optionId = b.Min(x => x.Option?.Key),
+                    productId = b.Min(x => x.Product?.Key),
+                    hardwareId = b.Min(x => x.Hardware?.Key),
+                    businessCase = b.Min(x => x.BusinesscaseId),
+                    activationType = b.Min(x => x.ActivationTypeId),
+                    typeId = b.Min(x => x.TypeId),
+                    options = b.Min(x => x.OptionGroupOptions?.Select(o => o.Option.Key)).ToList()
+                }).ToList();
 
             var pod = b.Products
                 .GroupBy(x => new
@@ -154,7 +142,6 @@
             dtoDynamic.Add(this.nameMainKey, null);
             childDynamic.Add(this.nameMainPropertiesId, this.brandKey);
             childDynamic.Add(this.nameMainPropertiesName, this.brandName);
-            childDynamic.Add("nullo", null);
 
             childDynamic.Add(this.nameProducts, pod);
             childDynamic.Add(this.nameOptionAction, oad);

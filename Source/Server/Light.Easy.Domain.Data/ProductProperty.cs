@@ -3,19 +3,48 @@
     using Light.Easy.Domain.Data.Base;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class ProductProperty : PropertyBase
+    public class ProductProperty : PropertyBase, IPropertyObject
     {
         public virtual PropertyType Property { get; set; }
 
         public virtual Product Product { get; set; }
-    }
 
-    public class PropertyBase : BaseEntity<int>
-    {
         public int ProductId { get; set; }
 
+        public int ParentId { get { return this.ProductId; } }
+    }
+
+    public class OptionProperty : PropertyBase, IPropertyObject
+    {
+        public virtual PropertyType Property { get; set; }
+
+        public virtual Option Option { get; set; }
+
+        public int OptionId { get; set; }
+
+        public int ParentId { get { return this.OptionId; } }
+    }
+
+    public class HardwareProperty : PropertyBase, IPropertyObject
+    {
+        public virtual PropertyType Property { get; set; }
+
+        public virtual Hardware Hardware { get; set; }
+
+        public int HardwareId { get; set; }
+
+        public int ParentId { get { return this.HardwareId; } }
+    }
+
+    public abstract class PropertyBase : BaseEntity<int>
+    {
         public int PropertyId { get; set; }
 
         public string Value { get; set; }
+    }
+
+    public interface IPropertyObject
+    {
+        public abstract int ParentId { get; }
     }
 }

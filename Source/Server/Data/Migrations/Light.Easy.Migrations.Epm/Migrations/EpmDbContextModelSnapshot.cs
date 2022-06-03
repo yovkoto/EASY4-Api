@@ -79,6 +79,31 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.ToTable("Hardware", "epm");
                 });
 
+            modelBuilder.Entity("Light.Easy.Domain.Data.HardwareProperty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("HardwareId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HardwareId");
+
+                    b.HasIndex("PropertyId");
+
+                    b.ToTable("HardwareProperty", "epm");
+                });
+
             modelBuilder.Entity("Light.Easy.Domain.Data.Option", b =>
                 {
                     b.Property<int>("Id")
@@ -251,6 +276,31 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.HasIndex("ProductHardwareId");
 
                     b.ToTable("OptionMap", "epm");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionProperty", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("OptionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OptionId");
+
+                    b.HasIndex("PropertyId");
+
+                    b.ToTable("OptionProperty", "epm");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.OptionRule", b =>
@@ -499,6 +549,25 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("Brand");
                 });
 
+            modelBuilder.Entity("Light.Easy.Domain.Data.HardwareProperty", b =>
+                {
+                    b.HasOne("Light.Easy.Domain.Data.Hardware", "Hardware")
+                        .WithMany("Properties")
+                        .HasForeignKey("HardwareId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Domain.Data.PropertyType", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hardware");
+
+                    b.Navigation("Property");
+                });
+
             modelBuilder.Entity("Light.Easy.Domain.Data.Option", b =>
                 {
                     b.HasOne("Light.Easy.Domain.Data.Brand", "Brand")
@@ -551,7 +620,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
             modelBuilder.Entity("Light.Easy.Domain.Data.OptionGroup", b =>
                 {
                     b.HasOne("Light.Easy.Domain.Data.Brand", "Brand")
-                        .WithMany()
+                        .WithMany("OptionGroups")
                         .HasForeignKey("BrandId");
 
                     b.HasOne("Light.Easy.Domain.Data.Hardware", "Hardware")
@@ -578,7 +647,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
             modelBuilder.Entity("Light.Easy.Domain.Data.OptionGroupOption", b =>
                 {
                     b.HasOne("Light.Easy.Domain.Data.OptionGroup", "OptionGroup")
-                        .WithMany()
+                        .WithMany("OptionGroupOptions")
                         .HasForeignKey("OptionGroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -611,6 +680,25 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("Option");
 
                     b.Navigation("ProductHardware");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionProperty", b =>
+                {
+                    b.HasOne("Light.Easy.Domain.Data.Option", "Option")
+                        .WithMany("Properties")
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Domain.Data.PropertyType", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Option");
+
+                    b.Navigation("Property");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.OptionRule", b =>
@@ -706,9 +794,16 @@ namespace Light.Easy.Migrations.Epm.Migrations
                 {
                     b.Navigation("Hardware");
 
+                    b.Navigation("OptionGroups");
+
                     b.Navigation("Options");
 
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.Hardware", b =>
+                {
+                    b.Navigation("Properties");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.Option", b =>
@@ -722,6 +817,13 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Navigation("OptionRules");
 
                     b.Navigation("OptionTargetActions");
+
+                    b.Navigation("Properties");
+                });
+
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionGroup", b =>
+                {
+                    b.Navigation("OptionGroupOptions");
                 });
 
             modelBuilder.Entity("Light.Easy.Domain.Data.Product", b =>

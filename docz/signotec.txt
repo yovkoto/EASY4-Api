@@ -8,15 +8,16 @@ developer
 !!As2345
 
 1. post: /rest/instancetoken
-ZB0XsH4VtOF3SkQnqZviTbYej3RVmzhoExZdfo02cPvv14VhmCiKyTGhYZmUh16sD7kU6f5oN6iXv9UpUgzkAaoopg8compWWAqGX3peYMomYZEvX2OjTJwe2w9Nh9JslL9IGo7RbqLh3T3c4Jvl605KENxKsTH7bDX6S3GlEYL0WlguGrUkr6qMwAkThgEI039iPegcVDKHxl4Ke55p6sEbq4gmILEtIocHrc61mpERdpAtkNCiEmUQTMV42a6
+C46i9iCAYwABw8eaHf0WIS4GPmgG1h8i5I8as9dKqkmE15pRg839SJhI9Ga3LUdfNvcvxBkiqfRGa7n2SAxQJs85bmyCQEMJTGccQIpYIdaSxBsQvd49GF3pGuEqW0FmltyvzAYFp9TBL75QfFkW7bpkdgmVex1yCztmLPzwk04B2pbGt36tXD3fOXSswRkqKGbFYbTwUO3h7fdWWz2mfrovPR0fz4cGe8qUm8kkmPIkNxzvQeB3nWa1NZp23xH
 
 authorization: bearer
 
 2. post: /documents
 multipart = document
+18
 
 3. post: /viewer
-6vJyQdKX7zv9A4A7
+ADctJKHCT6IKkoXm
 
 4. put /viewer/{}/document
 https://aok.tradelight.net/signoSignUniversal/rest/viewer/6vJyQdKX7zv9A4A7/document
@@ -24,7 +25,7 @@ PAoYmmRIgJAIpjIO
 documentid = XX as urlencoded
 
 5. get /viewer/configuration
-https://aok.tradelight.net/signoSignUniversal/rest/viewer/6vJyQdKX7zv9A4A7/configuration
+https://aok.tradelight.net/signoSignUniversal/rest/viewer/4AibQAaGO1QujYVt/configuration
 
 6. patch /viewer/configuration
 

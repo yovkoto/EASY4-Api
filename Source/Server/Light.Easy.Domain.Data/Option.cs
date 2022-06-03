@@ -32,6 +32,8 @@
 
         public IEnumerable<string> Excludes { get; set; }
 
+        public ICollection<OptionProperty> Properties { get; set; }
+
         public override int GetHashCode() => this.Id;
     }
 }
