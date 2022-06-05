@@ -518,6 +518,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Type")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("PropertyType", "epm");

@@ -3,17 +3,15 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Dynamic;
     using System.Linq;
     using System.Text;
 
-    public class BrandEPM
+    public class BrandEPM 
     {
-
-        private readonly string brandName;
-        private readonly string brandKey;
         private readonly string nameMainKey;
         private readonly string nameOptionAction;
         private readonly string nameOptionRule;
@@ -22,20 +20,17 @@
         private readonly string nameMainPropertiesId;
         private readonly string nameMainPropertiesName;
 
-        List<PropertyType> propertyTypes;
-        List<ProductProperty> productProperties;
+        private Brand brand;
 
-        public BrandEPM(int brandId, 
-            string brandKey, 
-            string brandName,
-            List<PropertyType> propertyTypes,
-            List<ProductProperty> productProperties)
+        [JsonIgnore]
+        public List<PropertyType> PropertyTypes { get; set; }
+
+        [JsonIgnore]
+        public Dictionary<Type, List<IPropertyObject>> Properties { get; set; }
+
+        public BrandEPM(Brand brand)
         {
-            this.propertyTypes = propertyTypes;
-            this.productProperties = productProperties;
-
-            this.brandName = brandName;
-            this.brandKey = brandKey;
+            this.brand = brand;
             //for later reading from database or other structura
             this.nameMainKey = "brand";
             this.nameOptionAction = "optionAtions";
@@ -48,9 +43,7 @@
 
         public dynamic Auto(
             List<OptionAction> oa,
-            List<OptionRule> or,
-            Brand og,
-            Brand b)
+            List<OptionRule> or)
         {
             var ord = or
                 .Select(b => new
@@ -66,7 +59,7 @@
                     b.ActionId
                 }).ToList();
 
-            var ogd = og.OptionGroups.GroupBy(x => x.Id)
+            var ogd = brand.OptionGroups.GroupBy(x => x.Id)
                 .Select(b => new
                 {
                     brand = b.Min(x => x.Brand?.Key),
@@ -79,7 +72,7 @@
                     options = b.Min(x => x.OptionGroupOptions?.Select(o => o.Option.Key)).ToList()
                 }).ToList();
 
-            var pod = b.Products
+            var pod = brand.Products
                 .GroupBy(x => new
                 {
                     productId = x.Id,
@@ -130,9 +123,13 @@
                                 m = (Convert.ToInt32(o.mandatority)),
                             }).ToList()
                         }).ToList(),
-                    PropertyTypes = this.propertyTypes,
-                    PropertyValues = this.productProperties.Where(y => y.ProductId == x.Min(f => f.Id)).ToList()
+                    PropertyTypes = this.PropertyTypes,
+                    PropertyValues = this.Properties[typeof(ProductProperty)].Where(y => y.ParentId == x.Min(f => f.Id)).ToList()
                 }).ToList();
+
+            var op = this.brand.Options
+                .Select(x => new { })
+                .ToList();
 
             pod.ForEach(x => PropertyTreeJson.Apply(x));
 
@@ -140,8 +137,8 @@
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;
 
             dtoDynamic.Add(this.nameMainKey, null);
-            childDynamic.Add(this.nameMainPropertiesId, this.brandKey);
-            childDynamic.Add(this.nameMainPropertiesName, this.brandName);
+            childDynamic.Add(this.nameMainPropertiesId, this.brand.Key);
+            childDynamic.Add(this.nameMainPropertiesName, this.brand.Name);
 
             childDynamic.Add(this.nameProducts, pod);
             childDynamic.Add(this.nameOptionAction, oad);

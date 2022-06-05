@@ -34,6 +34,8 @@
         public DbSet<OptionMap> OptionMap { get; set; }
         public DbSet<OsfPropertyMap> OsfPropertyMaps { get; set; }
         public DbSet<ProductProperty> ProductProperty { get; set; }
+        public DbSet<OptionProperty> OptionProperty { get; set; }
+        public DbSet<HardwareProperty> HardwareProperty { get; set; }
         public DbSet<PropertyType> PropertyType { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductFamily> ProductFamily { get; set; }

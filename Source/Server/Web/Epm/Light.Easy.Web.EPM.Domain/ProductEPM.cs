@@ -37,7 +37,7 @@
         public List<PropertyType> PropertyTypes { get; set; }
 
         [JsonIgnore]
-        public List<ProductProperty> PropertyValues { get; set; }
+        public List<IPropertyObject> PropertyValues { get; set; }
 
         public ProductEPM() {
         }
@@ -98,7 +98,7 @@
     {
         List<PropertyType> PropertyTypes { get; set; }
 
-        List<ProductProperty> PropertyValues { get; set; }
+        List<IPropertyObject> PropertyValues { get; set; }
     }
 
     public class PropertyTreeAttribute : Attribute
@@ -144,7 +144,7 @@
             ref IDictionary<string, object> target,
             PropertyType current,
             List<PropertyType> maps,
-            List<ProductProperty> values)
+            List<IPropertyObject> values)
         {
             var children = maps.Where(x => x.ParentId == current.Id).ToList();
 

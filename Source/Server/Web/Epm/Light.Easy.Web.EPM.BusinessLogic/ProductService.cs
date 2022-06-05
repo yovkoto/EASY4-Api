@@ -69,24 +69,6 @@
             await this.mainRepository.Update(entity);
         }
 
-        public async Task<ProductEPM> Export(string id)
-        {
-            var o = await this.GetByKey(id);
-            var p = MappingProfile.MapperInstance.Map<ProductDTO>(o);
-            var pt = (List<PropertyType>)this.GetPropertyTypes();
-            var pv = (List<ProductProperty>)this.GetProductProperties(o.Id);
-
-            var res = MappingProfile.MapperInstance
-                        .Map(o, new ProductEPM());
-            res.PropertyTypes = pt;
-            res.PropertyValues = pv;
-            //var converter = new ProductJsonConverter(typeof(ProductEPM));
-            //var s = JsonConvert.SerializeObject(res, Formatting.Indented, converter);
-
-            //return res.Auto(pt, pv.Where(x => x.ProductId == o.Id).ToList());
-            return (ProductEPM) PropertyTreeJson.Apply(res);
-        }
-
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();
 
         public IEnumerable<ProductProperty> GetProductProperties(int id) 

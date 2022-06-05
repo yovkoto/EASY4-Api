@@ -46,5 +46,9 @@
     public interface IPropertyObject
     {
         public abstract int ParentId { get; }
+
+        public int PropertyId { get; set; }
+
+        public string Value { get; set; }
     }
 }

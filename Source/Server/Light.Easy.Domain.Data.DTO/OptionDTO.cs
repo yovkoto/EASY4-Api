@@ -20,13 +20,13 @@
 
         public IEnumerable<string> excludes { get; set; }
 
-        public EBusinessCase businessCase { get; set; }
+        public EBusinessCase BusinessCase { get; set; }
 
-        public IEnumerable<OptionDTO> children { get; set; } = new List<OptionDTO>();
+        public IEnumerable<OptionDTO> Children { get; set; } = new List<OptionDTO>();
 
-        public bool mandatory { get; set; }
+        public bool Mandatory { get; set; }
 
-        public bool available { get; set; }
+        public bool Available { get; set; }
 
         public bool Cancelable { get; set; }
 

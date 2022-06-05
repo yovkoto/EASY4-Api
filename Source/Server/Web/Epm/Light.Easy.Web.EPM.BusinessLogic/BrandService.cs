@@ -127,10 +127,11 @@
 
         public async Task<dynamic> Export()
         {
-
             var brandDynamic = new List<dynamic>();
-            var brands = await this.GetAllProducts();
-            var optionGroups = await this.GetAllOptionsGroup();
+            var brands = this.GetAllBrands();
+            var brandOptionGroups = await this.GetAllOptionsGroup();
+            var propertyTypes = this.GetPropertyTypes().ToList();
+            var properties = this.GetObjectProperties();
 
             foreach (var b in brands)
             {
@@ -153,10 +154,19 @@
                             optionRules = this.GetOptionRulesForExport(oIds).ToList();
                         }
                     }
-                    BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name, this.GetPropertyTypes().ToList(), this.GetProductProperties().ToList());
-                    brandDynamic.Add(res.Auto(optionActions, optionRules, optionGroups.First(og => og.Id == b.Id), b));
+
+                    b.OptionGroups = brandOptionGroups.First(og => og.Id == b.Id).OptionGroups;
+
+                    BrandEPM res = new BrandEPM(b)
+                    {
+                        PropertyTypes = propertyTypes,
+                        Properties = properties
+                    };
+
+                    brandDynamic.Add(res.Auto(optionActions, optionRules));
                 }
             }
+
             return brandDynamic;
         }
 
@@ -177,7 +187,7 @@
             return b;
         }
 
-        public async Task<IEnumerable<Brand>> GetAllProducts()
+        public IEnumerable<Brand> GetAllBrands()
         {
             var b =
             this.mainRepository.Query()
@@ -246,7 +256,15 @@
 
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();
 
-        public IEnumerable<ProductProperty> GetProductProperties(int id = 0)
-            => id == 0 ? this.dbContext.ProductProperty.ToList() : this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
+        public Dictionary<Type, List<IPropertyObject>> GetObjectProperties()
+        {
+            Dictionary<Type, List<IPropertyObject>> res = new Dictionary<Type, List<IPropertyObject>>();
+
+            res.Add(typeof(ProductProperty), this.dbContext.ProductProperty.Select(x => (IPropertyObject)x).ToList());
+            res.Add(typeof(OptionProperty), this.dbContext.OptionProperty.Select(x => (IPropertyObject)x).ToList());
+            res.Add(typeof(HardwareProperty), this.dbContext.HardwareProperty.Select(x => (IPropertyObject)x).ToList());
+
+            return res;
+        }
     }
 }

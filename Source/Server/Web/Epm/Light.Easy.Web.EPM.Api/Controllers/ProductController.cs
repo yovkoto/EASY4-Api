@@ -67,12 +67,5 @@
 
             return Ok();
         }
-
-        [HttpGet("[action]/{id}")]
-        public async Task<IActionResult> Export(string id)
-        {
-            var p = await this.productService.Export(id);
-            return Ok(p);
-        }
     }
 }

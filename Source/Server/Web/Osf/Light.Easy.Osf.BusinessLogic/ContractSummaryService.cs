@@ -968,9 +968,9 @@
                         });
                     }
 
-                    if (o.children != null && o.children.Count() > 0)
+                    if (o.Children != null && o.Children.Count() > 0)
                     {
-                        this.ApplySelection(type, product, o.children);
+                        this.ApplySelection(type, product, o.Children);
                     }
                 }
             }
