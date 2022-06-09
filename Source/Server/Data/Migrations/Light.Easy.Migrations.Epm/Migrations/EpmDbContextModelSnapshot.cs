@@ -526,7 +526,7 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.ToTable("PropertyType", "epm");
                 });
 
-            modelBuilder.Entity("OptionOptionGroup", b =>
+            modelBuilder.Entity("Light.Easy.Domain.Data.OptionOptionGroup", b =>
                 {
                     b.Property<int>("OptionGroupsId")
                         .HasColumnType("int");
@@ -534,9 +534,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("OptionsId")
                         .HasColumnType("int");
 
-                    b.HasKey("OptionGroupsId", "OptionsId");
+                    b.HasKey("OptionGroupId", "OptionsId");
 
-                    b.HasIndex("OptionsId");
+                    b.HasIndex("OptionId");
 
                     b.ToTable("OptionOptionGroup");
                 });

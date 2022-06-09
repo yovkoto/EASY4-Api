@@ -3,9 +3,12 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
 
     public interface IBrandRepository : IReadWriteRepository<Brand>
     {
+        List<Hardware> GetHardware(int brandId);
+
         DbSet<ProductHardware> GetProductHardware();
 
         DbSet<OptionMap> GetMaps();

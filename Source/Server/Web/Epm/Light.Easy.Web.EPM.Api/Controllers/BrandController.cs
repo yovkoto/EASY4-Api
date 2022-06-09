@@ -120,7 +120,7 @@
         {
             var p = await this.brandService.Export();
 
-            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
+           return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
 
             return Ok(p);
         }

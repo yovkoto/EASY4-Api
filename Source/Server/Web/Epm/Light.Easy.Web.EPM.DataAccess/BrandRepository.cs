@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
     using Light.Easy.Domain.Data;
+    using System.Linq;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
 
     public class BrandRepository : EntityFrameworkReadWriteRepository<Brand, DbContext>, IBrandRepository
     {
@@ -12,6 +14,8 @@
         public BrandRepository(EpmDbContext dbContext) : base() => this.dbContext = dbContext;
 
         public DbSet<ProductHardware> GetProductHardware() => this.GetDbContext().Set<ProductHardware>();
+
+        public List<Hardware> GetHardware(int brandId) => this.GetDbContext().Set<Hardware>().Where(x=>x.BrandId == brandId).ToList();
 
         public DbSet<OptionMap> GetMaps() => this.GetDbContext().Set<OptionMap>();
 

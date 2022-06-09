@@ -16,6 +16,10 @@
 
         public static string DefaultListSeparator = ";";
 
+        public static string DefaultParentSeparator = ".";
+
+        public static string DefaultUrlSeparator = "/";
+
         public static int DefaultCacheLifetime = 30;
 
         /// <summary>

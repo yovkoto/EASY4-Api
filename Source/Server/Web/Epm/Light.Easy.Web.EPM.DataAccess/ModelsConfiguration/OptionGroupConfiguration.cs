@@ -13,7 +13,6 @@
         {
             builder.ToTable(nameof(OptionGroup), Brand.Schema);
 
-
             builder.HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
@@ -24,8 +23,11 @@
             builder.HasOne(x => x.Hardware);
             builder.HasOne(x => x.Brand);
 
-            builder.HasMany(s => s.Options)
-           .WithMany(c => c.OptionGroups);
+            //builder.HasMany(s => s.Options)
+            //        .WithMany(c => c.OptionGroups);
+
+            builder.HasMany(s => s.OptionOptionGroups)
+                    .WithOne(c => c.OptionGroup);
         }
     }
 }

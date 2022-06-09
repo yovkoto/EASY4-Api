@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class OptionGroupOption
+    public class OptionOptionGroup
     {
         public virtual OptionGroup OptionGroup { get; set; }
         public int OptionGroupId { get; set; }

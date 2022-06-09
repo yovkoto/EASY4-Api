@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
-    public class ConfigDTO
-    {
-        public ProductFamilyDTO Family { get; set; }
-        public ProductUIDTO UI { get; set; }
-    }
+    //public class ConfigDTO
+    //{
+    //    public ProductFamilyDTO Family { get; set; }
+    //    public ProductUIDTO UI { get; set; }
+    //}
 
     public class ProductFamilyDTO
     {

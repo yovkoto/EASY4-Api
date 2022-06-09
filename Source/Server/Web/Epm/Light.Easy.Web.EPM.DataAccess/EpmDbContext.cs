@@ -42,7 +42,7 @@
         public DbSet<ProductCategory> ProductCategory { get; set; }
         public DbSet<ProductHardware> ProductHardware { get; set; }
         public DbSet<OptionGroup> OptionGroup { get; set; }
-        public DbSet<OptionGroupOption> OptionGroupOption { get; set; }
+        public DbSet<OptionOptionGroup> OptionOptionGroup { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(EpmDbContext).Assembly);

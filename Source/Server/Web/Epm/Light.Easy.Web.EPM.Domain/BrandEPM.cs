@@ -33,7 +33,7 @@
             this.brand = brand;
             //for later reading from database or other structura
             this.nameMainKey = "brand";
-            this.nameOptionAction = "optionAtions";
+            this.nameOptionAction = "optionActions";
             this.nameOptionRule = "optionRules";
             this.nameProducts = "products";
             this.nameOptionGroup = "optionGroup";
@@ -69,7 +69,7 @@
                     businessCase = b.Min(x => x.BusinesscaseId),
                     activationType = b.Min(x => x.ActivationTypeId),
                     typeId = b.Min(x => x.TypeId),
-                    options = b.Min(x => x.OptionGroupOptions?.Select(o => o.Option.Key)).ToList()
+                    options = b.Min(x => x.OptionOptionGroups?.Select(o => o.Option.Key)).ToList()
                 }).ToList();
 
             var pod = brand.Products
@@ -77,7 +77,7 @@
                 {
                     productId = x.Id,
                     familyId = x.FamilyId,
-                    producthardware = x.ProductHardware
+                    productHardware = x.ProductHardware
                          .SelectMany(c => c.OptionMaps, (c, p) => new
                          {
                              options = p.Option,
@@ -93,20 +93,20 @@
                     Id = x.Min(p => p?.Key),
                     Name = x.Min(p => p.Name),
                     CatKey = x.Min(c => c.Category?.Key),
-                    FamilyId = x.Min(f => f.FamilyId),
+                    //FamilyId = x.Min(f => f.FamilyId),
                     FamilySort = x.Min(f => f.Family.Sort),
                     FamilyName = x.Min(f => f.Family.Name),
                     CustomerType = x.Min(p => p.CustomerTypeId),
                     Age = x.Min(p => p.AgeValidation),
                     ActivationFee = FeeDTO.Create(x.Min(x => x.ActivationFee)),
                     MonthlyFee = FeeDTO.Create(x.Min(x => x.MonthlyFee)),
-                    BusinessCases = x.Key.producthardware
+                    BusinessCases = x.Key.productHardware
                         .Select(h => h.optiomapsbusinessCase)
                         .Distinct()
                         .ToList(),
                     ActivationType = (EActivationType) x.Min(p => p.ActivationTypeId),
                     CreditDebitType = (ECreditDebitType) x.Min(p => p.CreditDebitType),
-                    Hardware = x.Key.producthardware
+                    Hardware = x.Key.productHardware
                         .GroupBy(h => new
                         {
                             hardwareId = h.hardwareid,
@@ -127,11 +127,29 @@
                     PropertyValues = this.Properties[typeof(ProductProperty)].Where(y => y.ParentId == x.Min(f => f.Id)).ToList()
                 }).ToList();
 
-            var op = this.brand.Options
-                .Select(x => new { })
+            List<OptionEPM> options = this.brand.Options
+                .Select(x => new OptionEPM() { 
+                    Id = x.Key,
+                    Name = x.Name,
+                    PropertyTypes = this.PropertyTypes,
+                    PropertyValues = this.Properties[typeof(OptionProperty)].Where(y => y.ParentId == x.Id).ToList()
+                })
                 .ToList();
 
+            var hardware = this.brand.Hardware
+                .Select(x => new HardwareEPM()
+                {
+                    Id = x.Key,
+                    Name = x.Name,
+                    PropertyTypes = this.PropertyTypes,
+                    PropertyValues = this.Properties[typeof(HardwareProperty)].Where(y => y.ParentId == x.Id).ToList()
+                })
+                .ToList();
+
+
             pod.ForEach(x => PropertyTreeJson.Apply(x));
+            options.ForEach(x => PropertyTreeJson.Apply(x));
+            hardware.ForEach(x => PropertyTreeJson.Apply(x));
 
             var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;
@@ -141,12 +159,15 @@
             childDynamic.Add(this.nameMainPropertiesName, this.brand.Name);
 
             childDynamic.Add(this.nameProducts, pod);
+            childDynamic.Add("options", options);
+            childDynamic.Add("hardware", hardware);
             childDynamic.Add(this.nameOptionAction, oad);
             childDynamic.Add(this.nameOptionRule, ord);
             childDynamic.Add(this.nameOptionGroup, ogd);
+            //childDynamic.Add(this.nameOptionGroup, ogd);
 
-            dtoDynamic[this.nameMainKey] = childDynamic;
-            return dtoDynamic;
+            //dtoDynamic[this.nameMainKey] = childDynamic;
+            return childDynamic;
         }
     }
 }

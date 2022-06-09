@@ -2,14 +2,14 @@
 {
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Text;
-    using System.Text.Json.Serialization;
 
-    public class OptionEPM : OptionDTO, IWithDynamicProperties
+    public class OptionEPM : BaseEpmModel, IWithDynamicProperties
     {
-        [PropertyTree(Path = "root/product/dynamic/ui")]
+        [PropertyTree(Path = "root/option/ui")]
         public dynamic Ui { get; set; }
 
         [JsonIgnore]

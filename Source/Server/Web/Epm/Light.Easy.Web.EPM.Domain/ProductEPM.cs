@@ -10,13 +10,15 @@
     using Newtonsoft.Json;
     using Light.Easy.Domain.Common.Utils;
     using Newtonsoft.Json.Linq;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
 
-    public class ProductEPM : ProductDTO, IWithDynamicProperties
+    public class ProductEPM : BaseEpmModel, IWithDynamicProperties
     {
-        [PropertyTree(Path = "root/product/dynamic/ui")]
+        [PropertyTree(Path = "root/product/ui")]
         public dynamic Ui { get; set; }
 
-        [PropertyTree(Path = "root/product/dynamic/ui")]
+        [PropertyTree(Path = "root/product/ordering")]
         public dynamic Booking { get; set; }
 
         public string CatKey { get; set; }
@@ -29,9 +31,17 @@
 
         public string Age { get; set; }
 
-        public new List<int> BusinessCases { get; set; }
+        public List<int> BusinessCases { get; set; }
 
-        public new dynamic Hardware { get; set; }
+        public FeeDTO ActivationFee { get; set; }
+
+        public FeeDTO MonthlyFee { get; set; }
+
+        public EActivationType ActivationType { get; set; }
+
+        public ECreditDebitType CreditDebitType { get; set; }
+
+        public dynamic Hardware { get; set; }
 
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }
@@ -113,12 +123,19 @@
             var props = target.GetType().GetProperties().Where(
                 prop => Attribute.IsDefined(prop, typeof(PropertyTreeAttribute)));
 
-            var pr = ((ProductEPM)target);
-            System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
+            //var pr = ((ProductEPM)target);
+            //System.Diagnostics.Trace.WriteLine("Apply " + pr.Id + "+++++++++++++++++++++++++++++++++++++++++++++++");
 
             foreach (var p in props)
             {
-                var attr = AttributeHelper.GetPropertyAttribute<ProductEPM, PropertyTreeAttribute>(p.Name);
+                PropertyTreeAttribute attr = null;
+
+                if(target.GetType() == typeof(ProductEPM))
+                    attr = AttributeHelper.GetPropertyAttribute<ProductEPM, PropertyTreeAttribute>(p.Name);
+                else if (target.GetType() == typeof(OptionEPM))
+                    attr = AttributeHelper.GetPropertyAttribute<OptionEPM, PropertyTreeAttribute>(p.Name);
+                else if (target.GetType() == typeof(HardwareEPM))
+                    attr = AttributeHelper.GetPropertyAttribute<HardwareEPM, PropertyTreeAttribute>(p.Name);
 
                 p.SetValue(target, Auto(target as IWithDynamicProperties, attr.Path));
             }
@@ -128,7 +145,7 @@
 
         static dynamic Auto(IWithDynamicProperties item, string path)
         {
-            var dyn = item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).FirstOrDefault();
+            var dyn = PropertyTreeJson.FindType(item.PropertyTypes, item.PropertyTypes, path); //item.PropertyTypes.Where(x => x.Name.ToLower() == path.ToLower()).FirstOrDefault();
 
             if (dyn == null)
                 return null;
@@ -138,6 +155,21 @@
             Apply(ref d, dyn, item.PropertyTypes, item.PropertyValues);
 
             return d;
+        }
+
+        private static PropertyType FindType(List<PropertyType> all, List<PropertyType> props, string path)
+        {
+            var sa = path.Split(Defaults.DefaultUrlSeparator[0]).ToList();
+
+            var first = props.Where(x => x.Name.ToLower() == sa[0].ToLower()).FirstOrDefault();
+
+            if (sa.Count == 1)
+                return first;
+            else
+            {
+                var next = all.Where(x => x.ParentId == first.Id).ToList();
+                return PropertyTreeJson.FindType(all, next, string.Join(Defaults.DefaultUrlSeparator, sa.Skip(1)));
+            }
         }
 
         private static void Apply(

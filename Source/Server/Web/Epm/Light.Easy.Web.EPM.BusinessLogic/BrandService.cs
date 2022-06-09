@@ -125,7 +125,7 @@
         //    return null;
         //}
 
-        public async Task<dynamic> Export()
+        public async Task<List<dynamic>> Export()
         {
             var brandDynamic = new List<dynamic>();
             var brands = this.GetAllBrands();
@@ -139,15 +139,18 @@
                     .Include(x => x.Hardware)
                     .ToList();
 
+                if(b.Hardware == null)
+                    b.Hardware = this.mainRepository.GetHardware(b.Id);
+
                 if (b != null)
                 {
                     var optionActions = new List<OptionAction>();
                     var optionRules = new List<OptionRule>();
-                    var options = this.GetOptions(b.Id).ToList();
+                    b.Options = this.GetOptions(b.Id).ToList();
 
-                    if (options.Count() > 0)
+                    if (b.Options.Count() > 0)
                     {
-                        var oIds = options.Select(x => x.Id).ToList();
+                        var oIds = b.Options.Select(x => x.Id).ToList();
                         if (oIds.Count() > 0)
                         {
                             optionActions = this.GetOptionsActionsForExport(oIds).ToList();
@@ -189,8 +192,8 @@
 
         public IEnumerable<Brand> GetAllBrands()
         {
-            var b =
-            this.mainRepository.Query()
+            var b = this.mainRepository.Query()
+               //.Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
                .Include(x => x.Products)
                    .ThenInclude(x => x.ProductHardware)
@@ -211,7 +214,7 @@
                 .Include(x => x.OptionGroups)
                     .ThenInclude(x => x.Hardware)
                 .Include(x => x.OptionGroups)
-                    .ThenInclude(x => x.OptionGroupOptions)
+                    .ThenInclude(x => x.OptionOptionGroups)
                     .ThenInclude(x => x.Option)
                  .AsAsyncEnumerable();
             return (IEnumerable<Brand>)b;
@@ -228,7 +231,7 @@
                .Include(x => x.OptionGroups)
                    .ThenInclude(x => x.Hardware)
                .Include(x => x.OptionGroups)
-                   .ThenInclude(x => x.OptionGroupOptions)
+                   .ThenInclude(x => x.OptionOptionGroups)
                    .ThenInclude(x => x.Option)
                 .FirstOrDefaultAsync();
             return b;

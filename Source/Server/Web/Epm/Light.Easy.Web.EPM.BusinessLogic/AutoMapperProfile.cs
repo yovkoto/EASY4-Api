@@ -14,9 +14,9 @@
             this.CreateMap<ProductCategory, ProductCategoryDTO>();
 
             this.CreateMap<Product, ProductDTO>()
-                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
                 //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-                .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
+                //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
 
             this.CreateMap<Option, OptionDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
@@ -43,9 +43,9 @@
 
 
             this.CreateMap<Product, ProductEPM>()
-                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
                 //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-                .ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
+                //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
         }
     }
 }
