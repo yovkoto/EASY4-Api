@@ -14,9 +14,9 @@
     public class LogController : ControllerBase
     {
         private readonly ILogJournalService logJournalService;
-        private readonly ILogWebRequestService logWebRequestService;
+        private readonly ILogWebRequestRepository logWebRequestService;
 
-        public LogController(ILogJournalService logJournalService, ILogWebRequestService logWebRequestService)
+        public LogController(ILogJournalService logJournalService, ILogWebRequestRepository logWebRequestService)
         {
             this.logJournalService = logJournalService;
             this.logWebRequestService = logWebRequestService;
