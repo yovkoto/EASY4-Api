@@ -98,8 +98,8 @@
                     FamilyName = x.Min(f => f.Family.Name),
                     CustomerType = x.Min(p => p.CustomerTypeId),
                     Age = x.Min(p => p.AgeValidation),
-                    ActivationFee = FeeDTO.Create(x.Min(x => x.ActivationFee)),
-                    MonthlyFee = FeeDTO.Create(x.Min(x => x.MonthlyFee)),
+                    ActivationFee = FeeDTO.Create(x.Min(x => x.ActivationFee), EFeeType.activation),
+                    MonthlyFee = FeeDTO.Create(x.Min(x => x.MonthlyFee), EFeeType.monthly),
                     BusinessCases = x.Key.productHardware
                         .Select(h => h.optiomapsbusinessCase)
                         .Distinct()
@@ -131,6 +131,8 @@
                 .Select(x => new OptionEPM() { 
                     Id = x.Key,
                     Name = x.Name,
+                    ActivationFee = FeeDTO.Create(x.ActivationFee, EFeeType.activation),
+                    MonthlyFee = FeeDTO.Create(x.MonthlyFee, EFeeType.monthly),
                     PropertyTypes = this.PropertyTypes,
                     PropertyValues = this.Properties[typeof(OptionProperty)].Where(y => y.ParentId == x.Id).ToList()
                 })
@@ -141,15 +143,16 @@
                 {
                     Id = x.Key,
                     Name = x.Name,
+                    ActivationFee = FeeDTO.Create(x.ActivationFee, EFeeType.activation),
+                    MonthlyFee = FeeDTO.Create(x.MonthlyFee, EFeeType.monthly),
                     PropertyTypes = this.PropertyTypes,
                     PropertyValues = this.Properties[typeof(HardwareProperty)].Where(y => y.ParentId == x.Id).ToList()
                 })
                 .ToList();
 
-
             pod.ForEach(x => PropertyTreeJson.Apply(x));
-            options.ForEach(x => PropertyTreeJson.Apply(x));
-            hardware.ForEach(x => PropertyTreeJson.Apply(x));
+            ////options.ForEach(x => PropertyTreeJson.Apply(x));
+            ////hardware.ForEach(x => PropertyTreeJson.Apply(x));
 
             var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
             var childDynamic = new ExpandoObject() as IDictionary<string, object>;

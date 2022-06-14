@@ -193,6 +193,7 @@
         public IEnumerable<Brand> GetAllBrands()
         {
             var b = this.mainRepository.Query()
+                .Where(x=>x.Key == BrandKeys.Vodafone)
                //.Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
                .Include(x => x.Products)

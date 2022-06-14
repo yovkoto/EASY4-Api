@@ -7,10 +7,13 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class HardwareEPM : BaseEpmModel, IWithDynamicProperties
+    public class HardwareEPM : BaseEpmFeeModel, IWithDynamicProperties
     {
         [PropertyTree(Path = "root/hardware/ui")]
         public dynamic Ui { get; set; }
+
+        [PropertyTree(Path = "root/product/other")]
+        public dynamic Other { get; set; }
 
         [PropertyTree(Path = "root/hardware/xml")]
         public dynamic Xml { get; set; }

@@ -7,10 +7,13 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class OptionEPM : BaseEpmModel, IWithDynamicProperties
+    public class OptionEPM : BaseEpmFeeModel, IWithDynamicProperties
     {
         [PropertyTree(Path = "root/option/ui")]
         public dynamic Ui { get; set; }
+
+        [PropertyTree(Path = "root/product/other")]
+        public dynamic Other { get; set; }
 
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }

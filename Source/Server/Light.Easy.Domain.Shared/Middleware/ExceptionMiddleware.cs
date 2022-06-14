@@ -34,7 +34,7 @@
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
                 await this.next(httpContext);
             }
-            catch (Exception e)
+            catch (Exception e) 
             {
                 this.logger.LogError(e, "{type} - {message}\n{stackTrace} ", e.GetType().Name, e.Message, e.StackTrace);
                 await this.HandleExceptionAsync(httpContext, e);

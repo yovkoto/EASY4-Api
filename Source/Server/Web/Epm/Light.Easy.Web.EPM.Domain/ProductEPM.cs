@@ -13,10 +13,13 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
 
-    public class ProductEPM : BaseEpmModel, IWithDynamicProperties
+    public class ProductEPM : BaseEpmFeeModel, IWithDynamicProperties
     {
         [PropertyTree(Path = "root/product/ui")]
         public dynamic Ui { get; set; }
+
+        [PropertyTree(Path = "root/product/other")]
+        public dynamic Other { get; set; }
 
         [PropertyTree(Path = "root/product/ordering")]
         public dynamic Booking { get; set; }
@@ -32,10 +35,6 @@
         public string Age { get; set; }
 
         public List<int> BusinessCases { get; set; }
-
-        public FeeDTO ActivationFee { get; set; }
-
-        public FeeDTO MonthlyFee { get; set; }
 
         public EActivationType ActivationType { get; set; }
 
@@ -200,17 +199,27 @@
                     if (cc.Count > 0) // has children so add it as object
                         target.Add(c.Name, next);
                     else // take it from the current object
-                        target.Add(next.First().Key, next.First().Value);
+                    {
+                        // only if present
+                        if(next.Count > 0 &&  next.First().Value != null)
+                            target.Add(next.First().Key, next.First().Value);
+                    }
                 }
             }
             else
             {
-                //if (target.ContainsKey(current.Name))
-                //    target[current.Name] = value == null ? null : value.Value;
-                //else
-                //    target.Add(current.Name, value == null ? null : value.Value);
-                if(value != null && value.Value != null && !target.ContainsKey(current.Name))
-                    target.Add(current.Name, value.Value);
+                if (target.ContainsKey(current.Name))
+                {
+                    // remove the item so thers no empty null objects in json
+                    if (value == null)
+                        target.Remove(current.Name);
+                    else
+                        target[current.Name] = value.Value;
+                }
+                else
+                    target.Add(current.Name, value == null ? null : value.Value);
+                //if(value != null && value.Value != null && !target.ContainsKey(current.Name))
+                //    target.Add(current.Name, value.Value);
             }
         }
     }
