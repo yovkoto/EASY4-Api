@@ -1,15 +1,13 @@
 ﻿namespace Light.Easy.Web.Log.DataAccess
 {
-    using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
+    using System.Threading.Tasks;
 
-    public class LogWebRequestRepository : EntityFrameworkReadWriteRepository<LogWebRequest, LogDbContext>, ILogWebRequestService
+    public class LogWebRequestRepository : ILogWebRequestRepository
     {
-        private readonly LogDbContext dbContext;
+        public LogWebRequestRepository() { }
 
-        public LogWebRequestRepository(LogDbContext dbContext) : base() => this.dbContext = dbContext;
-
-        protected override LogDbContext GetDbContext() => this.dbContext;
+        public Task<LogWebRequest> Add(LogWebRequest entity) => throw new System.NotImplementedException(); // TODO
     }
 }
