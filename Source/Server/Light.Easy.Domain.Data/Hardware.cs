@@ -16,6 +16,13 @@
 
         public int? MonthlyFee { get; set; }
 
+        public int? Sort { get; set; }
+
+        /// <summary>
+        /// e3 = KeyNecessarry
+        /// </summary>
+        public int HardwareOptions { get; set; }
+
         public ICollection<HardwareProperty> Properties { get; set; }
 
         public override int GetHashCode() => this.Id;

@@ -10,13 +10,21 @@
 
         public int BrandId { get; set; }
 
+        public int FamilyId { get; set; }
+
         public virtual Brand Brand { get; set; }
 
         public int Type { get; set; }
 
+        public int Sort { get; set; }
+
         public int? ActivationFee { get; set; }
 
         public int? MonthlyFee { get; set; }
+
+        public string AgeValidation { get; set; }
+
+        public virtual OptionFamily Family { get; set; }
 
         public virtual ICollection<OptionExclude> ExcludesOptions { get; set; }
 
@@ -30,7 +38,7 @@
 
         public virtual ICollection<OptionGroup> OptionGroups { get; set; }
 
-        public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
+        //public virtual ICollection<OptionOptionGroup> OptionOptionGroups { get; set; }
 
         public IEnumerable<string> Excludes { get; set; }
 

@@ -21,6 +21,8 @@
 
         public int CategoryId { get; set; }
 
+        public int Sort { get; set; }
+
         public virtual ProductFamily Family { get; set; }
 
         public virtual ProductCategory Category { get; set; }

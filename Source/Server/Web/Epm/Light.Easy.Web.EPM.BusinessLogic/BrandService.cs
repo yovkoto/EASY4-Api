@@ -243,6 +243,8 @@
         //with tracking will take the current context chenges in Export from first brand query
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id)
+            .Include(x => x.ExcludesOptions)
+                .ThenInclude(x => x.Option)
             //.AsNoTracking()
             .ToList();
 

@@ -18,4 +18,11 @@
 
         public FeeDTO MonthlyFee { get; set; }
     }
+
+    public class BaseEpmFeeFamilyModel : BaseEpmFeeModel
+    {
+        public int? FamilySort { get; set; }
+
+        public string FamilyName { get; set; }
+    }
 }

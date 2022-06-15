@@ -16,7 +16,13 @@
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();
 
+            builder.HasOne(x => x.Family)
+                .WithMany(x => x.Options)
+                .HasForeignKey(x => x.FamilyId);
+
             builder.Property(x => x.ActiveStatus).HasDefaultValue(EEntityActiveStatus.Active);
+
+            builder.Property(x => x.AgeValidation).HasColumnType("varchar(31)");
 
             builder.Property(x => x.Key).HasColumnType("varchar(63)");
             builder.HasIndex(x => x.Key).IsUnique(true).HasDatabaseName("uidx_option_key");
@@ -27,7 +33,7 @@
 
             builder.HasMany(x => x.ExcludesOptions);
 
-            builder.HasMany(x => x.OptionOptionGroups);
+            //builder.HasMany(x => x.OptionOptionGroups);
 
             builder.Ignore(x => x.Excludes);
         }

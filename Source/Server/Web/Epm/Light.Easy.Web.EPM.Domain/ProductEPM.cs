@@ -13,7 +13,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
 
-    public class ProductEPM : BaseEpmFeeModel, IWithDynamicProperties
+    public class ProductEPM : BaseEpmFeeFamilyModel, IWithDynamicProperties
     {
         [PropertyTree(Path = "root/product/ui")]
         public dynamic Ui { get; set; }
@@ -26,11 +26,13 @@
 
         public string CatKey { get; set; }
 
-        public int? FamilySort { get; set; }
+        public int? Sort { get; set; }
 
-        public string FamilyName { get; set; }
+        public int? FamilyId { get; set; }
 
         public int CustomerType { get; set; }
+
+        public string Runtime { get; set; }
 
         public string Age { get; set; }
 

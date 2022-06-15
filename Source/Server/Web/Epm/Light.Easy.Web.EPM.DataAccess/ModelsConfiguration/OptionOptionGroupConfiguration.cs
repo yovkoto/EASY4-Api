@@ -12,15 +12,18 @@
         public void Configure(EntityTypeBuilder<OptionOptionGroup> builder)
         {
             builder.ToTable(nameof(OptionOptionGroup), Brand.Schema);
-            builder.HasKey(x => new { x.OptionGroupId, x.OptionId });
 
             builder.HasOne(x => x.OptionGroup)
                 .WithMany(x => x.OptionOptionGroups)
-                .HasForeignKey(x=>x.OptionGroupId);
+                .HasForeignKey(x => x.OptionGroupId);
 
+            /*
             builder.HasOne(x => x.Option)
                 .WithMany(x => x.OptionOptionGroups)
                 .HasForeignKey(x => x.OptionId);
+            */
+
+            builder.HasKey(x => new { x.OptionGroupId, x.OptionId });
         }
     }
 }

@@ -39,6 +39,7 @@
         public DbSet<PropertyType> PropertyType { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductFamily> ProductFamily { get; set; }
+        public DbSet<OptionFamily> OptionFamily { get; set; }
         public DbSet<ProductCategory> ProductCategory { get; set; }
         public DbSet<ProductHardware> ProductHardware { get; set; }
         public DbSet<OptionGroup> OptionGroup { get; set; }

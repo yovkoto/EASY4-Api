@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
@@ -17,6 +18,10 @@
 
         [PropertyTree(Path = "root/hardware/xml")]
         public dynamic Xml { get; set; }
+
+        public int? Sort { get; set; }
+
+        public EHardwareOptions HardwareOptions { get; set; }
 
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }

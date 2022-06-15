@@ -11,12 +11,4 @@
         activation = 1,
         onetime = 3
     }
-
-    public enum EFeePeriod
-    { 
-        undefined = 0,
-        day,
-        month,
-        year
-    }
 }
