@@ -9,6 +9,7 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.Log.BusinessLogic.Profiles;
+    using Light.Easy.Web.Log.Domain;
 
     public class Startup : EasyStartupBase
     {
@@ -26,8 +27,9 @@ namespace Light.Trustlight.Web.Log
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(LogProfile));
 
             services
+                .Configure<LogSettings>(this.configuration.GetSection(nameof(LogSettings)))
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
-                .AddScoped<ILogWebRequestService, LogWebRequestRepository>()
+                .AddScoped<ILogWebRequestRepository, LogWebRequestRepository>()
                 .AddScoped<ILogJournalService, LogJournalRepository>()
                 .AddScoped<IBusMessageRepository, BusMessageRepository>()
                 .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>();

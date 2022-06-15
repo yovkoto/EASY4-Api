@@ -1,9 +1,8 @@
-﻿
-using System;
-
-namespace Light.Easy.Web.Log.Domain
+﻿namespace Light.Easy.Web.Log.Domain
 {
-    
+
+    using System;
+
     public class LogWebRequest : LogEntityBase
     {
 

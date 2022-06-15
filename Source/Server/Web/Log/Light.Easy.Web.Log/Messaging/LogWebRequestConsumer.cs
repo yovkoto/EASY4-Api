@@ -11,10 +11,10 @@
     public class LogWebRequestConsumer : IConsumer<LogWebRequest>
     {
         private readonly IBus bus;
-        private readonly ILogWebRequestService repository;
+        private readonly ILogWebRequestRepository repository;
         private readonly ILogger logger;
 
-        public LogWebRequestConsumer(IBus bus, ILogWebRequestService repository, ILogger<LogWebRequestConsumer> logger)
+        public LogWebRequestConsumer(IBus bus, ILogWebRequestRepository repository, ILogger<LogWebRequestConsumer> logger)
         {
             this.bus = bus;
             this.repository = repository;
