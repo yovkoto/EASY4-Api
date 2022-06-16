@@ -193,7 +193,7 @@
         public IEnumerable<Brand> GetAllBrands()
         {
             var b = this.mainRepository.Query()
-                .Where(x=>x.Key == BrandKeys.Vodafone)
+                //.Where(x=>x.Key == BrandKeys.Vodafone)
                //.Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
                .Include(x => x.Products)
@@ -238,9 +238,6 @@
             return b;
         }
 
-        //use this only for propertie which is not in brand directly
-        //with no tracking and Include - will take the data faster from db
-        //with tracking will take the current context chenges in Export from first brand query
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id)
             .Include(x => x.ExcludesOptions)
@@ -248,16 +245,17 @@
             //.AsNoTracking()
             .ToList();
 
+
         public IEnumerable<OptionRule> GetOptionRulesForExport(List<int> ids)
             => this.dbContext.OptionRule.Where(x => ids.Contains(x.OptionId))
-            //.Include(x => x.Option)
-            //.AsNoTracking()
+              .Include(x => x.Option)
+              .AsNoTracking()
               .ToList();
 
         public IEnumerable<OptionAction> GetOptionsActionsForExport(List<int> ids)
             => this.dbContext.OptionAction.Where(x => ids.Contains(x.OptionId))
-            //.Include(x => x.Target)
-            // .AsNoTracking()
+             .Include(x => x.Target)
+             .AsNoTracking()
              .ToList();
 
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();

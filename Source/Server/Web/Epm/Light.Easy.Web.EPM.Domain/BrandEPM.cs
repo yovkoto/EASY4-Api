@@ -92,8 +92,8 @@
                 {
                     Id = x.Min(p => p?.Key),
                     Name = x.Min(p => p.Name),
-                    CatKey = x.Min(c => c.Category.Key),
-                    Sort = x.Min(p=>p.Sort),
+                    CatKey = x.Min(c => c.Category?.Key),
+                    Sort = x.Min(p => p.Sort),
                     FamilyId = x.Min(f => f.FamilyId),
                     FamilySort = x.Min(f => f.Family.Sort),
                     FamilyName = x.Min(f => f.Family.Name),
@@ -129,17 +129,18 @@
                 }).ToList();
 
             List<OptionEPM> options = this.brand.Options
-                .Select(x => new OptionEPM() { 
+                .Select(x => new OptionEPM()
+                {
                     Id = x.Key,
                     Name = x.Name,
-                    FamilyName = x.Family.Name,
-                    FamilySort = x.Family.Sort,
+                    FamilyName = x.Family?.Name,
+                    FamilySort = x.Family?.Sort,
                     ActivationFee = FeeDTO.Create(x.ActivationFee, EFeeType.activation),
                     MonthlyFee = FeeDTO.Create(x.MonthlyFee, EFeeType.monthly),
                     PropertyTypes = this.PropertyTypes,
                     Sort = x.Sort,
                     Type = (EOptionType) x.Type,
-                    NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x=>x.Exclude.Key).ToList(),
+                    NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x => x.Exclude.Key).ToList(),
                     PropertyValues = this.Properties[typeof(OptionProperty)].Where(y => y.ParentId == x.Id).ToList()
                 })
                 .ToList();
