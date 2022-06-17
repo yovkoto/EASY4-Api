@@ -40,6 +40,7 @@
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
+                .AddScoped<IMnpRepository, MnpRepository>()
 #if DEBUG
                 .AddScoped<IBookingService, BookingService2>()
 #else 

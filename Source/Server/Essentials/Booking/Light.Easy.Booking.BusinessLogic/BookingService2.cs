@@ -22,6 +22,7 @@
         private readonly IContractRepository contractRepository;
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
+        private readonly IMnpRepository mnpRepository;
         private readonly IMapper mapper;
 
         public BookingService2(IBookingRepository bookingReposiotry,
@@ -29,13 +30,15 @@
             IMapper mapper,
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
-            IOptionRepository optionRepository)
+            IOptionRepository optionRepository,
+            IMnpRepository mnpRepository)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
+            this.mnpRepository = mnpRepository;
 
             this.mapper = mapper;
         }
@@ -134,15 +137,31 @@
                 // ToDo: check why - losing mnp Id
                 // ToDo: check why type gets lost too
                 // 2021-11-23 sm preserves the mnp id 
+                // 20220530 v.g. what was the problem -> saving as a draft otelo porting and vf actdefault
+                //upon opening the draft and moving into syncing the process with the db, the mnp block had the same Id
+                //so when we try in the booking repository to add the process in the mnp table it breaks because there is already a record with such Id
+                // the bottom case breaks because we ask for the 0 order which MIGHT not be otelo mnp order , in our case it was vf actdefault
+                //and since easy does not allow multiple porting we can just search for the correct one
                 if (existing.Orders != null && existing.Orders.Count > 0 && process.Orders.Count > 0 && process.Orders[0].Mnp != null)
                 {
-                    process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(0).Mnp.Id;
+                    if (existing.Orders.Count == 1)
+                    {
+                        process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(0).Mnp.Id;
+                    }
+                    else
+                    {
+                        var index = existing.Orders.ToList().FindIndex(x => x.Mnp != null);
+                        if (index >= 0)
+                        {
+                            process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(index).Mnp.Id;
+                        }
+                    }
                 }
 
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
-
+          
                 this.bookingReposiotry.ClearChangeTracker();
-
+               
                 this.ApplySelection(process, existing);
 
                 // ToDo: check why
@@ -151,7 +170,21 @@
                     && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
                     await this.orderRepository.Add(existing.Orders.ElementAt(0));
 
+                //v.g. 20220617 update customer and bellow mnp table upon process update(from contract screen back to cust data and next to contract preview again)
+                //probably the best will be set the state to modified to all entities and do savechanges once
+                //in the mnprepo we will update the mnp in all orders even tho for now easy DOES NOT support multi porting
                 await this.bookingReposiotry.Update(existing);
+                await this.customerRepository.Update(existing.Customer); 
+
+                existing.Orders.ToList().ForEach(x =>
+                 {
+                     if (x.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
+                     || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
+                     || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.partnerCardPortation)
+                     {
+                         this.mnpRepository.Update(x.Mnp);
+                     }
+                 });
             }
 
             return process;

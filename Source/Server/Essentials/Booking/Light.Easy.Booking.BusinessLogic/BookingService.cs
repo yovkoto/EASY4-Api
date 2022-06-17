@@ -20,6 +20,7 @@
         private readonly IContractRepository contractRepository;
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
+        private readonly IMnpRepository mnpRepository;
         private readonly IMapper mapper;
 
         public BookingService(IBookingRepository bookingReposiotry,
@@ -27,13 +28,15 @@
             IMapper mapper,
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
-            IOptionRepository optionRepository)
+            IOptionRepository optionRepository,
+            IMnpRepository mnpRepository)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
+            this.mnpRepository = mnpRepository;
 
             this.mapper = mapper;
         }
@@ -107,6 +110,17 @@
                     await this.orderRepository.Add(existing.Orders.ElementAt(0));
 
                 await this.bookingReposiotry.Update(existing);
+                await this.customerRepository.Update(existing.Customer);
+
+                existing.Orders.ToList().ForEach(x =>
+                {
+                    if (x.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
+                    || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
+                    || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.partnerCardPortation)
+                    {
+                        this.mnpRepository.Update(x.Mnp);
+                    }
+                });
             }
 
             return process;
