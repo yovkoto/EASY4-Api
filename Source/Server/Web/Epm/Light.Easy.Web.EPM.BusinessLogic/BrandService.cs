@@ -196,11 +196,13 @@
                 //.Where(x=>x.Key == BrandKeys.Vodafone)
                //.Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
+               .AsSplitQuery()
                .Include(x => x.Products)
                    .ThenInclude(x => x.ProductHardware)
                    .ThenInclude(x => x.OptionMaps)
                    .ThenInclude(x => x.Option)
-                   .AsAsyncEnumerable();
+                .AsSplitQuery()
+                .AsAsyncEnumerable();
 
             return (IEnumerable<Brand>)b;
         }
@@ -210,13 +212,16 @@
             var b = this.mainRepository.Query()
                .Include(x => x.OptionGroups)
                     .ThenInclude(x => x.Option)
+                 .AsSplitQuery()
                 .Include(x => x.OptionGroups)
                     .ThenInclude(x => x.Product)
+                 .AsSplitQuery()
                 .Include(x => x.OptionGroups)
                     .ThenInclude(x => x.Hardware)
                 .Include(x => x.OptionGroups)
                     .ThenInclude(x => x.OptionOptionGroups)
                     .ThenInclude(x => x.Option)
+                 .AsSplitQuery()
                  .AsAsyncEnumerable();
             return (IEnumerable<Brand>)b;
         }
