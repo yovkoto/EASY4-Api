@@ -201,7 +201,8 @@
                    .ThenInclude(x => x.ProductHardware)
                    .ThenInclude(x => x.OptionMaps)
                    .ThenInclude(x => x.Option)
-                   .AsAsyncEnumerable();
+                .AsSplitQuery()
+                .AsAsyncEnumerable();
 
             return (IEnumerable<Brand>)b;
         }
