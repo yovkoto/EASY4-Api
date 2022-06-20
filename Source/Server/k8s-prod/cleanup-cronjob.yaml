@@ -10,7 +10,7 @@ data:
     } = require('uuid');
 
     console.log(process.env.ASB_CON_STR);
-    
+
     // connection string to your Service Bus namespace
     const connectionString = process.env.ASB_CON_STR;
 
@@ -133,13 +133,13 @@ data:
     export PATH=/root/.local/bin:$PATH
 
     # Clean elasticsearch
-    curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":7,"direction":"older"}'
-    
+    curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":30,"direction":"older"}'
+
     # Clean Azure Container Repository
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
     az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
     az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 3" -r $ACR_REGISTRY /dev/null
-    
+
     # Clean expiered Tokens in SSO
     curl --silent "https://easy4-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=frequent" > /dev/null 2>&1
 
@@ -181,74 +181,74 @@ spec:
         spec:
           restartPolicy: "Never"
           volumes:
-          - name: static-files
-            configMap:
-              name: static-files
-          containers:
-          - name: ingestor
-            volumeMounts:
             - name: static-files
-              mountPath: /usr/local
-            image: ubuntu
-            env:
-              - name: MSSQL_CLI_SERVER
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: MSSQL_CLI_SERVER
-              - name: MSSQL_CLI_DATABASE
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: MSSQL_CLI_DATABASE
-              - name: MSSQL_CLI_USER
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: MSSQL_CLI_USER
-              - name: MSSQL_CLI_PASSWORD
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: MSSQL_CLI_PASSWORD
-              - name: SSO_CRON_KEY
-                valueFrom:
+              configMap:
+                name: static-files
+          containers:
+            - name: ingestor
+              volumeMounts:
+                - name: static-files
+                  mountPath: /usr/local
+              image: ubuntu
+              env:
+                - name: MSSQL_CLI_SERVER
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: MSSQL_CLI_SERVER
+                - name: MSSQL_CLI_DATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: MSSQL_CLI_DATABASE
+                - name: MSSQL_CLI_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: MSSQL_CLI_USER
+                - name: MSSQL_CLI_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: MSSQL_CLI_PASSWORD
+                - name: SSO_CRON_KEY
+                  valueFrom:
                     secretKeyRef:
                       name: easy4-prod-secrets
                       key: SSO_CRON_KEY
-              - name: ASB_CON_STR
-                valueFrom:
+                - name: ASB_CON_STR
+                  valueFrom:
                     secretKeyRef:
                       name: easy4-prod-secrets
                       key: ASB_CON_STR
-              - name: DEBIAN_FRONTEND
-                value: nonintercative
-              - name: ELASTIC_USERNAME
-                value: "elastic"
-              - name: ELASTIC_PASSWORD
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: ELASTIC_PASSWORD
-              - name: TENANT_ID
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: TENANT_ID
-              - name: APP_ID
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: APP_ID
-              - name: APP_SECRET
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: APP_SECRET
-              - name: ACR_REGISTRY
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-prod-secrets
-                    key: ACR_REGISTRY
-            args: ["/bin/bash", "/usr/local/cleanup.sh"]
+                - name: DEBIAN_FRONTEND
+                  value: nonintercative
+                - name: ELASTIC_USERNAME
+                  value: "elastic"
+                - name: ELASTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: ELASTIC_PASSWORD
+                - name: TENANT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: TENANT_ID
+                - name: APP_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: APP_ID
+                - name: APP_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: APP_SECRET
+                - name: ACR_REGISTRY
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-prod-secrets
+                      key: ACR_REGISTRY
+              args: ["/bin/bash", "/usr/local/cleanup.sh"]
       backoffLimit: 1

@@ -10,7 +10,7 @@ data:
     } = require('uuid');
 
     console.log(process.env.ASB_CON_STR);
-    
+
     // connection string to your Service Bus namespace
     const connectionString = process.env.ASB_CON_STR;
 
@@ -133,8 +133,8 @@ data:
     export PATH=/root/.local/bin:$PATH
 
     # Clean elasticsearch
-    curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":7,"direction":"older"}'
-    
+    curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":30,"direction":"older"}'
+
     # Clean Azure Container Repository
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
     az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
@@ -157,7 +157,7 @@ data:
     token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/access_token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
     echo $token
     curl -i -X GET "https://osf.tradelight.net/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=retail" -H  "accept: */*" -H  "Authorization: Bearer $token"
-    
+
   cleanup.sql: |
     delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(day, -7, getdate()) as date);
 ---
@@ -180,74 +180,74 @@ spec:
         spec:
           restartPolicy: "Never"
           volumes:
-          - name: static-files
-            configMap:
-              name: static-files
-          containers:
-          - name: ingestor
-            volumeMounts:
             - name: static-files
-              mountPath: /usr/local
-            image: ubuntu
-            env:
-              - name: MSSQL_CLI_SERVER
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: MSSQL_CLI_SERVER
-              - name: MSSQL_CLI_DATABASE
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: MSSQL_CLI_DATABASE
-              - name: MSSQL_CLI_USER
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: MSSQL_CLI_USER
-              - name: MSSQL_CLI_PASSWORD
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: MSSQL_CLI_PASSWORD
-              - name: SSO_CRON_KEY
-                valueFrom:
+              configMap:
+                name: static-files
+          containers:
+            - name: ingestor
+              volumeMounts:
+                - name: static-files
+                  mountPath: /usr/local
+              image: ubuntu
+              env:
+                - name: MSSQL_CLI_SERVER
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: MSSQL_CLI_SERVER
+                - name: MSSQL_CLI_DATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: MSSQL_CLI_DATABASE
+                - name: MSSQL_CLI_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: MSSQL_CLI_USER
+                - name: MSSQL_CLI_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: MSSQL_CLI_PASSWORD
+                - name: SSO_CRON_KEY
+                  valueFrom:
                     secretKeyRef:
                       name: easy4-test-secrets
                       key: SSO_CRON_KEY
-              - name: ASB_CON_STR
-                valueFrom:
+                - name: ASB_CON_STR
+                  valueFrom:
                     secretKeyRef:
                       name: easy4-test-secrets
                       key: ASB_CON_STR
-              - name: DEBIAN_FRONTEND
-                value: nonintercative
-              - name: ELASTIC_USERNAME
-                value: "elastic"
-              - name: ELASTIC_PASSWORD
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: ELASTIC_PASSWORD
-              - name: TENANT_ID
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: TENANT_ID
-              - name: APP_ID
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: APP_ID
-              - name: APP_SECRET
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: APP_SECRET
-              - name: ACR_REGISTRY
-                valueFrom:
-                  secretKeyRef:
-                    name: easy4-test-secrets
-                    key: ACR_REGISTRY
-            args: ["/bin/bash", "/usr/local/cleanup.sh"]
+                - name: DEBIAN_FRONTEND
+                  value: nonintercative
+                - name: ELASTIC_USERNAME
+                  value: "elastic"
+                - name: ELASTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: ELASTIC_PASSWORD
+                - name: TENANT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: TENANT_ID
+                - name: APP_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: APP_ID
+                - name: APP_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: APP_SECRET
+                - name: ACR_REGISTRY
+                  valueFrom:
+                    secretKeyRef:
+                      name: easy4-test-secrets
+                      key: ACR_REGISTRY
+              args: ["/bin/bash", "/usr/local/cleanup.sh"]
       backoffLimit: 1
