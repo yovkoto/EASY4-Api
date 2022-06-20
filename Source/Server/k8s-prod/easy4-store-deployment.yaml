@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5002
-    name: web
+    - port: 5002
+      name: web
   selector:
     app: easy4-store
 ---
@@ -28,54 +28,54 @@ spec:
         app: easy4-store # has to match .spec.selector.matchLabels
     spec:
       containers:
-      - env:
-        - name: TZ
-          value: Europe/Berlin
-        - name: ASPNETCORE_ENVIRONMENT
-          value: Production
-        - name: ASPNETCORE_URLS
-          value: http://+:5002
-        image: lightdsprod.azurecr.io/easy4-store:latest
-        imagePullPolicy: Always
-        livenessProbe:
-            httpGet:
-              path: /health
-              port: 5002
-            failureThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 10
-        readinessProbe:
-            httpGet:
-              path: /health
-              port: 5002
-            successThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 10
-        startupProbe:
-            httpGet:
-              path: /health
-              port: 5002
-            failureThreshold: 30
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 10
-        volumeMounts:
+        - env:
+            - name: TZ
+              value: Europe/Berlin
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://+:5002
+          image: lightdsprod.azurecr.io/easy4-store:latest
+          imagePullPolicy: Always
+          # livenessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5002
+          #     failureThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 10
+          # readinessProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5002
+          #     successThreshold: 3
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 10
+          # startupProbe:
+          #     httpGet:
+          #       path: /health
+          #       port: 5002
+          #     failureThreshold: 30
+          #     periodSeconds: 10
+          #     timeoutSeconds: 1
+          #     initialDelaySeconds: 10
+          volumeMounts:
             - name: static-data
               mountPath: /build2/shared
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
               subPath: store
-        name: easy4-store
-        ports:
-        - containerPort: 5002
-          name: web
-        resources: {}
+          name: easy4-store
+          ports:
+            - containerPort: 5002
+              name: web
+          resources: {}
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""

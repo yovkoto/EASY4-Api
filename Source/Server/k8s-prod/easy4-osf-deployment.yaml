@@ -7,8 +7,8 @@ metadata:
 spec:
   clusterIP: None # <= Don't forget!!
   ports:
-  - port: 5006
-    name: web
+    - port: 5006
+      name: web
   selector:
     app: easy4-osf
 ---
@@ -37,30 +37,30 @@ spec:
               value: http://+:5006
           image: lightdsprod.azurecr.io/easy4-osf:latest
           imagePullPolicy: Always
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 5006
-            failureThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 10
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 5006
-            successThreshold: 3
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 10
-          startupProbe:
-            httpGet:
-              path: /health
-              port: 5006
-            failureThreshold: 30
-            periodSeconds: 10
-            timeoutSeconds: 1
-            initialDelaySeconds: 10
+          # livenessProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: 5006
+          #   failureThreshold: 3
+          #   periodSeconds: 10
+          #   timeoutSeconds: 1
+          #   initialDelaySeconds: 10
+          # readinessProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: 5006
+          #   successThreshold: 3
+          #   periodSeconds: 10
+          #   timeoutSeconds: 1
+          #   initialDelaySeconds: 10
+          # startupProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: 5006
+          #   failureThreshold: 30
+          #   periodSeconds: 10
+          #   timeoutSeconds: 1
+          #   initialDelaySeconds: 10
           volumeMounts:
             - name: static-data
               mountPath: /build2/shared
@@ -70,12 +70,12 @@ spec:
               subPath: osf
           name: easy4-osf
           ports:
-          - containerPort: 5006
-            name: web
+            - containerPort: 5006
+              name: web
           resources: {}
       restartPolicy: Always
       volumes:
-          - name: static-data
-            persistentVolumeClaim:
-              claimName: static-data
+        - name: static-data
+          persistentVolumeClaim:
+            claimName: static-data
       serviceAccountName: ""
