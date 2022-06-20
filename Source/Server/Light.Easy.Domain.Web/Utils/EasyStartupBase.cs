@@ -398,10 +398,10 @@
                 app.UseDeveloperExceptionPage();
             }
 
-            if (Assembly.GetEntryAssembly().GetName().Name != "Light.Easy.Web.Log")
-            {
-                app.UseMiddleware<EnrichSerilogMiddleware>();
-            }
+            // if (Assembly.GetEntryAssembly().GetName().Name != "Light.Easy.Web.Log") // We want WebLogRequestMiddleware
+            // {
+            //     app.UseMiddleware<EnrichSerilogMiddleware>();
+            // }
 
             app.UseExceptionMiddleware();
             // app.UseMiddleware<HandleUnauthMiddleware>();
