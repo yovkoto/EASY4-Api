@@ -39,6 +39,7 @@
                    .HasForeignKey(x => x.CategoryId);
 
             builder.Ignore(x => x.CreditDebit);
+            builder.Ignore(x => x.CustomerType);
 
             builder.Property(x => x.ActivationFee)
                  .IsRequired(false);

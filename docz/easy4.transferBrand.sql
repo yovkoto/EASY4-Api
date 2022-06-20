@@ -73,3 +73,184 @@ where
 		1 = 1 
 	and ss.brand_id = @brandId
 	and se.brand_id = @brandId;
+
+
+/*
+	2022-06-17
+	sm 
+	update hardware options
+*/
+if 1 = 0 
+begin 
+	select * from otelo_raw..epm_act_sub;
+
+	select * from [easy4prod].[easy4_prod].epm.[hardware];
+
+	update h set 
+		h.hardwareoptions = isnull(s.l_key_necessary, 0)
+	from [easy4prod].[easy4_prod].epm.[hardware] h 
+	inner join otelo_raw..epm_act_sub s on s.[l_key] = h.[key];
+end;
+
+/*
+	2022-06-17
+	sm 
+	copy optionrules
+*/
+if 1 = 0
+begin 
+	insert into [easy4prod].[easy4_prod].epm.[optionrule](optionid, removesoc, typeid)
+	select 
+		o.id, r.RemoveSOC, r.type_id
+	from otelo_Raw..epm_service_rule r 
+	inner join otelo_raw..epm_act_service s on s.l_key = r.service_id
+	inner join [easy4prod].[easy4_prod].epm.[option] o on o.[key] = s.l_key;
+end;
+
+/*
+	2022-06-17
+	sm 
+	copy service groups
+*/
+if 1 = 0 
+begin 
+	select * from [easy4prod].[easy4_prod].epm.[optiongroup];
+	select * from [easy4prod].[easy4_prod].epm.[optionoptiongroup];
+
+	delete from [easy4prod].[easy4_prod].epm.[optiongroup];
+	delete from [easy4prod].[easy4_prod].epm.[optionoptiongroup];
+
+	declare @p	varchar(100), 
+			@b	int, 
+			@s	varchar(100), 
+			@h	varchar(100), 
+			@t	int, 
+			@sv varchar(100),
+			@bc	int, 
+			@at	int,
+			@id int;
+
+	declare gd cursor local for 
+	select  
+		g.brand_id, p.l_key, h.l_key, s.l_key, g.type_id, g.businesscase_id, g.activationtype_id, g.services
+	from otelo_raw..epm_act_validation_group as g 
+	left outer join otelo_raw..epm_act_product p on p.l_id = g.product_id
+	left outer join otelo_raw..epm_act_sub h on h.l_id = g.sub_id
+	left outer join otelo_raw..epm_act_service s on s.l_id = g.service_id
+	
+	open gd 
+	fetch next from gd into @b, @p, @h, @s, @t, @bc, @at, @sv
+	while @@FETCH_STATUS = 0
+	begin
+		print '---------------------'
+		print @p
+		print @h
+		print @s
+		insert into [easy4prod].[easy4_prod].epm.[optiongroup](BrandId, productid, hardwareid, optionid, typeid, businesscaseid, activationtypeid, changed)
+		select 
+			@b, p.id, h.id, o.id, @t, @bc, @at, getdate()
+		from [easy4prod].[easy4_prod].epm.[brand] b 
+		left outer join [easy4prod].[easy4_prod].epm.[product] p on p.[key] = @p
+		left outer join [easy4prod].[easy4_prod].epm.[hardware] h on h.[key] = @h
+		left outer join [easy4prod].[easy4_prod].epm.[option] o on o.[key] = @s
+		where 
+			1 = 1 
+			and b.id = @b
+			and (isnull(@p, '') <> '' or isnull(@s, '') <> '');
+
+		if not @sv is null
+		begin 
+			select @id = max(id) from [easy4prod].[easy4_prod].epm.[optiongroup];
+
+			insert into [easy4prod].[easy4_prod].epm.[optionoptiongroup](OptionGroupId, OptionId)
+			select 
+				@id, o.Id
+			from otelo_Raw..fn_split(@sv, ';') as f 
+			inner join otelo_raw..epm_act_service as s on s.l_id = cast(f.part as int)
+			inner join [easy4prod].[easy4_prod].epm.[option] as o on o.[key] = s.l_key 
+
+		end ;
+
+		fetch next from gd into @b, @p, @h, @s, @t, @bc, @at, @sv
+	end;
+
+	close gd;
+	deallocate gd;
+end;
+
+
+/*
+	2022-06-17
+	sm 
+	copy service groups
+*/
+if 1 = 0 
+begin 
+	select * from [easy4prod].[easy4_prod].epm.[optionaction];
+
+	delete from [easy4prod].[easy4_prod].epm.[optionaction];
+
+	insert into [easy4prod].[easy4_prod].epm.[optionaction](optionid, targetid, actionid, changed)
+	select 
+		t1.id, t2.id, a.action_id, a.l_changed
+	from otelo_Raw..epm_act_service_action as a 
+	inner join otelo_raw..epm_act_service as s1 on s1.l_id = a.service_id
+	inner join otelo_raw..epm_act_service as s2 on s2.l_id = a.target_id
+	inner join [easy4prod].[easy4_prod].epm.[option] as t1 on t1.[key] = s1.l_key
+	inner join [easy4prod].[easy4_prod].epm.[option] as t2 on t2.[key] = s2.l_key;
+end;
+
+
+/*
+	2022-06-18
+	sm 
+	update retail channel
+*/
+if 1 = 0 
+begin 
+	update o set 
+		o.retailchannelid = isnull(s.retailchannel_id, 0)
+	from [easy4prod].[easy4_prod].epm.[option] o 
+	inner join otelo_raw..epm_act_service s on s.l_key = o.[key]
+
+	select * from otelo_raw..epm_act_service;
+end;
+
+
+/*
+	2022-06-19
+	sm 
+	update sort focus, act type and customer type
+*/
+if 1 = 0 
+begin 
+	update o set 
+		o.sortfocus = s.sort_focus,
+		o.customerTypeId = s.customertype_id,
+		o.ActivationTypeId = s.activationtype_id
+	from [easy4prod].[easy4_prod].epm.[product] o 
+	inner join otelo_raw..epm_act_product s on s.l_key = o.[key]
+
+	select * from otelo_raw..epm_act_product;
+end 
+
+select * from otelo_Raw..epm_act_product
+
+alter table epm.[product] add SortFocus int null;
+
+select * from [easy4prod].[easy4_prod].epm.[optionproperty];
+
+select * from [easy4prod].[easy4_prod].epm.[brand];
+select * from [easy4prod].[easy4_prod].epm.[product];
+select * from [easy4prod].[easy4_prod].epm.[option];
+
+alter table epm.[option] add RetailChannelId int not null default(0);
+
+
+insert into [easy4prod].[easy4_prod].dbo.__EFMigrationsHistory(migrationid, productversion) values('20220619150224_productSortFocus','5.0.1');
+
+select * 
+from [easy4int].[easy4_test].dbo.__EFMigrationsHistory
+
+
+alter table epm.product add constraint fk_product_family foreign key (familyid) references epm.productfamily;

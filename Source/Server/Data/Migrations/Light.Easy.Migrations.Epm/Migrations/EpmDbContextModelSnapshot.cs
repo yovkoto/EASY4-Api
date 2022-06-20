@@ -146,6 +146,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<string>("OsfKey")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("RetailChannelId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Sort")
                         .HasColumnType("int");
 
@@ -435,6 +438,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("Sort")
                         .HasColumnType("int");
 
+                    b.Property<int?>("SortFocus")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BrandId");
@@ -457,9 +463,6 @@ namespace Light.Easy.Migrations.Epm.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .UseIdentityColumn();
-
-                    b.Property<string>("Key")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");

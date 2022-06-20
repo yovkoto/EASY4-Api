@@ -23,6 +23,11 @@
 
         public int Sort { get; set; }
 
+        /// <summary>
+        /// used in UI to do additional filtering e.g. SortFocus = 0 not shown
+        /// </summary>
+        public int? SortFocus { get; set; }
+
         public virtual ProductFamily Family { get; set; }
 
         public virtual ProductCategory Category { get; set; }
@@ -44,6 +49,13 @@
         public ECreditDebitType CreditDebit {
             get { return (ECreditDebitType)this.CreditDebitType; }
             set { this.CreditDebitType = (int)value; }
+        }
+
+        [JsonIgnore]
+        public ECustomerType CustomerType
+        {
+            get { return (ECustomerType)this.CustomerTypeId; }
+            set { this.CustomerTypeId = (int)value; }
         }
 
         [JsonIgnore]

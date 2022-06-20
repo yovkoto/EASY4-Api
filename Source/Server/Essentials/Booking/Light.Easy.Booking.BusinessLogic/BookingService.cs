@@ -61,7 +61,7 @@
                         p.Customer.Contracts.ElementAt(0).Created = DateTime.Now;
                     }
                 }
-              
+
                 p = await this.bookingReposiotry.Add(p);
             }
             else

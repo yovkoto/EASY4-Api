@@ -36,7 +36,7 @@
             this.nameOptionAction = "optionActions";
             this.nameOptionRule = "optionRules";
             this.nameProducts = "products";
-            this.nameOptionGroup = "optionGroup";
+            this.nameOptionGroup = "optionGroups";
             this.nameMainPropertiesId = "id";
             this.nameMainPropertiesName = "name";
         }
@@ -77,7 +77,7 @@
                 {
                     productId = x.Id,
                     familyId = x.FamilyId,
-                    productHardware = x.ProductHardware
+                    productHardware = x.ProductHardware == null ? null : x.ProductHardware
                          .SelectMany(c => c.OptionMaps, (c, p) => new
                          {
                              options = p.Option,
@@ -92,22 +92,24 @@
                 {
                     Id = x.Min(p => p?.Key),
                     Name = x.Min(p => p.Name),
-                    CatKey = x.Min(c => c.Category.Key),
+                    CatKey = x.Min(c => c.Category.Name),
+                    SortFocus = x.Min(p => p.SortFocus),
                     Sort = x.Min(p=>p.Sort),
                     FamilyId = x.Min(f => f.FamilyId),
                     FamilySort = x.Min(f => f.Family.Sort),
                     FamilyName = x.Min(f => f.Family.Name),
                     CustomerType = x.Min(p => p.CustomerTypeId),
                     Age = x.Min(p => p.AgeValidation),
+                    ActiveStatus = (int) x.Min(p => p.ActiveStatus),
                     ActivationFee = FeeDTO.Create(x.Min(x => x.ActivationFee), EFeeType.activation),
                     MonthlyFee = FeeDTO.Create(x.Min(x => x.MonthlyFee), EFeeType.monthly),
-                    BusinessCases = x.Key.productHardware
+                    BusinessCases = x.Key.productHardware == null ? new List<int>() { (int)EBusinessCase.undefined } : x.Key.productHardware
                         .Select(h => h.optiomapsbusinessCase)
                         .Distinct()
                         .ToList(),
                     ActivationType = (EActivationType) x.Min(p => p.ActivationTypeId),
                     CreditDebitType = (ECreditDebitType) x.Min(p => p.CreditDebitType),
-                    Hardware = x.Key.productHardware
+                    Hardware = x.Key.productHardware == null ? null : x.Key.productHardware
                         .GroupBy(h => new
                         {
                             hardwareId = h.hardwareid,
@@ -139,6 +141,7 @@
                     PropertyTypes = this.PropertyTypes,
                     Sort = x.Sort,
                     Type = (EOptionType) x.Type,
+                    RetailChannelId = x.RetailChannelId,
                     NotBookableWith = x.ExcludesOptions == null ? null : x.ExcludesOptions.Select(x=>x.Exclude.Key).ToList(),
                     PropertyValues = this.Properties[typeof(OptionProperty)].Where(y => y.ParentId == x.Id).ToList()
                 })

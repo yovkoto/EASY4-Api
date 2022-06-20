@@ -44,6 +44,8 @@
 
         public ICollection<OptionProperty> Properties { get; set; }
 
+        public int RetailChannelId { get; set; }
+
         public override int GetHashCode() => this.Id;
     }
 }

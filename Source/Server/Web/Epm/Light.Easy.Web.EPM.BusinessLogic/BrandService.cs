@@ -193,9 +193,10 @@
         public IEnumerable<Brand> GetAllBrands()
         {
             var b = this.mainRepository.Query()
-                .Where(x=>x.Key == BrandKeys.Vodafone)
-               //.Include(x => x.Hardware)
+                //.Where(x=>x.Key == BrandKeys.Vodafone)
+                //.Include(x => x.Hardware)
                .Include(x => x.Products).ThenInclude(x => x.Family)
+               .Include(x => x.Products).ThenInclude(x => x.Category)
                .Include(x => x.Products)
                    .ThenInclude(x => x.ProductHardware)
                    .ThenInclude(x => x.OptionMaps)
@@ -243,6 +244,7 @@
         //with tracking will take the current context chenges in Export from first brand query
         public IEnumerable<Option> GetOptions(int id)
             => this.dbContext.Option.Where(x => x.BrandId == id)
+            .Include(x => x.Family)
             .Include(x => x.ExcludesOptions)
                 .ThenInclude(x => x.Option)
             //.AsNoTracking()

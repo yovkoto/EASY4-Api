@@ -5,7 +5,7 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class ProductCategory : BaseEntityNameKey<int>
+    public class ProductCategory : BaseEntityName<int>
     {
         public int? Sort { get; set; }
         public ICollection<Product> Products { get; set; }

@@ -24,6 +24,8 @@
 
         public List<string> NotBookableWith { get; set; }
 
+        public int RetailChannelId { get; set; }
+
         public int? Sort { get; set; }
 
         public EOptionType Type { get; set; }

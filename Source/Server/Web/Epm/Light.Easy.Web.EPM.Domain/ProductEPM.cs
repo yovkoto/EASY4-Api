@@ -28,6 +28,8 @@
 
         public int? Sort { get; set; }
 
+        public int? SortFocus { get; set; }
+
         public int? FamilyId { get; set; }
 
         public int CustomerType { get; set; }
@@ -35,6 +37,8 @@
         public string Runtime { get; set; }
 
         public string Age { get; set; }
+
+        public int ActiveStatus { get; set; }
 
         public List<int> BusinessCases { get; set; }
 
