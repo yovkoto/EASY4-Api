@@ -236,10 +236,24 @@ end
 
 select * from otelo_Raw..epm_act_product
 
+select p.model, 
+case when json_value(p.model, '$.product_ui.ui_tooltip') is null then null when isjson(json_value(p.model, '$.product_ui.ui_tooltip')) = 1 then json_value(json_value(p.model, '$.product_ui.ui_tooltip'), '$.body') else null end as x,
+
+p.l_key , b.name , json_value(p.model, '$.product_ui.ui_extra') as 'product.ui.extra', json_value(p.model, '$.product_ui.ui_blister') as 'product.ui.blister', json_value(p.model, '$.product_ui.ui_tooltip.type') as 'product.ui.tooltip.type', json_value(p.model, '$.product_ui.ui_tooltip.style') as 'product.ui.tooltip.style', json_value(p.model, '$.product_ui.ui_tooltip.body') as 'product.ui.tooltip.body', json_value(p.model, '$.product.i_product_offeringCode') as i_product_offeringCode, json_value(p.model, '$.product.i_productOfferingName') as i_productOfferingName, json_value(p.model, '$.product.i_priceName') as i_priceName, json_value(p.model, '$.product.i_priceType') as i_priceType, json_value(p.model, '$.product.v_productOfferingCode') as v_productOfferingCode, json_value(p.model, '$.product.v_productOfferingName') as v_productOfferingName, json_value(p.model, '$.product.v_priceName') as v_priceName, json_value(p.model, '$.product.v_priceType') as v_priceType, json_value(p.model, '$.product.productOfferingName') as productOfferingName, json_value(p.model, '$.product.minimum_contract_duration') as minimum_contract_duration, json_value(p.model, '$.availability.category') as 'product.ui.availability.category', json_value(p.model, '$.availability.description') as 'product.ui.availability.description'  from otelo_raw..epm_act_product as p inner join otelo_raw..epm_act_brand b on b.l_id = p.brand_id  where ISJSON(p.model) = 1;
+
+
 alter table epm.[product] add SortFocus int null;
 
-select * from [easy4prod].[easy4_prod].epm.[optionproperty];
+select * from [easy4prod].[easy4_prod].epm.[hardwareproperty]
+select * from [easy4prod].[easy4_prod].epm.[optionproperty] where propertyid = 21;
+select * from [easy4prod].[easy4_prod].epm.[productproperty] where propertyid = 21;
 
+delete from [easy4prod].[easy4_prod].epm.[productproperty] ;
+delete from [easy4prod].[easy4_prod].epm.[hardwareproperty] ;
+delete from [easy4prod].[easy4_prod].epm.[optionproperty] ;
+delete from [easy4prod].[easy4_prod].epm.[propertytype] ;
+
+select * from [easy4prod].[easy4_prod].epm.[propertytype];
 select * from [easy4prod].[easy4_prod].epm.[brand];
 select * from [easy4prod].[easy4_prod].epm.[product];
 select * from [easy4prod].[easy4_prod].epm.[option];
@@ -254,3 +268,47 @@ from [easy4int].[easy4_test].dbo.__EFMigrationsHistory
 
 
 alter table epm.product add constraint fk_product_family foreign key (familyid) references epm.productfamily;
+
+
+set identity_insert epm.PropertyType off
+insert into epm.PropertyType(id, parentid, name, type) values(1, NULL, 'Root', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(2, 1, 'Product', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(3, 2, 'Ordering', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(4, 3, 'i_product_offeringCode', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(5, 3, 'i_productOfferingName', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(6, 3, 'i_priceName', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(7, 3, 'i_priceType', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(8, 3, 'v_productOfferingCode', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(9, 3, 'v_productOfferingName', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(10, 3, 'v_priceName', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(11, 3, 'v_priceType', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(12, 3, 'productOfferingName', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(13, 3, 'minimum_contract_duration', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(14, 2, 'UI', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(15, 14, 'extra', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(16, 14, 'name', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(17, 14, 'blister', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(18, 14, 'tooltip', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(19, 18, 'type', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(20, 18, 'style', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(21, 18, 'body', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(22, 14, 'availability', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(23, 22, 'category', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(24, 22, 'description', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(25, 1, 'Option', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(26, 25, 'UI', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(27, 26, 'extra', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(28, 26, 'tooltip', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(29, 28, 'body', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(30, 26, 'name', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(31, 1, 'Hardware', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(32, 31, 'UI', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(33, 32, 'extra', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(34, 32, 'tooltip', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(35, 34, 'body', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(36, 32, 'name', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(37, 31, 'XML', 'Object');
+insert into epm.PropertyType(id, parentid, name, type) values(38, 37, 'type', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(39, 37, 'subentionsIndicator', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(40, 37, 'serviceCode', 'String');
+insert into epm.PropertyType(id, parentid, name, type) values(41, 37, 'rented', 'Boolean');
