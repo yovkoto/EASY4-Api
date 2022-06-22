@@ -14,7 +14,7 @@
 
     [ApiController]
     [Route("[controller]")]
-    [Authorize(Roles = Roles.Bridge.SmsSender)]
+    [Authorize(Policy = "SmsSenderPolicy")]
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;

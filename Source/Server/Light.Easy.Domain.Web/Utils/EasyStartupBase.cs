@@ -144,6 +144,9 @@
                         .RequireAuthenticatedUser()
                         .AddAuthenticationSchemes("jwtoidc", JwtBearerDefaults.AuthenticationScheme)
                         .Build();
+
+                    // TODO don`t hardcode the client id (aud) => but take it via appsettings.json
+                    options.AddPolicy("SmsSenderPolicy", policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement("_ed165009d2bd4c54f03a876e251a51b69088c4b4db", Roles.Bridge.SmsSender)));
                 });
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
