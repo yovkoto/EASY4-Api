@@ -23,13 +23,11 @@
             this.brandService = brandService;
 
             this.cache = cache;
-
-            this.Init().GetAwaiter().GetResult();
         }
 
         public string Key { get { return $"{ContainerContext.Current.Configuration.AppKey}:".GlobalClean(); } }
 
-        async Task Init()
+        public async Task Init()
         {
             this.Data = await this.cache.GetObjectAsync<EpmCacheDTO>(this.Key);
 
@@ -44,6 +42,21 @@
             this.Data = new EpmCacheDTO();
 
             this.Data.Brands = await this.brandService.Export();
+
+            await this.cache.SetObjectAsync(this.Key, this.Data);
+        }
+
+        public async Task Update(Action<EpmCacheDTO> apply)
+        {
+            if (this.Data == null)
+            {
+                this.Data = await this.cache.GetObjectAsync<EpmCacheDTO>(this.Key);
+
+                if (this.Data == null)
+                    this.Data = new EpmCacheDTO();
+            }
+
+            apply?.Invoke(this.Data);
 
             await this.cache.SetObjectAsync(this.Key, this.Data);
         }

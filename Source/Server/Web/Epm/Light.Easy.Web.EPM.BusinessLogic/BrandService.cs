@@ -77,7 +77,7 @@
 
             return b;
         }
-        
+
         public async Task Remove(Brand entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
@@ -148,6 +148,11 @@
                     brandDynamic.Add(res.Auto(optionActions, optionRules));
                 }
             }
+
+            await this.containerCache.Update((x) =>
+            {
+                x.Brands = brandDynamic;
+            });
 
             return brandDynamic;
         }
