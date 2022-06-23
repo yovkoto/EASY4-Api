@@ -10,17 +10,17 @@
     using System.Linq;
     using System.Text;
 
-    public class BrandEPM 
+    public class BrandEPM : BaseEpmModel
     {
-        private readonly string nameMainKey;
-        private readonly string nameOptionAction;
-        private readonly string nameOptionRule;
-        private readonly string nameProducts;
-        private readonly string nameOptionGroup;
-        private readonly string nameMainPropertiesId;
-        private readonly string nameMainPropertiesName;
-
         private Brand brand;
+
+        public List<ProductEPM> Products { get; set; }
+        public List<OptionEPM> Options { get; set; }
+        public List<HardwareEPM> Hardware { get; set; }
+        public List<OptionRuleEPM> OptionRules { get; set; }
+        public List<OptionGroupEPM> OptionGroups { get; set; }
+        public List<OptionActionEPM> OptionActions { get; set; }
+
 
         [JsonIgnore]
         public List<PropertyType> PropertyTypes { get; set; }
@@ -31,48 +31,40 @@
         public BrandEPM(Brand brand)
         {
             this.brand = brand;
-            //for later reading from database or other structura
-            this.nameMainKey = "brand";
-            this.nameOptionAction = "optionActions";
-            this.nameOptionRule = "optionRules";
-            this.nameProducts = "products";
-            this.nameOptionGroup = "optionGroups";
-            this.nameMainPropertiesId = "id";
-            this.nameMainPropertiesName = "name";
         }
 
-        public dynamic Auto(
+        public BrandEPM Auto(
             List<OptionAction> oa,
             List<OptionRule> or)
         {
-            var ord = or
-                .Select(b => new
+            this.OptionRules = or
+                .Select(b => new OptionRuleEPM ()
                 {
-                    OptionId = b.Option?.Key,
-                    b.TypeId
+                    OptionId = b.Option.Key,
+                    TypeId = b.TypeId
                 }).ToList();
 
-            var oad = oa
-                .Select(b => new
+            this.OptionActions = oa
+                .Select(b => new OptionActionEPM ()
                 {
-                    TargetId = b.Target?.Key,
-                    b.ActionId
+                    TargetId = b.Target.Key,
+                    ActionId = b.ActionId
                 }).ToList();
 
-            var ogd = brand.OptionGroups.GroupBy(x => x.Id)
-                .Select(b => new
+            this.OptionGroups = brand.OptionGroups.GroupBy(x => x.Id)
+                .Select(b => new OptionGroupEPM()
                 {
-                    brand = b.Min(x => x.Brand?.Key),
-                    optionId = b.Min(x => x.Option?.Key),
-                    productId = b.Min(x => x.Product?.Key),
-                    hardwareId = b.Min(x => x.Hardware?.Key),
-                    businessCase = b.Min(x => x.BusinesscaseId),
-                    activationType = b.Min(x => x.ActivationTypeId),
-                    typeId = b.Min(x => x.TypeId),
-                    options = b.Min(x => x.OptionOptionGroups?.Select(o => o.Option.Key)).ToList()
+                    Brand = b.Min(x => x.Brand?.Key),
+                    OptionId = b.Min(x => x.Option?.Key),
+                    ProductId = b.Min(x => x.Product?.Key),
+                    HardwareId = b.Min(x => x.Hardware?.Key),
+                    BusinessCase = b.Min(x => x.BusinesscaseId),
+                    ActivationType = b.Min(x => x.ActivationTypeId),
+                    TypeId = b.Min(x => x.TypeId),
+                    Options = b.Min(x => x.OptionOptionGroups?.Select(o => o.Option.Key)).ToList()
                 }).ToList();
 
-            var pod = brand.Products
+            this.Products = brand.Products
                 .GroupBy(x => new
                 {
                     productId = x.Id,
@@ -130,7 +122,7 @@
                     PropertyValues = this.Properties[typeof(ProductProperty)].Where(y => y.ParentId == x.Min(f => f.Id)).ToList()
                 }).ToList();
 
-            List<OptionEPM> options = this.brand.Options
+            this.Options = this.brand.Options
                 .Select(x => new OptionEPM() { 
                     Id = x.Key,
                     Name = x.Name,
@@ -147,7 +139,7 @@
                 })
                 .ToList();
 
-            var hardware = this.brand.Hardware
+            this.Hardware = this.brand.Hardware
                 .Select(x => new HardwareEPM()
                 {
                     Id = x.Key,
@@ -161,27 +153,11 @@
                 })
                 .ToList();
 
-            pod.ForEach(x => PropertyTreeJson.Apply(x));
-            options.ForEach(x => PropertyTreeJson.Apply(x));
-            hardware.ForEach(x => PropertyTreeJson.Apply(x));
+            this.Products.ForEach(x => PropertyTreeJson.Apply(x));
+            this.Options.ForEach(x => PropertyTreeJson.Apply(x));
+            this.Hardware.ForEach(x => PropertyTreeJson.Apply(x));
 
-            var dtoDynamic = new ExpandoObject() as IDictionary<string, object>;
-            var childDynamic = new ExpandoObject() as IDictionary<string, object>;
-
-            dtoDynamic.Add(this.nameMainKey, null);
-            childDynamic.Add(this.nameMainPropertiesId, this.brand.Key);
-            childDynamic.Add(this.nameMainPropertiesName, this.brand.Name);
-
-            childDynamic.Add(this.nameProducts, pod);
-            childDynamic.Add("options", options);
-            childDynamic.Add("hardware", hardware);
-            childDynamic.Add(this.nameOptionAction, oad);
-            childDynamic.Add(this.nameOptionRule, ord);
-            childDynamic.Add(this.nameOptionGroup, ogd);
-            //childDynamic.Add(this.nameOptionGroup, ogd);
-
-            //dtoDynamic[this.nameMainKey] = childDynamic;
-            return childDynamic;
+            return this;
         }
     }
 }

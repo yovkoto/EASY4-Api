@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
     using DataAccess.Abstractions;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
@@ -15,11 +17,19 @@
     {
         private readonly IBrandRepository mainRepository;
         private readonly EpmDbContext dbContext;
+        private readonly ICache cache;
 
-        public BrandService(IBrandRepository mainRepository, EpmDbContext dbContext)
+        protected ContainerCache containerCache;
+
+        public BrandService(IBrandRepository mainRepository,
+            EpmDbContext dbContext,
+            ICache cache)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
+            this.cache = cache;
+
+            this.containerCache = new ContainerCache(this, cache);
         }
 
         public async Task<Brand> Add(Brand entity) => await this.mainRepository.Add(entity);
@@ -67,6 +77,7 @@
 
             return b;
         }
+        
         public async Task Remove(Brand entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
@@ -93,41 +104,9 @@
             await this.mainRepository.Update(entity);
         }
 
-        //public async Task<dynamic> Export(string key)
-        //{
-        //    var b = await this.GetByKeyProduct(key);
-
-        //    if (b != null)
-        //    {
-        //        var propertyTypes = this.GetPropertyTypes();
-        //        var productProperties = this.GetPropertyTypes();
-        //        var optionActions = new List<OptionAction>();
-        //        var optionRules = new List<OptionRule>();
-        //        var optionGroup = new List<dynamic>();
-        //        var options = this.GetOptions(b.Id).ToList();
-
-        //        if (options.Count() > 0)
-        //        {
-        //            var oIds = options.Select(x => x.Id).ToList();
-        //            if (oIds.Count() > 0)
-        //            {
-        //                optionActions = this.GetOptionsActionsForExport(oIds).ToList();
-        //                optionRules = this.GetOptionRulesForExport(oIds).ToList();
-        //            }
-        //        }
-
-        //        optionGroup = this.GetOptionGroup(key).ToList();
-
-        //        BrandEPM res = new BrandEPM(b.Id, b.Key, b.Name);
-
-        //        return res.Auto(optionActions, optionRules, optionGroup, b);
-        //    }
-        //    return null;
-        //}
-
-        public async Task<List<dynamic>> Export()
+        public async Task<List<BrandEPM>> Export()
         {
-            var brandDynamic = new List<dynamic>();
+            var brandDynamic = new List<BrandEPM>();
             var brands = this.GetAllBrands();
             var brandOptionGroups = await this.GetAllOptionsGroup();
             var propertyTypes = this.GetPropertyTypes().ToList();
