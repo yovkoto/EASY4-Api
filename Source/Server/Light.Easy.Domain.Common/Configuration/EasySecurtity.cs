@@ -1,0 +1,121 @@
+﻿namespace Light.Easy.Domain.Common.Configuration
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Net.Sockets;
+    using System.Text;
+
+    public class ContainerSecurtity
+    {
+        public List<SecurityRuleIp> IpRules { get; set; }
+    }
+
+    public class SecurityRuleIp
+    {
+        public static class Rules
+        {
+            public const string Local = "local";
+            public const string LocalRange = "localRange";
+        }
+
+        public string Key { get; set; }
+
+        public string Desctiption { get; set; }
+
+        public List<string> Ip { get; set; }
+
+        public string From { get; set; }
+
+        public string To { get; set; }
+
+        public EIpRuleType Type { get; set; }
+
+        public bool Validate(string ip)
+        {
+            if (Type == EIpRuleType.single)
+            {
+                return this.ValidateSingle(ip);
+            }
+            else if (Type == EIpRuleType.range)
+            {
+                return this.ValidateRange(ip);
+            }
+
+            return false;
+        }
+
+        bool ValidateSingle(string ip)
+        {
+            if (this.Ip != null && this.Ip.Contains(ip))
+                return true;
+
+            return false;
+        }
+
+        bool ValidateRange(string ip)
+        {
+            IPAddress from, to, check;
+
+            if (IPAddress.TryParse(this.From, out from) && IPAddress.TryParse(this.To, out to) && IPAddress.TryParse(ip, out check))
+            {
+                var range = new IPAddressRange(from, to);
+
+                return range.IsInRange(check);
+            }
+
+            return false;
+        }
+    }
+
+    public class IPAddressRange
+    {
+        readonly AddressFamily addressFamily;
+        readonly byte[] lowerBytes;
+        readonly byte[] upperBytes;
+
+        public IPAddressRange(IPAddress lowerInclusive, IPAddress upperInclusive)
+        {
+            // Assert that lower.AddressFamily == upper.AddressFamily
+
+            this.addressFamily = lowerInclusive.AddressFamily;
+            this.lowerBytes = lowerInclusive.GetAddressBytes();
+            this.upperBytes = upperInclusive.GetAddressBytes();
+        }
+
+        public bool IsInRange(IPAddress address)
+        {
+            if (address.AddressFamily != addressFamily)
+            {
+                return false;
+            }
+
+            byte[] addressBytes = address.GetAddressBytes();
+
+            bool lowerBoundary = true, upperBoundary = true;
+
+            for (int i = 0; i < this.lowerBytes.Length &&
+                (lowerBoundary || upperBoundary); i++)
+            {
+                if ((lowerBoundary && addressBytes[i] < lowerBytes[i]) ||
+                    (upperBoundary && addressBytes[i] > upperBytes[i]))
+                {
+                    return false;
+                }
+
+                lowerBoundary &= (addressBytes[i] == lowerBytes[i]);
+                upperBoundary &= (addressBytes[i] == upperBytes[i]);
+            }
+
+            return true;
+        }
+    }
+
+    public enum EIpRuleType
+    { 
+        single = 0,
+        range = 1
+    }
+
+
+}

@@ -40,6 +40,7 @@
     using Light.Easy.Domain.Web.Filters;
     using Newtonsoft.Json.Converters;
     using MassTransit.Definition;
+    using Microsoft.AspNetCore.HttpOverrides;
 
     public class EasyStartupBase
     {
@@ -401,10 +402,10 @@
                 app.UseDeveloperExceptionPage();
             }
 
-            // if (Assembly.GetEntryAssembly().GetName().Name != "Light.Easy.Web.Log") // We want WebLogRequestMiddleware
-            // {
-            //     app.UseMiddleware<EnrichSerilogMiddleware>();
-            // }
+            app.UseForwardedHeaders(new ForwardedHeadersOptions
+            {
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+            });
 
             app.UseExceptionMiddleware();
             // app.UseMiddleware<HandleUnauthMiddleware>();

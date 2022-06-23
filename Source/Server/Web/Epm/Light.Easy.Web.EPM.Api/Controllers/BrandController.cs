@@ -14,6 +14,8 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data;
     using Microsoft.AspNetCore.Http;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Common.Configuration;
 
     [Route("[controller]")]
     public class BrandController : EasyBaseController
@@ -109,11 +111,7 @@
             return Ok();
         }
 
-        //[HttpGet("[action]/{key}")]
-        //public async Task<IActionResult> Export(string key)
-        //{
-        //    return Ok(await this.brandService.Export(key));
-        //}
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
 
         [HttpGet("[action]")]
         public async Task<IActionResult> Export()

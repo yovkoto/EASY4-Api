@@ -26,6 +26,8 @@
 
         public bool Initialized { get; set; }
 
+        public ContainerSecurtity Security { get; set;}
+
         public ContainerConfiguration Global { get; set; }
 
         public ContainerConfiguration Local { get; set; }

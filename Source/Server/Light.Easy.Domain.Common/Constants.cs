@@ -148,6 +148,11 @@
                 public static string GetFailed = "6x0000001";
             }
 
+            public static class Security
+            {
+                public static string IpRulesValidation = "7x0000001";
+            }
+
             public static class Database
             {
                 public static string ConnectionFailed = "2x0000001";

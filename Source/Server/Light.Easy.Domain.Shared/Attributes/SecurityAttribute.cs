@@ -1,0 +1,75 @@
+﻿namespace Light.Easy.Domain.Security
+{
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Filters;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Linq;
+    using Light.Easy.Domain.Common.Extensions;
+    using static Light.Easy.Domain.Common.Constants;
+
+    public class SecurityAttribute : TypeFilterAttribute
+    {
+        public SecurityAttribute(string rule, ESecurityType type) : base(typeof(SecurityFilter))
+        {
+            Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
+        }
+    }
+
+    public enum ESecurityType
+    {
+        undefined = 0,
+        valdiateIp = 1
+    }
+
+    public class SecurityFilter : IAuthorizationFilter
+    {
+        SecurityRuleIp iprule;
+
+        public SecurityFilter(object data)
+        {
+            if (data.GetType() == typeof(SecurityRuleIp))
+                this.iprule = data as SecurityRuleIp;
+        }
+
+        public void OnAuthorization(AuthorizationFilterContext context)
+        {
+            if (this.iprule != null)
+                this.AuthorizeIp(context);
+        }
+
+        void AuthorizeIp(AuthorizationFilterContext context)
+        {
+            var ip = context.HttpContext.Connection.RemoteIpAddress.Normalize();
+
+            var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null 
+                ? ContainerContext.Current.Configuration.Security.IpRules.Where(x => x.Key.ToLower() == this.iprule.Key.ToLower()).FirstOrDefault()
+                : null;
+
+            if (rule == null || !rule.Validate(ip.ToString()))
+            {
+                context.Result = new CustomUnauthorizedResult("Access denied for " + ip.ToString(), System.Net.HttpStatusCode.Forbidden); //new ForbidResult();
+            }
+        }
+
+        public class CustomUnauthorizedResult : JsonResult
+        {
+            public CustomUnauthorizedResult(string message, System.Net.HttpStatusCode statusCode)
+                : base(new Light.Easy.Domain.Common.Models.ApiError()
+                {
+                    Status = (int)statusCode,
+                    Title = message,
+                    Detail = new Common.Models.ApiErrorDetail() { 
+                        Code = ErrorCodes.Security.IpRulesValidation
+                    }
+                })
+            {
+                StatusCode = (int) statusCode;
+            }
+        }
+    }
+}
