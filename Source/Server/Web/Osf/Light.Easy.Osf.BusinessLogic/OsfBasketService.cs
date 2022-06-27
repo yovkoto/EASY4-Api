@@ -341,15 +341,41 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (!product.HasOption(b.productOffering.id.StartsWith("K") ? b.productOffering.id.Substring(1) : b.productOffering.id) && !product.HasOptionOsf(b.productOffering.id))
                     first = true;
 
-                if (this.ValidateWithEpm(b))
-                    second = true;
+                if (first)
+                {
+                    if (this.ValidateWithEpm(b))
+                        second = true;
 
-                if (this.containerCache.OptionMaps.Where(x => x.ProductKey == productId && x.OptionKey == b.id).Count() == 0)
-                    third = false;
+                    // 2022-06-27 sm + sp = gigakmbi gutschrift rabat check disabled hardcoded
+                    // https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1562 , https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1563
+                    if (second && !"KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').Contains(b.productSerialNumber))
+                    {
+                        var thelist = this.containerCache.OptionMaps.Select(x => new { ProductKey = x.ProductKey, OptionKey = x.OptionKey.IndexOf("!") > 0 ? x.OptionKey.Substring(0, x.OptionKey.IndexOf("!")) : x.OptionKey }).ToList();
+
+                        if (
+                            thelist.Where(x => x.ProductKey == productId && x.OptionKey == b.id).Count() == 0
+                            ||
+                            thelist.Where(x => x.ProductKey == productId && x.OptionKey == this.NormalizeVodafoneKey(b.productSerialNumber)).Count() == 0)
+                            third = false;
+                    }
+                }
 
                 if(first && second && third)
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
             }
+        }
+
+        string NormalizeVodafoneKey(string key)
+        {
+            if (key != null)
+            {
+                if (key.StartsWith("K"))
+                {
+                    return key.Substring(1);
+                }
+            }
+
+            return key;
         }
 
         bool ValidateWithEpm(Domain.InstalledBaseModels.Product product)
