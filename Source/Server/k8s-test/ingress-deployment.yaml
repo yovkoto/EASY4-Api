@@ -4,7 +4,7 @@ data:
   Strict-Transport-Security: "max-age=31536000; includeSubDomains"
   X-Content-Type-Options: "nosniff"
   X-XSS-Protection: "1; mode=block"
-  X-Frame-Options: "DENY"
+  X-Frame-Options: "SAMEORIGIN"
   Referrer-Policy: "no-referrer"
 kind: ConfigMap
 metadata:
