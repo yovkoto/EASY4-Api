@@ -1,8 +1,7 @@
-FROM mcr.microsoft.com/dotnet/aspnet:3.1 AS base
+FROM tomcat
 
-WORKDIR /build2
+ADD signoSignUniversal.war /usr/local/tomcat/webapps/
 
-ARG BuildPathSuffix
-COPY ${BuildPathSuffix} .
+EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "Light.Easy.Osf.Api.dll"]
+CMD ["catalina.sh", "run"]
