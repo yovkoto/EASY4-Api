@@ -150,7 +150,9 @@
                    {
                        var token = authorization.Substring("Bearer ".Length).Trim();
                        var jwtHandler = new JwtSecurityTokenHandler();
-                       return (jwtHandler.CanReadToken(token) && jwtHandler.ReadJwtToken(token).Issuer.Contains("-sso")) ? "SSO" : "HARDCODED";
+                       var jwtTokenRaw = jwtHandler.ReadJwtToken(token);
+
+                       return (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer.Contains("-sso")) ? "SSO" : "HARDCODED";
                    }
 
                    return "HARDCODED";
