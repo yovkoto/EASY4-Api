@@ -94,14 +94,15 @@
             {
                 log.DetailCode = response.Error.Detail.Code;
             }
-
-            this.bus.Publish<LogWebRequest>(log, x =>
-            {
-                if (request.Operation.Principal != null)
-                {
-                    x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
-                }
-            });
+            // TODO code from Svetla not working here cause we may have a case where we are not a user (We dont haave a name)
+            // its like when we provide client_credentials and we are just an application that try to access the Bridge/Sms
+            //this.bus.Publish<LogWebRequest>(log, x =>
+            //{
+            //    if (request.Operation.Principal != null)
+            //    {
+            //        x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
+            //    }
+            //});
 
             return response;
         }
