@@ -7,31 +7,34 @@
     using System;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Extensions;
-    using Newtonsoft.Json;
 
     public class LogWebRequestConsumer : IConsumer<LogWebRequest>
     {
+        private readonly IBus bus;
+        private readonly ILogWebRequestService repository;
         private readonly ILogger logger;
 
-        public LogWebRequestConsumer(ILogger<LogWebRequestConsumer> logger)
+        public LogWebRequestConsumer(IBus bus, ILogWebRequestService repository, ILogger<LogWebRequestConsumer> logger)
         {
+            this.bus = bus;
+            this.repository = repository;
             this.logger = logger;
         }
 
-        public Task Consume(ConsumeContext<LogWebRequest> context)
+        public async Task Consume(ConsumeContext<LogWebRequest> context)
         {
             this.logger.LogInformation($"Logger:WebRequest for {context.Message.Username}");
             this.logger.LogInformation($"MessageId: {context.MessageId}");
             try
             {
-                this.logger.LogInformation(JsonConvert.SerializeObject(context.Message));
+                await this.repository.Add(context.Message);
             }
             catch (Exception ex)
             {
                 this.logger.LogError(ex.ToDetailedString());
             }
 
-            return Task.CompletedTask;
+            //return new object();
         }
     }
 }

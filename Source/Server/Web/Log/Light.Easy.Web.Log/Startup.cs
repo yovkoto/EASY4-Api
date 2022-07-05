@@ -27,7 +27,7 @@ namespace Light.Trustlight.Web.Log
 
             services
                 .AddSqlServerDb<LogDbContext, LogDbContext>()
-                .AddScoped<ILogWebRequestRepository, LogWebRequestRepository>()
+                .AddScoped<ILogWebRequestService, LogWebRequestRepository>()
                 .AddScoped<ILogJournalService, LogJournalRepository>()
                 .AddScoped<IBusMessageRepository, BusMessageRepository>()
                 .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>();

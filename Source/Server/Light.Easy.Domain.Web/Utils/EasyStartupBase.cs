@@ -427,6 +427,11 @@
             {
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
             });
+            
+            if (Assembly.GetEntryAssembly().GetName().Name != "Light.Easy.Web.Log")
+            {
+                app.UseMiddleware<EnrichSerilogMiddleware>();
+            }
 
             app.UseExceptionMiddleware();
             // app.UseMiddleware<HandleUnauthMiddleware>();
