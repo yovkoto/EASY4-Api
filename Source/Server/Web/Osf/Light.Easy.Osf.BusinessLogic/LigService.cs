@@ -305,7 +305,7 @@
                 };
             }
 
-            var res = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Where(x => x.art == EContractSummaryCustomerType.VKD);
+            var res = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Where(x => x.art == "VKD");
             if (res != null && res.Count() > 1)
             {
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.GroupBy(k => k.art).Select(g => g.First()).ToArray();
