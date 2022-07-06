@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Messaging\Messages\**" />
+    <Content Remove="Messaging\Messages\**" />
+    <EmbeddedResource Remove="Messaging\Messages\**" />
+    <None Remove="Messaging\Messages\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.10.9" />
   </ItemGroup>
 
@@ -18,10 +25,6 @@
     <ProjectReference Include="..\Light.Easy.Web.Log.Abstractions\Light.Easy.Web.Log.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.Log.BusinessLogic\Light.Easy.Web.Log.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.Log.Domain\Light.Easy.Web.Log.Domain.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Messaging\Messages\" />
   </ItemGroup>
 
 
