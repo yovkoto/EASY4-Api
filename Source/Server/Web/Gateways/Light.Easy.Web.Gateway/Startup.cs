@@ -9,7 +9,9 @@
     using Light.Easy.Bridge.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -49,7 +51,8 @@
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
-                .AddScoped<IContractManager, ContractManagerService>();
+                .AddScoped<IContractManager, ContractManagerService>()
+                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

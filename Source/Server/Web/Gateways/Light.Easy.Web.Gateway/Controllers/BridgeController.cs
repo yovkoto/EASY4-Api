@@ -1,11 +1,7 @@
 ﻿namespace Light.Easy.Web.Gateway.Controllers
 {
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
-    using Light.Easy.Bridge.Domain.Response;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;

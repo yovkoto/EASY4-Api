@@ -4,7 +4,7 @@ data:
   Strict-Transport-Security: "max-age=31536000; includeSubDomains"
   X-Content-Type-Options: "nosniff"
   X-XSS-Protection: "1; mode=block"
-  X-Frame-Options: "DENY"
+  X-Frame-Options: "SAMEORIGIN"
   Referrer-Policy: "no-referrer"
 kind: ConfigMap
 metadata:
@@ -175,6 +175,16 @@ spec:
                 name: easy4-ui
                 port:
                   name: web
+      - host: easy4-signosign.tradelight.net
+        http:
+          paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-signosign
+                port:
+                  name: web  
                 
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
@@ -190,4 +200,5 @@ spec:
             - easy4-cable.tradelight.net
             - temo.tradelight.net
             - easy4-ui.tradelight.net
+            - easy4-signosign.tradelight.net
           secretName: easy4-cert

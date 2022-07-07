@@ -4,7 +4,7 @@ data:
   Strict-Transport-Security: "max-age=31536000; includeSubDomains"
   X-Content-Type-Options: "nosniff"
   X-XSS-Protection: "1; mode=block"
-  X-Frame-Options: "DENY"
+  X-Frame-Options: "SAMEORIGIN"
   Referrer-Policy: "no-referrer"
 kind: ConfigMap
 metadata:
@@ -154,6 +154,18 @@ spec:
               name: temo-web
               port:
                 name: web
+
+    - host: sign.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-signosign
+              port:
+                name: web  
+                
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
@@ -167,4 +179,5 @@ spec:
             - otelo.vf-easy.de
             - cable.vf-easy.de
             - temo.vf-easy.de
+            - sign.vf-easy.de
           secretName: easy4-cert

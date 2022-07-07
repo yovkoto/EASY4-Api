@@ -3,8 +3,7 @@
     using Microsoft.AspNetCore.Authorization;
     using System.Threading.Tasks;
 
-    // A handler that can determine whether a MaximumOfficeNumberRequirement is satisfied
-    internal class SmsSenderAuthorizationHandler : AuthorizationHandler<SmsSenderRequirement>
+    public class SmsSenderAuthorizationHandler : AuthorizationHandler<SmsSenderRequirement>
     {
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, SmsSenderRequirement requirement)
         {
@@ -26,7 +25,7 @@
         }
     }
 
-    internal class SmsSenderRequirement : IAuthorizationRequirement
+    public class SmsSenderRequirement : IAuthorizationRequirement
     {
         public SmsSenderRequirement(string clientId, string roleName)
         {

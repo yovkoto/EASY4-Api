@@ -41,6 +41,8 @@
     using Newtonsoft.Json.Converters;
     using MassTransit.Definition;
     using Microsoft.AspNetCore.HttpOverrides;
+    using System.Threading.Tasks;
+    using System.IdentityModel.Tokens.Jwt;
 
     public class EasyStartupBase
     {
@@ -94,10 +96,10 @@
 
             services.AddAuthentication(opt =>
             {
-                opt.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-                opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme; // JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultScheme = "SSO_OR_HARDCODED";
+                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED"; // JwtBearerDefaults.AuthenticationScheme;
             })
-           .AddJwtBearer("jwtoidc", options =>
+           .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
                 string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
@@ -122,10 +124,11 @@
 
                 options.RequireHttpsMetadata = false;
             })
-           .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, x =>
+           .AddJwtBearer("HARDCODED", x =>
             {
                 x.RequireHttpsMetadata = false;
                 x.SaveToken = false;
+
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuerSigningKey = true,
@@ -136,14 +139,32 @@
                     ValidateAudience = false,
                     ValidateLifetime = false // else token has no expiration error
                 };
-            });
+            })
+           .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>
+           {
+               options.ForwardDefaultSelector =
+               context =>
+               {
+                   string authorization = context.Request.Headers["Authorization"];
+                   if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
+                   {
+                       var token = authorization.Substring("Bearer ".Length).Trim();
+                       var jwtHandler = new JwtSecurityTokenHandler();
+                       var jwtTokenRaw = jwtHandler.ReadJwtToken(token);
+
+                       return (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer.Contains("-sso")) ? "SSO" : "HARDCODED";
+                   }
+
+                   return "HARDCODED";
+               };
+           });
 
             services
                 .AddAuthorization(options =>
                 {
                     options.DefaultPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
                         .RequireAuthenticatedUser()
-                        .AddAuthenticationSchemes("jwtoidc", JwtBearerDefaults.AuthenticationScheme)
+                        .AddAuthenticationSchemes("SSO_OR_HARDCODED")
                         .Build();
 
                     // TODO don`t hardcode the client id (aud) => but take it via appsettings.json
