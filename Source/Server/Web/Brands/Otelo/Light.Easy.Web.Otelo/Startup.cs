@@ -49,6 +49,7 @@
             services.AddScoped<IBookingService, BookingService>();
             services.AddScoped<ILegacyService, LegacyService>();
             services.AddScoped<IMnpRepository, MnpRepository>();
+            services.AddScoped<IPaymentRepository, PaymentRepository>();
             services.AddScoped<AuthTokenRepository>();
             services.AddScoped<BrandCache, BrandCache>();
             services.AddScoped<BusinessLogic.Abstractions.ICustomerService, CustomerService>();

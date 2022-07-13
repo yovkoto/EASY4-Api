@@ -44,6 +44,7 @@
             services.AddScoped<IOrderRepository, OrderRepository>();
             services.AddScoped<IBookingService, BookingService>();
             services.AddScoped<IMnpRepository, MnpRepository>();
+            services.AddScoped<IPaymentRepository, PaymentRepository>();
 
             services.AddScoped<IOptionRepository, OptionRepository>();
             services.AddScoped<IContractRepository, ContractRepository>();

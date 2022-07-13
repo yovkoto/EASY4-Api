@@ -46,6 +46,7 @@
             .AddScoped<IBookingRepository, BookingRepository>()
             .AddScoped<IOrderRepository, OrderRepository>()
             .AddScoped<IMnpRepository, MnpRepository>()
+            .AddScoped<IPaymentRepository, PaymentRepository>()
 
             .AddScoped<IBookingService, BookingService>()
             .AddScoped<IBookingRepository, BookingRepository>()
