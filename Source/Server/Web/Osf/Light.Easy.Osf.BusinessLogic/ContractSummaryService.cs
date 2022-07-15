@@ -767,8 +767,7 @@
                 {
                     System.Diagnostics.Trace.WriteLine(e);
 
-                    //throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.TargetId);
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, e.Message+"///"+e.InnerException);
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.TargetId);              
                 }
             }
 
