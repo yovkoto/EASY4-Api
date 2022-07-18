@@ -767,7 +767,7 @@
                 {
                     System.Diagnostics.Trace.WriteLine(e);
 
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.TargetId + "------>" + e.ToDetailedString());              
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.TargetId + "------>");              
                 }
             }
 
@@ -1564,6 +1564,7 @@
         }
 
         void Prepare(Domain.PCat.Product target, Domain.PCat.Product source) {
+           
             if (!string.IsNullOrEmpty(source.SlidingCalculator))
             {
                 if (!source.SlidingCalculator.ToString().IsNumeric())
