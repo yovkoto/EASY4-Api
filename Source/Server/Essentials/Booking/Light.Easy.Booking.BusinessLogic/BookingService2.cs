@@ -23,6 +23,7 @@
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
         private readonly IMnpRepository mnpRepository;
+        private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
 
         public BookingService2(IBookingRepository bookingReposiotry,
@@ -31,7 +32,8 @@
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
-            IMnpRepository mnpRepository)
+            IMnpRepository mnpRepository,
+            IPaymentRepository paymentRepository)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -39,6 +41,7 @@
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
             this.mnpRepository = mnpRepository;
+            this.paymentRepository = paymentRepository;
 
             this.mapper = mapper;
         }
@@ -174,7 +177,12 @@
                 //probably the best will be set the state to modified to all entities and do savechanges once
                 //in the mnprepo we will update the mnp in all orders even tho for now easy DOES NOT support multi porting
                 await this.bookingReposiotry.Update(existing);
-                await this.customerRepository.Update(existing.Customer); 
+                await this.customerRepository.Update(existing.Customer);
+
+                if (existing.Customer.Payment != null)
+                {
+                    await this.paymentRepository.Update(existing.Customer.Payment);
+                }
 
                 existing.Orders.ToList().ForEach(x =>
                  {
