@@ -139,11 +139,14 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 modelCS = new CustomerRequestModel()
                 {
+                    phoneNumber = result.Msisdn,
                     subscriberNumber = result.Msisdn,
+                    /*
                     givenName = model.Firstname,
                     familyName = model.Surname,
                     postalCode = model.Address.Zip,
                     birthDate = model.Birthday?.ToString("yyyy-MM-dd"),
+                    */
                 };
 
                 endPoint = "/search";
