@@ -200,42 +200,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return res;
         }
 
-        public async Task<BookableProducts> GetBookableProductsAsyncTest(OperationContext context)
-        {
-            BookableProducts res = new BookableProducts();
-
-            // await this.dealerCache.Init(context.Principal);
-
-            //var r = this.dealerCache.GetBrandTest();
-
-            await Task.Run(() =>
-            {
-                res = ((PortfolioService)this.portfolioService).GetBookableProducts(context);
-            });
-
-            return res;
-        }
-
-        public async Task<BrandDTO> TransferTarriffstoProduct(OperationContext context, List<BookableProducts> products)
-        {
-            await this.dealerCache.Init(context.Principal);
-
-            BrandDTO r = this.dealerCache.GetBrandTest(products);
-
-            return r;
-        }
-
-
         public async Task<PromotionList> GetPromotionsAsync(OperationContext context)
         {
-            //PromotionList res = new PromotionList();
-
             IApiResponse<PromotionList> res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
-
-            //await Task.Run(() =>
-            //{
-            //    res = ((PortfolioService)this.portfolioService).GetPromotions(context);
-            //});
 
             return res.Data;
         }

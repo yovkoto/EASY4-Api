@@ -3,24 +3,31 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Microsoft.AspNetCore.Mvc;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CustomerSearchController : ApiController
     {
         private const string GetSearchUrl = nameof(Search);
         private const string GetLegacyUrl = nameof(Search) + PathSeparator + nameof(Legacy);
+        private const string GetAutoUrl = nameof(Search) + PathSeparator + nameof(Auto);
         private const string GetLegacyMobileUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Mobile);
         private const string GetLegacyFixedUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Fixed);
         private const string GetLegacyCableUrl = nameof(Search) + PathSeparator + nameof(Legacy) + PathSeparator + nameof(Cable);
 
         private readonly ICustomerSearchService service;
+        private readonly IOsfCustomerService osfCustomerService;
 
-        public CustomerSearchController(ICustomerSearchService service)
+        public CustomerSearchController(ICustomerSearchService service,
+            IOsfCustomerService osfCustomerService)
         {
             this.service = service;
+
+            this.osfCustomerService = osfCustomerService;
         }
 
         [HttpGet(GetSearchUrl)] // /customersearch/search?
@@ -33,6 +40,15 @@
                 return StatusCode(res.Error.Status, res.Error.Detail.Text);
             }
             return Ok(res.Data);
+        }
+
+        [HttpPost(GetAutoUrl)] // /customersearch/search/legacy?
+        [ValidateModel]
+        public async Task<IActionResult> Auto(CustomerDTO model)
+        {
+            var res = await this.osfCustomerService.Load(BrandKeys.Vodafone, new OperationContext() { Model = model });
+
+            return Ok(res);
         }
 
         [HttpGet(GetLegacyUrl)] // /customersearch/search/legacy?

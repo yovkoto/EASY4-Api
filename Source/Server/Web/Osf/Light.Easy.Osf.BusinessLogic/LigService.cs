@@ -304,8 +304,8 @@
                     Value = AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
                 };
             }
-
-            var res = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Where(x => x.art == "VKD");
+            
+            var res = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Where(x => x.art == EContractSummaryCustomerType.VKD.ToString());
             if (res != null && res.Count() > 1)
             {
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.GroupBy(k => k.art).Select(g => g.First()).ToArray();

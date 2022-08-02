@@ -176,6 +176,38 @@ kubectl get po
 kubectl delete po/easy4-osf-0 po/easy4-osf-1
 
 
+#2022-07-07
+[09:02] Krastan Petrov
+1. install azure cli => https://aka.ms/installazurecliwindows
+
+2. az aks install-cli => to install the `kubectl`
+
+3. login to azure `az login --tenant 47268b01-9439-4202-a7c9-7978674507ec`
+
+4. login and save clusters login-info locally
+
+az aks get-credentials --name k8s-test -g GermanyResourceGroup --subscription S_easy4INT
+az aks get-credentials --name k8s-prod -g easy4ProdResourceGroup --subscription S_easy4PROD
+
+5. set default namespaces for connections
+
+kubectl config set-context k8s-test --namespace=easy4
+kubectl config set-context k8s-prod --namespace=easy4
+
+------------
+
+6. kubectl config use-context k8s-prod -> select cluster for current connection
+
+7. kubectl config set-context --current --namespace=easy4 -> set default namespace for current connection
+
+8. kubectl get po (kubectl get pods) (u can add --watch param and Ctrl + C)
+
+9. kubectl logs -f easy4-osf-0 -n easy4 (-f to attach to logs -n for namespace it can be ommited if its inside default namespace)
+
+10. kubectl exec -it easy4-osf-0 -n easy4 -- /bin/bash -> connect to a pod to write commands
+dotnet --info or php -v etc
+cat /build2/Data/appsettings.Overrides.json
+
 
 
 
@@ -183,3 +215,5 @@ kubectl delete po/easy4-osf-0 po/easy4-osf-1
 wsl --unregister docker-desktop
 wsl --unregister docker-desktop-data
 	reboot
+
+

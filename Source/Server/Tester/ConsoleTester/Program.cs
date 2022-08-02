@@ -15,6 +15,7 @@
     using System;
     using System.Threading.Tasks;
     using System.Linq;
+    using Light.Easy.Osf.BusinessLogic;
 
     public class Program : ProgramBase
     {
@@ -24,6 +25,8 @@
 
         static void Main(string[] args)
         {
+            System.Diagnostics.Trace.WriteLine(EContractSummaryCustomerType.VKD.ToString());
+
             Program.configuration = new ConfigurationBuilder()
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .AddEnvironmentVariables()

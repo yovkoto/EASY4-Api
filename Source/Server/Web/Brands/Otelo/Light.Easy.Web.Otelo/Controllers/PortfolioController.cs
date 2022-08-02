@@ -61,39 +61,6 @@
         }
 
         [HttpGet]
-        [Route("bookable-products-test")]
-        public async Task<IActionResult> GetBookableProductsTest(string market)
-        {
-            return await EasyWrapper<BrandDTO>.RunAutoAsync<BrandDTO, OperationContext>(async () =>
-            {
-
-                OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    c.Model = new Portfolio()
-                    {
-                        Market = EMarket.PUA
-                    };
-                });
-
-                OperationContext oc1 = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
-                {
-                    c.Model = new Portfolio()
-                    {
-                        Market = EMarket.PUC
-                    };
-                });
-
-                var res = new BookableProducts();
-                var resPua = await ((OteloBrandService)this.brandService).GetBookableProductsAsyncTest(oc);
-                var resPuc = await ((OteloBrandService)this.brandService).GetBookableProductsAsyncTest(oc1);
-
-                var bookableProds = await ((OteloBrandService)this.brandService).TransferTarriffstoProduct(oc1, new List<BookableProducts> { resPua, resPuc });
-
-                return bookableProds;
-            }, null);
-        }
-
-        [HttpGet]
         public async Task<IActionResult> Get()
         {
             return await EasyWrapper<BrandDTO>.RunAuto<BrandDTO, object>(() =>

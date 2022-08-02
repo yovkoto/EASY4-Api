@@ -5,6 +5,7 @@ using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Common;
+using Light.Easy.Osf.Domain.Common.Interfaces;
 using Light.Easy.Osf.Domain.Customer;
 using Light.Easy.Osf.Domain.CustomerSearchModels;
 using Light.Easy.Osf.Domain.InstalledBaseModels;
@@ -67,24 +68,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 BrandId = brand
             };
 
-            CustomerRequestModel modelCS = new CustomerRequestModel()
-            {
-                subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
-                phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
-                //phoneNumber = result.Msisdn, //API is ok even if the number might be witha  separated area code e.g. 0171  12345
-                /*
-                givenName = model.Firstname,
-                familyName = model.Surname,
-                city = model.Address.City,
-                postalCode = model.Address.Zip,
-                birthDate = model.Birthday?.ToString("yyyy-MM-dd"),
-                parentOperationId = Guid.NewGuid()
-                */
-            };
-
-            var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
-
-            var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+            var resp = await this.LoadCustomerAuto(brand, model);
 
             if (resp.Ok)
             {
@@ -128,6 +112,46 @@ namespace Light.Easy.Osf.BusinessLogic
             }
 
             return result;
+        }
+
+        private async Task<ApiResponse> LoadCustomerAuto(string brand,
+            CustomerDTO model)
+        {
+            CustomerResultModel result = new CustomerResultModel()
+            {
+                Msisdn = MsisdnHelper.ToGermanMobile(model.Contracts[0].Msisdn),
+                BrandId = brand
+            };
+
+            CustomerRequestModel modelCS = new CustomerRequestModel()
+            {
+                subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
+                phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
+
+            };
+
+            var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
+
+            var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+
+            // 2022-08-02 try again over /search
+            if (!resp.Ok && brand == BrandKeys.Vodafone)
+            {
+                modelCS = new CustomerRequestModel()
+                {
+                    subscriberNumber = result.Msisdn,
+                    givenName = model.Firstname,
+                    familyName = model.Surname,
+                    postalCode = model.Address.Zip,
+                    birthDate = model.Birthday?.ToString("yyyy-MM-dd"),
+                };
+
+                endPoint = "/search";
+
+                resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+            }
+
+            return resp;
         }
 
         private async Task LoadProducts(string brand, CustomerResultModel model)
