@@ -119,7 +119,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 Options = new List<OptionDTO>()
             };
 
-            var current = crm.GetCurrentProduct();
+            var current = crm.BrandId == BrandKeys.Dsl? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
@@ -206,6 +206,10 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 this.customerData = await this.customerService.Load(BrandKeys.Vodafone, context.Clone(process.Customer));
             }
+            else if (process.HasActivationTypeOnly(EActivationType.bookService) && process.HasBrandOnly(BrandKeys.Dsl))
+            {
+                this.customerData = await this.customerService.Load(BrandKeys.Dsl, context.Clone(process.Customer));
+            }
         }
 
         async Task Filter(ProductDTO product)
@@ -232,7 +236,7 @@ namespace Light.Easy.Osf.BusinessLogic
         {
             if (crm == null || crm.ProductInventory == null) return;
 
-            var current = crm.GetCurrentProduct();
+            var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
@@ -313,7 +317,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
         void AppendFromInstalled(ref ProductDTO product, CustomerResultModel crm)
         {
-            var current = crm.GetCurrentProduct();
+            var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
             var bookedProduct = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff)

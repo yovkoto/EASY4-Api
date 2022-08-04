@@ -118,5 +118,13 @@ namespace Light.Easy.Osf.Domain.Customer
                 .Where(x => MsisdnHelper.ToGermanMobile(x.id) == MsisdnHelper.ToGermanMobile(this.Msisdn))
                 .FirstOrDefault();
         }
+
+        public ProductInventory GetCurrentProductDSL()
+        {  
+             //v.g. usually FN_******
+            return this.ProductInventory
+                .Where(x => x.partyId == this.CustomerId.Substring(3, this.CustomerId.Length - 3))
+                .FirstOrDefault();
+        }
     }
 }
