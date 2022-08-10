@@ -175,6 +175,7 @@ spec:
                 name: easy4-ui
                 port:
                   name: web
+
       - host: easy4-signosign.tradelight.net
         http:
           paths:
@@ -184,7 +185,18 @@ spec:
               service:
                 name: easy4-signosign
                 port:
-                  name: web  
+                  name: web
+
+      - host: easy4-maps.tradelight.net
+        http:
+          paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-maps
+                port:
+                  name: web
                 
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
@@ -201,4 +213,5 @@ spec:
             - temo.tradelight.net
             - easy4-ui.tradelight.net
             - easy4-signosign.tradelight.net
+            - easy4-maps.tradelight.net
           secretName: easy4-cert
