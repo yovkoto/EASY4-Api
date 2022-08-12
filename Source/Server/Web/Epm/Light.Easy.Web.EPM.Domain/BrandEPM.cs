@@ -30,7 +30,12 @@
 
         public BrandEPM(Brand brand)
         {
-            this.brand = brand;
+            if (brand != null)
+            {
+                this.brand = brand;
+                this.Id = brand.Key;
+                this.Name = brand.Name;
+            }
         }
 
         public BrandEPM Auto(
