@@ -35,7 +35,7 @@
             this.Configuration = config;
         }
 
-        public void LogJournal(object data) 
+        public void LogJournal(object data)
         {
             var log = this.Configuration.Global.Containers.Where(x => x.Key == Containers.Log).FirstOrDefault();
 

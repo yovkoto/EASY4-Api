@@ -3,11 +3,9 @@
     using Light.Easy.Maps.Domain;
     using Light.Easy.Maps.Domain.Messaging;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [AllowAnonymous]
     [ApiController]
     [Route("[controller]")]
     public class GeoController : ControllerBase

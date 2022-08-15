@@ -11,17 +11,10 @@
     using Light.Easy.Maps.BusinessLogic.Models.Responses.Json;
     using Light.Easy.Maps.Domain.Messaging;
 
-    public class GeocodeService : IGeocodeService
+    public class GeocodeService : BaseGoogleService, IGeocodeService
     {
-        private readonly MapsSettings mapsSettings;
-        private readonly ILogger<GeocodeService> logger;
-        private readonly HttpClient httpClient;
-
-        public GeocodeService(IOptionsMonitor<MapsSettings> settings, ILogger<GeocodeService> logger)
+        public GeocodeService(IOptionsMonitor<MapsSettings> settings, ILogger<GeocodeService> logger) : base(settings, logger)
         {
-            this.mapsSettings = settings.CurrentValue;
-            this.logger = logger;
-            this.httpClient = new HttpClient();
         }
 
         public async Task<GeocodeResponse> GeocodeAddress(IGeocodeRequestMessage address)
@@ -35,7 +28,7 @@
                 if (resp.StatusCode == System.Net.HttpStatusCode.OK)
                 {
                     string jsonRaw = await resp.Content.ReadAsStringAsync();
-                    var geo = JsonConvert.DeserializeObject<GeoJsonResponse>(jsonRaw);
+                    GeoJsonResponse geo = JsonConvert.DeserializeObject<GeoJsonResponse>(jsonRaw);
                     if (geo.Status == "OK" && geo.Results != null && geo.Results.Length > 0)
                     {
                         var result = geo.Results[0];
