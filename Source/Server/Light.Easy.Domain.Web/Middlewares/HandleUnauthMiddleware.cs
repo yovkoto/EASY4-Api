@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Middlewares
 {
     using Light.Easy.Domain.Shared.Error;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
-    using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 

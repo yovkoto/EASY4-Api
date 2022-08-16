@@ -4,9 +4,6 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class PaymentRepository : EntityFrameworkReadWriteRepository<Payment, DbContext>, IPaymentRepository
     {

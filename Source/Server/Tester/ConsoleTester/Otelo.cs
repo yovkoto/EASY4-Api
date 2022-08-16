@@ -16,7 +16,6 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using AutoMapper;
-    using Light.Easy.Web.Log.Domain;
     using Microsoft.Extensions.Logging;
 
     public class OteloTester : TesterBase

@@ -1,10 +1,6 @@
 ﻿namespace Light.Easy.Web.Store
 {
-    using System;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Web;
-    using MassTransit.Saga;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -14,7 +10,6 @@
     using Light.Easy.Store.DataAccess.Abstractions;
     using Light.Easy.Store.BusinessLogic;
     using Light.Easy.Booking.BusinessLogic;
-    using Light.Easy.Web.Store.Messaging;
     using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase

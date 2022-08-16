@@ -1,6 +1,4 @@
-﻿using Light.Easy.Domain.Common.Enums;
-
-namespace Light.Easy.Domain.Shared.Models.Base
+﻿namespace Light.Easy.Domain.Shared.Models.Base
 {
     public class BaseModel<T>
     {

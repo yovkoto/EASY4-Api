@@ -2,9 +2,6 @@
 {
     using AutoMapper;
     using Domain.ContractSummaryModels;
-    using Domain.Extensions;
-    using LigReference;
-    using static Light.Easy.Domain.Common.Constants;
 
     //public class ContractSummaryCacheResolver : ITypeConverter<ConfirmSummaryRequestModel, ContractSummaryCache>
     //{

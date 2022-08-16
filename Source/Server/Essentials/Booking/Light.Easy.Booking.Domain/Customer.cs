@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Shared.Models;
     using System;
     using System.Collections.Generic;
     using System.Text.Json.Serialization;

@@ -10,7 +10,6 @@
     using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModelContext<Guid>, IContainsError

@@ -5,6 +5,6 @@
 
     public interface IGeocodeService
     {
-        Task<GeocodeResponse> GeocodeAddress(IGeocodeRequestMessage address);
+        Task<GeocodeResponse> GeocodeAddress(GeocodeRequest address);
     }
 }

@@ -1,10 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Configuration
 {
-    using System;
     using System.Collections.Generic;
     using System.Net;
     using System.Net.Sockets;
-    using System.Text;
 
     public class ContainerSecurtity
     {

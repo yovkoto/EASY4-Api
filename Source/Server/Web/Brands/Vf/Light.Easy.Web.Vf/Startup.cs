@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Vf.BusinessLogic;
-    using Light.Easy.Web.Vf.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

@@ -3,7 +3,6 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
     using Microsoft.AspNetCore.Mvc;
@@ -12,7 +11,6 @@
     using Light.Easy.Domain.Abstractions;
     using AutoMapper;
     using System;
-    using System.Xml;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.DataAccess.Abstractions;
     using Light.Easy.ContractSummary.Domain;

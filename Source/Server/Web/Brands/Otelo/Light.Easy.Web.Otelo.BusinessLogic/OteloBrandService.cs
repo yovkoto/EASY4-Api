@@ -24,7 +24,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using static Light.Easy.Domain.Common.Constants;
     using System.Linq;
     using Light.Easy.Domain.Common.Enums;
-    using System.Collections.Generic;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;

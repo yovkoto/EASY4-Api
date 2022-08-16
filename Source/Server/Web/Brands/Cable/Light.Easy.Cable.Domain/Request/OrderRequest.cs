@@ -3,7 +3,6 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Domain.Security;
     using System.Net.Http;
-    using static Light.Easy.Cable.Domain.Model.OrderBase;
 
     public class OrderRequest : CableBaseRequest
     {

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Maps.Api.Controllers
 {
-    using Light.Easy.Maps.Domain;
     using Light.Easy.Maps.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;

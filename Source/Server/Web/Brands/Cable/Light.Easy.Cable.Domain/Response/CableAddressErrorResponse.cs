@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Cable.Domain.Response
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public class CableAddressErrorResponse
     {
         public string type { get; set; }

@@ -5,7 +5,6 @@ namespace Light.Easy.Dsl.Web
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.BusinessLogic.Profiles;
     using Light.Easy.Dsl.Domain;
-    using Light.Easy.Dsl.Web.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

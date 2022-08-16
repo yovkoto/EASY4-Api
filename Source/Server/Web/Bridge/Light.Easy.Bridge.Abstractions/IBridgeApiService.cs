@@ -1,11 +1,8 @@
 ﻿namespace Light.Easy.Bridge.Abstractions
 {
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Bridge.Domain.Model;
-    using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
-    using System.Net.Http;
     using System.Threading.Tasks;
 
     public interface IBridgeApiService

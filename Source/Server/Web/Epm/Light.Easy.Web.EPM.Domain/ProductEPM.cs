@@ -1,15 +1,12 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Data.DTO;
     using System;
     using System.Collections.Generic;
     using System.Dynamic;
-    using System.Text;
     using System.Linq;
     using Newtonsoft.Json;
     using Light.Easy.Domain.Common.Utils;
-    using Newtonsoft.Json.Linq;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
 

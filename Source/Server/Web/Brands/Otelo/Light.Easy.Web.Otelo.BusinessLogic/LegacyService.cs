@@ -2,7 +2,6 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;

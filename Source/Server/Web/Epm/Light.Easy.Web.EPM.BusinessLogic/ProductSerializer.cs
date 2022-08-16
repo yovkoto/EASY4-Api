@@ -1,15 +1,5 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
-    using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-    using System.Linq;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Web.EPM.Domain;
-    using Light.Easy.Domain.Data;
-    using System.Dynamic;
-    using Light.Easy.Domain.Common.Utils;
 
     //public class ProductSerializerConverter : JsonConverter
     //{

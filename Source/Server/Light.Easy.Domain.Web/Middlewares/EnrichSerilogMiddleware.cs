@@ -2,7 +2,6 @@
 {
     using Microsoft.AspNetCore.Http;
     using Serilog.Context;
-    using System;
     using System.Threading.Tasks;
 
     public class EnrichSerilogMiddleware

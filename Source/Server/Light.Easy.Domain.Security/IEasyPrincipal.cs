@@ -11,7 +11,6 @@
     using System.Text;
     using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Shared.Error;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {

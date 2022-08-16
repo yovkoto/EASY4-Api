@@ -2,15 +2,12 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Models;
@@ -28,8 +25,6 @@
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
-    using System.Net;
-    using System.Net.Http;
     using System.Reflection;
     using System.Text;
     using System.Threading.Tasks;
@@ -40,9 +35,6 @@
     using static Light.Easy.Domain.Common.Constants;
     using System.Globalization;
     using MassTransit;
-    using Light.Easy.Web.EPM.Domain.Messages;
-    using Light.Easy.Osf.BusinessLogic;
-    using Light.Easy.Osf.Domain.ContractSummaryModels;
     using Light.Easy.ContractSummary.Domain;
 
     internal class ContractSummaryService : IContractSummaryService

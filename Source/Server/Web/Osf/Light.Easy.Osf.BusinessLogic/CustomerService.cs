@@ -1,10 +1,8 @@
-﻿using Light.Easy.Domain.Common.Extensions;
-using Light.Easy.Domain.Common.Utils;
+﻿using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
-using Light.Easy.Osf.Domain.Common;
 using Light.Easy.Osf.Domain.Common.Interfaces;
 using Light.Easy.Osf.Domain.Customer;
 using Light.Easy.Osf.Domain.CustomerSearchModels;
@@ -14,10 +12,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
 

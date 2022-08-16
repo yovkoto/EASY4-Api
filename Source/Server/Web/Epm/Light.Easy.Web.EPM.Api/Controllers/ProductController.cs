@@ -3,17 +3,12 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
     using System.Linq;
-    using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Web.EPM.Domain;
 
     [Route("[controller]")]
     public class ProductController : ReadController<Product, string>

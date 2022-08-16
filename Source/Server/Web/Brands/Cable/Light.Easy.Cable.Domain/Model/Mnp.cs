@@ -1,7 +1,4 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
-using Light.Easy.Domain.Data.DTO.Base;
-
-namespace Light.Easy.Cable.Domain.Model
+﻿namespace Light.Easy.Cable.Domain.Model
 {
     public class Mnp
     {

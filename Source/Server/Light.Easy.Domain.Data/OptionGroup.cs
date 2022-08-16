@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data
 {
     using Light.Easy.Domain.Data.Base;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
 
     public class OptionGroup : BaseEntityChanged<int>
     {

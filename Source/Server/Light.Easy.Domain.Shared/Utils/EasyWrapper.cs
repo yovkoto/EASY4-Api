@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using System;
     using System.IO;

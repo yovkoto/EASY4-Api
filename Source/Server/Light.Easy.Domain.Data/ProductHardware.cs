@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Data
 {
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class ProductHardware : BusinesscaseActivationBase
     {

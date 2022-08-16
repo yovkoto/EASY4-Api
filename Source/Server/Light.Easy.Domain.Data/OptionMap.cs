@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Common.Enums;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class OptionMap : BusinesscaseActivationBase
     {

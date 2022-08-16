@@ -1,12 +1,9 @@
 ﻿namespace ConsoleTester
 {
     using System.Threading.Tasks;
-    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Store.Web;
-    using Light.Easy.Cable.BusinessLogic;
     using Newtonsoft.Json;
     using AutoMapper;
     using MassTransit;

@@ -5,9 +5,6 @@
     using Light.Easy.Domain.Shared.Models.Info;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.IO;
-    using System.Text;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

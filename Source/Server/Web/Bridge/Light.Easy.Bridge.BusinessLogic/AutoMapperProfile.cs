@@ -3,9 +3,6 @@
     using AutoMapper;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Web.Log.Domain;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class AutoMapperProfile : Profile
     {

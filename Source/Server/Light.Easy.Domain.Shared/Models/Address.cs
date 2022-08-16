@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Shared.Models.Base;
-    using Newtonsoft.Json;
 
     public class Address : BaseModel<string>
     {

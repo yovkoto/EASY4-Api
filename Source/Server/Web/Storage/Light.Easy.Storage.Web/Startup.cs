@@ -10,7 +10,6 @@ namespace Light.Easy.Storage.Web
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System;
     using Light.Easy.Domain.Web.Extensions;
 
     public class Startup : EasyStartupBase

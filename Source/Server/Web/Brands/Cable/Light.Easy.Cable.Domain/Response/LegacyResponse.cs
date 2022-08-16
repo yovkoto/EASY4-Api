@@ -4,9 +4,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Interfaces;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class LegacyResponse : CableBaseResponse, IApiResponse<LegacyResult>, ILegacyResponse
     {

@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Cable.Domain.Request
 {
     using Light.Easy.Domain.Security;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class AttachmentRequest : CableBaseRequest
     {

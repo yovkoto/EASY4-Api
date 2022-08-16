@@ -2,13 +2,9 @@
 {
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Domain.Common.Filters;
     using Light.Easy.Osf.Domain.AddressModels;
-    using System.IO;
-    using System.Net.Http;
 
     public class AddressController : ApiController
     {

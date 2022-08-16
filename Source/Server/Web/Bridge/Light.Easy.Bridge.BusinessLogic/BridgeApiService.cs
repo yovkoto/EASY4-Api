@@ -2,12 +2,9 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
-    using Light.Easy.Bridge.Domain.Model;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
@@ -17,7 +14,6 @@
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Text;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 

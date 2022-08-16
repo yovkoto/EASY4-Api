@@ -1,5 +1,4 @@
 ﻿using Azure.Messaging.ServiceBus;
-using Light.Easy.Connectivity.Domain.ContractManager;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;

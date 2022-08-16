@@ -6,7 +6,6 @@
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
     using System;
-    using System.Net.Http;
     using Newtonsoft.Json;
     using Light.Easy.Maps.BusinessLogic.Models.Responses.Json;
     using Light.Easy.Maps.Domain.Messaging;
@@ -17,7 +16,7 @@
         {
         }
 
-        public async Task<GeocodeResponse> GeocodeAddress(IGeocodeRequestMessage address)
+        public async Task<GeocodeResponse> GeocodeAddress(Domain.Messaging.GeocodeRequest address)
         {
             string url = $"https://maps.googleapis.com/maps/api/geocode/json?address={address.Street}, {address.Zip} {address.City}, Germany&key={this.mapsSettings.ApiKey}";
             try

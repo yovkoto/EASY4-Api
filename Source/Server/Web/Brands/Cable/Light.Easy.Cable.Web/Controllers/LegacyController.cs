@@ -6,15 +6,11 @@
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System;
-    using System.IO;
-    using System.Text;
     using System.Threading.Tasks;
 
 

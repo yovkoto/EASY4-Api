@@ -13,7 +13,6 @@
     using Light.Easy.Cable.Domain.Response;
     using System.Threading.Tasks;
     using System;
-    using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Common.Enums;
     using MassTransit;
     using Light.Easy.Domain.Messaging.Services;

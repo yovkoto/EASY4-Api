@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
-    using Light.Easy.Cable.Web.Messaging.Sagas;
     using MassTransit;
-    using System.Collections.Generic;
 
 
     public interface IOrderStartResponseMessage

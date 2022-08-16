@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Data.Base;
     using System.Collections.Generic;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class Brand : BaseEntityNameKey<int>
     {

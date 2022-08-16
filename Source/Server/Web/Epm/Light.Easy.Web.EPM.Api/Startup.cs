@@ -12,8 +12,6 @@ namespace Light.Easy.Web.EPM.Api
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System;
-    using System.Collections.Generic;
     using System.Reflection;
 
     public class Startup : EasyStartupBase

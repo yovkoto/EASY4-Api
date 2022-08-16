@@ -2,10 +2,8 @@
 using Light.Easy.Models.DTO.Booking;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
 using Light.Easy.Domain.Common.Enums;
-using Light.Easy.Domain.Data.DTO;
 using static Light.Easy.Domain.Common.Constants;
 using Newtonsoft.Json;
 

@@ -5,7 +5,6 @@
     using Light.Easy.Domain.Messaging.Requests;
     using Light.Easy.Domain.Common.Context;
     using MassTransit;
-    using System;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
 

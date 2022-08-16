@@ -1,19 +1,14 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.AddressModels;
     using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Light.Easy.Osf.Domain.CustomerSearchModels;
     using Light.Easy.Osf.Domain.Settings;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
     using System;
-    using System.Collections.Generic;
     using System.IO;
     using System.Linq;
-    using System.Text;
     using System.Threading.Tasks;
 
     internal class AddressService : IAddressService

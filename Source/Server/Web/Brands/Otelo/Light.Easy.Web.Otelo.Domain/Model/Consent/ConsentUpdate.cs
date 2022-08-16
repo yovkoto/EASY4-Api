@@ -1,7 +1,5 @@
 namespace Light.Easy.Web.Otelo.Domain.Model.Consent
 {
-    using System;
-    using Newtonsoft.Json;
 
     //public class ConsentUpdate
     //{

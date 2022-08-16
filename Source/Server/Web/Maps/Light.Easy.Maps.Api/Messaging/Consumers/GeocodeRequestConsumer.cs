@@ -5,7 +5,7 @@
     using MassTransit;
     using System.Threading.Tasks;
 
-    public class GeocodeRequestConsumer : IConsumer<IGeocodeRequestMessage>
+    public class GeocodeRequestConsumer : IConsumer<GeocodeRequest>
     {
         private IGeocodeService geocodeService;
 
@@ -14,7 +14,7 @@
             this.geocodeService = geocodeService;
         }
 
-        public async Task Consume(ConsumeContext<IGeocodeRequestMessage> context)
+        public async Task Consume(ConsumeContext<GeocodeRequest> context)
         {
             await context.RespondAsync(await this.geocodeService.GeocodeAddress(context.Message));
         }

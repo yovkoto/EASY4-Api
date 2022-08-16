@@ -2,10 +2,7 @@
 {
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Domain.Security;
-    using System;
-    using System.Collections.Generic;
     using System.Net.Http;
-    using System.Text;
 
     public class OrderDocumentsRequest : CableBaseRequest
     {

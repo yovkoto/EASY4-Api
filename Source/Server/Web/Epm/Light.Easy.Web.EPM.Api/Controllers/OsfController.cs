@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using Light.Easy.Domain.Data;
     using Light.Easy.Web.EPM.Abstractions;

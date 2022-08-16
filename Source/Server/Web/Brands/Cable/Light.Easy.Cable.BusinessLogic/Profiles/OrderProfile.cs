@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic.Profiles
 {
     using AutoMapper;
-    using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Models.DTO.Booking;
 
     public class OrderProfile : Profile
     {

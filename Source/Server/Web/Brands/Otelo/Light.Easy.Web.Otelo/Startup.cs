@@ -7,7 +7,6 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Messaging;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -16,7 +15,6 @@
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Domain.Web.Extensions;
-    using Microsoft.Extensions.Logging;
 
     public class Startup : EasyStartupBase
     {

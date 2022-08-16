@@ -1,6 +1,5 @@
 ﻿using Light.Easy.ContractSummary.Domain;
 using Light.Easy.Domain.Abstractions;
-using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
@@ -14,7 +13,6 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
 

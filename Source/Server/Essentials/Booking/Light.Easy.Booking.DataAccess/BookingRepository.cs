@@ -4,7 +4,6 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
-    using System.Threading.Tasks;
 
     public class BookingRepository : EntityFrameworkReadWriteRepository<Process, DbContext>, IBookingRepository
     {

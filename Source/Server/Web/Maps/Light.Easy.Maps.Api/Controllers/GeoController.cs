@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Maps.Api.Controllers
 {
-    using Light.Easy.Maps.Domain;
     using Light.Easy.Maps.Domain.Messaging;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
@@ -20,8 +19,7 @@
         [HttpGet]
         public async Task<ActionResult> Get([FromQuery] GeocodeRequest request)
         {
-            var client = this.bus.CreateRequestClient<IGeocodeRequestMessage>();
-
+            var client = this.bus.CreateRequestClient<GeocodeRequest>();
 
             using var req = client.Create(request);
 

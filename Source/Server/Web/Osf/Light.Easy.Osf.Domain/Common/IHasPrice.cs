@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Common.Extensions;
     using System;
-    using System.Linq;
     using System.Collections.Generic;
 
     public class PriceArray

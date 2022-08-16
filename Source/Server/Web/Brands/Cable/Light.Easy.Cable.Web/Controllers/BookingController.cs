@@ -1,17 +1,13 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
     using Light.Easy.Cable.Web.Messaging.Messages;
-    using System;
-    using System.Text;
     using System.Collections.Generic;
 
     [ApiController]

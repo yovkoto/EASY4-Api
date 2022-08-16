@@ -1,11 +1,7 @@
 ﻿using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.DTO.Base;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
-using System.Runtime.Serialization;
-using System.Text;
 
 namespace Light.Easy.Bridge.Domain.Model
 {

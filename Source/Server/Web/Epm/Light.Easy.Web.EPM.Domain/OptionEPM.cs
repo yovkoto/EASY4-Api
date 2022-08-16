@@ -2,11 +2,8 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
 
     public class OptionEPM : BaseEpmFeeFamilyModel, IWithDynamicProperties
     {

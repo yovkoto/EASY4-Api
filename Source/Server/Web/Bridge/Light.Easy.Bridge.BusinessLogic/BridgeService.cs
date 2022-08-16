@@ -12,14 +12,8 @@
     using Light.Easy.Web.Log.Domain.Messages;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json.Linq;
-    using Serilog;
-    using System;
-    using System.Collections;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
-    using System.Dynamic;
-    using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 

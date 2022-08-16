@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;

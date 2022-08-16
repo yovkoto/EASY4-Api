@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Web.EPM.Domain
 {
     using Light.Easy.Domain.Data.DTO;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class BaseEpmModel
     {

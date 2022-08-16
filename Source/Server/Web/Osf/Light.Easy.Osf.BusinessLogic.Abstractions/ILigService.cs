@@ -3,7 +3,6 @@
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Osf.Domain.DocumentModels;
     using System;
     using System.Threading.Tasks;

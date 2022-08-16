@@ -2,12 +2,9 @@
 {
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Linq;
     using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;

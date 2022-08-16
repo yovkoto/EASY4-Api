@@ -1,11 +1,9 @@
 ﻿namespace Light.Easy.Domain.Web
 {
     using System;
-    using System.Collections.Generic;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Middleware;
@@ -28,20 +26,17 @@
     using Microsoft.AspNetCore.Mvc.Authorization;
     using StackExchange.Redis.Extensions.Newtonsoft;
     using StackExchange.Redis.Extensions.Core.Configuration;
-    using Microsoft.AspNetCore.Authentication.JwtBearer;
     using MassTransit.Azure.Storage.MessageData;
     using Newtonsoft.Json.Serialization;
     using Light.Easy.Domain.Web.Mvc.Controllers;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Web.Utils;
     using Light.Easy.Connectivity.Domain.ContractManager;
-    using Light.Easy.Domain.Web.Middlewares;
     using Light.Easy.Domain.Shared.Models.Auth;
     using Light.Easy.Domain.Web.Filters;
     using Newtonsoft.Json.Converters;
     using MassTransit.Definition;
     using Microsoft.AspNetCore.HttpOverrides;
-    using System.Threading.Tasks;
     using System.IdentityModel.Tokens.Jwt;
 
     public class EasyStartupBase

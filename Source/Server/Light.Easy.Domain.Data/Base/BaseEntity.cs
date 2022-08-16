@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Newtonsoft.Json;
     using System;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class BaseEntity<T>
     {

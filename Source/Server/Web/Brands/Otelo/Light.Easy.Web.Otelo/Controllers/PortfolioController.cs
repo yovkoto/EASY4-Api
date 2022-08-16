@@ -13,7 +13,6 @@
     using System;
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;

@@ -1,12 +1,7 @@
 ﻿namespace Light.Easy.Cable.Domain.Request
 {
     using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Cable.Domain.Response;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Interfaces;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class LegacyRequest : CableBaseRequest, IApiRequest
     {

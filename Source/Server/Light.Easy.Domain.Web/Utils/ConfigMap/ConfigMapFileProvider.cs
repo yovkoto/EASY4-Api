@@ -7,8 +7,6 @@
     using System.Collections.Concurrent;
     using System.IO;
     using System.Reflection;
-    using System.Text;
-    using System.Threading.Tasks;
 
     /// <summary>
     /// Simple <see cref="IFileProvider"/> implementation using config maps as source

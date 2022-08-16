@@ -2,13 +2,8 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Web.EPM.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
-    using Light.Easy.Web.EPM.Domain;
     using Microsoft.EntityFrameworkCore;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;

@@ -4,7 +4,6 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Cable.Domain.Model;
     using System.Threading.Tasks;
-    using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common.Enums;

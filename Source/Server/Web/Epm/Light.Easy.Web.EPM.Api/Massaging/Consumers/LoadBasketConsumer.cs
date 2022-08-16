@@ -2,9 +2,6 @@
 {
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.Domain.Messages;
     using MassTransit;
@@ -13,7 +10,6 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class LoadBasketConsumer : IConsumer<ILoadBasketRequest>
     {

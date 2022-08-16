@@ -15,13 +15,6 @@
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Net.Http;
-    using System.IO;
-    using System.Net.Http.Headers;
-    using System.Net;
-    using System.Security.Cryptography.X509Certificates;
-    using System.Net.Security;
-    using Light.Easy.Domain.Data.DTO.Base;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Interfaces;

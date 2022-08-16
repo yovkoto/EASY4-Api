@@ -1,10 +1,5 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic.Profiles
 {
-    using AutoMapper;
-    using Light.Easy.Cable.Domain.Model;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Models.DTO.Booking;
 
     //class OrderResolver : ITypeConverter<OrderDTO, OrderBase>
     //{

@@ -2,7 +2,6 @@
 {
     using Light.Easy.Osf.Domain.Common.Interfaces;
     using Light.Easy.Osf.Domain.PcatEx;
-    using System.IO;
     using System.Threading.Tasks;
 
     public interface IPcatExService

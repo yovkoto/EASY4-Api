@@ -1,7 +1,5 @@
 namespace WebTesterMvc
 {
-    using System;
-    using System.Collections.Generic;
     using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -9,7 +7,6 @@ namespace WebTesterMvc
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using WebTesterMvc.Hubs;
-    using WebTesterMvc.Messaging;
 
     public class Startup : EasyStartupBase
     {
