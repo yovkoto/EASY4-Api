@@ -17,7 +17,7 @@
 
         public async Task<AutocompleteResponse> FindAddress(AutocompleteRequest autocompleteRequest)
         {
-            string url = $"https://maps.googleapis.com/maps/api/place/autocomplete/json?input={autocompleteRequest.SearchedAddress}&language=de&types=geocode&key={this.mapsSettings.ApiKey}";
+            string url = $"https://maps.googleapis.com/maps/api/place/autocomplete/json?components=country:de&input={autocompleteRequest.SearchedAddress}&language=de&types=geocode&key={this.mapsSettings.ApiKey}";
             AutocompleteResponse response = new AutocompleteResponse();
             var resp = await this.httpClient.GetAsync(url);
 
