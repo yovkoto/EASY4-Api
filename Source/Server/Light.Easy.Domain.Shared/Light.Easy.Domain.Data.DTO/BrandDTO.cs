@@ -1,0 +1,54 @@
+﻿namespace Light.Easy.Domain.Data.DTO
+{
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Services.Mapping;
+    using System.Collections.Generic;
+    using System.Text.Json.Serialization;
+
+    public class OptionMapDTO
+    { 
+        public string productId { get; set; }
+
+        public string hardwareId { get; set; }
+
+        public string optionId { get; set; }
+
+        public bool mandatory { get; set; }
+
+        public EBusinessCase businessCase { get; set; }
+
+        public EActivationType activationType { get; set; }
+    }
+
+    public class BrandDTO : BaseModelContext<string>, IMapFrom<Brand>, IContainsError, IBusObject, ICacheable
+    {
+        public List<ProductDTO> Products { get; set; } = new List<ProductDTO>();
+
+        public List<ProductDTO> BookableProducts { get; set; } = new List<ProductDTO>();
+
+        /// <summary>
+        /// all possible hardware for the brand
+        /// </summary>
+        public List<HardwareDTO> Hardware { get; set; }
+
+        public List<OptionDTO> Options { get; set; }
+
+        public List<OptionMapDTO> Maps { get; set; }
+
+        //public List<OptionActionDTO> OptionActions { get; set; }
+
+        //public List<OptionRuleDTO> OptionRules { get; set; }
+
+        [JsonIgnore]
+        public string Key
+        {
+            get
+            {
+                return $"{this.Id}:portfolio";
+            }
+        }
+    }
+}

@@ -1,0 +1,52 @@
+﻿namespace Light.Easy.Models.DTO.Booking
+{
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Models;
+    using System;
+    using System.Linq;
+    using System.Collections.Generic;
+
+    public class ProcessDTO : BaseModelContext<Guid>, IContainsError
+    {
+        public Guid OperationId { get; set; }
+
+        public Guid? ParentId { get; set; }
+
+        public EBusinessCase BusinessCase { get; set; }
+
+        public List<OrderDTO> Orders { get; set; }
+
+        public CustomerDTO Customer { get; set; }
+
+        public bool IsCrossSelling { get; set; }
+
+        public CustomerLogin GetLogin() => new CustomerLogin()
+        {
+            Username = Customer.Contracts[0].Msisdn,
+            Password = Customer.Password
+        };
+
+        public bool HasActivationType(EActivationType type) {
+            if (this.Orders != null)
+                return this.Orders.Where(x => x.ActivationType == type).Count() > 0;
+
+            return false;
+        }
+
+        public bool HasOneBusinesscase(EBusinessCase singleCase) {
+            if (this.Orders == null || this.Orders.Count == 0)
+                return false;
+
+            return this.Orders.Count == 1 && this.Orders.Where(x => x.BusinessCase == singleCase).Count() == 1;
+        }
+    }
+
+    public class ProcessConfirmDTO
+    { 
+        public Guid orderId { get; set; }
+
+        public bool contractSummaryConfirmed { get; set; }
+    }
+}
