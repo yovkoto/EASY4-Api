@@ -1,49 +1,54 @@
 ﻿namespace Light.Easy.Tivano.Web.Controllers
 {
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Tivano.Domain.Response;
     using Microsoft.AspNetCore.Mvc;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
     using System.Net;
     using System.Threading.Tasks;
+    using System.Xml;
 
+    [ApiController]
     [Route("[controller]")]
     public class AvailabilityController : EasyBaseController
     {
-        [HttpGet("getavailability/{voId}")]
-        public async Task<IActionResult> GetAvailability(string voId) 
+        [HttpGet("{voId}/{zip}/{city}/{street}/{nr}")]
+        public async Task<IActionResult> Get(string voId, string zip, string city, string street, string nr)
         {
-
-            string xml = "&lt;root>abc</root>";
+            // tasks:
+            // req as bus 
+            // hide cridentials in appsettings etc
+            //on int only 5 addresses work eventually use params from the body
+            
             string url = "https://vodafone-kdg-rc.tivano.net/eshop/restapi/products-with-details/97564551/01109/Dresden/Heideweg/5";
-            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
-            req.Headers.Add("Authorization", "Basic OTc1NjQ1NTE6WlN4Q21TWUVFMVVKNjRpMU9LMkc=");
-
-           
-
-            //string s = "id="+Server.UrlEncode(xml);
-            byte[] requestBytes = System.Text.Encoding.ASCII.GetBytes(xml);
-            req.Method = "GET";
-            req.ContentType = "text/xml;charset=utf-8";
-            req.ContentLength = requestBytes.Length;
-            Stream requestStream = req.GetRequestStream();
-            requestStream.Write(requestBytes, 0, requestBytes.Length);
-            requestStream.Close();
+            var test = new AvailabilityProductsResponse();
+            test.productswithdetails = new List<ProductsWithDetail>();
 
 
 
+            var res = NetHelper.Run(new NetRequest()
+            {
+                Url = url,
+                Headers = new Dictionary<string, string>() {
+                    { "Authorization", "Basic OTc1NjQ1NTE6WlN4Q21TWUVFMVVKNjRpMU9LMkc=" }
+                }
+            });
 
-            HttpWebResponse res = (HttpWebResponse)req.GetResponse();
-            StreamReader sr = new StreamReader(res.GetResponseStream(), System.Text.Encoding.Default);
-            string backstr = sr.ReadToEnd();
-
-            sr.Close();
-            res.Close();
+            if (res.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+               test = JsonConvert.DeserializeObject<AvailabilityProductsResponse>(res.Raw);
+            }
 
 
-            return Ok();
+
+            return Ok(test);
         }
+
+        
     }
 }
