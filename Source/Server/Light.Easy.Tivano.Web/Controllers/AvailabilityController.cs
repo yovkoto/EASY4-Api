@@ -24,10 +24,12 @@
             // req as bus 
             // hide cridentials in appsettings etc
             //on int only 5 addresses work eventually use params from the body
-            
+            //make the req like kabel
+            //zipcode=63868&street=Turmstr.&houseNumber=9&city=München&district=&houseNumberExtra=
+
             string url = "https://vodafone-kdg-rc.tivano.net/eshop/restapi/products-with-details/97564551/01109/Dresden/Heideweg/5";
             var test = new AvailabilityProductsResponse();
-            test.productswithdetails = new List<ProductsWithDetail>();
+            test.productsWithDetails = new List<ProductsWithDetail>();
 
 
 
