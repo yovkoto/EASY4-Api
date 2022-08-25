@@ -4,4 +4,9 @@
     <TargetFramework>netstandard2.1</TargetFramework>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Tivano.Domain\Light.Easy.Tivano.Domain.csproj" />
+  </ItemGroup>
+
 </Project>
