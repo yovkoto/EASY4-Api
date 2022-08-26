@@ -1,12 +1,34 @@
 ﻿namespace Light.Easy.Tivano.Domain.Response
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using System;
     using System.Collections.Generic;
     using System.Text;
 
-    public class AvailabilityProductsResponse
+    public class AvailabilityProductsResponse : TivanoBaseResponse, IApiResponse<AvailabilityResponseRaw>, IApiAfterApply
+    {
+        public new AvailabilityResponseRaw Data { get; set; }
+       
+     
+
+        public void ApplyAfter(IApiRequest request) => throw new NotImplementedException();
+
+    }
+
+    public class AvailabilityResponseRaw  : IContainsError
     {
         public List<ProductsWithDetail> productsWithDetails { get; set; }
+
+        public EasyException Error { get; set; }
+
+        public object Context { get; set; }
+
+        public void AppendError(EasyException error) => this.Error = error;
     }
 
     public class ProductsWithDetail

@@ -6,6 +6,10 @@ namespace Light.Easy.Tivano.Web
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Configuration;
     using Light.Easy.Cable.BusinessLogic.Profiles;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Tivano.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
@@ -21,6 +25,10 @@ namespace Light.Easy.Tivano.Web
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
+
+            services.AddScoped<IBrandContainerService, TivanoBrandService>();
+            services.AddScoped<IBrandApiService, BrandApiService>();
+            services.AddScoped<IStoreWebService, StoreWebService>();
         }
     }
 }

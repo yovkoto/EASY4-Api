@@ -5,7 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Request\" />
+    <ProjectReference Include="..\Essentials\Brand\Light.Easy.Brand.BusinessLogic\Light.Easy.Brand.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Security\Light.Easy.Domain.Security.csproj" />
   </ItemGroup>
 
 </Project>

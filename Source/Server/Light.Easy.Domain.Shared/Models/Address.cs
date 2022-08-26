@@ -18,5 +18,7 @@
         public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
 
         public string Zipcode { get; set; }
+
+        public string Void { get; set; }
     }
 }
