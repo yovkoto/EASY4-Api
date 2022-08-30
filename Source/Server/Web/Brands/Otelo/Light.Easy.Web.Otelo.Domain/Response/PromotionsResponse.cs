@@ -3,8 +3,8 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
 
-    public class PromotionsResponse : OteloBaseResponse, IApiResponse<PromotionList>
+    public class PromotionsResponse : OteloBaseResponse, IApiResponse<List>
     {
-        public new PromotionList Data { get; set; }
+        public new List Data { get; set; }
     }
 }

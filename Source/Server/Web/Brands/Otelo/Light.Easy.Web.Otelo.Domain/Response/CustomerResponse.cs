@@ -77,9 +77,9 @@
         public new BookableProducts Data { get; set; }
     }
 
-    public class CustomerPromotionsResponse : OteloBaseResponse, IApiResponse<PromotionList>
+    public class CustomerPromotionsResponse : OteloBaseResponse, IApiResponse<List>
     {
-        public new PromotionList Data { get; set; }
+        public new List Data { get; set; }
     }
 
     public class CustomerPaymentResponse : OteloBaseResponse, IApiResponse<Payment>

@@ -32,7 +32,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public List<ProductDTO> tariffs { get; set; }
 
-        public PromotionList promotions { get; set; }
+        public List promotions { get; set; }
 
         private readonly ICache cache;
         private readonly IBrandApiService brandApiService;
@@ -94,7 +94,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             context.Model = new Portfolio() { Market = Easy.Domain.Common.Enums.EMarket.PUC };
             var prodRemotePUC = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));
-            var promPUC = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
+            var promPUC = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));
 
             context.Model = new Portfolio() { Market = Easy.Domain.Common.Enums.EMarket.PUA };
             var prodRemotePUA = this.brandApiService.Run<BookableProductsResponse, BookableProducts>(new BookableProductsRequest(context));

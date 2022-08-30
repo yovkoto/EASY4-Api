@@ -68,7 +68,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
         public IEnumerable<int?> NotBookableWith { get; set; }
     }
 
-    public class PromotionList : OperationResponse, IContainsError, IEasyCompatible
+    public class List : OperationResponse, IContainsError, IEasyCompatible
     {
         [JsonProperty("bookable_promotions")]
         public List<Promotion> Bookable { get; set; }

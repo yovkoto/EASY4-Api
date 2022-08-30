@@ -13,6 +13,7 @@
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class CustomerController : EasyBaseController
     {
@@ -216,6 +217,16 @@
             },
             context,
             null);
+        }
+
+        [HttpGet("check")]
+        public async Task<IActionResult> CheckMnpStatus(/*OperationContextTyped<StatusCheck> context, string msisdn*/)
+        {
+            return await EasyWrapper<StatusSummary>.RunAuto<StatusSummary, object>(() =>
+            {
+                return ((OteloBrandService)this.brandService).CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext)).GetAwaiter().GetResult();
+            },
+            null, null);
         }
     }
 }

@@ -28,6 +28,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
     using Microsoft.Extensions.Logging;
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -199,9 +200,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return res;
         }
 
-        public async Task<PromotionList> GetPromotionsAsync(OperationContext context)
+        public async Task<List> GetPromotionsAsync(OperationContext context)
         {
-            IApiResponse<PromotionList> res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context)));
+            IApiResponse<List> res = await Task.Run(() => this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context)));
 
             return res.Data;
         }
@@ -496,6 +497,13 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             IApiResponse<Domain.Model.Validation.Payment> res = await this.brandApiService.RunAsync<ValidatePaymentResponse, Domain.Model.Validation.Payment>(this.PrepareRequest(new ValidatePaymentRequest(operation)));
 
             return res.Data;
+        }
+
+        public async Task<StatusSummary> CheckMnpStatus(OperationContext operation)
+        {
+            IApiResponse<MnpInfo> res = await this.brandApiService.RunAsync<MnpStatusCheckResponse, MnpInfo>(this.PrepareRequest(new MnpStatusCheckRequest(operation)));
+
+            return res.Data.Status;
         }
 
         public async Task<object> Test(object someData)

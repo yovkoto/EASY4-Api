@@ -50,9 +50,9 @@
         //    return ь;
         //}
 
-        public PromotionList GetPromotions(OperationContext context)
+        public List GetPromotions(OperationContext context)
         {
-            var api = this.brandApiService.Run<PromotionsResponse, PromotionList>(new PromotionsRequest(context));
+            var api = this.brandApiService.Run<PromotionsResponse, List>(new PromotionsRequest(context));
 
             return api.Data;
         }

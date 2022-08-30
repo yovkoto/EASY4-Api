@@ -99,7 +99,7 @@
         [Route("promotions")]
         public async Task<IActionResult> GetPromotions(string market, string retailer, string promocode)
         {
-            return await EasyWrapper<PromotionList>.RunAuto<PromotionList, object>(() =>
+            return await EasyWrapper<List>.RunAuto<List, object>(() =>
             {
                 return ((OteloBrandService)this.brandService).GetPromotionsAsync(OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {

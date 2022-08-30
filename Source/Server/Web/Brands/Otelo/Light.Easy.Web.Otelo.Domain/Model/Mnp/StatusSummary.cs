@@ -1,0 +1,39 @@
+﻿namespace Light.Easy.Web.Otelo.Domain.Model.Mnp
+{
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Web.Otelo.Domain.Enums;
+    using Newtonsoft.Json;
+    using System;
+    using System.Collections.Generic;
+
+    public class StatusSummary : IContainsError
+    {
+        private List<string> FinalStates = new List<string>() { "CPN", "CPL", "CAN", "400", "EIN" };
+
+        [JsonProperty("mnp_state")]
+        public string State { get; set; }
+
+        [JsonProperty("status")]
+        public MnpStatus Status => this.IsFinal ? MnpStatus.Final : MnpStatus.Pending;
+
+        [JsonProperty("is_final")]
+        public bool IsFinal => FinalStates.Contains(this.State);
+
+        public EasyException Error { get; set; }
+
+        public object Context { get; set; }
+
+        public void AppendError(EasyException error)
+        {
+            if (this is IContainsError)
+            {
+                this.Error = error;
+            }
+            else
+            {
+                throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
+            }
+        }
+    }
+}

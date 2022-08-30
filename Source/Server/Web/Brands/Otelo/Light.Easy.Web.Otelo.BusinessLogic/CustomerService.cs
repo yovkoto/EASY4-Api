@@ -136,13 +136,13 @@
                             .ToList();
 
                     var promotions = this.brandApiService
-                        .Run<CustomerPromotionsResponse, PromotionList>(
+                        .Run<CustomerPromotionsResponse, List>(
                             this.PrepareRequest(new CustomerPromotionsRequest(operation), token));
 
                     // not ok so reset and continue
                     if (!promotions.Ok)
                     {
-                        promotions.Data = new PromotionList();
+                        promotions.Data = new List();
                     }
 
                     contract = await this.dealerCache
@@ -421,7 +421,7 @@
                         .Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x))
                         .ToList();
 
-                var prom = (List<Promotion>)JsonConvert.DeserializeObject<PromotionList>(data["promotions"]).GetData();
+                var prom = (List<Promotion>)JsonConvert.DeserializeObject<List>(data["promotions"]).GetData();
 
                 this.dealerCache
                     .GetPortfolioForCustomer(res.Customer.Contracts[0], prom).GetAwaiter().GetResult();
