@@ -20,7 +20,7 @@
         [JsonProperty("is_final")]
         public bool IsFinal => FinalStates.Contains(this.State);
 
-        public EasyException Error { get; set; }
+        public EasyException Error {get; set;}
 
         public object Context { get; set; }
 

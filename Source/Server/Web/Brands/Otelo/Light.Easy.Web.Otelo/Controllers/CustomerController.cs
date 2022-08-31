@@ -224,9 +224,11 @@
         {
             return await EasyWrapper<StatusSummary>.RunAuto<StatusSummary, object>(() =>
             {
-                return ((OteloBrandService)this.brandService).CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext), msisdn).GetAwaiter().GetResult();
+                return ((OteloBrandService)this.brandService)
+                    .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext), msisdn).GetAwaiter().GetResult();
             },
-            null, null);
+            null,
+            null);
         }
     }
 }

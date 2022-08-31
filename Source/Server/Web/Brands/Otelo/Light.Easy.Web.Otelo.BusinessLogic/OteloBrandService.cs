@@ -29,6 +29,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
+    using Light.Easy.Domain.Common.Models;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {
@@ -503,6 +504,10 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             IApiResponse<MnpInfo> res = await this.brandApiService.RunAsync<MnpStatusCheckResponse, MnpInfo>(this.PrepareRequest(new MnpStatusCheckRequest(operation, msisdn)));
 
+            if (res.Error != null)
+            {
+                throw EasyException.FromApi(res.Error);
+            }
             return res.Data.Status;
         }
 
