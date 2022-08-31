@@ -219,12 +219,12 @@
             null);
         }
 
-        [HttpGet("check")]
-        public async Task<IActionResult> CheckMnpStatus(/*OperationContextTyped<StatusCheck> context, string msisdn*/)
+        [HttpGet("{msisdn}/check")]
+        public async Task<IActionResult> CheckMnpStatus(string msisdn)
         {
             return await EasyWrapper<StatusSummary>.RunAuto<StatusSummary, object>(() =>
             {
-                return ((OteloBrandService)this.brandService).CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext)).GetAwaiter().GetResult();
+                return ((OteloBrandService)this.brandService).CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext), msisdn).GetAwaiter().GetResult();
             },
             null, null);
         }

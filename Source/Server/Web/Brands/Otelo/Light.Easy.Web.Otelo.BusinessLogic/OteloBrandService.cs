@@ -499,9 +499,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             return res.Data;
         }
 
-        public async Task<StatusSummary> CheckMnpStatus(OperationContext operation)
+        public async Task<StatusSummary> CheckMnpStatus(OperationContext operation, string msisdn)
         {
-            IApiResponse<MnpInfo> res = await this.brandApiService.RunAsync<MnpStatusCheckResponse, MnpInfo>(this.PrepareRequest(new MnpStatusCheckRequest(operation)));
+            IApiResponse<MnpInfo> res = await this.brandApiService.RunAsync<MnpStatusCheckResponse, MnpInfo>(this.PrepareRequest(new MnpStatusCheckRequest(operation, msisdn)));
 
             return res.Data.Status;
         }
