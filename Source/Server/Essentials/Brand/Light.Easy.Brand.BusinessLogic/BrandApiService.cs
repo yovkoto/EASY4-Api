@@ -117,11 +117,11 @@
 
         private NetRequest PrepareRequest(IApiRequest request)
         {
-            //var brandApi = ContainerContext.Current.Configuration
-            //    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
-
             var brandApi = ContainerContext.Current.Configuration
-                .Local.Interfaces.Where(x => x.Id == "apiBrandProd").First();
+                .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+
+            //var brandApi = ContainerContext.Current.Configuration
+            //    .Local.Interfaces.Where(x => x.Id == "apiBrandProd").First();
 
             string url = brandApi.Url;
 
