@@ -151,7 +151,7 @@ data:
     # Clean sql server tables
     pip install mssql-cli
     export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
-    command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
+    # command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
 
     # Pcat Export invoke
     token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjYjU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMTpfZWVlZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
