@@ -120,9 +120,6 @@
             var brandApi = ContainerContext.Current.Configuration
                 .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
 
-            //var brandApi = ContainerContext.Current.Configuration
-            //    .Local.Interfaces.Where(x => x.Id == "apiBrandProd").First();
-
             string url = brandApi.Url;
 
             if (request.IsLegacy)
