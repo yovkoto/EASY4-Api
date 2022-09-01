@@ -15,7 +15,7 @@
         public string State { get; set; }
 
         [JsonProperty("status")]
-        public MnpStatus Status => this.IsFinal ? MnpStatus.Final : MnpStatus.Pending;
+        public string Status => this.IsFinal ? Mnp.MnpStatusMap[MnpStatus.Final] : Mnp.MnpStatusMap[MnpStatus.Pending];
 
         [JsonProperty("is_final")]
         public bool IsFinal => FinalStates.Contains(this.State);
