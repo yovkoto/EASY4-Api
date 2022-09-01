@@ -1,0 +1,217 @@
+﻿namespace Light.Easy.Tivano.Domain.XMLrequests
+{
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
+    using System;
+    using System.Collections.Generic;
+    using System.Text;
+    using System.Xml.Serialization;
+
+    [Serializable()]
+    [XmlRoot(ElementName = "order")]
+    public class ActivationOrderPrintRequest
+    {
+        [XmlElement("accept-email-contract-info")]
+        public string AcceptEmailContactInfo { get; set; }
+
+        [XmlElement("credit-check-accepted")]
+        public string CreditCheckAccepted { get; set; }
+
+        [XmlElement("agb-accepted")]
+        public string AgbAccepted { get; set; }
+
+        [XmlElement("order-vo")]
+        public string OrderVoid { get; set; }
+
+        [XmlElement("product")]
+        public Product Product { get; set; }
+
+        [XmlElement("customer")]
+        public Customer Customer { get; set; }
+
+        [XmlElement("installation")]
+        public Installation Installation { get; set; }
+
+        [XmlElement("billing")]
+        public Billing Billing { get; set; }
+
+        [XmlElement("marketing")]
+        public Marketing Marketing { get; set; }
+
+        public static ActivationOrderPrintRequest MapOrderToXML(OrderDTO order, EasyPrincipal easyPrincipal)
+        {
+            ActivationOrderPrintRequest activationOrderPrintRequest = new ActivationOrderPrintRequest();
+
+            activationOrderPrintRequest.AcceptEmailContactInfo = "yes"; //ask question
+            activationOrderPrintRequest.CreditCheckAccepted = "no"; //ask question
+            activationOrderPrintRequest.AgbAccepted = "yes"; //ask question probbaly the first 3 r linked with our BEW radios
+            activationOrderPrintRequest.OrderVoid = easyPrincipal.VoId;
+            activationOrderPrintRequest.Product = new Product();
+            activationOrderPrintRequest.Product.Id = order.Selection.Children[0].Id;
+            //add the options hardware is also like an option check how the selection was mapped in dsl easy4
+            //
+
+            activationOrderPrintRequest.Customer = new Customer();
+            activationOrderPrintRequest.Customer.Nationality = order.Customer.Ident.Nationality;
+            activationOrderPrintRequest.Customer.CustomerType = "private"; //check where do we have it
+            activationOrderPrintRequest.Customer.FirstName = order.Customer.Firstname;
+            activationOrderPrintRequest.Customer.LastName = order.Customer.Surname;
+            activationOrderPrintRequest.Customer.Salutation = order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
+            activationOrderPrintRequest.Customer.Email = order.Customer.Email;
+            activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = order.Customer.MobilePhone.prefix; //check this
+            activationOrderPrintRequest.Customer.ContactPhone.Number = order.Customer.MobilePhone.number; //check this
+            activationOrderPrintRequest.Customer.Birthday = order.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
+            activationOrderPrintRequest.Customer.Keyword = "4d7e5906"; // WHAT IS THIS ?
+            activationOrderPrintRequest.Installation = new Installation();
+            activationOrderPrintRequest.Installation.Address = new Address()
+            {
+                Zip = order.Customer.Address.Zip,
+                City = order.Customer.Address.City,
+                Street = order.Customer.Address.Street,
+                StrNr = order.Customer.Address.Nr
+            };
+            activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails() { BuildingType = "EFH" }; // ?????
+            activationOrderPrintRequest.Billing = new Billing();
+            activationOrderPrintRequest.Billing.BillingType = nameof(order.Customer.Evn.BillingType);
+            activationOrderPrintRequest.Billing.PaymentType = "direct-debit";      //nameof(order.Customer.Payment.type); hmmm??
+            activationOrderPrintRequest.Billing.AccountingDetail = "short";
+            activationOrderPrintRequest.Billing.Iban = order.Customer.Payment.iban;
+            activationOrderPrintRequest.Billing.BIC = "PBNKDEFFXXX"; // we dont transfer the bic from easy3 plus bic only to non german ???
+            activationOrderPrintRequest.Marketing = new Marketing();
+            activationOrderPrintRequest.Marketing.AllowDataUsage = "yes"; ////????????
+            activationOrderPrintRequest.Marketing.AllowContactPhone = "no"; //????
+            activationOrderPrintRequest.Marketing.AllowContactMail = "yes"; // orrr actually maybe these last 3 are our BEW hmm?
+
+            return activationOrderPrintRequest;
+        }
+    }
+
+    [Serializable()]
+    public class Product
+    {
+
+        [XmlElement("id")]
+        public string Id { get; set; }
+
+        [XmlElement("option")]
+        public Option[] option { get; set; }
+    }
+
+    [Serializable()]
+    public class Option
+    {
+        [XmlElement("id")]
+        public string Id { get; set; }
+
+        [XmlElement("value")]
+        public string Value { get; set; }
+    }
+
+    [Serializable]
+    public class Customer
+    {
+        [XmlElement("nationality")]
+        public string Nationality { get; set; }
+
+        [XmlElement("customer-type")]
+        public string CustomerType { get; set; }
+
+        [XmlElement("firstname")]
+        public string FirstName { get; set; }
+
+        [XmlElement("lastname")]
+        public string LastName { get; set; }
+
+        [XmlElement("salutation")]
+        public string Salutation { get; set; }
+
+        [XmlElement("email")]
+        public string Email { get; set; }
+
+        [XmlElement("contact-phone")]
+        public ContactPhone ContactPhone { get; set; }
+
+        [XmlElement("birthdate")]
+        public string Birthday { get; set; }
+
+        [XmlElement("keyword")]
+        public string Keyword { get; set; }
+    }
+
+    [Serializable]
+    public class ContactPhone
+    {
+        [XmlElement("areacode")]
+        public string AreaCode { get; set; }
+
+        [XmlElement("number")]
+        public string Number { get; set; }
+    }
+
+    [Serializable]
+    public class Installation
+    {
+        [XmlElement("address")]
+        public Address Address { get; set; }
+
+        [XmlElement("location-details")]
+        public LocationDetails LocationDetails { get; set; }
+    }
+
+    [Serializable]
+    public class Address
+    {
+        [XmlElement("zip")]
+        public string Zip { get; set; }
+
+        [XmlElement("city")]
+        public string City { get; set; }
+
+        [XmlElement("street")]
+        public string Street { get; set; }
+
+        [XmlElement("no")]
+        public string StrNr { get; set; }
+    }
+
+    [Serializable]
+    public class LocationDetails
+    {
+        [XmlElement("building-type")]
+        public string BuildingType { get; set; }
+    }
+
+    [Serializable]
+    public class Billing
+    {
+        [XmlElement("billing-type")]
+        public string BillingType { get; set; }
+
+        [XmlElement("payment-type")]
+        public string PaymentType { get; set; }
+
+        [XmlElement("accounting-detail")]
+        public string AccountingDetail { get; set; }
+
+        [XmlElement("iban")]
+        public string Iban { get; set; }
+
+        [XmlElement("bic")]
+        public string BIC { get; set; }
+    }
+
+    [Serializable]
+    public class Marketing
+    {
+        [XmlElement("allow-data-usage")]
+        public  string AllowDataUsage { get; set; }
+
+        [XmlElement("allow-contact-phone")]
+        public string AllowContactPhone { get; set; }
+
+        [XmlElement("allow-contact-mail")]
+        public string AllowContactMail { get; set; }
+    }
+}

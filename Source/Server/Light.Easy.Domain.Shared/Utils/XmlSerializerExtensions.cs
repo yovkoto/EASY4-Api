@@ -1,0 +1,49 @@
+﻿namespace Light.Easy.Domain.Shared.Utils
+{
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Text;
+    using System.Xml;
+    using System.Xml.Serialization;
+
+    public static class XmlSerializerExtensions
+    {
+        public static string Serialize<T>(this T Model, XmlSerializerNamespaces ns = null)
+            where T : new()
+        {
+            XmlWriterSettings settings = new XmlWriterSettings();
+
+            settings.Encoding = Encoding.UTF8;
+
+            XmlSerializer xmlSerializer = new XmlSerializer(Model.GetType());
+
+            StringWriter textWriter = new StringWriter();
+
+            if (ns != null)
+                xmlSerializer.Serialize(textWriter, Model, ns);
+            else
+                xmlSerializer.Serialize(textWriter, Model);
+
+            return Normalize(textWriter.ToString());
+        }
+
+        private static string Normalize(this string Data) { return Data.Replace("utf-16", "utf-8"); }
+
+        public static T Deserialize<T>(this string Data)
+            where T : new()
+        {
+            XmlSerializer xml = new XmlSerializer(typeof(T));
+
+            MemoryStream memoryStream = new MemoryStream(Encoding.UTF8.GetBytes(Normalize(Data)));
+
+            XmlTextReader xmlTextReader = new XmlTextReader(memoryStream);
+
+            T nt = new T();
+
+            nt = (T)xml.Deserialize(xmlTextReader);
+
+            return nt;
+        }
+    }
+}
