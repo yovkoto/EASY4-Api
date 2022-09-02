@@ -35,20 +35,19 @@
             return res.Data;
         }
 
-        public async Task<OrderDTO> InitiateAsync(OperationContext context)
+        public Task<OrderDTO> InitiateAsync(OperationContext context)
         {
+            return Task.FromResult<OrderDTO>(null); // TODO what we have here?
 
-            return null;
+            // IApiResponse<AvailabilityResponseRaw> res = await this.brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
 
-            //IApiResponse<AvailabilityResponseRaw> res = await this.brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
-
-            //return res.Data;
+            // return res.Data;
         }
 
-            //maybe we will have 
-            public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotImplementedException();
+        // maybe we will have 
+        public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotImplementedException();
 
-        //maybe we will have 
+        // maybe we will have 
         public Task<BrandDTO> GetPortfolioAsync(OperationContext context) => throw new NotImplementedException();
     }
 }

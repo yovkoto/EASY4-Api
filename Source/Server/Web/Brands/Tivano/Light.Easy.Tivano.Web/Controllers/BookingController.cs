@@ -2,13 +2,8 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
 
     [ApiController]
@@ -24,7 +19,7 @@
 
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
         {
             //return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
             //{
@@ -37,7 +32,7 @@
             //context,
             //null);          
 
-            return Ok("not implemented");
+            return Task.FromResult<IActionResult>(Ok("not implemented"));
         }
     }
 }
