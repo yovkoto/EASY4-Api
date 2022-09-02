@@ -11,6 +11,8 @@
     using System.Linq;
     using System.Threading.Tasks;
 
+    [ApiController]
+    [Route("[controller]")]
     public class BookingController : Controller
     {
         IBrandContainerService brandService;
