@@ -37,15 +37,15 @@ spec:
           value: http://+:5014
         image: lightds.azurecr.io/easy4-tivano
         imagePullPolicy: Always
-        readinessProbe:
-            httpGet:
-              path: /health
-              port: 5014
-            successThreshold: 1
-            failureThreshold: 2
-            periodSeconds: 5
-            timeoutSeconds: 1
-            initialDelaySeconds: 6
+        # readinessProbe:
+        #     httpGet:
+        #       path: /health
+        #       port: 5014
+        #     successThreshold: 1
+        #     failureThreshold: 2
+        #     periodSeconds: 5
+        #     timeoutSeconds: 1
+        #     initialDelaySeconds: 6
         # startupProbe:
         #     httpGet:
         #       path: /health
