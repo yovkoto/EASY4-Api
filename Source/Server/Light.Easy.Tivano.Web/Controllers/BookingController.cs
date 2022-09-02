@@ -24,10 +24,6 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
         {
-
-
-
-
             //return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
             //{
             //    context.Principal = EasyPrincipal.FromContext(HttpContext);
@@ -37,9 +33,9 @@
             //    return await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap());
             //},
             //context,
-            //null);
+            //null);          
 
-            return null;
+            return Ok("not implemented");
         }
     }
 }

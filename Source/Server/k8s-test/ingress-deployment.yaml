@@ -143,6 +143,17 @@ spec:
                 name: easy4-otelo
                 port:
                   name: web
+                  
+       - host: easy4-tivano.tradelight.net
+        http:
+          paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-tivano
+                port:
+                  name: web     
 
       - host: easy4-cable.tradelight.net
         http:
@@ -214,4 +225,5 @@ spec:
             - easy4-ui.tradelight.net
             - easy4-signosign.tradelight.net
             - easy4-maps.tradelight.net
+            - easy4-tivano.tradelight.net
           secretName: easy4-cert
