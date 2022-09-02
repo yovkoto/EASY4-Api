@@ -144,7 +144,7 @@ spec:
                 port:
                   name: web
                   
-       - host: easy4-tivano.tradelight.net
+      - host: easy4-tivano.tradelight.net
         http:
           paths:
           - path: /
@@ -153,7 +153,7 @@ spec:
               service:
                 name: easy4-tivano
                 port:
-                  name: web     
+                  name: web
 
       - host: easy4-cable.tradelight.net
         http:
