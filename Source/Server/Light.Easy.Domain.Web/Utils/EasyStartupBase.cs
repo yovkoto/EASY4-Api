@@ -278,17 +278,10 @@
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
                 var hosts = ContainerContext.Current.Configuration.Global.Cache.Connection.Url.Split(':');
+
                 return new RedisConfiguration
                 {
-                    Password = ContainerContext.Current.Configuration.Global.Cache.Connection.Password,
-                    Hosts = new RedisHost[]
-                    {
-                        new RedisHost
-                        {
-                            Host = hosts[0],
-                            Port = int.Parse(hosts[1])
-                        }
-                    },
+                    ConnectionString = ContainerContext.Current.Configuration.Global.Cache.Connection.Url,
                     AbortOnConnectFail = true,
                     SyncTimeout = 7_000,
                 };
