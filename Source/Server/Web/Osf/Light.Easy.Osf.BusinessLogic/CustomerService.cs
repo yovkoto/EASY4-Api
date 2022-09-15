@@ -180,6 +180,15 @@ namespace Light.Easy.Osf.BusinessLogic
 
                         model.SetInventory(respModel.productInventory.ToList());
 
+                        if (brand == BrandKeys.Vodafone && respModel.customer != null && respModel.customer.account != null && respModel.customer.account.Count > 0)
+                        {
+                            var foundPayment = respModel.customer.account.Where(x => x.id == respModel.customer.id.Split("_")[1] && x.name == "Mobile").FirstOrDefault();
+                            if (foundPayment != null)
+                            {
+                                model.BillingAccountDetails = respModel.customer.account[0].billingAccountDetails;
+                            }                      
+                        }
+
                         /*
                         if (brand != null && brand == BrandKeys.Dsl)
                         {

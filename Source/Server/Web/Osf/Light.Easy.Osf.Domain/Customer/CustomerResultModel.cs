@@ -23,6 +23,8 @@ namespace Light.Easy.Osf.Domain.Customer
         [JsonIgnore]
         public List<ProductInventory> ProductInventory { get; set; }
 
+        public List<BillingAccountDetail> BillingAccountDetails { get; set; }
+
         public List<ProductDTO> Products { get; set; }
 
         public void SetInventory(List<ProductInventory> value)
