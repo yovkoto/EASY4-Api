@@ -121,6 +121,10 @@
                        {
                            await serviceProvider.GetRequiredService<CableTester>().Run();
                        }
+                       else if (s == "cache")
+                       {
+                           await serviceProvider.GetRequiredService<CacheTester>().Run();
+                       }
                        else if (s == "o")
                        {
                            await serviceProvider.GetRequiredService<OteloTester>().Run();
