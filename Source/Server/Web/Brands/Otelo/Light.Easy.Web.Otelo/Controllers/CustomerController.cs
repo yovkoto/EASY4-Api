@@ -219,7 +219,7 @@
             null);
         }
 
-        [HttpGet("{msisdn}/check")]
+        [HttpGet("{msisdn}/mnp-check")]
         public async Task<IActionResult> CheckMnpStatus(string msisdn)
         {
             return await EasyWrapper<StatusSummary>.RunAuto<StatusSummary, object>(() =>

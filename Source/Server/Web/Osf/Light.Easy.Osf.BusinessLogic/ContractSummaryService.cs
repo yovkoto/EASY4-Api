@@ -1809,6 +1809,15 @@
                             i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
                             i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.Maf);
 
+                            // 2022-09-16 sm fix for missing price in maf & cableTV https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1815
+                            if (pcat.Maf == 0 &&
+                                pcat.DisplayPriceRepeated > 0 &&
+                                pcat.PackageTypeId.Select(x => x.ToLower()).ToList().Contains(OSFBookedContractCategory.KabelTV.ToLower()))
+                            {
+                                i.Prices = new PriceArray(i.MinimumRuntime.Runtime, pcat.DisplayPriceRepeated);
+                                i.PricesOriginal = new PriceArray(i.MinimumRuntime.Runtime, pcat.DisplayPriceRepeated);
+                            }
+
                             i.AutomaticProlongation = new RuntimeType(int.Parse(pcat.ProlongationPeriodCable), pcat.ProlongationPeriodCableUnit);
 
                             i.CancellationPeriod = new RuntimeType()
