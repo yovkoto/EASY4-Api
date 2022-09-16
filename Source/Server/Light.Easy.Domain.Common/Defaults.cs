@@ -26,5 +26,8 @@
         /// Lifetime of existing customer object inminutes
         /// </summary>
         public static int CustomerCacheLifetime = 60;
+
+        public static string Male = "Herr";
+        public static string Female = "Frau";
     }
 }

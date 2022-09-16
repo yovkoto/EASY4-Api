@@ -47,7 +47,7 @@
             // this.logger.LogError(exception, "middleware"); // not needed additonal error message logging withouth any information?
             var statusCode = 500;
             var message = string.Empty;
-            string debug = null;
+
             string errorCode = null;
 
             message = exception switch

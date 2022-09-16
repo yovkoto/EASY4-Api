@@ -141,20 +141,26 @@
 
         public BookableConditionDTO GetConditionFor(EBusinessCase bc, bool hardware) {
             if (this.Conditions == null)
+            {
                 return null;
+            }
 
             if (bc == EBusinessCase.vvl)
+            {
                 return this.Conditions.Where(x => x.RequiresContractRenewal && x.IncludesHardware == hardware).FirstOrDefault();
+            }
             else
+            {
                 return this.Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware == hardware).FirstOrDefault();
-
-            return null;
+            }
         }
 
         public void SetSimOnly()
         {
             if (this.Hardware == null)
+            {
                 this.Hardware = new List<Hardware>();
+            }
 
             this.Hardware.Add( new Hardware() { 
                 HardwareClass = HardwareClasses.SIMONLY,
@@ -183,10 +189,14 @@
 
 
             if (Conditions == null)
+            {
                 return false;
+            }
 
             if (bc == EBusinessCase.cancel)
+            {
                 return false;
+            }
             else if (bc == EBusinessCase.tw)
             {
                 return Conditions.Where(x => !x.RequiresContractRenewal && x.IncludesHardware).Count() > 0;

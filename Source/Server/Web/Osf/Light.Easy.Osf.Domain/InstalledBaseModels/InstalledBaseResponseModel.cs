@@ -16,6 +16,7 @@
     {
         public string accountNumber { get; set; }
         public string BIC { get; set; }
+        public string owner { get; set; }
         public string bank { get; set; }
         public string bankNumber { get; set; }
         public string paymentMethod { get; set; }

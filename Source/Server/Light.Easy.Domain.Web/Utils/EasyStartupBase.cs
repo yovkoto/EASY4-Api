@@ -232,14 +232,9 @@
 
                     mt.SetRedisSagaRepositoryProvider(configurator =>
                     {
-                        var hosts = ContainerContext.Current.Configuration.Global.Cache.Connection.Url.Split(':');
-                        configurator.DatabaseConfiguration(new StackExchange.Redis.ConfigurationOptions()
+                        configurator.ConnectionFactory((svc) =>
                         {
-                            Password = ContainerContext.Current.Configuration.Global.Cache.Connection.Password,
-                            EndPoints = { { hosts[0], int.Parse(hosts[1]) } },
-                            Ssl = false,
-                            AbortOnConnectFail = true,
-                            SyncTimeout = 7_000,
+                            return svc.GetRequiredService<StackExchange.Redis.ConnectionMultiplexer>();
                         });
                     });
 
@@ -277,18 +272,9 @@
 
             services.AddStackExchangeRedisExtensions<NewtonsoftSerializer>((options) =>
             {
-                var hosts = ContainerContext.Current.Configuration.Global.Cache.Connection.Url.Split(':');
                 return new RedisConfiguration
                 {
-                    Password = ContainerContext.Current.Configuration.Global.Cache.Connection.Password,
-                    Hosts = new RedisHost[]
-                    {
-                        new RedisHost
-                        {
-                            Host = hosts[0],
-                            Port = int.Parse(hosts[1])
-                        }
-                    },
+                    ConnectionString = ContainerContext.Current.Configuration.Global.Cache.Connection.Url,
                     AbortOnConnectFail = true,
                     SyncTimeout = 7_000,
                 };

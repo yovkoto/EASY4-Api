@@ -11,9 +11,9 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
-    <ProjectReference Include="..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
-    <ProjectReference Include="..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\..\..\Essentials\Brand\Light.Easy.Brand.Abstractions\Light.Easy.Brand.Abstractions.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web.Mvc\Light.Easy.Domain.Web.Mvc.csproj" />
+    <ProjectReference Include="..\..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.BusinessLogic\Light.Easy.Tivano.BusinessLogic.csproj" />
     <ProjectReference Include="..\Light.Easy.Tivano.Domain\Light.Easy.Tivano.Domain.csproj" />
   </ItemGroup>

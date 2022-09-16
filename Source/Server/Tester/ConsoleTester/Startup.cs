@@ -43,6 +43,7 @@
             services.AddScoped<IStoreWebService, StoreWebService>();
             services.AddScoped<ICableService, CableBrandService>();
             services.AddScoped<CableTester>();
+            services.AddScoped<CacheTester>();
 
             services.AddScoped<StorageTester>();
             services.AddScoped<QueueCleanerService>();
