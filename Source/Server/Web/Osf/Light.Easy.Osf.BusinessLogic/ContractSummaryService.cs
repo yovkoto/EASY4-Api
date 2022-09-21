@@ -1068,7 +1068,8 @@
             {
                 var option = new OptionDTO()
                 {
-                    OsfKey = map.SourceId
+                    OsfKey = map.SourceId,
+                    PriceType = map.PriceType
                 };
 
                 await csOption.ApplyPcat(0, order, option, this.pcatService, product.MinimumRuntime.Runtime, null, true, container);
@@ -1702,9 +1703,9 @@
             IOsfOrder order,
             object osf,
             IPCatService pcatService,
-            int runtime = 0, 
-            CsOrder orderDTO = null, 
-            bool isService = false, 
+            int runtime = 0,
+            CsOrder orderDTO = null,
+            bool isService = false,
             IOsfContainer container = null)
         {
             string osfKey = null;
@@ -1839,14 +1840,7 @@
                     };
 
                     // 2022-03-28 sm allways osfkey
-                    //if (orderDTO != null && container.GetContainerType() == EOsfContainerType.Mobile)
-                    //{
-                        i.TechType = osfKey;
-                    //}
-                    //else
-                    //{
-                    //    i.TechType = orderDTO.Selection.Children[index].Id;
-                    //}
+                    i.TechType = osfKey;
 
                 }
                 else if (item is IOsfOption && isService)
@@ -1905,6 +1899,17 @@
                         {
                             ip.PriceInfo.SlidingPrice = null;
                             ip.PriceInfo.Type = EPriceType.OneTime;
+                        }
+
+                        // 2022-09-21 sm pricetype from osfpropertymap
+                        if (osf != null && osf is OptionDTO)
+                        {
+                            var o = osf as OptionDTO;
+
+                            if (o.PriceType == EPriceType.OneTime)
+                            {
+                                ip.PriceInfo.Type = EPriceType.OneTime;
+                            }
                         }
                     }
 

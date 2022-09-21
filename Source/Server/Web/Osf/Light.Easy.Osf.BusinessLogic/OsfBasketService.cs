@@ -92,7 +92,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 {
                     this.SmartTechOneNumberCheck(product, this.customerData,o);
                 }
-               
+
                 await this.Filter(product);
 
                 // after all remove services which are makret as toremove in UI

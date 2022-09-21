@@ -1590,14 +1590,14 @@
         unchanged,
     }
 
-    public enum EPriceType
-    { 
-        Undefined,
-        Monthly,
-        OneTime,
-        Both,
-        Discounted
-    }
+    //public enum EPriceType
+    //{ 
+    //    Undefined,
+    //    Monthly,
+    //    OneTime,
+    //    Both,
+    //    Discounted
+    //}
 
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.8.3928.0")]

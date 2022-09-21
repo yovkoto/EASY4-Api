@@ -32,6 +32,11 @@
 
         public string StatusKey { get; set; }
 
+        /// <summary>
+        /// 2022-09-21 sm added for CS
+        /// </summary>
+        public EPriceType PriceType { get; set; }
+
         public void CreateMappings(IProfileExpression configuration)
             => configuration
                     .CreateMap<Option, OptionDTO>()

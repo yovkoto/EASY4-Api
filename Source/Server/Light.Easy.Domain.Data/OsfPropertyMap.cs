@@ -15,6 +15,8 @@
 
         public int CsType { get; set; }
 
+        public int? PriceTypeId { get; set; }
+
         public EOsfMapType TargetType
         {
             get { return (EOsfMapType)this.TargetTypeId; }
@@ -51,6 +53,13 @@
             }
         }
 
+        [NotMapped]
+        public EPriceType PriceType
+        {
+            get { return (EPriceType) (this.PriceTypeId.HasValue ? this.PriceTypeId.Value : 0); }
+            set { this.PriceTypeId = (int)value; }
+        }
+
         /// <summary>
         /// PriceArray for CS
         /// </summary>
@@ -61,6 +70,15 @@
     public enum EOsfMapType
     {
         Undeined = 0, Product = 1, Option = 2, Promotion = 3 
+    }
+
+    public enum EPriceType
+    {
+        Undefined = 0,
+        Monthly = 1,
+        OneTime = 2,
+        Both = 3,
+        Discounted = 4
     }
 
     public enum EOsfContractSummaryType
