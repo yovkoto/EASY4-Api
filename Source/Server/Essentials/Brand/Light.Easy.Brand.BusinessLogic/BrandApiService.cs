@@ -140,6 +140,15 @@
                 }
             };
 
+            if (request.Headers.ContainsKey(HttpHeaders.ContentType))
+            {
+                var value = request.Headers[HttpHeaders.ContentType];
+                if (value == HttpContentType.ApplicationXML)
+                {
+                    nr.ContentType = value;
+                }
+            }
+
             return nr;
         }
 

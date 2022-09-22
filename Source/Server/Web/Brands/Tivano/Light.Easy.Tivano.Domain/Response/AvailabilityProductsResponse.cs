@@ -14,10 +14,7 @@
     {
         public new AvailabilityResponseRaw Data { get; set; }
        
-     
-
         public void ApplyAfter(IApiRequest request) => throw new NotImplementedException();
-
     }
 
     public class AvailabilityResponseRaw  : IContainsError
