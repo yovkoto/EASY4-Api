@@ -51,6 +51,7 @@ spec:
   metadata:
     annotations:
       nginx.ingress.kubernetes.io/rewrite-target: /
+      kubernetes.io/ingress.class: "nginx"
     name: load
   spec:
     rules:
