@@ -11,7 +11,7 @@
     public class ContainerController : EasyBaseController
     {
         [HttpGet("[action]")]
-        [Authorize(AuthenticationSchemes = "Bearer,jwtoidc", Roles = Roles.PortalAdministrator)]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public IActionResult Version()
         {
             return Ok(ContainerInfo.Get());
