@@ -53,7 +53,7 @@ namespace Light.Easy.Osf.Domain.Customer
                 {
                     Id = ph.Id,
                     BrandId = OSFBookedContractCategory.GetBrandId(current.productLineCategory),
-                    OsfKey = pi.productOffering.id,
+                    OsfKey = pi.productOffering == null ? pi.id : pi.productOffering.id,
                     Hardware = new List<HardwareDTO>() {
                         new HardwareDTO() {
                             Id = ph.Hardware
@@ -67,7 +67,7 @@ namespace Light.Easy.Osf.Domain.Customer
                 product = new ProductDTO()
                 {
                     Id = pi.id,
-                    OsfKey = pi.productOffering.id,
+                    OsfKey = pi.productOffering == null ? pi.id : pi.productOffering.id,
                     Name = pi.name,
                     Hardware = new List<HardwareDTO>(),
                     Options = new List<OptionDTO>()
