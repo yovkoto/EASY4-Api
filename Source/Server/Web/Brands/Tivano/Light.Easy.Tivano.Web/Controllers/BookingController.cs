@@ -2,7 +2,9 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Tivano.BusinessLogic;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
@@ -19,20 +21,18 @@
 
 
         [HttpPost("[action]")]
-        public Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
         {
-            //return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
-            //{
-            //    context.Principal = EasyPrincipal.FromContext(HttpContext);
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-            //    //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+                //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
-            //    return await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap());
-            //},
-            //context,
-            //null);          
-
-            return Task.FromResult<IActionResult>(Ok("not implemented"));
+                return await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(HttpContext));
+            },
+            context,
+            null);
         }
     }
 }

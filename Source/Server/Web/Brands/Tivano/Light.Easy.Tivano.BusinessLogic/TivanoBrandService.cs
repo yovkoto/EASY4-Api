@@ -35,13 +35,20 @@
             return res.Data;
         }
 
-        public Task<OrderDTO> InitiateAsync(OperationContext context)
+        public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            return Task.FromResult<OrderDTO>(null); // TODO what we have here?
+            IApiResponse<ActivationOrderPrintResponseRaw> res = await this.brandApiService.RunAsync<ActivationOrderPrintResponse, ActivationOrderPrintResponseRaw>(this.PrepareRequest(new ActivationOrderPrintRequest(context)));
 
-            // IApiResponse<AvailabilityResponseRaw> res = await this.brandApiService.RunAsync<AvailabilityProductsResponse, AvailabilityResponseRaw>(this.PrepareRequest(new GetAvailabilityRequest(operation)));
+            OrderDTO orderDTO = new OrderDTO();
+            var model = context.Model as ProcessDTO;
+            orderDTO = model.Orders[0];
 
-            // return res.Data;
+            //for now no pdf response
+            //apply pdf to order
+            //save pdf
+            //publish to journal
+
+            return orderDTO;
         }
 
         // maybe we will have 

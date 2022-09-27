@@ -204,10 +204,8 @@ namespace Light.Easy.Osf.BusinessLogic
             }
             catch (Exception e)
             {
-
                 throw e;
-            }
-            
+            }     
         }
     }
 }

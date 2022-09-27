@@ -227,6 +227,8 @@
             public static string ApplicationFormUrlEncoded = "application/x-www-form-urlencoded";
 
             public static string ApplicationPdf = "application/pdf";
+
+            public static string ApplicationXML = "application/xml";
         }
 
         public static class HttpHeaders
@@ -238,6 +240,8 @@
             public static string XTransaction = "X-Transaction-ID";
 
             public static string CorrelationId = "x-correlation-id";
+
+            public static string ContentType = "Content-Type";
         }
 
         public static class AuthTypes

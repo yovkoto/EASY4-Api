@@ -10,7 +10,7 @@
 
     [Serializable()]
     [XmlRoot(ElementName = "order")]
-    public class ActivationOrderPrintRequest
+    public class ActivationOrderPrintRequestXML
     {
         [XmlElement("accept-email-contract-info")]
         public string AcceptEmailContactInfo { get; set; }
@@ -39,45 +39,45 @@
         [XmlElement("marketing")]
         public Marketing Marketing { get; set; }
 
-        public static ActivationOrderPrintRequest MapOrderToXML(OrderDTO order, EasyPrincipal easyPrincipal)
+        public static ActivationOrderPrintRequestXML MapOrderToXML(ProcessDTO process, EasyPrincipal easyPrincipal)
         {
-            ActivationOrderPrintRequest activationOrderPrintRequest = new ActivationOrderPrintRequest();
+            ActivationOrderPrintRequestXML activationOrderPrintRequest = new ActivationOrderPrintRequestXML();
 
             activationOrderPrintRequest.AcceptEmailContactInfo = "yes"; //ask question
             activationOrderPrintRequest.CreditCheckAccepted = "no"; //ask question
             activationOrderPrintRequest.AgbAccepted = "yes"; //ask question probbaly the first 3 r linked with our BEW radios
             activationOrderPrintRequest.OrderVoid = easyPrincipal.VoId;
             activationOrderPrintRequest.Product = new Product();
-            activationOrderPrintRequest.Product.Id = order.Selection.Children[0].Id;
+            activationOrderPrintRequest.Product.Id = process.Orders[0].Selection.Children[0].Id;
             //add the options hardware is also like an option check how the selection was mapped in dsl easy4
             //
 
             activationOrderPrintRequest.Customer = new Customer();
-            activationOrderPrintRequest.Customer.Nationality = order.Customer.Ident.Nationality;
+            activationOrderPrintRequest.Customer.Nationality = process.Customer.Ident.Nationality;
             activationOrderPrintRequest.Customer.CustomerType = "private"; //check where do we have it
-            activationOrderPrintRequest.Customer.FirstName = order.Customer.Firstname;
-            activationOrderPrintRequest.Customer.LastName = order.Customer.Surname;
-            activationOrderPrintRequest.Customer.Salutation = order.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
-            activationOrderPrintRequest.Customer.Email = order.Customer.Email;
+            activationOrderPrintRequest.Customer.FirstName = process.Customer.Firstname;
+            activationOrderPrintRequest.Customer.LastName = process.Customer.Surname;
+            activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
+            activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = order.Customer.MobilePhone.prefix; //check this
-            activationOrderPrintRequest.Customer.ContactPhone.Number = order.Customer.MobilePhone.number; //check this
-            activationOrderPrintRequest.Customer.Birthday = order.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
-            activationOrderPrintRequest.Customer.Keyword = "4d7e5906"; // WHAT IS THIS ?
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = process.Customer.MobilePhone.prefix; //check this
+            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number; //check this
+            activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
+            activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
             activationOrderPrintRequest.Installation.Address = new Address()
             {
-                Zip = order.Customer.Address.Zip,
-                City = order.Customer.Address.City,
-                Street = order.Customer.Address.Street,
-                StrNr = order.Customer.Address.Nr
+                Zip = process.Customer.Address.Zip,
+                City = process.Customer.Address.City,
+                Street = process.Customer.Address.Street,
+                StrNr = process.Customer.Address.Nr
             };
             activationOrderPrintRequest.Installation.LocationDetails = new LocationDetails() { BuildingType = "EFH" }; // ?????
             activationOrderPrintRequest.Billing = new Billing();
-            activationOrderPrintRequest.Billing.BillingType = nameof(order.Customer.Evn.BillingType);
+            activationOrderPrintRequest.Billing.BillingType = nameof(process.Customer.Evn.BillingType);
             activationOrderPrintRequest.Billing.PaymentType = "direct-debit";      //nameof(order.Customer.Payment.type); hmmm??
             activationOrderPrintRequest.Billing.AccountingDetail = "short";
-            activationOrderPrintRequest.Billing.Iban = order.Customer.Payment.iban;
+            activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.iban;
             activationOrderPrintRequest.Billing.BIC = "PBNKDEFFXXX"; // we dont transfer the bic from easy3 plus bic only to non german ???
             activationOrderPrintRequest.Marketing = new Marketing();
             activationOrderPrintRequest.Marketing.AllowDataUsage = "yes"; ////????????

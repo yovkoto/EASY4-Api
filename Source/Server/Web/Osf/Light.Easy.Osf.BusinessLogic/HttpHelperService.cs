@@ -150,9 +150,21 @@
                         Inner = result.Request, // Put this when all the contollers shows onliy text of erro -this is good to put in save not to give back to client
                         Status = Convert.ToInt32(result.StatusCode)
                     };
-                    httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
-                    httpContextAccessor.HttpContext.Items.Add(responseUrlStatus, $"Url:{result.Request.Url} Status:{response.Error.Status}");
-                    httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request Headers:{result.Request.GetHeaders()}");
+
+                    if (!httpContextAccessor.HttpContext.Items.TryGetValue(responseError, out _))
+                    {
+                        httpContextAccessor.HttpContext.Items.Add(responseError, response.Error.Detail.Text);
+                    }
+
+                    if (!httpContextAccessor.HttpContext.Items.TryGetValue(responseUrlStatus, out _))
+                    {
+                        httpContextAccessor.HttpContext.Items.Add(responseUrlStatus, $"Url:{result.Request.Url} Status:{response.Error.Status}");
+                    }
+
+                    if (!httpContextAccessor.HttpContext.Items.TryGetValue(responseRequest, out _))
+                    {
+                        httpContextAccessor.HttpContext.Items.Add(responseRequest, $"Request Headers:{result.Request.GetHeaders()}");
+                    }
                 }
                 catch
                 {

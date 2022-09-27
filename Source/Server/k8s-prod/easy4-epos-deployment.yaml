@@ -89,14 +89,15 @@ spec:
         #     periodSeconds: 10
         #     timeoutSeconds: 1
         #     initialDelaySeconds: 60
-        # readinessProbe:
-        #     httpGet:
-        #       path: /health
-        #       port: 5012
-        #     successThreshold: 1
-        #     failureThreshold: 3
-        #     periodSeconds: 10
-        #     initialDelaySeconds: 10
+        readinessProbe:
+            httpGet:
+              path: /health
+              port: 5012
+            successThreshold: 1
+            failureThreshold: 2
+            periodSeconds: 5
+            timeoutSeconds: 1
+            initialDelaySeconds: 6
         volumeMounts:
             # Dot NET
             - name: static-data
@@ -162,7 +163,7 @@ spec:
 
         resources:
           requests:
-            memory: "200Mi"
+            memory: "150Mi"
       restartPolicy: Always
       volumes:
           - name: static-data
