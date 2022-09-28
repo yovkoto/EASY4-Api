@@ -8,7 +8,7 @@
 1. Requirements:
 
 
-    Run in separate terminals:
+    Run in separate terminals: 
 
    - ```docker run -it --rm --name=redis -p 6379:6379 --hostname=redis redis:latest```
 
