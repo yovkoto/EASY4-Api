@@ -17,6 +17,8 @@ metadata:
   name: nginx-ingress-ingress-nginx-controller
   namespace: easy4
 data:
+  proxy-buffers-number: "8"
+  proxy-buffer-size: "16k"
   ssl-session-tickets: "false"
   ssl-stapling: "true"
   enable-ocsp: "true"
@@ -30,13 +32,13 @@ data:
   ssl-ciphers: "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256"
   ssl-prefer-server-ciphers: "true"
 ---
-kind: Service
-apiVersion: v1
-metadata:
-  name: prometheus-grafana
-spec:
-  type: ExternalName
-  externalName: prometheus-grafana.prometheus.svc.cluster.local
+# kind: Service
+# apiVersion: v1
+# metadata:
+#   name: prometheus-grafana
+# spec:
+#   type: ExternalName
+#   externalName: prometheus-grafana.prometheus.svc.cluster.local
 ---
 kind: Service
 apiVersion: v1
@@ -56,16 +58,16 @@ spec:
   spec:
     rules:
 
-      - host: grafana.tradelight.net
-        http:
-          paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: prometheus-grafana
-                port: 
-                  number: 80
+      # - host: grafana.tradelight.net
+      #   http:
+      #     paths:
+      #     - path: /
+      #       pathType: Prefix
+      #       backend:
+      #         service:
+      #           name: prometheus-grafana
+      #           port: 
+      #             number: 80
                   
       - host: kibana.tradelight.net
         http:
@@ -212,7 +214,7 @@ spec:
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
         - hosts:
-            - grafana.tradelight.net
+            # - grafana.tradelight.net
             - kibana.tradelight.net
             - easy4-sso.tradelight.net
             - osf.tradelight.net
