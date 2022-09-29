@@ -168,7 +168,7 @@ spec:
                 port:
                   name: web
 
-      - host: temo.tradelight.net
+      - host: base.tradelight.net
         http:
           paths:
           - path: /
@@ -223,7 +223,7 @@ spec:
             - easy4-epm.tradelight.net
             - easy4-otelo.tradelight.net
             - easy4-cable.tradelight.net
-            - temo.tradelight.net
+            - base.tradelight.net
             - easy4-ui.tradelight.net
             - easy4-signosign.tradelight.net
             - easy4-maps.tradelight.net
