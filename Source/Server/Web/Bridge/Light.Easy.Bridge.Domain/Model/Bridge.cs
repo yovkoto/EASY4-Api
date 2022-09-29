@@ -7,24 +7,66 @@ namespace Light.Easy.Bridge.Domain.Model
 {
     public class Bridges : BaseModelContext<string>, IContainsError
     {
-        public List<Sms> Messages { get; set; }
+        public List<object> Messages { get; set; }
     }
-    public class Sms
-    {
-        public int Type { get; private set; } = (int)Light.Easy.Domain.Common.Enums.EComType.SMSDirtect;
 
+    public class BridgeBase
+    {
+        public string Target { get; set; }
+
+        public string Body { get; set; }
+
+        public int Type { get; protected set; } = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
+    }
+
+    public class Sms : BridgeBase
+    {
         public Sms()
         {
+            this.Type = (int)Light.Easy.Domain.Common.Enums.EComType.SMSDirtect;
         }
 
         [JsonConstructor]
-        public Sms(string msisdn)
+        public Sms(string msisdn) : this()
         {
             this.Mobile = msisdn;
         }
-        //public string Subject { get; set; } = "Subject";
-        public string Mobile { get; set; }
+
+        public string Mobile { get { return this.Target; } set { this.Target = value; } }
         public string Sender { get; set; }
-        public string Body { get; set; }
+    }
+
+    public class Email : BridgeBase
+    {
+        public Email() { 
+            this.Type = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
+        }
+        public string Recipient { get { return this.Target; } set { this.Target = value; } }
+        public string Subject { get; set; }
+        public string Template { get; set; }
+        public Dictionary<string, string> Properties { get; set; }
+    }
+
+    public class EmailBridge : Email
+    {
+        public EmailBridge()
+        {
+            this.Type = this.Template;
+        }
+
+        public static EmailBridge CreateInstance(Email data)
+        {
+            EmailBridge email = new EmailBridge();
+            email.Type = data.Template;
+            email.Properties = data.Properties;
+            email.Recipient = data.Recipient;
+            email.Subject = data.Subject;
+            email.Target = data.Target;
+            email.Body = data.Body;
+
+            return email;
+        }
+
+        public new string Type { get; set; }
     }
 }

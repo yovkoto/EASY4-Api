@@ -222,10 +222,12 @@
         [HttpGet("{msisdn}/mnp-check")]
         public async Task<IActionResult> CheckMnpStatus(string msisdn)
         {
-            return await EasyWrapper<StatusSummary>.RunAuto<StatusSummary, object>(() =>
+            return await EasyWrapper<MnpStatusSummary>.RunAuto<MnpStatusSummary, object>(() =>
             {
-                return ((OteloBrandService)this.brandService)
+                var res = ((OteloBrandService)this.brandService)
                     .CheckMnpStatus(OperationContext.CreateInstanceFromHttp(HttpContext), msisdn).GetAwaiter().GetResult();
+
+                return res;
             },
             null,
             null);

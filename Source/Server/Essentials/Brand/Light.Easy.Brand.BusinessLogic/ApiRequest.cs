@@ -10,6 +10,7 @@
     using System.Linq;
     using System.Net.Http;
     using System.Security.Principal;
+    using Light.Easy.Domain.Shared.Utils;
 
     public class ApiRequest : IApiRequest
     {
@@ -38,6 +39,8 @@
 
         public string Url { get; set; }
 
+        public NetCredentials Credentials { get; set; }
+
         public HttpMethod Method { get; set; } = HttpMethod.Get;
 
         public Dictionary<string, string> Headers { get; set; }
@@ -58,6 +61,7 @@
         public IEnumerable<int> SuccessCodes { get; set; } = new List<int>() { (int)HttpStatusCode.OK, (int)HttpStatusCode.Created };
 
         public OperationContext Operation { get; set; }
+
         public bool IsLegacy { get; set; } = false;
     }
 }

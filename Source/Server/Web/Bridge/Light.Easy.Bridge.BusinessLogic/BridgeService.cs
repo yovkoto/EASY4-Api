@@ -32,7 +32,7 @@
             this.bus = bus;
         }
 
-        public List<BridgeClientResponseModel> Send(OperationContext context)
+        public List<BridgeSmsResponseModel> Send(OperationContext context)
         {
             List<IApiRequest> requests = new List<IApiRequest>();
 
@@ -44,18 +44,22 @@
                 throw new EasyException(ErrorCodes.Container.Gateway.SingleSmsAllowed);
             }
 
-            var lstresp = new List<BridgeClientResponseModel>();
+            var lstresp = new List<BridgeSmsResponseModel>();
+
             bridges.Messages?.ForEach(x =>
             {
                 var cnt = context.Clone(x);
-                var response = this.apiService.Run<BridgeResponse, BridgeResponseModel>(this.PrepareRequest(new BridgeRequest(cnt)));
-                var rm = new BridgeClientResponseModel();
+
+                var response = this.apiService
+                    .Run<BridgeResponse, BridgeResponseModel>(this.PrepareRequest(new BridgeRequest(cnt)));
+
+                var rm = new BridgeSmsResponseModel();
 
                 if (!response.Ok)
                 {
                     rm.Error = true;
                     rm.Text = response.Error.Detail.Text;
-                    rm.Msisdn = (response.Error.Inner as Sms)?.Mobile;
+                    rm.Msisdn = (response.Error.Inner as BridgeBase)?.Target;
                     rm.Status = response.Error.Status;
                     lstresp.Add(rm);
                 }
@@ -68,14 +72,14 @@
 
                     rm.Error = false;
                     rm.Text = response.Result.Raw;
-                    rm.Msisdn = (response.Result.Request.Data as Sms)?.Mobile;
+                    rm.Msisdn = (response.Result.Request.Data as BridgeBase)?.Target;
                     lstresp.Add(rm);
                 }
             });
             return lstresp;
         }
 
-        public async Task<BlockingCollection<BridgeClientResponseModel>> SendAsyncParallel(OperationContext context)
+        public async Task<BlockingCollection<BridgeSmsResponseModel>> SendAsyncParallel(OperationContext context)
         {
             List<IApiRequest> requests = new List<IApiRequest>();
 
@@ -90,12 +94,12 @@
 
             var bag = await this.apiService.RunParallelAsync<BridgeResponse, BridgeResponseModel>(requests);
             IApiResponse<BridgeResponseModel> response;
-            var lstresp = new BlockingCollection<BridgeClientResponseModel>();// use BC to add data in a singele list/collection
+            var lstresp = new BlockingCollection<BridgeSmsResponseModel>();// use BC to add data in a singele list/collection
             while (!bag.IsEmpty)
             {
                 if (bag.TryTake(out response))
                 {
-                    var rm = new BridgeClientResponseModel();
+                    var rm = new BridgeSmsResponseModel();
                     if (!response.Ok)
                     {
                         rm.Error = true;
@@ -119,10 +123,10 @@
                     }
                 }
             }
-            
-            //lstresp.CompleteAdding();
+
             return lstresp;
         }
+
         IApiRequest PrepareRequest(IApiRequest request)
         {
             return request;
