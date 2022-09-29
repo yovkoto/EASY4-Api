@@ -5,6 +5,11 @@
 
     public class JournalBusRequest
     {
+        public JournalBusRequest()
+        {
+            this.Created = DateTime.Now;
+        }
+
         public Guid OperationId { get; set; }
 
         public string Code { get; set; }
@@ -18,5 +23,7 @@
         public ERequestState Status { get; set; }
 
         public EJournalType Type { get; set; }
+
+        public DateTime Created { get; set; }
     }
 }
