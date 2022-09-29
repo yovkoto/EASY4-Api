@@ -92,4 +92,11 @@
 
         public string Nre { get; set; }
     }
+
+    public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
+    {
+        public DateTime? Changed { get; set; } = DateTime.Now;
+
+        public DateTime Created { get; set; }
+    }
 }
