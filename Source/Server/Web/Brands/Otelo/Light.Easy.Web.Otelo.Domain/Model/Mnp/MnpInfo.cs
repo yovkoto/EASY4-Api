@@ -9,22 +9,17 @@
 
     public class MnpInfo : IContainsError
     {
-        public StatusSummary Status => new StatusSummary
-        {
-            State = this.MnpState
-        };
-
         [JsonProperty("msisdn")]
-        public string MSISDN { get; set; }
+        public string Msisdn { get; set; }
 
         [JsonProperty("contract_id")]
         public string ContractId { get; set; }
 
         [JsonProperty("mnp_state")]
-        public string MnpState { get; set; }
+        public string State { get; set; }
 
         [JsonProperty("porting_date")]
-        public string PortingDate { get; set; }
+        public DateTime? PortingDate { get; set; }
 
         [JsonProperty("porting_date_type")]
         public string PortingDateType { get; set; }

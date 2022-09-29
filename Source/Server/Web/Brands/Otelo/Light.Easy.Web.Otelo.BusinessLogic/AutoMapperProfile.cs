@@ -9,12 +9,15 @@
     using Light.Easy.Web.Otelo.Domain;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Light.Easy.Web.Otelo.Domain.Model.Store;
 
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
         {
+            this.CreateMap<MnpInfo, MnpStatusSummary>();
+
             this.CreateMap<Domain.Model.Customer.Customer, CustomerDTO>()
                 .ForMember(t => t.Market, s => s.MapFrom(d => d.Context.Market));
 
