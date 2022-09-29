@@ -1,3 +1,5 @@
+﻿using Light.Easy.Domain.Data.DTO.Base;
+using Light.Easy.Domain.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -9,40 +11,34 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
+using Light.Easy.Web.Am.DataAccess;
+using Light.Easy.Domain.Web.Extensions;
 
 namespace Light.Easy.Web.AM.Api
 {
-    public class Startup
+    public class Startup : EasyStartupBase
     {
-        public Startup(IConfiguration configuration)
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
         {
-            Configuration = configuration;
         }
 
-        public IConfiguration Configuration { get; }
-
-        // This method gets called by the runtime. Use this method to add services to the container.
-        public void ConfigureServices(IServiceCollection services)
-        {
-            services.AddControllers();
-        }
-
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            if (env.IsDevelopment())
-            {
-                app.UseDeveloperExceptionPage();
-            }
+            this.ConfigureBase(app, env);
+        }
 
-            app.UseRouting();
+        public void ConfigureServices(IServiceCollection services)
+        {
+            this.ConfigureServicesBase(services);
 
-            app.UseAuthorization();
-
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
+            services
+                .AddSqlServerDb<AmDbContext, AmDbContext>()
+                .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly);
         }
     }
 }
