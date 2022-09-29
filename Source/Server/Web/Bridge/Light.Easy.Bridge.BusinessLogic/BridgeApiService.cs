@@ -105,22 +105,13 @@
 
         private NetRequest PrepareRequest(IApiRequest request)
         {
-            var brandApi = ContainerContext.Current.Configuration
-                .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBridge).First();
-
-            string url = brandApi.Url;
-
             var nr = new NetRequest()
             {
-                Url = NetPath.Combine(url, request.Url),
+                Url = request.Url,
                 Data = request.Model,
                 Method = request.Method,
                 Headers = request.Headers,
-                Credentials = string.IsNullOrEmpty(brandApi.Username) ? null : new NetCredentials()
-                {
-                    Username = brandApi.Username,
-                    Password = brandApi.Password
-                }
+                Credentials = request.Credentials
             };
 
             return nr;

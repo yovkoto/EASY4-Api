@@ -9,7 +9,7 @@
     using System;
     using System.Reflection;
 
-    public class ProgramBase
+    public class ProgramBase 
     {
         public static void MainBase(string[] args)
         {
@@ -38,7 +38,7 @@
                 Log.CloseAndFlush();
             }
         }
-
+         
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, config) =>

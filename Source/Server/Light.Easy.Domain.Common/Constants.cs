@@ -119,6 +119,7 @@
                 public static class Gateway
                 {
                     public static string SingleSmsAllowed = "7x0500001-400";
+                    public static string InvalidBridgeType = "7x0500001-400";
                 }
             }
 
@@ -216,6 +217,8 @@
         {
             public static string ApiBrand = "apiBrand";
             public static string ApiBridge = "apiBridge";
+            public static string ApiBridgeSms = "apiBridgeSms";
+            public static string ApiBridgeMail = "apiBridgeMail";
 
             public static string RemoteJournal = "remoteJournal";
         }

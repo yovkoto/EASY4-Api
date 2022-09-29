@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
     using System;
     using System.Collections.Generic;
     using System.Net.Http;
@@ -26,6 +27,8 @@
         EApiRequestBatchType BatchType { get; set; }
 
         OperationContext Operation { get; set; }
+
+        NetCredentials Credentials { get; set; }
 
         Guid RequestId { get; set; }
 
