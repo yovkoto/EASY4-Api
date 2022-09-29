@@ -1,6 +1,6 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.32126.315
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.32014.148
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -258,6 +258,18 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tivano.BusinessLogic.Abstractions", "Web\Brands\Tivano\Light.Easy.Tivano.BusinessLogic.Abstractions\Light.Easy.Tivano.BusinessLogic.Abstractions.csproj", "{E9B56668-12A0-4D1E-9096-141086860296}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Tivano.BusinessLogic", "Web\Brands\Tivano\Light.Easy.Tivano.BusinessLogic\Light.Easy.Tivano.BusinessLogic.csproj", "{EFEA470E-54A9-4993-B480-7F447357BC0D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Am", "Am", "{A06218BE-A7B8-4B15-B87E-54D6201A58AA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.AM.Abstractions", "Web\Am\Light.Easy.Web.AM.Abstractions\Light.Easy.Web.AM.Abstractions.csproj", "{7A30D418-37C0-4BD2-96D1-F94665C74CDB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.AM.DataAccess", "Web\Am\Light.Easy.Web.AM.DataAccess\Light.Easy.Web.AM.DataAccess.csproj", "{BC98E4C4-465E-47E6-BFE2-6EDA4A576C3A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.AM.Domain", "Web\Am\Light.Easy.Web.AM.Domain\Light.Easy.Web.AM.Domain.csproj", "{06F92D8C-9271-4491-B189-0C5F03BAFB36}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.AM.BusinessLogic", "Web\Am\Light.Easy.Web.AM.BusinessLogic\Light.Easy.Web.AM.BusinessLogic.csproj", "{F40B4C93-8964-4908-9FF5-ECD99A5F3AF7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.AM.Api", "Web\Am\Light.Easy.Web.AM.Api\Light.Easy.Web.AM.Api.csproj", "{CCDAE535-C7D7-473E-BE19-D9064E7AFDAB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -637,6 +649,26 @@ Global
 		{EFEA470E-54A9-4993-B480-7F447357BC0D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EFEA470E-54A9-4993-B480-7F447357BC0D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EFEA470E-54A9-4993-B480-7F447357BC0D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7A30D418-37C0-4BD2-96D1-F94665C74CDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7A30D418-37C0-4BD2-96D1-F94665C74CDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7A30D418-37C0-4BD2-96D1-F94665C74CDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7A30D418-37C0-4BD2-96D1-F94665C74CDB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BC98E4C4-465E-47E6-BFE2-6EDA4A576C3A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BC98E4C4-465E-47E6-BFE2-6EDA4A576C3A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BC98E4C4-465E-47E6-BFE2-6EDA4A576C3A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BC98E4C4-465E-47E6-BFE2-6EDA4A576C3A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06F92D8C-9271-4491-B189-0C5F03BAFB36}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06F92D8C-9271-4491-B189-0C5F03BAFB36}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06F92D8C-9271-4491-B189-0C5F03BAFB36}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06F92D8C-9271-4491-B189-0C5F03BAFB36}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F40B4C93-8964-4908-9FF5-ECD99A5F3AF7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F40B4C93-8964-4908-9FF5-ECD99A5F3AF7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F40B4C93-8964-4908-9FF5-ECD99A5F3AF7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F40B4C93-8964-4908-9FF5-ECD99A5F3AF7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CCDAE535-C7D7-473E-BE19-D9064E7AFDAB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CCDAE535-C7D7-473E-BE19-D9064E7AFDAB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CCDAE535-C7D7-473E-BE19-D9064E7AFDAB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CCDAE535-C7D7-473E-BE19-D9064E7AFDAB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -745,6 +777,12 @@ Global
 		{63F2DF36-5C17-45C3-959B-E733FF9E1868} = {31EC7FFF-6812-4AFC-AE1A-5B26BF9CF135}
 		{E9B56668-12A0-4D1E-9096-141086860296} = {31EC7FFF-6812-4AFC-AE1A-5B26BF9CF135}
 		{EFEA470E-54A9-4993-B480-7F447357BC0D} = {31EC7FFF-6812-4AFC-AE1A-5B26BF9CF135}
+		{A06218BE-A7B8-4B15-B87E-54D6201A58AA} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
+		{7A30D418-37C0-4BD2-96D1-F94665C74CDB} = {A06218BE-A7B8-4B15-B87E-54D6201A58AA}
+		{BC98E4C4-465E-47E6-BFE2-6EDA4A576C3A} = {A06218BE-A7B8-4B15-B87E-54D6201A58AA}
+		{06F92D8C-9271-4491-B189-0C5F03BAFB36} = {A06218BE-A7B8-4B15-B87E-54D6201A58AA}
+		{F40B4C93-8964-4908-9FF5-ECD99A5F3AF7} = {A06218BE-A7B8-4B15-B87E-54D6201A58AA}
+		{CCDAE535-C7D7-473E-BE19-D9064E7AFDAB} = {A06218BE-A7B8-4B15-B87E-54D6201A58AA}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
