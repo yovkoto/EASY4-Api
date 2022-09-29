@@ -107,11 +107,15 @@
             await sender.SendMessageAsync(message);
         }
 
-        internal async Task LogJournal() => await bus.Publish(new JournalBusRequest()
+        internal async Task LogJournal()
         {
-            Container = "ConsoleTester",
-            Username = "None",
-            Text = "test from ConsoleTester"
-        });
+            var journal = new JournalBusRequest()
+            {
+                Container = "ConsoleTester",
+                Username = "None",
+                Text = "test from ConsoleTester"
+            };
+            await bus.Publish(journal);
+        }
     }
 }
