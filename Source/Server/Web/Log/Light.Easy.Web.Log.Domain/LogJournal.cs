@@ -7,7 +7,10 @@
     /// </summary>
     public class LogJournal : LogEntityBase
     {
-        public LogJournal() { }
+        public LogJournal()
+        {
+            this.Created = DateTime.Now;
+        }
 
         public Guid OperationId { get; set; }
 
@@ -22,5 +25,7 @@
         public int Status { get; set; }
 
         public int Type { get; set; }
+
+        public DateTime? Created { get; set; }
     }
 }
