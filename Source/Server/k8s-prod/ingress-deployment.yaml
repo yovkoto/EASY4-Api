@@ -17,6 +17,8 @@ metadata:
   name: nginx-ingress-ingress-nginx-controller
   namespace: easy4
 data:
+  proxy-buffers-number: "8"
+  proxy-buffer-size: "16k"
   ssl-session-tickets: "false"
   ssl-stapling: "true"
   enable-ocsp: "true"
