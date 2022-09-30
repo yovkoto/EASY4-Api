@@ -10,6 +10,16 @@
         public void Configure(EntityTypeBuilder<Account> builder)
         {
             builder.ToTable(nameof(Account), AmDbContext.DefaultSchema).HasKey(x => x.Id);
+
+            builder.Property(x => x.Void).HasMaxLength(16);
+
+            builder.Property(x => x.Vpkn).HasMaxLength(16);
+
+            builder.Property(x => x.RmsId).HasMaxLength(16);
+
+            builder.Property(x => x.Fnvoid).HasMaxLength(16);
+
+            builder.Property(x => x.Name).HasMaxLength(128);
         }
     }
 }
