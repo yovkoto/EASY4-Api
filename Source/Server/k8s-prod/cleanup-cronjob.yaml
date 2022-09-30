@@ -159,7 +159,6 @@ data:
     curl -i -X GET "https://osf.vf-easy.de/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=retail" -H  "accept: */*" -H  "Authorization: Bearer $token"
 
   cleanup.sql: |
-    delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(month, -2, getdate()) as date);
     delete from [log].[Journal] where cast(Created as date) < cast(DATEADD(day, -30, getdate()) as date);
 ---
 apiVersion: batch/v1
