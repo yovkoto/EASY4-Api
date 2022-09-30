@@ -26,6 +26,24 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<bool>("BookCable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookCallya")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookDsl")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookOtelo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookTivano")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookVodafone")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
@@ -35,11 +53,28 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("InternalId")
+                    b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Fnvoid")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Fon")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<float?>("Latitude")
+                        .HasColumnType("real");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("int");
+
+                    b.Property<float?>("Longitude")
+                        .HasColumnType("real");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");
@@ -47,11 +82,29 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Nre")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ParentId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RmsId")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("StatusCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
                     b.Property<string>("Street")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Void")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Vpkn")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<string>("Zip")
                         .HasColumnType("nvarchar(max)");
@@ -96,17 +149,41 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ControllerId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsSuperuser")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastLoginDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Mobile")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Password")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PositionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PwTryBlocked")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PwTryBlockedTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PwTryCounter")
+                        .HasColumnType("int");
 
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
@@ -115,6 +192,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Void")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

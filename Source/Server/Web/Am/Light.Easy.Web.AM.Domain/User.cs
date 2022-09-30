@@ -5,7 +5,7 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class User : BaseEntity<Guid>
+    public class User : BaseEntityCreatedChanged<Guid>
     {
         public string Username { get; set; }
 
@@ -17,7 +17,33 @@
 
         public int StatusId { get; set; }
 
+        /// <summary>
+        /// 
+        /// </summary>
         public int TypeId { get; set; }
+
+        public string Void { get; set; }
+
+        public int PositionId { get; set; }
+
+        public DateTime? LastLoginDate { get; set; }
+
+        public bool? IsSuperuser { get; set; }
+
+        /// <summary>
+        /// contains the count of unsuccessfull login attepmts
+        /// </summary>
+        public int PwTryCounter { get; set; }
+
+        /// <summary>
+        /// contains the time for which a user is blocked
+        /// </summary>
+        public int PwTryBlocked { get; set; }
+
+        /// <summary>
+        /// blocked until
+        /// </summary>
+        public DateTime? PwTryBlockedTime { get; set; }
 
         /// <summary>
         /// used for vf employees
