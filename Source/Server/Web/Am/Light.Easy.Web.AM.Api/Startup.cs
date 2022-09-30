@@ -11,13 +11,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Domain.Web.Extensions;
+using Light.Easy.Web.Am.Abstractions;
+using Light.Easy.Web.Am.BusinessLogic;
 
 namespace Light.Easy.Web.AM.Api
 {
@@ -38,7 +36,9 @@ namespace Light.Easy.Web.AM.Api
 
             services
                 .AddSqlServerDb<AmDbContext, AmDbContext>()
-                .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly);
+                .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
+                .AddScoped<IAccountService, AccountService>()
+                .AddScoped<IAccountRepository, AccountRepository>();
         }
     }
 }

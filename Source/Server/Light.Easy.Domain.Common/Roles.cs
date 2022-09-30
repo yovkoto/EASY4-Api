@@ -18,6 +18,12 @@
         public const string E3User = "E3_User";
         public const string VBtool = "VBtool";
 
+        public static class Temo
+        {
+            public const string Dealer = "TemoDealer";
+            public const string Callcenter = "TemoCallcenter";
+        }
+
         public static class Bridge
         {
             public const string SmsSender = "SmsSender";
