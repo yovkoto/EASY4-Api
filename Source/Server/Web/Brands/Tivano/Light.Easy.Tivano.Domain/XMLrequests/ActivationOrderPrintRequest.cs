@@ -46,22 +46,27 @@
             activationOrderPrintRequest.AcceptEmailContactInfo = "yes"; //ask question
             activationOrderPrintRequest.CreditCheckAccepted = "no"; //ask question
             activationOrderPrintRequest.AgbAccepted = "yes"; //ask question probbaly the first 3 r linked with our BEW radios
-            activationOrderPrintRequest.OrderVoid = easyPrincipal.VoId;
+            activationOrderPrintRequest.OrderVoid = "97564551";  //easyPrincipal.VoId; hardcoded for now it does not work with most voids
             activationOrderPrintRequest.Product = new Product();
             activationOrderPrintRequest.Product.Id = process.Orders[0].Selection.Children[0].Id;
-            //add the options hardware is also like an option check how the selection was mapped in dsl easy4
-            //
-
+            activationOrderPrintRequest.Product.option = new List<Option>();
+            activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });      
+            activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Children[0].Id, Id = "Phone.Extra" });
+           
+            
+            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "BE-DSL", Id = "Bereitstellung" });
+            activationOrderPrintRequest.Product.option.Add(new Option() { Value = "KomfortanschlussFritzBox", Id = "Phone.Anschluss" });
+         
             activationOrderPrintRequest.Customer = new Customer();
-            activationOrderPrintRequest.Customer.Nationality = process.Customer.Ident.Nationality;
+            activationOrderPrintRequest.Customer.Nationality = "Deutschland"; //process.Customer.Ident.Nationality; fix the value from easy3 based on DEU key in xml countries
             activationOrderPrintRequest.Customer.CustomerType = "private"; //check where do we have it
             activationOrderPrintRequest.Customer.FirstName = process.Customer.Firstname;
             activationOrderPrintRequest.Customer.LastName = process.Customer.Surname;
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = process.Customer.MobilePhone.prefix; //check this
-            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number; //check this
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0"+process.Customer.MobilePhone.prefix; 
+            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number; 
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
@@ -96,7 +101,7 @@
         public string Id { get; set; }
 
         [XmlElement("option")]
-        public Option[] option { get; set; }
+        public List<Option> option { get; set; }
     }
 
     [Serializable()]
