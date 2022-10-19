@@ -53,7 +53,7 @@
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });      
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Children[0].Id, Id = "Phone.Extra" });
            
-            
+
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = "BE-DSL", Id = "Bereitstellung" });
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = "KomfortanschlussFritzBox", Id = "Phone.Anschluss" });
          
@@ -65,7 +65,7 @@
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0"+process.Customer.MobilePhone.prefix; 
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0"+process.Customer.MobilePhone.prefix; //fix this
             activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number; 
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
