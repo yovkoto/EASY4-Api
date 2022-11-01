@@ -648,7 +648,7 @@
             await this.ApplyMaps(product, order, container, csOrder, csProduct);
 
             this.Calculate(csOrder);
-          
+
             this.ApplyOrderTotals(csOrder);
 
             if (order.ActivationType == EActivationType.vvlMitVfHardware)
@@ -690,6 +690,7 @@
                 try
                 {
                     System.Diagnostics.Trace.WriteLine(m.SourceId + "=>" + m.TargetId);
+
                     if (m.ContractSummaryType == EOsfContractSummaryType.SetPrice)
                     {
                         this.ApplyPrice(csOrder, csProduct.Key, m);
