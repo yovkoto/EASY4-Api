@@ -36,7 +36,11 @@
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model, APIsSettings settings, string sharedUrl, object data, Easy.Domain.Common.Enums.ECashType tokeType)
+        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model,
+            APIsSettings settings,
+            string sharedUrl,
+            object data,
+            Easy.Domain.Common.Enums.ECashType tokeType)
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);

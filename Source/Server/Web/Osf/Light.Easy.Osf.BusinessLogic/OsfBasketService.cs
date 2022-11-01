@@ -7,8 +7,10 @@ using Light.Easy.Domain.Shared.Brand;
 using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Customer;
+using Light.Easy.Osf.Domain.Settings;
 using Light.Easy.Web.EPM.Domain.Messages;
 using MassTransit;
+using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -29,15 +31,19 @@ namespace Light.Easy.Osf.BusinessLogic
         CustomerResultModel customerData;
         ContainerCache containerCache;
 
+        OsfSettings settings;
+
         public OsfBasketService(IBus bus,
             IOsfCustomerService customerService,
             IPCatService pcatService,
-            ICache cache)
+            ICache cache,
+            IOptionsMonitor<OsfSettings> settings)
         {
             this.bus = bus;
             this.customerService = customerService;
             this.pcatService = pcatService;
             this.cache = cache;
+            this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
 
             this.containerCache = new ContainerCache(this.cache);
         }
@@ -84,7 +90,10 @@ namespace Light.Easy.Osf.BusinessLogic
                         ||
                         (o.Id != Guid.Empty && this.NeedsInstalled(o))
                     )
-                    this.AppendFromInstalled(ref product, this.customerData);
+                {
+                    if(!this.settings.CanSkipOsf)
+                        this.AppendFromInstalled(ref product, this.customerData);
+                }
 
                 this.MapServices(product, this.customerData);
 

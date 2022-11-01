@@ -47,10 +47,13 @@ namespace Light.Easy.Osf.BusinessLogic
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
-            if (string.IsNullOrEmpty(res.CustomerId))
-                throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
+            if (!this.settings.CanSkipOsf)
+            {
+                if (string.IsNullOrEmpty(res.CustomerId))
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
 
-            await this.LoadProducts(brand, res);
+                await this.LoadProducts(brand, res);
+            }
 
             return res;
         }
@@ -65,6 +68,11 @@ namespace Light.Easy.Osf.BusinessLogic
             };
 
             var resp = await this.LoadCustomerAuto(brand, model);
+
+            if (resp == null && this.settings.CanSkipOsf)
+            {
+                return result;
+            }
 
             if (resp.Ok)
             {
@@ -113,44 +121,60 @@ namespace Light.Easy.Osf.BusinessLogic
         private async Task<ApiResponse> LoadCustomerAuto(string brand,
             CustomerDTO model)
         {
-            CustomerResultModel result = new CustomerResultModel()
+            try
             {
-                Msisdn = MsisdnHelper.ToGermanMobile(model.Contracts[0].Msisdn),
-                BrandId = brand
-            };
-
-            CustomerRequestModel modelCS = new CustomerRequestModel()
-            {
-                subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
-                phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
-
-            };
-
-            var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
-
-            var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
-
-            // 2022-08-02 try again over /search
-            if (!resp.Ok && brand == BrandKeys.Vodafone)
-            {
-                modelCS = new CustomerRequestModel()
+                CustomerResultModel result = new CustomerResultModel()
                 {
-                    phoneNumber = result.Msisdn,
-                    subscriberNumber = result.Msisdn,
-                    /*
-                    givenName = model.Firstname,
-                    familyName = model.Surname,
-                    postalCode = model.Address.Zip,
-                    birthDate = model.Birthday?.ToString("yyyy-MM-dd"),
-                    */
+                    Msisdn = MsisdnHelper.ToGermanMobile(model.Contracts[0].Msisdn),
+                    BrandId = brand
                 };
 
-                endPoint = "/search";
+                CustomerRequestModel modelCS = new CustomerRequestModel()
+                {
+                    subscriberNumber = brand == BrandKeys.Vodafone ? result.Msisdn : null,
+                    phoneNumber = brand == BrandKeys.Vodafone ? null : result.Msisdn,
 
-                resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                };
+
+                var endPoint = brand == BrandKeys.Vodafone ? "/search/legacy/mobile" : "/search";
+
+                var resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+
+                // 2022-08-02 try again over /search
+                if (!resp.Ok && brand == BrandKeys.Vodafone)
+                {
+                    modelCS = new CustomerRequestModel()
+                    {
+                        phoneNumber = result.Msisdn,
+                        subscriberNumber = result.Msisdn,
+                        /*
+                        givenName = model.Firstname,
+                        familyName = model.Surname,
+                        postalCode = model.Address.Zip,
+                        birthDate = model.Birthday?.ToString("yyyy-MM-dd"),
+                        */
+                    };
+
+                    endPoint = "/search";
+
+                    resp = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelCS, settings.CustomerSearch, endPoint);
+                }
+
+                return resp;
             }
+            catch (EasyException e)
+            {
+                if (e.ErrorCode == ErrorCodes.Container.Osf.OsfAuthorizeProblems && this.settings.CanSkipOsf)
+                {
+                    return null;
+                }
 
-            return resp;
+                throw e;
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
         }
 
         private async Task LoadProducts(string brand, CustomerResultModel model)

@@ -16,6 +16,10 @@
 
         public APIsSettings Address { get; set; }
 
+        public bool? SkipOsf { get; set; }
+
+        public bool CanSkipOsf { get { return SkipOsf.HasValue ? SkipOsf.Value : false; } }
+
         public override string ToString() => $"Lig: {Lig?.LigUrl}, {Lig?.CallbackUrl}\n" +
             $"Pcat: {PcatExport?.Url}\n" +
             $"InstalledBase: {InstalledBase?.Url}\n" +
