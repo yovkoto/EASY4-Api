@@ -149,9 +149,9 @@ data:
     node /usr/local/asb_clean.js
 
     # Clean sql server tables
-    # pip install mssql-cli
+    pip install mssql-cli
     export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
-    #command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
+    command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
 
     # Pcat Export invoke
     token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.tradelight.net/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
@@ -159,7 +159,7 @@ data:
     curl -i -X GET "https://osf.tradelight.net/PcatEx/Process?correlationId=e4-cron&originator=easyportal&osfChannel=retail" -H  "accept: */*" -H  "Authorization: Bearer $token"
 
   cleanup.sql: |
-    delete from [log].[WebRequest] where cast(changed as date) < cast(DATEADD(day, -7, getdate()) as date);
+    delete from [log].[Journal] where cast(Created as date) < cast(DATEADD(day, -30, getdate()) as date);
 ---
 apiVersion: batch/v1
 kind: CronJob

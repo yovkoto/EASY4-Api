@@ -52,6 +52,9 @@ namespace Light.Easy.Migrations.Log.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid>("OperationId")
                         .HasColumnType("uniqueidentifier");
 

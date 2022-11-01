@@ -147,7 +147,7 @@ spec:
               name: easy4-cable
               port:
                 name: web
-    - host: temo.vf-easy.de
+    - host: base.vf-easy.de
       http:
         paths:
         - path: /
@@ -181,6 +181,6 @@ spec:
             - epm.vf-easy.de
             - otelo.vf-easy.de
             - cable.vf-easy.de
-            - temo.vf-easy.de
+            - base.vf-easy.de
             - sign.vf-easy.de
           secretName: easy4-cert

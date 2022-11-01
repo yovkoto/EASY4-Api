@@ -5,7 +5,9 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.BusinessLogic;
+    using Light.Easy.Tivano.Domain.Response;
     using Microsoft.AspNetCore.Mvc;
+    using System.Net;
     using System.Threading.Tasks;
 
     [ApiController]
@@ -22,17 +24,18 @@
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
-        {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
+        {           
+            context.Principal = EasyPrincipal.FromContext(HttpContext);
+            //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+            var response = await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(HttpContext));
+
+            if (response.Error != null)
             {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
+                //usually the code is (int) HttpStatusCode.NotAcceptable
+                return StatusCode(int.Parse(response.Error.ErrorCode), response.Error.Item);
+            }
 
-                //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
-
-                return await ((TivanoBrandService)this.brandService).InitiateAsync(context.Unwrap(HttpContext));
-            },
-            context,
-            null);
+            return Ok(response);
         }
     }
 }
