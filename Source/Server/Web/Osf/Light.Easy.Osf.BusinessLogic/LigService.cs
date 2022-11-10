@@ -490,13 +490,7 @@
 
                     // var test = JsonConvert.SerializeObject(document);
 
-                 var res =   context.React(document);
-
-                    this.logger.LogInformation("easy3 callback info ---->" + (String.IsNullOrEmpty(res.Raw)? "nada": res.Raw));
-
-
-                 
-
+                    context.React(document);
                 }
 
             }

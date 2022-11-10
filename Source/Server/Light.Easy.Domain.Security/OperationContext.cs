@@ -135,10 +135,11 @@
             return o;
         }
 
-        public NetResult React(object data) {
+        public void React(object data)
+        {
             if (this.Reaction.Type == EOperationResponse.Callback)
             {
-             var res =  NetHelper.Run(new NetRequest()
+                NetHelper.Run(new NetRequest()
                 {
                     Method = System.Net.Http.HttpMethod.Post,
                     Url = this.Reaction.Url,
@@ -147,12 +148,7 @@
                       { "content-type", Constants.HttpContentType.ApplicationJson }
                     }
                 });
-
-                return res;
-        
             }
-
-            return new NetResult();
         }
     }
    
