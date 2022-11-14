@@ -1,21 +1,17 @@
 ﻿using Light.Easy.Domain.Data.DTO.Base;
 using Light.Easy.Domain.Web;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Reflection;
-using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.BusinessLogic;
+using Light.Easy.Web.Am.DataAccess;
+using Light.Easy.Web.AM.Abstractions;
+using Light.Easy.Web.AM.BusinessLogic;
+using Light.Easy.Web.AM.DataAccess;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace Light.Easy.Web.AM.Api
 {
@@ -38,7 +34,9 @@ namespace Light.Easy.Web.AM.Api
                 .AddSqlServerDb<AmDbContext, AmDbContext>()
                 .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
                 .AddScoped<IAccountService, AccountService>()
-                .AddScoped<IAccountRepository, AccountRepository>();
+                .AddScoped<IAccountRepository, AccountRepository>()
+                .AddScoped<IUserService, UserService>()
+                .AddScoped<IUserRepository, UserRepository>();
         }
     }
 }
