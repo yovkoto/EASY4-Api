@@ -510,7 +510,6 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                         }
 
                         pbra.Options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
-                        //hardware.options.Add(MappingProfile.MapperInstance.Map<OptionDTO>(p));
                     }
                 }
             }

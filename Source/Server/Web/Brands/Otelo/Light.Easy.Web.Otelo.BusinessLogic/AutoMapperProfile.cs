@@ -78,7 +78,9 @@
 
             this.CreateMap<TariffOption, OptionDTO>();
 
-            this.CreateMap<Promotion, OptionDTO>();
+            this.CreateMap<Promotion, OptionDTO>()
+                .ForMember(t => t.Type, s => s.MapFrom(x => EServiceType.promotion))
+                .ForMember(t => t.Mandatory, s => s.MapFrom(x => x.PromotionType == Domain.Enums.EPromotionType.inclusive ? true : false));
 
             this.CreateMap<HardwareClass, HardwareDTO>()
                 .ForMember(t => t.ActivationFee, s => s.MapFrom(d => d.fee));
