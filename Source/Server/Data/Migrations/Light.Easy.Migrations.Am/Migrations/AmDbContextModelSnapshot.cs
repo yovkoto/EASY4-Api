@@ -173,6 +173,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Firstname")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsSuperuser")
                         .HasColumnType("bit");
 
@@ -199,6 +202,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Surname")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TypeId")
                         .HasColumnType("int");
