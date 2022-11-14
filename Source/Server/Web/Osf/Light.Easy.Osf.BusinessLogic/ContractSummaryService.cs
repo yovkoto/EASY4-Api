@@ -588,8 +588,9 @@
 
             var csHardware = this.InitializeHardware(container);
 
-            if (container.GetContainerType() == EOsfContainerType.Mobile
+            if ((container.GetContainerType() == EOsfContainerType.Mobile
                 && order.ActivationType == EActivationType.vvlMitVfHardware)
+                || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles.Count > 0))
             {
                 if (order.Articles == null || order.Articles.Count == 0)
                 {
