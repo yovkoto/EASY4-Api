@@ -135,7 +135,8 @@
             return o;
         }
 
-        public void React(object data) {
+        public void React(object data)
+        {
             if (this.Reaction.Type == EOperationResponse.Callback)
             {
                 NetHelper.Run(new NetRequest()
