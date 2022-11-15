@@ -55,7 +55,8 @@
         /// <param name="size"></param>
         /// <param name="all"></param>
         /// <returns></returns>
-        public static PriceArray Sum(int size, List<PriceArray> all) {
+        public static PriceArray Sum(int size, List<PriceArray> all)
+        {
             var res = new PriceArray(size);
 
             foreach (var a in all)

@@ -590,7 +590,7 @@
 
             if ((container.GetContainerType() == EOsfContainerType.Mobile
                 && order.ActivationType == EActivationType.vvlMitVfHardware)
-                || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles.Count > 0))
+                || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles != null && order.Articles.Count > 0))
             {
                 if (order.Articles == null || order.Articles.Count == 0)
                 {
