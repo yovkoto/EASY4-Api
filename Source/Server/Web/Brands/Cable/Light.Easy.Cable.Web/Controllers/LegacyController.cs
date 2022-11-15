@@ -124,5 +124,15 @@
             }
             return Ok(res);
         }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> GetOrderState(OperationContextTyped<OrderStateModel> context)
+        {
+            return await EasyWrapper<OrderStateResponseRaw>.RunAutoAsync<OrderStateResponseRaw, object>(async () =>
+            {
+                return await (this.cableService).GetOrderState(context.Unwrap(HttpContext));
+            },
+           null, null);
+        }
     }
 }

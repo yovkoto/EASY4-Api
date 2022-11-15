@@ -80,6 +80,7 @@
 
             return adr.Data;
         }
+
         public OrderResponse GetOrdersId(OperationContext context)
         {
             var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
@@ -144,6 +145,13 @@
                 Type = type,
                 Text = text
             });
+        }
+
+        public async Task<OrderStateResponseRaw> GetOrderState(OperationContext context)
+        {
+            var state = this.brandApiService.Run<OrderStateResponse, OrderStateResponseRaw>(this.PrepareRequest(new OrderStateRequest(context)));
+     
+            return await Task.FromResult(state.Data);
         }
     }
 }

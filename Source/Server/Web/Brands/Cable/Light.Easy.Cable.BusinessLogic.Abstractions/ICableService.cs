@@ -12,6 +12,7 @@
     public interface ICableService : IBrandContainerService
     {
         ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context);
+        Task<OrderStateResponseRaw> GetOrderState(OperationContext context);
         ApiPortfolio GetPortfolio(OperationContext context);
         LegacyResult GetAvailability(OperationContext context);
 
