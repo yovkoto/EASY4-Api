@@ -27,6 +27,8 @@ namespace Light.Easy.Web.Am.Domain
 
         public string Fnvoid { get; set; }
 
+        public string UnitySalesId { get; set; }
+
         /// <summary>
         /// AK, MZ, OZ
         /// </summary>

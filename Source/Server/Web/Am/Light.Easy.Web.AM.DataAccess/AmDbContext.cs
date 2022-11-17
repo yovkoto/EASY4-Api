@@ -29,7 +29,7 @@
 
         public DbSet<AccountBookingPackage> AccountBookingPackage { get; set; }
 
-        public DbSet<AccountBookingPackageType> ActivationType { get; set; }
+        public DbSet<AccountBookingPackageType> AccountBookingPackageType { get; set; }
 
         public DbSet<VAccountBooking> VAccountBooking { get; set; }
 

@@ -152,7 +152,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ActivationType");
+                    b.ToTable("AccountBookingPackageType");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>

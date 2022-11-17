@@ -9,7 +9,7 @@
     {
         public void Configure(EntityTypeBuilder<VAccountBooking> builder)
         {
-            builder.ToTable(nameof(VAccountBooking), AmDbContext.DefaultSchema).HasKey(x => new { x.VodafoneId });
+            builder.ToTable(nameof(VAccountBooking), AmDbContext.DefaultSchema).HasKey(x => new { x.Void });
         }
     }
 }

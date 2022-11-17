@@ -4,6 +4,11 @@
     using Newtonsoft.Json;
     using System;
 
+    public class EntityShemas
+    {
+        public const string TypeSchema = "type";
+    }
+
     public class BaseEntity<T>
     {
         [JsonProperty("id")]

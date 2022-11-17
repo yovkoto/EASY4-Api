@@ -6,7 +6,7 @@
 
     public class VAccountBooking
     {
-        public string VodafoneId { get; set; }
+        public string Void { get; set; }
 
         public bool BookVodafone { get; set; }
 
@@ -15,6 +15,8 @@
         public bool BookKabel { get; set; }
 
         public bool BookDsl { get; set; }
+
+        public bool NbaAllowed { get; set; }
 
         public bool BookCallya { get; set; }
 

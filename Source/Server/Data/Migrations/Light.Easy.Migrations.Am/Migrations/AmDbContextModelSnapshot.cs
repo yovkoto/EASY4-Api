@@ -104,6 +104,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Street")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UnitySalesId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Void")
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
@@ -150,7 +153,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ActivationType");
+                    b.ToTable("AccountBookingPackageType");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -261,7 +264,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.VAccountBooking", b =>
                 {
-                    b.Property<string>("VodafoneId")
+                    b.Property<string>("Void")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<bool>("BookCallya")
@@ -282,7 +285,10 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("BookVodafoneHardware")
                         .HasColumnType("bit");
 
-                    b.HasKey("VodafoneId");
+                    b.Property<bool>("NbaAllowed")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Void");
 
                     b.ToTable("VAccountBooking", "am");
                 });
