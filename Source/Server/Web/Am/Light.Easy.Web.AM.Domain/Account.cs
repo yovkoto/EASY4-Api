@@ -47,5 +47,11 @@ namespace Light.Easy.Web.Am.Domain
         public bool BookTivano { get; set; }
 
         public bool BookCallya { get; set; }
+
+        /// <summary>
+        /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
+        /// </summary>
+        public string SfForm { get; set; }
+        public string SfType { get; set; }
     }
 }

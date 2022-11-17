@@ -89,6 +89,12 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
+                    b.Property<string>("SfForm")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SfType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("StatusCode")
                         .HasColumnType("nvarchar(max)");
 
@@ -112,6 +118,39 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Account", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountBookingPackage", b =>
+                {
+                    b.Property<string>("Type")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("Form")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<int>("PackageId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Type", "Form", "PackageId");
+
+                    b.ToTable("AccountBookingPackage", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountBookingPackageType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ActivationType");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -218,6 +257,34 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("User", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.VAccountBooking", b =>
+                {
+                    b.Property<string>("VodafoneId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("BookCallya")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookDsl")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookKabel")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookOtelo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookVodafone")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookVodafoneHardware")
+                        .HasColumnType("bit");
+
+                    b.HasKey("VodafoneId");
+
+                    b.ToTable("VAccountBooking", "am");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>

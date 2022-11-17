@@ -7,5 +7,4 @@
     public class BusinessCase : BaseEntityName<int> { }
 
     public class PortationType : BaseEntityName<int> { }
-
 }
