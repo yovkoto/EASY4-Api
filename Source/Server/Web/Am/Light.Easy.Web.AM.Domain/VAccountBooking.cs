@@ -12,7 +12,9 @@
 
         public bool BookOtelo { get; set; }
 
-        public bool BookKabel { get; set; }
+        public bool BookCable { get; set; }
+
+        public bool BookUnity { get; set; }
 
         public bool BookDsl { get; set; }
 

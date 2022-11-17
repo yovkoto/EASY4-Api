@@ -35,62 +35,75 @@ namespace Light.Easy.Migrations.Am.Migrations
                 });
 
             string sql =
-@"CREATE view [dbo].[VAccountBooking] as 
+@"alter view am.[VAccountBooking] as 
 select 
-	t.Void,
-	case 
-		when t.p1 = 1 then 1 
-		else 0
-	end as bookotelo,
-	case 
-		when t.p1 = 1 or t.p2 = 1 or t.p4 = 1 then 1 
-		else 0
-	end as bookvodafone,
-	case 
-		when t.p1 = 1 or t.p2 = 1 or t.p4 = 1 then 1 
-		else 0
-	end as nbaallowed,
-	case 
-		when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.fnVoid, '') <> '' then 1 
-		else 0 
-	end as bookdsl,
-	case 
-		when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.VPKN, '') <> '' then 1 
-		else 0 
-	end as bookkabel,
-	case 
-		when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.UnitySalesId, '') <> '' then 1 
-		else 0 
-	end as bookunity,
-	t.p5 as bookcallya,
-	t.p6 as BookVodafoneHardware
+	tt.Void,
+	cast(tt.bookvodafone as bit) as bookvodafone,
+	cast(tt.bookotelo as bit) as bookotelo,
+	cast(tt.nbaallowed as bit) as nbaallowed,
+	cast(tt.bookcable as bit) as bookcable,
+	cast(tt.bookdsl as bit) as bookdsl,
+	cast(tt.bookunity as bit) as bookunity,
+	cast(tt.bookcallya as bit) as bookcallya,
+	cast(tt.BookVodafoneHardware as bit) as BookVodafoneHardware
 from 
 (
-select 
-	a.Void	,
-	a.VPKN,
-	a.fnVoid,
-	a.UnitySalesId,
-	case when p1.form is null then 0 else 1 end as p1,
-	case when p2.form is null then 0 else 1 end as p2,
-	case when p3.form is null then 0 else 1 end as p3,
-	case when p4.form is null then 0 else 1 end as p4,
-	case when p5.form is null then 0 else 1 end as p5,
-	case when p6.form is null then 0 else 1 end as p6
-from am.account a 
--- Brand - Paket 1 Freigabe(Vodafone Mobilfunk, otelo, DSL, Kable + TV, Unity)
-left outer join am.AccountBookingPackage p1 on p1.form = a.SfForm and p1.[type] = a.SfType and p1.packageid = 1
--- Brand - Pakte 2 Freigabe(Vodafone Mobilfunk, DSL, Kabel + TV, Unity)
-left outer join am.AccountBookingPackage p2 on p2.form = a.SfForm and p2.[type] = a.SfType and p2.packageid = 2
--- Brand - Paket 3 Freigabe(DSL, Kabel + TV, Unity)
-left outer join am.AccountBookingPackage p3 on p3.form = a.SfForm and p3.[type] = a.SfType and p3.packageid = 3
--- Brand - Paket 4 Freigabe(Vodafone Mobilfunk)
-left outer join am.AccountBookingPackage p4 on p4.form = a.SfForm and p4.[type] = a.SfType and p4.packageid = 4
--- Brand - Paket 5 Freigabe(Prepaid)
-left outer join am.AccountBookingPackage p5 on p5.form = a.SfForm and p5.[type] = a.SfType and p5.packageid = 5
--- Brand - Paket 6 Freigabe(Auftragsversandhandel bei VVL)
-left outer join am.AccountBookingPackage p6 on p6.form = a.SfForm and p6.[type] = a.SfType and p6.packageid = 6
-) as t";
+	select 
+		t.Void,
+		case 
+			when t.p1 = 1 then 1 
+			else 0
+		end as bookotelo,
+		case 
+			when t.p1 = 1 or t.p2 = 1 or t.p4 = 1 then 1 
+			else 0
+		end as bookvodafone,
+		case 
+			when t.p1 = 1 or t.p2 = 1 or t.p4 = 1 then 1 
+			else 0
+		end as nbaallowed,
+		case 
+			when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.fnVoid, '') <> '' then 1 
+			else 0 
+		end as bookdsl,
+		case 
+			when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.VPKN, '') <> '' then 1 
+			else 0 
+		end as bookcable,
+		case 
+			when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.UnitySalesId, '') <> '' then 1 
+			else 0 
+		end as bookunity,
+		t.p5 as bookcallya,
+		t.p6 as BookVodafoneHardware
+	from 
+	(
+	select 
+		a.Void	,
+		a.VPKN,
+		a.fnVoid,
+		a.UnitySalesId,
+		case when p1.form is null then 0 else 1 end as p1,
+		case when p2.form is null then 0 else 1 end as p2,
+		case when p3.form is null then 0 else 1 end as p3,
+		case when p4.form is null then 0 else 1 end as p4,
+		case when p5.form is null then 0 else 1 end as p5,
+		case when p6.form is null then 0 else 1 end as p6
+	from am.account a 
+	-- Brand - Paket 1 Freigabe(Vodafone Mobilfunk, otelo, DSL, Kable + TV, Unity)
+	left outer join am.AccountBookingPackage p1 on p1.form = a.SfForm and p1.[type] = a.SfType and p1.packageid = 1
+	-- Brand - Pakte 2 Freigabe(Vodafone Mobilfunk, DSL, Kabel + TV, Unity)
+	left outer join am.AccountBookingPackage p2 on p2.form = a.SfForm and p2.[type] = a.SfType and p2.packageid = 2
+	-- Brand - Paket 3 Freigabe(DSL, Kabel + TV, Unity)
+	left outer join am.AccountBookingPackage p3 on p3.form = a.SfForm and p3.[type] = a.SfType and p3.packageid = 3
+	-- Brand - Paket 4 Freigabe(Vodafone Mobilfunk)
+	left outer join am.AccountBookingPackage p4 on p4.form = a.SfForm and p4.[type] = a.SfType and p4.packageid = 4
+	-- Brand - Paket 5 Freigabe(Prepaid)
+	left outer join am.AccountBookingPackage p5 on p5.form = a.SfForm and p5.[type] = a.SfType and p5.packageid = 5
+	-- Brand - Paket 6 Freigabe(Auftragsversandhandel bei VVL)
+	left outer join am.AccountBookingPackage p6 on p6.form = a.SfForm and p6.[type] = a.SfType and p6.packageid = 6
+	) as t
+) as tt ";
 
             migrationBuilder.Sql(sql);
 
