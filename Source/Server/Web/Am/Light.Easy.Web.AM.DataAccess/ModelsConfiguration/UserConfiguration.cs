@@ -10,6 +10,10 @@
         public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.ToTable(nameof(User), AmDbContext.DefaultSchema).HasKey(x => x.Id);
+
+            builder.HasOne(x => x.Position)
+                .WithMany(x => x.Users)
+                .HasForeignKey(x => x.PositionId);
         }
     }
 }

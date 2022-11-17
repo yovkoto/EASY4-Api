@@ -248,9 +248,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<int>("PositionId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("PositionTypeId")
-                        .HasColumnType("int");
-
                     b.Property<int>("PwTryBlocked")
                         .HasColumnType("int");
 
@@ -283,11 +280,34 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PositionTypeId");
+                    b.HasIndex("PositionId");
 
                     b.HasIndex("StatusTypeId");
 
                     b.ToTable("User", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserPasswordHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Password")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserPasswordHistory", "am");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserPositionType", b =>
@@ -386,6 +406,38 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("VAccountBooking", "am");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.VodafoneController", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("ControllerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ParentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PositionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UniqueId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PositionId");
+
+                    b.ToTable("VodafoneController", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.Role", "Role")
@@ -407,17 +459,30 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.User", b =>
                 {
-                    b.HasOne("Light.Easy.Web.Am.Domain.UserPositionType", "PositionType")
-                        .WithMany()
-                        .HasForeignKey("PositionTypeId");
+                    b.HasOne("Light.Easy.Web.Am.Domain.UserPositionType", "Position")
+                        .WithMany("Users")
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Light.Easy.Web.Am.Domain.UserStatusType", "StatusType")
                         .WithMany()
                         .HasForeignKey("StatusTypeId");
 
-                    b.Navigation("PositionType");
+                    b.Navigation("Position");
 
                     b.Navigation("StatusType");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserPasswordHistory", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
+                        .WithMany("PasswordHistory")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserTan", b =>
@@ -431,6 +496,17 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.VodafoneController", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.UserPositionType", "Position")
+                        .WithMany("VodafoneControllers")
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Position");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Role", b =>
                 {
                     b.Navigation("Memberships");
@@ -440,7 +516,16 @@ namespace Light.Easy.Migrations.Am.Migrations
                 {
                     b.Navigation("Memberships");
 
+                    b.Navigation("PasswordHistory");
+
                     b.Navigation("UserTans");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserPositionType", b =>
+                {
+                    b.Navigation("Users");
+
+                    b.Navigation("VodafoneControllers");
                 });
 #pragma warning restore 612, 618
         }

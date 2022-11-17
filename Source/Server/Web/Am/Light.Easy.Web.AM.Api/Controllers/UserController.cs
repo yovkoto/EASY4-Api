@@ -32,5 +32,25 @@
             },
             null, null);
         }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
+        {
+            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            {
+                return null;
+            },
+            null, null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
+        {
+            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            {
+                return null;
+            },
+            null, null);
+        }
     }
 }

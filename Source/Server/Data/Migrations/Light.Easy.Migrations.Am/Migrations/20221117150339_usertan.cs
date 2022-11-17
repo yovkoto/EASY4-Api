@@ -212,11 +212,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                 schema: "am",
                 table: "User");
 
-            migrationBuilder.RenameTable(
-                name: "AccountBookingPackageType",
-                schema: "type",
-                newName: "AccountBookingPackageType");
-
             migrationBuilder.RenameColumn(
                 name: "BookUnity",
                 schema: "am",

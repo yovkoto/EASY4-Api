@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Web.Am.Domain;
     using System;
     using System.Collections.Generic;
 
@@ -27,7 +28,7 @@
         public string Void { get; set; }
 
         public int PositionId { get; set; }
-        public virtual UserPositionType PositionType { get; set; }
+        public virtual UserPositionType Position { get; set; }
 
         public DateTime? LastLoginDate { get; set; }
 
@@ -61,5 +62,7 @@
         public string TotpSecret { get; set; }
 
         public virtual ICollection<UserTan> UserTans { get; set; }
+
+        public virtual ICollection<UserPasswordHistory> PasswordHistory { get; set; }
     }
 }
