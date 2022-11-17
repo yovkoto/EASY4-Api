@@ -1,0 +1,21 @@
+﻿namespace Light.Easy.Web.Am.Domain
+{
+    using Light.Easy.Domain.Data.Base;
+    using System;
+    using System.Collections.Generic;
+
+    public class UserTan : BaseEntityCreated<int>
+    {
+        public Guid UserId { get; set; }
+
+        public virtual User User { get; set; }
+
+        public bool? Used { get; set; }
+
+        public string Tan { get; set; }
+
+        public int TypeId { get; set; }
+
+        public DateTime ValidUntil { get; set; }
+    }
+}

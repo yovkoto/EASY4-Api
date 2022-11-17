@@ -31,6 +31,14 @@
 
         public DbSet<AccountBookingPackageType> AccountBookingPackageType { get; set; }
 
+        public DbSet<UserPositionType> UserPositionType { get; set; }
+
+        public DbSet<UserStatusType> UserStatusType { get; set; }
+
+        public DbSet<TanType> TanType { get; set; }
+
+        public DbSet<UserTan> UserTan { get; set; }
+
         public DbSet<VAccountBooking> VAccountBooking { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -17,6 +17,7 @@
         public string Mobile { get; set; }
 
         public int StatusId { get; set; }
+        public virtual UserStatusType StatusType { get; set; }
 
         /// <summary>
         /// 
@@ -26,6 +27,7 @@
         public string Void { get; set; }
 
         public int PositionId { get; set; }
+        public virtual UserPositionType PositionType { get; set; }
 
         public DateTime? LastLoginDate { get; set; }
 
@@ -52,5 +54,12 @@
         public string ControllerId { get; set; }
 
         public ICollection<Membership> Memberships { get; set; }
+
+        /// <summary>
+        /// used for google authenticator
+        /// </summary>
+        public string TotpSecret { get; set; }
+
+        public virtual ICollection<UserTan> UserTans { get; set; }
     }
 }
