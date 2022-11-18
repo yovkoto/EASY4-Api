@@ -1,11 +1,15 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain.Models;
+    using System;
     using System.Threading.Tasks;
 
-    public interface IUserService
+    public interface IUserService : IReadWriteService<UserDTO>
     {
         Task<UserDTO> Login(UserRequest model);
+        Task<User> GetByUsername(string username);
     }
 }

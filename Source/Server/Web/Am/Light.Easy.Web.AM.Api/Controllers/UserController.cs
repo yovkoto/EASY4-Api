@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
@@ -10,9 +8,12 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
 
-    [Route("[controller]")]
+    [Route("[controller]/[action]")]
     public class UserController : EasyBaseController
     {
         private readonly ILogger<UserController> logger;
@@ -25,7 +26,7 @@
         }
 
         [AllowAnonymous]
-        [HttpPost("[action]")]
+        [HttpPost]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
@@ -35,18 +36,7 @@
             null, null);
         }
 
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [HttpPost("[action]")]
-        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
-            {
-                return this.userService.Login(model).Result;
-            },
-            null, null);
-        }
-
-        [HttpPost("[action]")]
+        [HttpPost]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
@@ -56,7 +46,7 @@
             null, null);
         }
 
-        [HttpPost("[action]")]
+        [HttpPost]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
@@ -64,6 +54,57 @@
                 return null;
             },
             null, null);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> Get(Guid id)
+        {
+            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            {
+                return this.userService.GetByKey(id).Result;
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            return await EasyWrapper<List<UserDTO>>.RunAuto<List<UserDTO>, object>(() =>
+            {
+                return this.userService.Get().Result.ToList();
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Add([FromBody] UserDTO model)
+        {
+            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            {
+                return this.userService.Add(model).Result;
+            },
+            null, null);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> Update([FromBody] UserDTO model)
+        {
+            await this.userService.Update(model);
+            return Ok();
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> Delete([FromBody] UserDTO model)
+        {
+            await this.userService.Remove(model);
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await this.userService.RemoveByKey(id);
+            return Ok();
         }
     }
 }
