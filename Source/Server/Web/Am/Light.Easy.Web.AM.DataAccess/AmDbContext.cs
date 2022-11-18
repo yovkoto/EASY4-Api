@@ -39,6 +39,8 @@
 
         public DbSet<UserTan> UserTan { get; set; }
 
+        public DbSet<AccountRegionType> AccountRegionType { get; set; }
+
         public DbSet<UserPasswordHistory> UserPasswordHistory { get; set; }
 
         public DbSet<VodafoneController> VodafoneController { get; set; }

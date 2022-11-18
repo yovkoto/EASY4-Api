@@ -85,6 +85,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("ParentId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("RegionId")
+                        .HasColumnType("int");
+
                     b.Property<string>("RmsId")
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
@@ -120,6 +123,8 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("RegionId");
+
                     b.ToTable("Account", "am");
                 });
 
@@ -154,6 +159,24 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AccountBookingPackageType", "type");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountRegionType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShortName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AccountRegionType", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -438,6 +461,17 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("VodafoneController", "am");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "Region")
+                        .WithMany("Accounts")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Region");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.Role", "Role")
@@ -505,6 +539,11 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .IsRequired();
 
                     b.Navigation("Position");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountRegionType", b =>
+                {
+                    b.Navigation("Accounts");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Role", b =>

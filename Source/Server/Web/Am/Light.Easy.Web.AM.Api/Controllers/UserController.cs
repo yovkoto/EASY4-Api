@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
@@ -25,6 +27,17 @@
         [AllowAnonymous]
         [HttpPost("[action]")]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            {
+                return this.userService.Login(model).Result;
+            },
+            null, null);
+        }
+
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [HttpPost("[action]")]
+        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
             {

@@ -55,5 +55,9 @@ namespace Light.Easy.Web.Am.Domain
         /// </summary>
         public string SfForm { get; set; }
         public string SfType { get; set; }
+
+        public int RegionId { get; set; }
+
+        public virtual AccountRegionType Region { get; set; }
     }
 }

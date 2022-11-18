@@ -20,6 +20,10 @@
             builder.Property(x => x.Fnvoid).HasMaxLength(16);
 
             builder.Property(x => x.Name).HasMaxLength(128);
+
+            builder.HasOne(x => x.Region)
+                .WithMany(x => x.Accounts)
+                .HasForeignKey(x => x.RegionId);
         }
     }
 }

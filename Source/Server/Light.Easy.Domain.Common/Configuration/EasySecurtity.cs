@@ -15,6 +15,16 @@
         {
             public const string Local = "local";
             public const string LocalRange = "localRange";
+
+            /// <summary>
+            /// for internal light network access
+            /// </summary>
+            public const string Light = "light";
+
+            /// <summary>
+            /// for alle anonymous partner api calls e.g. temo
+            /// </summary>
+            public const string AllPartner = "allpartner";
         }
 
         public string Key { get; set; }

@@ -15,4 +15,11 @@
     }
 
     public class TanType : BaseEntityName<int> { }
+
+    public class AccountRegionType : BaseEntityName<int>
+    {
+        public string ShortName { get; set; }
+
+        public ICollection<Account> Accounts { get; set; }
+    }
 }
