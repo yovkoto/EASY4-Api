@@ -8,7 +8,9 @@
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.EntityFrameworkCore;
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Net;
     using System.Threading.Tasks;
 
@@ -21,8 +23,53 @@
             this.mainRepository = userRepository;
         }
 
-        public async Task<User> Add(User entity) => await this.mainRepository.Add(entity);
-        public async Task<IEnumerable<User>> Get() => await this.mainRepository.Get();
+        public async Task<UserDTO> Add(UserDTO model)
+        {
+            var userEntity = MappingProfile.MapperInstance.Map<User>(model);
+            var user = await this.mainRepository.Add(userEntity);
+            //return MappingProfile.MapperInstance.Map<UserDTO>(user);
+            return model;
+        }
+
+        public async Task<IEnumerable<UserDTO>> AddRange(IEnumerable<UserDTO> models)
+        {
+            var userEntities = MappingProfile.MapperInstance.Map<IEnumerable<UserDTO>, IEnumerable<User>>(models);
+            var users = await this.mainRepository.AddRange(userEntities);
+            //return MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(users);
+            return models;
+        }
+
+        public async void Clear() => await this.mainRepository.Clear();
+
+        public async Task<IEnumerable<UserDTO>> Get()
+        {
+            var users = await this.mainRepository.Get();
+            return MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(users);
+        }
+
+        public async Task<UserDTO> GetByKey(params object[] keyValues)
+        {
+            if (keyValues == null || keyValues.Length == 0)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+            }
+
+            var keys = keyValues
+                .Where(x => x != null)
+                .Select(x => Guid.Parse(x.ToString()))
+                .ToList();
+
+            var user = await this.mainRepository.Query()
+                .FirstOrDefaultAsync(u => keys.Contains(u.Id));
+
+            if (user == null)
+            {
+                throw new EasyException(HttpStatusCode.NotFound, HttpStatusCode.NotFound.ToString(), "User does not exist!");
+            }
+
+            return MappingProfile.MapperInstance.Map<UserDTO>(user);
+        }
+
         public async Task<User> GetByUsername(string username)
         {
             return await this.mainRepository.Query()
@@ -44,6 +91,41 @@
             }
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
+        }
+
+        public async Task Remove(UserDTO model)
+        {
+            var user = MappingProfile.MapperInstance.Map<User>(model);
+            await this.mainRepository.Remove(user);
+        }
+
+        public async Task RemoveByKey(params object[] keyValues)
+        {
+            if (keyValues == null || keyValues.Length == 0)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+            }
+
+            var keys = keyValues
+                .Where(x => x != null)
+                .Select(x => Guid.Parse(x.ToString()))
+                .ToList();
+
+            var user = await this.mainRepository.Query()
+                .FirstOrDefaultAsync(u => keys.Contains(u.Id));
+
+            if (user == null)
+            {
+                throw new EasyException(HttpStatusCode.NotFound, HttpStatusCode.NotFound.ToString(), "User does not exist!");
+            }
+
+            await this.mainRepository.Remove(user);
+        }
+
+        public async Task Update(UserDTO model)
+        {
+            var user = MappingProfile.MapperInstance.Map<User>(model);
+            await this.mainRepository.Update(user);
         }
     }
 }

@@ -10,9 +10,16 @@
         public AutoMapperProfile()
         {
             this.CreateMap<Role, RoleDTO>();
+            this.CreateMap<RoleDTO, Role>();
+
+            this.CreateMap<RoleDTO, Membership>()
+                .ForMember(dest => dest.Role, opts => opts.MapFrom(src => src));
 
             this.CreateMap<User, UserDTO>()
                 .ForMember(dest => dest.Roles, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)));
+
+            this.CreateMap<UserDTO, User>()
+                .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
         }
     }
 }
