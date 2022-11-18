@@ -36,6 +36,17 @@
             null, null);
         }
 
+        [AllowAnonymous]
+        [HttpPost]
+        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            {
+                return null;
+            },
+            null, null);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
