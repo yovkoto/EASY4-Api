@@ -10,6 +10,7 @@
     public interface IUserService : IReadWriteService<UserDTO>
     {
         Task<UserDTO> Login(UserRequest model);
+
         Task<User> GetByUsername(string username);
     }
 }

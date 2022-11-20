@@ -16,7 +16,7 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain.Models;
-    using Light.Easy.Web.AM.DataAccess.Filter;
+    using Light.Easy.Web.Am.DataAccess.Filter;
 
     [Route("[controller]")]
     public class AccountController : EasyBaseController

@@ -11,7 +11,8 @@ insert into [easy4int].[easy4_test].am.account
 	street, nr, nre, changed, created, 
 	bookcable, bookcallya, bookdsl, bookTivano, bookotelo, bookVodafone,
 	fnvoid, latitude, longitude, parentid, rmsid, 
-	void, vpkn, level
+	void, vpkn, level, unitysalesid, regonid, 
+	sfform, sftype
 )
 select 
 	case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
@@ -25,7 +26,6 @@ select
 	'',
 	getdate(),
 	getdate(),
-
 	isnull(a.book_kabel,0),
 	isnull(a.book_callya,0),
 	isnull(a.book_dsl,0),
@@ -43,7 +43,10 @@ select
 	s.rms_id,
 	aa.SALES_FORCE_ID as void,
 	a.vpkn,
-	aa.SALES_FORCE_LEVEL
+	aa.SALES_FORCE_LEVEL,
+	a.unity_sales_id,
+	aa.SF_FORM_ID,
+	aa.SF_TYPE_ID
 from otelo_Raw..accounts a 
 inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;

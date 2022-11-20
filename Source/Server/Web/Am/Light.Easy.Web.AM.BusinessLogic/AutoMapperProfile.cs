@@ -2,6 +2,7 @@
 {
     using AutoMapper;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Web.Am.Domain;
     using System.Linq;
 
@@ -9,6 +10,9 @@
     {
         public AutoMapperProfile()
         {
+            this.CreateMap<VodafoneController, ControllerDTO>();
+            this.CreateMap<ControllerDTO, VodafoneController>();
+
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
 
