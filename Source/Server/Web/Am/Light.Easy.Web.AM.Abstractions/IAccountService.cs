@@ -1,15 +1,13 @@
 ﻿using Light.Easy.Domain.Abstractions;
-using Light.Easy.Web.Am.Domain;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Web.Am.Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.Abstractions
 {
-    public interface IAccountService : IReadWriteService<Account>
+    public interface IAccountService : IReadWriteService<AccountDTO>
     {
         Task<AccountRmsResponse> CheckRms(string id);
+        Task<bool> Exists(int id);
     }
 }

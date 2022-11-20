@@ -1,5 +1,0 @@
-kubectl config use-context        k8s-test | k8s-prod
-
-kubectl port-forward -n easy4 redis-ui-0 8080:7843
-
-Open browser to: http://127.0.0.1:8080

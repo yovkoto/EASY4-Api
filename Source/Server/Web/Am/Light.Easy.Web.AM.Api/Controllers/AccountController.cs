@@ -1,24 +1,21 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Data;
-    using Microsoft.AspNetCore.Http;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess.Filter;
     using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.Am.DataAccess.Filter;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
-    [Route("[controller]")]
+    [Route("[controller]/[action]")]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
@@ -33,19 +30,17 @@
             this.accountService = accountService;
         }
 
-        [HttpGet]
-        [Route("checkrms/{id}")]
+        [HttpGet("{id}")]
         public async Task<IActionResult> CheckRms(string id)
         {
-            return await EasyWrapper<AccountRmsResponse>.RunAuto<AccountRmsResponse, object>(() =>
+            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
             {
-                return this.accountService.CheckRms(id).Result;
+                return await this.accountService.CheckRms(id);
             },
             null, null);
         }
 
         [HttpPost]
-        [Route("filter")]
         public async Task<IActionResult> Filter([FromBody] AccountFilterCriteria model)
         {
             return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
@@ -54,6 +49,57 @@
                 //return this.accountService.CheckRms(id).Result;
             },
             null, null);
+        }
+
+        [HttpGet("{key}")]
+        public async Task<IActionResult> Get(int key)
+        {
+            return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
+            {
+                return this.accountService.GetByKey(key).Result;
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            return await EasyWrapper<List<AccountDTO>>.RunAuto<List<AccountDTO>, object>(() =>
+            {
+                return this.accountService.Get().Result.ToList();
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Add([FromBody] AccountDTO model)
+        {
+            return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
+            {
+                return this.accountService.Add(model).Result;
+            },
+            null, null);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> Update([FromBody] AccountDTO model)
+        {
+            await this.accountService.Update(model);
+            return Ok();
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> Delete([FromBody] AccountDTO model)
+        {
+            await this.accountService.Remove(model);
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await this.accountService.RemoveByKey(id);
+            return Ok();
         }
     }
 }

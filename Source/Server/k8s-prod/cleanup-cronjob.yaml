@@ -127,7 +127,8 @@ data:
   cleanup.sh: |
     #!/bin/bash
     apt update
-    apt install python3 pip curl nodejs npm -y
+    apt install python3 pip curl -y
+    # apt install nodejs npm -y ## not used anymore
     pip install -U elasticsearch-curator
 
     export PATH=/root/.local/bin:$PATH
@@ -143,10 +144,10 @@ data:
     # Clean expiered Tokens in SSO
     curl --silent "https://easy4-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=frequent" > /dev/null 2>&1
 
-    # Log and clean Azure Service Bus
-    npm install @azure/service-bus
-    npm install @azure/arm-servicebus
-    node /usr/local/asb_clean.js
+    ## Log and clean Azure Service Bus -> not working and depricated - we don`t want to delete them maybe we can reschedule them.
+    # npm install @azure/service-bus
+    # npm install @azure/arm-servicebus
+    # node /usr/local/asb_clean.js
 
     # Clean sql server tables
     pip install mssql-cli

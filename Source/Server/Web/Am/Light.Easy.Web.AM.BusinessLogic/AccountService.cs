@@ -1,13 +1,17 @@
-﻿using Light.Easy.Web.Am.Abstractions;
+﻿using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Services.Mapping;
+using Light.Easy.Domain.Shared.Error;
+using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using Light.Easy.Domain.Common.Extensions;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Web.Am.BusinessLogic
 {
@@ -23,46 +27,70 @@ namespace Light.Easy.Web.Am.BusinessLogic
             this.mainRepository = mainRepository;
         }
 
-        public async Task<Account> Add(Account entity) => await this.mainRepository.Add(entity);
+        public async Task<AccountDTO> Add(AccountDTO model)
+        {
+            var entity = MappingProfile.MapperInstance.Map<Account>(model);
+            await this.mainRepository.Add(entity);
+            return model;
+        }
 
-        public Task<IEnumerable<Account>> AddRange(IEnumerable<Account> entities) => throw new NotSupportedException();
+        public async Task<IEnumerable<AccountDTO>> AddRange(IEnumerable<AccountDTO> models)
+        {
+            var entities = MappingProfile.MapperInstance.Map<IEnumerable<AccountDTO>, IEnumerable<Account>>(models);
+            await this.mainRepository.AddRange(entities);
+            return models;
+        }
 
-        public void Clear() => throw new NotSupportedException();
+        public async void Clear() => await this.mainRepository.Clear();
 
-        public async Task<IEnumerable<Account>> Get() => await this.mainRepository.Get();
+        public async Task<IEnumerable<AccountDTO>> Get()
+        {
+            var accounts = await this.mainRepository.Get();
+            return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountDTO>>(accounts);
+        }
 
         /// <summary>
         /// in ths case the void is the key
         /// </summary>
         /// <param name="keyValues"></param>
         /// <returns></returns>
-        public async Task<Account> GetByKey(params object[] keyValues)
+        public async Task<AccountDTO> GetByKey(params object[] keyValues)
         {
+            if (keyValues == null || keyValues.Length == 0)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+            }
+
             var all = keyValues
                 .Where(x => x != null)
                 .Select(x => x.ToString())
                 .ToList();
 
-            var b = await this.mainRepository.Query()
+            var account = await this.mainRepository.Query()
                   .Where(x => all.Contains(x.Void))
                   .FirstOrDefaultAsync();
 
+            if (account == null)
+            {
+                throw new EasyException(HttpStatusCode.NotFound, ErrorCodes.Internal.EntityNotFound, "Account does not exist!");
+            }
 
-            return b;
+            return MappingProfile.MapperInstance.Map<AccountDTO>(account);
         }
 
-        public async Task<Account> All()
+        public async Task Remove(AccountDTO model)
         {
-            var b = await this.mainRepository.Query()
-                .FirstOrDefaultAsync();
-
-            return b;
+            var account = MappingProfile.MapperInstance.Map<Account>(model);
+            await this.mainRepository.Remove(account);
         }
-
-        public async Task Remove(Account entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
         {
+            if (keyValues == null || keyValues.Length == 0)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+            }
+
             var existing = await this.mainRepository.GetByKey(keyValues);
 
             if (existing == null)
@@ -73,16 +101,15 @@ namespace Light.Easy.Web.Am.BusinessLogic
             await this.mainRepository.Remove(existing);
         }
 
-        public async Task Update(Account entity)
+        public async Task Update(AccountDTO model)
         {
-            var existing = await this.mainRepository.Query().AsNoTracking().FirstOrDefaultAsync(x => x.Id == entity.Id);
-
-            if (existing == null)
+            if (!await this.Exists(model.Id))
             {
                 throw new ArgumentNullException("Brand does not exist!");
             }
 
-            await this.mainRepository.Update(entity);
+            var account = MappingProfile.MapperInstance.Map<Account>(model);
+            await this.mainRepository.Update(account);
         }
 
         public async Task<AccountRmsResponse> CheckRms(string id)
@@ -101,5 +128,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
             return res;
         }
+
+        public async Task<bool> Exists(int id) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
     }
 }
