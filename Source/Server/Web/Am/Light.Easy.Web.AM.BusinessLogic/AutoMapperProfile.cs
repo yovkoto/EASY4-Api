@@ -11,6 +11,8 @@
         {
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
+            this.CreateMap<AccountRegionType, AccountRegionTypeDTO>();
+            this.CreateMap<AccountRegionTypeDTO, AccountRegionType>();
 
             this.CreateMap<RoleDTO, Membership>()
                 .ForMember(dest => dest.Role, opts => opts.MapFrom(src => src));
@@ -20,6 +22,11 @@
 
             this.CreateMap<UserDTO, User>()
                 .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
+
+            this.CreateMap<Account, AccountDTO>();
+            //.ForMember(dest => dest.Region, opts => opts.MapFrom(src => src.Region));
+            this.CreateMap<AccountDTO, Account>();
+
         }
     }
 }

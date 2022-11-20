@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using AutoMapper;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -40,6 +39,8 @@
         }
 
         public async void Clear() => await this.mainRepository.Clear();
+
+        public async Task<bool> Exists(Guid id) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
 
         public async Task<IEnumerable<UserDTO>> Get()
         {
@@ -106,13 +107,7 @@
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
             }
 
-            var keys = keyValues
-                .Where(x => x != null)
-                .Select(x => Guid.Parse(x.ToString()))
-                .ToList();
-
-            var user = await this.mainRepository.Query()
-                .FirstOrDefaultAsync(u => keys.Contains(u.Id));
+            var user = await this.mainRepository.GetByKey(keyValues);
 
             if (user == null)
             {
@@ -124,6 +119,11 @@
 
         public async Task Update(UserDTO model)
         {
+            if (!await this.Exists(model.Id))
+            {
+                throw new ArgumentNullException("User does not exist!");
+            }
+
             var user = MappingProfile.MapperInstance.Map<User>(model);
             await this.mainRepository.Update(user);
         }
