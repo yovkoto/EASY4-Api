@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Web.Am.Domain;
+    using System.Collections.Generic;
     using System.Linq;
 
     public class AutoMapperProfile : Profile
@@ -29,7 +30,12 @@
                 .ForMember(dest => dest.Role, opts => opts.MapFrom(src => src));
 
             this.CreateMap<User, UserDTO>()
-                .ForMember(dest => dest.Roles, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)));
+                .ForMember(dest => dest.Roles, opts => opts.MapFrom(src => src.TypeId == 2 ?
+                    new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
+                    {
+                        src.Position.Name
+                    } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
+                ));
 
             this.CreateMap<UserDTO, User>()
                 .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));

@@ -64,6 +64,7 @@
                 .ToList();
 
             var user = await this.mainRepository.Query()
+                .Include(u => u.Position)
                 .Include(u => u.Memberships)
                     .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(u => keys.Contains(u.Id));
@@ -80,6 +81,7 @@
         {
             return await this.mainRepository.Query()
                 .AsNoTracking()
+                .Include(u => u.Position)
                 .Include(u => u.Memberships)
                     .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Username == username);
@@ -104,7 +106,6 @@
             user.LastLoginDate = DateTime.Now;
 
             await this.mainRepository.Update(user);
-
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
 
