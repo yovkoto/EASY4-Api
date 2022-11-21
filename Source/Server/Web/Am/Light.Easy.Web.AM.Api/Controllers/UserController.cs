@@ -36,9 +36,9 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                return this.userService.Login(model).Result;
+                return await this.userService.Login(model);
             },
             null, null);
         }
