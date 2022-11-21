@@ -141,8 +141,8 @@ data:
     az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
     az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 3" -r $ACR_REGISTRY /dev/null
 
-    # Clean expiered Tokens in SSO
-    curl --silent "https://easy4-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=frequent" > /dev/null 2>&1
+    # Clean SSO
+    curl --silent "https://easy4-sso.vf-easy.de/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=daily" > /dev/null 2>&1
 
     ## Log and clean Azure Service Bus -> not working and depricated - we don`t want to delete them maybe we can reschedule them.
     # npm install @azure/service-bus

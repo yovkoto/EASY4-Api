@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess.Filter;
     using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.DataAccess.Filter;
@@ -38,9 +39,9 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> CheckRms(string id)
         {
-            return await EasyWrapper<AccountRmsResponse>.RunAuto<AccountRmsResponse, object>(() =>
+            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
             {
-                return this.accountService.CheckRms(id).Result;
+                return await this.accountService.CheckRms(id);
             },
             null, null);
         }

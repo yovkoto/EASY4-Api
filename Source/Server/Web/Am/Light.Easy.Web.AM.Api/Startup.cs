@@ -36,7 +36,9 @@ namespace Light.Easy.Web.AM.Api
                 .AddScoped<IAccountService, AccountService>()
                 .AddScoped<IAccountRepository, AccountRepository>()
                 .AddScoped<IUserService, UserService>()
-                .AddScoped<IUserRepository, UserRepository>();
+                .AddScoped<IUserRepository, UserRepository>()
+                .AddScoped<IVodafoneService, VodafoneService>()
+                .AddScoped<IVodafoneRepository, VodafoneRepository>();
         }
     }
 }

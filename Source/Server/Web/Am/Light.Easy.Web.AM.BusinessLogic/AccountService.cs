@@ -14,6 +14,7 @@ using System.Linq;
 using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Web.Am.BusinessLogic
 {
@@ -74,7 +75,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
             if (account == null)
             {
-                throw new EasyException(HttpStatusCode.NotFound, HttpStatusCode.NotFound.ToString(), "Account does not exist!");
+                throw new EasyException(HttpStatusCode.NotFound, ErrorCodes.Internal.EntityNotFound, "Account does not exist!");
             }
 
             return MappingProfile.MapperInstance.Map<AccountDTO>(account);
