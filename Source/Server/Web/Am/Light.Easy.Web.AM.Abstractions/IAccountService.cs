@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Web.Am.Domain.Models;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.Abstractions
@@ -8,6 +9,6 @@ namespace Light.Easy.Web.Am.Abstractions
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
         Task<AccountRmsResponse> CheckRms(string id);
-        Task<bool> Exists(int id);
+        Task<bool> Exists(string key);
     }
 }

@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Domain;
@@ -78,6 +80,9 @@
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.Username == username);
         }
+
+        public bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid)
+            => user.IsInRole(Roles.PortalAdministrator) || (user.IsInRole(Roles.UserManager) && user.VoId == toVoid);
 
         public async Task<UserDTO> Login(UserRequest model)
         {

@@ -9,6 +9,7 @@
     {
         public string Firstname { get; set; }
         public string Surname { get; set; }
+        public string Void { get; set; }
         public IEnumerable<RoleDTO> Roles { get; set; }
     }
 }
