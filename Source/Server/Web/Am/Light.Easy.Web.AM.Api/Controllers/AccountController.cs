@@ -51,7 +51,7 @@
         }
 
         [HttpGet("{key}")]
-        public async Task<IActionResult> Get(int key)
+        public async Task<IActionResult> Get(string key)
         {
             return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
             {
@@ -94,10 +94,10 @@
             return Ok();
         }
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(Guid id)
+        [HttpDelete("{key}")]
+        public async Task<IActionResult> Delete(string key)
         {
-            await this.accountService.RemoveByKey(id);
+            await this.accountService.RemoveByKey(key);
             return Ok();
         }
     }

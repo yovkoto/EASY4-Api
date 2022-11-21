@@ -8,6 +8,6 @@ namespace Light.Easy.Web.Am.Abstractions
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
         Task<AccountRmsResponse> CheckRms(string id);
-        Task<bool> Exists(int id);
+        Task<bool> Exists(string key);
     }
 }

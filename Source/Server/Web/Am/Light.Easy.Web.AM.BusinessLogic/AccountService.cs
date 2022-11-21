@@ -102,7 +102,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
         public async Task Update(AccountDTO model)
         {
-            if (!await this.Exists(model.Id))
+            if (!await this.Exists(model.Void))
             {
                 throw new ArgumentNullException("Brand does not exist!");
             }
@@ -128,6 +128,6 @@ namespace Light.Easy.Web.Am.BusinessLogic
             return res;
         }
 
-        public async Task<bool> Exists(int id) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
+        public async Task<bool> Exists(string key) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Void == key);
     }
 }
