@@ -9,7 +9,6 @@
     using Light.Easy.Web.Am.DataAccess.Filter;
     using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.AM.DataAccess.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
