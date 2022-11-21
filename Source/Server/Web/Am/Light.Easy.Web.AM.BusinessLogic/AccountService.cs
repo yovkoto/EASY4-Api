@@ -1,15 +1,18 @@
-﻿using Light.Easy.Domain.Data.DTO;
+﻿using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Services.Mapping;
 using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.Models;
+using Light.Easy.Web.AM.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.BusinessLogic

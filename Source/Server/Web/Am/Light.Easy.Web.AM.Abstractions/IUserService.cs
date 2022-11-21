@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain.Models;
     using System;
@@ -12,6 +13,6 @@
         Task<UserDTO> Login(UserRequest model);
         Task<User> GetByUsername(string username);
         Task<bool> Exists(Guid id);
-
+        bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid);
     }
 }

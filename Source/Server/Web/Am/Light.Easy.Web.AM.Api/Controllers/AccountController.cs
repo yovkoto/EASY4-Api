@@ -1,32 +1,38 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.DataAccess.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
+    [Authorize(Roles = Roles.PortalAdministrator)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
 
         private readonly IAccountService accountService;
+        private readonly IUserService userService;
 
         public AccountController(
             ILogger<AccountController> logger,
-            IAccountService accountService) //: base(brandService)
+            IAccountService accountService,
+            IUserService userService) //: base(brandService)
         {
             this.logger = logger;
             this.accountService = accountService;
+            this.userService = userService;
         }
 
         [HttpGet("{id}")]
@@ -71,8 +77,14 @@
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] AccountDTO model)
         {
+            if (!this.userService.IsAllowedToAddAccounts(this.User as EasyPrincipal, model.Void))
+            {
+                return Forbid();
+            }
+
             return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
             {
                 return this.accountService.Add(model).Result;

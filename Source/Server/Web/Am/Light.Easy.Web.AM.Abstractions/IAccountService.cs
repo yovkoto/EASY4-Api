@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Web.Am.Domain.Models;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.Abstractions
