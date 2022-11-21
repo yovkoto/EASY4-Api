@@ -37,7 +37,8 @@
 
         public Task<IEnumerable<TanDTO>> AddRange(IEnumerable<TanDTO> entities) => throw new NotImplementedException();
         public void Clear() => throw new NotImplementedException();
-        public async Task<TanDTO> CreateTan(TanDTO model) {
+        public async Task<TanDTO> CreateTan(TanDTO model)
+        {
             var u = await this.userService.GetByUsername(model.Username);
 
             if (u == null)

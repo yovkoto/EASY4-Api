@@ -64,6 +64,8 @@
                 .ToList();
 
             var user = await this.mainRepository.Query()
+                .Include(u => u.Memberships)
+                    .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(u => keys.Contains(u.Id));
 
             if (user == null)
