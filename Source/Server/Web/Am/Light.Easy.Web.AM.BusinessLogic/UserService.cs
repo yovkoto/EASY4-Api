@@ -77,6 +77,8 @@
         {
             return await this.mainRepository.Query()
                 .AsNoTracking()
+                .Include(u => u.Memberships)
+                    .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Username == username);
         }
 
