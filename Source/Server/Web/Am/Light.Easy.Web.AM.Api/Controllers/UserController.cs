@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
@@ -18,14 +20,18 @@
     {
         private readonly ILogger<UserController> logger;
         private readonly IUserService userService;
+        private readonly IUserTanService userTanService;
 
-        public UserController(ILogger<UserController> logger, IUserService userService)
+        public UserController(ILogger<UserController> logger,
+            IUserService userService,
+            IUserTanService userTanService)
         {
             this.logger = logger;
             this.userService = userService;
+            this.userTanService = userTanService;
         }
 
-        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         [HttpPost]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
@@ -47,12 +53,13 @@
             null, null);
         }
 
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         [HttpPost]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
-                return null;
+                return await this.userTanService.CreateTan(model);
             },
             null, null);
         }

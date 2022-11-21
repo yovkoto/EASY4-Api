@@ -13,6 +13,12 @@
     {
         public SecurityAttribute(string rule, ESecurityType type) : base(typeof(SecurityFilter))
         {
+#if !DEBUG
+            if (rule == SecurityRuleIp.Rules.Local)
+            {
+                rule = SecurityRuleIp.Rules.Light;
+            }
+#endif
             Arguments = new object[] { new SecurityRuleIp() { Key = rule } };
         }
     }

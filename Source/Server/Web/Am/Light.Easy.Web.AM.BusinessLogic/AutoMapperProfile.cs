@@ -13,6 +13,11 @@
             this.CreateMap<VodafoneController, ControllerDTO>();
             this.CreateMap<ControllerDTO, VodafoneController>();
 
+            this.CreateMap<UserTan, TanDTO>()
+                .ForMember(d => d.Code, s => s.MapFrom(x => x.Tan));
+
+            this.CreateMap<TanDTO, UserTan>();
+
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
             this.CreateMap<Account, AccountDTO>();

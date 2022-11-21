@@ -16,6 +16,14 @@ namespace Light.Easy.Domain.Common.Extensions
               .Select(s => s[random.Next(s.Length)]).ToArray());
         }
 
+        public static string RandomNumericString(int length = 6)
+        {
+            const string chars = "0123456789";
+
+            return new string(Enumerable.Repeat(chars, length)
+              .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
         public static bool IsNumeric(this object value)
         {
             if (value == null)
