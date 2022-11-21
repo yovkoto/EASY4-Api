@@ -21,8 +21,7 @@
            
             this.SuccessCodes = new List<int>()
             {
-                (int) HttpStatusCode.OK
-                //check in docu for more codes
+                (int) HttpStatusCode.OK                              
             };  
         }
     }
