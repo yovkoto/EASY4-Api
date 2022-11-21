@@ -47,7 +47,7 @@
         [AllowAnonymous]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 return null;
             },
@@ -68,7 +68,7 @@
         [HttpPost]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 return null;
             },
@@ -78,9 +78,9 @@
         [HttpGet("{id}")]
         public async Task<IActionResult> Get(Guid id)
         {
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                return this.userService.GetByKey(id).Result;
+                return await this.userService.GetByKey(id);
             },
             null, null);
         }
@@ -88,9 +88,9 @@
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return await EasyWrapper<List<UserDTO>>.RunAuto<List<UserDTO>, object>(() =>
+            return await EasyWrapper<List<UserDTO>>.RunAutoAsync<List<UserDTO>, object>(async () =>
             {
-                return this.userService.Get().Result.ToList();
+                return (await this.userService.Get()).ToList();
             },
             null, null);
         }
@@ -104,9 +104,9 @@
                 return Forbid();
             }
 
-            return await EasyWrapper<UserDTO>.RunAuto<UserDTO, object>(() =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                return this.userService.Add(model).Result;
+                return await this.userService.Add(model);
             },
             null, null);
         }
