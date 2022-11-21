@@ -14,6 +14,7 @@
     using System.Linq;
     using System.Net;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class UserService : IUserService
     {
@@ -91,12 +92,16 @@
 
             if (user == null)
             {
-                throw new EasyException(HttpStatusCode.NotFound, HttpStatusCode.NotFound.ToString(), "User does not exist!");
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
             }
             else if (!PasswordHash.ValidatePassword(model.Password, user.Password))
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid Password!");
+                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
             }
+
+            user.LastLoginDate = DateTime.Now;
+
+            await this.mainRepository.Update(user);
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }

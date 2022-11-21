@@ -48,6 +48,7 @@
             };
 
             var resp = this.bridgeService.Send(context);
+
             if (resp.Count() == 1)
             {
                 if (resp.First().Error)

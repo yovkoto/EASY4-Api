@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
     using Light.Easy.Domain.Data.Base;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
 

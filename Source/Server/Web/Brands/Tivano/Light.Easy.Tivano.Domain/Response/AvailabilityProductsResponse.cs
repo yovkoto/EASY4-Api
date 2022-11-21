@@ -13,8 +13,11 @@
     public class AvailabilityProductsResponse : TivanoBaseResponse, IApiResponse<AvailabilityResponseRaw>, IApiAfterApply
     {
         public new AvailabilityResponseRaw Data { get; set; }
-       
-        public void ApplyAfter(IApiRequest request) => throw new NotImplementedException();
+
+        public void ApplyAfter(IApiRequest request)
+        {
+            
+        }
     }
 
     public class AvailabilityResponseRaw  : IContainsError
@@ -25,7 +28,10 @@
 
         public object Context { get; set; }
 
-        public void AppendError(EasyException error) => this.Error = error;
+        public void AppendError(EasyException error)
+        {
+            this.Error = error;
+        }
     }
 
     public class ProductsWithDetail

@@ -236,8 +236,18 @@
                         {
                             response.Data = new D();
 
-                            ((IContainsError)response.Data)
-                                .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
+                            if (response.Error.Detail == null && !String.IsNullOrEmpty(result.Raw))
+                            {
+
+                                ((IContainsError)response.Data)
+                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, result.Raw));
+                            }
+                            else
+                            {
+
+                                ((IContainsError)response.Data)
+                                    .AppendError(new Easy.Domain.Shared.Error.EasyException(ErrorCodes.Internal.ApiError, response.Error));
+                            }
                         }
                     }
                     catch
