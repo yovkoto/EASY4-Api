@@ -39,10 +39,16 @@
         public void Clear() => throw new NotImplementedException();
         public async Task<TanDTO> CreateTan(TanDTO model)
         {
-            var u = await this.userService.GetByUsername(model.Username);
+            User u;
+            try
+            {
+                u = await this.userService.GetByUsername(model.Username);
+            }
 
-            if (u == null)
+            catch (EasyException)
+            {
                 throw new EasyException(ErrorCodes.Container.Am.UserforTanNotFound);
+            }
 
             var t = new UserTan()
             {

@@ -8,7 +8,6 @@
 
     public class UserChangePasswordRequest : UserRequest
     {
-        public string PasswordNew { get; set; }
         public string PasswordRepeat { get; set; }
     }
 }

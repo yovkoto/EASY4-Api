@@ -20,6 +20,7 @@
     [Authorize(Roles = Roles.PortalAdministrator)]
     public class UserController : EasyBaseController
     {
+        private readonly EasyPrincipal currentUser;
         private readonly ILogger<UserController> logger;
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
@@ -28,6 +29,7 @@
             IUserService userService,
             IUserTanService userTanService)
         {
+            this.currentUser = this.User as EasyPrincipal;
             this.logger = logger;
             this.userService = userService;
             this.userTanService = userTanService;
@@ -49,7 +51,7 @@
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                return null;
+                return await this.userService.ChangePassword(this.currentUser, model);
             },
             null, null);
         }
@@ -99,7 +101,7 @@
         [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            if (!this.userService.IsAllowedToAddAccounts(this.User as EasyPrincipal, model.Void))
+            if (!this.userService.IsAllowedToAddAccounts(this.currentUser, model.Void))
             {
                 return Forbid();
             }
