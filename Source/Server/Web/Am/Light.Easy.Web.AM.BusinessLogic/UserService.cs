@@ -42,24 +42,38 @@
             return models;
         }
 
-        public async Task<UserDTO> ChangePassword(EasyPrincipal user, UserChangePasswordRequest model)
+        public async Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
-            if (model.Password != model.PasswordRepeat)
+            if (model.PasswordNew != model.PasswordRepeat)
             {
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
             }
 
             var entity = await this.GetByUsername(model.Username);
-            entity.Password = PasswordHash.CreateHash(model.Password);
-
-            await this.mainRepository.Update(entity);
-
-            // If anonymous user => user changes their own password
-            if (user == null)
+            if (!PasswordHash.ValidatePassword(model.Password, entity.Password))
             {
-                await this.mainRepository.SaveUserPasswordHistory(entity);
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid password was provided!");
             }
 
+            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
+
+            await this.mainRepository.Update(entity);
+            await this.mainRepository.SaveUserPasswordHistory(entity);
+
+            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+        }
+
+        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model)
+        {
+            if (model.PasswordNew != model.PasswordRepeat)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
+            }
+
+            var entity = await this.GetByUsername(model.Username);
+            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
+
+            await this.mainRepository.Update(entity);
             return MappingProfile.MapperInstance.Map<UserDTO>(entity);
         }
 

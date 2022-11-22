@@ -14,7 +14,8 @@
         Task<UserDTO> Login(UserRequest model);
         Task<User> GetByUsername(string username);
         Task<bool> Exists(Guid id);
-        Task<UserDTO> ChangePassword(EasyPrincipal user, UserChangePasswordRequest model);
+        Task<UserDTO> ChangePassword(UserChangePasswordRequest model);
+        Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model);
         bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid);
     }
 }

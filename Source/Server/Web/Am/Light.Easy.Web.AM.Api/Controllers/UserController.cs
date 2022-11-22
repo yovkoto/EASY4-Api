@@ -46,12 +46,16 @@
         }
 
         [HttpPost]
-        [AllowAnonymous]
+        [Authorize(Roles = Roles.AllAfterLogin)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
+            var task = this.currentUser.IsInRole(Roles.PortalAdministrator)
+                ? this.userService.ChangePassword(model)
+                : this.userService.ChangeOwnPassword(model);
+
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                return await this.userService.ChangePassword(this.currentUser, model);
+                return await task;
             },
             null, null);
         }
