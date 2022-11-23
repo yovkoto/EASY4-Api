@@ -64,14 +64,15 @@
                             .AddEnvironmentVariables();
                     }
 
-                    if (hostingContext.HostingEnvironment.IsEnvironment("Test")) // TODO: change to prod
+                    if (true || hostingContext.HostingEnvironment.IsEnvironment("Test")) // TODO: change to prod
                     {
                         var cfgBuilder = config.Build();
                         config.AddAzureKeyVault(
                             new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
                             new DefaultAzureCredential(new DefaultAzureCredentialOptions
                             {
-                                ManagedIdentityClientId = cfgBuilder["KeyVault:AzureADManagedIdentityClientId"]
+                                ManagedIdentityClientId = cfgBuilder["KeyVault:AzureADManagedIdentityClientId"],
+                                ExcludeSharedTokenCacheCredential = true
                             }));
                     }
                 })
