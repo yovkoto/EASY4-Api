@@ -1,6 +1,7 @@
 ﻿using Light.Easy.ContractSummary.Domain;
 using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Brand;
@@ -57,6 +58,41 @@ namespace Light.Easy.Osf.BusinessLogic
             await this.LoadCustomer(model);
 
             return await this.Compile();
+        }
+
+        public IHasOsfKey SearchInventory(string needle)
+        {
+            if (this.customerData == null || this.customerData.Products == null)
+                throw new EasyException(ErrorCodes.Container.Osf.OsfSearchInEmptyInventory);
+
+            foreach (var p in this.customerData.Products)
+            {
+                if (p.Id == needle || p.OsfKey == needle)
+                {
+                    return p;
+                }
+
+                if (p.Hardware != null)
+                {
+                    foreach (var h in p.Hardware)
+                    {
+                        if (h.Id == needle || h.OsfKey == needle)
+                        {
+                            return p;
+                        }
+
+                        foreach (var o in p.Hardware)
+                        {
+                            if (o.Id == needle || o.OsfKey == needle)
+                            {
+                                return o;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
         }
 
         async Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Compile()

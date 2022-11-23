@@ -586,33 +586,7 @@
                 await csProduct.ApplyPcat(indexProduct, csOrder, product, this.pcatService, 0, order, false, container);
             }
 
-            var csHardware = this.InitializeHardware(container);
-
-            if ((container.GetContainerType() == EOsfContainerType.Mobile
-                && order.ActivationType == EActivationType.vvlMitVfHardware)
-                || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles != null && order.Articles.Count > 0))
-            {
-                if (order.Articles == null || order.Articles.Count == 0)
-                {
-                    throw new EasyException(ErrorCodes.Container.Osf.OsfArticleMissing);
-                }
-
-                var article = order.Articles.First();
-
-                await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + article.Id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
-
-                csHardware.PriceInfo.Type = EPriceType.OneTime;
-                csHardware.PriceInfo.OneTimeTotalIncTax = (decimal.Parse(article.NetoPrice) * (decimal)1.19) / 100;
-                csHardware.PriceInfo.SkipFurtherPriceing = true;
-            }
-            else if (container.GetContainerType() != EOsfContainerType.Mobile)
-            {
-                await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
-            }
-            else
-            {
-                csHardware = null;
-            }
+            var csHardware = await this.TryAddHardware(indexProduct, container, order, product, csOrder, csProduct);
 
             this.ApplySelection(container.GetContainerType(), product, product.Options);
 
@@ -671,6 +645,56 @@
             writer.Close();
 
             string test = sb.ToString();
+        }
+
+        async Task<IOsfHardware> TryAddHardware(int indexProduct,
+            IOsfContainer container,
+            CsOrder order,
+            ProductDTO product,
+            IOsfOrder csOrder,
+            IOsfProduct csProduct)
+        {
+            var csHardware = this.InitializeHardware(container);
+
+            if ((container.GetContainerType() == EOsfContainerType.Mobile
+                && order.ActivationType == EActivationType.vvlMitVfHardware)
+                || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles != null && order.Articles.Count > 0))
+            {
+                if (order.Articles == null || order.Articles.Count == 0)
+                {
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfArticleMissing);
+                }
+
+                var article = order.Articles.First();
+
+                await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + article.Id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+
+                csHardware.PriceInfo.Type = EPriceType.OneTime;
+                csHardware.PriceInfo.OneTimeTotalIncTax = (decimal.Parse(article.NetoPrice) * (decimal)1.19) / 100;
+                csHardware.PriceInfo.SkipFurtherPriceing = true;
+            }
+            else if (container.GetContainerType() != EOsfContainerType.Mobile)
+            {
+                // 2022-11-23 sm try add virtual https://lightds.atlassian.net/browse/EO-2081
+                if (product.Hardware.Count == 0 && order.ActivationType == EActivationType.bookService)
+                {
+                    var hw = this.basketService.SearchInventory(order.Selection.Children[0].Children[0].Id);
+
+                    product.Hardware.Add(new HardwareDTO()
+                    {
+                        Id = hw.Id,
+                        OsfKey = hw.OsfKey
+                    });
+                }
+
+                await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+            }
+            else
+            {
+                csHardware = null;
+            }
+
+            return csHardware;
         }
 
         /// <summary>
