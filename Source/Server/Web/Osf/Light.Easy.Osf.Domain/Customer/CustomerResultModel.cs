@@ -33,8 +33,10 @@ namespace Light.Easy.Osf.Domain.Customer
 
             this.Products = new List<ProductDTO>();
 
-            foreach(var p in this.ProductInventory)
+            foreach (var p in this.ProductInventory)
+            {
                 this.ParseInventory(p);
+            }
         }
 
         void ParseInventory(ProductInventory current)
@@ -43,11 +45,15 @@ namespace Light.Easy.Osf.Domain.Customer
             if (current.products == null || current.products.Count == 0)
             {
                 return;
-            }   
+            }
 
             var pi = current.products
                 .Where(x => x.ProductCategory == EOsfProductCategory.Tariff)
                 .FirstOrDefault();
+
+            // 2022-11-21 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2104
+            if (pi == null)
+                return;
 
             ProductDTO product = null;
 
@@ -103,12 +109,13 @@ namespace Light.Easy.Osf.Domain.Customer
                     continue;
                 else
                 {
-                    product.Options.Add(new OptionDTO()
-                    {
-                        Id = o.id,
-                        OsfKey = o.productOffering != null ? o.productOffering.id : o.id,
-                        Name = o.name,
-                    });
+                    if(o.ProductCategory == EOsfProductCategory.Option)
+                        product.Options.Add(new OptionDTO()
+                        {
+                            Id = o.id,
+                            OsfKey = o.productOffering != null ? o.productOffering.id : o.id,
+                            Name = o.name,
+                        });
                 }
             }
 
@@ -118,7 +125,9 @@ namespace Light.Easy.Osf.Domain.Customer
 
         public ProductInventory GetCurrentProduct()
         {
+            // 2022-11-21 sm check for null added https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2084
             return this.ProductInventory
+                .Where(x => x.id != null)
                 .Where(x => MsisdnHelper.ToGermanMobile(x.id) == MsisdnHelper.ToGermanMobile(this.Msisdn))
                 .FirstOrDefault();
         }

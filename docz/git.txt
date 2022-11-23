@@ -193,6 +193,11 @@ kubectl set image statefulset/easy4-epm easy4-epm=lightdsprod.azurecr.io/easy4-e
 kubectl set image statefulset/easy4-log easy4-log=lightdsprod.azurecr.io/easy4-log:1.0.1304 --record
 kubectl set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:1.0.1304 --record
 
+# switch server
+az login
+az account set --subscription "S_easy4PROD"
+az aks get-credentials --resource-group easy4ProdWestEuropeResourceGroup --name k8s-prod
+kubectl config set-context --current --namespace=easy4
 
 #2022-07-07
 [09:02] Krastan Petrov

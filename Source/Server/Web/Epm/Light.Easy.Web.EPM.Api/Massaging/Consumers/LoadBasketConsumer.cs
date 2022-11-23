@@ -65,7 +65,7 @@
 
                     if (c.Children != null)
                         foreach (var cc in c.Children)
-                            await this.MapChild(p, cc, false);
+                            await this.MapChild(p, cc, true, false);
 
                     products.Add(p);
                 }
@@ -102,6 +102,7 @@
 
         async Task MapChild(ProductDTO target, 
             CsTree current,
+            bool isHardware,
             bool skipHardware)
         {
             var hardware = skipHardware ? null : await this.hardwareService.GetByKey(current.Id);
@@ -118,16 +119,19 @@
             {
                 var option = await this.optionService.GetByKey(current.Id);
 
-                target.Options.Add(new OptionDTO()
+                if (!isHardware || (isHardware && option != null))
                 {
-                    Id = current.Id,
-                    OsfKey = current.OsfKey != null ? current.OsfKey : option == null ? null : option.OsfKey
-                });
+                    target.Options.Add(new OptionDTO()
+                    {
+                        Id = current.Id,
+                        OsfKey = current.OsfKey != null ? current.OsfKey : option == null ? null : option.OsfKey
+                    });
+                }
             }
 
             if (current.Children != null)
                 foreach (var c in current.Children)
-                    await this.MapChild(target, c, hardware != null);
+                    await this.MapChild(target, c, false, hardware != null);
         }
 
         /*

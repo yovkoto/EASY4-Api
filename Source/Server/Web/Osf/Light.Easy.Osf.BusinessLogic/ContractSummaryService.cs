@@ -1478,7 +1478,8 @@
 
             if (target != null)
             {
-                (new DiscountMapper(this.result, container.GetContainerType())).Apply(map, order, target, targetPcat, sourcePcat);
+                if(sourcePcat != null)
+                    (new DiscountMapper(this.result, container.GetContainerType())).Apply(map, order, target, targetPcat, sourcePcat);
             }
 
             this.result.DebugInformation.Add($"Apply discount change from {map.SourceId} to {map.TargetId}");
@@ -1558,8 +1559,11 @@
             this.type = type;
         }
 
-        void Prepare(Domain.PCat.Product target, Domain.PCat.Product source) {
-           
+        void Prepare(Domain.PCat.Product target, Domain.PCat.Product source)
+        {
+            if (source == null)
+                return;
+
             if (!string.IsNullOrEmpty(source.SlidingCalculator))
             {
                 if (!source.SlidingCalculator.ToString().IsNumeric())

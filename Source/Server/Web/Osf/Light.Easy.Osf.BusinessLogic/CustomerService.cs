@@ -210,26 +210,15 @@ namespace Light.Easy.Osf.BusinessLogic
                             if (foundPayment != null)
                             {
                                 model.BillingAccountDetails = respModel.customer.account[0].billingAccountDetails;
-                            }                      
+                            }
                         }
-
-                        /*
-                        if (brand != null && brand == BrandKeys.Dsl)
-                        {
-                            model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.DSL));
-                        }
-                        else
-                        {
-                            model.SetInventory(respModel.productInventory.ToList().FirstOrDefault(x => x.productLineCategory == OSFBookedContractCategory.MobilePostpaid));
-                        }
-                        */
                     }
                 }
             }
             catch (Exception e)
             {
                 throw e;
-            }     
+            }
         }
     }
 }
