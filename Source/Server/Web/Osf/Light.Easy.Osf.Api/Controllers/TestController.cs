@@ -351,13 +351,13 @@ namespace Light.Easy.Osf.Api.Controllers
             return Ok(result);
         }
 
-        [HttpGet("[action]")]
-        public string Configuration()
-        {
-            var root = (IConfigurationRoot)this.configuration;
-            var debugView = root.GetDebugView();
-            return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
-        }
+        //[HttpGet("[action]")]
+        //public string Configuration()
+        //{
+        //    var root = (IConfigurationRoot)this.configuration;
+        //    var debugView = root.GetDebugView();
+        //    return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
+        //}
 
         private ResponseCacheModel GetToken(RemoteAuth env)
         {
