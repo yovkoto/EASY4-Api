@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Web
 {
+    using Azure.Identity;
     using Light.Easy.Domain.Web.Utils.ConfigMap;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -9,7 +10,7 @@
     using System;
     using System.Reflection;
 
-    public class ProgramBase 
+    public class ProgramBase
     {
         public static void MainBase(string[] args)
         {
@@ -38,7 +39,7 @@
                 Log.CloseAndFlush();
             }
         }
-         
+
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
                 .ConfigureAppConfiguration((hostingContext, config) =>
@@ -61,6 +62,18 @@
                             .AddJsonFile("./shared/appsettings.Shared.json", optional: true, reloadOnChange: true)
                             .AddJsonFile(ConfigMapFileProvider.FromRelativePath("Data"), "appsettings.Overrides.json", optional: true, reloadOnChange: true)
                             .AddEnvironmentVariables();
+                    }
+
+                    if (true || hostingContext.HostingEnvironment.IsEnvironment("Test")) // TODO: change to prod
+                    {
+                        var cfgBuilder = config.Build();
+                        config.AddAzureKeyVault(
+                            new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
+                            new DefaultAzureCredential(new DefaultAzureCredentialOptions
+                            {
+                                ManagedIdentityClientId = cfgBuilder["KeyVault:AzureADManagedIdentityClientId"],
+                                ExcludeSharedTokenCacheCredential = true
+                            }));
                     }
                 })
                 .ConfigureWebHostDefaults(webBuilder =>
