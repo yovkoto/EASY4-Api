@@ -64,7 +64,7 @@
                             .AddEnvironmentVariables();
                     }
 
-                    if (hostingContext.HostingEnvironment.IsEnvironment("Test")) // TODO: change to prod
+                    if (hostingContext.HostingEnvironment.IsProduction())
                     {
                         var cfgBuilder = config.Build();
                         config.AddAzureKeyVault(
