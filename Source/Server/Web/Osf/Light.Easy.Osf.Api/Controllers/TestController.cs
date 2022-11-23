@@ -20,19 +20,21 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.PcatEx;
+    using Microsoft.Extensions.Configuration;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
     {
         private readonly ISessionService sessionService;
-
+        private readonly IConfiguration configuration;
         private Dictionary<Environments, RemoteAuth> auth = new Dictionary<Environments, RemoteAuth>();
 
         private Dictionary<Tuple<Environments, EndPoints>, RemoteApi> api = new Dictionary<Tuple<Environments, EndPoints>, RemoteApi>();
 
-        public TestController(ISessionService sessionService)
+        public TestController(ISessionService sessionService, IConfiguration configuration)
         {
             this.sessionService = sessionService;
+            this.configuration = configuration;
 
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
@@ -347,6 +349,14 @@ namespace Light.Easy.Osf.Api.Controllers
             });
 
             return Ok(result);
+        }
+
+        [HttpGet("[action]")]
+        public string Configuration()
+        {
+            var root = (IConfigurationRoot)this.configuration;
+            var debugView = root.GetDebugView();
+            return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
         }
 
         private ResponseCacheModel GetToken(RemoteAuth env)
