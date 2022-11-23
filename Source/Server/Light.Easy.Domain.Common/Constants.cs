@@ -102,6 +102,8 @@
                     public static string OsfInstalledbaseNoProduct = "7x0600023-500";
                     public static string OsfPcatNoProduct = "7x0600024-500";
                     public static string OsfCustomerSearchNotFound = "7x0600025-404";
+
+                    public static string OsfSearchInEmptyInventory = "7x0600026-500";
                 }
 
                 public static class Otelo
