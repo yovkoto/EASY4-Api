@@ -202,7 +202,9 @@ namespace Light.Easy.Osf.BusinessLogic
 
                         var productInventory = new ProductInventory();
 
-                        model.SetInventory(respModel.productInventory.ToList());
+                        var inventoryFiltered = respModel.productInventory.Where(x => x.id != null).ToList();
+
+                        model.SetInventory(inventoryFiltered);
 
                         if (brand == BrandKeys.Vodafone && respModel.customer != null && respModel.customer.account != null && respModel.customer.account.Count > 0)
                         {
