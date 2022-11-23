@@ -98,7 +98,6 @@ namespace Light.Easy.Osf.Domain.Customer
                             Name = h.name,
                         });
                     }
-
             }
 
             product.Msisdn = MsisdnHelper.ToGermanMsisdn(current.id);
