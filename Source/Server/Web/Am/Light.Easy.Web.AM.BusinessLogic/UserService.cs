@@ -13,6 +13,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Net;
+    using System.Security.Claims;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -41,6 +42,41 @@
             return models;
         }
 
+        public async Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model)
+        {
+            if (model.PasswordNew != model.PasswordRepeat)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
+            }
+
+            var entity = await this.GetByUsername(model.Username);
+            if (!PasswordHash.ValidatePassword(model.Password, entity.Password))
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid password was provided!");
+            }
+
+            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
+
+            await this.mainRepository.Update(entity);
+            await this.mainRepository.SaveUserPasswordHistory(entity);
+
+            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+        }
+
+        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model)
+        {
+            if (model.PasswordNew != model.PasswordRepeat)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
+            }
+
+            var entity = await this.GetByUsername(model.Username);
+            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
+
+            await this.mainRepository.Update(entity);
+            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+        }
+
         public async void Clear() => await this.mainRepository.Clear();
 
         public async Task<bool> Exists(Guid id) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
@@ -64,6 +100,9 @@
                 .ToList();
 
             var user = await this.mainRepository.Query()
+                .Include(u => u.Position)
+                .Include(u => u.Memberships)
+                    .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(u => keys.Contains(u.Id));
 
             if (user == null)
@@ -76,9 +115,21 @@
 
         public async Task<User> GetByUsername(string username)
         {
-            return await this.mainRepository.Query()
+            var user = await this.mainRepository.Query()
                 .AsNoTracking()
+                .Include(u => u.Position)
+                .Include(u => u.Memberships)
+                    .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Username == username);
+
+
+            if (user == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
+            }
+
+
+            return user;
         }
 
         public bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid)
@@ -88,11 +139,7 @@
         {
             var user = await this.GetByUsername(model.Username);
 
-            if (user == null)
-            {
-                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
-            }
-            else if (!PasswordHash.ValidatePassword(model.Password, user.Password))
+            if (!PasswordHash.ValidatePassword(model.Password, user.Password))
             {
                 throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
             }
@@ -100,7 +147,6 @@
             user.LastLoginDate = DateTime.Now;
 
             await this.mainRepository.Update(user);
-
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
 

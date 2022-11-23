@@ -48,7 +48,7 @@
         [HttpPost]
         public async Task<IActionResult> Filter([FromBody] AccountFilterCriteria model)
         {
-            return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
                 return null;
                 //return this.accountService.CheckRms(id).Result;
@@ -59,9 +59,9 @@
         [HttpGet("{key}")]
         public async Task<IActionResult> Get(string key)
         {
-            return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
-                return this.accountService.GetByKey(key).Result;
+                return await this.accountService.GetByKey(key);
             },
             null, null);
         }
@@ -69,9 +69,9 @@
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return await EasyWrapper<List<AccountDTO>>.RunAuto<List<AccountDTO>, object>(() =>
+            return await EasyWrapper<List<AccountDTO>>.RunAutoAsync<List<AccountDTO>, object>(async () =>
             {
-                return this.accountService.Get().Result.ToList();
+                return (await this.accountService.Get()).ToList();
             },
             null, null);
         }
@@ -85,9 +85,9 @@
                 return Forbid();
             }
 
-            return await EasyWrapper<AccountDTO>.RunAuto<AccountDTO, object>(() =>
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
-                return this.accountService.Add(model).Result;
+                return await this.accountService.Add(model);
             },
             null, null);
         }

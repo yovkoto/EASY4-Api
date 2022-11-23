@@ -71,6 +71,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
             var account = await this.mainRepository.Query()
                   .Where(x => all.Contains(x.Void))
+                  .Include(x => x.Region)
                   .FirstOrDefaultAsync();
 
             if (account == null)
