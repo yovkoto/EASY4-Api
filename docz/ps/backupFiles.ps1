@@ -30,7 +30,9 @@ foreach ($dir in $dirs)
 
     $source
 
-    tar -rf $archivename $source
+    tar czvf $archivename $source *
+
+    #tar -rf $archivename $source
     
     #tar -C $source -czvf $archivename *
 

@@ -199,6 +199,8 @@ az account set --subscription "S_easy4PROD"
 az aks get-credentials --resource-group easy4ProdWestEuropeResourceGroup --name k8s-prod
 kubectl config set-context --current --namespace=easy4
 
+az aks get-credentials --resource-group GermanyResourceGroup --name k8s-test
+
 #2022-07-07
 [09:02] Krastan Petrov
 1. install azure cli => https://aka.ms/installazurecliwindows
