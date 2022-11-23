@@ -629,6 +629,12 @@
             {
                 foreach (var option in product.Options)
                 {
+                    // 2022-11-23 sm check if aready added to order https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2100
+                    if (csProduct.GetOptions() != null && csProduct.GetOptions().Where(x => x.TechType == option.OsfKey).Count() > 0)
+                    {
+                        continue;
+                    }
+
                     var csOption = this.InitializeOption(container);
 
                     await csOption.ApplyPcat(indexProduct, csOrder, option, this.pcatService, csProduct.MinimumRuntime.Runtime, order, true, container);
