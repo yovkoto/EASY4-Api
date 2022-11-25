@@ -6,7 +6,6 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain.Models;
     using System;
-    using System.Security.Claims;
     using System.Threading.Tasks;
 
     public interface IUserService : IReadWriteService<UserDTO>
