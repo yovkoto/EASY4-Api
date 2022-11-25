@@ -15,6 +15,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Utils.Password.Policy;
 
     [Route("[controller]/[action]")]
     [Authorize(Roles = Roles.PortalAdministrator)]
@@ -49,6 +50,13 @@
         [Authorize(Roles = Roles.AllAfterLogin)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
+            var policy = PasswordPolicies.User;
+
+            if (!policy.PasswordIsValid(model.PasswordNew))
+            {
+                return BadRequest("Password does not match the requirements");
+            }
+
             var task = this.currentUser.IsInRole(Roles.PortalAdministrator)
                 ? this.userService.ChangePassword(model)
                 : this.userService.ChangeOwnPassword(model);
