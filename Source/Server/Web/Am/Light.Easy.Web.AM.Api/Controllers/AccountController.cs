@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess.Filter;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
@@ -77,7 +78,6 @@
         }
 
         [HttpPost]
-        [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] AccountDTO model)
         {
             if (!this.userService.IsAllowedToAddAccounts(this.User as EasyPrincipal, model.Void))
@@ -111,6 +111,16 @@
         {
             await this.accountService.RemoveByKey(key);
             return Ok();
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> Dealer(string id)
+        {
+            return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(async () =>
+            {
+                return (await this.accountService.GetDealer(id));
+            },
+            null, null);
         }
     }
 }

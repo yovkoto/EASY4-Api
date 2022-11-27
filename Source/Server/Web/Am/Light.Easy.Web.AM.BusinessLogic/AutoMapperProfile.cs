@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.DTO;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -23,6 +24,10 @@
             this.CreateMap<RoleDTO, Role>();
             this.CreateMap<Account, AccountDTO>();
             this.CreateMap<AccountDTO, Account>();
+            this.CreateMap<AccountDTO, DealerDTO>();
+            this.CreateMap<AccountDTO, DealerBooking>();
+            this.CreateMap<AccountDTO, Domain.Shared.Models.Address>();
+
             this.CreateMap<AccountRegionType, AccountRegionTypeDTO>();
             this.CreateMap<AccountRegionTypeDTO, AccountRegionType>();
 

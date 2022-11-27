@@ -5,6 +5,7 @@ using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.Am.Domain;
+using Light.Easy.Web.Am.Domain.DTO;
 using Light.Easy.Web.Am.Domain.Models;
 using Light.Easy.Web.AM.Abstractions;
 using Microsoft.EntityFrameworkCore;
@@ -134,5 +135,17 @@ namespace Light.Easy.Web.Am.BusinessLogic
         }
 
         public async Task<bool> Exists(string key) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Void == key);
+
+        public async Task<DealerDTO> GetDealer(string key)
+        {
+            var a = await this.GetByKey(key);
+
+            var res = MappingProfile.MapperInstance.Map<DealerDTO>(a);
+
+            res.Booking = MappingProfile.MapperInstance.Map<DealerBooking>(a);
+            res.Address = MappingProfile.MapperInstance.Map<Light.Easy.Domain.Shared.Models.Address>(a);
+
+            return res;
+        }
     }
 }

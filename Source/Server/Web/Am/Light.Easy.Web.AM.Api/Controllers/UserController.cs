@@ -15,9 +15,10 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Am.Domain.DTO;
 
     [Route("[controller]/[action]")]
-    [Authorize(Roles = Roles.PortalAdministrator)]
+    [AllowAnonymous]
     public class UserController : EasyBaseController
     {
         private readonly EasyPrincipal currentUser;
@@ -38,7 +39,7 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 return await this.userService.Login(model);
             },

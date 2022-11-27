@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.Am.Domain;
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class User : BaseEntityCreatedChanged<Guid>
     {
@@ -64,5 +66,8 @@
         public virtual ICollection<UserTan> UserTans { get; set; }
 
         public virtual ICollection<UserPasswordHistory> PasswordHistory { get; set; }
+
+        [NotMapped]
+        public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }
     }
 }

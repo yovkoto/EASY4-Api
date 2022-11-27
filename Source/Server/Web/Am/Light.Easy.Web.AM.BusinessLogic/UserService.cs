@@ -5,7 +5,9 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.EntityFrameworkCore;
@@ -20,10 +22,13 @@
     public class UserService : IUserService
     {
         private readonly IUserRepository mainRepository;
+        private readonly IAccountService accountService;
 
-        public UserService(IUserRepository userRepository)
+        public UserService(IUserRepository userRepository,
+            IAccountService accountService)
         {
             this.mainRepository = userRepository;
+            this.accountService = accountService;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -135,21 +140,6 @@
         public bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid)
             => user.IsInRole(Roles.PortalAdministrator) || (user.IsInRole(Roles.UserManager) && user.VoId == toVoid);
 
-        public async Task<UserDTO> Login(UserRequest model)
-        {
-            var user = await this.GetByUsername(model.Username);
-
-            if (!PasswordHash.ValidatePassword(model.Password, user.Password))
-            {
-                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
-            }
-
-            user.LastLoginDate = DateTime.Now;
-
-            await this.mainRepository.Update(user);
-            return MappingProfile.MapperInstance.Map<UserDTO>(user);
-        }
-
         public async Task Remove(UserDTO model)
         {
             var user = MappingProfile.MapperInstance.Map<User>(model);
@@ -182,6 +172,29 @@
 
             var user = MappingProfile.MapperInstance.Map<User>(model);
             await this.mainRepository.Update(user);
+        }
+
+        public async Task<UserLoginDTO> Login(UserRequest model)
+        {
+            var user = await this.GetByUsername(model.Username);
+
+            if (!PasswordHash.ValidatePassword(model.Password, user.Password))
+            {
+                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
+            }
+
+            user.LastLoginDate = DateTime.Now;
+
+            await this.mainRepository.Update(user);
+
+            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(user);
+
+            if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
+            {
+                res.Dealer = await this.accountService.GetDealer(res.Void);
+            }
+
+            return res;
         }
     }
 }
