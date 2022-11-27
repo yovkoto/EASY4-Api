@@ -16,6 +16,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Domain.Shared.Utils.Password.Policy;
 
     [Route("[controller]/[action]")]
     [AllowAnonymous]

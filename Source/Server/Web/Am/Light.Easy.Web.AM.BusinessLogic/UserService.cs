@@ -186,7 +186,7 @@
 
             await this.mainRepository.Update(user);
 
-            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(user);
+            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
 
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {

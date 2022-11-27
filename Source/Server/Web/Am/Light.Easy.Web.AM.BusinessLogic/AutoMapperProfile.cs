@@ -44,6 +44,8 @@
 
             this.CreateMap<UserDTO, User>()
                 .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
+
+            this.CreateMap<UserDTO, UserLoginDTO>();
         }
     }
 }
