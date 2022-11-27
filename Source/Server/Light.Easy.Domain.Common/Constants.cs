@@ -130,6 +130,8 @@
                     public static string UserNotFound = "7x0900001-404";
                     public static string PasswordWrong = "7x0900002-405";
                     public static string UserforTanNotFound = "7x0900003-404";
+                    public static string TanLifetime = "7x0900004-405";
+                    public static string TanWrong = "7x0900005-405";
                 }
             }
 

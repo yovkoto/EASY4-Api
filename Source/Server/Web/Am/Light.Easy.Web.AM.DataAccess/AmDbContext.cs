@@ -37,6 +37,8 @@
 
         public DbSet<TanType> TanType { get; set; }
 
+        public DbSet<User> User { get; set; }
+
         public DbSet<UserTan> UserTan { get; set; }
 
         public DbSet<AccountRegionType> AccountRegionType { get; set; }

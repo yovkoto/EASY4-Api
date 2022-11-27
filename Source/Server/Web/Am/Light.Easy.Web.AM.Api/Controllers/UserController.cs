@@ -83,9 +83,9 @@
         [HttpPost]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
-                return null;
+                return await this.userTanService.ValidateTan(model);
             },
             null, null);
         }
