@@ -50,6 +50,13 @@
         [Authorize(Roles = Roles.AllAfterLogin)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
+            var policy = PasswordPolicies.User;
+
+            if (!policy.PasswordIsValid(model.PasswordNew))
+            {
+                return BadRequest("Password does not match the requirements");
+            }
+
             var task = this.currentUser.IsInRole(Roles.PortalAdministrator)
                 ? this.userService.ChangePassword(model)
                 : this.userService.ChangeOwnPassword(model);
