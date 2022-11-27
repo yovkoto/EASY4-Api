@@ -3,6 +3,7 @@
     using AutoMapper;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using System.Collections.Generic;
@@ -22,7 +23,14 @@
 
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
-            this.CreateMap<Account, AccountDTO>();
+            this.CreateMap<Account, AccountDTO>()
+                .ForMember(d=>d.Address, o=>o.MapFrom(s=> new Address() { 
+                    Street = s.Street,
+                    Zip = s.Zip,
+                    City = s.City,
+                    Nr = s.Nr
+                }));
+
             this.CreateMap<AccountDTO, Account>();
             this.CreateMap<AccountDTO, DealerDTO>();
             this.CreateMap<AccountDTO, DealerBooking>();

@@ -143,7 +143,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
             var res = MappingProfile.MapperInstance.Map<DealerDTO>(a);
 
             res.Booking = MappingProfile.MapperInstance.Map<DealerBooking>(a);
-            res.Address = MappingProfile.MapperInstance.Map<Light.Easy.Domain.Shared.Models.Address>(a);
+            res.Address = a.Address;
 
             return res;
         }
