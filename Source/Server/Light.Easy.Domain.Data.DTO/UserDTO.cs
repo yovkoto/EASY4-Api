@@ -11,6 +11,10 @@
         public string Firstname { get; set; }
         public string Surname { get; set; }
         public string Void { get; set; }
+        public string Salutation { get; set; }
+
+        public string Position { get; set; }
+
         public IEnumerable<string> Roles { get; set; }
     }
 }

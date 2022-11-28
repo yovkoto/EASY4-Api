@@ -23,6 +23,8 @@
         public virtual UserStatusType StatusType { get; set; }
 
         public int SalutationId { get; set; }
+        public virtual SalutationType Salutation { get; set; }
+
 
         /// <summary>
         /// 

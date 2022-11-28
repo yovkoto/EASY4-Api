@@ -16,7 +16,10 @@
 
     public class TanType : BaseEntityName<int> { }
 
-    public class SalutationType : BaseEntityName<int> { }
+    public class SalutationType : BaseEntityName<int>
+    {
+        public virtual ICollection<User> Users { get; set; }
+    }
 
     public class AccountRegionType : BaseEntityName<int>
     {

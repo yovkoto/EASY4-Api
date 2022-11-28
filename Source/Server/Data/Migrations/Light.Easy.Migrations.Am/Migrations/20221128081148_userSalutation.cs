@@ -39,6 +39,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             migrationBuilder.InsertData(table: "SalutationType", columns: new[] { "Id", "Name" }, values: new object[] { 0, "k.a." }, schema: "type");
             migrationBuilder.InsertData(table: "SalutationType", columns: new[] { "Id", "Name" }, values: new object[] { 1, "Herr" }, schema: "type");
             migrationBuilder.InsertData(table: "SalutationType", columns: new[] { "Id", "Name" }, values: new object[] { 2, "Frau" }, schema: "type");
+            migrationBuilder.InsertData(table: "SalutationType", columns: new[] { "Id", "Name" }, values: new object[] { 3, "k.A." }, schema: "type");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)

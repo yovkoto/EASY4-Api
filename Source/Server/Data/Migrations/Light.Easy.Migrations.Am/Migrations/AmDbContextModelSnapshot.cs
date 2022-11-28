@@ -326,6 +326,8 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasIndex("PositionId");
 
+                    b.HasIndex("SalutationId");
+
                     b.HasIndex("StatusTypeId");
 
                     b.ToTable("User", "am");
@@ -520,11 +522,19 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Light.Easy.Web.Am.Domain.SalutationType", "Salutation")
+                        .WithMany("Users")
+                        .HasForeignKey("SalutationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Light.Easy.Web.Am.Domain.UserStatusType", "StatusType")
                         .WithMany()
                         .HasForeignKey("StatusTypeId");
 
                     b.Navigation("Position");
+
+                    b.Navigation("Salutation");
 
                     b.Navigation("StatusType");
                 });
@@ -570,6 +580,11 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Role", b =>
                 {
                     b.Navigation("Memberships");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.SalutationType", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.User", b =>
