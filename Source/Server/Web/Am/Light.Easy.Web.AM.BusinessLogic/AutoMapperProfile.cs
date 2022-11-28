@@ -50,7 +50,9 @@
                     {
                         src.Position.Name
                     } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
-                ));
+                ))
+                .ForMember(d => d.Position, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
+                .ForMember(d => d.Salutation, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name));
 
             this.CreateMap<UserDTO, User>()
                 .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));

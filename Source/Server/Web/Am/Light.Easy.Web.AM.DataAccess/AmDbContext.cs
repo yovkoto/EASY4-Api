@@ -27,6 +27,8 @@
 
         public DbSet<Account> Account { get; set; }
 
+        public DbSet<AccountProperties> AccountProperties { get; set; }
+
         public DbSet<AccountBookingPackage> AccountBookingPackage { get; set; }
 
         public DbSet<AccountBookingPackageType> AccountBookingPackageType { get; set; }
@@ -40,6 +42,8 @@
         public DbSet<User> User { get; set; }
 
         public DbSet<UserTan> UserTan { get; set; }
+
+        public DbSet<SalutationType> SalutationType { get; set; }
 
         public DbSet<AccountRegionType> AccountRegionType { get; set; }
 

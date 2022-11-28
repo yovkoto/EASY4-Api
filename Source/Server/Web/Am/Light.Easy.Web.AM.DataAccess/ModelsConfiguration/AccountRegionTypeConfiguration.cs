@@ -10,9 +10,8 @@
     {
         public void Configure(EntityTypeBuilder<AccountRegionType> builder)
         {
-            builder.ToTable(nameof(AccountRegionType), EntityShemas.TypeSchema);
-
-            builder.HasKey(x => x.Id);
+            builder.ToTable(nameof(AccountRegionType), EntityShemas.TypeSchema)
+                .HasKey(x => x.Id);
         }
     }
 }

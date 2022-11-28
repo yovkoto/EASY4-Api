@@ -123,6 +123,7 @@
             var user = await this.mainRepository.Query()
                 .AsNoTracking()
                 .Include(u => u.Position)
+                .Include(u => u.Salutation)
                 .Include(u => u.Memberships)
                     .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Username == username);
@@ -177,6 +178,11 @@
         public async Task<UserLoginDTO> Login(UserRequest model)
         {
             var user = await this.GetByUsername(model.Username);
+
+            if (user.Status == Easy.Domain.Common.Enums.EUserStatus.inactive)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
+            }
 
             if (!PasswordHash.ValidatePassword(model.Password, user.Password))
             {

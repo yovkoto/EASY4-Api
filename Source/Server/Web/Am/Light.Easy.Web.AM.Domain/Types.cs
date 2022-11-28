@@ -16,10 +16,13 @@
 
     public class TanType : BaseEntityName<int> { }
 
-    public class AccountRegionType : BaseEntityName<int>
+    public class SalutationType : BaseEntityName<int>
     {
-        public string ShortName { get; set; }
+        public virtual ICollection<User> Users { get; set; }
+    }
 
+    public class AccountRegionType : BaseEntityName<string>
+    {
         public ICollection<Account> Accounts { get; set; }
     }
 }

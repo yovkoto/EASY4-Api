@@ -26,28 +26,13 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<bool>("BookCable")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookCallya")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookDsl")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookOtelo")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookTivano")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookVodafone")
-                        .HasColumnType("bit");
-
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ControllerId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("Created")
@@ -61,6 +46,12 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(16)");
 
                     b.Property<string>("Fon")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KamControllerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KamName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<float?>("Latitude")
@@ -85,8 +76,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("ParentId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RegionId")
-                        .HasColumnType("int");
+                    b.Property<string>("RegionId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("RmsId")
                         .HasMaxLength(16)
@@ -108,6 +99,12 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UnitySalesId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VbName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VlName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Void")
@@ -161,17 +158,58 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("AccountBookingPackageType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountProperties", b =>
+                {
+                    b.Property<string>("Void")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("BookBusiness")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookCable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookCallya")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookDsl")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("BookManualDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("BookOtelo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookTivano")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookVodafone")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("NbaAllowed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("VfVvlHardware")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Void");
+
+                    b.ToTable("AccountProperties", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountRegionType", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ShortName")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -218,6 +256,21 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Role", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.SalutationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SalutationType", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.TanType", b =>
@@ -271,6 +324,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<int>("PositionId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("PwChangedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("PwTryBlocked")
                         .HasColumnType("int");
 
@@ -278,6 +334,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("PwTryCounter")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SalutationId")
                         .HasColumnType("int");
 
                     b.Property<int>("StatusId")
@@ -304,6 +363,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PositionId");
+
+                    b.HasIndex("SalutationId");
 
                     b.HasIndex("StatusTypeId");
 
@@ -465,9 +526,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "Region")
                         .WithMany("Accounts")
-                        .HasForeignKey("RegionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("RegionId");
 
                     b.Navigation("Region");
                 });
@@ -499,11 +558,19 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Light.Easy.Web.Am.Domain.SalutationType", "Salutation")
+                        .WithMany("Users")
+                        .HasForeignKey("SalutationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Light.Easy.Web.Am.Domain.UserStatusType", "StatusType")
                         .WithMany()
                         .HasForeignKey("StatusTypeId");
 
                     b.Navigation("Position");
+
+                    b.Navigation("Salutation");
 
                     b.Navigation("StatusType");
                 });
@@ -549,6 +616,11 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Role", b =>
                 {
                     b.Navigation("Memberships");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.SalutationType", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.User", b =>

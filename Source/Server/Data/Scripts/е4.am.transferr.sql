@@ -14,7 +14,6 @@ insert into [easy4int].[easy4_test].am.account
 (
 	StatusCode, Name, StatusId, zip, city, 
 	street, nr, nre, changed, created, 
-	bookcable, bookcallya, bookdsl, bookTivano, bookotelo, bookVodafone,
 	fnvoid, latitude, longitude, parentid, rmsid, 
 	void, vpkn, level, unitysalesid, regionid, 
 	sfform, sftype
@@ -50,7 +49,7 @@ select
 	a.vpkn,
 	aa.SALES_FORCE_LEVEL,
 	a.unity_sales_id,
-	a.region_id,
+	a.nl_desct, -- a.region_id,
 	aa.SF_FORM_ID,
 	aa.SF_TYPE_ID
 from otelo_Raw..accounts a 

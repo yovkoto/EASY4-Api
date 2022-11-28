@@ -22,6 +22,10 @@
         public int StatusId { get; set; }
         public virtual UserStatusType StatusType { get; set; }
 
+        public int SalutationId { get; set; }
+        public virtual SalutationType Salutation { get; set; }
+
+
         /// <summary>
         /// 
         /// </summary>
@@ -33,6 +37,8 @@
         public virtual UserPositionType Position { get; set; }
 
         public DateTime? LastLoginDate { get; set; }
+
+        public DateTime? PwChangedDate { get; set; }
 
         public bool? IsSuperuser { get; set; }
 
@@ -69,5 +75,8 @@
 
         [NotMapped]
         public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }
+
+        [NotMapped]
+        public EUserStatus Status { get { return (EUserStatus)this.StatusId; } set { this.StatusId = (int)value; } }
     }
 }

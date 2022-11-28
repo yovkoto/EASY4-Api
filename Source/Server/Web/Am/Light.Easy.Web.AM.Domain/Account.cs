@@ -38,25 +38,23 @@ namespace Light.Easy.Web.Am.Domain
 
         public float? Longitude { get; set; }
 
-        public bool BookVodafone { get; set; }
-
-        public bool BookOtelo { get; set; }
-
-        public bool BookCable { get; set; }
-
-        public bool BookDsl { get; set; }
-
-        public bool BookTivano { get; set; }
-
-        public bool BookCallya { get; set; }
-
         /// <summary>
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>
         public string SfForm { get; set; }
         public string SfType { get; set; }
 
-        public int RegionId { get; set; }
+        public string KamName { get; set; }
+
+        public string VbName { get; set; }
+
+        public string VlName { get; set; }
+
+        public string ControllerId { get; set; }
+
+        public string KamControllerId { get; set; }
+
+        public string RegionId { get; set; }
 
         public virtual AccountRegionType Region { get; set; }
     }
