@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Models;
 
     public class AccountDTO : BaseModelContext<int>, IContainsError
     {
@@ -53,6 +54,8 @@
         public string SfType { get; set; }
 
         public int RegionId { get; set; }
+
+        public Address Address { get; set; }
 
         public AccountRegionTypeDTO Region { get; set; }
 

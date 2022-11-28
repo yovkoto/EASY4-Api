@@ -78,7 +78,7 @@ namespace Light.Easy.Osf.BusinessLogic
                     {
                         if (h.Id == needle || h.OsfKey == needle)
                         {
-                            return p;
+                            return h;
                         }
 
                         foreach (var o in p.Hardware)

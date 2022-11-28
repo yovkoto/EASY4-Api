@@ -4,13 +4,14 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Models;
     using System;
     using System.Threading.Tasks;
 
     public interface IUserService : IReadWriteService<UserDTO>
     {
-        Task<UserDTO> Login(UserRequest model);
+        Task<UserLoginDTO> Login(UserRequest model);
         Task<User> GetByUsername(string username);
         Task<bool> Exists(Guid id);
         Task<UserDTO> ChangePassword(UserChangePasswordRequest model);

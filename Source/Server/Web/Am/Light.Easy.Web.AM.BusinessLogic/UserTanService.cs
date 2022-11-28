@@ -8,7 +8,7 @@
     using Light.Easy.Web.AM.Abstractions;
     using System;
     using System.Collections.Generic;
-    using System.Text;
+    using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -71,6 +71,16 @@
         public Task Remove(TanDTO entity) => throw new NotImplementedException();
         public Task RemoveByKey(params object[] keyValues) => throw new NotImplementedException();
         public Task Update(TanDTO entity) => throw new NotImplementedException();
-        public Task<TanDTO> ValidateTan(TanDTO model) => throw new NotImplementedException();
+        public async Task<TanDTO> ValidateTan(TanDTO model)
+        {
+            var t = await this.mainRepository.ValidateTan(model);
+
+            if (t == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.TanWrong);
+            }
+
+            return model;
+        }
     }
 }

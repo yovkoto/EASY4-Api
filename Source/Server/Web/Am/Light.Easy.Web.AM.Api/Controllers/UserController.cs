@@ -13,7 +13,11 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Domain.Shared.Utils.Password.Policy;
 
     [Route("[controller]/[action]")]
     [Authorize(Roles = Roles.PortalAdministrator)]
@@ -35,7 +39,7 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 return await this.userService.Login(model);
             },
@@ -79,9 +83,9 @@
         [HttpPost]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
-                return null;
+                return await this.userTanService.ValidateTan(model);
             },
             null, null);
         }

@@ -7,6 +7,7 @@
 
     public class UserDTO : BaseModelContext<Guid>, IContainsError
     {
+        public string Username { get; set; }
         public string Firstname { get; set; }
         public string Surname { get; set; }
         public string Void { get; set; }

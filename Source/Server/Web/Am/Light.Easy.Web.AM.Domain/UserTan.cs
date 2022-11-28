@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class UserTan : BaseEntityCreated<int>
     {
@@ -18,5 +20,8 @@
         public int TypeId { get; set; }
 
         public DateTime ValidUntil { get; set; }
+
+        [NotMapped]
+        public ETanType Type { set { this.TypeId = (int) value; } get { return (ETanType)this.TypeId; } }
     }
 }
