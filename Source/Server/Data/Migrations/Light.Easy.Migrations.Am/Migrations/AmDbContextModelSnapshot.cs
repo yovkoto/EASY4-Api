@@ -32,6 +32,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ControllerId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
@@ -63,9 +66,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Name")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
-
-                    b.Property<string>("NlDesc")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");
@@ -163,6 +163,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Void")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("BookBusiness")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("BookCable")
                         .HasColumnType("bit");
 
@@ -171,6 +174,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<bool>("BookDsl")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("BookManualDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("BookOtelo")
                         .HasColumnType("bit");
@@ -186,6 +192,12 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("NbaAllowed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("VfVvlHardware")
+                        .HasColumnType("bit");
 
                     b.HasKey("Void");
 

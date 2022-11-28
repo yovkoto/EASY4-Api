@@ -44,13 +44,13 @@ namespace Light.Easy.Web.Am.Domain
         public string SfForm { get; set; }
         public string SfType { get; set; }
 
-        public string NlDesc { get; set; }
-
         public string KamName { get; set; }
 
         public string VbName { get; set; }
 
         public string VlName { get; set; }
+
+        public string ControllerId { get; set; }
 
         public string KamControllerId { get; set; }
 
