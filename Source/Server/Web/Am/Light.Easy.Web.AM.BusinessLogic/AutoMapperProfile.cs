@@ -38,8 +38,9 @@
             this.CreateMap<AccountDTO, DealerBooking>();
             this.CreateMap<AccountDTO, Domain.Shared.Models.Address>();
 
-            this.CreateMap<AccountRegionType, AccountRegionTypeDTO>();
-            this.CreateMap<AccountRegionTypeDTO, AccountRegionType>();
+            this.CreateMap<AccountPropertiesDTO, AccountProperties>();
+            this.CreateMap<AccountProperties, AccountPropertiesDTO>();
+            this.CreateMap<AccountPropertiesDTO, DealerBooking>();
 
             this.CreateMap<RoleDTO, Membership>()
                 .ForMember(dest => dest.Role, opts => opts.MapFrom(src => src));

@@ -160,7 +160,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountProperties", b =>
                 {
-                    b.Property<string>("Void")
+                    b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<bool>("BookBusiness")
@@ -193,13 +193,22 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Creator")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("NbaAllowed")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("State")
+                        .HasColumnType("int");
 
                     b.Property<bool>("VfVvlHardware")
                         .HasColumnType("bit");
 
-                    b.HasKey("Void");
+                    b.HasKey("Id");
 
                     b.ToTable("AccountProperties", "am");
                 });

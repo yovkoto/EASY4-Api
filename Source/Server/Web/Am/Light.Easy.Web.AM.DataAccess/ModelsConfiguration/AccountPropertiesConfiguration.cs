@@ -10,7 +10,7 @@
     {
         public void Configure(EntityTypeBuilder<AccountProperties> builder)
         {
-            builder.ToTable(nameof(AccountProperties), AmDbContext.DefaultSchema).HasKey(x => x.Void);
+            builder.ToTable(nameof(AccountProperties), AmDbContext.DefaultSchema).HasKey(x => x.Id);
         }
     }
 }

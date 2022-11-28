@@ -127,12 +127,10 @@
                     .ThenInclude(m => m.Role)
                 .FirstOrDefaultAsync(x => x.Username == username);
 
-
             if (user == null)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
             }
-
 
             return user;
         }

@@ -128,14 +128,14 @@ namespace Light.Easy.Migrations.Am.Migrations
                     table.PrimaryKey("PK_AccountProperties", x => x.Void);
                 });
 
-            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Nordwest", "NW" }, schema: "type");
+            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Nord-West", "NW" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Nord", "N " }, schema: "type");
-            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Nordost", "NO" }, schema: "type");
+            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Nord-Ost", "NO" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Zentrale", "ZV" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Ost", "O " }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Rhein-Main", "RM" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "West", "W " }, schema: "type");
-            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Südwest", "SW" }, schema: "type");
+            migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Süd-West", "SW" }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "Süd", "S " }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "k.A.", "k.A." }, schema: "type");
             migrationBuilder.InsertData(table: "AccountRegionType", columns: new[] { "Id", "Name" }, values: new object[] { "", "" }, schema: "type");

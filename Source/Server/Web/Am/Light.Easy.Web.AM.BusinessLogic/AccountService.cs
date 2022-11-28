@@ -136,13 +136,16 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
         public async Task<bool> Exists(string key) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Void == key);
 
-        public async Task<DealerDTO> GetDealer(string key)
+        public async Task<AccountPropertiesDTO> GetProperties(string id) =>
+            MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
+
+        public async Task<DealerDTO> GetDealer(string id)
         {
-            var a = await this.GetByKey(key);
+            var a = await this.GetByKey(id);
 
             var res = MappingProfile.MapperInstance.Map<DealerDTO>(a);
 
-            res.Booking = MappingProfile.MapperInstance.Map<DealerBooking>(a);
+            res.Booking = MappingProfile.MapperInstance.Map<DealerBooking>(await this.GetProperties(id));
             res.Address = a.Address;
 
             return res;

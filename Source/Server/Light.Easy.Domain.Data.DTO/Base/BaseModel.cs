@@ -6,9 +6,11 @@
     using Newtonsoft.Json;
     using System;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public abstract class BaseModel
     {
+        [NotMapped]
         public EasyException Error { get; protected set; }
     }
 
@@ -25,6 +27,7 @@
 
     public class BaseModelContext<TKey> : BaseModel<TKey>
     {
+        [NotMapped]
         public object Context { get; set; }
     }
 

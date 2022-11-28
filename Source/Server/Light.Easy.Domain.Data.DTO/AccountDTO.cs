@@ -3,6 +3,8 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class AccountDTO : BaseModelContext<int>, IContainsError
     {
@@ -53,11 +55,29 @@
         public string SfForm { get; set; }
         public string SfType { get; set; }
 
-        public int RegionId { get; set; }
+        public string RegionId { get; set; }
 
         public Address Address { get; set; }
+    }
 
-        public AccountRegionTypeDTO Region { get; set; }
+    public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
+    {
+        public bool BookVodafone { get; set; }
 
+        public bool BookOtelo { get; set; }
+
+        public bool BookCable { get; set; }
+
+        public bool BookDsl { get; set; }
+
+        public bool BookTivano { get; set; }
+
+        public bool BookCallya { get; set; }
+
+        public bool BookBusiness { get; set; }
+
+        public bool NbaAllowed { get; set; }
+
+        public bool VfVvlHardware { get; set; }
     }
 }
