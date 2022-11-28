@@ -16,7 +16,7 @@
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
-    [Authorize(Roles = Roles.PortalAdministrator)]
+    [Authorize]
     public class UserController : EasyBaseController
     {
         private readonly ILogger<UserController> logger;
@@ -32,6 +32,8 @@
             this.userTanService = userTanService;
         }
 
+        [HttpPost]
+        [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
@@ -43,7 +45,6 @@
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.AllAfterLogin)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
             var policy = PasswordPolicies.User;
@@ -67,8 +68,9 @@
             null, null);
         }
 
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         [HttpPost]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
@@ -79,6 +81,7 @@
         }
 
         [HttpPost]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
@@ -89,6 +92,7 @@
         }
 
         [HttpGet("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get(Guid id)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
@@ -99,6 +103,7 @@
         }
 
         [HttpGet]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get()
         {
             var users = await this.userService.Get();
@@ -123,6 +128,7 @@
         }
 
         [HttpPut]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Update([FromBody] UserDTO model)
         {
             await this.userService.Update(model);
@@ -130,6 +136,7 @@
         }
 
         [HttpDelete]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete([FromBody] UserDTO model)
         {
             await this.userService.Remove(model);
@@ -137,6 +144,7 @@
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete(Guid id)
         {
             await this.userService.RemoveByKey(id);
