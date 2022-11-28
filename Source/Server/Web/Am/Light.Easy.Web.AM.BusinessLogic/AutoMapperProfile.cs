@@ -31,6 +31,8 @@
                     Nr = s.Nr
                 }));
 
+            this.CreateMap<User, User>();
+
             this.CreateMap<AccountDTO, Account>();
             this.CreateMap<AccountDTO, DealerDTO>();
             this.CreateMap<AccountDTO, DealerBooking>();

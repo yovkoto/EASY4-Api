@@ -13,10 +13,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
-    using Light.Easy.Web.Am.Domain.DTO;
 
     [Route("[controller]/[action]")]
     [Authorize(Roles = Roles.PortalAdministrator)]
