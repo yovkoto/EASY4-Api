@@ -58,11 +58,11 @@
             {
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid password was provided!");
             }
-
+            var clone = MappingProfile.MapperInstance.Map<User>(entity);
             entity.Password = PasswordHash.CreateHash(model.PasswordNew);
 
             await this.mainRepository.Update(entity);
-            await this.mainRepository.SaveUserPasswordHistory(entity);
+            await this.mainRepository.SaveUserPasswordHistory(clone);
 
             return MappingProfile.MapperInstance.Map<UserDTO>(entity);
         }

@@ -13,8 +13,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
@@ -70,11 +68,8 @@
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return await EasyWrapper<List<AccountDTO>>.RunAutoAsync<List<AccountDTO>, object>(async () =>
-            {
-                return (await this.accountService.Get()).ToList();
-            },
-            null, null);
+            var accounts = await this.accountService.Get();
+            return Ok(accounts);
         }
 
         [HttpPost]

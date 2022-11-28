@@ -1,10 +1,11 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Password.Policy;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
@@ -12,17 +13,12 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
-    using Light.Easy.Web.Am.Domain.DTO;
-    using Light.Easy.Domain.Shared.Utils.Password.Policy;
 
     [Route("[controller]/[action]")]
-    [AllowAnonymous]
+    [Authorize(Roles = Roles.PortalAdministrator)]
     public class UserController : EasyBaseController
     {
-        private readonly EasyPrincipal currentUser;
         private readonly ILogger<UserController> logger;
         private readonly IUserService userService;
         private readonly IUserTanService userTanService;
@@ -31,7 +27,6 @@
             IUserService userService,
             IUserTanService userTanService)
         {
-            this.currentUser = this.User as EasyPrincipal;
             this.logger = logger;
             this.userService = userService;
             this.userTanService = userTanService;
@@ -40,7 +35,7 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 return await this.userService.Login(model);
             },
@@ -53,12 +48,13 @@
         {
             var policy = PasswordPolicies.User;
 
-            if (!policy.PasswordIsValid(model.PasswordNew))
+            if (!policy.PasswordIsValid(model.PasswordNew, out PasswordPolicyError error))
             {
                 return BadRequest("Password does not match the requirements");
             }
 
-            var task = this.currentUser.IsInRole(Roles.PortalAdministrator)
+            var currentUser = this.User as EasyPrincipal;
+            var task = currentUser.IsInRole(Roles.PortalAdministrator)
                 ? this.userService.ChangePassword(model)
                 : this.userService.ChangeOwnPassword(model);
 
@@ -103,18 +99,16 @@
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            return await EasyWrapper<List<UserDTO>>.RunAutoAsync<List<UserDTO>, object>(async () =>
-            {
-                return (await this.userService.Get()).ToList();
-            },
-            null, null);
+            var users = await this.userService.Get();
+            return Ok(users);
         }
 
         [HttpPost]
         [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            if (!this.userService.IsAllowedToAddAccounts(this.currentUser, model.Void))
+            var currentUser = this.User as EasyPrincipal;
+            if (!this.userService.IsAllowedToAddAccounts(currentUser, model.Void))
             {
                 return Forbid();
             }
