@@ -9,6 +9,6 @@
         int MaxLength { get; set; }
         bool SpecialAllowed { get; set; }
         string RegEx { get; set; }
-        bool PasswordIsValid(string password);
+        bool PasswordIsValid(string password, out PasswordPolicyError error);
     }
 }

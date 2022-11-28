@@ -23,25 +23,52 @@
             this.SpecialAllowed = false;
         }
 
-        public virtual bool PasswordIsValid(string password)
+        public virtual bool PasswordIsValid(string password, out PasswordPolicyError error)
         {
-            if (password == null ||
-                password.Count(char.IsUpper) < this.MinUpper ||
-                password.Count(char.IsLower) < this.MinLower ||
-                (this.SpecialAllowed && this.MinSpecial > 0 && password.Count(char.IsPunctuation) < this.MinSpecial) ||
-                password.Length < this.MinLength ||
-                password.Length > this.MaxLength)
+            error = PasswordPolicyError.None;
+
+            if (password == null || password.Length == 0)
             {
-                return false;
+                error |= PasswordPolicyError.IsEmpty;
             }
 
-            // This should be the last check because in this case the regex is an additional check to the other rules
-            if (this.RegEx != null && this.RegEx != string.Empty)
+            if (password.Count(char.IsUpper) < this.MinUpper)
             {
-                return Regex.IsMatch(password, this.RegEx);
+                error |= PasswordPolicyError.NotEnoughUpperCase;
             }
 
-            return true;
+            if (password.Count(char.IsLower) < this.MinLower)
+            {
+                error |= PasswordPolicyError.NotEnoughLowerCase;
+            }
+
+            var hasSpecial = password.Count(char.IsPunctuation) > 0;
+            if (!this.SpecialAllowed && hasSpecial)
+            {
+                error |= PasswordPolicyError.SpecialNotAllowed;
+            }
+
+            if (this.SpecialAllowed && this.MinSpecial > 0 && password.Count(char.IsPunctuation) < this.MinSpecial)
+            {
+                error |= PasswordPolicyError.NotEnoughSpecial;
+            }
+
+            if (password.Length < this.MinLength)
+            {
+                error |= PasswordPolicyError.TooShort;
+            }
+
+            if (password.Length > this.MaxLength)
+            {
+                error |= PasswordPolicyError.TooLong;
+            }
+
+            if (this.RegEx != null && this.RegEx != string.Empty && !Regex.IsMatch(password, this.RegEx))
+            {
+                error |= PasswordPolicyError.RegexFailed;
+            }
+
+            return error == PasswordPolicyError.None;
         }
     }
 }

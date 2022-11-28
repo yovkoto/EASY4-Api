@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Password.Policy
 {
-    using System.Collections.Generic;
-
     public static class PasswordPolicies
     {
         public static IPasswordPolicy User = new UserPolicy();
