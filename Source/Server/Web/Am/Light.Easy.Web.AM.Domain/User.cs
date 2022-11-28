@@ -23,7 +23,7 @@
         public virtual UserStatusType StatusType { get; set; }
 
         public int SalutationId { get; set; }
-        public virtual SalutationType Salutation { get; set; }
+        public virtual SalutationType SalutationType { get; set; }
 
 
         /// <summary>
@@ -75,5 +75,8 @@
 
         [NotMapped]
         public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }
+
+        [NotMapped]
+        public EUserStatus Status { get { return (EUserStatus)this.StatusId; } set { this.StatusId = (int)value; } }
     }
 }
