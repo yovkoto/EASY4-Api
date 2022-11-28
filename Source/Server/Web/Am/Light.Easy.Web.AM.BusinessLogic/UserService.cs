@@ -83,7 +83,8 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
-        public async Task<bool> Exists(Guid id) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
+        public async Task<bool> Exists(Guid id) => 
+            await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
 
         public async Task<IEnumerable<UserDTO>> Get()
         {
@@ -199,5 +200,8 @@
 
             return res;
         }
+
+        public async Task<bool> PasswordIsRepeated(string password) =>
+            await this.mainRepository.PasswordIsRepeated(PasswordHash.CreateHash(password));
     }
 }

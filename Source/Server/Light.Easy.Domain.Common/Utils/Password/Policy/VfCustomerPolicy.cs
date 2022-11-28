@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Shared.Utils.Password.Policy
+﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
 {
     public class VfCustomerPolicy : PasswordPolicy
     {

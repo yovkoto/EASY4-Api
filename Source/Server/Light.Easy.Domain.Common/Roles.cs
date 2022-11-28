@@ -13,8 +13,6 @@
         public const string UserManager = "XTND_Nutzerverwaltung";
         public const string ProductOrder = "XTND_Produktbestellung";
 
-        public const string AllAfterLogin = "AllAfterLogin";
-        public const string All = "All";
         public const string E3User = "E3_User";
         public const string VBtool = "VBtool";
 

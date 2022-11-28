@@ -7,5 +7,6 @@
     public interface IUserRepository : IReadWriteRepository<User>
     {
         Task SaveUserPasswordHistory(User user);
+        Task<bool> PasswordIsRepeated(string passwordHash);
     }
 }
