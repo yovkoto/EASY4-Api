@@ -27,6 +27,8 @@
 
         public DbSet<Account> Account { get; set; }
 
+        public DbSet<AccountProperties> AccountProperties { get; set; }
+
         public DbSet<AccountBookingPackage> AccountBookingPackage { get; set; }
 
         public DbSet<AccountBookingPackageType> AccountBookingPackageType { get; set; }

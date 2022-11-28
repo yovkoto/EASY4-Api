@@ -21,10 +21,8 @@
         public virtual ICollection<User> Users { get; set; }
     }
 
-    public class AccountRegionType : BaseEntityName<int>
+    public class AccountRegionType : BaseEntityName<string>
     {
-        public string ShortName { get; set; }
-
         public ICollection<Account> Accounts { get; set; }
     }
 }

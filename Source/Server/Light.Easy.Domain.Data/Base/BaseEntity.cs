@@ -16,6 +16,17 @@
         public T Id { get; set; }
     }
 
+    public class EntityCreated
+    {
+        public DateTime Created { get; set; } = DateTime.Now;
+    }
+
+    public class EntityCreatedChanged : EntityCreated
+    {
+        public DateTime? Changed { get; set; } = DateTime.Now;
+    }
+
+
     public class BaseEntityName<T> : BaseEntity<T>
     {
         public string Name { get; set; }
@@ -32,6 +43,7 @@
     {
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
+
     public class BaseEntityCreated<T> : BaseEntity<T>
     {
         public DateTime Created { get; set; } = DateTime.Now;

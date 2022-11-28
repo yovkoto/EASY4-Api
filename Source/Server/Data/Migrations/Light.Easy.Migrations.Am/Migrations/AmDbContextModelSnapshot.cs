@@ -26,24 +26,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<bool>("BookCable")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookCallya")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookDsl")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookOtelo")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookTivano")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("BookVodafone")
-                        .HasColumnType("bit");
-
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
@@ -63,6 +45,12 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Fon")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("KamControllerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("KamName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<float?>("Latitude")
                         .HasColumnType("real");
 
@@ -76,6 +64,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
+                    b.Property<string>("NlDesc")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");
 
@@ -85,8 +76,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("ParentId")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("RegionId")
-                        .HasColumnType("int");
+                    b.Property<string>("RegionId")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("RmsId")
                         .HasMaxLength(16)
@@ -108,6 +99,12 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UnitySalesId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VbName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VlName")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Void")
@@ -161,17 +158,46 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("AccountBookingPackageType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountProperties", b =>
+                {
+                    b.Property<string>("Void")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("BookCable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookCallya")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookDsl")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookOtelo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookTivano")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("BookVodafone")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Void");
+
+                    b.ToTable("AccountProperties", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountRegionType", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ShortName")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -488,9 +514,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "Region")
                         .WithMany("Accounts")
-                        .HasForeignKey("RegionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("RegionId");
 
                     b.Navigation("Region");
                 });
