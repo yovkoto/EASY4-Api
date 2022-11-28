@@ -16,6 +16,8 @@
 
     public class TanType : BaseEntityName<int> { }
 
+    public class SalutationType : BaseEntityName<int> { }
+
     public class AccountRegionType : BaseEntityName<int>
     {
         public string ShortName { get; set; }

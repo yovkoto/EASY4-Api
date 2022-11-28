@@ -22,6 +22,8 @@
         public int StatusId { get; set; }
         public virtual UserStatusType StatusType { get; set; }
 
+        public int SalutationId { get; set; }
+
         /// <summary>
         /// 
         /// </summary>
@@ -33,6 +35,8 @@
         public virtual UserPositionType Position { get; set; }
 
         public DateTime? LastLoginDate { get; set; }
+
+        public DateTime? PwChangedDate { get; set; }
 
         public bool? IsSuperuser { get; set; }
 

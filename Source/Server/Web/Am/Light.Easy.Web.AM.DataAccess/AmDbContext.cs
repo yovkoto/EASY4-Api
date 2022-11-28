@@ -41,6 +41,8 @@
 
         public DbSet<UserTan> UserTan { get; set; }
 
+        public DbSet<SalutationType> SalutationType { get; set; }
+
         public DbSet<AccountRegionType> AccountRegionType { get; set; }
 
         public DbSet<UserPasswordHistory> UserPasswordHistory { get; set; }

@@ -220,6 +220,21 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("Role", "am");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.SalutationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SalutationType", "type");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.TanType", b =>
                 {
                     b.Property<int>("Id")
@@ -271,6 +286,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<int>("PositionId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("PwChangedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("PwTryBlocked")
                         .HasColumnType("int");
 
@@ -278,6 +296,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("PwTryCounter")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SalutationId")
                         .HasColumnType("int");
 
                     b.Property<int>("StatusId")
