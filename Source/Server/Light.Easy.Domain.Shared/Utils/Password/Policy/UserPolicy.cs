@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Password.Policy
 {
+    using System.Collections.Generic;
+
     public class UserPolicy : PasswordPolicy
     {
         public UserPolicy()
@@ -10,6 +12,7 @@
             this.MinLength = 8;
             this.MaxLength = 16;
             this.SpecialAllowed = false;
+            this.ForbiddenCharacters = new List<char> { ',', '&', ';' };
         }
     }
 }
