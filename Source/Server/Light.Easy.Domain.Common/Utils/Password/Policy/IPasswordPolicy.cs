@@ -1,6 +1,8 @@
-﻿namespace Light.Easy.Domain.Shared.Utils.Password.Policy
+﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
 {
+    using System;
     using System.Collections.Generic;
+    using System.Threading.Tasks;
 
     public interface IPasswordPolicy
     {
@@ -13,5 +15,7 @@
         string RegEx { get; set; }
         IEnumerable<char> ForbiddenCharacters { get; set; }
         bool PasswordIsValid(string password, out PasswordPolicyError error);
+        Func<string, Task<bool>> AdditionalValidatonAsync { get; set; }
+        PasswordPolicyError AdditionalValidationError { get; set; }
     }
 }

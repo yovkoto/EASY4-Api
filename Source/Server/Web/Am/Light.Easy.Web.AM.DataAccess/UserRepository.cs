@@ -6,7 +6,7 @@
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.EntityFrameworkCore;
     using System.Threading.Tasks;
-    
+
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
         private readonly DbContext dbContext;
@@ -26,6 +26,12 @@
             });
 
             await this.dbContext.SaveChangesAsync();
+        }
+
+        public async Task<bool> PasswordIsRepeated(string passwordHash)
+        {
+            var context = this.dbContext as AmDbContext;
+            return await context.UserPasswordHistory.AnyAsync(h => h.Password == passwordHash);
         }
     }
 }

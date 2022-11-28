@@ -2,10 +2,10 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Shared.Utils.Password.Policy;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
@@ -47,6 +47,8 @@
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
             var policy = PasswordPolicies.User;
+            policy.AdditionalValidatonAsync = async password => !await this.userService.PasswordIsRepeated(password);
+            policy.AdditionalValidationError = PasswordPolicyError.IsRepetition;
 
             if (!policy.PasswordIsValid(model.PasswordNew, out PasswordPolicyError error))
             {
