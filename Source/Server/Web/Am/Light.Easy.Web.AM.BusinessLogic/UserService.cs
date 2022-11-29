@@ -48,33 +48,26 @@
 
         public async Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
-            if (model.PasswordNew != model.PasswordRepeat)
-            {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
-            }
-
             var entity = await this.GetByUsername(model.Username);
             if (!PasswordHash.ValidatePassword(model.Password, entity.Password))
             {
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid password was provided!");
             }
+
             var clone = MappingProfile.MapperInstance.Map<User>(entity);
-            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
-
-            await this.mainRepository.Update(entity);
+            var userDTO = await this.ChangePassword(model, entity);
             await this.mainRepository.SaveUserPasswordHistory(clone);
-
-            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+            return userDTO;
         }
 
-        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model)
+        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
         {
             if (model.PasswordNew != model.PasswordRepeat)
             {
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
             }
 
-            var entity = await this.GetByUsername(model.Username);
+            entity ??= await this.GetByUsername(model.Username);
             entity.Password = PasswordHash.CreateHash(model.PasswordNew);
 
             await this.mainRepository.Update(entity);
