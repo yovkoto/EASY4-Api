@@ -126,6 +126,11 @@
         /// </summary>
         DiscountAsDiscount = 404,
 
+        /// <summary>
+        /// Like 304 but the oposite rules for prices
+        /// </summary>
+        GoodyAsDiscount = 504,
+
         // 2021-12-15 m not needed
         //DiscountDynamicAllways = 1004,
         HardwareNonDiscount = 904,

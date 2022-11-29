@@ -45,6 +45,18 @@
         }
 
         [HttpPost]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> LoginAs([FromBody] UserRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                return await this.userService.Login(model);
+            },
+            null, null);
+        }
+
+        [HttpPost]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
             var policy = PasswordPolicies.User;

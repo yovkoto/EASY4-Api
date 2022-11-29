@@ -756,8 +756,9 @@
                         this.ApplyDiscount(container, csOrder, csProduct.Key, m, this.containerCache.Maps, null);
                     }
                     else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
-                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption 
-                        || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
+                        || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
+                        || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount
+                        || m.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                     {
                         // 2022-05-12 sm fix no rabat on vvl
                         if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.ActivationType != EActivationType.multiSimBooking)
@@ -1589,7 +1590,9 @@
             this.type = type;
         }
 
-        void Prepare(Domain.PCat.Product target, Domain.PCat.Product source)
+        void Prepare(Domain.PCat.Product target, 
+            Domain.PCat.Product source,
+            OsfPropertyMap map)
         {
             if (source == null)
                 return;
@@ -1614,8 +1617,12 @@
 
             if (string.IsNullOrEmpty(source.MafDiscountPercent) && source.MafDiscountPercent != "0")
             {
-                // 2021-12 vf allways positive
-                this.value = Math.Abs(source.MafDiscount);
+                // 2022-11-29 sm,tg DSL WOWI goody as discount
+                if (map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
+                    this.value = source.MafDiscount;
+                else 
+                    // 2021-12 vf allways positive
+                    this.value = Math.Abs(source.MafDiscount);
             }
             else
             {
@@ -1635,7 +1642,7 @@
             Domain.PCat.Product target,
             Domain.PCat.Product source)
         {
-            this.Prepare(target, source);
+            this.Prepare(target, source, map);
             
             // 2021-12-13 sm,js,ng - hürth - if period 0 then hard on 24, DSL Gigakombi discount
             if (this.period == 0)
@@ -1680,8 +1687,9 @@
                 var sp = new SlidingPriceType()
                 {
                     StartingMonth = 1.ToString(),
-                    //Todo: 2022-05-12 sm -> communicate with SP & TG
-                    MonthlyPriceIncTax = -Math.Abs(this.value) //this.value //new: -Math.Abs(this.value)
+                    // 2022-11-29 sm,tg dsl wowi goody as discount
+                    // 2022-05-12 sm -> communicate with SP & TG
+                    MonthlyPriceIncTax = source.PackageSubtypeId == OSFProductInventoryCategory.Goody ? Math.Abs(this.value) : - Math.Abs(this.value) //this.value //new: -Math.Abs(this.value)
                 };
 
                 priceInfo.AddSliding(sp);
@@ -1705,7 +1713,8 @@
                 });
             }
             else if (map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
-                || map.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption)
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption
+                || map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
             {
                 //readd discoutn as option
                 var p = order.GetProducts().First() as IOsfProduct;
@@ -1714,7 +1723,11 @@
 
                 if (!this.isSliding && this.period != p.Prices.Period)
                 {
-                    priceInfo.SlidingPrice[0].MonthlyPriceIncTax = -Math.Abs(priceInfo.SlidingPrice[0].MonthlyPriceIncTax);
+                    // 2022-11-29 sm,tg DSL WOWI goody as discount
+                    if(map.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
+                        priceInfo.SlidingPrice[0].MonthlyPriceIncTax = priceInfo.SlidingPrice[0].MonthlyPriceIncTax;
+                    else 
+                        priceInfo.SlidingPrice[0].MonthlyPriceIncTax = -Math.Abs(priceInfo.SlidingPrice[0].MonthlyPriceIncTax);
                     priceInfo.SlidingPrice[0].EndMonth = this.period.ToString();
                     priceInfo.SkipFurtherPriceing = true;
                 }

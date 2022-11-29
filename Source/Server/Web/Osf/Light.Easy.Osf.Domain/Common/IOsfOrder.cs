@@ -173,6 +173,7 @@
         public static string Hardware = "Hardware";
         public static string Option = "Option";
         public static string Discount = "Dsicount";
+        public static string Goody = "Goody";
     }
 
     public class OSFGigakombiEligibilityContextType

@@ -6,9 +6,20 @@ select * from [easy4int].[easy4_test].am.[user] where username = '99999999-004';
 select * from [easy4int].[easy4_test].am.[role];
 select * from [easy4int].[easy4_test].am.[membership];
 select * from [easy4int].[easy4_test].am.VodafoneController;
+
 delete from  [easy4int].[easy4_test].am.account;
 
-select * from 
+select top 100 * from otelo_Raw..accounts;
+
+select distinct NL_DESC from otelo_Raw..accounts;
+select * from [easy4int].[easy4_test].[type].[AccountRegionType];
+select * from [easy4int].[easy4_test].[am].[AccountProperties];
+select * from [easy4int].[easy4_test].[am].[Account] where VoId = '99999999';
+update [easy4int].[easy4_test].[am].[AccountProperties] set Id = 99999999 where Id = 10019999;
+
+select top 100 * from log.journal where code like 'ebe%' order by created desc;
+
+select * from [easy4int].[easy4_test].[am].[AccountProperties] where id = '99999999';
 
 insert into [easy4int].[easy4_test].am.account
 (
@@ -16,7 +27,8 @@ insert into [easy4int].[easy4_test].am.account
 	street, nr, nre, changed, created, 
 	fnvoid, latitude, longitude, parentid, rmsid, 
 	void, vpkn, level, unitysalesid, regionid, 
-	sfform, sftype
+	sfform, sftype,
+	controllerid, kamcontrollerid, kamname, vlname, vbname
 )
 select 
 	case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
@@ -30,12 +42,7 @@ select
 	'',
 	getdate(),
 	getdate(),
-	isnull(a.book_kabel,0),
-	isnull(a.book_callya,0),
-	isnull(a.book_dsl,0),
-	isnull(a.book_tivano,0),
-	isnull(a.book_otelo,0),
-	isnull(a.book_vf,0),
+
 	a.fnvoid,
 	a.latitude,
 	a.longitude,
@@ -45,13 +52,33 @@ select
 		when aa.SALES_FORCE_LEVEL = 3 then aa.SALES_FORCE_LEVEL_2
 	end as void_parent,
 	s.rms_id,
+
 	aa.SALES_FORCE_ID as void,
 	a.vpkn,
 	aa.SALES_FORCE_LEVEL,
 	a.unity_sales_id,
-	a.nl_desct, -- a.region_id,
+	trim(isnull(a.nl_desc, '')), -- a.region_id,
+	
 	aa.SF_FORM_ID,
-	aa.SF_TYPE_ID
+	aa.SF_TYPE_ID,
+
+	a.Controller_id, a.KA_Controller_id, a.KAMName, a.VLName, a.VBName
+from otelo_Raw..accounts a 
+inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
+inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+
+insert into [easy4int].[easy4_test].am.AccountProperties
+(
+	void, created,
+
+	bookvodafone, bookotelo, bookcable, bookdsl, booktivano, 
+	bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware
+)
+select 
+	a.internal_id, getdate(),
+	
+	isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
+	isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
 from otelo_Raw..accounts a 
 inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
