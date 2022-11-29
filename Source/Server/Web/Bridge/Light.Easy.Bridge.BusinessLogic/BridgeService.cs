@@ -14,6 +14,7 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
+    using System.Net;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -55,24 +56,36 @@
 
                 var rm = new BridgeSmsResponseModel();
 
-                if (!response.Ok)
+                if (!response.Ok || (response.Result != null && response.Result.Raw != null && response.Result.Raw.IndexOf("\"error\"") > 0))
                 {
-                    rm.Error = true;
-                    rm.Text = response.Error.Detail.Text;
-                    rm.Msisdn = (response.Error.Inner as BridgeBase)?.Target;
-                    rm.Status = response.Error.Status;
+                    //rm.Error = true;
+
+                    if (response.Error != null)
+                    {
+                        rm.Text = response.Error.Detail.Text;
+                        rm.Recipient = (response.Error.Inner as BridgeBase)?.Target;
+                        rm.Status = response.Error.Status;
+                    }
+                    else
+                    {
+                        rm.Text = response.Result.Raw;
+                        rm.Recipient = (response.Result.Request.Data as BridgeBase)?.Target;
+                        rm.Status = (int)HttpStatusCode.UnprocessableEntity;
+                    }
+
                     lstresp.Add(rm);
                 }
                 else
                 {
-                    var smses = response.Result.Request.Data as Sms;
+                    var smses = response.Result.Request.Data as BridgeBase;
                     var message = MappingProfile.MapperInstance.Map<SendMessageLogEntity>(smses);
                     this.bus.Publish<ISendMessageLog>(message);
                     logger.LogInformation(message.MessageType.ToString() + " send.");
 
-                    rm.Error = false;
-                    rm.Text = response.Result.Raw;
-                    rm.Msisdn = (response.Result.Request.Data as BridgeBase)?.Target;
+                    //rm.Error = false;
+                    //rm.Text = response.Result.Raw;
+                    rm.Status = (int)HttpStatusCode.OK;
+                    rm.Recipient = (response.Result.Request.Data as BridgeBase)?.Target;
                     lstresp.Add(rm);
                 }
             });
@@ -104,7 +117,7 @@
                     {
                         rm.Error = true;
                         rm.Text = response.Error.Detail.Text;
-                        rm.Msisdn = (response.Error.Inner as Sms)?.Mobile;
+                        rm.Recipient = (response.Error.Inner as Sms)?.Mobile;
                         rm.Status = response.Error.Status;
                         lstresp.Add(rm);
                         await Task.Delay(100);
@@ -118,7 +131,7 @@
 
                         rm.Error = false;
                         rm.Text = response.Result.Raw;
-                        rm.Msisdn = (response.Result.Request.Data as Sms)?.Mobile;
+                        rm.Recipient = (response.Result.Request.Data as Sms)?.Mobile;
                         lstresp.Add(rm);
                     }
                 }

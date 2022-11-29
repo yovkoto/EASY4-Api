@@ -177,9 +177,9 @@
         {
             var user = await this.GetByUsername(model.Username);
 
-            if (user.Status == Easy.Domain.Common.Enums.EUserStatus.inactive)
+            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active)
             {
-                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
+                throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
 
             if (!PasswordHash.ValidatePassword(model.Password, user.Password))

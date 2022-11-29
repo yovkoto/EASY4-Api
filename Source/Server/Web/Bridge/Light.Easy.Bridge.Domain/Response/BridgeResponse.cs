@@ -13,12 +13,13 @@
     {
 
     }
+
     public class BridgeSmsResponseModel
     {
         public bool Error { get; set; }
         public int Status { get; set; }
         public string Text { get; set; }
-        public string Msisdn { get; set; }
+        public string Recipient { get; set; }
     }
 
     public class BridgeMailResponseModel : BridgeSmsResponseModel

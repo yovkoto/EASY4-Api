@@ -132,6 +132,7 @@
                     public static string UserforTanNotFound = "7x0900003-404";
                     public static string TanLifetime = "7x0900004-405";
                     public static string TanWrong = "7x0900005-405";
+                    public static string UserStatusError = "7x0900006-401";
                 }
             }
 

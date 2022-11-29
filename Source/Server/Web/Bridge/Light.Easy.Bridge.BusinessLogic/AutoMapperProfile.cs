@@ -16,6 +16,10 @@
              .ForMember(t => t.Type, s => s.MapFrom(d => d.MessageType))
                 .ForMember(t => t.Mobile, s => s.MapFrom(d => d.Reciever));
 
+            this.CreateMap<Email, SendMessageLogEntity>()
+            .ForMember(t => t.MessageType, s => s.MapFrom(d => d.Type))
+                .ForMember(t => t.Reciever, s => s.MapFrom(d => d.Recipient));
+
         }
     }
 }
