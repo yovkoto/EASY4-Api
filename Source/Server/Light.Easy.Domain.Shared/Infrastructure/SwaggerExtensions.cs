@@ -67,7 +67,6 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                // {"openid", "Oidc standard"},
                                 {"vodafone", "Vodafone"}
                                 },
                             },
@@ -78,7 +77,7 @@
                                 RefreshUrl = new Uri($"{disco}/simplesaml/module.php/oidc/token.php"),
                                 Scopes = new Dictionary<string, string>
                                 {
-                                // {"openid", "Oidc standard"},
+                                {"openid", "Oidc standard"},
                                 {"vodafone", "Vodafone"}
                                 },
                             }
