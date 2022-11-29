@@ -1,6 +1,6 @@
-﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
+﻿namespace Light.Easy.Domain.Common.Enums
 {
-    public enum PasswordPolicyError
+    public enum EPasswordPolicyError
     {
         None = 0,
         TooShort = 1,

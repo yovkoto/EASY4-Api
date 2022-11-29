@@ -9,7 +9,7 @@
         @new = 1,
         active = 2,
         inactive = 3,
-        blocketPw = 4,
+        blockedPw = 4,
         //blockedInactive = 5,
         resetPassword = 6,
         blockedFraud = 7,

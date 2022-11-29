@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -61,9 +62,9 @@
         {
             var policy = PasswordPolicies.User;
             policy.AdditionalValidatonAsync = async password => !await this.userService.PasswordIsRepeated(password);
-            policy.AdditionalValidationError = PasswordPolicyError.IsRepetition;
+            policy.AdditionalValidationError = EPasswordPolicyError.IsRepetition;
 
-            if (!policy.PasswordIsValid(model.PasswordNew, out PasswordPolicyError error))
+            if (!policy.PasswordIsValid(model.PasswordNew, out EPasswordPolicyError error))
             {
                 return BadRequest("Password does not match the requirements");
             }

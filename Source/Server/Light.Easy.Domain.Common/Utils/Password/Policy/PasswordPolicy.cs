@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
 {
+    using Light.Easy.Domain.Common.Enums;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -16,19 +17,8 @@
         public bool SpecialAllowed { get; set; }
         public string RegEx { get; set; }
         public IEnumerable<char> ForbiddenCharacters { get; set; }
-
-        /// <summary>
-        /// Async function which provides additional validation to the already existing rules.
-        /// Use the <typeparamref name="PasswordPolicyError"></typeparamref>  <paramref name="AdditionalValidationError"></paramref>
-        /// to specify the value returned if the additional validation fails.
-        /// </summary>
         public Func<string, Task<bool>> AdditionalValidatonAsync { get; set; }
-
-        /// <summary>
-        /// Represents the value returned if <typeparamref name="PasswordPolicyError"></typeparamref>  
-        /// <paramref name="AdditionalValidationError"></paramref> function fails.
-        /// </summary>
-        public PasswordPolicyError AdditionalValidationError { get; set; }
+        public EPasswordPolicyError AdditionalValidationError { get; set; }
 
         public PasswordPolicy()
         {
@@ -40,26 +30,26 @@
             this.SpecialAllowed = false;
             this.ForbiddenCharacters = new List<char>();
             this.AdditionalValidatonAsync = null;
-            this.AdditionalValidationError = PasswordPolicyError.None;
+            this.AdditionalValidationError = EPasswordPolicyError.None;
         }
 
-        public virtual bool PasswordIsValid(string password, out PasswordPolicyError error)
+        public virtual bool PasswordIsValid(string password, out EPasswordPolicyError error)
         {
-            error = PasswordPolicyError.None;
+            error = EPasswordPolicyError.None;
 
             if (password == null || password.Length == 0)
             {
-                error |= PasswordPolicyError.IsEmpty;
+                error |= EPasswordPolicyError.IsEmpty;
             }
 
             if (password.Count(char.IsUpper) < this.MinUpper)
             {
-                error |= PasswordPolicyError.NotEnoughUpperCase;
+                error |= EPasswordPolicyError.NotEnoughUpperCase;
             }
 
             if (password.Count(char.IsLower) < this.MinLower)
             {
-                error |= PasswordPolicyError.NotEnoughLowerCase;
+                error |= EPasswordPolicyError.NotEnoughLowerCase;
             }
 
             var passwordSpecialChars = password.Where(char.IsPunctuation);
@@ -67,32 +57,32 @@
 
             if (!this.SpecialAllowed && hasSpecial)
             {
-                error |= PasswordPolicyError.SpecialNotAllowed;
+                error |= EPasswordPolicyError.SpecialNotAllowed;
             }
 
             if (this.SpecialAllowed && this.MinSpecial > 0 && passwordSpecialChars.Count() < this.MinSpecial)
             {
-                error |= PasswordPolicyError.NotEnoughSpecial;
+                error |= EPasswordPolicyError.NotEnoughSpecial;
             }
 
             if (this.ForbiddenCharacters.Any(c => passwordSpecialChars.Contains(c)))
             {
-                error |= PasswordPolicyError.UnsuportedCharacter;
+                error |= EPasswordPolicyError.UnsuportedCharacter;
             }
 
             if (password.Length < this.MinLength)
             {
-                error |= PasswordPolicyError.TooShort;
+                error |= EPasswordPolicyError.TooShort;
             }
 
             if (password.Length > this.MaxLength)
             {
-                error |= PasswordPolicyError.TooLong;
+                error |= EPasswordPolicyError.TooLong;
             }
 
             if (this.RegEx != null && this.RegEx != string.Empty && !Regex.IsMatch(password, this.RegEx))
             {
-                error |= PasswordPolicyError.RegexFailed;
+                error |= EPasswordPolicyError.RegexFailed;
             }
 
             if (AdditionalValidatonAsync != null)
@@ -104,7 +94,7 @@
                 }
             }
 
-            return error == PasswordPolicyError.None;
+            return error == EPasswordPolicyError.None;
         }
     }
 }

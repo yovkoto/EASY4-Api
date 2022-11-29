@@ -3,7 +3,7 @@
     using System;
     using System.Security.Cryptography;
 
-    public class PasswordHash
+    public class PasswordManager
     {
         // The following constants may be changed without breaking existing hashes.
         public const int SALT_BYTE_SIZE = 24;

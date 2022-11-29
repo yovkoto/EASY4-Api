@@ -77,6 +77,7 @@
 
             if (t == null)
             {
+                await this.userService.SetPenalties(t.User);
                 throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 

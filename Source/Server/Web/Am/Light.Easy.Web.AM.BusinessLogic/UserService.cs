@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -34,7 +35,6 @@
         {
             var userEntity = MappingProfile.MapperInstance.Map<User>(model);
             var user = await this.mainRepository.Add(userEntity);
-            //return MappingProfile.MapperInstance.Map<UserDTO>(user);
             return model;
         }
 
@@ -42,40 +42,33 @@
         {
             var userEntities = MappingProfile.MapperInstance.Map<IEnumerable<UserDTO>, IEnumerable<User>>(models);
             var users = await this.mainRepository.AddRange(userEntities);
-            //return MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(users);
             return models;
         }
 
         public async Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
-            if (model.PasswordNew != model.PasswordRepeat)
-            {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
-            }
-
             var entity = await this.GetByUsername(model.Username);
-            if (!PasswordHash.ValidatePassword(model.Password, entity.Password))
+            if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
             {
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid password was provided!");
             }
+
             var clone = MappingProfile.MapperInstance.Map<User>(entity);
-            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
-
-            await this.mainRepository.Update(entity);
+            var userDTO = await this.ChangePassword(model, entity);
             await this.mainRepository.SaveUserPasswordHistory(clone);
-
-            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+            return userDTO;
         }
 
-        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model)
+        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
         {
             if (model.PasswordNew != model.PasswordRepeat)
             {
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
             }
 
-            var entity = await this.GetByUsername(model.Username);
-            entity.Password = PasswordHash.CreateHash(model.PasswordNew);
+            entity ??= await this.GetByUsername(model.Username);
+            entity.Password = PasswordManager.CreateHash(model.PasswordNew);
+            entity.PwChangedDate = DateTime.Now;
 
             await this.mainRepository.Update(entity);
             return MappingProfile.MapperInstance.Map<UserDTO>(entity);
@@ -83,7 +76,7 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
-        public async Task<bool> Exists(Guid id) => 
+        public async Task<bool> Exists(Guid id) =>
             await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
 
         public async Task<IEnumerable<UserDTO>> Get()
@@ -182,8 +175,9 @@
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
 
-            if (!PasswordHash.ValidatePassword(model.Password, user.Password))
+            if (!PasswordManager.ValidatePassword(model.Password, user.Password))
             {
+                await this.SetPenalties(user);
                 throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
             }
 
@@ -201,7 +195,22 @@
             return res;
         }
 
+        public async Task SetPenalties(User user)
+        {
+            var counter = ++user.PwTryCounter;
+            if (PasswordPenalties.Penalties.ContainsKey(counter))
+            {
+                user.PwTryBlockedTime = DateTime.Now + PasswordPenalties.Penalties[counter];
+                await this.mainRepository.Update(user);
+            }
+            else if (counter == 8)
+            {
+                user.Status = Easy.Domain.Common.Enums.EUserStatus.blockedPw;
+                await this.mainRepository.Update(user);
+            }
+        }
+
         public async Task<bool> PasswordIsRepeated(string password) =>
-            await this.mainRepository.PasswordIsRepeated(PasswordHash.CreateHash(password));
+            await this.mainRepository.PasswordIsRepeated(PasswordManager.CreateHash(password));
     }
 }
