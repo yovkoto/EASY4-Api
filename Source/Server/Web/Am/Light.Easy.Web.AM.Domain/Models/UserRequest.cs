@@ -15,4 +15,9 @@
         public string PasswordNew { get; set; }
         public string PasswordRepeat { get; set; }
     }
+
+    public class UserChangeStatusRequest : UserRequest
+    {
+        public int StatusId { get; set; }
+    }
 }

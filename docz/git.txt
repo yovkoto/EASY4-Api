@@ -185,15 +185,23 @@ docker system prune
 
 # set previous build
 kubectl config use-context k8s-prod
+k describe po easy4-am
 kubectl set image statefulset/easy4-storage easy4-storage=lightdsprod.azurecr.io/easy4-storage:1.0.1304 --record
 kubectl set image statefulset/easy4-store easy4-store=lightdsprod.azurecr.io/easy4-store:1.0.1304 --record
 kubectl set image statefulset/easy4-osf easy4-osf=lightdsprod.azurecr.io/easy4-osf:1.0.1304 --record
 kubectl set image statefulset/easy4-cable easy4-cable=lightdsprod.azurecr.io/easy4-cable:1.0.1304 --record
 kubectl set image statefulset/easy4-otelo easy4-otelo=lightdsprod.azurecr.io/easy4-otelo:1.0.1304 --record
-kubectl set image statefulset/easy4-gateway easy4-gateway=lightdsprod.azurecr.io/easy4-gateway:1.0.1304 --record
+kubectl set image statefulset/easy4-gateway easy4-gateway=lightdsprod.azurecr.io/easy4-gateway:1.0.1304 -
+kubectl set image statefulset/easy4-epm easy4-epm=lightds.azurecr.io/easy4-epm:1.0.2974 --record
 kubectl set image statefulset/easy4-epm easy4-epm=lightdsprod.azurecr.io/easy4-epm:1.0.1304 --record
 kubectl set image statefulset/easy4-log easy4-log=lightdsprod.azurecr.io/easy4-log:1.0.1304 --record
 kubectl set image statefulset/easy4-epos easy4-epos=lightdsprod.azurecr.io/easy4-epos:1.0.1304 --record
+
+k describe po easy4-epm
+k set image statefulset/easy4-epm easy4-epm=lightds.azurecr.io/easy4-epm:1.0.2974 --record
+k delete pod easy4-epm-0
+k get po
+k describe po easy4-epm
 
 # switch server
 az login

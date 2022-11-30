@@ -73,6 +73,16 @@
         }
 
         [HttpPost]
+        public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                return await this.userService.ChangeStatus(model);
+            },
+            null, null);
+        }
+
+        [HttpPost]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)

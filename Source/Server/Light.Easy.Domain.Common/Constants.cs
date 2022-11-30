@@ -128,11 +128,14 @@
                 public static class Am
                 {
                     public static string UserNotFound = "7x0900001-404";
-                    public static string PasswordWrong = "7x0900002-405";
+                    public static string PasswordWrong = "7x0900002-400";
                     public static string UserforTanNotFound = "7x0900003-404";
-                    public static string TanLifetime = "7x0900004-405";
-                    public static string TanWrong = "7x0900005-405";
+                    public static string TanLifetime = "7x0900004-400";
+                    public static string TanWrong = "7x0900005-400";
                     public static string UserStatusError = "7x0900006-401";
+                    public static string UserBlockedPassword = "7x0900007-401";
+                    public static string UserBlockedTan = "7x0900008-401";
+                    public static string UserBlockedFraud = "7x0900009-401";
                 }
             }
 

@@ -79,6 +79,14 @@
             return MappingProfile.MapperInstance.Map<UserDTO>(entity);
         }
 
+        public async Task<UserDTO> ChangeStatus(UserChangeStatusRequest model)
+        {
+            var entity = await this.GetByUsername(model.Username);
+            entity.StatusId = model.StatusId;
+            await this.mainRepository.Update(entity);
+            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+        }
+
         public async void Clear() => await this.mainRepository.Clear();
 
         public async Task<bool> Exists(Guid id) =>
@@ -174,6 +182,16 @@
         public async Task<UserLoginDTO> Login(UserRequest model)
         {
             var user = await this.GetByUsername(model.Username);
+
+            if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
+            }
+
+            if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedFraud)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
+            }
 
             if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active)
             {
