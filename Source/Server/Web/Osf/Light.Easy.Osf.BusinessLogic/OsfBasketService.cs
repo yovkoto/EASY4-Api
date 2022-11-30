@@ -281,6 +281,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
+            // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
+            if (current == null)
+                return;
+
             var suitable = current.products.Where(x => x.productOffering != null && x.productOffering.contractSummaryVisibility).ToList();
 
             foreach (var o in product.Options)
@@ -361,6 +365,10 @@ namespace Light.Easy.Osf.BusinessLogic
         void AppendFromInstalled(ref ProductDTO product, CustomerResultModel crm)
         {
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
+
+            // 2022-11-30 sm https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2121
+            if (current == null)
+                return;
 
             var bookedProduct = current.products
                 .Where(x => x.ProductCategory == Domain.InstalledBaseModels.EOsfProductCategory.Tariff)
