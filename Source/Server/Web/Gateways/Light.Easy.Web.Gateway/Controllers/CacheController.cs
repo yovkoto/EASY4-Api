@@ -5,6 +5,7 @@ namespace Light.Easy.Web.Gateway.Controllers
     using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -27,7 +28,14 @@ namespace Light.Easy.Web.Gateway.Controllers
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Read(string id)
         {
-            return Ok(await this.cache.GetObjectAsync<object>(id));
+            try
+            {
+                return Ok(await this.cache.GetObjectAsync<object>(id));
+            }
+            catch
+            {
+                return Ok(await this.cache.GetObjectAsync<object>(id));
+            }
         }
 
         [HttpDelete("[action]/{id}")]

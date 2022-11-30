@@ -2,6 +2,7 @@
 {
     using Light.Easy.Core.Cache.DataAccess.Abstractions;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.DataAccess;
     using Microsoft.EntityFrameworkCore;
     using Newtonsoft.Json;
@@ -102,7 +103,7 @@
 
         protected virtual string GetEntityCacheKey(TEntity entity) => entity.GetHashCode().ToString();
 
-        protected virtual string HashSetKey => typeof(TEntity).Name;
+        protected virtual string HashSetKey => ContainerContext.Current.Configuration.AppKey + ":" + typeof(TEntity).Name.ToLower();
 
         public virtual object Serialize(TEntity obj) => JsonConvert.SerializeObject(obj);
 
