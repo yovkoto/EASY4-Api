@@ -66,6 +66,11 @@
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
             }
 
+            if (await this.PasswordIsRepeated(model.PasswordNew))
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Password is repeated");
+            }
+
             entity ??= await this.GetByUsername(model.Username);
             entity.Password = PasswordManager.CreateHash(model.PasswordNew);
             entity.PwChangedDate = DateTime.Now;

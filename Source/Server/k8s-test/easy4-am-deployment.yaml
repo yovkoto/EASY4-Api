@@ -34,14 +34,14 @@ spec:
         - name: ASPNETCORE_ENVIRONMENT
           value: Test
         - name: ASPNETCORE_URLS
-          value: http://+:5001
+          value: http://+:5009
 
         image: lightds.azurecr.io/easy4-am
         imagePullPolicy: Always
         # livenessProbe:
         #     httpGet:
         #       path: /health
-        #       port: 5001
+        #       port: 5009
         #     failureThreshold: 3
         #     periodSeconds: 10
         #     timeoutSeconds: 1
@@ -49,7 +49,7 @@ spec:
         readinessProbe:
             httpGet:
               path: /health
-              port: 5001
+              port: 5009
             successThreshold: 1
             failureThreshold: 2
             periodSeconds: 5
@@ -58,7 +58,7 @@ spec:
         # startupProbe:
         #     httpGet:
         #       path: /health
-        #       port: 5001
+        #       port: 5009
         #     failureThreshold: 30
         #     periodSeconds: 10
         #     timeoutSeconds: 1
@@ -69,10 +69,10 @@ spec:
               subPath: shared
             - name: static-data
               mountPath: /build2/Data
-              subPath: epm
+              subPath: am
         name: easy4-am
         ports:
-        - containerPort: 5001
+        - containerPort: 5009
           name: web
         resources:
           requests:

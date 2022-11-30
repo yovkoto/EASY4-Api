@@ -60,15 +60,6 @@
         [HttpPost]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
-            var policy = PasswordPolicies.User;
-            policy.AdditionalValidatonAsync = async password => !await this.userService.PasswordIsRepeated(password);
-            policy.AdditionalValidationError = EPasswordPolicyError.IsRepetition;
-
-            if (!policy.PasswordIsValid(model.PasswordNew, out EPasswordPolicyError error))
-            {
-                return BadRequest("Password does not match the requirements");
-            }
-
             var currentUser = this.User as EasyPrincipal;
             var task = currentUser.IsInRole(Roles.PortalAdministrator)
                 ? this.userService.ChangePassword(model)
