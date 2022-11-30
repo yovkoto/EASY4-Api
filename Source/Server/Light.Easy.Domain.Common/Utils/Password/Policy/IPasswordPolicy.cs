@@ -16,18 +16,5 @@
         string RegEx { get; set; }
         IEnumerable<char> ForbiddenCharacters { get; set; }
         bool PasswordIsValid(string password, out EPasswordPolicyError error);
-
-        /// <summary>
-        /// Async function which provides additional validation to the already existing rules.
-        /// Use the <typeparamref name="PasswordPolicyError"></typeparamref>  <paramref name="AdditionalValidationError"></paramref>
-        /// to specify the value returned if the additional validation fails.
-        /// </summary>
-        Func<string, Task<bool>> AdditionalValidatonAsync { get; set; }
-
-        /// <summary>
-        /// Represents the value returned if <typeparamref name="PasswordPolicyError"></typeparamref>  
-        /// <paramref name="AdditionalValidationError"></paramref> function fails.
-        /// </summary>
-        EPasswordPolicyError AdditionalValidationError { get; set; }
     }
 }
