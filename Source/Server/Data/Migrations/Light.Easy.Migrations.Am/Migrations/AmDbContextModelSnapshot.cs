@@ -282,6 +282,41 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("SalutationType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.Session", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ClientBrowser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClientIp")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LoginCompleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LogoutDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("UserIdAs")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Session", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.TanType", b =>
                 {
                     b.Property<int>("Id")
@@ -559,6 +594,17 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.Session", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
+                        .WithMany("Sessions")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.User", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.UserPositionType", "Position")
@@ -637,6 +683,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("Memberships");
 
                     b.Navigation("PasswordHistory");
+
+                    b.Navigation("Sessions");
 
                     b.Navigation("UserTans");
                 });

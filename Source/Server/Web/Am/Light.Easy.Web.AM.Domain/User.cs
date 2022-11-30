@@ -69,6 +69,8 @@
         /// </summary>
         public string TotpSecret { get; set; }
 
+        public virtual ICollection<Session> Sessions { get; set; }
+
         public virtual ICollection<UserTan> UserTans { get; set; }
 
         public virtual ICollection<UserPasswordHistory> PasswordHistory { get; set; }
