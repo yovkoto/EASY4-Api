@@ -108,5 +108,7 @@
         public virtual object Serialize(TEntity obj) => JsonConvert.SerializeObject(obj);
 
         public virtual TEntity Deserialize(object serialized) => JsonConvert.DeserializeObject<TEntity>(serialized.ToString());
+
+        public async Task<TEntity> GetCached(string key) => await this.GetCacheContext().HashGetAsync<TEntity>(this.HashSetKey, key);
     }
 }

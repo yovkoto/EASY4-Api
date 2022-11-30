@@ -68,5 +68,7 @@
 
         public IEnumerable<ProductProperty> GetProductProperties(int id) 
             => this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
+
+        public async Task<Product> GetCached(string key) => await this.mainRepository.GetCached(key);
     }
 }

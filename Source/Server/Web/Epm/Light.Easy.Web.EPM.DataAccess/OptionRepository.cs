@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System.Threading.Tasks;
 
     public class OptionRepository : BaseKeyableActiveRedisReadWriteRepo<Option, string, DbContext>, IOptionRepository
     {

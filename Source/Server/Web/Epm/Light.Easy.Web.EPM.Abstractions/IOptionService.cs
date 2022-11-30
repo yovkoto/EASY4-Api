@@ -2,9 +2,10 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using System.Threading.Tasks;
 
     public interface IOptionService : IReadWriteService<Option>
     {
-        //Task<IQueryable<Option>> All();
+        Task<Option> GetCached(string key);
     }
 }

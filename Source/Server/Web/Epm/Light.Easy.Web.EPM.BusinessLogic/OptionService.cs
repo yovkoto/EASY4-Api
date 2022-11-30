@@ -55,5 +55,7 @@
 
             await this.mainRepository.Update(entity);
         }
+
+        public async Task<Option> GetCached(string key) => await this.mainRepository.GetCached(key);
     }
 }

@@ -62,5 +62,8 @@
 
             return Ok();
         }
+
+        [HttpGet("[action]/{id}")]
+        public async Task<IActionResult> Cached(string id) => Ok(await this.productService.GetCached(id));
     }
 }
