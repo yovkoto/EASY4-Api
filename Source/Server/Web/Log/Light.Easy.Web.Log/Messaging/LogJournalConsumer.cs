@@ -16,14 +16,12 @@
 
     public class LogJournalConsumer : IConsumer<JournalBusRequest>
     {
-        private readonly IBus bus;
         private readonly ILogJournalService repository;
         private readonly ILogger logger;
         private readonly IMapper mapper;
 
-        public LogJournalConsumer(IBus bus, ILogJournalService repository, ILogger<LogJournalConsumer> logger, IMapper mapper)
+        public LogJournalConsumer(ILogJournalService repository, ILogger<LogJournalConsumer> logger, IMapper mapper)
         {
-            this.bus = bus;
             this.repository = repository;
             this.logger = logger;
             this.mapper = mapper;
@@ -31,12 +29,12 @@
 
         public async Task Consume(ConsumeContext<JournalBusRequest> context)
         {
-            this.logger.LogInformation($"Logger:Journal for {context.Message.Username}");
-
-            await this.repository.Add(this.mapper.Map<LogJournal>(context.Message));
-
             try
             {
+                this.logger.LogInformation($"Logger:Journal for {context.Message.Username}");
+
+                await this.repository.Add(this.mapper.Map<LogJournal>(context.Message));
+
                 var container = ContainerContext.Current.Configuration.GetContainer(Constants.Containers.Easy3);
 
                 var res = NetHelper.Run(new NetRequest()
@@ -52,9 +50,8 @@
             catch (Exception e)
             {
                 this.logger.LogError(e.ToDetailedString());
+                this.logger.LogError(System.Text.Json.JsonSerializer.Serialize(context.Message));
             }
-
-            //return null;
         }
 
         public static string FromConsumerContext(ConsumeContext context)
