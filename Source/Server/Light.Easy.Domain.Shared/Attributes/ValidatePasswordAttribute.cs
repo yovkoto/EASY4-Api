@@ -32,11 +32,11 @@
             {
                 if (this.Error.HasFlag(flag))
                 {
-                    stringBuilder.Append($"{PasswordPolicies.GetPolicyErrorText(flag)}-");
+                    stringBuilder.Append($"{PasswordPolicies.GetPolicyErrorText(flag)}{PasswordPolicies.SubErrorSeparator}");
                 }
             }
 
-            return stringBuilder.ToString().TrimEnd('-');
+            return stringBuilder.ToString().TrimEnd(PasswordPolicies.SubErrorSeparator);
         }
     }
 }

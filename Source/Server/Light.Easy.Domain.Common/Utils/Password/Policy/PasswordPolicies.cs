@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Domain.Common.Utils.Password.Policy
 {
     using Light.Easy.Domain.Common.Enums;
-    using System;
 
     public static class PasswordPolicies
     {
         public const string Default = "default";
         public const string User = "user";
         public const string VodafoneCustomer = "vfCustomer";
+        public const char SubErrorSeparator = '-';
 
         public static IPasswordPolicy GetPolicy(string policy) => policy switch
         {

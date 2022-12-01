@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
     using System.Collections.Generic;
@@ -23,7 +24,7 @@
 
                 for (int i = 0; i < validationErrorsPlain.Count; i++)
                 {
-                    var subErrors = validationErrorsPlain[i].Split('-');
+                    var subErrors = validationErrorsPlain[i].Split(PasswordPolicies.SubErrorSeparator);
                     if (subErrors.Count() == 1)
                     {
                         validationErrors.Add(validationErrorsPlain[i]);
