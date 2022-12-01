@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
+    using Serilog;
     using System;
     using System.Collections.Generic;
 
@@ -135,11 +136,11 @@
             return o;
         }
 
-        public void React(object data)
+        public NetResult React(object data)
         {
             if (this.Reaction.Type == EOperationResponse.Callback)
             {
-                NetHelper.Run(new NetRequest()
+                var res = NetHelper.Run(new NetRequest()
                 {
                     Method = System.Net.Http.HttpMethod.Post,
                     Url = this.Reaction.Url,
@@ -148,10 +149,13 @@
                       { "content-type", Constants.HttpContentType.ApplicationJson }
                     }
                 });
+
+                return res;
             }
+
+            return null;
         }
     }
-   
 
     public class ClientContext
     {

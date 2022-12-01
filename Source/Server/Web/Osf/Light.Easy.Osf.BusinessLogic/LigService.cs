@@ -488,9 +488,12 @@
 
                     document.OrderId = order.Id;
 
-                    // var test = JsonConvert.SerializeObject(document);
+                    var res = context.React(document);
 
-                    context.React(document);
+                    if (res != null && res.Status != System.Net.WebExceptionStatus.Success)
+                    {
+                        logger.LogError(JsonConvert.SerializeObject(res));
+                    }
                 }
 
             }
