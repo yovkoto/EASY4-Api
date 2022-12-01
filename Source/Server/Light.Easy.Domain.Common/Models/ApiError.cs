@@ -1,12 +1,15 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
-    /*
-        {"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html",
-        "title":"Internal Server Error","status":500,"detail":"Unknown ServiceAddresses Error","request_id":"70e7d067-2e90-40d8-b261-89601f2161c5"}
+    using System.Collections;
+    using System.Collections.Generic;
 
-        {"status":400,"title":"SumsFacade: ValidateAddress returned error",
-        "type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","detail":{"code":204,"title":"Adresse korrigiert","text":"","corrected_address":{"street":"Riehler Str.","zip":"50668","city":"Köln","house_number":"12"}},"context":{"magma_transaction_id":"MA_dVXIo0z4","transaction_id":"674c94f9-82e9-4131-b6a5-38680dba7a37"}}
-    */
+    /*
+{"type":"http:\\\/\\\/www.w3.org\\\/Protocols\\\/rfc2616\\\/rfc2616-sec10.html",
+"title":"Internal Server Error","status":500,"detail":"Unknown ServiceAddresses Error","request_id":"70e7d067-2e90-40d8-b261-89601f2161c5"}
+
+{"status":400,"title":"SumsFacade: ValidateAddress returned error",
+"type":"http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html","detail":{"code":204,"title":"Adresse korrigiert","text":"","corrected_address":{"street":"Riehler Str.","zip":"50668","city":"Köln","house_number":"12"}},"context":{"magma_transaction_id":"MA_dVXIo0z4","transaction_id":"674c94f9-82e9-4131-b6a5-38680dba7a37"}}
+*/
 
     public interface IApiError
     {
@@ -17,6 +20,7 @@
         string Title { get; set; }
 
         ApiErrorDetail Detail { get; set; }
+        IEnumerable<string> ValidationErrors { get; set; }
     }
 
     public class ApiError : IApiError
@@ -30,6 +34,7 @@
         public ApiErrorDetail Detail { get; set; }
 
         public object Inner { get; set; }
+        public IEnumerable<string> ValidationErrors { get; set; }
     }
 
     public class ApiErrorDetail

@@ -50,6 +50,7 @@
                 public static string UnknownError = "0x0000001";
                 public static string UnknownApiError = "0x0000002";
                 public static string UnknownResponseError = "0x0000003";
+                public static string ValidationError = "0x0000004";
                 public static string ApiError = "0x1000";
 
                 public static string GatewayNotAccessible = "0x0000101";
@@ -59,6 +60,7 @@
                 public static string AuthorizationTokenError = "0x0000005-401";
                 public static string DatabaseError = "0x0000006-500";
                 public static string EntityNotFound = "0x0000006-404";
+
             }
 
             public static class Brand
