@@ -127,7 +127,7 @@ namespace Light.Easy.Osf.BusinessLogic
                         (o.Id != Guid.Empty && this.NeedsInstalled(o))
                     )
                 {
-                    if(!this.settings.CanSkipOsf)
+                    if(!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && this.customerData.ProductInventory != null))
                         this.AppendFromInstalled(ref product, this.customerData);
                 }
 

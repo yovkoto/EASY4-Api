@@ -6,7 +6,7 @@ $headers["authorization"] = "Bearer eyJhbGciOiJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0
 
 $res=(iwr  -Method GET -Uri $uri -Body $body -Headers $headers)
 
-[string[]] $cached = "epm:product", "epm:option", "epm:hardware", "osf:global" , "osf:pcat:products";
+[string[]] $cached = "epm:product", "epm:option", "epm:hardware", "osf:global" , "osf:pcat:products", "Product", "Option", "Hardware";
 
 
 if($args.IndexOf("Clear") -ige 0) {
