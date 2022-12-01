@@ -1,6 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models.Base;
+    using System.Collections.Generic;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Address : BaseModel<string>
     {
@@ -20,5 +23,11 @@
         public string Zipcode { get; set; }
 
         public string Void { get; set; }
+    }
+
+    public class ValidateAddressModel
+    {
+        public List<Address> address { get; set; }
+        public EApiKeyType apiKey { get; set; }
     }
 }
