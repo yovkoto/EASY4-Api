@@ -47,7 +47,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
-            if (!this.settings.CanSkipOsf)
+            // 2022-12-01 sm - canntoskip OR canskipp but loadcustomer has returned success
+            if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
                 if (string.IsNullOrEmpty(res.CustomerId))
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
@@ -69,7 +70,7 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var resp = await this.LoadCustomerAuto(brand, model);
 
-            if (resp == null && this.settings.CanSkipOsf)
+            if ((resp == null || resp.Error != null) && this.settings.CanSkipOsf)
             {
                 return result;
             }
