@@ -39,7 +39,7 @@
         DELIVERY, BILLING
     }
 
-    public enum EGender
+    public enum EGenderOtelo
     {
         MALE, FEMALE
     }
@@ -62,7 +62,7 @@
     public class PersonOteloBase
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public EGender Gender { get; set; }
+        public EGenderOtelo Gender { get; set; }
 
         [JsonProperty("academic_title")]
         public string AcademicTitle { get; set; }
