@@ -2,8 +2,6 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
@@ -60,8 +58,7 @@
         [HttpPost]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
-            var currentUser = this.User as EasyPrincipal;
-            var task = currentUser.IsInRole(Roles.PortalAdministrator)
+            var task = this.User.IsInRole(Roles.PortalAdministrator)
                 ? this.userService.ChangePassword(model)
                 : this.userService.ChangeOwnPassword(model);
 

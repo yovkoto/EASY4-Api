@@ -11,7 +11,7 @@
             this.MinSpecial = 1;
             this.MinLength = 8;
             this.MaxLength = 16;
-            this.SpecialAllowed = false;
+            this.SpecialAllowed = true;
             this.ForbiddenCharacters = new List<char> { ',', '&', ';' };
         }
     }

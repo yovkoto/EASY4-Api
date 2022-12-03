@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password;
+    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -68,7 +70,10 @@
 
             if (await this.PasswordIsRepeated(model.PasswordNew))
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Password is repeated");
+                throw new EasyException(
+                    HttpStatusCode.BadRequest,
+                    HttpStatusCode.BadRequest.ToString(),
+                    PasswordPolicies.GetPolicyErrorText(EPasswordPolicyError.IsRepetition));
             }
 
             entity ??= await this.GetByUsername(model.Username);

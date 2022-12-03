@@ -2,17 +2,24 @@
 {
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Shared.Attributes;
+    using System.ComponentModel.DataAnnotations;
 
     public class UserRequest
     {
+        [Required]
         public string Username { get; set; }
+
+        [Required]
         public string Password { get; set; }
     }
 
     public class UserChangePasswordRequest : UserRequest
     {
+        [Required]
         [ValidatePassword(Policy = PasswordPolicies.User)]
         public string PasswordNew { get; set; }
+
+        [Required]
         public string PasswordRepeat { get; set; }
     }
 

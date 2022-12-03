@@ -1,0 +1,55 @@
+﻿namespace Light.Easy.Domain.Web.Filters
+{
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Common.Utils.Password.Policy;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Filters;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
+
+    public class ModelValidationFilter : ActionFilterAttribute
+    {
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            if (!context.ModelState.IsValid)
+            {
+                var validationErrorsPlain = context.ModelState.Values
+                    .SelectMany(x => x.Errors)
+                    .Select(x => x.ErrorMessage.ToString())
+                    .ToList();
+
+                var validationErrors = new List<string>();
+
+                for (int i = 0; i < validationErrorsPlain.Count; i++)
+                {
+                    var subErrors = validationErrorsPlain[i].Split(PasswordPolicies.SubErrorSeparator);
+                    if (subErrors.Count() == 1)
+                    {
+                        validationErrors.Add(validationErrorsPlain[i]);
+                    }
+                    else
+                    {
+                        foreach (var subError in subErrors)
+                        {
+                            validationErrors.Add(subError);
+                        }
+                    }
+                }
+
+                var error = new ApiError
+                {
+                    Status = (int)HttpStatusCode.BadRequest,
+                    Detail = new ApiErrorDetail
+                    {
+                        Code = Constants.ErrorCodes.Internal.ValidationError,
+                    },
+                    ValidationErrors = validationErrors,
+                };
+
+                context.Result = new BadRequestObjectResult(error);
+            }
+        }
+    }
+}

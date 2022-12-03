@@ -38,6 +38,7 @@
     using MassTransit.Definition;
     using Microsoft.AspNetCore.HttpOverrides;
     using System.IdentityModel.Tokens.Jwt;
+    using Microsoft.AspNetCore.Mvc;
 
     public class EasyStartupBase
     {
@@ -69,6 +70,7 @@
             {
                 services.AddSingleton(this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>());
                 services.AddScoped<ClientIpCheckActionFilter>();
+                services.AddScoped<ModelValidationFilter>();
             }
 
             this.AddCache(services);
@@ -178,6 +180,7 @@
             .AddControllers(options =>
             {
                 options.Filters.Add(new AuthorizeFilter());
+                options.Filters.Add(new ModelValidationFilter());
             })
             .AddApplicationPart(globalControllers)
             .AddControllersAsServices()
@@ -194,6 +197,11 @@
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsPrincipalConverter());
                 options.SerializerSettings.Converters.Add(new JsonConverters.JsonClaimsIdentityConverter());
+            });
+
+            services.Configure<ApiBehaviorOptions>(opt =>
+            {
+                opt.SuppressModelStateInvalidFilter = true;
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
