@@ -74,7 +74,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ParentId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<string>("RegionId")
                         .HasColumnType("nvarchar(450)");
@@ -84,13 +85,16 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(16)");
 
                     b.Property<string>("SfForm")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<string>("SfType")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<string>("StatusCode")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
@@ -202,6 +206,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("NbaAllowed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("ParkingEnabled")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("State")
                         .HasColumnType("int");
 
@@ -296,6 +303,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(32)");
 
                     b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Initiated")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("LoginCompleted")

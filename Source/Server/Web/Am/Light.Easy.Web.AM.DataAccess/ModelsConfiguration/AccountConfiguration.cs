@@ -21,6 +21,14 @@
 
             builder.Property(x => x.Name).HasMaxLength(128);
 
+            builder.Property(x => x.StatusCode).HasMaxLength(2);
+
+            builder.Property(x => x.ParentId).HasMaxLength(16);
+
+            builder.Property(x => x.SfForm).HasMaxLength(2);
+
+            builder.Property(x => x.SfType).HasMaxLength(2);
+
             builder.HasOne(x => x.Region)
                 .WithMany(x => x.Accounts)
                 .HasForeignKey(x => x.RegionId);

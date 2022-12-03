@@ -28,6 +28,8 @@
 
         public string UnitySalesId { get; set; }
 
+        public string StatusCode { get; set; }
+
         public DealerBooking Booking { get; set; }
 
         public Address Address { get; set; }

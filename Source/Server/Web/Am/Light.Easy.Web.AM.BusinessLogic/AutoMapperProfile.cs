@@ -54,7 +54,13 @@
                     } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
                 ))
                 .ForMember(d => d.Position, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
-                .ForMember(d => d.Salutation, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name));
+                .ForMember(d => d.Salutation, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name))
+                .ForMember(d => d.PwTry, o => o.MapFrom(x => new PwTry()
+                {
+                    Count = x.PwTryCounter,
+                    Blocked = x.PwTryBlocked,
+                    BlockedTo = x.PwTryBlockedTime
+                }));
 
             this.CreateMap<UserDTO, User>()
                 .ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));

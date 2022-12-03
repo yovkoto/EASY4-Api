@@ -16,6 +16,8 @@
 
         public string ClientBrowser { get; set; }
 
+        public DateTime Initiated { get; set; }
+
         public DateTime? LoginCompleted { get; set; }
 
         public DateTime? LogoutDate { get; set; }
