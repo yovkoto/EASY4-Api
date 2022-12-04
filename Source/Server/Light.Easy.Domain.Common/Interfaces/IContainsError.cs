@@ -19,6 +19,11 @@
         void AppendError(EasyException error);
     }
 
+    public interface IContainsSession
+    {
+        Guid? SessionId { get; set; }
+    }
+
     public interface IAccessVoid
     {
         string Username { get; set; }

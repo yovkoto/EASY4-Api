@@ -43,6 +43,9 @@
             this.CreateMap<AccountProperties, AccountPropertiesDTO>();
             this.CreateMap<AccountPropertiesDTO, DealerBooking>();
 
+            this.CreateMap<Session, SessionDTO>();
+            this.CreateMap<SessionDTO, Session>();
+
             this.CreateMap<RoleDTO, Membership>()
                 .ForMember(dest => dest.Role, opts => opts.MapFrom(src => src));
 

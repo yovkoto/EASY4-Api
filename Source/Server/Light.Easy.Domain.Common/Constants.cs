@@ -138,6 +138,9 @@
                     public static string UserBlockedPassword = "7x0900007-401";
                     public static string UserBlockedTan = "7x0900008-401";
                     public static string UserBlockedFraud = "7x0900009-401";
+                    public static string SessionKeyMissing = "7x0900010-400";
+                    public static string SessionNotFound = "7x0900011-400";
+                    public static string NoRolesAssigned = "7x0900012-401";
                 }
             }
 

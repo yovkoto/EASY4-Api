@@ -4,8 +4,9 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using System;
     using System.Collections.Generic;
+    using System.Text.Json.Serialization;
 
-    public class UserDTO : BaseModelContext<Guid>, IContainsError
+    public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
         public string Firstname { get; set; }
@@ -34,5 +35,20 @@
         public int Blocked { get; set; }
 
         public DateTime? BlockedTo { get; set; }
+    }
+
+    public class UserDetails
+    { 
+        public string Ip { get; set; }
+
+        public string Browser { get; set; }
+    }
+
+    public class SessionDTO
+    {
+        public Guid Id { get; set; }
+
+        [JsonIgnore]
+        public Guid UserId { get; set; }
     }
 }

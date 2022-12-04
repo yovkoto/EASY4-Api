@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Models
 {
     using Light.Easy.Domain.Common.Utils.Password.Policy;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
     using System.ComponentModel.DataAnnotations;
 
@@ -11,6 +12,8 @@
 
         [Required]
         public string Password { get; set; }
+
+        public UserDetails Details { get; set; }
     }
 
     public class UserChangePasswordRequest : UserRequest

@@ -31,6 +31,12 @@
         public object Context { get; set; }
     }
 
+    public class BaseModelSessionContext<TKey> : BaseModelContext<TKey>
+    {
+        [NotMapped]
+        public Guid? SessionId { get; set; }
+    }
+
     public abstract class BaseModel<TKey> : BaseModel, IAuditInfo
     {
         [Key]

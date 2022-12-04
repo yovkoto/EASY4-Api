@@ -14,9 +14,11 @@
         public DealerDTO Dealer { get; set; }
     }
 
-    public class DealerDTO : BaseModelContext<string>, IContainsError, IKeyable<string>
+    public class DealerDTO : BaseModelSessionContext<string>, IContainsError, IKeyable<string>
     {
         public string Void { get; set; }
+
+        public int Level { get; set; }
 
         public string Key { get { return this.Void; } set { this.Void = value; } }
 
