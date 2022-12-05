@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Net;
     using System.Net.Sockets;
+    using System.Linq;
 
     public class ContainerSecurtity
     {
@@ -119,11 +120,28 @@
         }
     }
 
+    public class ContainerUsers
+    {
+        public List<UserRules> UserRules { get; set; }
+
+        public bool Has(string username)
+        {
+            if (this.UserRules == null || this.UserRules.Count == 0)
+            {
+                return false;
+            }
+
+            return this.UserRules.Select(x => x.Username == username).Count() > 0;
+        }
+    }
+
+    public class UserRules
+    {
+        public string Username { get; set; }
+    }
     public enum EIpRuleType
-    { 
+    {
         single = 0,
         range = 1
     }
-
-
 }

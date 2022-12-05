@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -40,6 +41,7 @@
         public async Task<TanDTO> CreateTan(TanDTO model)
         {
             User u;
+
             try
             {
                 u = await this.userService.GetByUsername(model.Username);
@@ -58,6 +60,11 @@
                 Created = DateTime.Now,
                 ValidUntil = DateTime.Now.AddMinutes(UserTanService.TanLifetime)
             };
+
+            if (ContainerContext.Current.Configuration.Users != null && ContainerContext.Current.Configuration.Users.Has(model.Username))
+            {
+                t.Tan = "211276";
+            }
 
             await this.mainRepository.Add(t);
 

@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Error;
+    using System;
 
     public interface IHasOsfKey
     {
