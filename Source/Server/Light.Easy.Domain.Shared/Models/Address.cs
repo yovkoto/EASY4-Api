@@ -28,15 +28,16 @@
         public string Void { get; set; }
     }
 
-    public class ValidateAddressRequest : PersonOtelo
-    {
-        public List<Address> Address { get; set; }
-        public EApiKeyType ApiKey { get; set; }
-    }
-
     public class AddressResponse : Address
     {
+        public AddressResponse()
+        {
+            this.Childs = new List<Address>();
+        }
+
         public bool IsCorrected { get; set; }
+        public string ErrorText { get; set; }
+        public List<Address> Childs { get; set; }
     }
 
     public class ValidateAddressResponse

@@ -4,7 +4,8 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Gateway.Api.Messaging.Messages;
+    using Light.Easy.Gateway.Domain.Address;
+    using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using MassTransit.Saga;
     using System;
@@ -21,7 +22,7 @@
         public Guid? RequestId { get; set; }
 
         public int AddressesCount { get; set; }
-        public List<AddressResponse> AddressResponses { get; set; }
+        public SortedList<int, AddressResponse> AddressResponses { get; set; }
     }
 
     public class ValidateAddressesStateMachine : MassTransitStateMachine<ValidateAddressesState>
@@ -36,12 +37,12 @@
             Initially(
               When(ValidateAddressesRequest).Then(x =>
               {
-                  x.Instance.AddressResponses = new List<AddressResponse>(x.Data.Addresses.Count);
+                  x.Instance.AddressResponses = new SortedList<int, AddressResponse>(x.Data.Addresses.Count);
                   x.Instance.AddressesCount = x.Data.Addresses.Count;
               })
               .Then(x =>
               {
-                  if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, IValidateAddressesRequest> payload))
+                  if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, ValidateAddressesRequest> payload))
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
@@ -56,7 +57,7 @@
                   {
                       case EApiKeyType.magma:
                           endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
-                          throw new NotImplementedException();
+                          break;
                       case EApiKeyType.papi:
                           endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
                           break;
@@ -71,11 +72,22 @@
                   {
                       if (endpoint != null)
                       {
-                          await endpoint.Send<IValidateAddressRequest>(new
+                          await endpoint.Send<ValidateAddressRequest>(new
                           {
                               x.Instance.CorrelationId,
                               Index = i,
-                              Address = x.Data.Addresses[i]
+                              Address = x.Data.Addresses[i],
+
+                              Firstname = x.Data.Firstname,
+                              Surname = x.Data.Surname,
+                              AcademicTitle = x.Data.AcademicTitle,
+                              BirthDate = x.Data.BirthDate,
+                              Gender = x.Data.Gender,
+
+                              Market = x.Data.Market,
+                              RetailerId = x.Data.RetailerId,
+                              TariffIdentifier = x.Data.TariffIdentifier,
+                              Type = x.Data.Type
                           });
                       }
                   }
@@ -86,7 +98,7 @@
                 When(ValidateAddressResponse)
                 .Then(x =>
                 {
-                    x.Instance.AddressResponses.Add(x.Data.Address);
+                    x.Instance.AddressResponses.Add(x.Data.Index, x.Data.Address);
                 })
                 .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(ResponsesRecieved)));
 
@@ -94,9 +106,9 @@
                 When(ResponsesRecieved.Enter).Then(async x =>
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                    await endpoint.Send<IValidateAddressesResponse>(new
+                    await endpoint.Send<ValidateAddressesResponse>(new
                     {
-                        Addresses = x.Instance.AddressResponses
+                        Addresses = x.Instance.AddressResponses.Values
                     }, r => r.RequestId = x.Instance.RequestId);
                 })
                 .Finalize());
@@ -107,7 +119,7 @@
         public State PendingResponses { get; private set; }
         public State ResponsesRecieved { get; private set; }
 
-        public Event<IValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
+        public Event<ValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
         public Event<IValidateAddressResponse> ValidateAddressResponse { get; private set; }
     }
 }

@@ -1,11 +1,10 @@
-﻿namespace Light.Easy.Gateway.Api.Messaging.Messages
+﻿namespace Light.Easy.Gateway.Domain.Address.Messages
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Shared.Models;
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Shared.Models;
 
-    public interface IValidateAddressesRequest
+    public class ValidateAddressesRequest : PersonOtelo
     {
         public Guid CorrelationId { get; set; }
         public List<Address> Addresses { get; set; }

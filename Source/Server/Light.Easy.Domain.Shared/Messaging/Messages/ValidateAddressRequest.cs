@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Shared.Models;
     using System;
 
-    public class IValidateAddressRequest
+    public class ValidateAddressRequest : PersonOtelo
     {
         public int Index { get; set; }
         public Guid CorrelationId { get; set; }
