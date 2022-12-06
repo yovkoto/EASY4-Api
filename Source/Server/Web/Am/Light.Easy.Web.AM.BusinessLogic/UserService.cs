@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Bridge.Abstractions;
+    using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password;
@@ -13,6 +15,7 @@
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
+    using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -26,14 +29,16 @@
         private readonly IUserRepository mainRepository;
         private readonly IAccountService accountService;
         private readonly ISessionService sessionService;
-
+        private readonly IBus bus;
         public UserService(IUserRepository userRepository,
             IAccountService accountService,
-            ISessionService sessionService)
+            ISessionService sessionService,
+            IBus bus)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
             this.sessionService = sessionService;
+            this.bus = bus;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -187,6 +192,7 @@
             await this.mainRepository.Update(user);
         }
 
+        //Todo: sm -> operationContext
         public async Task<UserLoginDTO> Login(UserRequest model)
         {
             var user = await this.GetByUsername(model.Username);
@@ -254,5 +260,21 @@
 
         public async Task<bool> PasswordIsRepeated(string password) =>
             await this.mainRepository.PasswordIsRepeated(PasswordManager.CreateHash(password));
+
+        public void SendSms(Sms message)
+        {
+            var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
+
+            using (var request = client.Create(new
+            {
+                CorrelationId = Guid.NewGuid(),
+                Context = order
+            }))
+            {
+                var response = await request.GetResponse<IBridgeSmsResponse>();
+
+                return response.Message.Products != null ? response.Message.Products[0] : null;
+            }
+        }
     }
 }
