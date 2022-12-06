@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Gateway.Messaging.Messages
+﻿namespace Light.Easy.Gateway.Api.Messaging.Messages
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Models;

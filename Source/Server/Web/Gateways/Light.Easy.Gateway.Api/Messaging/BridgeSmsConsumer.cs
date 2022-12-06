@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Gateway.Messaging
+﻿namespace Light.Easy.Gateway.Api.Messaging
 {
     public class BridgeSmsConsumer
     {

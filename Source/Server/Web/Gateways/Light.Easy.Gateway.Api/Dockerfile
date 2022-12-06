@@ -5,4 +5,4 @@ WORKDIR /build2
 ARG BuildPathSuffix
 COPY ${BuildPathSuffix} .
 
-ENTRYPOINT ["dotnet", "Light.Easy.Web.Gateway.dll"]
+ENTRYPOINT ["dotnet", "Light.Easy.Gateway.Api.dll"]

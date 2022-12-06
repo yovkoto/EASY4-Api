@@ -1,10 +1,10 @@
-﻿namespace Light.Easy.Web.Gateway.Messaging.Sagas
+﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
     using Automatonymous;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Gateway.Messaging.Messages;
+    using Light.Easy.Gateway.Api.Messaging.Messages;
     using MassTransit;
     using MassTransit.Saga;
     using System;

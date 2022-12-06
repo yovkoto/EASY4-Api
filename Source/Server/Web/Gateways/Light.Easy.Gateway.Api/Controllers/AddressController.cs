@@ -1,8 +1,8 @@
-﻿namespace Light.Easy.Web.Gateway.Controllers
+﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Gateway.Messaging.Messages;
+    using Light.Easy.Gateway.Api.Messaging.Messages;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
