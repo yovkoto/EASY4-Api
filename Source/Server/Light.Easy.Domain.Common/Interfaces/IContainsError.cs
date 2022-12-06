@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Error;
+    using System;
 
     public interface IHasOsfKey
     {
@@ -17,6 +18,11 @@
         object Context { get; set; }
 
         void AppendError(EasyException error);
+    }
+
+    public interface IContainsSession
+    {
+        Guid? SessionId { get; set; }
     }
 
     public interface IAccessVoid

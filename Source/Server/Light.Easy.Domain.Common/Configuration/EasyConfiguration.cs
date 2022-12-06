@@ -6,7 +6,8 @@
 
     public class EasyConfiguration
     {
-        public class ContainerConfiguration {
+        public class ContainerConfiguration
+        {
             public List<EasyContainer> Containers { get; set; }
 
             public EasyBus Bus { get; set; }
@@ -26,7 +27,9 @@
 
         public bool Initialized { get; set; }
 
-        public ContainerSecurtity Security { get; set;}
+        public ContainerSecurtity Security { get; set; }
+
+        public ContainerUsers Users { get; set; }
 
         public ContainerConfiguration Global { get; set; }
 

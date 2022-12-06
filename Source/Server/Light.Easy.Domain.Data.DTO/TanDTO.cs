@@ -7,7 +7,7 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class TanDTO : BaseModelContext<string>, IContainsError
+    public class TanDTO : BaseModelSessionContext<string>, IContainsError, IContainsSession
     {
         [JsonIgnore]
         public new string Id { get; set; }

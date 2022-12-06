@@ -25,12 +25,15 @@
     {
         private readonly IUserRepository mainRepository;
         private readonly IAccountService accountService;
+        private readonly ISessionService sessionService;
 
         public UserService(IUserRepository userRepository,
-            IAccountService accountService)
+            IAccountService accountService,
+            ISessionService sessionService)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
+            this.sessionService = sessionService;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -211,14 +214,25 @@
 
             user.LastLoginDate = DateTime.Now;
 
-            await this.mainRepository.Update(user);
-
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
+
+            if (res.Roles == null || res.Roles.Count() == 0)
+                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+
+            await this.mainRepository.Update(user);
 
             if (user.Type == Easy.Domain.Common.Enums.EUserType.dealer)
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
             }
+
+            var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
+            {
+                e.ClientBrowser = model.Details.Browser;
+                e.ClientIp = model.Details.Ip;
+            });
+
+            res.SessionId = sess.Id;
 
             return res;
         }

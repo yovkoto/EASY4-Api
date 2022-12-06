@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
@@ -36,7 +37,7 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 return await this.userService.Login(model);
             },
@@ -80,7 +81,7 @@
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
@@ -92,7 +93,8 @@
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        //[Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
