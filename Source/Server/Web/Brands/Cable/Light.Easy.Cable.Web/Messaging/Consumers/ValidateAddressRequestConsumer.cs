@@ -14,13 +14,12 @@
     {
         const int RetryCount = 3;
         const int RetryInterval = 3_000;
-        const int ThreadsCount = 1;
+        const int ThreadsCount = 4;
 
         public ValidateAddressRequestConsumerDefinition()
         {
             // override the default endpoint name, for whatever reason
             EndpointName = "validate-address-cable";
-
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
             ConcurrentMessageLimit = ThreadsCount;
@@ -34,7 +33,7 @@
         }
     }
 
-    public class ValidateAddressRequestConsumer : IConsumer<IValidateAddressRequest>
+    public class ValidateAddressRequestConsumer : IConsumer<ValidateAddressRequest>
     {
         private readonly ICableService cableService;
 
@@ -43,7 +42,7 @@
             this.cableService = cableService;
         }
 
-        public async Task Consume(ConsumeContext<IValidateAddressRequest> context)
+        public async Task Consume(ConsumeContext<ValidateAddressRequest> context)
         {
             AddressResponse addrResp = null;
             try

@@ -4,7 +4,7 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Models;
 
-    public class ValidateAddressesRequest
+    public class ValidateAddressesRequest : PersonOtelo
     {
         public Guid CorrelationId { get; set; }
         public List<Address> Addresses { get; set; }
