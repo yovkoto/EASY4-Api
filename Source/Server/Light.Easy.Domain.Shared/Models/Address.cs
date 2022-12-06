@@ -1,12 +1,10 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
     using System.Collections.Generic;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class Address : BaseModel<string>
     {
@@ -21,6 +19,8 @@
         //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public string HouseNumberExtra { get { return this.Nre; } set { this.Nre = value; } }
 
+        // TODO: in address validate for cable / papi we cannot map the response recieved from the external cable service
+        [JsonProperty("house_number")]
         public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
 
         public string Zipcode { get; set; }
@@ -28,10 +28,20 @@
         public string Void { get; set; }
     }
 
-    public class ValidateAddressModel : PersonOtelo
+    public class ValidateAddressRequest : PersonOtelo
     {
-        public List<Address> address { get; set; }
-        public EApiKeyType apiKey { get; set; }
+        public List<Address> Address { get; set; }
+        public EApiKeyType ApiKey { get; set; }
+    }
+
+    public class AddressResponse : Address
+    {
+        public bool IsCorrected { get; set; }
+    }
+
+    public class ValidateAddressResponse
+    {
+        public List<AddressResponse> Addresses { get; set; }
     }
 
     public enum EPersonTypeValidation

@@ -7,6 +7,6 @@
 
     public interface IBridgeSmsRequest
     {
-        List<Sms> Messages { get; set; }
+        List<Sms> Model { get; set; }
     }
 }

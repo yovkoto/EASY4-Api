@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Bridge.Abstractions;
+    using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
@@ -7,6 +9,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
+    using MassTransit;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -17,14 +20,17 @@
     {
         private readonly IUserTanRepository mainRepository;
         private readonly IUserService userService;
+        private readonly IBus bus;
         // in minutes
         public static readonly int TanLifetime = 15;
 
         public UserTanService(IUserTanRepository userRepository,
-            IUserService userService)
+            IUserService userService,
+            IBus bus)
         {
             this.mainRepository = userRepository;
             this.userService = userService;
+            this.bus = bus;
         }
 
         public async Task<TanDTO> Add(TanDTO entity)
@@ -68,6 +74,8 @@
 
             await this.mainRepository.Add(t);
 
+            await this.SendSms(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
+
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
         }
 
@@ -89,6 +97,20 @@
             }
 
             return model;
+        }
+
+        public async Task SendSms(Sms message)
+        {
+            var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
+
+            using (var request = client.Create(new
+            {
+                CorrelationId = Guid.NewGuid(),
+                Model = new List<Sms> { message }
+            }))
+            {
+                var response = await request.GetResponse<IBridgeSmsResponse>();
+            }
         }
     }
 }

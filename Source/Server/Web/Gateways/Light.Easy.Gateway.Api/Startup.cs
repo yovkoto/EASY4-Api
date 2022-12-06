@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Gateway
+﻿namespace Light.Easy.Gateway.Api
 {
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;

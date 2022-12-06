@@ -260,21 +260,5 @@
 
         public async Task<bool> PasswordIsRepeated(string password) =>
             await this.mainRepository.PasswordIsRepeated(PasswordManager.CreateHash(password));
-
-        public void SendSms(Sms message)
-        {
-            var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
-
-            using (var request = client.Create(new
-            {
-                CorrelationId = Guid.NewGuid(),
-                Context = order
-            }))
-            {
-                var response = await request.GetResponse<IBridgeSmsResponse>();
-
-                return response.Message.Products != null ? response.Message.Products[0] : null;
-            }
-        }
     }
 }

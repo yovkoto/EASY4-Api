@@ -213,9 +213,9 @@ services:
     container_name: easy4-gateway
     build:
       context: .
-      dockerfile: ./Web/Gateways/Light.Easy.Web.Gateway/Dockerfile
+      dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
       args:
-        - BuildPathSuffix=./Web/Gateways/Light.Easy.Web.Gateway/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/netcoreapp3.1
     networks:
       backend:
     ports:

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Gateway.Controllers
+﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     public class CustomerController
     {

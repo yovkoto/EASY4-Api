@@ -240,10 +240,16 @@
 
                     mt.SetRedisSagaRepositoryProvider(configurator =>
                     {
-                        configurator.ConnectionFactory((svc) =>
-                        {
-                            return svc.GetRequiredService<StackExchange.Redis.ConnectionMultiplexer>();
-                        });
+                        configurator.ConcurrencyMode = MassTransit.RedisIntegration.ConcurrencyMode.Pessimistic;
+                        configurator.Expiry = new TimeSpan(24, 0, 0);
+                        configurator.DatabaseConfiguration(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+
+                        // Below code is not working and when used with saga state machines messages are not acked...
+                        //configurator.ConnectionFactory((svc) =>
+                        //{
+                        //    var s = svc.GetRequiredService<StackExchange.Redis.ConnectionMultiplexer>();
+                        //    return s;
+                        //});
                     });
 
                     IMessageDataRepository messageDataRepository = null;
@@ -259,6 +265,8 @@
 
                     services.AddSingleton(messageDataRepository);
 
+                    mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
+
                     var entryAssembly = Assembly.GetEntryAssembly();
 
                     mt.AddConsumers(entryAssembly);
@@ -267,8 +275,6 @@
                     mt.AddActivities(entryAssembly);
 
                     mt.AddBus(context => this.ConfigureBus(services, context));
-
-                    mt.SetEndpointNameFormatter(new LightCaseEndpointNameFormatter(true));
                 });
 
             services.AddMassTransitHostedService(true);
@@ -300,7 +306,7 @@
                 {
                     rmq.Message<CreateTransaction>(x =>
                     {
-                        x.SetEntityName("internal.post.transaction");
+                        x.SetEntityName("createtransaction");
                     });
 
                     rmq.UseMessageData(context.GetRequiredService<IMessageDataRepository>());
