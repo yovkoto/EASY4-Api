@@ -2,7 +2,8 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Gateway.Api.Messaging.Messages;
+    
+    using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
@@ -19,19 +20,19 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IValidateAddressesResponse> Validate(OperationContextTyped<ValidateAddressRequest> request)
+        public async Task<ValidateAddressesResponse> Validate(OperationContextTyped<ValidateAddressesRequest> request)
         {
             request.Unwrap();
 
-            var client = this.bus.CreateRequestClient<IValidateAddressesRequest>();
+            var client = this.bus.CreateRequestClient<ValidateAddressesRequest>();
 
-            using var req = client.Create(new
+            using var req = client.Create(new ValidateAddressesRequest
             {
-                Addresses = request.model.Address,
-                request.model.ApiKey
+                Addresses = request.model.Addresses,
+                ApiKey = request.model.ApiKey
             });
 
-            var response = await req.GetResponse<IValidateAddressesResponse>();
+            var response = await req.GetResponse<ValidateAddressesResponse>();
 
             return response.Message;
         }

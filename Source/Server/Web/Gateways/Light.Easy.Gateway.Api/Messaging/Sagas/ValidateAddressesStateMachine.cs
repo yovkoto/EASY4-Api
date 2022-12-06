@@ -4,7 +4,8 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Gateway.Api.Messaging.Messages;
+    using Light.Easy.Gateway.Domain.Address;
+    using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
     using MassTransit.Saga;
     using System;
@@ -41,7 +42,7 @@
               })
               .Then(x =>
               {
-                  if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, IValidateAddressesRequest> payload))
+                  if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, ValidateAddressesRequest> payload))
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
@@ -86,7 +87,7 @@
                 When(ValidateAddressResponse)
                 .Then(x =>
                 {
-                    x.Instance.AddressResponses.Add(x.Data.Address);
+                    x.Instance.AddressResponses.Insert(x.Data.Index, x.Data.Address);
                 })
                 .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(ResponsesRecieved)));
 
@@ -94,7 +95,7 @@
                 When(ResponsesRecieved.Enter).Then(async x =>
                 {
                     var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                    await endpoint.Send<IValidateAddressesResponse>(new
+                    await endpoint.Send<ValidateAddressesResponse>(new
                     {
                         Addresses = x.Instance.AddressResponses
                     }, r => r.RequestId = x.Instance.RequestId);
@@ -107,7 +108,7 @@
         public State PendingResponses { get; private set; }
         public State ResponsesRecieved { get; private set; }
 
-        public Event<IValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
+        public Event<ValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
         public Event<IValidateAddressResponse> ValidateAddressResponse { get; private set; }
     }
 }

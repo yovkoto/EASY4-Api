@@ -1,9 +1,5 @@
-﻿namespace Light.Easy.Domain.Common.Enums
+﻿namespace Light.Easy.Gateway.Domain.Address
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public enum EApiKeyType
     {
         magma = 1,
