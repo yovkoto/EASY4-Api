@@ -3,12 +3,14 @@
     using GreenPipes;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
     {
@@ -55,12 +57,12 @@
 
                 if (res.Error != null)
                 {
-                    throw new System.Exception(res.Error.ToString());
+                    throw new EasyException(ErrorCodes.Container.Cable.CableValidateAddressFailed, res.Error.ToString());
                 }
 
                 if (res.serviceAddresses == null || res.serviceAddresses.Count == 0)
                 {
-                    throw new System.Exception("Address not found");
+                    throw new EasyException(ErrorCodes.Container.Cable.CableValidateAddressFailed);
                 }
 
                 if (res.serviceAddresses.Count > 1)

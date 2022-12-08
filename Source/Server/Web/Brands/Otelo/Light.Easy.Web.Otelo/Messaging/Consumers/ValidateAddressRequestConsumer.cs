@@ -3,12 +3,14 @@
     using GreenPipes;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
     {
@@ -35,7 +37,6 @@
 
     public class ValidateAddressRequestConsumer : IConsumer<ValidateAddressRequest>
     {
-        const string MAGMA_ERR_CODE_NOT_FOUND = "205";
         const string MAGMA_ERR_CODE_CORRECTED = "204";
 
         private readonly IBrandContainerService oteloBrandService;
@@ -97,11 +98,7 @@
 
                     if (apiError != null)
                     {
-                        if (apiError.Detail.Code == MAGMA_ERR_CODE_NOT_FOUND)
-                        {
-                            throw new System.Exception("Address not found");
-                        }
-                        else if (apiError.Detail.Code == MAGMA_ERR_CODE_CORRECTED) // corrected address
+                        if (apiError.Detail.Code == MAGMA_ERR_CODE_CORRECTED) // corrected address
                         {
                             var correctedAddr = apiError.Detail.Address;
                             addrResp = new AddressResponse()
@@ -118,7 +115,7 @@
                         }
                         else
                         {
-                            throw new System.NotImplementedException();
+                            throw new EasyException(ErrorCodes.Container.Otelo.OteloValidateAddressFailed);
                         }
                     }
                 }

@@ -7,7 +7,6 @@
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
-    using System.Text;
 
     public class ActivationOrderPrintResponse : TivanoBaseResponse, IApiAfterApply, IApiResponse<ActivationOrderPrintResponseRaw>
     {
@@ -18,7 +17,7 @@
             {
                 var api = JsonConvert.DeserializeObject<ActivationOrderValidationError>(this.Result.Raw);
                 this.Data = new ActivationOrderPrintResponseRaw();
-                this.Data.AppendError(new Easy.Domain.Shared.Error.EasyException("406", api));  
+                this.Data.AppendError(new Easy.Domain.Shared.Error.EasyException("406", api));
             }
         }
     }
@@ -30,7 +29,7 @@
 
         public object Context { get; set; }
         //public string Compatibility { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public string Pdf {get;set;}
+        public string Pdf { get; set; }
 
         public void AppendError(EasyException error) => this.Error = error;
         public object GetData() => throw new NotImplementedException();
