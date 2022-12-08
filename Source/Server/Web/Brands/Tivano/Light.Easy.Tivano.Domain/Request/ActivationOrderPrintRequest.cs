@@ -5,10 +5,8 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.Domain.XMLrequests;
-    using System;
     using System.Collections.Generic;
     using System.Net;
-    using System.Text;
     using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -32,7 +30,7 @@
             // this.Url = "/validate-order/" + context.Principal.VoId;
             this.Url = "validate-order/97564551"; //for now hardcoded it does not work with 99999999 or most voids
             this.Operation = context;
-            
+
             this.SuccessCodes = new List<int>()
             {
                 (int) HttpStatusCode.OK,

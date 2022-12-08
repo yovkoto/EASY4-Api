@@ -3,12 +3,10 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Tivano.Domain.Response;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
+    using System.Threading.Tasks;
 
     public interface ITivanoService : IBrandContainerService
     {
-        AvailabilityProductsResponse GetAvailability(OperationContext context);
+        Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation);
     }
 }

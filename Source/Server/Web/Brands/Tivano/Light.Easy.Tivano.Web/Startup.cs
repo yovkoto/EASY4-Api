@@ -10,6 +10,7 @@ namespace Light.Easy.Tivano.Web
     using Light.Easy.Store.Web;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic;
+    using Light.Easy.Tivano.BusinessLogic.Abstractions;
 
     public class Startup : EasyStartupBase
     {
@@ -26,7 +27,7 @@ namespace Light.Easy.Tivano.Web
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
 
-            services.AddScoped<IBrandContainerService, TivanoBrandService>();
+            services.AddScoped<ITivanoService, TivanoBrandService>();
             services.AddScoped<IBrandApiService, BrandApiService>();
             services.AddScoped<IStoreWebService, StoreWebService>();
         }

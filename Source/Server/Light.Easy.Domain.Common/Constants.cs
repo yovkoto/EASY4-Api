@@ -108,6 +108,10 @@
                     public static string OsfSearchInEmptyInventory = "7x0600026-500";
                 }
 
+                public static class Tivano
+                {
+                }
+
                 public static class Cable
                 {
                     public static string CableValidateAddressFailed = "7x0400003-400";

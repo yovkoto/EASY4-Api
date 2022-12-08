@@ -2,13 +2,9 @@
 {
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Domain.Shared.Utils;
     using System;
     using System.Collections.Generic;
-    using System.Text;
 
     public class AvailabilityProductsResponse : TivanoBaseResponse, IApiResponse<AvailabilityResponseRaw>, IApiAfterApply
     {
@@ -16,11 +12,11 @@
 
         public void ApplyAfter(IApiRequest request)
         {
-            
+
         }
     }
 
-    public class AvailabilityResponseRaw  : IContainsError
+    public class AvailabilityResponseRaw : IContainsError
     {
         public List<ProductsWithDetail> productsWithDetails { get; set; }
 
