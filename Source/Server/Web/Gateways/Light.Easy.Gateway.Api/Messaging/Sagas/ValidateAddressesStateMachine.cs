@@ -63,6 +63,8 @@
                           break;
                       case EApiKeyType.tivano:
                       case EApiKeyType.google:
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
+                          break;
                       case EApiKeyType.dxlServiceVF:
                       default:
                           throw new NotImplementedException();

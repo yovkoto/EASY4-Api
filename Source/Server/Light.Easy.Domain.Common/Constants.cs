@@ -112,6 +112,11 @@
                 {
                 }
 
+                public static class Maps
+                {
+                    public static string MapsValidateAddressFailed = "7x0800003-400";
+                }
+
                 public static class Cable
                 {
                     public static string CableValidateAddressFailed = "7x0400003-400";
