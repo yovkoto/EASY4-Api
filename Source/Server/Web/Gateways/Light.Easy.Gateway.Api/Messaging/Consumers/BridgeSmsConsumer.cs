@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Gateway.Messaging.Consumers
+﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
@@ -12,14 +12,14 @@
     {
         private readonly ILogger<BridgeSmsConsumer> logger;
         private readonly IBridgeService bridgeService;
-        public BridgeSmsConsumer(ILogger<BridgeSmsConsumer> logger,
-            IBridgeService bridgeService)
+
+        public BridgeSmsConsumer(ILogger<BridgeSmsConsumer> logger, IBridgeService bridgeService)
         {
             this.logger = logger;
             this.bridgeService = bridgeService;
         }
 
-        public async Task Consume(ConsumeContext<IBridgeSmsRequest> context)
+        public Task Consume(ConsumeContext<IBridgeSmsRequest> context)
         {
             OperationContextTyped<Bridges> oc = new OperationContextTyped<Bridges>()
             {
@@ -30,7 +30,8 @@
                 }
             };
 
-            var resp = this.bridgeService.Send(oc);
+            _ = this.bridgeService.Send(oc);
+            return Task.CompletedTask;
         }
     }
 }
