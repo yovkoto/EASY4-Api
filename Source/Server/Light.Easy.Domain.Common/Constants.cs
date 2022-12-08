@@ -108,10 +108,16 @@
                     public static string OsfSearchInEmptyInventory = "7x0600026-500";
                 }
 
+                public static class Cable
+                {
+                    public static string CableValidateAddressFailed = "7x0400003-400";
+                }
+
                 public static class Otelo
                 {
                     public static string OteloInvalidMarket = "7x0300001-400";
                     public static string OteloInvalidIdentDate = "7x0300002-400";
+                    public static string OteloValidateAddressFailed = "7x0300003-400";
                 }
 
                 public static class Epm
