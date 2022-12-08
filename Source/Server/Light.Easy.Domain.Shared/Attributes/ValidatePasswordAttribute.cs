@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
-    using Light.Easy.Domain.Infrastructure;
     using System;
     using System.ComponentModel.DataAnnotations;
     using System.Linq;
