@@ -4,7 +4,11 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public interface IBridgeSmsResponse
+    public interface IBridgeResponse
+    {
+    }
+
+    public interface IBridgeSmsResponse : IBridgeResponse
     {
     }
 }

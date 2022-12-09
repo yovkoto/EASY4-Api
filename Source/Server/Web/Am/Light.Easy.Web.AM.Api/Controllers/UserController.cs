@@ -33,6 +33,42 @@
         }
 
         [HttpPost]
+        [Authorize(Policy = "ActivateDeactivate")]
+        public async Task<IActionResult> Activate([FromBody] UserActivationRequest model)
+        {
+            var currentUser = this.User as EasyPrincipal;
+            string _void = null;
+
+            if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
+            {
+                _void = currentUser.VoId;
+            }
+
+            this.logger.LogInformation($"Attempting to activate user: {model.Username}");
+            await this.userService.ActivateUser(model, _void);
+            this.logger.LogInformation($"Successfully activate user: {model.Username}");
+            return Ok();
+        }
+
+        [HttpPost]
+        [Authorize(Policy = "ActivateDeactivate")]
+        public async Task<IActionResult> Deactivate([FromBody] UserActivationRequest model)
+        {
+            var currentUser = this.User as EasyPrincipal;
+            string _void = null;
+
+            if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
+            {
+                _void = currentUser.VoId;
+            }
+
+            this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
+            await this.userService.DeactivateUser(model, _void);
+            this.logger.LogInformation($"Successfully deactivated user: {model.Username}");
+            return Ok();
+        }
+
+        [HttpPost]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserRequest model)

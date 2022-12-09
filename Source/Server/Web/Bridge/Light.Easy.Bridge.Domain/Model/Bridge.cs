@@ -38,7 +38,8 @@ namespace Light.Easy.Bridge.Domain.Model
 
     public class Email : BridgeBase
     {
-        public Email() { 
+        public Email()
+        {
             this.Type = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
         }
         public string Recipient { get { return this.Target; } set { this.Target = value; } }

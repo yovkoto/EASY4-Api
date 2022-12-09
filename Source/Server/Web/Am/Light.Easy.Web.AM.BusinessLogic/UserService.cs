@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -14,6 +13,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
@@ -29,15 +29,18 @@
         private readonly IUserRepository mainRepository;
         private readonly IAccountService accountService;
         private readonly ISessionService sessionService;
+        private readonly IRoleRepository roleRepository;
         private readonly IBus bus;
         public UserService(IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
+            IRoleRepository roleRepository,
             IBus bus)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
             this.sessionService = sessionService;
+            this.roleRepository = roleRepository;
             this.bus = bus;
         }
 
@@ -85,8 +88,15 @@
             }
 
             entity ??= await this.GetByUsername(model.Username);
+
+            if (entity.Status != EUserStatus.firstLogin || entity.Status != EUserStatus.active)
+            {
+                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), string.Empty);
+            }
+
             entity.Password = PasswordManager.CreateHash(model.PasswordNew);
             entity.PwChangedDate = DateTime.Now;
+            entity.Status = EUserStatus.active;
 
             await this.mainRepository.Update(entity);
             return MappingProfile.MapperInstance.Map<UserDTO>(entity);
@@ -253,12 +263,86 @@
             }
             else if (counter == 8)
             {
-                user.Status = Easy.Domain.Common.Enums.EUserStatus.blockedPw;
+                user.Status = EUserStatus.blockedPw;
                 await this.mainRepository.Update(user);
             }
         }
 
         public async Task<bool> PasswordIsRepeated(string password) =>
             await this.mainRepository.PasswordIsRepeated(PasswordManager.CreateHash(password));
+
+        public async Task ActivateUser(UserActivationRequest model, string callerVoid = null)
+        {
+            var user = await this.GetByUsername(model.Username);
+
+            if (callerVoid != null && callerVoid != model.Void)
+            {
+                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
+            }
+
+            if (user.Status == EUserStatus.firstLogin || user.Status == EUserStatus.undefined)
+            {
+                await this.LoginFirstTime(user);
+            }
+
+            else
+            {
+                user.Status = EUserStatus.active;
+                await this.AssignToRole(user, Roles.E3User);
+            }
+
+            await this.mainRepository.Update(user);
+        }
+
+        public async Task DeactivateUser(UserActivationRequest model, string callerVoid = null)
+        {
+            if (callerVoid != null && callerVoid != model.Void)
+            {
+                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
+            }
+
+            var user = await this.GetByUsername(model.Username);
+            user.Status = EUserStatus.blockedManual;
+
+            var e3Role = user.Memberships
+                .FirstOrDefault(m => m.Role.Name == Roles.E3User);
+
+            user.Memberships.Remove(e3Role);
+            await this.mainRepository.Update(user);
+        }
+
+        public async Task AssignToRole(User user, string role)
+        {
+            var roleEntity = await this.roleRepository
+                    .Query()
+                    .FirstOrDefaultAsync(r => r.Name == role);
+
+            user.Memberships.Add(new Membership
+            {
+                User = user,
+                Role = roleEntity
+            });
+        }
+
+        public async Task LoginFirstTime(User user)
+        {
+            var password = PasswordManager.GeneratePassword();
+
+            user.Password = PasswordManager.CreateHash(password);
+            user.Status = EUserStatus.firstLogin;
+
+            await this.AssignToRole(user, Roles.E3User);
+            await this.mainRepository.Update(user);
+
+            await this.bus.SendMessage(new Email
+            {
+                // Set the correct fields
+                Properties = new Dictionary<string, string>
+                {
+                    {"password", password},
+                },
+                Body = "First time login"
+            });
+        }
     }
 }

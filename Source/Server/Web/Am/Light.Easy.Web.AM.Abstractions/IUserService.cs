@@ -19,6 +19,10 @@
         Task<UserDTO> ChangeStatus(UserChangeStatusRequest model);
         Task<bool> PasswordIsRepeated(string password);
         Task SetPenalties(User user);
+        Task ActivateUser(UserActivationRequest model, string callerVoid = null);
+        Task DeactivateUser(UserActivationRequest model, string callerVoid = null);
+        Task AssignToRole(User user, string role);
+        Task LoginFirstTime(User user);
         bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid);
     }
 }

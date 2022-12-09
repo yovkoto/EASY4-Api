@@ -5,15 +5,24 @@
     using Light.Easy.Domain.Shared.Attributes;
     using System.ComponentModel.DataAnnotations;
 
-    public class UserRequest
+    public class UsernameRequest
     {
         [Required]
         public string Username { get; set; }
+    }
 
+    public class UserRequest : UsernameRequest
+    {
         [Required]
         public string Password { get; set; }
 
         public UserDetails Details { get; set; }
+    }
+
+    public class UserActivationRequest : UsernameRequest
+    {
+        [Required]
+        public string Void { get; set; }
     }
 
     public class UserChangePasswordRequest : UserRequest

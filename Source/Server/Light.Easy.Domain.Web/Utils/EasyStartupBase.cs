@@ -166,6 +166,8 @@
 
                     // TODO don`t hardcode the client id (aud) => but take it via appsettings.json
                     options.AddPolicy("SmsSenderPolicy", policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement("_ed165009d2bd4c54f03a876e251a51b69088c4b4db", Roles.Bridge.SmsSender)));
+                    options.AddPolicy("ActivateDeactivate", policy =>
+                        policy.RequireRole(Roles.PortalAdministrator, Roles.Hotline, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
                 });
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
