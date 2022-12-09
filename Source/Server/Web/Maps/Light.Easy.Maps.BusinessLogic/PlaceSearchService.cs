@@ -1,40 +1,60 @@
 ﻿namespace Light.Easy.Maps.BusinessLogic
 {
-    using Light.Easy.Maps.BusinessLogic.Models.Responses.Json;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Maps.BusinessLogic.Abstractions;
     using Light.Easy.Maps.Domain;
     using Light.Easy.Maps.Domain.Messaging;
-    using Light.Easy.Maps.Domain.Messaging.PlaceSearch;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using Newtonsoft.Json;
-    using System.Linq;
+    using Newtonsoft.Json.Linq;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public class PlaceSearchService : BaseGoogleService, Abstractions.IPlaceSearchService
+    public class PlaceSearchService : BaseGoogleService, IPlaceSearchService
     {
-        public PlaceSearchService(IOptionsMonitor<MapsSettings> settings, ILogger<PlaceSearchService> logger) : base(settings, logger)
+        private readonly IPlaceDetailsService placeDetailsService;
+
+        public PlaceSearchService(IPlaceDetailsService placeDetailsService, IOptionsMonitor<MapsSettings> settings, ILogger<PlaceSearchService> logger) : base(settings, logger)
         {
+            this.placeDetailsService = placeDetailsService;
         }
 
-        public async Task<FindPlaceResponse> FindAddress(AutocompleteRequest autocompleteRequest)
+        public async Task<List<Address>> FindAddress(AutocompleteRequest autocompleteRequest)
         {
-            string url = $"https://maps.googleapis.com/maps/api/place/findplacefromtext/json?components=country:de&fields=formatted_address&inputtype=textquery&input={autocompleteRequest.SearchedAddress}&language=de&types=geocode&key={this.mapsSettings.ApiKey}";
-            FindPlaceResponse response = new FindPlaceResponse();
+            string url = $"https://maps.googleapis.com/maps/api/place/findplacefromtext/json" +
+                $"?components=country:de" +
+                $"&inputtype=textquery" +
+                $"&input={autocompleteRequest.SearchedAddress}" +
+                $"&language=de" +
+                $"&types=geocode" +
+                $"&key={this.mapsSettings.ApiKey}";
+
             var resp = await this.httpClient.GetAsync(url);
 
             if (resp.StatusCode == System.Net.HttpStatusCode.OK)
             {
-                string jsonRaw = await resp.Content.ReadAsStringAsync();
-                FindPlaceJsonResponse auto = JsonConvert.DeserializeObject<FindPlaceJsonResponse>(jsonRaw);
-
-                if (auto.Status == "OK" && auto.Candidates != null && auto.Candidates.Count > 0)
+                JObject obj = JObject.Parse(await resp.Content.ReadAsStringAsync());
+                var candidates = obj["candidates"] as JArray;
+                if ((string)obj["status"] == "OK" && candidates != null && candidates.HasValues)
                 {
-                    response.IsFound = true;
-                    response.FormattedAddresses = auto.Candidates.Select(x => x.formatted_address).ToArray();
+                    var addresses = new List<Address>(candidates.Count);
+
+                    foreach (var item in candidates)
+                    {
+                        if (item["place_id"] != null)
+                        {
+                            Address addr = await this.placeDetailsService.FindDetails((string)item["place_id"]);
+                            if (addr != null)
+                            {
+                                addresses.Add(addr);
+                            }
+                        }
+                    }
+                    return addresses.Count > 0 ? addresses : null;
                 }
             }
 
-            return response;
+            return null;
         }
     }
 }

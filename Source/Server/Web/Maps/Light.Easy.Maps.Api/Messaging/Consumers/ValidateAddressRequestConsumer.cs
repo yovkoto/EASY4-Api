@@ -46,7 +46,7 @@
 
         public async Task Consume(ConsumeContext<ValidateAddressRequest> context)
         {
-            AddressResponse addrResp = null;
+            AddressResponse addrResp;
             try
             {
                 var reqAddress = context.Message.Address;
@@ -56,56 +56,31 @@
                     SearchedAddress = $"{reqAddress.Street} {reqAddress.Nr}{reqAddress.Nre}, {reqAddress.Zip} {reqAddress.City}"
                 });
 
-                if (!res.IsFound)
+                if (res == null)
                 {
                     throw new EasyException(ErrorCodes.Container.Maps.MapsValidateAddressFailed, "Address not found");
                 }
 
-                if (res.FormattedAddresses == null || res.FormattedAddresses.Length == 0)
+                if (res.Count > 1)
                 {
-                    throw new EasyException(ErrorCodes.Container.Maps.MapsValidateAddressFailed);
-                }
-
-                if (res.FormattedAddresses.Length > 1)
-                {
-                    var childs = new List<Address>(res.FormattedAddresses.Length);
-                    for (int i = 0; i < res.FormattedAddresses.Length; i++)
-                    {
-                        string[] splitted = res.FormattedAddresses[i].Split(new char[] { ' ' });
-                        childs.Add(new AddressResponse()
-                        {
-                            // TODO: map the addr response from Google
-                            City = splitted[0],
-                            Zip = splitted[1],
-                            Street = splitted[1],
-                            Nr = splitted[1],
-                            Nre = splitted[1],
-                            District = splitted[1],
-                            Id = splitted[1],
-                        });
-                    }
-                    addrResp = new AddressResponse() { Childs = childs };
+                    addrResp = new AddressResponse() { Childs = res };
                 }
                 else
                 {
-                    string[] splitted = res.FormattedAddresses[0].Split(new char[] { ' ' });
                     addrResp = new AddressResponse()
                     {
-                        // TODO: map the addr response from Google
-                        City = splitted[0],
-                        Zip = splitted[1],
-                        //Street = res.serviceAddresses[0].Street,
-                        //Nr = res.serviceAddresses[0].HouseNumber,
-                        //Nre = res.serviceAddresses[0].HouseNumberExtra,
-                        //District = res.serviceAddresses[0].District,
-                        //Id = res.serviceAddresses[0].addressId,
+                        City = res[0].City,
+                        Zip = res[0].Zip,
+                        Street = res[0].Street,
+                        Nr = res[0].Nr,
                     };
 
                     var addrReq = context.Message.Address;
 
-                    if (addrReq.City != addrResp.City || addrReq.Zip != addrResp.Zip
+                    if (addrReq.City != addrResp.City
+                        || addrReq.Zip != addrResp.Zip
                         || addrReq.Street != addrResp.Street
-                        || addrReq.HouseNumber != $"{addrResp.HouseNumber}{addrResp.HouseNumberExtra}")
+                        || addrReq.Nr != addrResp.Nr)
                     {
                         addrResp.IsCorrected = true;
                     }

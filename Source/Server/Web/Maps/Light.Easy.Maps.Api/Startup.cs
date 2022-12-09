@@ -22,7 +22,8 @@ namespace Light.Easy.Maps.Api
                 .Configure<MapsSettings>(this.configuration.GetSection(nameof(MapsSettings)))
                 .AddScoped<IGeocodeService, GeocodeService>()
                 .AddScoped<IAutocompleteService, AutocompleteService>()
-                .AddScoped<IPlaceSearchService, PlaceSearchService>();
+                .AddScoped<IPlaceSearchService, PlaceSearchService>()
+                .AddScoped<IPlaceDetailsService, PlaceDetailsService>();
 
             //services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             /*

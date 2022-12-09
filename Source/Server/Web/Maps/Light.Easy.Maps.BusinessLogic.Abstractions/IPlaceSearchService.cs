@@ -1,11 +1,12 @@
 ﻿namespace Light.Easy.Maps.BusinessLogic.Abstractions
 {
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Maps.Domain.Messaging;
-    using Light.Easy.Maps.Domain.Messaging.PlaceSearch;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface IPlaceSearchService
     {
-        Task<FindPlaceResponse> FindAddress(AutocompleteRequest autocompleteRequest);
+        Task<List<Address>> FindAddress(AutocompleteRequest autocompleteRequest);
     }
 }
