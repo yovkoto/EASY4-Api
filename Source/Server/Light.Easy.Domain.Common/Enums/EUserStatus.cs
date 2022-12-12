@@ -10,7 +10,7 @@
         active = 2,
         inactive = 3,
         blockedPw = 4,
-        //blockedInactive = 5,
+        blockedManual = 5,
         resetPassword = 6,
         blockedFraud = 7,
         firstLogin = 8,

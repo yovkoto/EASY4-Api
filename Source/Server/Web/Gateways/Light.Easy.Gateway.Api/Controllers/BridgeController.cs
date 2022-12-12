@@ -3,10 +3,13 @@
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Security;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Linq;
     using System.Threading.Tasks;
+    using System;
+    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
@@ -14,10 +17,12 @@
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;
-
-        public BridgeController(IBridgeService bridgeService)
+        private readonly IBus bus;
+        public BridgeController(IBridgeService bridgeService,
+            IBus bus)
         {
             this.bridgeService = bridgeService;
+            this.bus = bus;
         }
 
         [HttpPost("[action]")]
@@ -38,25 +43,44 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Sms(Sms message)
         {
-            OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
-            {
-                Principal = EasyPrincipal.FromContext(HttpContext),
-                Model = new Bridges()
-                {
-                    Messages = new System.Collections.Generic.List<object>() { message }
-                }
-            };
+            var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
 
-            var resp = this.bridgeService.Send(context);
-
-            if (resp.Count() == 1)
+            using (var request = client.Create(new
             {
-                if (resp.First().Error)
+                CorrelationId = Guid.NewGuid(),
+                Model = new List<Sms> { message }
+            }))
+            {
+                var response = await request.GetResponse<IBridgeSmsResponse>();
+
+                if (response.Message.Response.Count() == 1)
                 {
-                    return StatusCode(resp.First().Status, resp.First());
+                    if (response.Message.Response.First().Error)
+                    {
+                        return StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
+                    }
                 }
+                return Ok(response.Message.Response);
             }
-            return Ok(resp);
+            //OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
+            //{
+            //    Principal = EasyPrincipal.FromContext(HttpContext),
+            //    Model = new Bridges()
+            //    {
+            //        Messages = new System.Collections.Generic.List<object>() { message }
+            //    }
+            //};
+
+            //var resp = this.bridgeService.Send(context);
+
+            //if (resp.Count() == 1)
+            //{
+            //    if (resp.First().Error)
+            //    {
+            //        return StatusCode(resp.First().Status, resp.First());
+            //    }
+            //}
+            //return Ok(resp);
         }
 
         [HttpPost("[action]")]

@@ -187,6 +187,17 @@
             }
         }
 
+        public static class Properties
+        {
+            public const string Msisdn = "msisdn";
+
+            public const string Username = "username";
+
+            public const string Password = "password";
+
+            public const string Void = "void";
+        }
+
         public static class BrandKeys
         {
             public const string Vodafone = "vf";
