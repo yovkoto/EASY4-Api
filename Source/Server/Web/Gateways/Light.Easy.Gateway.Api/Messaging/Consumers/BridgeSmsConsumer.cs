@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
+﻿namespace Light.Easy.Web.Gateway.Messaging.Consumers
 {
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
@@ -7,31 +7,76 @@
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
     using System.Linq;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Web.AM.Domain.Messages;
+    using System;
+    using Light.Easy.Domain.Common;
 
     public class BridgeSmsConsumer : IConsumer<IBridgeSmsRequest>
     {
         private readonly ILogger<BridgeSmsConsumer> logger;
         private readonly IBridgeService bridgeService;
-
-        public BridgeSmsConsumer(ILogger<BridgeSmsConsumer> logger, IBridgeService bridgeService)
+        private readonly IBus bus;
+        public BridgeSmsConsumer(ILogger<BridgeSmsConsumer> logger,
+            IBridgeService bridgeService,
+            IBus bus)
         {
             this.logger = logger;
             this.bridgeService = bridgeService;
+            this.bus = bus;
         }
 
-        public Task Consume(ConsumeContext<IBridgeSmsRequest> context)
+        public async Task Consume(ConsumeContext<IBridgeSmsRequest> context)
         {
             OperationContextTyped<Bridges> oc = new OperationContextTyped<Bridges>()
             {
                 //Principal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization),
                 Model = new Bridges()
                 {
-                    Messages = new System.Collections.Generic.List<object>() { context.Message.Model.First() }
+                    Messages = new System.Collections.Generic.List<object>() { await this.Prepare(context.Message.Model.First()) }
                 }
             };
 
-            _ = this.bridgeService.Send(oc);
-            return Task.CompletedTask;
+            var resp = this.bridgeService.Send(oc);
+
+            await context.RespondAsync<IBridgeSmsResponse>(new
+            {
+                CorrelationId = context.CorrelationId,
+                Response = resp
+            });
+        }
+
+        public async Task<Sms> Prepare(Sms message)
+        {
+            if (message.Properties != null)
+            {
+                var user = message.Properties.Where(x => x.Key == Constants.Properties.Username).FirstOrDefault();
+
+                if (user.Key != null && user.Value.Length > 8 && message.Body != null && message.Body.IndexOf("[[") > 0)
+                {
+                    var a = await this.GetAccount(user.Value.Substring(0, 8));
+
+                    message.Body = message.Body.Replace("[[account.name]]", a.Name);
+                }
+            }
+
+            return message;
+        }
+
+        async Task<AccountDTO> GetAccount(string id)
+        {
+            var client = this.bus.CreateRequestClient<IAccountGetRequest>();
+
+            using (var request = client.Create(new
+            {
+                CorrelationId = Guid.NewGuid(),
+                Void = id
+            }))
+            {
+                var response = await request.GetResponse<IAccountGetResponse>();
+
+                return response.Message.Account;
+            }
         }
     }
 }

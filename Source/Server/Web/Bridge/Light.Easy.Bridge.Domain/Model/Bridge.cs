@@ -16,6 +16,8 @@ namespace Light.Easy.Bridge.Domain.Model
 
         public string Body { get; set; }
 
+        public Dictionary<string, string> Properties { get; set; }
+
         public int Type { get; protected set; } = (int)Light.Easy.Domain.Common.Enums.EComType.EMail;
     }
 
@@ -45,7 +47,7 @@ namespace Light.Easy.Bridge.Domain.Model
         public string Recipient { get { return this.Target; } set { this.Target = value; } }
         public string Subject { get; set; }
         public string Template { get; set; }
-        public Dictionary<string, string> Properties { get; set; }
+        
     }
 
     public class EmailBridge : Email
