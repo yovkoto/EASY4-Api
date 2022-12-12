@@ -3,30 +3,26 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
+    using Light.Easy.Tivano.BusinessLogic.Abstractions;
     using Light.Easy.Tivano.Domain.Request;
     using Light.Easy.Tivano.Domain.Response;
     using Microsoft.Extensions.Logging;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
     using System.Threading.Tasks;
 
-    public class TivanoBrandService : BaseService, IBrandContainerService
+    public class TivanoBrandService : BaseService, ITivanoService
     {
         private readonly IBrandApiService brandApiService;
         private readonly IStoreWebService storeWebService;
-        private readonly ILogger<TivanoBrandService> logger;
+        private readonly ILogger logger;
 
-        public TivanoBrandService(IBrandApiService brandApiService,
-         IStoreWebService storeWebService,
-         ILogger<TivanoBrandService> logger)
+        public TivanoBrandService(IBrandApiService brandApiService, IStoreWebService storeWebService, ILogger<TivanoBrandService> logger)
         {
+            this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
             this.logger = logger;
-            this.brandApiService = brandApiService;
         }
 
         public async Task<AvailabilityResponseRaw> GetAvailabilityAsync(OperationContext operation)

@@ -5,7 +5,6 @@
     using Light.Easy.Models.DTO.Booking;
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Xml.Serialization;
 
     [Serializable()]
@@ -50,13 +49,13 @@
             activationOrderPrintRequest.Product = new Product();
             activationOrderPrintRequest.Product.Id = process.Orders[0].Selection.Children[0].Id;
             activationOrderPrintRequest.Product.option = new List<Option>();
-            activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });      
+            activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Id, Id = "Hardware.Modem" });
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = process.Orders[0].Selection.Children[0].Children[0].Children[0].Id, Id = "Phone.Extra" });
-           
+
 
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = "BE-DSL", Id = "Bereitstellung" });
             activationOrderPrintRequest.Product.option.Add(new Option() { Value = "KomfortanschlussFritzBox", Id = "Phone.Anschluss" });
-         
+
             activationOrderPrintRequest.Customer = new Customer();
             activationOrderPrintRequest.Customer.Nationality = "Deutschland"; //process.Customer.Ident.Nationality; fix the value from easy3 based on DEU key in xml countries
             activationOrderPrintRequest.Customer.CustomerType = "private"; //check where do we have it
@@ -65,8 +64,8 @@
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0"+process.Customer.MobilePhone.prefix; //fix this
-            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number; 
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0" + process.Customer.MobilePhone.prefix; //fix this
+            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number;
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();
@@ -211,7 +210,7 @@
     public class Marketing
     {
         [XmlElement("allow-data-usage")]
-        public  string AllowDataUsage { get; set; }
+        public string AllowDataUsage { get; set; }
 
         [XmlElement("allow-contact-phone")]
         public string AllowContactPhone { get; set; }

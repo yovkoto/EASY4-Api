@@ -3,12 +3,14 @@
     using GreenPipes;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
     {
@@ -55,12 +57,12 @@
 
                 if (res.Error != null)
                 {
-                    throw new System.Exception(res.Error.ToString());
+                    throw new EasyException(ErrorCodes.Container.Cable.CableValidateAddressFailed, res.Error.ToString());
                 }
 
                 if (res.serviceAddresses == null || res.serviceAddresses.Count == 0)
                 {
-                    throw new System.Exception("Address not found");
+                    throw new EasyException(ErrorCodes.Container.Cable.CableValidateAddressFailed);
                 }
 
                 if (res.serviceAddresses.Count > 1)
@@ -73,8 +75,6 @@
                             City = res.serviceAddresses[i].City,
                             Zip = res.serviceAddresses[i].Zipcode,
                             Street = res.serviceAddresses[i].Street,
-                            HouseNumber = res.serviceAddresses[i].HouseNumber,
-                            HouseNumberExtra = res.serviceAddresses[i].HouseNumberExtra,
                             Nr = res.serviceAddresses[i].HouseNumber,
                             Nre = res.serviceAddresses[i].HouseNumberExtra,
                             District = res.serviceAddresses[i].District,
@@ -90,8 +90,6 @@
                         City = res.serviceAddresses[0].City,
                         Zip = res.serviceAddresses[0].Zipcode,
                         Street = res.serviceAddresses[0].Street,
-                        HouseNumber = res.serviceAddresses[0].HouseNumber,
-                        HouseNumberExtra = res.serviceAddresses[0].HouseNumberExtra,
                         Nr = res.serviceAddresses[0].HouseNumber,
                         Nre = res.serviceAddresses[0].HouseNumberExtra,
                         District = res.serviceAddresses[0].District,
@@ -102,7 +100,8 @@
 
                     if (addrReq.City != addrResp.City || addrReq.Zip != addrResp.Zip
                         || addrReq.Street != addrResp.Street
-                        || addrReq.HouseNumber != $"{addrResp.HouseNumber}{addrResp.HouseNumberExtra}")
+                        || addrReq.Nr != addrResp.Nr
+                        || addrReq.Nre != addrResp.Nre)
                     {
                         addrResp.IsCorrected = true;
                     }

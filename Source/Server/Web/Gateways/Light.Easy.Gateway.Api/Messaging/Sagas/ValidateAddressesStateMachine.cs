@@ -58,11 +58,13 @@
                       case EApiKeyType.magma:
                           endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
                           break;
+                      case EApiKeyType.tivano: // kp - tilman: tivano -> will reuse validate address from cable
                       case EApiKeyType.papi:
                           endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
                           break;
-                      case EApiKeyType.tivano:
                       case EApiKeyType.google:
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
+                          break;
                       case EApiKeyType.dxlServiceVF:
                       default:
                           throw new NotImplementedException();

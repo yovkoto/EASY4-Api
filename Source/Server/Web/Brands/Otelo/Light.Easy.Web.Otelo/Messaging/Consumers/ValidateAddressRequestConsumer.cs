@@ -3,20 +3,20 @@
     using GreenPipes;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System.Collections.Generic;
-    using System.Linq;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
     {
         const int RetryCount = 3;
         const int RetryInterval = 3_000;
-        const int ThreadsCount = 4;
+        const int ThreadsCount = 3;
 
         public ValidateAddressRequestConsumerDefinition()
         {
@@ -37,6 +37,8 @@
 
     public class ValidateAddressRequestConsumer : IConsumer<ValidateAddressRequest>
     {
+        const string MAGMA_ERR_CODE_CORRECTED = "204";
+
         private readonly IBrandContainerService oteloBrandService;
 
         public ValidateAddressRequestConsumer(IBrandContainerService oteloBrandService)
@@ -46,7 +48,7 @@
 
         public async Task Consume(ConsumeContext<ValidateAddressRequest> context)
         {
-            AddressResponse addrResp;
+            AddressResponse addrResp = null;
             try
             {
                 var addrReq = context.Message.Address;
@@ -76,32 +78,46 @@
                 };
                 var res = await ((OteloBrandService)this.oteloBrandService).ValidateAddressAsync(oc);
 
-                if (res == null || res.AddressModel == null)
+                if (res == null) // its valid address with no correction
                 {
-                    throw new System.Exception("Address not found");
+                    addrResp = new AddressResponse()
+                    {
+                        City = addrReq.City,
+                        Zip = addrReq.Zip,
+                        Street = addrReq.Street,
+                        Nr = addrReq.Nr,
+                        HouseNumber = addrReq.Nr,
+                        Nre = addrReq.Nre,
+                        HouseNumberExtra = addrReq.Nre
+                    };
                 }
-
-                if (res.Error != null)
+                else if (res.Error != null
+                    && res.Error.ApiError != null)
                 {
-                    throw new System.Exception(res.Error.ToString());
-                }
+                    var apiError = res.Error.ApiError as Domain.Api.ApiErrorOtelo;
 
-                addrResp = new AddressResponse()
-                {
-                    City = res.AddressModel.City,
-                    Zip = res.AddressModel.Zip,
-                    Street = res.AddressModel.Street,
-                    HouseNumber = res.AddressModel.Nr,
-                    HouseNumberExtra = res.AddressModel.Supplement,
-                    Nr = res.AddressModel.Nr,
-                    Nre = res.AddressModel.Supplement
-                };
-
-                if (addrReq.City != addrResp.City || addrReq.Zip != addrResp.Zip
-                    || addrReq.Street != addrResp.Street
-                    || addrReq.HouseNumber != $"{addrResp.HouseNumber}{addrResp.HouseNumberExtra}")
-                {
-                    addrResp.IsCorrected = true;
+                    if (apiError != null)
+                    {
+                        if (apiError.Detail.Code == MAGMA_ERR_CODE_CORRECTED) // corrected address
+                        {
+                            var correctedAddr = apiError.Detail.Address;
+                            addrResp = new AddressResponse()
+                            {
+                                City = correctedAddr.City,
+                                Zip = correctedAddr.Zip,
+                                Street = correctedAddr.Street,
+                                HouseNumber = correctedAddr.Nr,
+                                HouseNumberExtra = correctedAddr.Supplement,
+                                Nr = correctedAddr.Nr,
+                                Nre = correctedAddr.Supplement,
+                                IsCorrected = true
+                            };
+                        }
+                        else
+                        {
+                            throw new EasyException(ErrorCodes.Container.Otelo.OteloValidateAddressFailed);
+                        }
+                    }
                 }
             }
             catch (System.Exception ex)
