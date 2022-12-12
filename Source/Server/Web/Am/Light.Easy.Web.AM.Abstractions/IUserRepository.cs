@@ -8,5 +8,6 @@
     {
         Task SaveUserPasswordHistory(User user);
         Task<bool> PasswordIsRepeated(string passwordHash);
+        Task<User> AddFirstLogin(string username, string _void, string firstName, string email, string mobile);
     }
 }

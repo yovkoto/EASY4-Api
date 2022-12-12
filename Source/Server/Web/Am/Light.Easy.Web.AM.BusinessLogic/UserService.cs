@@ -17,6 +17,7 @@
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
+    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -30,17 +31,20 @@
         private readonly IAccountService accountService;
         private readonly ISessionService sessionService;
         private readonly IRoleRepository roleRepository;
+        private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
         public UserService(IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
             IRoleRepository roleRepository,
+            IMembershipRepository membershipRepository,
             IBus bus)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
             this.sessionService = sessionService;
             this.roleRepository = roleRepository;
+            this.membershipRepository = membershipRepository;
             this.bus = bus;
         }
 
@@ -273,16 +277,21 @@
 
         public async Task ActivateUser(UserActivationRequest model, string callerVoid = null)
         {
-            var user = await this.GetByUsername(model.Username);
-
             if (callerVoid != null && callerVoid != model.Void)
             {
                 throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
             }
 
+            var user = model.Username != null ? await this.GetByUsername(model.Username) : await this.Add(model.Void, model.UserInfo);
+
             if (user.Status == EUserStatus.firstLogin || user.Status == EUserStatus.undefined)
             {
                 await this.LoginFirstTime(user);
+            }
+
+            else if (user.Status == EUserStatus.active)
+            {
+                return;
             }
 
             else
@@ -294,7 +303,7 @@
             await this.mainRepository.Update(user);
         }
 
-        public async Task DeactivateUser(UserActivationRequest model, string callerVoid = null)
+        public async Task DeactivateUser(UserDeactivationRequest model, string callerVoid = null)
         {
             if (callerVoid != null && callerVoid != model.Void)
             {
@@ -302,25 +311,38 @@
             }
 
             var user = await this.GetByUsername(model.Username);
+            if (user.Status == EUserStatus.blockedManual)
+            {
+                return;
+            }
+
             user.Status = EUserStatus.blockedManual;
 
-            var e3Role = user.Memberships
-                .FirstOrDefault(m => m.Role.Name == Roles.E3User);
-
-            user.Memberships.Remove(e3Role);
+            await this.UnassignFromRole(user, Roles.E3User);
             await this.mainRepository.Update(user);
         }
 
+        // Unassignes user from a role but does not save changes in the database. Use in combination with db.SaveChanges
+        public async Task UnassignFromRole(User user, string role)
+        {
+            var membership = user.Memberships
+                .FirstOrDefault(m => m.Role.Name == role);
+
+            user.Memberships.Remove(membership);
+            await this.membershipRepository.Remove(membership);
+        }
+
+        // Assignes user to a role but does not save changes in the database. Use in combination with db.SaveChanges
         public async Task AssignToRole(User user, string role)
         {
             var roleEntity = await this.roleRepository
                     .Query()
                     .FirstOrDefaultAsync(r => r.Name == role);
 
-            user.Memberships.Add(new Membership
+            await this.membershipRepository.Add(new Membership
             {
-                User = user,
-                Role = roleEntity
+                UserId = user.Id,
+                RoleId = roleEntity.Id,
             });
         }
 
@@ -331,18 +353,72 @@
             user.Password = PasswordManager.CreateHash(password);
             user.Status = EUserStatus.firstLogin;
 
-            await this.AssignToRole(user, Roles.E3User);
+            var e3RoleAssigned = await this.membershipRepository
+                .Query()
+                .Include(m => m.Role)
+                .AnyAsync(m => m.UserId == user.Id && m.Role.Name == Roles.E3User);
+
+            if (!e3RoleAssigned)
+            {
+                await this.AssignToRole(user, Roles.E3User);
+            }
+
             await this.mainRepository.Update(user);
 
             await this.bus.SendMessage(new Email
             {
-                // Set the correct fields
                 Properties = new Dictionary<string, string>
                 {
-                    {"password", password},
+                    { "Firstname", user.Firstname },
+                    { "Username", user.Username},
+                    { "Password", password },
+                    { "Link", Links.Prod }
                 },
-                Body = "First time login"
+                Template = TemplateNames.Welcome,
+                Target = user.Email,
+                Subject = EmailSubjects.Welcome,
             });
+        }
+
+        public async Task<User> Add(string _void, UserRequiredFieldsRequest model)
+        {
+            if (model == null)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Please fill up all the required fields to create a user");
+            }
+
+            var usernames = await this.mainRepository
+                .Query()
+                .Where(u => u.Void == _void)
+                .Select(u => u.Username)
+                .ToListAsync();
+
+            var usernameSuffixesSplitted = new List<int>();
+
+            foreach (var username in usernames)
+            {
+                var splitted = username.Split('-');
+                if (splitted.Length > 1 && int.TryParse(splitted[1], out int res))
+                {
+                    usernameSuffixesSplitted.Add(res);
+                }
+            }
+
+            var lastUsernameSuffix = usernameSuffixesSplitted
+                .OrderByDescending(u => u)
+                .FirstOrDefault();
+
+            var newSuffix = (lastUsernameSuffix + 1).ToString();
+            var newSuffixInitLength = newSuffix.Length;
+
+            for (int i = 0; i < 3 - newSuffixInitLength; i++)
+            {
+                newSuffix = newSuffix.Insert(0, "0");
+            }
+
+            var finalUsername = $"{_void}-{newSuffix}";
+
+            return await this.mainRepository.AddFirstLogin(finalUsername, _void, model.FirstName, model.Email, model.Mobile);
         }
     }
 }

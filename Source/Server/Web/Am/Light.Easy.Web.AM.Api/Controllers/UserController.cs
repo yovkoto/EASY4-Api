@@ -32,11 +32,16 @@
             this.userTanService = userTanService;
         }
 
+        // If no username is provided in the request we just create a new user using the info in UserInfo property
+        // and auto-generated username and password (first login)
+
+        // If username is provided we do not have to provide the UserInfo field and in this case we just search for the
+        // user with the correct username and activate their account
         [HttpPost]
         [Authorize(Policy = "ActivateDeactivate")]
         public async Task<IActionResult> Activate([FromBody] UserActivationRequest model)
         {
-            var currentUser = this.User as EasyPrincipal;
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
             string _void = null;
 
             if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
@@ -46,15 +51,15 @@
 
             this.logger.LogInformation($"Attempting to activate user: {model.Username}");
             await this.userService.ActivateUser(model, _void);
-            this.logger.LogInformation($"Successfully activate user: {model.Username}");
+            this.logger.LogInformation($"Successfully activated user: {model.Username}");
             return Ok();
         }
 
         [HttpPost]
         [Authorize(Policy = "ActivateDeactivate")]
-        public async Task<IActionResult> Deactivate([FromBody] UserActivationRequest model)
+        public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
         {
-            var currentUser = this.User as EasyPrincipal;
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
             string _void = null;
 
             if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))

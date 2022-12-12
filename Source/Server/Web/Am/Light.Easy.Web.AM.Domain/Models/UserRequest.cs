@@ -19,7 +19,17 @@
         public UserDetails Details { get; set; }
     }
 
-    public class UserActivationRequest : UsernameRequest
+    public class UserActivationRequest
+    {
+        public string Username { get; set; }
+
+        [Required]
+        public string Void { get; set; }
+
+        public UserRequiredFieldsRequest UserInfo { get; set; }
+    }
+
+    public class UserDeactivationRequest : UsernameRequest
     {
         [Required]
         public string Void { get; set; }
@@ -38,5 +48,17 @@
     public class UserChangeStatusRequest : UserRequest
     {
         public int StatusId { get; set; }
+    }
+
+    public class UserRequiredFieldsRequest
+    {
+        [Required]
+        public string FirstName { get; set; }
+
+        [Required]
+        public string Email { get; set; }
+
+        [Required]
+        public string Mobile { get; set; }
     }
 }

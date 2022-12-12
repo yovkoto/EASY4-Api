@@ -5,6 +5,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
@@ -33,5 +34,25 @@
             var context = this.dbContext as AmDbContext;
             return await context.UserPasswordHistory.AnyAsync(h => h.Password == passwordHash);
         }
+
+        public async Task<User> AddFirstLogin(string username, string _void, string firstName, string email, string mobile)
+        {
+            var user = this.dbContext.Add(new User
+            {
+                Username = username,
+                Firstname = firstName,
+                Void = _void,
+                Email = email,
+                Mobile = mobile,
+                Status = Easy.Domain.Common.Enums.EUserStatus.firstLogin,
+                PositionId = 2,
+                SalutationId = 0,
+                Memberships = new List<Membership>()
+            });
+
+            await this.dbContext.SaveChangesAsync();
+            return user.Entity;
+        }
+
     }
 }
