@@ -100,7 +100,8 @@
 
                     if (addrReq.City != addrResp.City || addrReq.Zip != addrResp.Zip
                         || addrReq.Street != addrResp.Street
-                        || addrReq.HouseNumber != $"{addrResp.HouseNumber}{addrResp.HouseNumberExtra}")
+                        || addrReq.Nr != addrResp.Nr
+                        || addrReq.Nre != addrResp.Nre)
                     {
                         addrResp.IsCorrected = true;
                     }
