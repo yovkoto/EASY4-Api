@@ -38,7 +38,7 @@
     }
 
     public class UserDetails
-    { 
+    {
         public string Ip { get; set; }
 
         public string Browser { get; set; }

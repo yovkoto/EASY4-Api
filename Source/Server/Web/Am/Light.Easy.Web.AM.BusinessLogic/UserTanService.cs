@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using MassTransit;
     using System;
     using System.Collections.Generic;
@@ -73,8 +74,8 @@
             }
 
             await this.mainRepository.Add(t);
-
-            await this.SendSms(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
+            await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
+            //await this.SendSms(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
         }
@@ -99,18 +100,18 @@
             return model;
         }
 
-        public async Task SendSms(Sms message)
-        {
-            var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
+        //public async Task SendSms(Sms message)
+        //{
+        //    var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
 
-            using (var request = client.Create(new
-            {
-                CorrelationId = Guid.NewGuid(),
-                Model = new List<Sms> { message }
-            }))
-            {
-                var response = await request.GetResponse<IBridgeSmsResponse>();
-            }
-        }
+        //    using (var request = client.Create(new
+        //    {
+        //        CorrelationId = Guid.NewGuid(),
+        //        Model = new List<Sms> { message }
+        //    }))
+        //    {
+        //        var response = await request.GetResponse<IBridgeSmsResponse>();
+        //    }
+        //}
     }
 }

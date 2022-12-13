@@ -87,5 +87,11 @@
             pbkdf2.IterationCount = iterations;
             return pbkdf2.GetBytes(outputBytes);
         }
+
+        public static string GeneratePassword() =>
+            KeyGenerator.GetUniqueKey(1, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+                                       + KeyGenerator.GetUniqueKey(1, "0123456789")
+                                       + KeyGenerator.GetUniqueKey(1, ".-_")
+                                       + KeyGenerator.GetUniqueKey(8, "abcdefghijklmnopqrstuvwxyz0123456789");
     }
 }

@@ -9,10 +9,15 @@
             var model = context.model;
             this.Operation = context;
             this.Url = $"/serviceaddresses?zipcode={model.Zip}&street={model.Street}&houseNumber={model.Nr}&city={model.City}";
-            if (model.Nre != null)
+            if (!string.IsNullOrEmpty(model.Nre))
             {
                 //https://lightds.atlassian.net/browse/EO-1177
                 this.Url = this.Url + "&houseNumberExtra=" + model.Nre;
+            }
+
+            if (!string.IsNullOrEmpty(model.District))
+            {
+                this.Url = this.Url + "&district=" + model.District;
             }
         }
     }

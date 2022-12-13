@@ -308,5 +308,20 @@
                 public static string Debit = "PUA";
             }
         }
+
+        public static class Links
+        {
+            public static string Prod = "www.vf-easy.de";
+        }
+
+        public static class EmailSubjects
+        {
+            public static string Welcome = "Ihre VF-EASY Händlerportal Aktivierung";
+        }
+
+        public static class TemplateNames
+        {
+            public static string Welcome = "Welcome";
+        }
     }
 }

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -14,9 +13,11 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
+    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -29,15 +30,21 @@
         private readonly IUserRepository mainRepository;
         private readonly IAccountService accountService;
         private readonly ISessionService sessionService;
+        private readonly IRoleRepository roleRepository;
+        private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
         public UserService(IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
+            IRoleRepository roleRepository,
+            IMembershipRepository membershipRepository,
             IBus bus)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
             this.sessionService = sessionService;
+            this.roleRepository = roleRepository;
+            this.membershipRepository = membershipRepository;
             this.bus = bus;
         }
 
@@ -85,8 +92,15 @@
             }
 
             entity ??= await this.GetByUsername(model.Username);
+
+            if (entity.Status != EUserStatus.firstLogin || entity.Status != EUserStatus.active)
+            {
+                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), string.Empty);
+            }
+
             entity.Password = PasswordManager.CreateHash(model.PasswordNew);
             entity.PwChangedDate = DateTime.Now;
+            entity.Status = EUserStatus.active;
 
             await this.mainRepository.Update(entity);
             return MappingProfile.MapperInstance.Map<UserDTO>(entity);
@@ -253,12 +267,158 @@
             }
             else if (counter == 8)
             {
-                user.Status = Easy.Domain.Common.Enums.EUserStatus.blockedPw;
+                user.Status = EUserStatus.blockedPw;
                 await this.mainRepository.Update(user);
             }
         }
 
         public async Task<bool> PasswordIsRepeated(string password) =>
             await this.mainRepository.PasswordIsRepeated(PasswordManager.CreateHash(password));
+
+        public async Task ActivateUser(UserActivationRequest model, string callerVoid = null)
+        {
+            if (callerVoid != null && callerVoid != model.Void)
+            {
+                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
+            }
+
+            var user = model.Username != null ? await this.GetByUsername(model.Username) : await this.Add(model.Void, model.UserInfo);
+
+            if (user.Status == EUserStatus.firstLogin || user.Status == EUserStatus.undefined)
+            {
+                await this.LoginFirstTime(user);
+            }
+
+            else if (user.Status == EUserStatus.active)
+            {
+                return;
+            }
+
+            else
+            {
+                user.Status = EUserStatus.active;
+                await this.AssignToRole(user, Roles.E3User);
+            }
+
+            await this.mainRepository.Update(user);
+        }
+
+        public async Task DeactivateUser(UserDeactivationRequest model, string callerVoid = null)
+        {
+            if (callerVoid != null && callerVoid != model.Void)
+            {
+                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
+            }
+
+            var user = await this.GetByUsername(model.Username);
+            if (user.Status == EUserStatus.blockedManual)
+            {
+                return;
+            }
+
+            user.Status = EUserStatus.blockedManual;
+
+            await this.UnassignFromRole(user, Roles.E3User);
+            await this.mainRepository.Update(user);
+        }
+
+        // Unassignes user from a role but does not save changes in the database. Use in combination with db.SaveChanges
+        public async Task UnassignFromRole(User user, string role)
+        {
+            var membership = user.Memberships
+                .FirstOrDefault(m => m.Role.Name == role);
+
+            user.Memberships.Remove(membership);
+            await this.membershipRepository.Remove(membership);
+        }
+
+        // Assignes user to a role but does not save changes in the database. Use in combination with db.SaveChanges
+        public async Task AssignToRole(User user, string role)
+        {
+            var roleEntity = await this.roleRepository
+                    .Query()
+                    .FirstOrDefaultAsync(r => r.Name == role);
+
+            await this.membershipRepository.Add(new Membership
+            {
+                UserId = user.Id,
+                RoleId = roleEntity.Id,
+            });
+        }
+
+        public async Task LoginFirstTime(User user)
+        {
+            var password = PasswordManager.GeneratePassword();
+
+            user.Password = PasswordManager.CreateHash(password);
+            user.Status = EUserStatus.firstLogin;
+
+            var e3RoleAssigned = await this.membershipRepository
+                .Query()
+                .Include(m => m.Role)
+                .AnyAsync(m => m.UserId == user.Id && m.Role.Name == Roles.E3User);
+
+            if (!e3RoleAssigned)
+            {
+                await this.AssignToRole(user, Roles.E3User);
+            }
+
+            await this.mainRepository.Update(user);
+
+            await this.bus.SendMessage(new Email
+            {
+                Properties = new Dictionary<string, string>
+                {
+                    { "Firstname", user.Firstname },
+                    { "Username", user.Username},
+                    { "Password", password },
+                    { "Link", Links.Prod }
+                },
+                Template = TemplateNames.Welcome,
+                Target = user.Email,
+                Subject = EmailSubjects.Welcome,
+            });
+        }
+
+        public async Task<User> Add(string _void, UserRequiredFieldsRequest model)
+        {
+            if (model == null)
+            {
+                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Please fill up all the required fields to create a user");
+            }
+
+            var usernames = await this.mainRepository
+                .Query()
+                .Where(u => u.Void == _void)
+                .Select(u => u.Username)
+                .ToListAsync();
+
+            var usernameSuffixesSplitted = new List<int>();
+
+            foreach (var username in usernames)
+            {
+                var splitted = username.Split('-');
+                if (splitted.Length > 1 && int.TryParse(splitted[1], out int res))
+                {
+                    usernameSuffixesSplitted.Add(res);
+                }
+            }
+
+            var lastUsernameSuffix = usernameSuffixesSplitted
+                .OrderByDescending(u => u)
+                .FirstOrDefault();
+
+            var newSuffix = (lastUsernameSuffix + 1).ToString();
+            var newSuffixInitLength = newSuffix.Length;
+
+            for (int i = 0; i < 3 - newSuffixInitLength; i++)
+            {
+                newSuffix = newSuffix.Insert(0, "0");
+            }
+
+            var finalUsername = $"{_void}-{newSuffix}";
+
+            return await this.mainRepository.AddFirstLogin(finalUsername, _void, model.FirstName, model.Email, model.Mobile);
+        }
     }
 }

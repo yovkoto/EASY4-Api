@@ -1,11 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Enums
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public enum EUserStatus
     {
+        undefined = 0,
         @new = 1,
         active = 2,
         inactive = 3,
