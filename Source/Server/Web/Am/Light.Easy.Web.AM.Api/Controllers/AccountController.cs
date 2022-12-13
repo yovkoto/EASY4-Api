@@ -75,7 +75,7 @@
         [HttpPost]
         public async Task<IActionResult> Add([FromBody] AccountDTO model)
         {
-            if (!this.userService.IsAllowedToAddAccounts(this.User as EasyPrincipal, model.Void))
+            if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User), model.Void))
             {
                 return Forbid();
             }

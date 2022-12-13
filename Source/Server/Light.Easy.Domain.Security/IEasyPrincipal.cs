@@ -183,6 +183,18 @@
             return null;
         }
 
+        public static EasyPrincipal FromClaims(ClaimsPrincipal input)
+        {
+            var ep = new EasyPrincipal()
+            {
+                Claims = input.Claims
+            };
+
+            ep.AddIdentities(input.Identities);
+
+            return ep;
+        }
+
         public string RetailerName
         {
             get

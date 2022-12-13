@@ -34,7 +34,12 @@
             // Used for easily cloning User objects
             this.CreateMap<User, User>();
 
-            this.CreateMap<AccountDTO, Account>();
+            this.CreateMap<AccountDTO, Account>()
+                .ForMember(s => s.Street, d => d.MapFrom(x => x.Address.Street))
+                .ForMember(s => s.Zip, d => d.MapFrom(x => x.Address.Zip))
+                .ForMember(s => s.City, d => d.MapFrom(x => x.Address.City))
+                .ForMember(s => s.Nr, d => d.MapFrom(x => x.Address.Nr));
+
             this.CreateMap<AccountDTO, DealerDTO>();
             this.CreateMap<AccountDTO, DealerBooking>();
             this.CreateMap<AccountDTO, Domain.Shared.Models.Address>();

@@ -35,7 +35,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
         {
             var entity = MappingProfile.MapperInstance.Map<Account>(model);
             await this.mainRepository.Add(entity);
-            return model;
+            return MappingProfile.MapperInstance.Map<AccountDTO>(entity);
         }
 
         public async Task<IEnumerable<AccountDTO>> AddRange(IEnumerable<AccountDTO> models)

@@ -156,7 +156,7 @@
         }
 
         public bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid)
-            => user.IsInRole(Roles.PortalAdministrator) || (user.IsInRole(Roles.UserManager) && user.VoId == toVoid);
+            => user.IsInRole(Roles.PortalAdministrator);
 
         public async Task Remove(UserDTO model)
         {
