@@ -188,6 +188,17 @@ spec:
                 name: easy4-ui
                 port:
                   name: web
+        
+      - host: easy4-am.tradelight.net
+        http:
+          paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-am
+                port:
+                  name: web
 
       - host: easy4-signosign.tradelight.net
         http:
@@ -225,6 +236,7 @@ spec:
             - easy4-cable.tradelight.net
             - base.tradelight.net
             - easy4-ui.tradelight.net
+            - easy4-am.tradelight.net
             - easy4-signosign.tradelight.net
             - easy4-maps.tradelight.net
             - easy4-tivano.tradelight.net
