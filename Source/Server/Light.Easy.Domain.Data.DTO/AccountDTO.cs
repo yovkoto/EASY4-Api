@@ -4,14 +4,17 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
-    using System.ComponentModel.DataAnnotations.Schema;
+    using System.ComponentModel.DataAnnotations;
 
     public class AccountDTO : BaseModelContext<int>, IContainsError
     {
+        [Range(1, 3, ErrorMessage = "The value of the Level field must be 1, 2 or 3")]
         public int Level { get; set; }
 
         public string ParentId { get; set; }
 
+        [StringLength(8, MinimumLength = 8, ErrorMessage = "The Void field must be exactly 8 characters long")]
+        [RegularExpression("^.*^([0-9]+)$", ErrorMessage = "The Void field must be numeric")]
         public string Void { get; set; }
 
         public string Email { get; set; }
@@ -57,6 +60,7 @@
 
         public string RegionId { get; set; }
 
+        [Required]
         public Address Address { get; set; }
     }
 
