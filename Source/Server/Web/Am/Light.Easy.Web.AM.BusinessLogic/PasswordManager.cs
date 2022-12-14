@@ -93,5 +93,7 @@
                                        + KeyGenerator.GetUniqueKey(1, "0123456789")
                                        + KeyGenerator.GetUniqueKey(1, ".-_")
                                        + KeyGenerator.GetUniqueKey(8, "abcdefghijklmnopqrstuvwxyz0123456789");
+
+        public static string GenerateHash() => CreateHash(GeneratePassword());
     }
 }

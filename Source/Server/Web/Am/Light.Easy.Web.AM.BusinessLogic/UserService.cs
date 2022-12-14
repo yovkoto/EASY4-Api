@@ -54,7 +54,7 @@
             var userEntity = MappingProfile.MapperInstance.Map<User>(model);
 
             if(!model.PasswordPreserve.HasValue || !model.PasswordPreserve.Value)
-                userEntity.Password = PasswordManager.CreateHash(model.Password);
+                userEntity.Password = PasswordManager.GenerateHash();
 
             if (userEntity.PositionId == (int)EUserPosition.undefined)
                 userEntity.PositionId = (int)EUserPosition.na;

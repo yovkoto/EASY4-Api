@@ -14,7 +14,7 @@
     }
 
     public enum EUserPosition
-    { 
+    {
         undefined = 0,
 
         na = 7
