@@ -62,25 +62,6 @@
                 }
                 return Ok(response.Message.Response);
             }
-            //OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
-            //{
-            //    Principal = EasyPrincipal.FromContext(HttpContext),
-            //    Model = new Bridges()
-            //    {
-            //        Messages = new System.Collections.Generic.List<object>() { message }
-            //    }
-            //};
-
-            //var resp = this.bridgeService.Send(context);
-
-            //if (resp.Count() == 1)
-            //{
-            //    if (resp.First().Error)
-            //    {
-            //        return StatusCode(resp.First().Status, resp.First());
-            //    }
-            //}
-            //return Ok(resp);
         }
 
         [HttpPost("[action]")]

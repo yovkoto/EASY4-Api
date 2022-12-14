@@ -11,6 +11,12 @@
         resetPassword = 6,
         blockedFraud = 7,
         firstLogin = 8,
+    }
 
+    public enum EUserPosition
+    { 
+        undefined = 0,
+
+        na = 7
     }
 }

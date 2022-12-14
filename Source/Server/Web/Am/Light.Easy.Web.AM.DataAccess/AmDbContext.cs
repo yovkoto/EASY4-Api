@@ -43,6 +43,8 @@
 
         public DbSet<UserTan> UserTan { get; set; }
 
+        public DbSet<Role> Role { get; set; }
+
         public DbSet<SalutationType> SalutationType { get; set; }
 
         public DbSet<AccountRegionType> AccountRegionType { get; set; }

@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
@@ -14,6 +15,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
     [Authorize(Roles = Roles.PortalAdministrator)]
@@ -75,13 +77,13 @@
         [HttpPost]
         public async Task<IActionResult> Add([FromBody] AccountDTO model)
         {
-            if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User), model.Void))
-            {
-                return Forbid();
-            }
-
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
+                if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User)))
+                {
+                    throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
+                }
+
                 return await this.accountService.Add(model);
             },
             null, null);

@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -14,6 +15,7 @@
     using Microsoft.Extensions.Logging;
     using System;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
     [Authorize]
@@ -184,15 +186,15 @@
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
             this.logger.LogInformation($"Attempting to add user with username: {model.Username}");
-            var currentUser = this.User as EasyPrincipal;
-            if (!this.userService.IsAllowedToAddAccounts(currentUser, model.Void))
-            {
-                this.logger.LogError($"User: {currentUser.Username} is not allowed to create new users");
-                return Forbid();
-            }
 
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
+                if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
+                {
+                    this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
+                    throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
+                }
+
                 var userDto = await this.userService.Add(model);
                 this.logger.LogInformation($"Successfully added user: {model.Username}");
                 return userDto;

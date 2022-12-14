@@ -25,6 +25,8 @@
         Task AssignToRole(User user, string role);
         Task UnassignFromRole(User user, string role);
         Task LoginFirstTime(User user);
-        bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid);
+        bool IsAllowedToAddAccounts(EasyPrincipal user);
+
+        bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
     }
 }

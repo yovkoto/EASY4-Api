@@ -53,6 +53,5 @@
             await this.dbContext.SaveChangesAsync();
             return user.Entity;
         }
-
     }
 }

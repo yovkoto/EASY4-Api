@@ -9,6 +9,12 @@
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
+        public string Password { get; set; }
+
+        /// <summary>
+        /// for the auto transfer from sql1
+        /// </summary>
+        public bool? PasswordPreserve { get; set; }
         public string Firstname { get; set; }
         public string Surname { get; set; }
         public string Void { get; set; }
@@ -16,6 +22,7 @@
         public string Email { get; set; }
         public string Mobile { get; set; }
         public string Position { get; set; }
+        public int PositionId { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
 

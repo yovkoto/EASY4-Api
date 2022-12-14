@@ -68,7 +68,6 @@ begin
 	)
 	select 
 		a.internal_id, getdate(),
-	
 		isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
 		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
 	from otelo_Raw..accounts a 
@@ -117,3 +116,26 @@ begin
 
 end;
 
+
+
+select *
+from otelo_sso..[user]
+
+select *
+from otelo_Raw..accounts
+
+select top 10 *
+from [easy4int].[easy4_test].am.account
+where void = '10000000'
+order by void asc;
+
+delete from [easy4int].[easy4_test].am.account where void = '10000000';
+
+select *
+from [easy4int].[easy4_test].log.journal
+where code = 'ebe-c021e49a1303e300';
+
+
+alter table am.account add constraint uq_accounts_void UNIQUE (void);
+
+select * from [easy4int].[otelo_sso].dbo.[user] where username like '90710641%';

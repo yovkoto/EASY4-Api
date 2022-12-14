@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
+    using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -51,8 +52,20 @@
         public async Task<UserDTO> Add(UserDTO model)
         {
             var userEntity = MappingProfile.MapperInstance.Map<User>(model);
+
+            if(!model.PasswordPreserve.HasValue || !model.PasswordPreserve.Value)
+                userEntity.Password = PasswordManager.CreateHash(model.Password);
+
+            if (userEntity.PositionId == (int)EUserPosition.undefined)
+                userEntity.PositionId = (int)EUserPosition.na;
+
+            userEntity.Username = await this.GetNextUsername(model.Void);
+
             var user = await this.mainRepository.Add(userEntity);
-            return model;
+
+            await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
+
+            return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
 
         public async Task<IEnumerable<UserDTO>> AddRange(IEnumerable<UserDTO> models)
@@ -169,8 +182,11 @@
             return user;
         }
 
-        public bool IsAllowedToAddAccounts(EasyPrincipal user, string toVoid)
+        public bool IsAllowedToAddAccounts(EasyPrincipal user)
             => user.IsInRole(Roles.PortalAdministrator);
+
+        public bool IsAllowedToAddUser(EasyPrincipal user, string toVoid)
+            => user.IsInRole(Roles.PortalAdministrator) || (user.IsInRole(Roles.UserManager) && user.VoId == toVoid);
 
         public async Task Remove(UserDTO model)
         {
@@ -380,7 +396,7 @@
             });
         }
 
-        public async Task<User> Add(string _void, UserRequiredFieldsRequest model)
+        public async Task<User> Add(string @void, UserRequiredFieldsRequest model)
         {
             if (model == null)
             {
@@ -389,7 +405,7 @@
 
             var usernames = await this.mainRepository
                 .Query()
-                .Where(u => u.Void == _void)
+                .Where(u => u.Void == @void)
                 .Select(u => u.Username)
                 .ToListAsync();
 
@@ -416,9 +432,21 @@
                 newSuffix = newSuffix.Insert(0, "0");
             }
 
-            var finalUsername = $"{_void}-{newSuffix}";
+            var finalUsername = $"{@void}-{newSuffix}";
 
-            return await this.mainRepository.AddFirstLogin(finalUsername, _void, model.FirstName, model.Email, model.Mobile);
+            return await this.mainRepository.AddFirstLogin(finalUsername, @void, model.FirstName, model.Email, model.Mobile);
+        }
+
+        async Task<string> GetNextUsername(string @void)
+        {
+            var username = await this.mainRepository
+                .Query()
+                .Where(u => u.Void == @void)
+                .OrderByDescending(x => x.Username)
+                .Select(u => u.Username)
+                .FirstOrDefaultAsync();
+
+            return VodafoneUsername.Parse(username == null ? @void : username).Next();
         }
     }
 }

@@ -163,6 +163,11 @@ docker run -d -p 6379:6379 redis:latest
 
 
 
+k config use-context k8s-test
+k apply -f {full path to easy4-sso-config-INT.yaml}
+k delete po easy4-sso-0
+
+
 
 kubectl config use-context k8s-prod
 kubectl config get-contexts

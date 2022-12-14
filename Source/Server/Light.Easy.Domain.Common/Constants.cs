@@ -61,6 +61,7 @@
                 public static string DatabaseError = "0x0000006-500";
                 public static string EntityNotFound = "0x0000006-404";
 
+                public static string InvalidUsername = "0x0000007-500";
             }
 
             public static class Brand
@@ -156,6 +157,8 @@
                     public static string SessionKeyMissing = "7x0900010-400";
                     public static string SessionNotFound = "7x0900011-400";
                     public static string NoRolesAssigned = "7x0900012-401";
+                    public static string AddUserForbidden = "7x0900013-401";
+                    public static string AddAccountForbidden = "7x0900014-401";
                 }
             }
 
