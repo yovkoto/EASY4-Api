@@ -403,38 +403,8 @@
                 throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Please fill up all the required fields to create a user");
             }
 
-            var usernames = await this.mainRepository
-                .Query()
-                .Where(u => u.Void == @void)
-                .Select(u => u.Username)
-                .ToListAsync();
-
-            var usernameSuffixesSplitted = new List<int>();
-
-            foreach (var username in usernames)
-            {
-                var splitted = username.Split('-');
-                if (splitted.Length > 1 && int.TryParse(splitted[1], out int res))
-                {
-                    usernameSuffixesSplitted.Add(res);
-                }
-            }
-
-            var lastUsernameSuffix = usernameSuffixesSplitted
-                .OrderByDescending(u => u)
-                .FirstOrDefault();
-
-            var newSuffix = (lastUsernameSuffix + 1).ToString();
-            var newSuffixInitLength = newSuffix.Length;
-
-            for (int i = 0; i < 3 - newSuffixInitLength; i++)
-            {
-                newSuffix = newSuffix.Insert(0, "0");
-            }
-
-            var finalUsername = $"{@void}-{newSuffix}";
-
-            return await this.mainRepository.AddFirstLogin(finalUsername, @void, model.FirstName, model.Email, model.Mobile);
+            var nextUsername = await this.GetNextUsername(@void);
+            return await this.mainRepository.AddFirstLogin(nextUsername, @void, model.FirstName, model.Email, model.Mobile);
         }
 
         async Task<string> GetNextUsername(string @void)

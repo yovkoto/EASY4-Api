@@ -4,11 +4,14 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations;
     using System.Text.Json.Serialization;
 
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
+
+        [Required]
         public string Password { get; set; }
 
         /// <summary>
@@ -16,11 +19,22 @@
         /// </summary>
         public bool? PasswordPreserve { get; set; }
 
+        [Required]
         public string Firstname { get; set; }
+
+        [Required]
         public string Surname { get; set; }
+
+        [Required]
         public string Void { get; set; }
-        public string Salutation { get; set; }
+
+        [Range(1, 3, ErrorMessage = "The value of the SalutationId field must be 1, 2 or 3")]
+        public int SalutationId { get; set; }
+
+        [Required]
         public string Email { get; set; }
+
+        [Required]
         public string Mobile { get; set; }
         public string Position { get; set; }
         public int PositionId { get; set; }
@@ -29,10 +43,12 @@
 
         public PwTry PwTry { get; set; }
 
+        [Required]
         public IEnumerable<string> Roles { get; set; }
 
         public int StatusId { get; set; }
 
+        [Range(1, 3, ErrorMessage = "The value of the TypeId field must be 1, 2 or 3")]
         public int TypeId { get; set; }
     }
 
