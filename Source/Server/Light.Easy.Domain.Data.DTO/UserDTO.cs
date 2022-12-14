@@ -31,6 +31,8 @@
         [Range(1, 3, ErrorMessage = "The value of the SalutationId field must be 1, 2 or 3")]
         public int SalutationId { get; set; }
 
+        public string Salutation { get; set; }
+
         [Required]
         public string Email { get; set; }
 
