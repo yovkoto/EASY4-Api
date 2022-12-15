@@ -118,18 +118,33 @@ end;
 
 
 
-select *
-from otelo_sso..[user]
+	select distinct top 100  
+		convert(varchar, l_id),
+		l_action	,
+		'a' as src
+	from otelo_hist..l_hist_accounts
+	where 
+		l_time > '2022-12-14';
+union 
+	select distinct top 100  
+		convert(varchar(36), id),
+		l_action ,
+		'u' as src
+	from otelo_hist..l_hist_sso_user
+	where 
+		l_time > '2022-12-14';
 
-select *
-from otelo_Raw..accounts
 
 select top 10 *
 from [easy4int].[easy4_test].am.account
 where void = '10000000'
 order by void asc;
 
-delete from [easy4int].[easy4_test].am.account where void = '10000000';
+select top 10 * from [easy4int].[easy4_test].am.[user] order by Created desc;
+
+delete from [easy4int].[easy4_test].am.[user]  where cast(created as date) = '2022-12-14';
+
+
 
 select *
 from [easy4int].[easy4_test].log.journal
