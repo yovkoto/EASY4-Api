@@ -53,6 +53,7 @@
                 {
                     model = context.Message.Address
                 };
+
                 var res = this.cableService.GetAddress(oc);
 
                 if (res.Error != null)
@@ -78,22 +79,23 @@
                             Nr = res.serviceAddresses[i].HouseNumber,
                             Nre = res.serviceAddresses[i].HouseNumberExtra,
                             District = res.serviceAddresses[i].District,
-                            Id = res.serviceAddresses[i].addressId,
+                            AddressId = res.serviceAddresses[i].addressId,
                         });
                     }
-                    addrResp = new AddressResponse() { Childs = childs };
+                    addrResp = new AddressResponse() { Childs = childs, Id = oc.model.Id };
                 }
                 else
                 {
                     addrResp = new AddressResponse()
                     {
+                        Id = oc.model.Id,
                         City = res.serviceAddresses[0].City,
                         Zip = res.serviceAddresses[0].Zipcode,
                         Street = res.serviceAddresses[0].Street,
                         Nr = res.serviceAddresses[0].HouseNumber,
                         Nre = res.serviceAddresses[0].HouseNumberExtra,
                         District = res.serviceAddresses[0].District,
-                        Id = res.serviceAddresses[0].addressId,
+                        AddressId = res.serviceAddresses[0].addressId,
                     };
 
                     var addrReq = context.Message.Address;

@@ -82,6 +82,7 @@
                 {
                     addrResp = new AddressResponse()
                     {
+                        Id = addrReq.Id,
                         City = addrReq.City,
                         Zip = addrReq.Zip,
                         Street = addrReq.Street,
@@ -91,8 +92,7 @@
                         HouseNumberExtra = addrReq.Nre
                     };
                 }
-                else if (res.Error != null
-                    && res.Error.ApiError != null)
+                else if (res.Error != null && res.Error.ApiError != null)
                 {
                     var apiError = res.Error.ApiError as Domain.Api.ApiErrorOtelo;
 
@@ -103,6 +103,7 @@
                             var correctedAddr = apiError.Detail.Address;
                             addrResp = new AddressResponse()
                             {
+                                Id = addrReq.Id,
                                 City = correctedAddr.City,
                                 Zip = correctedAddr.Zip,
                                 Street = correctedAddr.Street,

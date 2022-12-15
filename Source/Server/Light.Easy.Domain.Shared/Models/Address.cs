@@ -1,13 +1,14 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 
-    public class Address : BaseModel<string>
+    public class Address : BaseModel<string>, IHasBrand
     {
         [Required]
         public string Street { get; set; }
@@ -15,7 +16,7 @@
         [Required]
         public string Nr { get; set; }
 
-        [Required]
+        //[Required]
         public string Nre { get; set; }
 
         [Required]
@@ -24,7 +25,7 @@
         [Required]
         public string City { get; set; }
 
-        [Required]
+        //[Required]
         public string District { get; set; }
 
         //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -34,11 +35,14 @@
         [JsonProperty("house_number")]
         public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
 
-        [Required]
         public string Zipcode { get; set; }
 
-        [Required]
+        //[Required]
         public string Void { get; set; }
+
+        public string AddressId { get; set; }
+
+        public string Brand { get; set; }
     }
 
     public class AddressResponse : Address

@@ -2,6 +2,7 @@
 {
     using Automatonymous;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Address;
@@ -10,6 +11,7 @@
     using MassTransit.Saga;
     using System;
     using System.Collections.Generic;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressesState : SagaStateMachineInstance, ISagaVersion
     {
@@ -52,33 +54,36 @@
               })
               .ThenAsync(async x =>
               {
-                  ISendEndpoint endpoint = null;
-                  switch (x.Data.ApiKey)
-                  {
-                      case EApiKeyType.magma:
-                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
-                          break;
-                      case EApiKeyType.tivano: // kp - tilman: tivano -> will reuse validate address from cable
-                      case EApiKeyType.papi:
-                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
-                          break;
-                      case EApiKeyType.google:
-                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
-                          break;
-                      case EApiKeyType.dxlServiceVF:
-                      default:
-                          throw new NotImplementedException();
-                  }
-
                   for (int i = 0; i < x.Data.Addresses.Count; i++)
                   {
+                      ISendEndpoint endpoint = null;
+
+                      var a = x.Data.Addresses[i];
+
+                      if (a.Brand == BrandKeys.Otelo || x.Data.ApiKey == EApiKeyType.magma)
+                      {
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
+                      }
+                      else if (x.Data.ApiKey == EApiKeyType.tivano || x.Data.ApiKey == EApiKeyType.papi)
+                      {
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
+                      }
+                      else if (x.Data.ApiKey == EApiKeyType.google)
+                      {
+                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
+                      }
+                      else
+                      {
+                          throw new EasyException(ErrorCodes.Container.Gateway.InvalidAddressValidator);
+                      }
+
                       if (endpoint != null)
                       {
                           await endpoint.Send<ValidateAddressRequest>(new
                           {
                               x.Instance.CorrelationId,
                               Index = i,
-                              Address = x.Data.Addresses[i],
+                              Address = a,
 
                               Firstname = x.Data.Firstname,
                               Surname = x.Data.Surname,

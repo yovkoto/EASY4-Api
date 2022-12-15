@@ -140,7 +140,8 @@
                 public static class Gateway
                 {
                     public static string SingleSmsAllowed = "7x0500001-400";
-                    public static string InvalidBridgeType = "7x0500001-400";
+                    public static string InvalidBridgeType = "7x0500002-400";
+                    public static string InvalidAddressValidator = "7x0500003-400";
                 }
 
                 public static class Am
