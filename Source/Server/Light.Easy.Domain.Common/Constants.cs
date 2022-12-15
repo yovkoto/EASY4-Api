@@ -159,6 +159,13 @@
                     public static string NoRolesAssigned = "7x0900012-401";
                     public static string AddUserForbidden = "7x0900013-401";
                     public static string AddAccountForbidden = "7x0900014-401";
+                    public static string KeyNotProvided = "7x0900015-400";
+                    public static string AccountNotFound = "7x0900016-404";
+                    public static string PasswordIsRepeated = "7x0900017-400";
+                    public static string PasswordsDoNotMatch = "7x0900018-400";
+                    public static string ChangePasswordForbidden = "7x0900019-403";
+                    public static string ModifyUsersInVoidForbidden = "7x0900020-403";
+                    public static string ModelNotProvided = "7x0900021-400";
                 }
             }
 

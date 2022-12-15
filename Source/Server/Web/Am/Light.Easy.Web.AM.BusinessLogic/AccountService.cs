@@ -62,7 +62,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
         {
             if (keyValues == null || keyValues.Length == 0)
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+                throw new EasyException(ErrorCodes.Container.Am.KeyNotProvided);
             }
 
             var all = keyValues
@@ -77,7 +77,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
             if (account == null)
             {
-                throw new EasyException(HttpStatusCode.NotFound, ErrorCodes.Internal.EntityNotFound, "Account does not exist!");
+                throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
             }
 
             return MappingProfile.MapperInstance.Map<AccountDTO>(account);
@@ -93,7 +93,7 @@ namespace Light.Easy.Web.Am.BusinessLogic
         {
             if (keyValues == null || keyValues.Length == 0)
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+                throw new EasyException(ErrorCodes.Container.Am.KeyNotProvided);
             }
 
             var existing = await this.mainRepository.GetByKey(keyValues);
