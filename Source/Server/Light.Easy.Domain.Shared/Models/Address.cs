@@ -15,7 +15,6 @@
         [Required]
         public string Nr { get; set; }
 
-        [Required]
         public string Nre { get; set; }
 
         [Required]
@@ -24,7 +23,6 @@
         [Required]
         public string City { get; set; }
 
-        [Required]
         public string District { get; set; }
 
         //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
@@ -34,10 +32,8 @@
         [JsonProperty("house_number")]
         public string HouseNumber { get { return this.Nr; } set { this.Nr = value; } }
 
-        [Required]
         public string Zipcode { get; set; }
 
-        [Required]
         public string Void { get; set; }
     }
 
