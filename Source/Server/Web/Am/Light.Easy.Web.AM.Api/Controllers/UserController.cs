@@ -51,10 +51,13 @@
                 _void = currentUser.VoId;
             }
 
-            this.logger.LogInformation($"Attempting to activate user: {model.Username}");
-            await this.userService.ActivateUser(model, _void);
-            this.logger.LogInformation($"Successfully activated user: {model.Username}");
-            return Ok();
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Attempting to activate user: {model.Username}");
+                await this.userService.ActivateUser(model, _void);
+                this.logger.LogInformation($"Successfully activated user: {model.Username}");
+                return new VoidResponseDTO();
+            }, null, null);
         }
 
         [HttpPost]
@@ -69,10 +72,13 @@
                 _void = currentUser.VoId;
             }
 
-            this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
-            await this.userService.DeactivateUser(model, _void);
-            this.logger.LogInformation($"Successfully deactivated user: {model.Username}");
-            return Ok();
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
+                await this.userService.DeactivateUser(model, _void);
+                this.logger.LogInformation($"Successfully deactivated user: {model.Username}");
+                return new VoidResponseDTO();
+            }, null, null);
         }
 
         [HttpPost]

@@ -80,7 +80,7 @@
             var entity = await this.GetByUsername(model.Username);
             if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Invalid password was provided!");
+                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
             }
 
             var clone = MappingProfile.MapperInstance.Map<User>(entity);
@@ -93,22 +93,19 @@
         {
             if (model.PasswordNew != model.PasswordRepeat)
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Passwords don't match!");
+                throw new EasyException(ErrorCodes.Container.Am.PasswordsDoNotMatch);
             }
 
             if (await this.PasswordIsRepeated(model.PasswordNew))
             {
-                throw new EasyException(
-                    HttpStatusCode.BadRequest,
-                    HttpStatusCode.BadRequest.ToString(),
-                    PasswordPolicies.GetPolicyErrorText(EPasswordPolicyError.IsRepetition));
+                throw new EasyException(ErrorCodes.Container.Am.PasswordIsRepeated);
             }
 
             entity ??= await this.GetByUsername(model.Username);
 
             if (entity.Status != EUserStatus.firstLogin || entity.Status != EUserStatus.active)
             {
-                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), string.Empty);
+                throw new EasyException(ErrorCodes.Container.Am.ChangePasswordForbidden);
             }
 
             entity.Password = PasswordManager.CreateHash(model.PasswordNew);
@@ -142,7 +139,7 @@
         {
             if (keyValues == null || keyValues.Length == 0)
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+                throw new EasyException(ErrorCodes.Container.Am.KeyNotProvided);
             }
 
             var keys = keyValues
@@ -158,7 +155,7 @@
 
             if (user == null)
             {
-                throw new EasyException(HttpStatusCode.NotFound, HttpStatusCode.NotFound.ToString(), "User does not exist!");
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
             }
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
@@ -198,14 +195,14 @@
         {
             if (keyValues == null || keyValues.Length == 0)
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "No keys were provided");
+                throw new EasyException(ErrorCodes.Container.Am.KeyNotProvided);
             }
 
             var user = await this.mainRepository.GetByKey(keyValues);
 
             if (user == null)
             {
-                throw new EasyException(HttpStatusCode.NotFound, HttpStatusCode.NotFound.ToString(), "User does not exist!");
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
             }
 
             await this.mainRepository.Remove(user);
@@ -295,7 +292,7 @@
         {
             if (callerVoid != null && callerVoid != model.Void)
             {
-                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
+                throw new EasyException(ErrorCodes.Container.Am.ModifyUsersInVoidForbidden);
             }
 
             var user = model.Username != null ? await this.GetByUsername(model.Username) : await this.Add(model.Void, model.UserInfo);
@@ -323,7 +320,7 @@
         {
             if (callerVoid != null && callerVoid != model.Void)
             {
-                throw new EasyException(HttpStatusCode.Forbidden, HttpStatusCode.Forbidden.ToString(), "You are not allowed to modify users from this void");
+                throw new EasyException(ErrorCodes.Container.Am.ModifyUsersInVoidForbidden);
             }
 
             var user = await this.GetByUsername(model.Username);
@@ -400,41 +397,11 @@
         {
             if (model == null)
             {
-                throw new EasyException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Please fill up all the required fields to create a user");
+                throw new EasyException(ErrorCodes.Container.Am.ModelNotProvided);
             }
 
-            var usernames = await this.mainRepository
-                .Query()
-                .Where(u => u.Void == @void)
-                .Select(u => u.Username)
-                .ToListAsync();
-
-            var usernameSuffixesSplitted = new List<int>();
-
-            foreach (var username in usernames)
-            {
-                var splitted = username.Split('-');
-                if (splitted.Length > 1 && int.TryParse(splitted[1], out int res))
-                {
-                    usernameSuffixesSplitted.Add(res);
-                }
-            }
-
-            var lastUsernameSuffix = usernameSuffixesSplitted
-                .OrderByDescending(u => u)
-                .FirstOrDefault();
-
-            var newSuffix = (lastUsernameSuffix + 1).ToString();
-            var newSuffixInitLength = newSuffix.Length;
-
-            for (int i = 0; i < 3 - newSuffixInitLength; i++)
-            {
-                newSuffix = newSuffix.Insert(0, "0");
-            }
-
-            var finalUsername = $"{@void}-{newSuffix}";
-
-            return await this.mainRepository.AddFirstLogin(finalUsername, @void, model.FirstName, model.Email, model.Mobile);
+            var nextUsername = await this.GetNextUsername(@void);
+            return await this.mainRepository.AddFirstLogin(nextUsername, @void, model.FirstName, model.Email, model.Mobile);
         }
 
         async Task<string> GetNextUsername(string @void)
