@@ -106,14 +106,14 @@
 
                     if (!string.IsNullOrEmpty(addrReq.Nre) && !string.IsNullOrEmpty(addrResp.Nre) && addrReq.Nre != addrResp.Nr)
                     {
-                        addrResp.IsCorrected = true;
+                        addrResp.Corrected = true;
                     }
 
                     if (addrReq.City != addrResp.City || addrReq.Zip != addrResp.Zip
                         || addrReq.Street != addrResp.Street
                         || addrReq.Nr != addrResp.Nr)
                     {
-                        addrResp.IsCorrected = true;
+                        addrResp.Corrected = true;
                     }
                 }
             }

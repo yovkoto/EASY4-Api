@@ -111,7 +111,7 @@
                                 HouseNumberExtra = correctedAddr.Supplement,
                                 Nr = correctedAddr.Nr,
                                 Nre = correctedAddr.Supplement,
-                                IsCorrected = true
+                                Corrected = true
                             };
                         }
                         else
