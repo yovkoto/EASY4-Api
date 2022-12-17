@@ -116,7 +116,7 @@ begin
 
 end;
 
-
+select newid()
 
 	select distinct top 100  
 		convert(varchar, l_id),

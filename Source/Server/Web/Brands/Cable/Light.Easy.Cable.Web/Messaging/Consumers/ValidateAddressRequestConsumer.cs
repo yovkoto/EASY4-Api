@@ -3,6 +3,7 @@
     using GreenPipes;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
@@ -82,7 +83,10 @@
                             AddressId = res.serviceAddresses[i].addressId,
                         });
                     }
-                    addrResp = new AddressResponse() { Childs = childs, Id = oc.model.Id };
+
+                    addrResp = MappingProfile.MapperInstance.Map<Address, AddressResponse>(context.Message.Address);
+
+                    addrResp.Childs = childs;
                 }
                 else
                 {
