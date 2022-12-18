@@ -124,7 +124,7 @@ select newid()
 		'a' as src
 	from otelo_hist..l_hist_accounts
 	where 
-		l_time > '2022-12-14';
+		l_time > '2022-12-14'
 union 
 	select distinct top 100  
 		convert(varchar(36), id),

@@ -9,5 +9,7 @@
     public interface IMembershipRepository : IReadWriteRepository<Membership>
     {
         Task AddRolesToUser(Guid user, IEnumerable<string> roles);
+
+        Task Clear(Guid userId);
     }
 }

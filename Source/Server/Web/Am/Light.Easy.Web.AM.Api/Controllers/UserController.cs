@@ -218,6 +218,27 @@
             return Ok();
         }
 
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
+        {
+            this.logger.LogInformation($"Attempting to update user: {model.Username}");
+            await this.userService.Patch(model);
+            this.logger.LogInformation($"Successfully updated user: {model.Username}");
+            return Ok();
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("{username}/{status}")]
+        public async Task<IActionResult> Status(string username, int status)
+        {
+            this.logger.LogInformation($"Attempting to change status: {username} = {status}");
+            var u = await this.userService.PatchStatus(username, status);
+            this.logger.LogInformation($"Successfully changed status: {username} = {status}");
+            return Ok(u);
+        }
+
         [HttpDelete]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete([FromBody] UserDTO model)

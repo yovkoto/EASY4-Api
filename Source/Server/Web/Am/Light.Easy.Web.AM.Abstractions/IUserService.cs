@@ -26,7 +26,8 @@
         Task UnassignFromRole(User user, string role);
         Task LoginFirstTime(User user);
         bool IsAllowedToAddAccounts(EasyPrincipal user);
-
         bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
+        Task<UserDTO> PatchStatus(string username, int statusId);
+        Task<UserDTO> Patch(UserPatchDTO user);
     }
 }

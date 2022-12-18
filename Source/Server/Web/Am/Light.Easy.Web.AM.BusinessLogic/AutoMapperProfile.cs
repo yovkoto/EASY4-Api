@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using System;
     using System.Collections.Generic;
     using System.Linq;
 
@@ -24,7 +25,8 @@
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
             this.CreateMap<Account, AccountDTO>()
-                .ForMember(d=>d.Address, o=>o.MapFrom(s=> new Address() { 
+                .ForMember(d=>d.Address, o => o.MapFrom(s => new Address()
+                {
                     Street = s.Street,
                     Zip = s.Zip,
                     City = s.City,
@@ -72,7 +74,20 @@
                 }));
 
             this.CreateMap<UserDTO, User>();
-                //.ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
+            //.ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
+
+            this.CreateMap<UserPatchDTO, User>()
+                .ForMember(d => d.Id, o => o.Ignore())
+                .ForMember(d => d.Changed, o => o.MapFrom(x => DateTime.Now))
+                .ForMember(d => d.Password, o => o.Ignore())
+                .ForMember(d => d.PositionId, o => o.Ignore())
+                .ForMember(d => d.TypeId, o => o.Ignore())
+                .ForMember(d => d.Void, o => o.Ignore())
+                .ForMember(d => d.Memberships, o => o.Ignore())
+                .ForMember(d => d.StatusId, o => o.Ignore());
+
+            this.CreateMap<User, UserPatchDTO>()
+                .ForMember(d => d.Password, o => o.Ignore());
 
             this.CreateMap<UserDTO, UserLoginDTO>();
         }

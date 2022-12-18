@@ -34,6 +34,7 @@
         private readonly IRoleRepository roleRepository;
         private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
+
         public UserService(IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
@@ -217,6 +218,36 @@
 
             var user = MappingProfile.MapperInstance.Map<User>(model);
             await this.mainRepository.Update(user);
+        }
+
+        public async Task<UserDTO> Patch(UserPatchDTO model)
+        {
+            var u = await this.GetByUsername(model.Username);
+
+            MappingProfile.MapperInstance.Map<UserPatchDTO, User>(model, u);
+
+            await this.mainRepository.Update(u);
+
+            if (model.Roles != null)
+            {
+                await this.membershipRepository.Clear(u.Id);
+
+                await this.membershipRepository.AddRolesToUser(u.Id, model.Roles);
+            }
+
+            return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
+        }
+
+        public async Task<UserDTO> PatchStatus(string username, int statusId)
+        {
+            var u = await this.GetByUsername(username);
+
+            u.StatusId = statusId;
+            u.Changed = DateTime.Now;
+
+            await this.mainRepository.Update(u);
+
+            return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
         }
 
         //Todo: sm -> operationContext

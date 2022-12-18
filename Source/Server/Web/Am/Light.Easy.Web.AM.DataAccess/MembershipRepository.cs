@@ -32,5 +32,7 @@
 
             await this.AddRange(all);
         }
+
+        public async Task Clear(Guid userId) => await this.RemoveRange(this.Query().Where(x => x.UserId == userId).ToList());
     }
 }

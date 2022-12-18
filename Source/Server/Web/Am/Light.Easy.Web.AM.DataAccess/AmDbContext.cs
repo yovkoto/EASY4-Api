@@ -45,6 +45,8 @@
 
         public DbSet<Role> Role { get; set; }
 
+        public DbSet<Membership> Membership { get; set; }
+
         public DbSet<SalutationType> SalutationType { get; set; }
 
         public DbSet<AccountRegionType> AccountRegionType { get; set; }

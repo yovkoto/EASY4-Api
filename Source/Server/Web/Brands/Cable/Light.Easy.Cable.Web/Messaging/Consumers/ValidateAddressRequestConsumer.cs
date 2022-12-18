@@ -74,6 +74,7 @@
                     {
                         childs.Add(new AddressResponse()
                         {
+                            Id = oc.model.Id,
                             City = res.serviceAddresses[i].City,
                             Zip = res.serviceAddresses[i].Zipcode,
                             Street = res.serviceAddresses[i].Street,

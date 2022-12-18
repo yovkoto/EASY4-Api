@@ -7,6 +7,15 @@
     using System.ComponentModel.DataAnnotations;
     using System.Text.Json.Serialization;
 
+    public class UserPatchDTO : UserDTO
+    {
+        public new string Password { get; set; }
+
+        public new string Void { get; set; }
+
+        public new IEnumerable<string> Roles { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
