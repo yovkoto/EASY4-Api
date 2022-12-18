@@ -220,11 +220,23 @@
             await this.mainRepository.Update(user);
         }
 
+        /// <summary>
+        /// This method will be temporarylly in the code since we need to sync between e3 and e4
+        /// if Roles = null then no changes will be made to the membership otherweise the new will
+        /// be applied
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
         public async Task<UserDTO> Patch(UserPatchDTO model)
         {
             var u = await this.GetByUsername(model.Username);
 
             MappingProfile.MapperInstance.Map<UserPatchDTO, User>(model, u);
+
+            if (string.IsNullOrEmpty(model.Password))
+            { 
+                
+            }
 
             await this.mainRepository.Update(u);
 
@@ -238,7 +250,7 @@
             return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
         }
 
-        public async Task<UserDTO> PatchStatus(string username, int statusId)
+        public async Task<UserStatusDTO> PatchStatus(string username, int statusId)
         {
             var u = await this.GetByUsername(username);
 
@@ -247,7 +259,20 @@
 
             await this.mainRepository.Update(u);
 
-            return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
+            return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
+        }
+
+        public async Task<UserStatusDTO> ResetPassword(string username)
+        {
+            var u = await this.GetByUsername(username);
+
+            u.Password = Defaults.DefaultPassword;
+            u.Status = EUserStatus.resetPassword;
+            u.Changed = DateTime.Now;
+
+            await this.mainRepository.Update(u);
+
+            return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
 
         //Todo: sm -> operationContext
@@ -289,6 +314,9 @@
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
             }
+
+            if(model.Details == null)
+                throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
             {

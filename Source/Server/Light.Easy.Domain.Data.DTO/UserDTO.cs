@@ -16,6 +16,13 @@
         public new IEnumerable<string> Roles { get; set; }
     }
 
+    public class UserStatusDTO
+    {
+        public string Username { get; set; }
+
+        public int StatusId { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }

@@ -239,6 +239,11 @@
             return Ok(u);
         }
 
+        [HttpPut]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("{username}")]
+        public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
+
         [HttpDelete]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete([FromBody] UserDTO model)

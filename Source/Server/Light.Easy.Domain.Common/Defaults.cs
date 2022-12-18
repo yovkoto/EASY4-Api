@@ -29,5 +29,7 @@
 
         public static string Male = "Herr";
         public static string Female = "Frau";
+
+        public static string DefaultPassword = "<!--whatever--!>";
     }
 }

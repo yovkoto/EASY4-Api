@@ -27,7 +27,8 @@
         Task LoginFirstTime(User user);
         bool IsAllowedToAddAccounts(EasyPrincipal user);
         bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
-        Task<UserDTO> PatchStatus(string username, int statusId);
+        Task<UserStatusDTO> PatchStatus(string username, int statusId);
         Task<UserDTO> Patch(UserPatchDTO user);
+        Task<UserStatusDTO> ResetPassword(string username);
     }
 }
