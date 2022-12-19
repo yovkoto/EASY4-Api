@@ -3,6 +3,7 @@
     using GreenPipes;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -123,6 +124,7 @@
             {
                 addrResp = new AddressResponse()
                 {
+                    Id = context.Message.Address.Id,
                     ErrorText = ex.ToString()
                 };
             }
