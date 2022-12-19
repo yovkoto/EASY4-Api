@@ -2,6 +2,7 @@
 {
     using GreenPipes;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
@@ -128,6 +129,8 @@
                     ErrorText = ex.ToString()
                 };
             }
+
+            addrResp.Brand = ContainerContext.Current.Configuration.AppKey;
 
             await context.RespondAsync<IValidateAddressResponse>(new
             {

@@ -13,6 +13,7 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
+
             if (!context.ModelState.IsValid)
             {
                 var validationErrorsPlain = context.ModelState.Values
