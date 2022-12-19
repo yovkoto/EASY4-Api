@@ -262,17 +262,22 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
 
-        public async Task<UserStatusDTO> ResetPassword(string username)
+        public async Task<UserResetPasswordDTO> ResetPassword(string username)
         {
             var u = await this.GetByUsername(username);
 
-            u.Password = Defaults.DefaultPassword;
             u.Status = EUserStatus.resetPassword;
             u.Changed = DateTime.Now;
 
+            var res = MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
+
+            //store passwqord first -> hange later when we send the email in e4
+            res.Password = PasswordManager.GeneratePassword();
+            u.Password = PasswordManager.CreateHash(res.Password);
+
             await this.mainRepository.Update(u);
 
-            return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
+            return res;
         }
 
         //Todo: sm -> operationContext

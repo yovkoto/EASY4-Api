@@ -239,7 +239,7 @@
             return Ok(u);
         }
 
-        [HttpPut]
+        [HttpPost]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("{username}")]
         public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));

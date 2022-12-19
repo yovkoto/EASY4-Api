@@ -29,6 +29,6 @@
         bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
         Task<UserStatusDTO> PatchStatus(string username, int statusId);
         Task<UserDTO> Patch(UserPatchDTO user);
-        Task<UserStatusDTO> ResetPassword(string username);
+        Task<UserResetPasswordDTO> ResetPassword(string username);
     }
 }

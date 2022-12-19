@@ -89,6 +89,8 @@
             this.CreateMap<User, UserPatchDTO>()
                 .ForMember(d => d.Password, o => o.Ignore());
 
+            this.CreateMap<User, UserResetPasswordDTO>();
+
             this.CreateMap<UserDTO, UserLoginDTO>();
         }
     }

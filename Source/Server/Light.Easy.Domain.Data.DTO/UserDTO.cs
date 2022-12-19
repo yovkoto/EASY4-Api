@@ -23,6 +23,15 @@
         public int StatusId { get; set; }
     }
 
+    public class UserResetPasswordDTO : UserStatusDTO
+    {
+        public string Password { get; set; }
+
+        public string Mobile { get; set; }
+
+        public string EMail { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
