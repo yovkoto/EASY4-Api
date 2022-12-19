@@ -107,7 +107,7 @@
 
                     var addrReq = context.Message.Address;
 
-                    if (!string.IsNullOrEmpty(addrReq.Nre) && !string.IsNullOrEmpty(addrResp.Nre) && addrReq.Nre != addrResp.Nr)
+                    if (!string.IsNullOrEmpty(addrReq.Nre) && !string.IsNullOrEmpty(addrResp.Nre) && addrReq.Nre != addrResp.Nre)
                     {
                         addrResp.Corrected = true;
                     }
