@@ -53,9 +53,7 @@
 
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
             {
-                this.logger.LogInformation($"Attempting to activate user: {model.Username}");
                 await this.userService.ActivateUser(model, _void);
-                this.logger.LogInformation($"Successfully activated user: {model.Username}");
                 return new VoidResponseDTO();
             }, null, null);
         }
@@ -74,9 +72,7 @@
 
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
             {
-                this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
                 await this.userService.DeactivateUser(model, _void);
-                this.logger.LogInformation($"Successfully deactivated user: {model.Username}");
                 return new VoidResponseDTO();
             }, null, null);
         }
@@ -89,7 +85,6 @@
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 var loginDto = await this.userService.Login(model);
-                this.logger.LogInformation($"User: {model.Username} logged in successfully");
                 return loginDto;
             },
             null, null);
@@ -103,7 +98,6 @@
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 var loginDto = await this.userService.Login(model);
-                this.logger.LogInformation($"Successfully logged as user: {model.Username}");
                 return loginDto;
             },
             null, null);
@@ -119,7 +113,6 @@
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 var userDto = await task;
-                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
                 return userDto;
             },
             null, null);
@@ -131,7 +124,6 @@
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 var userDto = await this.userService.ChangeStatus(model);
-                this.logger.LogInformation($"User: {model.Username} successfully changed their status to a new one with id: {model.StatusId}");
                 return userDto;
             },
             null, null);
@@ -145,7 +137,6 @@
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
                 var tanDto = await this.userTanService.CreateTan(model);
-                this.logger.LogInformation($"Tan for user: {model.Username} created successfully");
                 return tanDto;
             },
             null, null);
@@ -158,9 +149,7 @@
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
-                this.logger.LogInformation($"Validating tan for user: {model.Username}");
                 var tanDto = await this.userTanService.ValidateTan(model);
-                this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
                 return tanDto;
             },
             null, null);
@@ -172,7 +161,6 @@
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                this.logger.LogInformation($"Getting information for user with id: {id}");
                 return await this.userService.GetByKey(id);
             },
             null, null);
@@ -182,7 +170,6 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get()
         {
-            this.logger.LogInformation("Getting information for all users");
             var users = await this.userService.Get();
             return Ok(users);
         }
@@ -191,7 +178,6 @@
         [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            this.logger.LogInformation($"Attempting to add user with username: {model.Username}");
 
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
@@ -202,7 +188,6 @@
                 }
 
                 var userDto = await this.userService.Add(model);
-                this.logger.LogInformation($"Successfully added user: {model.Username}");
                 return userDto;
             },
             null, null);
@@ -212,9 +197,7 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Update([FromBody] UserDTO model)
         {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
             await this.userService.Update(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
             return Ok();
         }
 
@@ -222,9 +205,7 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
         {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
             await this.userService.Patch(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
             return Ok();
         }
 
@@ -233,9 +214,7 @@
         [Route("{username}/{status}")]
         public async Task<IActionResult> Status(string username, int status)
         {
-            this.logger.LogInformation($"Attempting to change status: {username} = {status}");
             var u = await this.userService.PatchStatus(username, status);
-            this.logger.LogInformation($"Successfully changed status: {username} = {status}");
             return Ok(u);
         }
 
@@ -248,9 +227,7 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete([FromBody] UserDTO model)
         {
-            this.logger.LogInformation($"Attempting to delete user: {model.Username}");
             await this.userService.Remove(model);
-            this.logger.LogInformation($"User: {model.Username} deleted successfully");
             return Ok();
         }
 
@@ -258,9 +235,7 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete(Guid id)
         {
-            this.logger.LogInformation($"Attempting to delete user with id: {id}");
             await this.userService.RemoveByKey(id);
-            this.logger.LogInformation($"Successfully deleted user with id: {id}");
             return Ok();
         }
     }
