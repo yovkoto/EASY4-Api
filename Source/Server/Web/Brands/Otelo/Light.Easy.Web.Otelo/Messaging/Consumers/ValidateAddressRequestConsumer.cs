@@ -126,6 +126,7 @@
             {
                 addrResp = new AddressResponse()
                 {
+                    Id = context.Message.Address.Id,
                     ErrorText = ex.ToString()
                 };
             }
