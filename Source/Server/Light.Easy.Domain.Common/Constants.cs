@@ -107,6 +107,7 @@
                     public static string OsfCustomerSearchNotFound = "7x0600025-404";
 
                     public static string OsfSearchInEmptyInventory = "7x0600026-500";
+                    public static string OsfBasketProductNull = "7x0600027-500";
                 }
 
                 public static class Tivano

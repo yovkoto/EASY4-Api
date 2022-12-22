@@ -86,9 +86,11 @@
             var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
             return orders.Data;
         }
+
         public IApiResponse<OrderResponse> GetDocuments(OperationContext context)
         {
-            var documents = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderDocumentsRequest(context)));
+            var documents = this.brandApiService
+                .Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderDocumentsRequest(context)));
             return documents;
         }
 
