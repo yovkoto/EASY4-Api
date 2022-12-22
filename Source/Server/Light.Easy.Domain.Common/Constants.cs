@@ -336,6 +336,7 @@
         public static class TemplateNames
         {
             public static string Welcome = "Welcome";
+            public static string ResetPassword = "ResetPassword";
         }
     }
 }

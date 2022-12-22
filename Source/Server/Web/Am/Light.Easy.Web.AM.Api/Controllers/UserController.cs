@@ -240,10 +240,17 @@
         }
 
         [HttpPost]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
         [Route("{username}")]
         public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
+
+
+        [HttpGet]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AllowAnonymous]
+        [Route("{username}")]
+        public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpDelete]
         [Authorize(Roles = Roles.PortalAdministrator)]

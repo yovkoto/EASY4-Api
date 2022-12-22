@@ -29,5 +29,7 @@
         Task<UserStatusDTO> PatchStatus(string username, int statusId);
         Task<UserDTO> Patch(UserPatchDTO user);
         Task<UserResetPasswordDTO> ResetPassword(string username);
+
+        Task<UserStatusDTO> Exists(string username);
     }
 }

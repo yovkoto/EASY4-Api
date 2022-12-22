@@ -263,6 +263,8 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
 
+        public async Task<UserStatusDTO> Exists(string username) => MappingProfile.MapperInstance.Map<User, UserStatusDTO>(await this.GetByUsername(username));
+
         public async Task<UserResetPasswordDTO> ResetPassword(string username)
         {
             var u = await this.GetByUsername(username);
@@ -415,7 +417,8 @@
             });
         }
 
-        async Task ActivateSendMail(User user, EUserStatus status)
+        async Task ActivateSendMail(User user,
+            EUserStatus status)
         {
             var password = PasswordManager.GeneratePassword();
 
@@ -449,9 +452,8 @@
                                 { "Password", password },
                                 { "Link", Links.Prod }
                             },
-                            Template = TemplateNames.Welcome,
-                            Target = user.Email,
-                            Subject = EmailSubjects.Welcome,
+                            Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
+                            Target = user.Email
                         }
                 }
             });
