@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
@@ -266,18 +267,9 @@
         {
             var u = await this.GetByUsername(username);
 
-            u.Status = EUserStatus.resetPassword;
-            u.Changed = DateTime.Now;
+            await this.ActivateSendMail(u, EUserStatus.resetPassword);
 
-            var res = MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
-
-            //store passwqord first -> hange later when we send the email in e4
-            res.Password = PasswordManager.GeneratePassword();
-            u.Password = PasswordManager.CreateHash(res.Password);
-
-            await this.mainRepository.Update(u);
-
-            return res;
+            return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
         //Todo: sm -> operationContext
@@ -363,7 +355,7 @@
 
             if (user.Status == EUserStatus.firstLogin || user.Status == EUserStatus.undefined)
             {
-                await this.LoginFirstTime(user);
+                await this.ActivateSendMail(user, EUserStatus.firstLogin);
             }
 
             else if (user.Status == EUserStatus.active)
@@ -423,12 +415,12 @@
             });
         }
 
-        public async Task LoginFirstTime(User user)
+        async Task ActivateSendMail(User user, EUserStatus status)
         {
             var password = PasswordManager.GeneratePassword();
 
             user.Password = PasswordManager.CreateHash(password);
-            user.Status = EUserStatus.firstLogin;
+            user.Status = status;
 
             var e3RoleAssigned = await this.membershipRepository
                 .Query()
@@ -442,19 +434,32 @@
 
             await this.mainRepository.Update(user);
 
-            await this.bus.SendMessage(new Email
+            var bridge = this.bus.CreateRequestClient<IBridgeEmailRequest>();
+
+            using var request = bridge.Create(new
             {
-                Properties = new Dictionary<string, string>
-                {
-                    { "Firstname", user.Firstname },
-                    { "Username", user.Username},
-                    { "Password", password },
-                    { "Link", Links.Prod }
-                },
-                Template = TemplateNames.Welcome,
-                Target = user.Email,
-                Subject = EmailSubjects.Welcome,
+                Model = new List<Email> {
+                    new Email
+                        {
+                            Properties = new Dictionary<string, string>
+                            {
+                                { "Firstname", user.Firstname },
+                                { "Surname", user.Surname},
+                                { "Username", user.Username},
+                                { "Password", password },
+                                { "Link", Links.Prod }
+                            },
+                            Template = TemplateNames.Welcome,
+                            Target = user.Email,
+                            Subject = EmailSubjects.Welcome,
+                        }
+                }
             });
+
+            var response = await request.GetResponse<IBridgeResponse>();
+
+            if (response == null)
+                throw new EasyException(ErrorCodes.Container.Am.ActivationMailFailed);
         }
 
         public async Task<User> Add(string @void, UserRequiredFieldsRequest model)

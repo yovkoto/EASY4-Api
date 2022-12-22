@@ -240,7 +240,8 @@
         }
 
         [HttpPost]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [AllowAnonymous]
         [Route("{username}")]
         public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
 

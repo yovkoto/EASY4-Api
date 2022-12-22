@@ -51,7 +51,7 @@
                 Model = new List<Sms> { message }
             }))
             {
-                var response = await request.GetResponse<IBridgeSmsResponse>();
+                var response = await request.GetResponse<IBridgeResponse>();
 
                 if (response.Message.Response.Count() == 1)
                 {

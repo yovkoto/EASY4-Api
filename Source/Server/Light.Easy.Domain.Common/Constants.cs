@@ -169,6 +169,7 @@
                     public static string ModifyUsersInVoidForbidden = "7x0900020-403";
                     public static string ModelNotProvided = "7x0900021-400";
                     public static string DetailsMissing = "7x0900022-400";
+                    public static string ActivationMailFailed = "7x0900023-500";
                 }
             }
 

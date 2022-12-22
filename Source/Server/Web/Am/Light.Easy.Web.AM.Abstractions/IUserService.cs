@@ -24,7 +24,6 @@
         Task<User> Add(string _void, UserRequiredFieldsRequest model);
         Task AssignToRole(User user, string role);
         Task UnassignFromRole(User user, string role);
-        Task LoginFirstTime(User user);
         bool IsAllowedToAddAccounts(EasyPrincipal user);
         bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
         Task<UserStatusDTO> PatchStatus(string username, int statusId);

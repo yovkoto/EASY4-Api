@@ -39,7 +39,7 @@
 
             var resp = this.bridgeService.Send(oc);
 
-            await context.RespondAsync<IBridgeSmsResponse>(new
+            await context.RespondAsync<IBridgeResponse>(new
             {
                 CorrelationId = context.CorrelationId,
                 Response = resp
