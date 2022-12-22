@@ -21,7 +21,7 @@
 #    matchLabels:
 #      app: easy4-maps # has to match .spec.template.metadata.labels
 #  serviceName: "easy4-maps"
-#  replicas: 1
+#  replicas: 0
 #  template:
 #    metadata:
 #      labels:
