@@ -44,7 +44,7 @@
                 Void = _void,
                 Email = email,
                 Mobile = mobile,
-                Status = Easy.Domain.Common.Enums.EUserStatus.firstLogin,
+                Status = Easy.Domain.Common.Enums.EUserStatus.@new,
                 PositionId = 2,
                 SalutationId = 0,
                 Memberships = new List<Membership>()

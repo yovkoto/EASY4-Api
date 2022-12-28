@@ -1,9 +1,12 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
@@ -110,6 +113,7 @@
         }
 
         [HttpPost]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
             var task = this.User.IsInRole(Roles.PortalAdministrator)
@@ -119,7 +123,26 @@
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 var userDto = await task;
+
                 this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
+
+                return userDto;
+            },
+            null, null);
+        }
+
+        [Route("~/[controller]/{username}/changepassword")]
+        [HttpPatch]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await this.userService.ChangePassword(model);
+
+                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
+
                 return userDto;
             },
             null, null);
@@ -145,6 +168,7 @@
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
                 var tanDto = await this.userTanService.CreateTan(model);
+
                 this.logger.LogInformation($"Tan for user: {model.Username} created successfully");
                 return tanDto;
             },
@@ -152,28 +176,43 @@
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        //[Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
             {
                 this.logger.LogInformation($"Validating tan for user: {model.Username}");
-                var tanDto = await this.userTanService.ValidateTan(model);
+
+                var tan = await this.userTanService.ValidateTan(model);
+
                 this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
-                return tanDto;
+
+                if (tan.TypeId == (int)ETanType.resetPassword)
+                {
+                    // in this case we return the userStatusDTO
+                    await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                }
+
+                return tan;
             },
             null, null);
         }
 
         [HttpGet("{id}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Get(Guid id)
+        public async Task<IActionResult> Get(string id)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 this.logger.LogInformation($"Getting information for user with id: {id}");
-                return await this.userService.GetByKey(id);
+                Guid userId = Guid.Empty;
+
+                if(Guid.TryParse(id, out userId))
+                    return await this.userService.GetByKey(id);
+                else
+                    return MappingProfile.MapperInstance.Map<UserDTO>((await this.userService.GetByUsername(id)));
+
             },
             null, null);
         }
@@ -242,14 +281,13 @@
         [HttpPost]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
-        [Route("{username}")]
+        [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
-
 
         [HttpGet]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
-        [Route("{username}")]
+        [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpDelete]

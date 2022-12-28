@@ -4,10 +4,9 @@
     {
         public const string Hotline = "Hotline";
         public const string BackOffice = "Backoffice";
-        public const string ShopAdministrator = "ShopAdministrator";
+        //public const string ShopAdministrator = "ShopAdministrator";
         public const string PortalAdministrator = "PortalAdministrator";
         public const string ShopManager = "XTND_ShopManager";
-        public const string ShopEmployee = "ShopEmployee";
         public const string OrderManager = "Auftragsmanager";
         public const string CancellationManager = "Stornofreigabe";
         public const string UserManager = "XTND_Nutzerverwaltung";

@@ -77,7 +77,7 @@
             return models;
         }
 
-        public async Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model)
+        public async Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
             var entity = await this.GetByUsername(model.Username);
             if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
@@ -91,8 +91,10 @@
             return userDTO;
         }
 
-        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
+        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
         {
+            Guid sessionId = Guid.Empty;
+
             if (model.PasswordNew != model.PasswordRepeat)
             {
                 throw new EasyException(ErrorCodes.Container.Am.PasswordsDoNotMatch);
@@ -105,9 +107,25 @@
 
             entity ??= await this.GetByUsername(model.Username);
 
-            if (entity.Status != EUserStatus.firstLogin || entity.Status != EUserStatus.active)
+            if (entity.Status != EUserStatus.@new
+                && entity.Status != EUserStatus.active
+                && entity.Status != EUserStatus.resetPassword)
             {
                 throw new EasyException(ErrorCodes.Container.Am.ChangePasswordForbidden);
+            }
+
+            if (entity.Status == EUserStatus.resetPassword)
+            {
+                if(!PasswordManager.ValidatePassword(model.Password, entity.Password))
+                    throw new EasyException(ErrorCodes.Container.Am.OldPasswordMissmatch);
+
+                var sess = await this.sessionService.Start(new SessionDTO() { UserId = entity.Id }, (e) =>
+                {
+                    e.ClientBrowser = model.Details.Browser;
+                    e.ClientIp = model.Details.Ip;
+                });
+
+                sessionId = sess.Id;
             }
 
             entity.Password = PasswordManager.CreateHash(model.PasswordNew);
@@ -115,7 +133,19 @@
             entity.Status = EUserStatus.active;
 
             await this.mainRepository.Update(entity);
-            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+
+            var dto = MappingProfile.MapperInstance.Map<UserDTO>(entity);
+
+            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(dto);
+
+            if (entity.Type == Easy.Domain.Common.Enums.EUserType.dealer)
+            {
+                res.Dealer = await this.accountService.GetDealer(entity.Void);
+            }
+
+            res.SessionId = sessionId;
+
+            return res;
         }
 
         public async Task<UserDTO> ChangeStatus(UserChangeStatusRequest model)
@@ -269,7 +299,14 @@
         {
             var u = await this.GetByUsername(username);
 
-            await this.ActivateSendMail(u, EUserStatus.resetPassword);
+            // set some necesserry fields 
+            u.Changed = DateTime.Now;
+            u.Password = Defaults.DefaultPassword;
+            u.Status = EUserStatus.resetPassword;
+
+            await this.mainRepository.Update(u);
+
+            //await this.ActivateSendMail(u, EUserStatus.resetPassword);
 
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
@@ -289,7 +326,9 @@
                 throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
             }
 
-            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active)
+            // new users and active are allowed
+            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active 
+                && user.Status != Easy.Domain.Common.Enums.EUserStatus.@new)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
@@ -355,9 +394,9 @@
 
             var user = model.Username != null ? await this.GetByUsername(model.Username) : await this.Add(model.Void, model.UserInfo);
 
-            if (user.Status == EUserStatus.firstLogin || user.Status == EUserStatus.undefined)
+            if (user.Status == EUserStatus.@new || user.Status == EUserStatus.undefined)
             {
-                await this.ActivateSendMail(user, EUserStatus.firstLogin);
+                await this.ActivateSendMail(user, EUserStatus.@new);
             }
 
             else if (user.Status == EUserStatus.active)
@@ -417,13 +456,23 @@
             });
         }
 
-        async Task ActivateSendMail(User user,
+        public async Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status)
+        {
+            var user = await this.GetByUsername(username);
+
+            await this.ActivateSendMail(user, status);
+
+            return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(user);
+        }
+
+        public async Task ActivateSendMail(User user,
             EUserStatus status)
         {
             var password = PasswordManager.GeneratePassword();
 
             user.Password = PasswordManager.CreateHash(password);
             user.Status = status;
+            user.Changed = DateTime.Now;
 
             var e3RoleAssigned = await this.membershipRepository
                 .Query()
@@ -439,9 +488,11 @@
 
             var bridge = this.bus.CreateRequestClient<IBridgeEmailRequest>();
 
-            using var request = bridge.Create(new
+            try
             {
-                Model = new List<Email> {
+                using var request = bridge.Create(new
+                {
+                    Model = new List<Email> {
                     new Email
                         {
                             Properties = new Dictionary<string, string>
@@ -456,12 +507,14 @@
                             Target = user.Email
                         }
                 }
-            });
+                });
 
-            var response = await request.GetResponse<IBridgeResponse>();
-
-            if (response == null)
-                throw new EasyException(ErrorCodes.Container.Am.ActivationMailFailed);
+                var response = await request.GetResponse<IBridgeResponse>();
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.ActivationMailFailed, e);
+            }
         }
 
         public async Task<User> Add(string @void, UserRequiredFieldsRequest model)

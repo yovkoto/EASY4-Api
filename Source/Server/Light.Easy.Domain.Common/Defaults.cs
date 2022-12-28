@@ -31,5 +31,7 @@
         public static string Female = "Frau";
 
         public static string DefaultPassword = "<!--whatever--!>";
+
+        public static string TanSm = "211276";
     }
 }

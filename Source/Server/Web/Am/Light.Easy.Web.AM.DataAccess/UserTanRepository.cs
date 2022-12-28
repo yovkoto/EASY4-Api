@@ -27,9 +27,9 @@
 
             var t = await c.UserTan
                 .Join(c.User, t => t.UserId, u => u.Id, (t, u) => new { T = t, U = u })
-                .Where(x => x.U.Username == tan.Username && x.T.Used == null && x.T.TypeId == tan.TypeId)
+                .Where(x => x.U.Username == tan.Username) // && x.T.Used == null) // && x.T.TypeId == tan.TypeId)
                 .Select(x => x.T)
-                .Include(x => x.User)
+                //.Include(x => x.User)
                 .OrderByDescending(x => x.Created)
                 .FirstOrDefaultAsync();
 
@@ -38,11 +38,17 @@
                 throw new EasyException(ErrorCodes.Container.Am.TanLifetime);
             }
 
+            if (t.Tan != tan.Code)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.TanWrong);
+            }
+
             if (t != null)
             {
                 t.Used = true;
 
-                await this.dbContext.SaveChangesAsync();
+                await this.Update(t);
+                //await this.dbContext.SaveChangesAsync();
             }
 
             return t;

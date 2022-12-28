@@ -10,7 +10,7 @@
         blockedManual = 5,
         resetPassword = 6,
         blockedFraud = 7,
-        firstLogin = 8,
+        passwordExpired = 8,
     }
 
     public enum EUserPosition
