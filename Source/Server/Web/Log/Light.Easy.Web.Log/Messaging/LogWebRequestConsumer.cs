@@ -19,8 +19,8 @@
 
         public Task Consume(ConsumeContext<LogWebRequest> context)
         {
-            this.logger.LogInformation($"Logger:WebRequest for {context.Message.Username}");
-            this.logger.LogInformation($"MessageId: {context.MessageId}");
+            this.logger.LogDebug($"Logger:WebRequest for {context.Message.Username}");
+            this.logger.LogDebug($"MessageId: {context.MessageId}");
             try
             {
                 this.logger.LogInformation(JsonConvert.SerializeObject(context.Message));
