@@ -19,6 +19,8 @@
 
         public static string Key => "Easy";
 
+        public EMode Mode { get; set; }
+
         public string AppKey { get; set; }
 
         public string JwtSecret { get; set; }
@@ -61,5 +63,13 @@
 
             return null;
         }
+    }
+
+    public enum EMode
+    {
+        undefined = 0,
+        dev = 1,
+        prod = 2,
+        test = 4
     }
 }

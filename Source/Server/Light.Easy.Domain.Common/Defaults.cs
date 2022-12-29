@@ -33,5 +33,7 @@
         public static string DefaultPassword = "<!--whatever--!>";
 
         public static string TanSm = "211276";
+
+        public static readonly int PASSWORD_LIFETIME = 30;
     }
 }

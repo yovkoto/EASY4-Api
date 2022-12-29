@@ -188,7 +188,7 @@
 
                 this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
 
-                if (tan.TypeId == (int)ETanType.resetPassword)
+                if (tan.TypeId == (int)EUserStatus.resetPassword)
                 {
                     // in this case we return the userStatusDTO
                     await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);

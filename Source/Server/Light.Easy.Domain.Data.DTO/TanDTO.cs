@@ -16,6 +16,9 @@
 
         public string Username { get; set; }
 
+        /// <summary>
+        /// The current status of the user
+        /// </summary>
         public int TypeId { get; set; }
 
         public DateTime? ValidUntil { get; set; }

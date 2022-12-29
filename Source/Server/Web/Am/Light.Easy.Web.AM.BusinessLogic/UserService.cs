@@ -3,6 +3,7 @@
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
@@ -109,7 +110,8 @@
 
             if (entity.Status != EUserStatus.@new
                 && entity.Status != EUserStatus.active
-                && entity.Status != EUserStatus.resetPassword)
+                && entity.Status != EUserStatus.resetPassword
+                && entity.Status != EUserStatus.passwordExpired)
             {
                 throw new EasyException(ErrorCodes.Container.Am.ChangePasswordForbidden);
             }
@@ -314,6 +316,9 @@
         //Todo: sm -> operationContext
         public async Task<UserLoginDTO> Login(UserRequest model)
         {
+            if (model.Details == null)
+                throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
+
             var user = await this.GetByUsername(model.Username);
 
             if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
@@ -327,8 +332,9 @@
             }
 
             // new users and active are allowed
-            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active 
-                && user.Status != Easy.Domain.Common.Enums.EUserStatus.@new)
+            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active
+                && user.Status != Easy.Domain.Common.Enums.EUserStatus.@new
+                && user.Status != Easy.Domain.Common.Enums.EUserStatus.passwordExpired)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
@@ -339,12 +345,20 @@
                 throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
             }
 
+            if (user.Memberships == null || user.Memberships.Count() == 0)
+                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+
+            if (user.PwChangedDate.HasValue)
+            {
+                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
+                {
+                    user.Status = EUserStatus.passwordExpired;
+                }
+            }
+
             user.LastLoginDate = DateTime.Now;
 
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
-
-            if (res.Roles == null || res.Roles.Count() == 0)
-                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
 
             await this.mainRepository.Update(user);
 
@@ -352,9 +366,6 @@
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
             }
-
-            if(model.Details == null)
-                throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
             {
@@ -490,9 +501,11 @@
 
             try
             {
-                using var request = bridge.Create(new
+                if (ContainerContext.Current.Configuration.Mode != Easy.Domain.Common.Configuration.EMode.dev)
                 {
-                    Model = new List<Email> {
+                    using var request = bridge.Create(new
+                    {
+                        Model = new List<Email> {
                     new Email
                         {
                             Properties = new Dictionary<string, string>
@@ -507,9 +520,10 @@
                             Target = user.Email
                         }
                 }
-                });
+                    });
 
-                var response = await request.GetResponse<IBridgeResponse>();
+                    var response = await request.GetResponse<IBridgeResponse>();
+                }
             }
             catch (Exception e)
             {
