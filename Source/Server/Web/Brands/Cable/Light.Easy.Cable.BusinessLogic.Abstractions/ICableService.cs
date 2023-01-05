@@ -17,8 +17,7 @@
         LegacyResult GetAvailability(OperationContext context);
 
         LegacyResult PutAvailability(OperationContext context);
-
-        Marketability GetMarketability(OperationContext context);
+        Task<MarketablityResponseRaw> GetMarketability(OperationContext context);
         OrderResponse GetOrdersId(OperationContext context);
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
         DocumentDTO ContractSummary(OperationContext context);

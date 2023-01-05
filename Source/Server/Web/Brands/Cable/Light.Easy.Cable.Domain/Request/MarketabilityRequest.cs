@@ -6,10 +6,15 @@
     {
         public MarketabilityRequest(OperationContext context)
         {
-            var model = context.Model as Light.Easy.Cable.Domain.Model.Address;
+            var model = context.Model as MarketabilityRequestContext;
             this.Operation = context;
-            this.Url = $"/marketability/{model.addressId}";
+            this.Url = $"/marketability/{model.AddressId}";
 
         }
+    }
+
+    public class MarketabilityRequestContext
+    {
+        public string AddressId { get; set; }
     }
 }
