@@ -342,7 +342,7 @@
             if (!PasswordManager.ValidatePassword(model.Password, user.Password))
             {
                 await this.SetPenalties(user);
-                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
+                throw new EasyException(EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty()));
             }
 
             if (user.Memberships == null || user.Memberships.Count() == 0)
@@ -357,6 +357,8 @@
             }
 
             user.LastLoginDate = DateTime.Now;
+
+            user.ResetPenalty();
 
             var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
 
@@ -383,14 +385,20 @@
             var counter = ++user.PwTryCounter;
             if (PasswordPenalties.Penalties.ContainsKey(counter))
             {
+                user.PwTryBlocked = (int)PasswordPenalties.Penalties[counter].TotalSeconds;
+
                 user.PwTryBlockedTime = DateTime.Now + PasswordPenalties.Penalties[counter];
-                await this.mainRepository.Update(user);
             }
             else if (counter == 8)
             {
                 user.Status = EUserStatus.blockedPw;
-                await this.mainRepository.Update(user);
             }
+            else
+            {
+                user.PwTryCounter = counter;
+            }
+
+            await this.mainRepository.Update(user);
         }
 
         public async Task<bool> PasswordIsRepeated(string password) =>

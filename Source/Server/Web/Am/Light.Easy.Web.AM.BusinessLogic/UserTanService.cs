@@ -4,6 +4,7 @@
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -96,8 +97,14 @@
 
             if (t == null)
             {
-                await this.userService.SetPenalties(t.User);
-                throw new EasyException(ErrorCodes.Container.Am.TanWrong);
+                // we set penalties only for login tans
+                if (model.TypeId == (int)EUserStatus.active)
+                {
+                    await this.userService.SetPenalties(t.User);
+                    throw new EasyException(EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, t.User.GetPenalty()));
+                }
+                else
+                    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
