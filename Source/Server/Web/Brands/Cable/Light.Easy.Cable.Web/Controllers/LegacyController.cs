@@ -106,23 +106,29 @@
             }, null);
         }
 
-        [HttpGet("[action]")] ///legacy/marketability
-        public object Marketability([FromQuery] Address model)
+        [HttpPost("[action]")] ///legacy/marketability
+        public async Task<IActionResult> Marketability(OperationContextTyped<MarketabilityRequestContext> context)
         {
-            var res = this.cableService.GetMarketability(new OperationContext()
-            {
-                Model = model
-            });
+            //var res = this.cableService.GetMarketability(new OperationContext()
+            //{
+            //    Model = model
+            //});
 
-            if (res == null)
+            //if (res == null)
+            //{
+            //    return BadRequest(); 
+            //}
+            //if (res.Error?.ApiError != null)
+            //{
+            //    return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
+            //}
+            //return Ok(res);
+
+            return await EasyWrapper<MarketablityResponseRaw>.RunAutoAsync<MarketablityResponseRaw, object>(async () =>
             {
-                return BadRequest(); // Here is one return type
-            }
-            if (res.Error?.ApiError != null)
-            {
-                return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
-            }
-            return Ok(res);
+                return await (this.cableService).GetMarketability(context.Unwrap(HttpContext));
+            },
+           null, null);
         }
 
         [HttpPost("[action]")]

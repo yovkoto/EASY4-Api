@@ -94,11 +94,11 @@
             return documents;
         }
 
-        public Marketability GetMarketability(OperationContext context)
+        public async Task<MarketablityResponseRaw> GetMarketability(OperationContext context)
         {
-            var adr = this.brandApiService.Run<MarketabilityResponse, Marketability>(this.PrepareRequest(new MarketabilityRequest(context)));
+            var adr = this.brandApiService.Run<MarketabilityResponse, MarketablityResponseRaw>(this.PrepareRequest(new MarketabilityRequest(context)));
 
-            return adr.Data;
+            return await Task.FromResult(adr.Data);
         }
 
         public DocumentDTO ContractSummary(OperationContext context)
