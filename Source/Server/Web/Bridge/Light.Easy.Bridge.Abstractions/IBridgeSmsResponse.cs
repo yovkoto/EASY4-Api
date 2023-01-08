@@ -7,10 +7,6 @@
 
     public interface IBridgeResponse
     {
-    }
-
-    public interface IBridgeSmsResponse : IBridgeResponse
-    {
         List<BridgeSmsResponseModel> Response { get; set; }
     }
 }

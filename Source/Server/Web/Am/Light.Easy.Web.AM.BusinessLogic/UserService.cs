@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
@@ -76,7 +78,7 @@
             return models;
         }
 
-        public async Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model)
+        public async Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
             var entity = await this.GetByUsername(model.Username);
             if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
@@ -90,8 +92,10 @@
             return userDTO;
         }
 
-        public async Task<UserDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
+        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
         {
+            Guid sessionId = Guid.Empty;
+
             if (model.PasswordNew != model.PasswordRepeat)
             {
                 throw new EasyException(ErrorCodes.Container.Am.PasswordsDoNotMatch);
@@ -104,9 +108,26 @@
 
             entity ??= await this.GetByUsername(model.Username);
 
-            if (entity.Status != EUserStatus.firstLogin || entity.Status != EUserStatus.active)
+            if (entity.Status != EUserStatus.@new
+                && entity.Status != EUserStatus.active
+                && entity.Status != EUserStatus.resetPassword
+                && entity.Status != EUserStatus.passwordExpired)
             {
                 throw new EasyException(ErrorCodes.Container.Am.ChangePasswordForbidden);
+            }
+
+            if (entity.Status == EUserStatus.resetPassword)
+            {
+                if(!PasswordManager.ValidatePassword(model.Password, entity.Password))
+                    throw new EasyException(ErrorCodes.Container.Am.OldPasswordMissmatch);
+
+                var sess = await this.sessionService.Start(new SessionDTO() { UserId = entity.Id }, (e) =>
+                {
+                    e.ClientBrowser = model.Details.Browser;
+                    e.ClientIp = model.Details.Ip;
+                });
+
+                sessionId = sess.Id;
             }
 
             entity.Password = PasswordManager.CreateHash(model.PasswordNew);
@@ -114,7 +135,19 @@
             entity.Status = EUserStatus.active;
 
             await this.mainRepository.Update(entity);
-            return MappingProfile.MapperInstance.Map<UserDTO>(entity);
+
+            var dto = MappingProfile.MapperInstance.Map<UserDTO>(entity);
+
+            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(dto);
+
+            if (entity.Type == Easy.Domain.Common.Enums.EUserType.dealer)
+            {
+                res.Dealer = await this.accountService.GetDealer(entity.Void);
+            }
+
+            res.SessionId = sessionId;
+
+            return res;
         }
 
         public async Task<UserDTO> ChangeStatus(UserChangeStatusRequest model)
@@ -262,27 +295,30 @@
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
 
+        public async Task<UserStatusDTO> Exists(string username) => MappingProfile.MapperInstance.Map<User, UserStatusDTO>(await this.GetByUsername(username));
+
         public async Task<UserResetPasswordDTO> ResetPassword(string username)
         {
             var u = await this.GetByUsername(username);
 
-            u.Status = EUserStatus.resetPassword;
+            // set some necesserry fields 
             u.Changed = DateTime.Now;
-
-            var res = MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
-
-            //store passwqord first -> hange later when we send the email in e4
-            res.Password = PasswordManager.GeneratePassword();
-            u.Password = PasswordManager.CreateHash(res.Password);
+            u.Password = Defaults.DefaultPassword;
+            u.Status = EUserStatus.resetPassword;
 
             await this.mainRepository.Update(u);
 
-            return res;
+            //await this.ActivateSendMail(u, EUserStatus.resetPassword);
+
+            return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
 
         //Todo: sm -> operationContext
         public async Task<UserLoginDTO> Login(UserRequest model)
         {
+            if (model.Details == null)
+                throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
+
             var user = await this.GetByUsername(model.Username);
 
             if (user.Status == Easy.Domain.Common.Enums.EUserStatus.blockedPw)
@@ -295,7 +331,10 @@
                 throw new EasyException(ErrorCodes.Container.Am.UserBlockedFraud);
             }
 
-            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active)
+            // new users and active are allowed
+            if (user.Status != Easy.Domain.Common.Enums.EUserStatus.active
+                && user.Status != Easy.Domain.Common.Enums.EUserStatus.@new
+                && user.Status != Easy.Domain.Common.Enums.EUserStatus.passwordExpired)
             {
                 throw new EasyException(ErrorCodes.Container.Am.UserStatusError);
             }
@@ -303,15 +342,25 @@
             if (!PasswordManager.ValidatePassword(model.Password, user.Password))
             {
                 await this.SetPenalties(user);
-                throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
+                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
+            }
+
+            if (user.Memberships == null || user.Memberships.Count() == 0)
+                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+
+            if (user.PwChangedDate.HasValue)
+            {
+                if ((DateTime.Now.Date - user.PwChangedDate.Value.Date).TotalDays > Defaults.PASSWORD_LIFETIME)
+                {
+                    user.Status = EUserStatus.passwordExpired;
+                }
             }
 
             user.LastLoginDate = DateTime.Now;
 
-            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
+            user.ResetPenalty();
 
-            if (res.Roles == null || res.Roles.Count() == 0)
-                throw new Exception(ErrorCodes.Container.Am.NoRolesAssigned);
+            var res = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(user));
 
             await this.mainRepository.Update(user);
 
@@ -319,9 +368,6 @@
             {
                 res.Dealer = await this.accountService.GetDealer(res.Void);
             }
-
-            if(model.Details == null)
-                throw new Exception(ErrorCodes.Container.Am.DetailsMissing);
 
             var sess = await this.sessionService.Start(new SessionDTO() { UserId = user.Id }, (e) =>
             {
@@ -339,14 +385,20 @@
             var counter = ++user.PwTryCounter;
             if (PasswordPenalties.Penalties.ContainsKey(counter))
             {
+                user.PwTryBlocked = (int)PasswordPenalties.Penalties[counter].TotalSeconds;
+
                 user.PwTryBlockedTime = DateTime.Now + PasswordPenalties.Penalties[counter];
-                await this.mainRepository.Update(user);
             }
             else if (counter == 8)
             {
                 user.Status = EUserStatus.blockedPw;
-                await this.mainRepository.Update(user);
             }
+            else
+            {
+                user.PwTryCounter = counter;
+            }
+
+            await this.mainRepository.Update(user);
         }
 
         public async Task<bool> PasswordIsRepeated(string password) =>
@@ -361,9 +413,9 @@
 
             var user = model.Username != null ? await this.GetByUsername(model.Username) : await this.Add(model.Void, model.UserInfo);
 
-            if (user.Status == EUserStatus.firstLogin || user.Status == EUserStatus.undefined)
+            if (user.Status == EUserStatus.@new || user.Status == EUserStatus.undefined)
             {
-                await this.LoginFirstTime(user);
+                await this.ActivateSendMail(user, EUserStatus.@new);
             }
 
             else if (user.Status == EUserStatus.active)
@@ -423,12 +475,23 @@
             });
         }
 
-        public async Task LoginFirstTime(User user)
+        public async Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status)
+        {
+            var user = await this.GetByUsername(username);
+
+            await this.ActivateSendMail(user, status);
+
+            return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(user);
+        }
+
+        public async Task ActivateSendMail(User user,
+            EUserStatus status)
         {
             var password = PasswordManager.GeneratePassword();
 
             user.Password = PasswordManager.CreateHash(password);
-            user.Status = EUserStatus.firstLogin;
+            user.Status = status;
+            user.Changed = DateTime.Now;
 
             var e3RoleAssigned = await this.membershipRepository
                 .Query()
@@ -442,19 +505,38 @@
 
             await this.mainRepository.Update(user);
 
-            await this.bus.SendMessage(new Email
+            var bridge = this.bus.CreateRequestClient<IBridgeEmailRequest>();
+
+            try
             {
-                Properties = new Dictionary<string, string>
+                if (ContainerContext.Current.Configuration.Mode != Easy.Domain.Common.Configuration.EMode.dev)
                 {
-                    { "Firstname", user.Firstname },
-                    { "Username", user.Username},
-                    { "Password", password },
-                    { "Link", Links.Prod }
-                },
-                Template = TemplateNames.Welcome,
-                Target = user.Email,
-                Subject = EmailSubjects.Welcome,
-            });
+                    using var request = bridge.Create(new
+                    {
+                        Model = new List<Email> {
+                    new Email
+                        {
+                            Properties = new Dictionary<string, string>
+                            {
+                                { "Firstname", user.Firstname },
+                                { "Surname", user.Surname},
+                                { "Username", user.Username},
+                                { "Password", password },
+                                { "Link", Links.Prod }
+                            },
+                            Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
+                            Target = user.Email
+                        }
+                }
+                    });
+
+                    var response = await request.GetResponse<IBridgeResponse>();
+                }
+            }
+            catch (Exception e)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.ActivationMailFailed, e);
+            }
         }
 
         public async Task<User> Add(string @void, UserRequiredFieldsRequest model)

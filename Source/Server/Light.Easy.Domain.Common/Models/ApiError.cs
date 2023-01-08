@@ -34,6 +34,7 @@
         public ApiErrorDetail Detail { get; set; }
 
         public object Inner { get; set; }
+
         public IEnumerable<string> ValidationErrors { get; set; }
     }
 
@@ -44,5 +45,10 @@
         public string Title { get; set; }
 
         public string Text { get; set; }
+
+        /// <summary>
+        /// will provide additional infortmation to solve the problem e.g. pwtry counter
+        /// </summary>
+        public object Support { get; set; }
     }
 }

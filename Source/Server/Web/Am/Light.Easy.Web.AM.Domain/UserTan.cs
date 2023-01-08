@@ -22,6 +22,6 @@
         public DateTime ValidUntil { get; set; }
 
         [NotMapped]
-        public ETanType Type { set { this.TypeId = (int) value; } get { return (ETanType)this.TypeId; } }
+        public EUserStatus Type { set { this.TypeId = (int) value; } get { return (EUserStatus)this.TypeId; } }
     }
 }

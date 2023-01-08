@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Am.Domain;
@@ -14,8 +15,8 @@
         Task<UserLoginDTO> Login(UserRequest model);
         Task<User> GetByUsername(string username);
         Task<bool> Exists(Guid id);
-        Task<UserDTO> ChangePassword(UserChangePasswordRequest model, User entity = null);
-        Task<UserDTO> ChangeOwnPassword(UserChangePasswordRequest model);
+        Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null);
+        Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model);
         Task<UserDTO> ChangeStatus(UserChangeStatusRequest model);
         Task<bool> PasswordIsRepeated(string password);
         Task SetPenalties(User user);
@@ -24,12 +25,17 @@
         Task<User> Add(string _void, UserRequiredFieldsRequest model);
         Task AssignToRole(User user, string role);
         Task UnassignFromRole(User user, string role);
-        Task LoginFirstTime(User user);
         bool IsAllowedToAddAccounts(EasyPrincipal user);
         bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
         Task<UserStatusDTO> PatchStatus(string username, int statusId);
         Task<UserDTO> Patch(UserPatchDTO user);
         Task<UserResetPasswordDTO> ResetPassword(string username);
+
+        Task<UserStatusDTO> Exists(string username);
+
+        Task ActivateSendMail(User user, EUserStatus status);
+
+        Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);
         Task<UserDTO> LoginAs(Guid sessionId, string targetVoid);
     }
 }

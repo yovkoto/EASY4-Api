@@ -2,14 +2,15 @@
 {
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
-    
     using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [Route("[controller]")]
     [ApiController]
+    [Route("[controller]")]
+    [Authorize]
     public class AddressController : ControllerBase
     {
         private readonly IBus bus;

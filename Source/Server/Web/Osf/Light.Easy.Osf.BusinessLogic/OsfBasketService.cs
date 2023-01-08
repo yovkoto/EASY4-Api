@@ -138,6 +138,9 @@ namespace Light.Easy.Osf.BusinessLogic
                     this.SmartTechOneNumberCheck(product, this.customerData,o);
                 }
 
+                if (product == null)
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
+
                 await this.Filter(product);
 
                 // after all remove services which are makret as toremove in UI

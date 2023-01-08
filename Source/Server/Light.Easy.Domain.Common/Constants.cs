@@ -107,6 +107,7 @@
                     public static string OsfCustomerSearchNotFound = "7x0600025-404";
 
                     public static string OsfSearchInEmptyInventory = "7x0600026-500";
+                    public static string OsfBasketProductNull = "7x0600027-500";
                 }
 
                 public static class Tivano
@@ -168,6 +169,8 @@
                     public static string ModifyUsersInVoidForbidden = "7x0900020-403";
                     public static string ModelNotProvided = "7x0900021-400";
                     public static string DetailsMissing = "7x0900022-400";
+                    public static string ActivationMailFailed = "7x0900023-500";
+                    public static string OldPasswordMissmatch = "7x0900019-400";
                 }
             }
 
@@ -334,6 +337,7 @@
         public static class TemplateNames
         {
             public static string Welcome = "Welcome";
+            public static string ResetPassword = "ResetPassword";
         }
     }
 }

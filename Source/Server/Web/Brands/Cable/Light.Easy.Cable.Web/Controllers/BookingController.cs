@@ -31,6 +31,7 @@
             context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
 
             var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
+
             using var request = client.Create(new
             {
                 CorrelationId = context.Id,
@@ -45,26 +46,32 @@
             if (response.Message?.Error != null)
             {
                 var errorArr = response.Message.Error.Split(";");
+
                 if (errorArr.Length > 1)
                 {
                     return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
                 }
+
                 return StatusCode(500, errorArr[0]);// problem with database errorArr[0]
             }
 
             var Pdfs = new List<byte[]>();
+
             var PdfFileNames = new List<string>();
+
             for (int i = 0; i < response.Message.Items.Length; i++)
             {
                 Pdfs.Add(await response.Message.Items[i].Pdf.Value);
                 PdfFileNames.Add(response.Message.Items[i].FileName);
             }
+
             return Ok(new
             {
                 Pdfs,
                 PdfFileNames
             });
         }
+
         [HttpPost("[action]")]
         public async Task<ActionResult> Confirm([FromBody] OperationContextTyped<ProcessDTO> model)
         {

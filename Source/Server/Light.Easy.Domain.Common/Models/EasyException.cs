@@ -10,6 +10,8 @@
     {
         public object Item { get; set; }
 
+        public object Info { get; set; }
+
         public string ErrorCode { get; set; }
 
         public System.Net.HttpStatusCode HttpStatus { get; set; }
@@ -80,6 +82,28 @@
             EasyException e = new EasyException(ErrorCodes.Internal.ApiError + apiError.Status);
 
             e.ApiError = apiError;
+
+            return e;
+        }
+
+        /// <summary>
+        /// Will create an exception object with the support information in the detail property
+        /// </summary>
+        /// <param name="code"></param>
+        /// <param name="support"></param>
+        /// <returns></returns>
+        public static EasyException WithSupport(string code, object support)
+        {
+            EasyException e = new EasyException(code);
+
+            e.ApiError = new ApiError()
+            {
+                Status = e.GetStatusCodeFromException(),
+                Detail = new ApiErrorDetail() { 
+                    Code = code,
+                    Support = support
+                }
+            };
 
             return e;
         }

@@ -18,7 +18,8 @@
             this.CreateMap<ControllerDTO, VodafoneController>();
 
             this.CreateMap<UserTan, TanDTO>()
-                .ForMember(d => d.Code, s => s.MapFrom(x => x.Tan));
+                .ForMember(d => d.Code, s => s.MapFrom(x => x.Tan))
+                .ForMember(d => d.Id, s => s.Ignore());
 
             this.CreateMap<TanDTO, UserTan>();
 
@@ -72,6 +73,8 @@
                     Blocked = x.PwTryBlocked,
                     BlockedTo = x.PwTryBlockedTime
                 }));
+
+            this.CreateMap<User, UserStatusDTO>();
 
             this.CreateMap<UserDTO, User>();
             //.ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));

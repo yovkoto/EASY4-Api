@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using System;
@@ -16,16 +17,18 @@
         public new IEnumerable<string> Roles { get; set; }
     }
 
-    public class UserStatusDTO
+    public class UserStatusDTO : BaseModelSessionContext<string>, IContainsError
     {
         public string Username { get; set; }
 
         public int StatusId { get; set; }
+
+        public int TypeId { get; set; }
     }
 
     public class UserResetPasswordDTO : UserStatusDTO
     {
-        public string Password { get; set; }
+        //public string Password { get; set; }
 
         public string Mobile { get; set; }
 
@@ -67,6 +70,16 @@
         public int PositionId { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
+
+        public int PwLifetime
+        {
+            get
+            {
+                var c = Math.Abs((int)(DateTime.Now.Date - (this.PwChangedDate ?? new DateTime())).TotalDays);
+
+                return c > Defaults.PASSWORD_LIFETIME ? 0 : Defaults.PASSWORD_LIFETIME - c;
+            }
+        }
 
         public PwTry PwTry { get; set; }
 

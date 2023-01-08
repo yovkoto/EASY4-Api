@@ -9,6 +9,15 @@
 
     public class User : BaseEntityCreatedChanged<Guid>
     {
+        public class Penalty
+        {
+            public int Counter { get; set; }
+
+            public int Duration { get; set; }
+
+            public DateTime BlockedTo { get; set; }
+        }
+
         public string Username { get; set; }
         public string Firstname { get; set; }
         public string Surname { get; set; }
@@ -74,6 +83,23 @@
         public virtual ICollection<UserTan> UserTans { get; set; }
 
         public virtual ICollection<UserPasswordHistory> PasswordHistory { get; set; }
+
+        public Penalty GetPenalty()
+        {
+            return new Penalty()
+            {
+                Counter = this.PwTryCounter,
+                Duration = this.PwTryBlocked,
+                BlockedTo = this.PwTryBlockedTime ?? DateTime.MaxValue
+            };
+        }
+
+        public void ResetPenalty()
+        {
+            this.PwTryCounter = 0;
+            this.PwTryBlocked = 0;
+            this.PwTryBlockedTime = null;
+        }
 
         [NotMapped]
         public EUserType Type { get { return (EUserType)this.TypeId; } set { this.TypeId = (int)value; } }

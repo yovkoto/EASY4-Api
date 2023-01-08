@@ -16,6 +16,8 @@
 
             if (!context.ModelState.IsValid)
             {
+                return;
+
                 var validationErrorsPlain = context.ModelState.Values
                     .SelectMany(x => x.Errors)
                     .Select(x => x.ErrorMessage.ToString())

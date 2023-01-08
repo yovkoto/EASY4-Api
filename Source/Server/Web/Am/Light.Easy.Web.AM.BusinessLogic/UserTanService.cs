@@ -2,7 +2,9 @@
 {
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -70,11 +72,13 @@
 
             if (ContainerContext.Current.Configuration.Users != null && ContainerContext.Current.Configuration.Users.Has(model.Username))
             {
-                t.Tan = "211276";
+                t.Tan = Defaults.TanSm;
             }
 
             await this.mainRepository.Add(t);
-            await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
+
+            if(t.Tan != Defaults.TanSm)
+                await this.bus.SendMessage(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
             //await this.SendSms(new Sms() { Mobile = u.Mobile, Body = "Ihre tan: " + t.Tan });
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
@@ -93,25 +97,17 @@
 
             if (t == null)
             {
-                await this.userService.SetPenalties(t.User);
-                throw new EasyException(ErrorCodes.Container.Am.TanWrong);
+                // we set penalties only for login tans
+                if (model.TypeId == (int)EUserStatus.active)
+                {
+                    await this.userService.SetPenalties(t.User);
+                    throw new EasyException(EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, t.User.GetPenalty()));
+                }
+                else
+                    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 
-            return model;
+            return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);
         }
-
-        //public async Task SendSms(Sms message)
-        //{
-        //    var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
-
-        //    using (var request = client.Create(new
-        //    {
-        //        CorrelationId = Guid.NewGuid(),
-        //        Model = new List<Sms> { message }
-        //    }))
-        //    {
-        //        var response = await request.GetResponse<IBridgeSmsResponse>();
-        //    }
-        //}
     }
 }
