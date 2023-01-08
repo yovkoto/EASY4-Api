@@ -93,12 +93,12 @@
         [HttpPost]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> LoginAs([FromBody] UserRequest model)
+        public async Task<IActionResult> LoginAs([FromBody] SuperUserLoginRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                var loginDto = await this.userService.Login(model);
-                return loginDto;
+                var userDto = await this.userService.LoginAs(model.SessionId, model.Void);
+                return userDto;
             },
             null, null);
         }

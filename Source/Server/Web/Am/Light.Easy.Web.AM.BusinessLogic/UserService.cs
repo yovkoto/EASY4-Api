@@ -468,7 +468,7 @@
             return await this.mainRepository.AddFirstLogin(nextUsername, @void, model.FirstName, model.Email, model.Mobile);
         }
 
-        async Task<string> GetNextUsername(string @void)
+        public async Task<string> GetNextUsername(string @void)
         {
             var username = await this.mainRepository
                 .Query()
@@ -478,6 +478,11 @@
                 .FirstOrDefaultAsync();
 
             return VodafoneUsername.Parse(username == null ? @void : username).Next();
+        }
+
+        public async Task<UserDTO> LoginAs(Guid sessionId, string targetVoid)
+        {
+            throw new NotImplementedException();
         }
     }
 }
