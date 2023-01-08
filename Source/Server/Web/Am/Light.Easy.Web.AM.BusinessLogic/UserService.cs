@@ -342,7 +342,7 @@
             if (!PasswordManager.ValidatePassword(model.Password, user.Password))
             {
                 await this.SetPenalties(user);
-                throw new EasyException(EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty()));
+                throw EasyException.WithSupport(ErrorCodes.Container.Am.PasswordWrong, user.GetPenalty());
             }
 
             if (user.Memberships == null || user.Memberships.Count() == 0)
