@@ -93,18 +93,25 @@
         public Task Update(TanDTO entity) => throw new NotImplementedException();
         public async Task<TanDTO> ValidateTan(TanDTO model)
         {
+            var u = await this.userService.GetByUsername(model.Username);
+
+            if (u.Status == EUserStatus.blockedPw)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserBlockedPassword);
+            }
+
             var t = await this.mainRepository.ValidateTan(model);
 
-            if (t == null)
+            if (t == null || !t.Used.HasValue || t.Used == false)
             {
                 // we set penalties only for login tans
-                if (model.TypeId == (int)EUserStatus.active)
-                {
-                    await this.userService.SetPenalties(t.User);
-                    throw new EasyException(EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, t.User.GetPenalty()));
-                }
-                else
-                    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
+                //if (model.TypeId == (int)EUserStatus.active)
+                //{
+                    await this.userService.SetPenalties(u);
+                    throw EasyException.WithSupport(ErrorCodes.Container.Am.TanWrong, u.GetPenalty());
+                //}
+                //else
+                //    throw new EasyException(ErrorCodes.Container.Am.TanWrong);
             }
 
             return MappingProfile.MapperInstance.Map<UserTan, TanDTO>(t);

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Web.Am.Domain;
     using System;
@@ -86,12 +87,15 @@
 
         public Penalty GetPenalty()
         {
-            return new Penalty()
-            {
-                Counter = this.PwTryCounter,
-                Duration = this.PwTryBlocked,
-                BlockedTo = this.PwTryBlockedTime ?? DateTime.MaxValue
-            };
+            if(PasswordPenalties.Penalties.ContainsKey(this.PwTryCounter))
+                return new Penalty()
+                {
+                    Counter = this.PwTryCounter,
+                    Duration = this.PwTryBlocked,
+                    BlockedTo = this.PwTryBlockedTime ?? DateTime.MaxValue
+                };
+
+            return null;
         }
 
         public void ResetPenalty()

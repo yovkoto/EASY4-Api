@@ -85,5 +85,10 @@
         public bool VfVvlHardware { get; set; }
 
         public bool ParkingEnabled { get; set; }
+
+        /// <summary>
+        /// 2022-01-10 sm if true - the employees of account need to put mtan upon customerlogin
+        /// </summary>
+        public bool TanAuthExtCustomer { get; set; }
     }
 }
