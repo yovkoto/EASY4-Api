@@ -1,8 +1,9 @@
 ﻿using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.DTO;
 using Light.Easy.Web.Am.Domain.Models;
-using System.Security.Claims;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.Abstractions
@@ -11,7 +12,8 @@ namespace Light.Easy.Web.Am.Abstractions
     {
         Task<AccountRmsResponse> CheckRms(string id);
         Task<bool> Exists(string key);
-
         Task<DealerDTO> GetDealer(string key);
+        Task<int> GetAccountLevel(string targetVoid);
+        IQueryable<Account> FilterByLevel(int level);
     }
 }

@@ -150,5 +150,12 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
             return res;
         }
+
+        public async Task<int> GetAccountLevel(string targetVoid) =>
+            (await this.GetByKey(targetVoid)).Level;
+
+        public IQueryable<Account> FilterByLevel(int level) =>
+            this.mainRepository.Query().Where(a => a.Level >= level);
+
     }
 }

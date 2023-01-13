@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -17,6 +18,9 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System;
+    using System.Collections;
+    using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -98,15 +102,30 @@
             null, null);
         }
 
-        [HttpPost]
+        [HttpPost("~/[controller]/{voidx}/[action]")]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> LoginAs([FromBody] SuperUserLoginRequest model)
+        public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 var userDto = await this.userService.LoginAs(model.SessionId, model.Void);
                 return userDto;
+            },
+            null, null);
+        }
+
+        [HttpGet("{sessionId}/{needle?}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetTargets(Guid sessionId, string needle)
+        {
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
+            {
+                var users = await this.userService.GetTargets(sessionId, needle);
+                return new EasyList<UserDTO>
+                {
+                    Data = users
+                };
             },
             null, null);
         }

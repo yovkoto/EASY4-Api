@@ -56,7 +56,7 @@
         {
             var userEntity = MappingProfile.MapperInstance.Map<User>(model);
 
-            if(!model.PasswordPreserve.HasValue || !model.PasswordPreserve.Value)
+            if (!model.PasswordPreserve.HasValue || !model.PasswordPreserve.Value)
                 userEntity.Password = PasswordManager.GenerateHash();
 
             if (userEntity.PositionId == (int)EUserPosition.undefined)
@@ -118,7 +118,7 @@
 
             if (entity.Status == EUserStatus.resetPassword)
             {
-                if(!PasswordManager.ValidatePassword(model.Password, entity.Password))
+                if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
                     throw new EasyException(ErrorCodes.Container.Am.OldPasswordMissmatch);
 
                 var sess = await this.sessionService.Start(new SessionDTO() { UserId = entity.Id }, (e) =>
@@ -267,8 +267,8 @@
             MappingProfile.MapperInstance.Map<UserPatchDTO, User>(model, u);
 
             if (string.IsNullOrEmpty(model.Password))
-            { 
-                
+            {
+
             }
 
             await this.mainRepository.Update(u);
@@ -514,7 +514,7 @@
                     using var request = bridge.Create(new
                     {
                         Model = new List<Email> {
-                    new Email
+                        new Email
                         {
                             Properties = new Dictionary<string, string>
                             {
@@ -565,6 +565,72 @@
         public async Task<UserDTO> LoginAs(Guid sessionId, string targetVoid)
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = null)
+        {
+            var session = await this.sessionService.GetByKey(sessionId);
+
+            var requestUser = await this.mainRepository.Query()
+                .Where(u => u.Id == session.UserId)
+                .FirstOrDefaultAsync();
+
+            if (requestUser == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
+            }
+
+            if (requestUser.IsSuperuser == null || requestUser.IsSuperuser == false)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.SuperUserActionsForbidden);
+            }
+
+            IEnumerable<User> users = new List<User>();
+
+            if (requestUser.Type == EUserType.admin)
+            {
+                users = await this.FilterTargetsByNeedle(needle ?? "");
+            }
+            else if (requestUser.Type == EUserType.dealer)
+            {
+                users = await this.FilterTargetsByAccountLevel(requestUser.Void);
+            }
+            else
+            {
+                throw new EasyException(ErrorCodes.Container.Am.SuperUserActionsForbidden);
+            }
+
+            return MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(users);
+        }
+
+        private async Task<IEnumerable<User>> FilterTargetsByNeedle(string needle)
+        {
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(30);
+
+            return await this.mainRepository.Query()
+                       .Where(u => u.Username.Contains(needle) &&
+                            u.StatusId == (int)EUserStatus.active &&
+                            u.PwChangedDate != null &&
+                            u.PwChangedDate.Value > timeBorder)
+                       .Include(u => u.Position)
+                       .Include(u => u.Memberships)
+                       .ToListAsync();
+        }
+
+        private async Task<IEnumerable<User>> FilterTargetsByAccountLevel(string userVoid)
+        {
+            var accountLevel = await this.accountService.GetAccountLevel(userVoid);
+            var filteredVoids = this.accountService.FilterByLevel(accountLevel).Select(a => a.Void);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(30);
+
+            return await this.mainRepository.Query()
+                        .Where(u => filteredVoids.Contains(u.Void) &&
+                            u.StatusId == (int)EUserStatus.active &&
+                            u.PwChangedDate != null &&
+                            u.PwChangedDate.Value > timeBorder)
+                        .Include(u => u.Position)
+                        .Include(u => u.Memberships)
+                        .ToListAsync();
         }
     }
 }

@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Web.Am.Domain;
+    using System.Linq;
     using System.Threading.Tasks;
 
     public interface IUserRepository : IReadWriteRepository<User>

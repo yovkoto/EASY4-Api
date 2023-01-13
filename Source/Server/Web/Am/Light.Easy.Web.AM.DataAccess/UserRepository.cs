@@ -1,11 +1,15 @@
 ﻿namespace Light.Easy.Web.AM.DataAccess
 {
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Threading.Tasks;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
@@ -52,6 +56,16 @@
 
             await this.dbContext.SaveChangesAsync();
             return user.Entity;
+        }
+
+        public IQueryable<User> FilterTargetsByNeedle(string needle)
+        {
+            return this.Query()
+                        .Where(u => u.Status == EUserStatus.active &&
+                            u.PwChangedDate > DateTime.Now - TimeSpan.FromDays(30) &&
+                            u.Username.Contains(needle))
+                        .Include(u => u.Position)
+                        .Include(u => u.Memberships);
         }
     }
 }
