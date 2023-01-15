@@ -59,14 +59,23 @@
             if (this.Ip != null && this.Ip.Contains(ip))
                 return true;
 
+            foreach (var s in this.Ip)
+                if (s.Contains("-"))
+                {
+                    var sa = s.Split('-');
+
+                    if (SecurityRuleIp.ValidateRange(ip, sa[0], sa[1]))
+                        return true;
+                }
+
             return false;
         }
 
-        bool ValidateRange(string ip)
+        static bool ValidateRange(string ip, string ipFrom, string ipTo)
         {
             IPAddress from, to, check;
 
-            if (IPAddress.TryParse(this.From, out from) && IPAddress.TryParse(this.To, out to) && IPAddress.TryParse(ip, out check))
+            if (IPAddress.TryParse(ipFrom, out from) && IPAddress.TryParse(ipTo, out to) && IPAddress.TryParse(ip, out check))
             {
                 var range = new IPAddressRange(from, to);
 
@@ -74,6 +83,11 @@
             }
 
             return false;
+        }
+
+        bool ValidateRange(string ip)
+        {
+            return SecurityRuleIp.ValidateRange(ip, this.From, this.To);
         }
     }
 

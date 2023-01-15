@@ -111,7 +111,7 @@
             return Ok();
         }
 
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
 
         [HttpGet("[action]")]
         public async Task<IActionResult> Export()
