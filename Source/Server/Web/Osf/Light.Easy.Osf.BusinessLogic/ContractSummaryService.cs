@@ -1358,7 +1358,7 @@
                             UpMax = source.BandwidthUpMax,
                             DownMax = source.BandwidthDownMax,
                             Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit),
-                            ThrottleUpMax = source.BandwidthUpMax,
+                            ThrottleUpMax = source.ThrottleUpMax, //source.BandwidthUpMax,
                             ThrottleDownMax = source.ThrottleDownMax,
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.ThrottleUnit)
                         });

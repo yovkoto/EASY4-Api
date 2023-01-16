@@ -40,7 +40,7 @@
 
             if (t.Tan != tan.Code)
             {
-                throw new EasyException(ErrorCodes.Container.Am.TanWrong);
+                return t;
             }
 
             if (t != null)

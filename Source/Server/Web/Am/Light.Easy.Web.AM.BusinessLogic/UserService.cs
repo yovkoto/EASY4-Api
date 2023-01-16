@@ -382,20 +382,19 @@
 
         public async Task SetPenalties(User user)
         {
-            var counter = ++user.PwTryCounter;
-            if (PasswordPenalties.Penalties.ContainsKey(counter))
+            user.PwTryCounter++;
+            if (PasswordPenalties.Penalties.ContainsKey(user.PwTryCounter))
             {
-                user.PwTryBlocked = (int)PasswordPenalties.Penalties[counter].TotalSeconds;
+                user.PwTryBlocked = (int)PasswordPenalties.Penalties[user.PwTryCounter].TotalSeconds;
 
-                user.PwTryBlockedTime = DateTime.Now + PasswordPenalties.Penalties[counter];
+                user.PwTryBlockedTime = DateTime.Now + PasswordPenalties.Penalties[user.PwTryCounter];
             }
-            else if (counter == 8)
+            else if (user.PwTryCounter >= 8)
             {
+                if (user.Status == EUserStatus.blockedPw)
+                    return;
+
                 user.Status = EUserStatus.blockedPw;
-            }
-            else
-            {
-                user.PwTryCounter = counter;
             }
 
             await this.mainRepository.Update(user);

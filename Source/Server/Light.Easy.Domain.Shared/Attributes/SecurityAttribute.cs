@@ -8,6 +8,7 @@
     using System.Linq;
     using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;
+    using Microsoft.AspNetCore.HttpOverrides;
 
     public class SecurityAttribute : TypeFilterAttribute
     {

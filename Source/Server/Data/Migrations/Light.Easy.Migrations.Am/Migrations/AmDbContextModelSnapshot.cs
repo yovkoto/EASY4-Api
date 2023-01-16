@@ -212,6 +212,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<int?>("State")
                         .HasColumnType("int");
 
+                    b.Property<bool>("TanAuthExtCustomer")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("VfVvlHardware")
                         .HasColumnType("bit");
 
