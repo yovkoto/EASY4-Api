@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Shared.Error;
     using System;
     using System.Collections.Generic;
     using System.Text;
@@ -7,5 +10,49 @@
     public class FilterCriteria
     {
         public string Needle { get; set; }
+    }
+
+    public class FilterCriteriaPagination : FilterCriteria
+    {
+        public Pagination Paging { get; set; }
+    }
+
+    public class Pagination
+    {
+        public int Start { get; set; }
+
+        public int PageSize { get; set; }
+
+        public int All { get; set; }
+    }
+
+    public class FilterResponse : IContainsError
+    {
+        public Pagination Paging { get; set; }
+
+        public EasyException Error { get; set; }
+
+        public ApiError ApiError { get; set; }
+
+        public string Compatibility { get; set; }
+
+        public object Context { get; set ; }
+
+        /// <summary>
+        /// Will add an Error object to current object, if supported
+        /// </summary>
+        /// <param name="error">The <see cref="EasyException"/> to be added </param>
+        /// <exception cref="System.ArgumentException">Thrown whrn object does not implement IContainsError</exception>
+        public void AppendError(EasyException error)
+        {
+            if (this is IContainsError)
+            {
+                this.Error = error;
+            }
+            else
+            {
+                throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
+            }
+        }
     }
 }

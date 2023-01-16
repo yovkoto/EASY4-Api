@@ -59,14 +59,14 @@
         [Range(1, 3, ErrorMessage = "The value of the SalutationId field must be 1, 2 or 3")]
         public int SalutationId { get; set; }
 
-        public string Salutation { get; set; }
+        public string SalutationText { get; set; }
 
         [Required]
         public string Email { get; set; }
 
         [Required]
         public string Mobile { get; set; }
-        public string Position { get; set; }
+        public string PositionText { get; set; }
         public int PositionId { get; set; }
 
         public DateTime? PwChangedDate { get; set; }
@@ -90,6 +90,8 @@
 
         [Range(1, 3, ErrorMessage = "The value of the TypeId field must be 1, 2 or 3")]
         public int TypeId { get; set; }
+
+        public string TypeText { get; set; }
     }
 
     public class PwTry

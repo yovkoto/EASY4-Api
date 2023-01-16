@@ -49,6 +49,8 @@
 
         public DbSet<SalutationType> SalutationType { get; set; }
 
+        public DbSet<UserType> UserType { get; set; }
+
         public DbSet<AccountRegionType> AccountRegionType { get; set; }
 
         public DbSet<UserPasswordHistory> UserPasswordHistory { get; set; }

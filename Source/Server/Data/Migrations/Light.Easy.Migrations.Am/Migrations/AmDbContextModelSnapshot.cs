@@ -428,6 +428,8 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasIndex("StatusTypeId");
 
+                    b.HasIndex("TypeId");
+
                     b.ToTable("User", "am");
                 });
 
@@ -514,6 +516,21 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserTan", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserType", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.VAccountBooking", b =>
@@ -639,11 +656,19 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .WithMany()
                         .HasForeignKey("StatusTypeId");
 
+                    b.HasOne("Light.Easy.Web.Am.Domain.UserType", "UserType")
+                        .WithMany("Users")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Position");
 
                     b.Navigation("Salutation");
 
                     b.Navigation("StatusType");
+
+                    b.Navigation("UserType");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserPasswordHistory", b =>
@@ -710,6 +735,11 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("Users");
 
                     b.Navigation("VodafoneControllers");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserType", b =>
+                {
+                    b.Navigation("Users");
                 });
 #pragma warning restore 612, 618
         }

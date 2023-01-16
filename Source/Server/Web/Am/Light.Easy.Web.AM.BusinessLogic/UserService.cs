@@ -13,10 +13,12 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.BusinessLogic.Extensions;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
@@ -559,6 +561,23 @@
                 .FirstOrDefaultAsync();
 
             return VodafoneUsername.Parse(username == null ? @void : username).Next();
+        }
+
+        public async Task<object> Filter(UserFilterCriteria model) => await this.mainRepository.Filter(model);
+
+        async Task PrepareFilterData(UserFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            var user = await this.mainRepository.Query()
+                .AsNoTracking()
+                .Include(u => u.Position)
+                .Include(u => u.Type)
+                .Include(u => u.StatusType)
+                .Include(u => u.Salutation)
+                .Include(u => u.Memberships)
+                    .ThenInclude(m => m.Role)
+                .FirstOrDefaultAsync(x => ids.Contains(x.Id));
         }
     }
 }

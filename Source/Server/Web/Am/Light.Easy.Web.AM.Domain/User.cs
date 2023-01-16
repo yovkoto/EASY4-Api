@@ -41,6 +41,8 @@
         /// </summary>
         public int TypeId { get; set; }
 
+        public virtual UserType UserType { get; set; }
+
         public string Void { get; set; }
 
         public Guid? ManagerId { get; set; }

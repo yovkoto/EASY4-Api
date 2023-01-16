@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Web.Am.DataAccess.Filter
+﻿namespace Light.Easy.Web.Am.Domain.Filter
 {
     using Light.Easy.Domain.Shared.Models;
     using System;

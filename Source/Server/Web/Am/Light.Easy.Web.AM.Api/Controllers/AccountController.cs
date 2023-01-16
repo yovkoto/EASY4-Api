@@ -7,8 +7,8 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.DataAccess.Filter;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;

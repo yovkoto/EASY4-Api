@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -144,6 +145,16 @@
                 this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
 
                 return userDto;
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Filter(UserFilterCriteria model)
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            {
+                return await this.userService.Filter(model);
             },
             null, null);
         }

@@ -65,8 +65,9 @@
                     } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
                 ))
                 .ForMember(d => d.Password, o => o.Ignore())
-                .ForMember(d => d.Position, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
-                .ForMember(d => d.Salutation, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name))
+                .ForMember(d => d.TypeText, o => o.MapFrom(x => x.UserType == null ? null : x.UserType.Name))
+                .ForMember(d => d.PositionText, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
+                .ForMember(d => d.SalutationText, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name))
                 .ForMember(d => d.PwTry, o => o.MapFrom(x => new PwTry()
                 {
                     Count = x.PwTryCounter,

@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using System;
     using System.Threading.Tasks;
@@ -36,5 +37,7 @@
         Task ActivateSendMail(User user, EUserStatus status);
 
         Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);
+
+        Task<object> Filter(UserFilterCriteria model);
     }
 }
