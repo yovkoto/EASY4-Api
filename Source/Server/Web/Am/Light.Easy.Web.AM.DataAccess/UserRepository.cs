@@ -78,6 +78,7 @@
             {
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
+                new SqlParameter("@type", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
@@ -88,7 +89,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @needle, @status, @start, @pageSize, @all output", par.ToArray());
+            res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @needle, @status, @type, @start, @pageSize, @all output", par.ToArray());
 
             res.Paging.All = int.Parse(par[4].Value.ToString());
 

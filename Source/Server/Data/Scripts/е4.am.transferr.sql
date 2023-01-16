@@ -155,26 +155,51 @@ alter table am.account add constraint uq_accounts_void UNIQUE (void);
 
 select * from [easy4int].[otelo_sso].dbo.[user] where username like '90710641%';
 
+declare @i int 
+exec am.sp_userFilter '99', 0, 0, 10, @i out
+print @i
 
+select distinct typeid from am.[user]
 
-
-ALTER PROCEDURE [am].[sp_userFilter]
+alter PROCEDURE [am].[sp_userFilter]
 	@needle		varchar(100),
 	@status		int			,
-    @fromRow	int = 0		,
-    @pageSize	int = 10
+    @start		int = 0		,
+    @pageSize	int = 10	,
+	@all		int = 0 output
 AS
 BEGIN
-    ;WITH t AS
-    (
-        select 
-			ROW_NUMBER() over(order by colvalue) as p 
-		from am.[user] u
-		left outer join am.account a on a.void = u.void
+		--;WITH t as 
 
-    )
+        select 
+			ROW_NUMBER() over(order by u.username) as p ,
+			u.id		,
+			u.username	
+
+		into #t
+		from am.[user] u
+		inner join type.UserStatusType		ust on ust.id = u.statusid
+		inner join type.UserPositionType	upt	on upt.id = u.positionid
+		left outer join am.account			a	on a.void = u.void
+		left outer join am.[user]			man on man.id = u.ManagerId
+		where 
+    			1 = 1 
+    		and u.username like '%' + isnull(@needle, '') + '%'
+    		and 1 =
+    		(
+    			case 
+    				when @status = 0			then 1 -- All in uu
+    				when @status = u.statusid	then 1 -- Special status 
+    				else 0							   -- otherwise reject
+    			end
+    		)
+		order by username;
+
     SELECT 
-		id	, name, city, street, nr, zip
-	FROM t 
-	WHERE p between @fromRow AND (@fromRow + @pageSize -1)
+		id	, username
+	FROM #t 
+	WHERE p between @start AND (@start + @pageSize);
+
+	SELECT @all = count(*) from #t;
 END
+

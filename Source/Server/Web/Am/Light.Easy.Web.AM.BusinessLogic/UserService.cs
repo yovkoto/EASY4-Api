@@ -626,7 +626,7 @@
 
         private async Task<IEnumerable<User>> FilterTargetsByNeedle(string needle)
         {
-            var timeBorder = DateTime.Now - TimeSpan.FromDays(30);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
 
             return await this.mainRepository.Query()
                        .Where(u => u.Username.Contains(needle) &&
@@ -642,7 +642,7 @@
         {
             var accountLevel = await this.accountService.GetAccountLevel(userVoid);
             var filteredVoids = this.accountService.FilterByLevel(accountLevel).Select(a => a.Void);
-            var timeBorder = DateTime.Now - TimeSpan.FromDays(30);
+            var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
 
             return await this.mainRepository.Query()
                         .Where(u => filteredVoids.Contains(u.Void) &&
@@ -654,21 +654,27 @@
                         .ToListAsync();
         }
 
-        public async Task<UserFilterResponse> Filter(UserFilterCriteria model) => await this.mainRepository.Filter(model);
+        public async Task<UserFilterResponse> Filter(UserFilterCriteria model) => await this.mainRepository
+            .Filter(model)
+            .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
-        async Task PrepareFilterData(UserFilterResponse model)
+        async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
-            var user = await this.mainRepository.Query()
+            model.Users = await this.mainRepository.Query()
                 .AsNoTracking()
                 .Include(u => u.Position)
-                .Include(u => u.Type)
+                .Include(u => u.UserType)
                 .Include(u => u.StatusType)
                 .Include(u => u.Salutation)
                 .Include(u => u.Memberships)
                     .ThenInclude(m => m.Role)
-                .FirstOrDefaultAsync(x => ids.Contains(x.Id));
+                .Where(x => ids.Contains(x.Id))
+                .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
+                .ToListAsync();
+
+            return model;
         }
     }
 }
