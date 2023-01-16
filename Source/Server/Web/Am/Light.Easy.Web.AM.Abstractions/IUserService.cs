@@ -34,7 +34,7 @@
         Task<UserStatusDTO> Exists(string username);
         Task ActivateSendMail(User user, EUserStatus status);
         Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);
-        Task<UserDTO> LoginAs(Guid sessionId, string targetVoid);
+        Task<UserDTO> LoginAs(Guid sessionId, string requestVoidx, string targetVoidx);
         Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
     }
 }

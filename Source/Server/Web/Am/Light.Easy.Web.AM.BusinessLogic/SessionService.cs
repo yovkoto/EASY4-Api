@@ -57,6 +57,12 @@
 
         public async Task<SessionDTO> GetByKey(params object[] keyValues)
         {
+            var session = await this.GetByKeyAsSession(keyValues);
+            return MappingProfile.MapperInstance.Map<SessionDTO>(session);
+        }
+
+        public async Task<Session> GetByKeyAsSession(params object[] keyValues)
+        {
             if (keyValues == null || keyValues.Length == 0)
             {
                 throw new EasyException(ErrorCodes.Container.Am.SessionKeyMissing);
@@ -67,15 +73,15 @@
                 .Select(x => Guid.Parse(x.ToString()))
                 .ToList();
 
-            var user = await this.mainRepository.Query()
+            var session = await this.mainRepository.Query()
                 .FirstOrDefaultAsync(u => keys.Contains(u.Id));
 
-            if (user == null)
+            if (session == null)
             {
                 throw new EasyException(ErrorCodes.Container.Am.SessionNotFound);
             }
 
-            return MappingProfile.MapperInstance.Map<SessionDTO>(user);
+            return session;
         }
 
         public async Task Remove(SessionDTO model)
@@ -125,6 +131,15 @@
 
             var entity = MappingProfile.MapperInstance.Map<Session>(model);
             await this.mainRepository.Update(entity);
+        }
+
+        public async Task Update(Session session)
+        {
+            if (!await this.Exists(session.Id))
+            {
+                throw new ArgumentNullException("Session does not exist!");
+            }
+            await this.mainRepository.Update(session);
         }
     }
 }

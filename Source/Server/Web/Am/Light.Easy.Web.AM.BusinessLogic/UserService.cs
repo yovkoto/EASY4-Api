@@ -561,9 +561,25 @@
             return VodafoneUsername.Parse(username == null ? @void : username).Next();
         }
 
-        public async Task<UserDTO> LoginAs(Guid sessionId, string targetVoid)
+        public async Task<UserDTO> LoginAs(Guid sessionId, string requestUsername, string targetUsername)
         {
-            throw new NotImplementedException();
+            var session = await this.sessionService.GetByKeyAsSession(sessionId);
+
+            var requestUser = await this.mainRepository.Query()
+                .Where(u => u.Id == session.UserId && u.Username == requestUsername)
+                .FirstOrDefaultAsync();
+
+            if (requestUser == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
+            }
+
+            var targetUser = await this.GetByUsername(targetUsername);
+
+            session.UserIdAs = targetUser.Id;
+            await this.sessionService.Update(session);
+
+            return MappingProfile.MapperInstance.Map<UserDTO>(targetUser);
         }
 
         public async Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = null)

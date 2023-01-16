@@ -109,7 +109,7 @@
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                var userDto = await this.userService.LoginAs(model.SessionId, model.Void);
+                var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
                 return userDto;
             },
             null, null);
