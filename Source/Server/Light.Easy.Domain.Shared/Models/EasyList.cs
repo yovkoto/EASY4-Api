@@ -3,10 +3,16 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using System;
+    using System.Collections;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class EasyList<T> : IContainsError
+    public interface IEasyList
+    {
+        IEnumerable Data { get; }
+    }
+
+    public class EasyList<T> : IEasyList, IContainsError
     {
         [NotMapped]
         public EasyException Error { get; protected set; }
@@ -15,6 +21,8 @@
         public object Context { get; set; }
 
         public IEnumerable<T> Data { get; set; }
+
+        IEnumerable IEasyList.Data => this.Data;
 
         /// <summary>
         /// Will add an Error object to current object, if supported
