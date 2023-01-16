@@ -372,6 +372,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime?>("LastLoginDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("ManagerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Mobile")
                         .HasColumnType("nvarchar(max)");
 

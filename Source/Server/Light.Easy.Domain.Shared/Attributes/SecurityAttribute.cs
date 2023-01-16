@@ -54,9 +54,9 @@
                 ? ContainerContext.Current.Configuration.Security.IpRules.Where(x => x.Key.ToLower() == this.iprule.Key.ToLower()).FirstOrDefault()
                 : null;
 
-            if (rule == null || !rule.Validate(ip.ToString()))
+            if (rule == null || !rule.Validate(ip))
             {
-                context.Result = new CustomUnauthorizedResult("Access denied for " + ip.ToString(), System.Net.HttpStatusCode.Forbidden); //new ForbidResult();
+                context.Result = new CustomUnauthorizedResult("Access denied for " + ip, System.Net.HttpStatusCode.Forbidden); //new ForbidResult();
             }
         }
 

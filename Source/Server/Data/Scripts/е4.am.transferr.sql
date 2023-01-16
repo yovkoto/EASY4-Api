@@ -154,3 +154,27 @@ where code = 'ebe-c021e49a1303e300';
 alter table am.account add constraint uq_accounts_void UNIQUE (void);
 
 select * from [easy4int].[otelo_sso].dbo.[user] where username like '90710641%';
+
+
+
+
+ALTER PROCEDURE [am].[sp_userFilter]
+	@needle		varchar(100),
+	@status		int			,
+    @fromRow	int = 0		,
+    @pageSize	int = 10
+AS
+BEGIN
+    ;WITH t AS
+    (
+        select 
+			ROW_NUMBER() over(order by colvalue) as p 
+		from am.[user] u
+		left outer join am.account a on a.void = u.void
+
+    )
+    SELECT 
+		id	, name, city, street, nr, zip
+	FROM t 
+	WHERE p between @fromRow AND (@fromRow + @pageSize -1)
+END

@@ -43,6 +43,8 @@
 
         public string Void { get; set; }
 
+        public Guid? ManagerId { get; set; }
+
         public int PositionId { get; set; }
         public virtual UserPositionType Position { get; set; }
 
