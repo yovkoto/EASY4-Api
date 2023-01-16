@@ -574,6 +574,11 @@
                 throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
             }
 
+            if (requestUser.IsSuperuser == null || requestUser.IsSuperuser == false)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.SuperUserActionsForbidden);
+            }
+
             var targetUser = await this.GetByUsername(targetUsername);
 
             session.UserIdAs = targetUser.Id;
