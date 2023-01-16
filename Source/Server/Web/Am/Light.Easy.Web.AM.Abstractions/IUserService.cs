@@ -9,6 +9,7 @@
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     public interface IUserService : IReadWriteService<UserDTO>
@@ -31,13 +32,12 @@
         Task<UserStatusDTO> PatchStatus(string username, int statusId);
         Task<UserDTO> Patch(UserPatchDTO user);
         Task<UserResetPasswordDTO> ResetPassword(string username);
-
         Task<UserStatusDTO> Exists(string username);
-
         Task ActivateSendMail(User user, EUserStatus status);
-
         Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);
+        Task<UserDTO> LoginAs(Guid sessionId, string requestVoidx, string targetVoidx);
+        Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
 
-        Task<object> Filter(UserFilterCriteria model);
+        Task<UserFilterResponse> Filter(UserFilterCriteria model);
     }
 }

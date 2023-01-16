@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.Models;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
     using System;
@@ -210,6 +211,11 @@
             }
             else
             {
+                if (output is IEasyList)
+                {
+                    output = (output as IEasyList).Data;
+                }
+
                 return new ContentResult()
                 {
                     Content = output == null ? "" : (isLegacy ? output.ToString() : JsonConvert.SerializeObject(output)),
