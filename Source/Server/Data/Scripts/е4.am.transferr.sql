@@ -168,11 +168,29 @@ insert into type.AccountStatusType values('AK', 'Aktiv');
 insert into type.AccountStatusType values('OZ', 'Aktiv');
 insert into type.AccountStatusType values('MZ', 'Aktiv');
 
+drop table type.AccountStatusType
+
+select * from am.[user] where username = '99999999-021';
+
+if object_id('am.sp_userFilter') > 0 drop proc am.sp_userFilter
+	DROP PROC [am].[sp_accountFilter]
 select distinct typeid from am.[user]
 
 select * from am.account
 
-alter PROCEDURE [am].[sp_userFilter]
+
+/*****************************************************************************
+** Desc: This proz will filter users according to given ctiteria
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-16  sm      v1
+*******************************************************************************/
+create PROCEDURE [am].[sp_userFilter]
 	@needle		varchar(100),
 	@status		int			,
 	@type		int			,
@@ -225,7 +243,18 @@ END
 go
 
 
-alter PROCEDURE [am].[sp_accountFilter]
+/*****************************************************************************
+** Desc: This proz will filter accounts according to given ctiteria
+** Auth: sm
+** Date: 2023-01-17
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-17  sm      v1
+*******************************************************************************/
+ALTER PROCEDURE [am].[sp_accountFilter]
 	@needle		varchar(100),
 	@status		varchar(2)		= null	,
 	@region		varchar(100)	= null	,	
