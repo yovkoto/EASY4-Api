@@ -16,5 +16,7 @@
         public string id { get; set; }
 
         public List<Element> elements { get; set; }
+
+        public string selected { get; set; }
     }
 }

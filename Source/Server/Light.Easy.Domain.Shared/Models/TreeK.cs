@@ -20,6 +20,29 @@
 
             return this.Children.Where(x => x.Id == id).Count() > 0;
         }
+
+        public static Tree FindPath(Tree source, List<string> path)
+        {
+            if (source.Children == null)
+                return null;
+
+            if (path.Count() > 1)
+            {
+                var c = source.Children.Where(x => x.Id == path[0]).FirstOrDefault();
+                if (c == null)
+                    return null;
+                else
+                    return FindPath(c, path.Skip(1).ToList());
+            }
+            else
+            {
+                var c = source.Children.Where(x => x.Id == path[0]).FirstOrDefault();
+                if (c == null)
+                    return null;
+                else
+                    return c;
+            }
+        }
     }
 
     public class TreeK<T>
