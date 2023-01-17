@@ -1,5 +1,12 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Formatters.Binary;
 using System.Text.RegularExpressions;
 
 namespace Light.Easy.Domain.Common.Extensions
@@ -14,6 +21,16 @@ namespace Light.Easy.Domain.Common.Extensions
 
             return new string(Enumerable.Repeat(chars, length)
               .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+        public static string CheckLeadingZero(this string target)
+        {
+            if (target != null && !target.StartsWith("0"))
+            {
+                target = "0" + target;
+            };
+
+            return target;
         }
 
         public static string RandomNumericString(int length = 6)
@@ -34,7 +51,8 @@ namespace Light.Easy.Domain.Common.Extensions
             return double.TryParse(value.ToString(), out d);
         }
 
-        public static string ToNummericString(this string value) {
+        public static string ToNummericString(this string value)
+        {
             Regex rgx = new Regex("[^0-9]");
             return rgx.Replace(value, "");
         }
@@ -55,6 +73,190 @@ namespace Light.Easy.Domain.Common.Extensions
         {
             return Regex.Replace
               (inputString, HTML_TAG_PATTERN, string.Empty);
+        }
+    }
+
+    public static class ReflectionExtensions
+    {
+        public static bool IsList(this object o)
+        {
+            if (o == null)
+                return false;
+            return o is IList &&
+                   o.GetType().IsGenericType &&
+                   o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(List<>));
+        }
+
+        public static bool IsDictionary(this object o)
+        {
+            if (o == null)
+                return false;
+            return o is IDictionary &&
+                   o.GetType().IsGenericType &&
+                   o.GetType().GetGenericTypeDefinition().IsAssignableFrom(typeof(Dictionary<,>));
+        }
+
+        /// <summary>
+        /// Will check the object if all of his properties are null
+        /// </summary>
+        /// <param name="o"></param>
+        /// <returns></returns>
+        public static bool AreAllNull(this object o)
+        {
+            return !o.GetType()
+                    .GetProperties()
+                    .Select(x => x.GetValue(o))
+                    .Any(x => x != null);
+        }
+
+        public static T DeepClone<T>(this T obj)
+        {
+            T objResult;
+            using (MemoryStream ms = new MemoryStream())
+            {
+                BinaryFormatter bf = new BinaryFormatter();
+                bf.Serialize(ms, obj);
+                ms.Position = 0;
+                objResult = (T)bf.Deserialize(ms);
+            }
+            return objResult;
+        }
+
+        public static T CloneJson<T>(this T obj)
+        {
+            string data = JsonConvert.SerializeObject(obj);
+
+            return JsonConvert.DeserializeObject<T>(data);
+        }
+    }
+
+    /// <summary>
+    /// Reference Article http://www.codeproject.com/KB/tips/SerializedObjectCloner.aspx
+    /// Provides a method for performing a deep copy of an object.
+    /// Binary Serialization is used to perform the copy.
+    /// </summary>
+    public static class ObjectExtensions
+    {
+        /// <summary>
+        /// Perform a deep Copy of the object.
+        /// </summary>
+        /// <typeparam name="T">The type of object being copied.</typeparam>
+        /// <param name="source">The object instance to copy.</param>
+        /// <returns>The copied object.</returns>
+        public static T Clone<T>(this T source)
+        {
+            if (!typeof(T).IsSerializable)
+            {
+                throw new ArgumentException("The type must be serializable.", "source");
+            }
+
+            // Don't serialize a null object, simply return the default for that object
+            if (Object.ReferenceEquals(source, null))
+            {
+                return default(T);
+            }
+
+            IFormatter formatter = new BinaryFormatter();
+            Stream stream = new MemoryStream();
+            using (stream)
+            {
+                formatter.Serialize(stream, source);
+                stream.Seek(0, SeekOrigin.Begin);
+                return (T)formatter.Deserialize(stream);
+            }
+        }
+
+        public static T Trim<T>(this T source)
+        {
+            System.Diagnostics.Trace.WriteLine("Trim start:  " + DateTime.Now.ToString());
+
+            Type targetType = source.GetType();
+
+            IList<PropertyInfo> props = new List<PropertyInfo>(targetType.GetProperties());
+
+            foreach (var p in props)
+            {
+                System.Diagnostics.Trace.WriteLine("Trim property: " + p.Name + ":" + p.PropertyType);
+                if (p.PropertyType == typeof(string))
+                {
+                    var value = p.GetValue(source, null);
+
+                    if (value == null)
+                        continue;
+
+                    string sValue = value == null ? null : value.ToString().Trim();
+
+                    try
+                    {
+                        p.SetValue(source,
+                            value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                            null);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Trace.WriteLine(ex);
+                    }
+                }
+                else if (p.PropertyType.IsClass)
+                {
+                    //var ic = p as IConvertible;
+
+                    //if (ic == null) continue;
+
+                    var value = p.GetValue(source, null);
+
+                    if (value == null)
+                        continue;
+
+                    try
+                    {
+                        value = value.Trim();
+
+                        p.SetValue(source,
+                            value == null ? null : Convert.ChangeType(value, p.PropertyType),
+                            null);
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Trace.WriteLine(ex);
+                    }
+                };
+            }
+
+            System.Diagnostics.Trace.WriteLine("Trim end: " + DateTime.Now.ToString());
+
+            return source;
+        }
+
+        public static Dictionary<string, string> ToDictionaryOfStrings<T>(this T source)
+        {
+            Type targetType = source.GetType();
+
+            var res = new Dictionary<string, string>();
+
+            IList<PropertyInfo> props = new List<PropertyInfo>(targetType.GetProperties());
+
+            foreach (var p in props)
+            {
+                try
+                {
+                    var value = p.GetValue(source, null);
+
+                    if (p.PropertyType == typeof(string)
+                        || p.PropertyType == typeof(int)
+                        || p.PropertyType == typeof(Int32)
+                        || p.PropertyType == typeof(Int64)
+                        || p.PropertyType == typeof(bool)
+                        || p.PropertyType == typeof(DateTime))
+                        res.Add(p.Name, value == null ? null : value.ToString());
+                }
+                catch (Exception ex)
+                {
+
+                }
+            }
+
+            return res;
         }
     }
 }

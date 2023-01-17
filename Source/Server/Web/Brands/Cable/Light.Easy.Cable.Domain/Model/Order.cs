@@ -6,11 +6,15 @@ namespace Light.Easy.Cable.Domain.Model
     public class OrderBase
     {
         public Order order { get; set; }
+        public MarketingPermissions marketingPermissions { get; set; }
 
         // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
         public class VendorIdentification
         {
             public string vendorVpkn { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public int? salesId { get; set; }
         }
 
         public class Name
@@ -28,7 +32,7 @@ namespace Light.Easy.Cable.Domain.Model
 
         public class PhoneNumbers
         {
-            public object privatePhoneNumber { get; set; } = null;
+            public MobilePhoneNumber privatePhoneNumber { get; set; } = null;
             public MobilePhoneNumber mobilePhoneNumber { get; set; }
             public string callBackTime { get; set; }
         }
@@ -305,10 +309,14 @@ namespace Light.Easy.Cable.Domain.Model
 
         public class Root
         {
-            public Order order { get; set; }
+            public Order order { get; set; }          
         }
 
-
+        public class MarketingPermissions
+        {
+            public int version { get; set; }
+            public List<string> granted { get; set; }
+        }
     }
 
 

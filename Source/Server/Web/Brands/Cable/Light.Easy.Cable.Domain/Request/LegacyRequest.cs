@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Cable.Domain.Request
 {
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Domain.Shared.Interfaces;
 
     public class LegacyRequest : CableBaseRequest, IApiRequest
@@ -30,5 +31,12 @@
             this.Data = model;
             this.Method = System.Net.Http.HttpMethod.Put;
         }
+    }
+
+    public class AvailabilityPutModel
+    {
+        public string AddressId { get; set; }
+
+        public ApiPortfolio selection { get; set; }
     }
 }

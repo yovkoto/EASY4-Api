@@ -210,6 +210,14 @@
                 return this.GetClaimValue(EasyClaimTypes.Dealer.Void);
             }
         }
+
+        public string VPKN
+        {
+            get
+            {
+                return this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
+            }
+        }
     }
 
     public class EasyIdentity : IIdentity
