@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
+    using System;
     using System.ComponentModel.DataAnnotations;
 
     public class AccountDTO : BaseModelContext<int>, IContainsError
@@ -90,5 +91,40 @@
         /// 2022-01-10 sm if true - the employees of account need to put mtan upon customerlogin
         /// </summary>
         public bool TanAuthExtCustomer { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg will set the timestamp when ex cust login with a tan was allowed from the BO tool
+        /// </summary>
+        public DateTime TanAuthDateSet { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg if true-> we will open PAPI functionality for checking exesting orders state
+        /// </summary>
+        public bool KabelOrderState { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg if true-> in VF we will open the chance for booking a phone as hardware from activation businesscase
+        /// </summary>
+        public bool BookHardwarelistBNTmnpDCS { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed 
+        /// </summary>
+        public bool FraudCounter { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg -> if true we will check if PAPI address from availability check is a buv address, we will mark the brand in yellow
+        /// </summary>
+        public bool BuvLimit { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
+        /// </summary>
+        public bool FreeTextCMallowed { get; set; }
+
+        /// <summary>
+        /// 2022-01-17 vg -> with no implementation in the old easy3 system backend
+        /// </summary>
+        public int? RegionId { get; set; }
     }
 }
