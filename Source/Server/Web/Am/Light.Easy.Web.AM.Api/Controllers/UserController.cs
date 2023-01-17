@@ -89,33 +89,6 @@
             }, null, null);
         }
 
-        [HttpPost]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Login([FromBody] UserRequest model)
-        {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
-            {
-                var loginDto = await this.userService.Login(model);
-                this.logger.LogInformation($"User: {model.Username} logged in successfully");
-                return loginDto;
-            },
-            null, null);
-        }
-
-        [HttpPost("~/[controller]/{voidx}/[action]")]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
-                return userDto;
-            },
-            null, null);
-        }
-
         [HttpGet("{sessionId}/{needle?}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetTargets(Guid sessionId, string needle)
@@ -150,23 +123,6 @@
             null, null);
         }
 
-        [Route("~/[controller]/{username}/changepassword")]
-        [HttpPatch]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await this.userService.ChangePassword(model);
-
-                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
-
-                return userDto;
-            },
-            null, null);
-        }
-
         [HttpPost]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
@@ -189,9 +145,53 @@
             null, null);
         }
 
+        [Route("~/[controller]/{username}/changepassword")]
+        [HttpPatch]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await this.userService.ChangePassword(model);
+
+                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
+
+                return userDto;
+            },
+            null, null);
+        }
+
         [HttpPost]
         [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> Login([FromBody] UserRequest model)
+        {
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            {
+                var loginDto = await this.userService.Login(model);
+                this.logger.LogInformation($"User: {model.Username} logged in successfully");
+                return loginDto;
+            },
+            null, null);
+        }
+
+        [HttpPost("~/[controller]/{voidx}/[action]")]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
+                return userDto;
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> CreateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
@@ -206,7 +206,7 @@
 
         [HttpPost]
         [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
         {
             return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
@@ -227,6 +227,18 @@
             },
             null, null);
         }
+
+        [HttpPost]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AllowAnonymous]
+        [Route("~/[controller]/{username}/[action]")]
+        public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
+
+        [HttpGet]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AllowAnonymous]
+        [Route("~/[controller]/{username}/[action]")]
+        public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpGet("{id}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
@@ -306,18 +318,6 @@
             this.logger.LogInformation($"Successfully changed status: {username} = {status}");
             return Ok(u);
         }
-
-        [HttpPost]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AllowAnonymous]
-        [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
-
-        [HttpGet]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AllowAnonymous]
-        [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpDelete]
         [Authorize(Roles = Roles.PortalAdministrator)]
