@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
@@ -39,5 +40,14 @@
         Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
 
         Task<UserFilterResponse> Filter(UserFilterCriteria model);
+
+        Task<IEnumerable<ListBase<int>>> GetPositions();
+        Task<IEnumerable<ListBase<int>>> GetStatuses();
+        Task<IEnumerable<ListBase<int>>> GetUserTypes();
+        Task<IEnumerable<ListBase<int>>> GetSalutations();
+
+        Task<IEnumerable<ListBase<Guid>>> GetRoles();
+
+        Task<IEnumerable<T>> GetCast<T>() where T : class;
     }
 }

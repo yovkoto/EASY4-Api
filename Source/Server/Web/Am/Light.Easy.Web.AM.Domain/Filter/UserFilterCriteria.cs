@@ -10,6 +10,8 @@
     public class UserFilterCriteria : FilterCriteriaPagination
     {
         public int StatusId { get; set; }
+
+        public int TypeId { get; set; }
     }
 
     public class UserFilterResponse : FilterResponse

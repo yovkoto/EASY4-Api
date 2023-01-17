@@ -78,7 +78,7 @@
             {
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
-                new SqlParameter("@type", SqlDbType.Int) { Value = model.StatusId },
+                new SqlParameter("@type", SqlDbType.Int) { Value = model.TypeId },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
@@ -95,5 +95,7 @@
 
             return res;
         }
+
+        public async Task<IEnumerable<T>> GetTypes<T>() where T : class => await this.dbContext.Set<T>().ToListAsync();
     }
 }

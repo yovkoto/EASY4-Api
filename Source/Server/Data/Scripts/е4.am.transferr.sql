@@ -164,6 +164,7 @@ select distinct typeid from am.[user]
 alter PROCEDURE [am].[sp_userFilter]
 	@needle		varchar(100),
 	@status		int			,
+	@type		int			,
     @start		int = 0		,
     @pageSize	int = 10	,
 	@all		int = 0 output
@@ -190,6 +191,14 @@ BEGIN
     			case 
     				when @status = 0			then 1 -- All in uu
     				when @status = u.statusid	then 1 -- Special status 
+    				else 0							   -- otherwise reject
+    			end
+    		)
+    		and 1 =
+    		(
+    			case 
+    				when @type = 0				then 1 -- All in uu
+    				when @type = u.typeId		then 1 -- Special status 
     				else 0							   -- otherwise reject
     			end
     		)

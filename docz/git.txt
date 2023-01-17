@@ -151,6 +151,8 @@ kubectl create secret generic easy4-test-secrets
 
 
 
+# check logs
+k exec -it easy4-sso-0 -- bash -c "tail -f ./log/simplesamlphp_2023-01-17.log"
 
 
 

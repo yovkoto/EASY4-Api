@@ -1,0 +1,54 @@
+﻿namespace Light.Easy.Web.AM.Api.Controllers
+{
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain.Models;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using System.Threading.Tasks;
+
+    [Route("[controller]/[action]")]
+    public class LegacyController : EasyBaseController
+    {
+        private readonly ILogger<LegacyController> logger;
+        private readonly IUserService userService;
+        private readonly IAccountService accountService;
+
+        public LegacyController(ILogger<LegacyController> logger,
+            IUserService userService,
+            IAccountService accountService)
+        {
+            this.logger = logger;
+            this.userService = userService;
+            this.accountService = accountService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Support()
+        {
+            return await EasyWrapper<LegacySupportModel>.RunAutoAsync<LegacySupportModel, object>(async () =>
+            {
+                LegacySupportModel res = new LegacySupportModel();
+
+                res.Users = await this.userService.GetCast<UserSimpleDTO>();
+
+                res.Positions = await this.userService.GetPositions();
+
+                res.Salutations = await this.userService.GetSalutations();
+
+                res.Roles = await this.userService.GetRoles();
+
+                res.Statuses = await this.userService.GetStatuses();
+
+                res.UserTypes = await this.userService.GetUserTypes();
+
+                return res;
+            },
+            null, null);
+        }
+    }
+}

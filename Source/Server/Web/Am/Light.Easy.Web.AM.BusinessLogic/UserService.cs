@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -676,5 +677,17 @@
 
             return model;
         }
+
+        public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Am.Domain.Role>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetPositions() => (await this.mainRepository.GetTypes<UserPositionType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetStatuses() => (await this.mainRepository.GetTypes<UserStatusType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetUserTypes() => (await this.mainRepository.GetTypes<UserType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetSalutations() => (await this.mainRepository.GetTypes<SalutationType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<T>> GetCast<T>() where T : class => MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<T>>(await this.mainRepository.Get());
     }
 }

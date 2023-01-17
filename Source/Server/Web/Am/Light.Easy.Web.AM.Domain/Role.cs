@@ -5,10 +5,8 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class Role : BaseEntity<Guid>
+    public class Role : BaseEntityName<Guid>
     {
-        public string Name { get; set; }
-
         public bool IsSelectable { get; set; }
 
         public bool IsVisible { get; set; }
