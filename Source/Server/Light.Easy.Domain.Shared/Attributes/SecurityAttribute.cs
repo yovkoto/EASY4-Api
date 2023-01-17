@@ -9,6 +9,8 @@
     using Light.Easy.Domain.Common.Extensions;
     using static Light.Easy.Domain.Common.Constants;
     using Microsoft.AspNetCore.HttpOverrides;
+    using Microsoft.AspNetCore.Http;
+    using System.Net;
 
     public class SecurityAttribute : TypeFilterAttribute
     {
@@ -46,9 +48,9 @@
                 this.AuthorizeIp(context);
         }
 
-        void AuthorizeIp(AuthorizationFilterContext context)
+        private void AuthorizeIp(AuthorizationFilterContext context)
         {
-            var ip = context.HttpContext.Connection.RemoteIpAddress.Normalize();
+            var ip = GetIPAddress(context.HttpContext).Normalize();
 
             var rule = ContainerContext.Current.Configuration.Security != null && ContainerContext.Current.Configuration.Security.IpRules != null 
                 ? ContainerContext.Current.Configuration.Security.IpRules.Where(x => x.Key.ToLower() == this.iprule.Key.ToLower()).FirstOrDefault()
@@ -58,6 +60,16 @@
             {
                 context.Result = new CustomUnauthorizedResult("Access denied for " + ip, System.Net.HttpStatusCode.Forbidden); //new ForbidResult();
             }
+        }
+
+        private IPAddress GetIPAddress(HttpContext context)
+        {
+            if (!string.IsNullOrEmpty(context.Request.Headers["X-Forwarded-For"]))
+            {
+                return IPAddress.Parse(context.Request.Headers["X-Forwarded-For"]);
+            }
+
+            return context.Connection?.RemoteIpAddress;
         }
 
         public class CustomUnauthorizedResult : JsonResult
