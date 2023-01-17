@@ -145,6 +145,105 @@
             null, null);
         }
 
+        [HttpPost]
+        [AllowAnonymous]
+        public async Task<IActionResult> Add([FromBody] UserDTO model)
+        {
+            this.logger.LogInformation($"Attempting to add user with username: {model.Username}");
+
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
+                {
+                    this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
+                    throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
+                }
+
+                var userDto = await this.userService.Add(model);
+                this.logger.LogInformation($"Successfully added user: {model.Username}");
+                return userDto;
+            },
+            null, null);
+        }
+
+        [HttpPut]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Update([FromBody] UserDTO model)
+        {
+            this.logger.LogInformation($"Attempting to update user: {model.Username}");
+            await this.userService.Update(model);
+            this.logger.LogInformation($"Successfully updated user: {model.Username}");
+            return Ok();
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
+        {
+            this.logger.LogInformation($"Attempting to update user: {model.Username}");
+            await this.userService.Patch(model);
+            this.logger.LogInformation($"Successfully updated user: {model.Username}");
+            return Ok();
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("{username}/{status}")]
+        public async Task<IActionResult> Status(string username, int status)
+        {
+            this.logger.LogInformation($"Attempting to change status: {username} = {status}");
+            var u = await this.userService.PatchStatus(username, status);
+            this.logger.LogInformation($"Successfully changed status: {username} = {status}");
+            return Ok(u);
+        }
+
+        [HttpDelete]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Delete([FromBody] UserDTO model)
+        {
+            this.logger.LogInformation($"Attempting to delete user: {model.Username}");
+            await this.userService.Remove(model);
+            this.logger.LogInformation($"User: {model.Username} deleted successfully");
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            this.logger.LogInformation($"Attempting to delete user with id: {id}");
+            await this.userService.RemoveByKey(id);
+            this.logger.LogInformation($"Successfully deleted user with id: {id}");
+            return Ok();
+        }
+
+        [HttpGet("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Get(string id)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Getting information for user with id: {id}");
+                Guid userId = Guid.Empty;
+
+                if (Guid.TryParse(id, out userId))
+                    return await this.userService.GetByKey(id);
+                else
+                    return MappingProfile.MapperInstance.Map<UserDTO>((await this.userService.GetByUsername(id)));
+
+            },
+            null, null);
+        }
+
+        [HttpGet]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Get()
+        {
+            this.logger.LogInformation("Getting information for all users");
+            var users = await this.userService.Get();
+            return Ok(users);
+        }
+
         [Route("~/[controller]/{username}/changepassword")]
         [HttpPatch]
         [AllowAnonymous]
@@ -239,104 +338,5 @@
         [AllowAnonymous]
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
-
-        [HttpGet("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Get(string id)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                this.logger.LogInformation($"Getting information for user with id: {id}");
-                Guid userId = Guid.Empty;
-
-                if(Guid.TryParse(id, out userId))
-                    return await this.userService.GetByKey(id);
-                else
-                    return MappingProfile.MapperInstance.Map<UserDTO>((await this.userService.GetByUsername(id)));
-
-            },
-            null, null);
-        }
-
-        [HttpGet]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Get()
-        {
-            this.logger.LogInformation("Getting information for all users");
-            var users = await this.userService.Get();
-            return Ok(users);
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<IActionResult> Add([FromBody] UserDTO model)
-        {
-            this.logger.LogInformation($"Attempting to add user with username: {model.Username}");
-
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
-                {
-                    this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
-                    throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
-                }
-
-                var userDto = await this.userService.Add(model);
-                this.logger.LogInformation($"Successfully added user: {model.Username}");
-                return userDto;
-            },
-            null, null);
-        }
-
-        [HttpPut]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserDTO model)
-        {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Update(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
-        }
-
-        [HttpPatch]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
-        {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Patch(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
-        }
-
-        [HttpPatch]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        [Route("{username}/{status}")]
-        public async Task<IActionResult> Status(string username, int status)
-        {
-            this.logger.LogInformation($"Attempting to change status: {username} = {status}");
-            var u = await this.userService.PatchStatus(username, status);
-            this.logger.LogInformation($"Successfully changed status: {username} = {status}");
-            return Ok(u);
-        }
-
-        [HttpDelete]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete([FromBody] UserDTO model)
-        {
-            this.logger.LogInformation($"Attempting to delete user: {model.Username}");
-            await this.userService.Remove(model);
-            this.logger.LogInformation($"User: {model.Username} deleted successfully");
-            return Ok();
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete(Guid id)
-        {
-            this.logger.LogInformation($"Attempting to delete user with id: {id}");
-            await this.userService.RemoveByKey(id);
-            this.logger.LogInformation($"Successfully deleted user with id: {id}");
-            return Ok();
-        }
     }
 }
