@@ -159,7 +159,18 @@ declare @i int
 exec am.sp_userFilter '99', 0, 0, 10, @i out
 print @i
 
+declare @i int 
+exec am.sp_accountFilter '99', null,  null, 0, 10, @i out
+print @i
+
+create table type.AccountStatusType(id varchar(3) primary key, name varchar(100))
+insert into type.AccountStatusType values('AK', 'Aktiv');
+insert into type.AccountStatusType values('OZ', 'Aktiv');
+insert into type.AccountStatusType values('MZ', 'Aktiv');
+
 select distinct typeid from am.[user]
+
+select * from am.account
 
 alter PROCEDURE [am].[sp_userFilter]
 	@needle		varchar(100),
@@ -211,4 +222,57 @@ BEGIN
 
 	SELECT @all = count(*) from #t;
 END
+go
+
+
+alter PROCEDURE [am].[sp_accountFilter]
+	@needle		varchar(100),
+	@status		varchar(2)		= null	,
+	@region		varchar(100)	= null	,	
+    @start		int				= 0		,
+    @pageSize	int				= 10	,
+	@all		int				= 0 output
+AS
+BEGIN
+		--;WITH t as 
+
+        select 
+			ROW_NUMBER() over(order by a.void) as p ,
+			a.void,
+			a.id
+		into #t
+		from am.[account] a
+		inner join type.AccountStatusType	ast on ast.id = a.statusCode
+		inner join type.AccountRegionType	art	on art.id = a.regionId
+		left outer join am.account			a2	on a2.void = a.parentId
+		left outer join am.account			a1	on a1.void = a2.parentId
+		where 
+    			1 = 1 
+    		and a.void like '%' + isnull(@needle, '') + '%'
+    		and 1 =
+    		(
+    			case 
+    				when @status is null			then 1	-- all
+    				when @status = a.statusCode		then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+    		and 1 =
+    		(
+    			case 
+    				when @region is null			then 1	-- all
+    				when @region = a.regionId		then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+		order by void;
+
+    SELECT 
+		id, void
+	FROM #t 
+	WHERE p between @start AND (@start + @pageSize);
+
+	SELECT @all = count(*) from #t;
+END
+go
 

@@ -91,7 +91,7 @@
 
             res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @needle, @status, @type, @start, @pageSize, @all output", par.ToArray());
 
-            res.Paging.All = int.Parse(par[4].Value.ToString());
+            res.Paging.All = int.Parse(par.Where(x=>x.Direction == ParameterDirection.Output).First().Value.ToString());
 
             return res;
         }

@@ -1,5 +1,6 @@
 ﻿using Light.Easy.Domain.DataAccess.Abstractions;
 using Light.Easy.Web.Am.Domain;
+using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
 using System;
 using System.Collections.Generic;
@@ -11,5 +12,7 @@ namespace Light.Easy.Web.Am.Abstractions
     public interface IAccountRepository : IReadWriteRepository<Account>
     {
         Task<AccountProperties> GetProperties(string key);
+
+        Task<AccountFilterResponse> Filter(AccountFilterCriteria model);
     }
 }

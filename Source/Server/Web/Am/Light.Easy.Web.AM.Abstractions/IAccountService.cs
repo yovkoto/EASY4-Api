@@ -2,6 +2,7 @@
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.DTO;
+using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,5 +16,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<DealerDTO> GetDealer(string key);
         Task<int> GetAccountLevel(string targetVoid);
         IQueryable<Account> FilterByLevel(int level);
+
+        Task<AccountFilterResponse> Filter(AccountFilterCriteria model);
     }
 }

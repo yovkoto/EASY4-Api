@@ -19,7 +19,7 @@ namespace Light.Easy.Web.Am.Domain
 
         public string Fon { get; set; }
 
-        public int StatusId { get; set; }
+        //public int StatusId { get; set; }
 
         public string RmsId { get; set; }
 
@@ -30,7 +30,7 @@ namespace Light.Easy.Web.Am.Domain
         public string UnitySalesId { get; set; }
 
         /// <summary>
-        /// AK, MZ, OZ
+        /// Vodafone status - AK, MZ, OZ
         /// </summary>
         public string StatusCode { get; set; }
 
@@ -57,6 +57,8 @@ namespace Light.Easy.Web.Am.Domain
         public string RegionId { get; set; }
 
         public virtual AccountRegionType Region { get; set; }
+
+        public virtual AccountStatusType Status { get; set; }
 
         //public virtual AccountProperties Properties { get; set; }
     }
