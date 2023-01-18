@@ -245,7 +245,10 @@
 
         public async Task Update(UserDTO model)
         {
-            if (!await this.Exists(model.Id))
+            var userExists = await this.Exists(model.Id);
+            var userStatus = await this.Exists(model.Username);
+
+            if (!userExists && userStatus == null)
             {
                 throw new ArgumentNullException("User does not exist!");
             }
@@ -315,7 +318,7 @@
         }
 
         //Todo: sm -> operationContext
-        public async Task<UserLoginDTO> Login(UserRequest model)
+        public async Task<UserLoginDTO> Login(UserLoginRequest model)
         {
             if (model.Details == null)
                 throw new Exception(ErrorCodes.Container.Am.DetailsMissing);

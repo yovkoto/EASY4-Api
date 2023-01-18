@@ -14,7 +14,7 @@
 
     public interface IUserService : IReadWriteService<UserDTO>
     {
-        Task<UserLoginDTO> Login(UserRequest model);
+        Task<UserLoginDTO> Login(UserLoginRequest model);
         Task<User> GetByUsername(string username);
         Task<bool> Exists(Guid id);
         Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null);

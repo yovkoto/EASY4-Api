@@ -11,7 +11,7 @@
         public string Username { get; set; }
     }
 
-    public class UserRequest : UsernameRequest
+    public class UserLoginRequest : UsernameRequest
     {
         [Required]
         public string Password { get; set; }
@@ -35,7 +35,7 @@
         public string Void { get; set; }
     }
 
-    public class UserChangePasswordRequest : UserRequest
+    public class UserChangePasswordRequest : UserLoginRequest
     {
         [Required]
         [ValidatePassword(Policy = PasswordPolicies.User)]
@@ -45,7 +45,7 @@
         public string PasswordRepeat { get; set; }
     }
 
-    public class UserChangeStatusRequest : UserRequest
+    public class UserChangeStatusRequest : UserLoginRequest
     {
         public int StatusId { get; set; }
     }

@@ -94,6 +94,23 @@
         public string TypeText { get; set; }
     }
 
+    public class UserRequest
+    {
+        public string Firstname { get; set; }
+        public string Surname { get; set; }
+        public string Username { get; set; }
+        public string Email { get; set; }
+        public string MobilePhone { get; set; }
+        public DateTime? BirthDate { get; set; }
+        public string VoId { get; set; }
+        public string PortalStatus { get; set; }
+        public int SalutationId { get; set; }
+        public int PositionId { get; set; }
+        public short? NewsletterId { get; set; }
+        public IEnumerable<RoleDTO> Roles { get; set; }
+    }
+
+
     public class PwTry
     {
         public int Count { get; set; }

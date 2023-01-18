@@ -92,7 +92,7 @@
         [HttpPost]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Login([FromBody] UserRequest model)
+        public async Task<IActionResult> Login([FromBody] UserLoginRequest model)
         {
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
@@ -278,8 +278,10 @@
 
         [HttpPut]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserDTO model)
+        //[AllowAnonymous]
+        public async Task<IActionResult> Update([FromBody] UserRequest requestModel)
         {
+            var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);
             this.logger.LogInformation($"Attempting to update user: {model.Username}");
             await this.userService.Update(model);
             this.logger.LogInformation($"Successfully updated user: {model.Username}");

@@ -76,6 +76,8 @@
                 }));
 
             this.CreateMap<User, UserStatusDTO>();
+            this.CreateMap<UserRequest, UserDTO>()
+                .ForMember(d => d.Roles, o => o.MapFrom(src => src.Roles.Select(r => r.Name)));
 
             this.CreateMap<UserDTO, User>();
             //.ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
