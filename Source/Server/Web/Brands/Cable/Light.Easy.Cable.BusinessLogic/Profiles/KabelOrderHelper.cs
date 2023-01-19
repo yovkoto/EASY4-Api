@@ -3,6 +3,7 @@
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
+    using Light.Easy.Cable.Domain.Response;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
@@ -17,6 +18,7 @@
 
     public class KabelOrderHelper
     {
+        private static ApiPortfolio CablePortfolio;
         public static void ApplyConsents(OrderBase order, ProcessDTO process)
         {
             if (process.Customer != null)
@@ -154,14 +156,51 @@
             };
         }
 
-        public static void PrepareOrderSelectionPortfolio(OrderBase order)
+        public static void PrepareOrderSelectionPortfolio(OrderBase order, ProcessDTO process, AvailabilityResponse availability)
         {
+            var sel = process.Orders[0].Selection; // in kabel always one order
+
+            var prods = availability.products.Where(x => sel.Children.Select(y => y.Id).Contains(x.productId)).ToList();
+
+            //unity part fix later
+            //bool unityProduct = false;
+            //int? unitySalesID = null;
+            //prods.ForEach(x =>
+            //{
+            //    if (x.businessUnitId.Contains("UME"))
+            //    {
+            //        unityProduct = true;
+            //        unitySalesID = int.Parse(this.appContext.user.UnitySalesId);
+            //    }
+            //});
+
+            if (prods == null)
+            {
+                throw new TrustlightException(Light.Easy.Domain.Common.Constants.ErrorCodes.Container.Cable.ServiceAddressProductMissing, "Tarif nicht buchbar");
+            }
+
+            foreach (var p in prods)
+            {
+                order.order.cable.Private.selection.portfolio.Add(
+                        new Light.Easy.Cable.Domain.Model.OrderBase.Portfolio()
+                        {
+                            metaname = p.productId,
+                            selected = "user",
+                            available = true,
+                            prices = availability.products.Where(x => x.productId == p.productId).First().prices.Cast<Light.Easy.Cable.Domain.Model.OrderBase.Price>().ToList()
+                        });
+            }
+            //more logic down
+            //ApplyElements()
+
 
         }
-        public static void CheckAvailabilityPut(ProcessDTO process, ICableService cableService, OperationContextTyped<ProcessDTO> contextTyped)
+        public static AvailabilityResponse CheckAvailabilityPut(ProcessDTO process, ICableService cableService, OperationContextTyped<ProcessDTO> contextTyped)
         {
             var portfolio = cableService.GetPortfolio(new OperationContext());
+            CablePortfolio = portfolio;
             var pprod = GetProducts(process.Orders[0].Selection, portfolio); // in kabel always 1 order
+            var answerAvailability = new AvailabilityResponse();
             Reset(pprod);
             foreach (var pp in pprod)
             {
@@ -188,16 +227,50 @@
             oc.Model = req;
 
             var res = cableService.PutAvailability(oc);
-            //to do use the response to prep the selction for orderdocuments
 
+            //do try catch throw error etc
+            if (res != null && res.Raw != null)
+            {
+                answerAvailability = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
+                return answerAvailability;
+            }
+            return answerAvailability;
         }
 
-        public void ApplyElements()
+        public void ApplyElements(OrderBase order, ProcessDTO process, AvailabilityResponse availability, ApiPortfolio portfolio)
         {
+            var sel = process.Orders[0].Selection;
+            var pp = GetProducts(sel, CablePortfolio);
 
+            Reset(pp);
+
+            foreach (var p in pp)
+            {
+                var avp = availability.products.Where(x => x.productId == p.metaname).First();
+
+                order.order.cable.Private.selection.portfolio.First(x => x.metaname == p.metaname).elements = p.elements.Cast<OrderBase.Element>().ToList();
+
+                var selTree = sel.Children.Where(x => x.Id == p.metaname).First();
+
+                List<string> services = new List<string>();
+                Tree.GetAllPaths(services, null, selTree.Children, 0);
+               
+                //very important
+                //if (order.activationType == EActivationType.portDefault)
+                //{
+                //    this.ApplyPortation(proc, order, services, selection, unityProduct);
+                //}
+                //else
+                //    this.ApplyActivation(proc, order, services, selection);
+
+                foreach (var svc in services)
+                {
+                    SelectElement(order.order.cable.Private.selection.portfolio, avp, svc.Split('/').ToList());
+                }
+            }
         }
 
-        static List<PortfolioProduct> GetProducts(Tree model, ApiPortfolio portfolio)
+        public static List<PortfolioProduct> GetProducts(Tree model, ApiPortfolio portfolio)
         {
             var ids = model.Children.Select(x => x.Id).ToList();
             var pp = portfolio.portfolio.cable.Where(x => ids.Contains(x.id))
@@ -249,6 +322,56 @@
                         {
                             ApplySelection(e.elements, model, np);
                         }
+                    }
+                }
+            }
+        }
+
+        void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
+           Light.Easy.Cable.Domain.Model.Element productAvailability,
+           List<string> path)
+        {
+
+            var el = productAvailability.elements;
+            Element element = null;
+
+            for (int i = 0; i < path.Count; i++)
+            {
+                var e = el.Where(x => x.metaname == path[i]).FirstOrDefault();
+
+                if (e != null)
+                {
+                    if (i == path.Count - 1)
+                    {
+                        element = e;
+                    }
+                    else
+                    {
+                        el = e.elements;
+                    }
+                }
+            }
+
+            //the first is the selected product itself
+            var op = options.Where(x => x.metaname == productAvailability.productId).First().elements;
+            for (int i = 0; i < path.Count; i++)
+            {
+                var o = op.Where(x => x.metaname == path[i]).FirstOrDefault();
+
+                // wegen rufnummerneuvergab in TV - solve it somehow smarter
+                if (o == null)
+                    continue;
+
+                if (element != null)
+                {
+                    if (i == path.Count - 1)
+                    {
+                        o.prices = element.prices.Cast<OrderBase.Price>().ToList();
+                        o.selected = "user";
+                    }
+                    else
+                    {
+                        op = o.elements.Cast<OrderBase.Element>().ToList();
                     }
                 }
             }

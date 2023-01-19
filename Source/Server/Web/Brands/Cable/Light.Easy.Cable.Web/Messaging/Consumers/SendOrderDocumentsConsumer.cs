@@ -47,8 +47,9 @@
             try
             {
                 var orderBase = KabelOrderHelper.PrepareOrderRawFromProcessDTO(context.Message.Context.model, contextPrincipal);
-                KabelOrderHelper.CheckAvailabilityPut(context.Message.Context.model, this.cableService, context.Message.Context);
-                KabelOrderHelper.PrepareOrderSelectionPortfolio(orderBase);
+                var availabilityResponse = KabelOrderHelper.CheckAvailabilityPut(context.Message.Context.model, this.cableService, context.Message.Context);
+
+                KabelOrderHelper.PrepareOrderSelectionPortfolio(orderBase, context.Message.Context.model, availabilityResponse);
                 KabelOrderHelper.ApplyDeliveryInfo(orderBase, context.Message.Context.model);
                 KabelOrderHelper.ApplyConsents(orderBase, context.Message.Context.model);
                 //to do map the response from put to prep the selection and much more

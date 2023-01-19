@@ -122,6 +122,10 @@
                 public static class Cable
                 {
                     public static string CableValidateAddressFailed = "7x0400003-400";
+                    ///<summary>
+                    ///in the old easy3 system is -> "Ex100010";
+                    /// </summary>
+                    public static string ServiceAddressProductMissing = "7x0400004-400";
                 }
 
                 public static class Otelo
