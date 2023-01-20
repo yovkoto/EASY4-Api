@@ -2,7 +2,10 @@
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Microsoft.EntityFrameworkCore;
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
+    using System.Reflection;
     using System.Threading.Tasks;
 
     /// <summary>
@@ -70,6 +73,29 @@
         {
             var dbContext = this.GetDbContext();
             dbContext.Attach(entity).State = EntityState.Modified;
+            await dbContext.SaveChangesAsync();
+        }
+
+        public async Task Update(TEntity originalEntity, TEntity newEntity, Type modelType)
+        {
+            var dbContext = this.GetDbContext();
+            foreach (var prop in modelType.GetProperties())
+            {
+                var newValueInfo = newEntity.GetType().GetProperty(prop.Name);
+                if (newValueInfo == null)
+                {
+                    continue;
+                }
+
+                var newValue = newValueInfo.GetValue(newEntity);
+                if (newValue != null)
+                {
+                    dbContext.Entry(originalEntity).Property(prop.Name).CurrentValue = newValue;
+                }
+
+            }
+            //dbContext.Entry<TEntity>(originalEntity).CurrentValues.SetValues(newEntity);
+            dbContext.Update(originalEntity);
             await dbContext.SaveChangesAsync();
         }
     }

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.DataAccess.Abstractions
 {
+    using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -29,6 +30,7 @@
         /// <param name="entity">The <typeparamref name="TEntity"/> to update to the <see cref="IReadWriteRepository{TEntity}"/>.</param>
         /// <returns>The updated <typeparamref name="TEntity"/></returns>
         Task Update(TEntity entity);
+        Task Update(TEntity originalEntity, TEntity newEntity, Type modelType);
 
         void ClearChangeTracker();
 

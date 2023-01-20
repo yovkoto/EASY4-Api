@@ -277,8 +277,8 @@
         }
 
         [HttpPut]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        //[AllowAnonymous]
+        //[Authorize(Roles = Roles.PortalAdministrator)]
+        [AllowAnonymous]
         public async Task<IActionResult> Update([FromBody] UserRequest requestModel)
         {
             var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);

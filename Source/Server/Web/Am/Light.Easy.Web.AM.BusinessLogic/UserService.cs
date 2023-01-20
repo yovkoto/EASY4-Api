@@ -245,16 +245,15 @@
 
         public async Task Update(UserDTO model)
         {
-            var userExists = await this.Exists(model.Id);
-            var userStatus = await this.Exists(model.Username);
+            var originalUser = await this.GetByUsername(model.Username);
 
-            if (!userExists && userStatus == null)
+            if (originalUser == null)
             {
-                throw new ArgumentNullException("User does not exist!");
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
             }
 
-            var user = MappingProfile.MapperInstance.Map<User>(model);
-            await this.mainRepository.Update(user);
+            var newUser = MappingProfile.MapperInstance.Map<User>(model);
+            await this.mainRepository.Update(originalUser, newUser, typeof(UserRequest));
         }
 
         /// <summary>
