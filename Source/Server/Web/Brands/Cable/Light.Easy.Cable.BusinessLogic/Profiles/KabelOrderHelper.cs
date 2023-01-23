@@ -4,6 +4,7 @@
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Domain.Response;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
@@ -14,6 +15,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
 
     public class KabelOrderHelper
@@ -135,24 +137,56 @@
 
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
-            order.order.cable.Private.customer.person.phoneNumbers.privatePhoneNumber = new OrderBase.MobilePhoneNumber()
-            {
-                areaCode = process.Customer.Delivery.tel.prefix.CheckLeadingZero(),
-                extension = process.Customer.Delivery.tel.number
-            };
+            if (process.Customer.Delivery.tel.type == ETelType.mobile)
+                order.order.cable.Private.customer.person.phoneNumbers.mobilePhoneNumber =
+                    new MobilePhoneNumber()
+                    {
+                        areaCode = process.Customer.Delivery.tel.prefix.CheckLeadingZero(),
+                        extension = process.Customer.Delivery.tel.number
+                    };
+            else
+                order.order.cable.Private.customer.person.phoneNumbers.privatePhoneNumber =
+                    new MobilePhoneNumber()
+                    {
+                        areaCode = process.Customer.Delivery.tel.prefix.CheckLeadingZero(),
+                        extension = process.Customer.Delivery.tel.number
+                    };
 
             order.order.cable.Private.customer.delivery.deliveryAddress = new OrderBase.DeliveryAddress()
             {
-                name = new OrderBase.Name()
+                name = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ?
+                new Name()
                 {
-                    salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                    firstName = process.Customer.Firstname,
-                    lastName = process.Customer.Surname
-                },
-                postalAddress = new OrderBase.PostalAddress()
-                {
-                    //to do this is based on delivertype for now it does not exist!
-                }
+                    salutation = process.Customer.Delivery.person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
+                    firstName = process.Customer.Delivery.person.Firstname,
+                    lastName = process.Customer.Delivery.person.Surname
+                } :
+                 new Name()
+                 {
+                     salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
+                     firstName = process.Customer.Firstname,
+                     lastName = process.Customer.Surname
+                 }
+                ,
+                postalAddress = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ?
+                    new PostalAddress()
+                    {
+                        zipcode = process.Customer.Delivery.address.Zip,
+                        city = process.Customer.Delivery.address.City,
+                        street = process.Customer.Delivery.address.Street,
+                        houseNumber = process.Customer.Delivery.address.Nr,
+                        houseNumberExtra = string.IsNullOrEmpty(process.Customer.Delivery.address.Nre) ? null : process.Customer.Delivery.address.Nre,
+                        district = String.IsNullOrEmpty(process.Customer.Delivery.address.District) ? Defaults.NA : process.Customer.Delivery.address.District
+                    }
+                    : new PostalAddress()
+                    {
+                        zipcode = process.Customer.Address.Zip,
+                        city = process.Customer.Address.City,
+                        street = process.Customer.Address.Street,
+                        houseNumber = process.Customer.Address.Nr,
+                        houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
+                        district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
+                    }
             };
         }
 
@@ -191,7 +225,7 @@
                         });
             }
             //more logic down
-            //ApplyElements()
+            ApplyElements(order, process, availability);
 
 
         }
@@ -215,7 +249,7 @@
                 AddressId = process.Customer.Address.AddressId,
                 selection = new ApiPortfolio()
                 {
-                    portfolio = new Portfolio()
+                    portfolio = new Domain.Model.Portfolio()
                     {
                         cable = pprod
                     }
@@ -237,7 +271,7 @@
             return answerAvailability;
         }
 
-        public void ApplyElements(OrderBase order, ProcessDTO process, AvailabilityResponse availability, ApiPortfolio portfolio)
+        public static void ApplyElements(OrderBase order, ProcessDTO process, AvailabilityResponse availability)
         {
             var sel = process.Orders[0].Selection;
             var pp = GetProducts(sel, CablePortfolio);
@@ -254,14 +288,14 @@
 
                 List<string> services = new List<string>();
                 Tree.GetAllPaths(services, null, selTree.Children, 0);
-               
-                //very important
-                //if (order.activationType == EActivationType.portDefault)
-                //{
-                //    this.ApplyPortation(proc, order, services, selection, unityProduct);
-                //}
-                //else
-                //    this.ApplyActivation(proc, order, services, selection);
+
+                
+                if (process.Orders[0].ActivationType == EActivationType.portDefault)
+                {
+                   // this.ApplyPortation(services, order.order.cable.Private.selection);
+                }
+                else
+                    ApplyActivation(services);
 
                 foreach (var svc in services)
                 {
@@ -284,7 +318,7 @@
             foreach (var p in products)
                 ResetElements(p.elements);
         }
-        static void ResetElements(List<Element> elements)
+        static void ResetElements(List<Domain.Model.Element> elements)
         {
             foreach (var e in elements)
             {
@@ -297,7 +331,7 @@
             }
         }
 
-        static void ApplySelection(List<Element> target,
+        static void ApplySelection(List<Domain.Model.Element> target,
             Tree model,
             List<string> path)
         {
@@ -327,13 +361,13 @@
             }
         }
 
-        void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
+       static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
            Light.Easy.Cable.Domain.Model.Element productAvailability,
            List<string> path)
         {
 
             var el = productAvailability.elements;
-            Element element = null;
+            Light.Easy.Cable.Domain.Model.Element element = null;
 
             for (int i = 0; i < path.Count; i++)
             {
@@ -376,5 +410,189 @@
                 }
             }
         }
+
+       static void ApplyActivation(
+          List<string> elementsForBooking)
+        {
+            elementsForBooking.Remove("rufnummernneuvergabe");
+            elementsForBooking.Remove("rufnummernmitnahme-1");
+            elementsForBooking.Remove("rufnummernmitnahme-x");
+            elementsForBooking.Remove("rufnummernmitnahme-f");
+
+            if (!elementsForBooking.Contains("rufnummernneuvergabe"))
+                elementsForBooking.Add("rufnummernneuvergabe");
+        }
+
+        //void ApplyPortation(
+        //    ProcessDTO proc,
+        //    List<string> elementsForBooking,
+        //    Light.Easy.Cable.Domain.Model.OrderBase.Selection selection, bool unityProduct)
+        //{
+        //    elementsForBooking.Remove("rufnummernneuvergabe");
+        //    elementsForBooking.Remove("rufnummernmitnahme-1");
+        //    elementsForBooking.Remove("rufnummernmitnahme-x");
+        //    elementsForBooking.Remove("rufnummernmitnahme-f");
+        //    var order = proc.Orders[0];
+          
+        //    if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.single)
+        //    {
+        //        if (!elementsForBooking.Contains("rufnummernmitnahme-1"))
+        //            elementsForBooking.Add("rufnummernmitnahme-1");
+        //    }
+        //    else if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.multiple)
+        //    {
+        //        if (!elementsForBooking.Contains("rufnummernmitnahme-x"))
+        //            elementsForBooking.Add("rufnummernmitnahme-x");
+        //    }
+        //    else
+        //    {
+        //        if (!elementsForBooking.Contains("rufnummernmitnahme-f"))
+        //            elementsForBooking.Add("rufnummernmitnahme-f");
+        //    }
+
+        //    if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || (proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG")) && unityProduct)
+        //    {
+        //        selection.numberPorting = new NumberPorting()
+        //        {
+        //            handDataInLater = new HandDataInLater()
+        //            {
+        //                endOfTermMode = new EndOfTermMode()
+        //                {
+        //                    endTerm = ((ECablePortationType)2).ToString()
+        //                }
+        //            }
+        //        };
+        //    }
+        //    else
+        //    {
+        //        selection.numberPorting = new NumberPorting()
+        //        {
+        //            portingInformation = new PortingInformation()
+        //            {
+        //                cancelCarrierContract = true,
+        //                endOfTermMode = new EndOfTermMode()
+        //                {
+        //                    endTerm = ((ECablePortationType)order.portationTypeId).ToString(),
+        //                    endDate = ((int)order.PortationType) == ((int)ECablePortationType.EndDate) ? order.PortationDate.ToString(Format.DateISO) : null
+        //                },
+        //                carrierIdentification = new CarrierIdentification()
+        //            }
+        //        };
+
+        //        selection.numberPorting.portingInformation.portingNumbers = new PortingNumbers()
+        //        {
+        //            phoneNumbers = new PhoneNumber()
+        //            {
+        //                areaCode = proc.customer.delivery.tel.prefix.CheckLeadingZero(),
+        //                extensions = new List<string>()
+        //            }
+        //        };
+
+        //        if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+        //        {
+        //            selection.numberPorting.handDataInLater = new HandDataInLater()
+        //            {
+        //                carrier = proc.Orders[0].Mnp.Provider
+        //            };
+
+        //            selection.numberPorting.cancelContractWithoutPorting = new CancelContractWithoutPorting()
+        //            {
+        //                carrierIdentification = new CarrierIdentification() { },
+        //                endOfTermMode = new EndOfTermMode()
+        //                {
+        //                    endTerm = ((ECablePortationType)order.portationTypeId).ToString(),
+        //                    endDate = ((int)order.portationType) == ((int)ECablePortationType.EndDate) ? order.portationDate.Value.ToString(Defaults.DefaultDateFormatIso) : null
+        //                }
+        //            };
+        //        }
+        //        else
+        //        {
+        //            var msisdns = order.msisdn.Split(Defaults.DefaultListSeparator[0]);
+
+        //            foreach (var m in msisdns)
+        //            {
+        //                var sa = m.Split('-');
+
+        //                selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode = sa[0].CheckLeadingZero();
+        //                selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.Add(sa[1]);
+        //            }
+        //        }
+
+        //        if (proc.Orders[0].Mnp.Provider == "DEU.VFDE")
+        //        {
+        //            var cid = new CarrierIdentificationData()
+        //            {
+        //                carrierCustomerId = proc.Orders[0].Mnp.CustomerNumber,
+        //                identificationPhoneNumber = new PhoneNumber()
+        //                {
+        //                    areaCode = proc.customer.delivery.tel.prefix.CheckLeadingZero(), //sa[0],
+        //                    extension = proc.customer.delivery.tel.number //sa[1]
+        //                }
+        //            };
+
+        //            if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+        //                selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.vodafone = cid;
+        //            else
+        //            {
+        //                cid.identificationPhoneNumber = new PhoneNumber()
+        //                {
+        //                    areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
+        //                    extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
+        //                };
+
+        //                selection.numberPorting.portingInformation.carrierIdentification.vodafone = cid;
+        //            }
+        //        }
+        //        else
+        //        {
+        //            var cid = new CarrierIdentificationData()
+        //            {
+        //                carrier = proc.Orders[0].Mnp.Provider,
+        //                identificationPhoneNumber = new PhoneNumber()
+        //                {
+        //                    areaCode = proc.customer.delivery.tel.prefix.CheckLeadingZero(), //sa[0],
+        //                    extension = proc.customer.delivery.tel.number //sa[1]
+        //                }
+        //            };
+
+        //            if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+        //                selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.other = cid;
+        //            else
+        //            {
+        //                cid.identificationPhoneNumber = new PhoneNumber()
+        //                {
+        //                    areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
+        //                    extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
+        //                };
+
+        //                selection.numberPorting.portingInformation.carrierIdentification.other = cid;
+        //            }
+        //        }
+
+        //        if (proc.customer.deviantOwner == EActionDeviantOwnerType.knownOwner)
+        //        {
+        //            selection.numberPorting.portingInformation.subscriber = new PortingSubscriber()
+        //            {
+        //                alternativeSubscriber = new Subscriber()
+        //                {
+        //                    name = new PrivatePersonName()
+        //                    {
+        //                        salutation = proc.customer.mnp.accessOwner.person.salutation == ESalutation.mr ? "Herr" : "Frau",
+        //                        firstName = proc.customer.mnp.accessOwner.person.firstname,
+        //                        lastName = proc.customer.mnp.accessOwner.person.surname
+        //                    },
+        //                    address = new AddressOptions()
+        //                    {
+        //                        zipcode = proc.customer.mnp.accessOwner.address.zip,
+        //                        city = proc.customer.mnp.accessOwner.address.city,
+        //                        street = proc.customer.mnp.accessOwner.address.street,
+        //                        houseNumber = proc.customer.mnp.accessOwner.address.nr,
+        //                        houseNumberExtra = String.IsNullOrEmpty(proc.customer.mnp.accessOwner.address.nre) ? null : proc.customer.mnp.accessOwner.address.nre
+        //                    }
+        //                }
+        //            };
+        //        }
+        //    }
+        //}
     }
 }

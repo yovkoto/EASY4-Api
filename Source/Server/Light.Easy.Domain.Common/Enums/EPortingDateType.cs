@@ -7,6 +7,11 @@
 
     public enum EPortingNumberAmount
     { 
-        undefined, single, multiple
+        undefined, single, multiple, later, portWithNewProvider
+    }
+
+    public enum ECablePortationType
+    {
+        undefined, AlreadyCanceled, HandInLater, NoTerm, EndDate
     }
 }
