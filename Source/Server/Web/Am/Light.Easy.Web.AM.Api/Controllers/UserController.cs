@@ -22,6 +22,7 @@
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Cryptography;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -237,7 +238,7 @@
                 this.logger.LogInformation($"Getting information for user with id: {id}");
                 Guid userId = Guid.Empty;
 
-                if(Guid.TryParse(id, out userId))
+                if (Guid.TryParse(id, out userId))
                     return await this.userService.GetByKey(id);
                 else
                     return MappingProfile.MapperInstance.Map<UserDTO>((await this.userService.GetByUsername(id)));
@@ -277,8 +278,7 @@
         }
 
         [HttpPut]
-        //[Authorize(Roles = Roles.PortalAdministrator)]
-        [AllowAnonymous]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Update([FromBody] UserRequest requestModel)
         {
             var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);
@@ -331,14 +331,21 @@
             return Ok();
         }
 
-        [HttpDelete("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete(Guid id)
+        [HttpDelete("{key}")]
+        public async Task<IActionResult> Delete(string key)
         {
-            this.logger.LogInformation($"Attempting to delete user with id: {id}");
-            await this.userService.RemoveByKey(id);
-            this.logger.LogInformation($"Successfully deleted user with id: {id}");
-            return Ok();
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                if (Guid.TryParse(key, out Guid userId))
+                {
+                    await this.userService.RemoveByKey(userId);
+                }
+                else
+                {
+                    await this.userService.RemoveByUsername(key);
+                }
+                return new VoidResponseDTO();
+            }, null, null);
         }
     }
 }

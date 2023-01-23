@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils.Password;
-    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -16,16 +15,13 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.AM.BusinessLogic.Extensions;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
-    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Net;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -199,7 +195,6 @@
         public async Task<User> GetByUsername(string username)
         {
             var user = await this.mainRepository.Query()
-                .AsNoTracking()
                 .Include(u => u.Position)
                 .Include(u => u.Salutation)
                 .Include(u => u.Memberships)
@@ -224,6 +219,12 @@
         {
             var user = MappingProfile.MapperInstance.Map<User>(model);
             await this.mainRepository.Remove(user);
+        }
+
+        public async Task RemoveByUsername(string username)
+        {
+            var user = await this.GetByUsername(username);
+            await this.RemoveByKey(user.Id);
         }
 
         public async Task RemoveByKey(params object[] keyValues)

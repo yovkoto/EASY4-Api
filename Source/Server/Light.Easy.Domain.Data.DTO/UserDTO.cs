@@ -100,14 +100,12 @@
         public string Surname { get; set; }
         public string Username { get; set; }
         public string Email { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("mobilePhone")]
         public string Mobile { get; set; }
         public DateTime? BirthDate { get; set; }
         public string Void { get; set; }
         public string PortalStatus { get; set; }
         public int SalutationId { get; set; }
-        public int PositionId { get; set; }
+        //public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
         public IEnumerable<RoleDTO> Roles { get; set; }
     }
