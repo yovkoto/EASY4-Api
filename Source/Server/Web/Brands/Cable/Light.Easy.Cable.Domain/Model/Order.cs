@@ -87,6 +87,8 @@ namespace Light.Easy.Cable.Domain.Model
             public string district { get; set; }
             public string street { get; set; }
             public string houseNumber { get; set; }
+
+            public string houseNumberExtra { get; set; }
         }
 
         public class DeliveryAddress
