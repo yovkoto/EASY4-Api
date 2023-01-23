@@ -111,6 +111,11 @@
         public int TypeId { get; set; }
 
         public string TypeText { get; set; }
+
+        /// <summary>
+        /// used for backoffice AZ,AK - userFilter
+        /// </summary>
+        public AccountDTO Account { get; set; }
     }
 
     public class PwTry

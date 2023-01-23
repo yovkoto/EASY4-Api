@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Common.Vodafone;
@@ -680,6 +681,19 @@
             model.Users = u
                 .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
                 .ToList();
+
+            // append status code for acount 
+            model.Users.ForEach(x => {
+                x.Mobile = MsisdnHelper.ToGermanMsisdn(x.Mobile);
+
+                if (x.TypeId == (int)EUserType.dealer)
+                {
+                    x.Account = new AccountDTO()
+                    {
+                        StatusCode = model.TempSet.Where(y => y.Id == x.Id).First().StatusCode
+                    };
+                }
+            });
 
             return model;
         }
