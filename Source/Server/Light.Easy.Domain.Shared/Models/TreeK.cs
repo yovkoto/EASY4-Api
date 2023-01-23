@@ -43,6 +43,29 @@
                     return c;
             }
         }
+
+        public static void GetAllPaths(List<string> paths,
+            string path,
+            List<Tree> current,
+            int level)
+        {
+
+            foreach (var ti in current)
+            {
+                string curPath = path == null ? "" + ti.Id : path + "/" + ti.Id;
+
+                //sole bether - implemented for cable 
+                if (level < 1)
+                    curPath = ti.Id;
+
+                paths.Add(curPath);
+
+                if (ti.Children != null)
+                {
+                    GetAllPaths(paths, curPath, ti.Children, ++level);
+                }
+            }
+        }
     }
 
     public class TreeK<T>

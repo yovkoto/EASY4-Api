@@ -19,7 +19,7 @@
         /// </summary>
         /// <param name="password">The password to hash.</param>
         /// <returns>The hash of the password.</returns>
-        public static string CreateHash(string password, string Prefix = "sha1:")
+        public static string CreateHash(string password, string hashAlgoName = "sha512")
         {
             // Generate a random salt
             RNGCryptoServiceProvider csprng = new RNGCryptoServiceProvider();
@@ -27,8 +27,8 @@
             csprng.GetBytes(salt);
 
             // Hash the password and encode the parameters
-            byte[] hash = PBKDF2(password, salt, PBKDF2_ITERATIONS, HASH_BYTE_SIZE);
-            return Prefix + PBKDF2_ITERATIONS + ":" +
+            byte[] hash = PBKDF2(password, salt, PBKDF2_ITERATIONS, HASH_BYTE_SIZE, hashAlgoName);
+            return hashAlgoName + ":" + PBKDF2_ITERATIONS + ":" +
                 Convert.ToBase64String(salt) + ":" +
                 Convert.ToBase64String(hash);
         }
@@ -39,12 +39,8 @@
         /// <param name="password">The password to check.</param>
         /// <param name="correctHash">A hash of the correct password.</param>
         /// <returns>True if the password is correct. False otherwise.</returns>
-        public static bool ValidatePassword(string password,
-            string correctHash,
-            string PasswordPrefix = "sha1:")
+        public static bool ValidatePassword(string password, string correctHash)
         {
-            if (!string.IsNullOrEmpty(PasswordPrefix) && correctHash.StartsWith(PasswordPrefix))
-                correctHash = correctHash.Replace(PasswordPrefix, "");
 
             if (!string.IsNullOrEmpty("sha512:") && correctHash.StartsWith("sha512:"))
                 correctHash = correctHash.Replace("sha512:", "");
@@ -52,11 +48,22 @@
             // Extract the parameters from the hash
             char[] delimiter = { ':' };
             string[] split = correctHash.Split(delimiter);
+
+            string hashAlgoName = "sha1";
+
+            if (split.Length == 4)
+            {
+                hashAlgoName = split[0];
+                string[] copy = new string[3];
+                Array.Copy(split, 1, copy, 0, 3);
+                split = copy;
+            }
+
             int iterations = Int32.Parse(split[ITERATION_INDEX]);
             byte[] salt = Convert.FromBase64String(split[SALT_INDEX]);
             byte[] hash = Convert.FromBase64String(split[PBKDF2_INDEX]);
 
-            byte[] testHash = PBKDF2(password, salt, iterations, hash.Length);
+            byte[] testHash = PBKDF2(password, salt, iterations, hash.Length, hashAlgoName);
             return SlowEquals(hash, testHash);
         }
 
@@ -84,10 +91,10 @@
         /// <param name="iterations">The PBKDF2 iteration count.</param>
         /// <param name="outputBytes">The length of the hash to generate, in bytes.</param>
         /// <returns>A hash of the password.</returns>
-        private static byte[] PBKDF2(string password, byte[] salt, int iterations, int outputBytes)
+        private static byte[] PBKDF2(string password, byte[] salt, int iterations, int outputBytes, string hashAlgoName)
         {
-            Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(password, salt);
-            pbkdf2.IterationCount = iterations;
+            string algoNormalized = hashAlgoName.ToUpper(); // SHA1 / SHA512 etc.
+            Rfc2898DeriveBytes pbkdf2 = new Rfc2898DeriveBytes(password, salt, iterations, new HashAlgorithmName(algoNormalized));
             return pbkdf2.GetBytes(outputBytes);
         }
 
