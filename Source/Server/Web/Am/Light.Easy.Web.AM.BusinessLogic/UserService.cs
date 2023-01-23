@@ -171,6 +171,9 @@
             return MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(users);
         }
 
+        public async Task<IEnumerable<UserDTO>> GetByType(int typeId) =>
+            MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(await this.mainRepository.Query().Where(x => x.TypeId == typeId).ToListAsync());
+
         public async Task<UserDTO> GetByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)

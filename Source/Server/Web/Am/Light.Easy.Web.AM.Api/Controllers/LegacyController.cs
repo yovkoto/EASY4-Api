@@ -50,5 +50,27 @@
             },
             null, null);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Structures()
+        {
+            return await EasyWrapper<LegacySupportModel>.RunAutoAsync<LegacySupportModel, object>(async () =>
+            {
+                LegacySupportModel res = new LegacySupportModel();
+
+                res.Positions = await this.userService.GetPositions();
+
+                res.Salutations = await this.userService.GetSalutations();
+
+                res.Roles = await this.userService.GetRoles();
+
+                res.Statuses = await this.userService.GetStatuses();
+
+                res.UserTypes = await this.userService.GetUserTypes();
+
+                return res;
+            },
+            null, null);
+        }
     }
 }

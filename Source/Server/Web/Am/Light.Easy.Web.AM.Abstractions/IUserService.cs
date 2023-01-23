@@ -17,6 +17,7 @@
     {
         Task<UserLoginDTO> Login(UserRequest model);
         Task<User> GetByUsername(string username);
+        Task<IEnumerable<UserDTO>> GetByType(int typeId);
         Task<bool> Exists(Guid id);
         Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null);
         Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model);

@@ -46,6 +46,9 @@
             if (!string.IsNullOrEmpty(PasswordPrefix) && correctHash.StartsWith(PasswordPrefix))
                 correctHash = correctHash.Replace(PasswordPrefix, "");
 
+            if (!string.IsNullOrEmpty("sha512:") && correctHash.StartsWith("sha512:"))
+                correctHash = correctHash.Replace("sha512:", "");
+
             // Extract the parameters from the hash
             char[] delimiter = { ':' };
             string[] split = correctHash.Split(delimiter);

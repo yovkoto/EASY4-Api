@@ -235,6 +235,16 @@
             null, null);
         }
 
+        [HttpGet("{type}")]
+        public async Task<IActionResult> GetByType(int type)
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            {
+                return await this.userService.GetByType(type);
+            },
+            null, null);
+        }
+
         [HttpGet]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get()

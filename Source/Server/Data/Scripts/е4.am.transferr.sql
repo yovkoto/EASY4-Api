@@ -170,6 +170,7 @@ insert into type.AccountStatusType values('MZ', 'Aktiv');
 
 drop table type.AccountStatusType
 
+select * from am.[usertan]  order by id desc;
 select * from am.[user] where username = '99999999-021';
 
 if object_id('am.sp_userFilter') > 0 drop proc am.sp_userFilter
