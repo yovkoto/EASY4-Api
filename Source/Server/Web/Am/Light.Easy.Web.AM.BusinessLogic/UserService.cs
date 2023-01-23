@@ -666,7 +666,7 @@
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
-            model.Users = await this.mainRepository.Query()
+            var u = await this.mainRepository.Query()
                 .AsNoTracking()
                 .Include(u => u.Position)
                 .Include(u => u.UserType)
@@ -675,8 +675,11 @@
                 .Include(u => u.Memberships)
                     .ThenInclude(m => m.Role)
                 .Where(x => ids.Contains(x.Id))
-                .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
                 .ToListAsync();
+
+            model.Users = u
+                .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
+                .ToList();
 
             return model;
         }

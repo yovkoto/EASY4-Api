@@ -63,7 +63,7 @@
         }
 
        public IQueryable<User> FilterTargetsByNeedle(string needle)
-        {
+       {
             return this.Query()
                         .Where(u => u.Status == EUserStatus.active &&
                             u.PwChangedDate > DateTime.Now - TimeSpan.FromDays(30) &&
@@ -79,6 +79,7 @@
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@type", SqlDbType.Int) { Value = model.TypeId },
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = model.GetSort() },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
@@ -89,7 +90,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @needle, @status, @type, @start, @pageSize, @all output", par.ToArray());
+            res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @needle, @status, @type, @sort, @start, @pageSize, @all output", par.ToArray());
 
             res.Paging.All = int.Parse(par.Where(x=>x.Direction == ParameterDirection.Output).First().Value.ToString());
 

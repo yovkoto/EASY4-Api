@@ -22,6 +22,10 @@
             builder.HasOne(x => x.UserType)
                 .WithMany(x => x.Users)
                 .HasForeignKey(x => x.TypeId);
+
+            builder.HasOne(x => x.StatusType)
+                .WithMany(x => x.Users)
+                .HasForeignKey(x => x.StatusId);
         }
     }
 }
