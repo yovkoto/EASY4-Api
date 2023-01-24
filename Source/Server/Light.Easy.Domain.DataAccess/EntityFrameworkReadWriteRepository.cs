@@ -79,7 +79,7 @@
         public async Task Update(TEntity originalEntity, TEntity newEntity, Type modelType)
         {
             var dbContext = this.GetDbContext();
-            foreach (var prop in modelType.GetProperties())
+            foreach (var prop in modelType.GetProperties(BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.Instance))
             {
                 var newValueInfo = newEntity.GetType().GetProperty(prop.Name);
                 if (newValueInfo == null)

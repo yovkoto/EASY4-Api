@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common
 {
+    using System.Collections.Generic;
+
     public static class Roles
     {
         public const string Hotline = "Hotline";
@@ -14,6 +16,11 @@
 
         public const string E3User = "E3_User";
         public const string VBtool = "VBtool";
+
+        public static List<string> SelectableRoles = new List<string>
+        {
+            UserManager, E3User, ProductOrder
+        };
 
         public static class Temo
         {

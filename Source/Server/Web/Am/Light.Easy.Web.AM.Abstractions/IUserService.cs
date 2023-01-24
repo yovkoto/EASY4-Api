@@ -39,5 +39,6 @@
         Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
         Task<UserFilterResponse> Filter(UserFilterCriteria model);
         Task RemoveByUsername(string username);
+        Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
     }
 }

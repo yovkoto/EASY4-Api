@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -254,7 +255,19 @@
             }
 
             var newUser = MappingProfile.MapperInstance.Map<User>(model);
-            await this.mainRepository.Update(originalUser, newUser, typeof(UserRequest));
+            foreach (var role in model.RoleDTOs)
+            {
+                if (role.Selected)
+                {
+                    await this.AssignToRole(originalUser, role.Name);
+                }
+                else
+                {
+                    await this.UnassignFromRole(originalUser, role.Name);
+                }
+            }
+
+            await this.mainRepository.Update(originalUser, newUser, typeof(UserRequestResponse));
         }
 
         /// <summary>
@@ -460,8 +473,11 @@
             var membership = user.Memberships
                 .FirstOrDefault(m => m.Role.Name == role);
 
-            user.Memberships.Remove(membership);
-            await this.membershipRepository.Remove(membership);
+            if (membership != null)
+            {
+                user.Memberships.Remove(membership);
+                await this.membershipRepository.Remove(membership);
+            }
         }
 
         // Assignes user to a role but does not save changes in the database. Use in combination with db.SaveChanges
@@ -471,11 +487,16 @@
                     .Query()
                     .FirstOrDefaultAsync(r => r.Name == role);
 
-            await this.membershipRepository.Add(new Membership
+            var alreadyAssignedToRole = user.Memberships.Any(m => m.RoleId == roleEntity.Id);
+
+            if (!alreadyAssignedToRole)
             {
-                UserId = user.Id,
-                RoleId = roleEntity.Id,
-            });
+                await this.membershipRepository.Add(new Membership
+                {
+                    UserId = user.Id,
+                    RoleId = roleEntity.Id,
+                });
+            }
         }
 
         public async Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status)
@@ -678,6 +699,20 @@
                 .ToListAsync();
 
             return model;
+        }
+
+        public async Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user)
+        {
+            var roles = await this.roleRepository
+                .Query()
+                .AsNoTracking()
+                .Where(r => Roles.SelectableRoles.Contains(r.Name))
+                .Select(r => MappingProfile.MapperInstance.Map<RoleDTO>(r))
+                .ToListAsync();
+
+            roles.ForEach(r => r.Selected = user.Roles.Any(ur => ur == r.Name));
+
+            return roles;
         }
     }
 }

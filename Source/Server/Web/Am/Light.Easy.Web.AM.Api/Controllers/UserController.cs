@@ -233,22 +233,23 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get(string id)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(async () =>
             {
                 this.logger.LogInformation($"Getting information for user with id: {id}");
                 Guid userId = Guid.Empty;
+                UserDTO result = Guid.TryParse(id, out userId) ?
+                        await this.userService.GetByKey(id) :
+                        MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(id));
 
-                if (Guid.TryParse(id, out userId))
-                    return await this.userService.GetByKey(id);
-                else
-                    return MappingProfile.MapperInstance.Map<UserDTO>((await this.userService.GetByUsername(id)));
-
+                result.RoleDTOs = await this.userService.GetUsersSelectableRoles(result);
+                return MappingProfile.MapperInstance.Map<UserRequestResponse>(result);
             },
             null, null);
         }
 
         [HttpGet]
         [Authorize(Roles = Roles.PortalAdministrator)]
+
         public async Task<IActionResult> Get()
         {
             this.logger.LogInformation("Getting information for all users");
@@ -279,7 +280,7 @@
 
         [HttpPut]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserRequest requestModel)
+        public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
             var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);
             this.logger.LogInformation($"Attempting to update user: {model.Username}");

@@ -3,9 +3,12 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using System.Linq;
     using System.Text.Json.Serialization;
 
     public class UserPatchDTO : UserDTO
@@ -86,6 +89,9 @@
         [Required]
         public IEnumerable<string> Roles { get; set; }
 
+        [NotMapped]
+        public IEnumerable<RoleDTO> RoleDTOs { get; set; }
+
         public int StatusId { get; set; }
 
         [Range(1, 3, ErrorMessage = "The value of the TypeId field must be 1, 2 or 3")]
@@ -94,7 +100,7 @@
         public string TypeText { get; set; }
     }
 
-    public class UserRequest
+    public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Firstname { get; set; }
         public string Surname { get; set; }
@@ -107,7 +113,7 @@
         public int SalutationId { get; set; }
         //public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
-        public IEnumerable<RoleDTO> Roles { get; set; }
+        public IEnumerable<RoleRequest> Roles { get; set; }
     }
 
 

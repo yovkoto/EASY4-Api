@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
     using AutoMapper;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Domain.Shared.Models;
@@ -64,6 +65,7 @@
                         src.Position.Name
                     } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
                 ))
+                .ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
                 .ForMember(d => d.Password, o => o.Ignore())
                 .ForMember(d => d.TypeText, o => o.MapFrom(x => x.UserType == null ? null : x.UserType.Name))
                 .ForMember(d => d.PositionText, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
@@ -76,8 +78,11 @@
                 }));
 
             this.CreateMap<User, UserStatusDTO>();
-            this.CreateMap<UserRequest, UserDTO>()
-                .ForMember(d => d.Roles, o => o.MapFrom(src => src.Roles.Select(r => r.Name)));
+            this.CreateMap<UserRequestResponse, UserDTO>()
+                .ForMember(d => d.RoleDTOs, o => o.MapFrom(src => src.Roles));
+
+            this.CreateMap<UserDTO, UserRequestResponse>()
+                .ForMember(d => d.Roles, o => o.MapFrom(src => src.RoleDTOs));
 
             this.CreateMap<UserDTO, User>();
             //.ForMember(dest => dest.Memberships, opts => opts.MapFrom(src => src.Roles));
@@ -98,6 +103,15 @@
             this.CreateMap<User, UserResetPasswordDTO>();
 
             this.CreateMap<UserDTO, UserLoginDTO>();
+
+            this.CreateMap<RoleRequest, RoleDTO>()
+                .ForMember(d => d.Label, o => o.MapFrom(src => src.Text))
+                .ForMember(d => d.Description, o => o.MapFrom(src => src.Value));
+
+            this.CreateMap<RoleDTO, RoleRequest>()
+                .ForMember(d => d.Text, o => o.MapFrom(src => src.Label))
+                .ForMember(d => d.Value, o => o.MapFrom(src => src.Description));
+
         }
     }
 }
