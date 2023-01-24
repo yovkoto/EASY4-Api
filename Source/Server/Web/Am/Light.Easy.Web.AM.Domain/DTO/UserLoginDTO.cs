@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain.DTO
 {
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Base;
@@ -9,9 +10,21 @@
     using System.Collections.Generic;
     using System.Text;
 
-    public class UserLoginDTO : UserDTO
+    public class UserLoginDTO : UserDTO, IHasDealer
     {
         public DealerDTO Dealer { get; set; }
+
+        public string GetVoid()
+        {
+            return VodafoneUsername.Parse(this.Username).Void;
+        }
+    }
+
+    public interface IHasDealer
+    {
+        DealerDTO Dealer { get; set; }
+
+        string GetVoid();
     }
 
     public class DealerDTO : BaseModelSessionContext<string>, IContainsError, IKeyable<string>

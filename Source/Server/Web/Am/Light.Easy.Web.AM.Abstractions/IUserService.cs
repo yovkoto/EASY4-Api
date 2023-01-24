@@ -15,6 +15,7 @@
 
     public interface IUserService : IReadWriteService<UserDTO>
     {
+        Task AppendDealer(IHasDealer target);
         Task<UserLoginDTO> Login(UserRequest model);
         Task<User> GetByUsername(string username);
         Task<IEnumerable<UserDTO>> GetByType(int typeId);

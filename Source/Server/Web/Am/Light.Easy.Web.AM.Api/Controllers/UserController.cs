@@ -235,6 +235,32 @@
             null, null);
         }
 
+        [HttpGet("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Am(string id)
+        {
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Getting information for user with id: {id}");
+                Guid userId = Guid.Empty;
+
+                UserLoginDTO res = null;
+
+                if (Guid.TryParse(id, out userId))
+                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByKey(id)));
+                else
+                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByUsername(id)));
+
+                if (res.TypeId == (int)EUserType.dealer)
+                {
+                    await this.userService.AppendDealer(res);
+                }
+
+                return res;
+            },
+            null, null);
+        }
+
         [HttpGet("{type}")]
         public async Task<IActionResult> GetByType(int type)
         {

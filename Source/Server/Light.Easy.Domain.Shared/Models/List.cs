@@ -9,5 +9,7 @@
         public T Id { get; set; }
 
         public string Name { get; set; }
+
+        public bool? IsSelectable { get; set; }
     }
 }

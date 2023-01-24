@@ -386,6 +386,11 @@
             return res;
         }
 
+        public async Task AppendDealer(IHasDealer target)
+        {
+            target.Dealer = await this.accountService.GetDealer(target.GetVoid());
+        }
+
         public async Task SetPenalties(User user)
         {
             user.PwTryCounter++;
