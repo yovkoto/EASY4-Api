@@ -326,50 +326,6 @@
             return Ok(users);
         }
 
-        [Route("~/[controller]/{username}/changepassword")]
-        [HttpPatch]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await this.userService.ChangePassword(model);
-
-                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
-
-                return userDto;
-            },
-            null, null);
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Login([FromBody] UserRequest model)
-        {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
-            {
-                var loginDto = await this.userService.Login(model);
-                this.logger.LogInformation($"User: {model.Username} logged in successfully");
-                return loginDto;
-            },
-            null, null);
-        }
-
-        [HttpPost("~/[controller]/{voidx}/[action]")]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
-                return userDto;
-            },
-            null, null);
-        }
-
         [HttpPut]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
@@ -379,6 +335,8 @@
             await this.userService.Update(model);
             this.logger.LogInformation($"Successfully updated user: {model.Username}");
             return Ok();
+        }
+
         [HttpPost]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -429,16 +387,6 @@
         [AllowAnonymous]
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
-
-        [HttpDelete]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete([FromBody] UserDTO model)
-        {
-            this.logger.LogInformation($"Attempting to delete user: {model.Username}");
-            await this.userService.Remove(model);
-            this.logger.LogInformation($"User: {model.Username} deleted successfully");
-            return Ok();
-        }
 
         [HttpDelete("{key}")]
         public async Task<IActionResult> Delete(string key)
