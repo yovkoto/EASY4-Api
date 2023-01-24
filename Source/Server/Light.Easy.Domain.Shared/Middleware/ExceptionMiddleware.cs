@@ -31,7 +31,7 @@
         {
             try
             {
-                this.logger.LogInformation("Request: " + httpContext.Request.Path);
+                this.logger.LogDebug("Request: " + httpContext.Request.Path);
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
                 await this.next(httpContext);
             }

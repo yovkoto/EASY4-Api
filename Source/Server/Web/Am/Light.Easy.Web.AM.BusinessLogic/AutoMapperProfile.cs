@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
     using AutoMapper;
+    using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
@@ -67,6 +68,7 @@
                 ))
                 .ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
                 .ForMember(d => d.Password, o => o.Ignore())
+                .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))
                 .ForMember(d => d.TypeText, o => o.MapFrom(x => x.UserType == null ? null : x.UserType.Name))
                 .ForMember(d => d.PositionText, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
                 .ForMember(d => d.SalutationText, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name))
@@ -112,6 +114,9 @@
                 .ForMember(d => d.Text, o => o.MapFrom(src => src.Label))
                 .ForMember(d => d.Value, o => o.MapFrom(src => src.Description));
 
+
+            this.CreateMap<User, UserSimpleDTO>();
+            this.CreateMap<UserDTO, UserSimpleDTO>();
         }
     }
 }

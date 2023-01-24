@@ -6,8 +6,10 @@ using Light.Easy.Web.Am.Abstractions;
 using Light.Easy.Web.Am.DataAccess;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.DTO;
+using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
 using Light.Easy.Web.AM.Abstractions;
+using Light.Easy.Web.AM.Domain.Filter;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -157,5 +159,22 @@ namespace Light.Easy.Web.Am.BusinessLogic
         public IQueryable<Account> FilterByLevel(int level) =>
             this.mainRepository.Query().Where(a => a.Level >= level);
 
+        public async Task<AccountFilterResponse> Filter(AccountFilterCriteria model) => await this.mainRepository
+            .Filter(model)
+            .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
+
+        async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            model.Accounts = await this.mainRepository.Query()
+                .AsNoTracking()
+                .Include(u => u.Status)
+                .Where(x => ids.Contains(x.Id))
+                .Select(x => MappingProfile.MapperInstance.Map<Account, AccountDTO>(x))
+                .ToListAsync();
+
+            return model;
+        }
     }
 }

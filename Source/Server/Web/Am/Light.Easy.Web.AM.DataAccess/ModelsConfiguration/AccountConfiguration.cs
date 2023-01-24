@@ -32,6 +32,10 @@
             builder.HasOne(x => x.Region)
                 .WithMany(x => x.Accounts)
                 .HasForeignKey(x => x.RegionId);
+
+            builder.HasOne(x => x.Status)
+                .WithMany(x => x.Accounts)
+                .HasForeignKey(x => x.StatusCode);
         }
     }
 }

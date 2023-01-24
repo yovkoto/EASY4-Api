@@ -36,7 +36,7 @@
         public List<string> excludes { get; set; }
 
         public bool isAllowedByPreconditions { get; set; }
-
+        public string productId { get; set; }
         public bool? mandatory { get; set; }
         public List<Price> prices { get; set; }
         public List<Element> elements { get; set; }

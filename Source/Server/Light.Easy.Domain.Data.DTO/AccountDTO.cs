@@ -22,8 +22,6 @@
 
         public string Fon { get; set; }
 
-        public int StatusId { get; set; }
-
         public string RmsId { get; set; }
 
         public string Vpkn { get; set; }
@@ -95,7 +93,7 @@
         /// <summary>
         /// 2022-01-17 vg will set the timestamp when ex cust login with a tan was allowed from the BO tool
         /// </summary>
-        public DateTime TanAuthDateSet { get; set; }
+        public DateTime? TanAuthDateSet { get; set; }
 
         /// <summary>
         /// 2022-01-17 vg if true-> we will open PAPI functionality for checking exesting orders state
@@ -121,10 +119,5 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
-
-        /// <summary>
-        /// 2022-01-17 vg -> with no implementation in the old easy3 system backend
-        /// </summary>
-        public int? RegionId { get; set; }
     }
 }

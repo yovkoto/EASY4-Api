@@ -8,6 +8,11 @@
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Microsoft.Data.SqlClient;
+    using System.Data;
+    using Light.Easy.Domain.Common;
+    using System;
 
     public class AccountRepository : EntityFrameworkReadWriteRepository<Account, DbContext>, IAccountRepository
     {
@@ -20,5 +25,29 @@
         public async Task<AccountProperties> GetProperties(string key) => await ((AmDbContext)this.dbContext).AccountProperties
                 .Where(x => x.Id == key)
                 .FirstOrDefaultAsync();
+
+        public async Task<AccountFilterResponse> Filter(AccountFilterCriteria model)
+        {
+            List<SqlParameter> par = new List<SqlParameter>()
+            {
+                new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
+                new SqlParameter("@status", SqlDbType.VarChar) { Value = model.StatusId == null ? (object)DBNull.Value : model.StatusId},
+                new SqlParameter("@region", SqlDbType.VarChar) { Value = model.Regions != null ? string.Join(Defaults.DefaultListSeparator, model.Regions) : (object)DBNull.Value },
+                new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
+                new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
+                new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
+            };
+
+            AccountFilterResponse res = new AccountFilterResponse()
+            {
+                Paging = model.Paging
+            };
+
+            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFit>("exec am.sp_accountFilter @needle, @status, @region, @start, @pageSize, @all output", par.ToArray());
+
+            res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
+
+            return res;
+        }
     }
 }

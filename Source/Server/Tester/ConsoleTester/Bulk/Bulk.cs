@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Newtonsoft.Json;
 
 namespace Bibeto.Sql.Bulk
 {
@@ -81,6 +82,13 @@ namespace Bibeto.Sql.Bulk
             }
 
             return res;
+        }
+
+        public static T CloneJson<T>(this T obj)
+        {
+            string data = JsonConvert.SerializeObject(obj);
+
+            return JsonConvert.DeserializeObject<T>(data);
         }
 
         public static Dictionary<string, string> ToDictionaryOfStrings<T>(this T source)

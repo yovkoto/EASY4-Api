@@ -96,9 +96,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasMaxLength(2)
                         .HasColumnType("nvarchar(2)");
 
-                    b.Property<int>("StatusId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Street")
                         .HasColumnType("nvarchar(max)");
 
@@ -125,6 +122,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RegionId");
+
+                    b.HasIndex("StatusCode");
 
                     b.ToTable("Account", "am");
                 });
@@ -179,6 +178,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("BookDsl")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("BookHardwarelistBNTmnpDCS")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("BookManualDate")
                         .HasColumnType("datetime2");
 
@@ -191,6 +193,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("BookVodafone")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("BuvLimit")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
@@ -199,6 +204,15 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("FraudCounter")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FreeTextCMallowed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("KabelOrderState")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -211,6 +225,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<int?>("State")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("TanAuthDateSet")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("TanAuthExtCustomer")
                         .HasColumnType("bit");
@@ -234,6 +251,20 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AccountRegionType", "type");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountStatusType", b =>
+                {
+                    b.Property<string>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AccountStatusType", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -605,7 +636,13 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .WithMany("Accounts")
                         .HasForeignKey("RegionId");
 
+                    b.HasOne("Light.Easy.Web.Am.Domain.AccountStatusType", "Status")
+                        .WithMany("Accounts")
+                        .HasForeignKey("StatusCode");
+
                     b.Navigation("Region");
+
+                    b.Navigation("Status");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -705,6 +742,11 @@ namespace Light.Easy.Migrations.Am.Migrations
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountRegionType", b =>
+                {
+                    b.Navigation("Accounts");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountStatusType", b =>
                 {
                     b.Navigation("Accounts");
                 });

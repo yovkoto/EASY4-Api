@@ -151,6 +151,8 @@ kubectl create secret generic easy4-test-secrets
 
 
 
+# check logs
+k exec -it easy4-sso-0 -- bash -c "tail -f ./log/simplesamlphp_2023-01-17.log"
 
 
 
@@ -260,3 +262,19 @@ wsl --unregister docker-desktop-data
 	reboot
 
 
+[12:53] Krastan Petrov
+        /**************************
+        | E4 CONFIGURATION |
+        **************************/    
+        'e4.on' => 1,
+        'e4.am.url' => 'https://easy4-am.tradelight.net/',
+ 
+applyvam config map na sso azure INT
+
+[12:54] Krastan Petrov
+latest deployed ver:
+ 
+k config get-contexts (check dali sme int ili PROD !!!)
+k apply -f easy4-sso-config-INT.yaml
+k delete po easy4-sso-0
+easy4-sso-config-INT.yaml

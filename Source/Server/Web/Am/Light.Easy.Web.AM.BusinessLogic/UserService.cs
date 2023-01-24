@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
@@ -12,6 +13,7 @@
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -166,6 +168,9 @@
             var users = await this.mainRepository.Get();
             return MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(users);
         }
+
+        public async Task<IEnumerable<UserDTO>> GetByType(int typeId) =>
+            MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<UserDTO>>(await this.mainRepository.Query().Where(x => x.TypeId == typeId).ToListAsync());
 
         public async Task<UserDTO> GetByKey(params object[] keyValues)
         {
@@ -395,6 +400,11 @@
             res.SessionId = sess.Id;
 
             return res;
+        }
+
+        public async Task AppendDealer(IHasDealer target)
+        {
+            target.Dealer = await this.accountService.GetDealer(target.GetVoid());
         }
 
         public async Task SetPenalties(User user)
@@ -686,7 +696,7 @@
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
-            model.Users = await this.mainRepository.Query()
+            var u = await this.mainRepository.Query()
                 .AsNoTracking()
                 .Include(u => u.Position)
                 .Include(u => u.UserType)
@@ -695,8 +705,24 @@
                 .Include(u => u.Memberships)
                     .ThenInclude(m => m.Role)
                 .Where(x => ids.Contains(x.Id))
-                .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
                 .ToListAsync();
+
+            model.Users = u
+                .Select(x => MappingProfile.MapperInstance.Map<User, UserDTO>(x))
+                .ToList();
+
+            // append status code for acount 
+            model.Users.ForEach(x => {
+                x.Mobile = MsisdnHelper.ToGermanMsisdn(x.Mobile);
+
+                if (x.TypeId == (int)EUserType.dealer)
+                {
+                    x.Account = new AccountDTO()
+                    {
+                        StatusCode = model.TempSet.Where(y => y.Id == x.Id).First().StatusCode
+                    };
+                }
+            });
 
             return model;
         }
@@ -714,5 +740,17 @@
 
             return roles;
         }
+
+        public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Am.Domain.Role>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetPositions() => (await this.mainRepository.GetTypes<UserPositionType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetStatuses() => (await this.mainRepository.GetTypes<UserStatusType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetUserTypes() => (await this.mainRepository.GetTypes<UserType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetSalutations() => (await this.mainRepository.GetTypes<SalutationType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<T>> GetCast<T>() where T : class => MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<T>>(await this.mainRepository.Get());
     }
 }

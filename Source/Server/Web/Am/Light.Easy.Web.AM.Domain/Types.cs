@@ -5,7 +5,14 @@
 
     public class AccountBookingPackageType : BaseEntityName<int> { }
 
-    public class UserStatusType : BaseEntityName<int> { }
+    public class AccountStatusType : BaseEntityName<string> {
+        public ICollection<Account> Accounts { get; set; }
+    }
+
+    public class UserStatusType : BaseEntityName<int>
+    {
+        public virtual ICollection<User> Users { get; set; }
+    }
 
     public class UserPositionType : BaseEntityName<int>
     {

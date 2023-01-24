@@ -145,7 +145,7 @@
                 return false;
             }
 
-            return this.UserRules.Select(x => x.Username == username).Count() > 0;
+            return this.UserRules.Where(x => x.Username == username).Count() > 0;
         }
     }
 

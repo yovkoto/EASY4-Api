@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
 
@@ -30,6 +31,15 @@
     public class BaseEntityName<T> : BaseEntity<T>
     {
         public string Name { get; set; }
+
+        public ListBase<T> ToListBase()
+        {
+            return new ListBase<T>()
+            {
+                Id = this.Id,
+                Name = this.Name
+            };
+        }
     }
 
     public class BaseEntityNameChanged<T> : BaseEntityName<T>

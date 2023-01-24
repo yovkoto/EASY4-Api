@@ -46,17 +46,6 @@
             null, null);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Filter([FromBody] AccountFilterCriteria model)
-        {
-            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
-            {
-                return null;
-                //return this.accountService.CheckRms(id).Result;
-            },
-            null, null);
-        }
-
         [HttpGet("{key}")]
         public async Task<IActionResult> Get(string key)
         {
@@ -116,6 +105,16 @@
             return await EasyWrapper<DealerDTO>.RunAutoAsync<DealerDTO, object>(async () =>
             {
                 return (await this.accountService.GetDealer(id));
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Filter(AccountFilterCriteria model)
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            {
+                return await this.accountService.Filter(model);
             },
             null, null);
         }

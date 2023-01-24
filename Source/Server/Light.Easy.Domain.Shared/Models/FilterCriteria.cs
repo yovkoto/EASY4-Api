@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Models
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
@@ -15,6 +16,13 @@
     public class FilterCriteriaPagination : FilterCriteria
     {
         public Pagination Paging { get; set; }
+
+        public IEnumerable<Sort> Sort { get; set; }
+
+        public string GetSort()
+        {
+            return "";
+        }
     }
 
     public class Pagination
@@ -24,6 +32,12 @@
         public int PageSize { get; set; }
 
         public int All { get; set; }
+    }
+
+    public class Sort
+    {
+        public string Column { get; set; }
+        public ESortDirection Direction { get; set; }
     }
 
     public class FilterResponse : IContainsError

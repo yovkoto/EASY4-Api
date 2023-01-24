@@ -17,6 +17,8 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
+    using Microsoft.AspNetCore.Http;
+    using Light.Easy.Cable.BusinessLogic.Profiles;
 
     public class SendOrderDocumentsConsumer : IConsumer<ISendOrderDocumentsRequest>
     {
@@ -44,10 +46,19 @@
 
             try
             {
-                var orderBase = new OrderBase()
-                {
-                    order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
-                };
+                var orderBase = KabelOrderHelper.PrepareOrderRawFromProcessDTO(context.Message.Context.model, contextPrincipal);
+                var availabilityResponse = KabelOrderHelper.CheckAvailabilityPut(context.Message.Context.model, this.cableService, context.Message.Context);
+
+                KabelOrderHelper.PrepareOrderSelectionPortfolio(orderBase, context.Message.Context.model, availabilityResponse);
+                KabelOrderHelper.ApplyDeliveryInfo(orderBase, context.Message.Context.model);
+                KabelOrderHelper.ApplyConsents(orderBase, context.Message.Context.model);
+                //to do map the response from put to prep the selection and much more
+
+
+                //var orderBase = new OrderBase()
+                //{
+                //    order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
+                //};
 
                 var oContextOrederBase = new OperationContext()
                 {

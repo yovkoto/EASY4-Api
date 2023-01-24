@@ -159,47 +159,154 @@ declare @i int
 exec am.sp_userFilter '99', 0, 0, 10, @i out
 print @i
 
+declare @i int 
+exec am.sp_accountFilter '99', null,  null, 0, 10, @i out
+print @i
+
+create table type.AccountStatusType(id varchar(3) primary key, name varchar(100))
+insert into type.AccountStatusType values('AK', 'Aktiv');
+insert into type.AccountStatusType values('OZ', 'Aktiv');
+insert into type.AccountStatusType values('MZ', 'Aktiv');
+
+drop table type.AccountStatusType
+
+select * from am.[usertan]  order by id desc;
+select * from am.[user] where username = '99999999-021';
+
+if object_id('am.sp_userFilter') > 0 drop proc am.sp_userFilter
+	DROP PROC [am].[sp_accountFilter]
 select distinct typeid from am.[user]
 
-alter PROCEDURE [am].[sp_userFilter]
+select * from am.account
+
+
+/*****************************************************************************
+** Desc: This proz will filter users according to given ctiteria
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-16  sm      v1
+**  2   2023-01-23  sm      dynamic sort
+*******************************************************************************/
+ALTER PROCEDURE [am].[sp_userFilter]
 	@needle		varchar(100),
 	@status		int			,
+	@type		int			,
+	@sort		varchar(max),
     @start		int = 0		,
     @pageSize	int = 10	,
 	@all		int = 0 output
 AS
 BEGIN
+		DECLARE @sql varchar(max);
+		/*
+			debug
+
+			declare @i int 
+			exec am.sp_userFilter null, 1, 0, 'username desc', 0, 12, @i out 
+			print @i
+		*/
+		--;WITH t as 
+		declare @t table (p int, id uniqueidentifier, username varchar(255), statuscode varchar(5));
+		--select -1 as p, newid() as id, '' as username, '' as statuscode into #t;
+
+		--select * from #t;
+
+        set @sql = 'select 
+			ROW_NUMBER() over(order by u.username) as p ,
+			u.id		,
+			u.username	,
+			a.StatusCode
+		from am.[user] u
+		inner join type.UserStatusType			ust on ust.id = u.statusid
+		inner join type.UserPositionType		upt	on upt.id = u.positionid
+		left outer join am.account				a	on a.void = u.void
+		left outer join am.[user]				man on man.id = u.ManagerId
+		where 
+    			1 = 1 
+    		' + (case when isnull(@needle, '') <> '' then ' AND	u.username like ''%' + @needle + '%'' ' else '' end) + '
+    		' + (case when isnull(@status, 0) > 0 then ' AND u.statusid = ' + convert(varchar, @status) else '' end ) + '
+			' + (case when isnull(@type, 0) > 0 then ' AND u.typeid = ' + convert(varchar, @type) else '' end ) + '
+		order by ' + @sort;
+		print @sql
+
+	insert @t exec(@sql);
+
+	delete from @t where p < 0;
+
+	SELECT @all = count(*) from @t;
+
+    SELECT 
+		id, username, statuscode
+	FROM @t 
+	WHERE p between @start AND (@start + @pageSize);
+END
+GO
+
+
+/*****************************************************************************
+** Desc: This proz will filter accounts according to given ctiteria
+** Auth: sm
+** Date: 2023-01-17
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-17  sm      v1
+*******************************************************************************/
+ALTER PROCEDURE [am].[sp_accountFilter]
+	@needle		varchar(100),
+	@status		varchar(2)		= null	,
+	@region		varchar(100)	= null	,	
+    @start		int				= 0		,
+    @pageSize	int				= 10	,
+	@all		int				= 0 output
+AS
+BEGIN
 		--;WITH t as 
 
         select 
-			ROW_NUMBER() over(order by u.username) as p ,
-			u.id		,
-			u.username	
-
+			ROW_NUMBER() over(order by a.void) as p ,
+			a.void,
+			a.id
 		into #t
-		from am.[user] u
-		inner join type.UserStatusType		ust on ust.id = u.statusid
-		inner join type.UserPositionType	upt	on upt.id = u.positionid
-		left outer join am.account			a	on a.void = u.void
-		left outer join am.[user]			man on man.id = u.ManagerId
+		from am.[account] a
+		inner join type.AccountStatusType	ast on ast.id = a.statusCode
+		inner join type.AccountRegionType	art	on art.id = a.regionId
+		left outer join am.account			a2	on a2.void = a.parentId
+		left outer join am.account			a1	on a1.void = a2.parentId
 		where 
     			1 = 1 
-    		and u.username like '%' + isnull(@needle, '') + '%'
+    		and a.void like '%' + isnull(@needle, '') + '%'
     		and 1 =
     		(
     			case 
-    				when @status = 0			then 1 -- All in uu
-    				when @status = u.statusid	then 1 -- Special status 
-    				else 0							   -- otherwise reject
+    				when @status is null			then 1	-- all
+    				when @status = a.statusCode		then 1	-- single
+    				else 0									-- reject
     			end
     		)
-		order by username;
+    		and 1 =
+    		(
+    			case 
+    				when @region is null			then 1	-- all
+    				when @region = a.regionId		then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+		order by void;
 
     SELECT 
-		id	, username
+		id, void
 	FROM #t 
 	WHERE p between @start AND (@start + @pageSize);
 
 	SELECT @all = count(*) from #t;
 END
+go
 

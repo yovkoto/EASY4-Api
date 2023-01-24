@@ -38,6 +38,23 @@
         public string EMail { get; set; }
     }
 
+    public class UserSimpleDTO
+    {
+        public string Username { get; set; }
+
+        public string Firstname { get; set; }
+
+        public string Surname { get; set; }
+
+        public int SalutationId { get; set; }
+
+        public int PositionId { get; set; }
+
+        public int TypeId { get; set; }
+
+        public int StatusId { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
@@ -94,10 +111,17 @@
 
         public int StatusId { get; set; }
 
+        public string StatusText { get; set; }
+
         [Range(1, 3, ErrorMessage = "The value of the TypeId field must be 1, 2 or 3")]
         public int TypeId { get; set; }
 
         public string TypeText { get; set; }
+
+        /// <summary>
+        /// used for backoffice AZ,AK - userFilter
+        /// </summary>
+        public AccountDTO Account { get; set; }
     }
 
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError

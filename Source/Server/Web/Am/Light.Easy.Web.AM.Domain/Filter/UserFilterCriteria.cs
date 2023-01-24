@@ -10,6 +10,8 @@
     public class UserFilterCriteria : FilterCriteriaPagination
     {
         public int StatusId { get; set; }
+
+        public int TypeId { get; set; }
     }
 
     public class UserFilterResponse : FilterResponse
@@ -22,6 +24,8 @@
     public class UserFit
     {
         public Guid Id { get; set; }
+
+        public string StatusCode { get; set; }
 
         public string Username { get; set; }
     }
