@@ -19,6 +19,26 @@ namespace Light.Easy.Migrations.Am.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.1");
 
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.UserAccountFilter", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AccountFilterTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FilterValue")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("AccountFilterTypeId");
+
+                    b.ToTable("UserAccountFilter", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
                     b.Property<int>("Id")
@@ -161,6 +181,21 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("AccountBookingPackageType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountFilterType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AccountFilterType", "type");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountProperties", b =>
                 {
                     b.Property<string>("Id")
@@ -257,7 +292,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                 {
                     b.Property<string>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
@@ -433,9 +469,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("StatusTypeId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Surname")
                         .HasColumnType("nvarchar(max)");
 
@@ -457,7 +490,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasIndex("SalutationId");
 
-                    b.HasIndex("StatusTypeId");
+                    b.HasIndex("StatusId");
 
                     b.HasIndex("TypeId");
 
@@ -630,6 +663,17 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("VodafoneController", "am");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.UserAccountFilter", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.AccountFilterType", "FilterType")
+                        .WithMany("UserAccountFilter")
+                        .HasForeignKey("AccountFilterTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FilterType");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "Region")
@@ -690,8 +734,10 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .IsRequired();
 
                     b.HasOne("Light.Easy.Web.Am.Domain.UserStatusType", "StatusType")
-                        .WithMany()
-                        .HasForeignKey("StatusTypeId");
+                        .WithMany("Users")
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Light.Easy.Web.Am.Domain.UserType", "UserType")
                         .WithMany("Users")
@@ -741,6 +787,11 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("Position");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountFilterType", b =>
+                {
+                    b.Navigation("UserAccountFilter");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountRegionType", b =>
                 {
                     b.Navigation("Accounts");
@@ -777,6 +828,11 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("Users");
 
                     b.Navigation("VodafoneControllers");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserStatusType", b =>
+                {
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserType", b =>
