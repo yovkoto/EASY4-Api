@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Web.AM.Domain;
     using System.Collections.Generic;
 
     public class AccountBookingPackageType : BaseEntityName<int> { }
@@ -36,5 +37,10 @@
     public class AccountRegionType : BaseEntityName<string>
     {
         public ICollection<Account> Accounts { get; set; }
+    }
+
+    public class AccountFilterType : BaseEntityName<int>
+    {
+        public ICollection<UserAccountFilter> UserAccountFilter { get; set; }
     }
 }

@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
 
@@ -50,6 +51,10 @@
         public DbSet<SalutationType> SalutationType { get; set; }
 
         public DbSet<UserType> UserType { get; set; }
+
+        public DbSet<AccountFilterType> AccountFilterType { get; set; }
+
+        public DbSet<UserAccountFilter> UserAccountFilter { get; set; }
 
         public DbSet<AccountRegionType> AccountRegionType { get; set; }
 
