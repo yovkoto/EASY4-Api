@@ -169,6 +169,25 @@
         }
 
         [HttpPost]
+        [Route("~/[controller]/{username}/[action]")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Reset(string username, [FromBody] UserPatchDTO model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                if (model == null)
+                    model = new UserPatchDTO();
+
+                model.Username = username;
+
+                await this.userService.ResetUser(model, EUserStatus.@new);
+
+                return null;
+            },
+            null, null);
+        }
+
+        [HttpPost]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
@@ -223,12 +242,55 @@
 
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
         {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Patch(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Attempting to update user: {model.Username}");
+                var u = await this.userService.Patch(model);
+                this.logger.LogInformation($"Successfully updated user: {model.Username}");
+                var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
+                if (uu.TypeId == (int)EUserType.dealer)
+                {
+                    await this.userService.AppendDealer(uu);
+                }
+                return uu;
+            }, null, null);
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{username}/[action]")]
+        public async Task<IActionResult> Password(string username, [FromBody] UserPatchDTO model)
+        {
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            {
+                model.Username = username;
+                this.logger.LogInformation($"Attempting to update passwrod for user: {model.Username}");
+                var u = await this.userService.PatchPassword(model);
+                this.logger.LogInformation($"Successfully update passwrod for  user: {model.Username}");
+                var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
+                if (uu.TypeId == (int)EUserType.dealer)
+                {
+                    await this.userService.AppendDealer(uu);
+                }
+                return uu;
+            }, null, null);
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{username}/roles")]
+        public async Task<IActionResult> PatchRoles(string username, [FromBody] IEnumerable<string> roles)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Attempting to patch roles: {username} = {string.Join(Defaults.DefaultListSeparator, roles)}");
+                await this.userService.PatchRoles(username, roles);
+                this.logger.LogInformation($"Successfully patch roles: {username}");
+                return MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(username));
+            }, null, null);
         }
 
         [HttpPatch]

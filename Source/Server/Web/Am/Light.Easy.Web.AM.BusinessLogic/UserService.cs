@@ -260,6 +260,7 @@
             }
 
             var newUser = MappingProfile.MapperInstance.Map<User>(model);
+
             foreach (var role in model.RoleDTOs)
             {
                 if (role.Selected)
@@ -303,6 +304,38 @@
             }
 
             return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
+        }
+
+        public async Task<UserDTO> PatchPassword(UserPatchDTO model)
+        {
+            var u = await this.GetByUsername(model.Username);
+
+            if (string.IsNullOrEmpty(model.Password))
+            {
+                throw new EasyException(ErrorCodes.Container.Am.PasswordEmpty);
+            }
+
+            u.Password = PasswordManager.CreateHash(model.Password);
+            u.PwChangedDate = DateTime.Now;
+
+            await this.mainRepository.Update(u);
+
+            return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
+        }
+
+        public async Task PatchRoles(string username, IEnumerable<string> roles)
+        {
+            var u = await this.GetByUsername(username);
+
+            var toremove = u.Memberships.Select(x => x.Role.Name).Where(x => !roles.Contains(x)).ToList();
+
+            var toadd = roles.Where(x => !u.Memberships.Select(x => x.Role.Name).Contains(x)).ToList();
+
+            foreach (var r in toremove)
+                await this.UnassignFromRole(u, r);
+
+            foreach (var r in toadd)
+                await this.AssignToRole(u, r);
         }
 
         public async Task<UserStatusDTO> PatchStatus(string username, int statusId)
@@ -519,13 +552,16 @@
         }
 
         public async Task ActivateSendMail(User user,
-            EUserStatus status)
+            EUserStatus status,
+            Action<User> apply = null)
         {
             var password = PasswordManager.GeneratePassword();
 
             user.Password = PasswordManager.CreateHash(password);
             user.Status = status;
-            user.Changed = DateTime.Now;
+            user.Changed = user.PwChangedDate = DateTime.Now;
+
+            apply?.Invoke(user);
 
             var e3RoleAssigned = await this.membershipRepository
                 .Query()
@@ -564,6 +600,7 @@
                 }
                     });
 
+                    //todo: sm-> validate response
                     var response = await request.GetResponse<IBridgeResponse>();
                 }
             }
@@ -572,6 +609,39 @@
                 throw new EasyException(ErrorCodes.Container.Am.ActivationMailFailed, e);
             }
         }
+
+        public async Task ResetUser(UserPatchDTO model, EUserStatus status)
+        {
+            var u = await this.GetByUsername(model.Username);
+
+            await this.ActivateSendMail(u, status, (u) =>
+            {
+                if (!string.IsNullOrEmpty(model.Email))
+                {
+                    u.Email = model.Email;
+                }
+                if (!string.IsNullOrEmpty(model.Mobile))
+                {
+                    u.Mobile = model.Mobile;
+                }
+            });
+        }
+        /*
+            await this.GetByUsername(model.Username)
+                .ContinueWith(x => this.ActivateSendMail(x.Result, status, (u) => {
+                    if (!string.IsNullOrEmpty(model.Email))
+                    {
+                        u.Email = model.Email;
+                    }
+                    if (!string.IsNullOrEmpty(model.Mobile))
+                    {
+                        u.Email = model.Mobile;
+                    }
+                }));
+        */
+        public async Task ResetUser(string username, EUserStatus status) =>
+            await this.GetByUsername(username)
+                .ContinueWith(x => this.ActivateSendMail(x.Result, status));
 
         public async Task<User> Add(string @void, UserRequiredFieldsRequest model)
         {

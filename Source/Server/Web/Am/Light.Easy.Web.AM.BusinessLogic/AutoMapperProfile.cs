@@ -96,8 +96,9 @@
                 .ForMember(d => d.PositionId, o => o.Ignore())
                 .ForMember(d => d.TypeId, o => o.Ignore())
                 .ForMember(d => d.Void, o => o.Ignore())
-                .ForMember(d => d.Memberships, o => o.Ignore())
-                .ForMember(d => d.StatusId, o => o.Ignore());
+                .ForMember(d => d.Memberships, o => o.Ignore());
+            // 2023-01-24 sm status enabled for BO
+            //.ForMember(d => d.StatusId, o => o.Ignore());
 
             this.CreateMap<User, UserPatchDTO>()
                 .ForMember(d => d.Password, o => o.Ignore());

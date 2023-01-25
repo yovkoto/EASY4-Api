@@ -176,6 +176,7 @@
                     public static string ActivationMailFailed = "7x0900023-500";
                     public static string SuperUserActionsForbidden = "7x0900024-403";
                     public static string OldPasswordMissmatch = "7x0900019-400";
+                    public static string PasswordEmpty = "7x0900020-400";
                 }
             }
 

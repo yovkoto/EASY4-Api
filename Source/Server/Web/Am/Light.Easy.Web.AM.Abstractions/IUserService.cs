@@ -33,22 +33,23 @@
         bool IsAllowedToAddAccounts(EasyPrincipal user);
         bool IsAllowedToAddUser(EasyPrincipal user, string toVoid);
         Task<UserStatusDTO> PatchStatus(string username, int statusId);
+        Task PatchRoles(string username, IEnumerable<string> roles);
         Task<UserDTO> Patch(UserPatchDTO user);
+        Task<UserDTO> PatchPassword(UserPatchDTO model);
         Task<UserResetPasswordDTO> ResetPassword(string username);
         Task<UserStatusDTO> Exists(string username);
-        Task ActivateSendMail(User user, EUserStatus status);
+        Task ResetUser(UserPatchDTO model, EUserStatus status);
+        Task ResetUser(string username, EUserStatus status);
+        Task ActivateSendMail(User user, EUserStatus status, Action<User> apply);
         Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);
         Task<UserDTO> LoginAs(Guid sessionId, string requestVoidx, string targetVoidx);
         Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
         Task<UserFilterResponse> Filter(UserFilterCriteria model);
-
         Task<IEnumerable<ListBase<int>>> GetPositions();
         Task<IEnumerable<ListBase<int>>> GetStatuses();
         Task<IEnumerable<ListBase<int>>> GetUserTypes();
         Task<IEnumerable<ListBase<int>>> GetSalutations();
-
         Task<IEnumerable<ListBase<Guid>>> GetRoles();
-
         Task<IEnumerable<T>> GetCast<T>() where T : class;
         Task RemoveByUsername(string username);
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
