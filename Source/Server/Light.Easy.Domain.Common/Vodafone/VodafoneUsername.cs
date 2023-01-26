@@ -5,6 +5,7 @@
     using System.Collections.Generic;
     using System.Text;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class VodafoneUsername
     {
@@ -30,6 +31,17 @@
                 Void = sa[0],
                 iSuffix = sa.Length == 1 ? 0 : int.Parse(sa[1])
             };
+        }
+
+        public static bool IsValidVoid(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return false;
+
+            if (input.Length != 8) return false;
+
+            if (!input.IsNumeric()) return false;
+
+            return true;
         }
 
         public string Next()

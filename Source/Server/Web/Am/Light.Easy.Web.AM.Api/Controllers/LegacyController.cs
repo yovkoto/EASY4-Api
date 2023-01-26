@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
@@ -9,6 +11,7 @@
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     [Route("[controller]/[action]")]
@@ -34,7 +37,7 @@
             {
                 LegacySupportModel res = new LegacySupportModel();
 
-                res.Users = await this.userService.GetCast<UserSimpleDTO>();
+                res.Users = MappingProfile.MapperInstance.Map<IEnumerable<UserDTO>, IEnumerable<UserSimpleDTO>>(await this.userService.GetByType((int)EUserType.vodafone));
 
                 res.Positions = await this.userService.GetPositions();
 

@@ -74,12 +74,13 @@
 
         public async Task<UserFilterResponse> Filter(UserFilterCriteria model)
         {
+            var sort = model.GetSort();
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@type", SqlDbType.Int) { Value = model.TypeId },
-                new SqlParameter("@sort", SqlDbType.VarChar) { Value = model.GetSort() },
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort},
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }

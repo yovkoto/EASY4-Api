@@ -5,8 +5,10 @@
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Error;
     using System;
+    using System.Linq;
     using System.Collections.Generic;
     using System.Text;
+    using Light.Easy.Domain.Common;
 
     public class FilterCriteria
     {
@@ -21,7 +23,12 @@
 
         public string GetSort()
         {
-            return "";
+            if (this.Sort != null && this.Sort.Count() > 0)
+            {
+                return string.Join(Defaults.DefaultSqlSeparator, this.Sort.Select(x=>x.ToString()).ToArray());
+            }
+
+            return null;
         }
     }
 
@@ -38,6 +45,10 @@
     {
         public string Column { get; set; }
         public ESortDirection Direction { get; set; }
+        public override string ToString()
+        {
+            return $"{this.Column} {this.Direction.ToString()}";
+        }
     }
 
     public class FilterResponse : IContainsError

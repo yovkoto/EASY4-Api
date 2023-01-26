@@ -62,7 +62,39 @@
             if (userEntity.PositionId == (int)EUserPosition.undefined)
                 userEntity.PositionId = (int)EUserPosition.na;
 
-            userEntity.Username = await this.GetNextUsername(model.Void);
+            if (model.TypeId == (int)EUserType.vodafone)
+            {
+                // vf needs a controller id 
+                if (string.IsNullOrEmpty(model.ControllerId))
+                    throw new EasyException(ErrorCodes.Container.Am.ControllerIdMissing);
+
+                // vf needs manager id
+                if (!model.ManagerId.HasValue)
+                    throw new EasyException(ErrorCodes.Container.Am.ManagerNotSet);
+            }
+            else if (model.TypeId == (int)EUserType.dealer)
+            {
+                // void should be valid - e.g. numeric 8
+                if (!VodafoneUsername.IsValidVoid(model.Void))
+                    throw new EasyException(ErrorCodes.Container.Am.VoidNotValid);
+
+                // void should be present
+                if(!(await this.accountService.Exists(model.Void)))
+                    throw new EasyException(ErrorCodes.Container.Am.VoidDoesNotExists);
+
+                userEntity.Username = await this.GetNextUsername(model.Void);
+            }
+
+            if (model.TypeId == (int)EUserType.vodafone || model.TypeId == (int)EUserType.admin)
+            {
+                if (await this.UsernameReservd(model.Username))
+                {
+                    throw new EasyException(ErrorCodes.Container.Am.UsernameExists);
+                }
+            }
+
+            if(model.Roles == null || model.Roles.Count() == 0)
+                throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
 
             var user = await this.mainRepository.Add(userEntity);
 
@@ -349,6 +381,8 @@
 
             return MappingProfile.MapperInstance.Map<User, UserStatusDTO>(u);
         }
+
+        public async Task<bool> UsernameReservd(string username) => (await this.mainRepository.Query().Where(x => x.Username == username).Select(x=>x.Username).ToListAsync()).Count() > 0;
 
         public async Task<UserStatusDTO> Exists(string username) => MappingProfile.MapperInstance.Map<User, UserStatusDTO>(await this.GetByUsername(username));
 
@@ -651,6 +685,7 @@
             }
 
             var nextUsername = await this.GetNextUsername(@void);
+
             return await this.mainRepository.AddFirstLogin(nextUsername, @void, model.FirstName, model.Email, model.Mobile);
         }
 

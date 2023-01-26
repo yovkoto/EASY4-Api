@@ -175,8 +175,14 @@
                     public static string DetailsMissing = "7x0900022-400";
                     public static string ActivationMailFailed = "7x0900023-500";
                     public static string SuperUserActionsForbidden = "7x0900024-403";
-                    public static string OldPasswordMissmatch = "7x0900019-400";
-                    public static string PasswordEmpty = "7x0900020-400";
+                    public static string OldPasswordMissmatch = "7x0900025-400";
+                    public static string PasswordEmpty = "7x0900026-400";
+                    public static string ControllerIdMissing = "7x0900027-400";
+                    public static string VoidNotValid = "7x0900028-400";
+                    public static string ManagerNotSet = "7x0900029-400";
+                    public static string UsernameExists = "7x0900030-400";
+                    public static string RolesNotSet = "7x0900031-400";
+                    public static string VoidDoesNotExists = "7x0900032-400";
                 }
             }
 

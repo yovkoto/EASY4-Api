@@ -40,6 +40,7 @@
 
     public class UserSimpleDTO
     {
+        public Guid Id { get; set; }
         public string Username { get; set; }
 
         public string Firstname { get; set; }
@@ -117,6 +118,16 @@
         public int TypeId { get; set; }
 
         public string TypeText { get; set; }
+
+        /// <summary>
+        /// 2023-01-25 sm used for adding new users over BO
+        /// </summary>
+        public string ControllerId { get; set; }
+
+        /// <summary>
+        /// 2023-01-25 sm used for adding new users over BO
+        /// </summary>
+        public Guid? ManagerId { get; set; }
 
         /// <summary>
         /// used for backoffice AZ,AK - userFilter

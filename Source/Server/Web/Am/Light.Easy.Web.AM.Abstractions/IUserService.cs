@@ -37,6 +37,7 @@
         Task<UserDTO> Patch(UserPatchDTO user);
         Task<UserDTO> PatchPassword(UserPatchDTO model);
         Task<UserResetPasswordDTO> ResetPassword(string username);
+        Task<bool> UsernameReservd(string username);
         Task<UserStatusDTO> Exists(string username);
         Task ResetUser(UserPatchDTO model, EUserStatus status);
         Task ResetUser(string username, EUserStatus status);

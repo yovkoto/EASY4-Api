@@ -213,8 +213,6 @@
         [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            this.logger.LogInformation($"Attempting to add user with username: {model.Username}");
-
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
@@ -224,7 +222,9 @@
                 }
 
                 var userDto = await this.userService.Add(model);
+
                 this.logger.LogInformation($"Successfully added user: {model.Username}");
+
                 return userDto;
             },
             null, null);

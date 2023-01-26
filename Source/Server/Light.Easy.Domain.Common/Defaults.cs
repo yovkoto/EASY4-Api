@@ -16,6 +16,8 @@
 
         public static string DefaultListSeparator = ";";
 
+        public static string DefaultSqlSeparator = ",";
+
         public static string DefaultParentSeparator = ".";
 
         public static string DefaultUrlSeparator = "/";
