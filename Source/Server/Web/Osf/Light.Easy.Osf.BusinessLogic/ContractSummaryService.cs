@@ -1355,11 +1355,11 @@
                     {
                         i.SetBandwidth(new OsfBandWidth()
                         {
-                            UpMax = source.BandwidthUpMax,
-                            DownMax = source.BandwidthDownMax,
+                            UpMax = Math.Round(source.BandwidthUpMax, 2),
+                            DownMax = Math.Round(source.BandwidthDownMax, 2),
                             Unit = (BandwidthUnitType) Enum.Parse(typeof(BandwidthUnitType), source.BandwidthUnit),
-                            ThrottleUpMax = source.ThrottleUpMax, //source.BandwidthUpMax,
-                            ThrottleDownMax = source.ThrottleDownMax,
+                            ThrottleUpMax = Math.Round(source.ThrottleUpMax, 2), //source.BandwidthUpMax,
+                            ThrottleDownMax = Math.Round(source.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), source.ThrottleUnit)
                         });
                     }
@@ -1367,12 +1367,12 @@
                     {
                         i.SetBandwidth(new OsfBandWidth()
                         {
-                            UpMin = source.BandwidthUpMin,
-                            UpMax = source.BandwidthUpMax,
-                            UpAvg = source.BandwidthUpAvg,
-                            DownMin = source.BandwidthDownMin,
-                            DownMax = source.BandwidthDownMax,
-                            DownAvg = source.BandwidthDownAvg,
+                            UpMin = Math.Round(source.BandwidthUpMin, 2),
+                            UpMax = Math.Round(source.BandwidthUpMax, 2),
+                            UpAvg = Math.Round(source.BandwidthUpAvg, 2),
+                            DownMin = Math.Round(source.BandwidthDownMin, 2),
+                            DownMax = Math.Round(source.BandwidthDownMax, 2),
+                            DownAvg = Math.Round(source.BandwidthDownAvg, 2),
                         });
                     }
                 }
@@ -1826,11 +1826,11 @@
 
                         i.SetBandwidth(new OsfBandWidth()
                         {
-                            UpMax = pcat.BandwidthUpMax,
-                            DownMax = pcat.BandwidthDownMax,
+                            UpMax = Math.Round(pcat.BandwidthUpMax, 2),
+                            DownMax = Math.Round(pcat.BandwidthDownMax, 2),
                             Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", "")),
-                            ThrottleUpMax = pcat.BandwidthUpMax,
-                            ThrottleDownMax = pcat.ThrottleDownMax,
+                            ThrottleUpMax = Math.Round(pcat.BandwidthUpMax, 2),
+                            ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", ""))
                         });
                     }
