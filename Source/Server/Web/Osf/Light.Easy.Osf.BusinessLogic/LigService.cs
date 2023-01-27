@@ -130,8 +130,8 @@
                             EmailAddress = process.Customer.Email, //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = process.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
+                            ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
+                            Items = this.GetReceiverItems(process.Customer).Item2
                         },
                     },
                 },
@@ -180,8 +180,8 @@
                             Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email, // try if it is possible to skip it if it is null
-                            ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
-                            Items = new string[] { process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? "Herr" : "Frau", process.Customer.Firstname, process.Customer.Surname },
+                            ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
+                            Items = this.GetReceiverItems(process.Customer).Item2,
                             Strasse = process.Customer.Address.Street,
                             Hausnummer = process.Customer.Address.Nr,
                             Ort = process.Customer.Address.City,
@@ -776,6 +776,7 @@
 
             SendDocumentResponse1 res = await task;
 
+
             inner.ContractId = res.sendDocumentResponse.VersendeDokumentOutput.auftragId;
 
             if (!kommunikationsKonfiguration.archiv)
@@ -829,6 +830,35 @@
                 await this.contractSummaryRepository.Update(csEntity);
             }
 
+        }
+
+        public Tuple<LigReference.ItemsChoiceType[], string[]> GetReceiverItems(CustomerDTO customer)
+        {
+            LigReference.ItemsChoiceType[] itemsChoiceTypes = new LigReference.ItemsChoiceType[3];
+            string[] values = new string[3];
+
+            if (customer.CustomerType == ECustomerType.business)
+            {
+                itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
+                itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Firmenname;
+                itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Namenszusatz;
+
+                values[0] = SalutationDe.Firma;
+                values[1] = customer.Firstname;
+                values[2] = customer.Surname;
+            }
+            else
+            {
+                itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
+                itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
+                itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
+
+                values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
+                values[1] = customer.Firstname;
+                values[2] = customer.Surname;
+            }
+
+            return Tuple.Create(itemsChoiceTypes, values);
         }
     }
 

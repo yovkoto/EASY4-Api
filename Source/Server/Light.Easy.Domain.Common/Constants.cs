@@ -8,6 +8,7 @@
         {
             public static string Mr = "Herr";
             public static string Mrs = "Frau";
+            public static string Firma = "Firma";
         }
 
         public static class ConfigurationProperties

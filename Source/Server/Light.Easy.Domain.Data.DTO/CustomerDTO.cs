@@ -66,5 +66,7 @@
         public string PartyId { get; set; }
 
         public string ProductInventoryIdFromInstallBase { get; set; }
+
+        public ECustomerType CustomerType { get; set; }
     }
 }
