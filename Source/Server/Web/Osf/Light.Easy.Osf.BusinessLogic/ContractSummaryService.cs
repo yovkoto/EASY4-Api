@@ -2166,7 +2166,19 @@
         /// <summary>
         /// Vodafone-Privatkunden (Massenmarkt)
         /// </summary>
-        VE
+        VE,
+        /// <summary>
+        /// pivate customer
+        /// </summary>
+        OSFC,
+        /// <summary>
+        /// soho customers
+        /// </summary>
+        OSFS,
+        /// <summary>
+        /// Business customers
+        /// </summary>
+        OSFB
     }
 
     public class CableBusinessUnitId

@@ -248,6 +248,7 @@
             public const string Cable = "kabel";
             public const string Dsl = "dsl";
             public const string Unity = "unity";
+            public const string Multi = "multi";
 
             public static List<string> All
             {

@@ -126,7 +126,7 @@
                         {
                             Kundennummer = "000000000",
                             KundennummerArt = "BAN",
-                            Kundenklasse = nameof(EKundenklasse.MFR),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
+                            Kundenklasse = GetCustomerTypeCS(process.Customer),// KIAS-Kundensegment für Privatkunden (mit 1260_InfoMail_CCC eingeführt). correct
                             EmailAddress = process.Customer.Email, //check if it is possible to remove it in general
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = process.Customer.Address.City,// probably this should be the delivery address!!!!! used to be DUMMY BASED ON DOCU
@@ -177,7 +177,7 @@
                         {
                             Kundennummer = "000000000000",
                             KundennummerArt = "CCB", //it was missing
-                            Kundenklasse = nameof(EKundenklasse.VE), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
+                            Kundenklasse = GetCustomerTypeCS(process.Customer), //Vodafone-Privatkunden (Massenmarkt)     used to be KDR
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email, // try if it is possible to skip it if it is null
                             ItemsElementName = this.GetReceiverItems(process.Customer).Item1,
@@ -230,7 +230,8 @@
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
                             KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
-                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), // for unity a brand new case -->  UMC     ----- UnityMedia für Privatkunden
+                            //Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), 
+                            Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
@@ -284,7 +285,7 @@
                                 Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[process.Orders.Count]
                             },
                             // MSISDN = "GSM15770087258",
-                            Kundenklasse = nameof(EKundenklasse.MFR),
+                            Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = process.Customer.Address.City,
                             ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Vorname, LigReference.ItemsChoiceType.Nachname },
@@ -869,6 +870,24 @@
             values[2] = customer.Surname;
 
             return Tuple.Create(itemsChoiceTypes, values);
+        }
+
+        public string GetCustomerTypeCS(CustomerDTO customer)
+        {
+            string custType;
+            if(customer.CustomerType == ECustomerType.business)
+            {
+                custType = nameof(EKundenklasse.OSFB);
+            }
+            else if (customer.CustomerType == ECustomerType.soho)
+            {
+                custType = nameof(EKundenklasse.OSFS);
+            }
+            else
+            {
+                custType = nameof(EKundenklasse.OSFC);
+            }
+            return custType;
         }
     }
 
