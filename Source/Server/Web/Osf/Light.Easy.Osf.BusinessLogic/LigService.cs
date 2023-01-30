@@ -837,26 +837,36 @@
             LigReference.ItemsChoiceType[] itemsChoiceTypes = new LigReference.ItemsChoiceType[3];
             string[] values = new string[3];
 
-            if (customer.CustomerType == ECustomerType.business)
-            {
-                itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
-                itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Firmenname;
-                itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Namenszusatz;
+            //do not delete
+            //if (customer.CustomerType == ECustomerType.business)
+            //{
+            //    itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
+            //    itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Firmenname;
+            //    itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Namenszusatz;
 
-                values[0] = SalutationDe.Firma;
-                values[1] = customer.Firstname;
-                values[2] = customer.Surname;
-            }
-            else
-            {
-                itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
-                itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
-                itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
+            //    values[0] = SalutationDe.Firma;
+            //    values[1] = customer.Firstname;
+            //    values[2] = customer.Surname;
+            //}
+            //else
+            //{
+            //    itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
+            //    itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
+            //    itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
 
-                values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
-                values[1] = customer.Firstname;
-                values[2] = customer.Surname;
-            }
+            //    values[0] = customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs;
+            //    values[1] = customer.Firstname;
+            //    values[2] = customer.Surname;
+            //}
+
+            //temp logic
+            itemsChoiceTypes[0] = LigReference.ItemsChoiceType.Anrede;
+            itemsChoiceTypes[1] = LigReference.ItemsChoiceType.Vorname;
+            itemsChoiceTypes[2] = LigReference.ItemsChoiceType.Nachname;
+
+            values[0] = customer.CustomerType == ECustomerType.business ? SalutationDe.Firma : (customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs);
+            values[1] = customer.Firstname;
+            values[2] = customer.Surname;
 
             return Tuple.Create(itemsChoiceTypes, values);
         }
