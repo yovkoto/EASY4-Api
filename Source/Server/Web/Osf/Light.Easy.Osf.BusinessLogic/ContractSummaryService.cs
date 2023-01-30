@@ -2168,15 +2168,15 @@
         /// </summary>
         VE,
         /// <summary>
-        /// pivate customer
+        /// pivate customer (RDF_Kundenklasse Values mail)
         /// </summary>
         OSFC,
         /// <summary>
-        /// soho customers
+        /// soho customers (RDF_Kundenklasse Values mail)
         /// </summary>
         OSFS,
         /// <summary>
-        /// Business customers
+        /// Business customers (RDF_Kundenklasse Values mail)
         /// </summary>
         OSFB
     }
