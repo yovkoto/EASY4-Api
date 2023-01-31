@@ -373,6 +373,9 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("CsType")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("PriceTypeId")
                         .HasColumnType("int");
 

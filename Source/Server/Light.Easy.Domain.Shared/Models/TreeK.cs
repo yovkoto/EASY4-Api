@@ -13,6 +13,30 @@
 
         public List<Tree> Children { get; set; } = new List<Tree>();
 
+        public Tree HasItem(string id, List<Tree> items = null)
+        {
+            if (items == null)
+                items = new List<Tree>() { this };
+
+            foreach (var i in items)
+            {
+                if (i.Id == id)
+                    return i;
+
+                if (i.Children != null && i.Children.Count > 0)
+                {
+                    var ii = HasItem(id, i.Children);
+
+                    if (ii != null)
+                    {
+                        return HasItem(id, ii.Children);
+                    }
+                }
+            }
+
+            return null;
+        }
+
         public bool HasChild(string id)
         {
             if (this.Children == null)

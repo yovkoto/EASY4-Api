@@ -75,9 +75,10 @@
         public async Task<UserFilterResponse> Filter(UserFilterCriteria model)
         {
             var sort = model.GetSort();
+
             List<SqlParameter> par = new List<SqlParameter>()
             {
-                new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
+                new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object) DBNull.Value : model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@type", SqlDbType.Int) { Value = model.TypeId },
                 new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort},
