@@ -38,6 +38,8 @@
 
         void RemoveFees();
 
+        void Remove(IList<string> ids);
+
         void AddFee(IOsfFee fee);
 
         void AddDiscount(IOsfDiscount discount);

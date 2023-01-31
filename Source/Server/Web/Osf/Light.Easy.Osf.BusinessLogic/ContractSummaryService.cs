@@ -792,18 +792,27 @@
                 {
                     this.ApplyPrice(csOrder, csProduct.Key, m);
                 }
-                else if (m.ContractSummaryType == EOsfContractSummaryType.AddOptionToBasketIfTargetInBasket
-                    || m.ContractSummaryType == EOsfContractSummaryType.AddOption)
+                else if (m.ContractSummaryType == EOsfContractSummaryType.AddOptionToBasketIfTargetInBasket)
                 {
                     await this.AddOptionToTarget(container, csOrder, csProduct, m);
+                }
+                else if (m.ContractSummaryType == EOsfContractSummaryType.RemoveAnyItem)
+                {
+                    if(m.SourceId != null)
+                        csOrder.Remove(m.SourceId.Split(Defaults.DefaultListSeparator[0]));
+                }
+                else if (m.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
+                {
+                    await this.AddConditionalOption(container, csOrder, csProduct, m);
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Bandwidth) // this does not apply to VF mobile  where this element is part of the product call
                 {
                     this.ApplyBandwidth(container, csOrder, csProduct.Key, m);
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Fee
-                    || m.ContractSummaryType == EOsfContractSummaryType.AddFee
-                    || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
+                    || m.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
+                    // 2023-01-31 sm disabled
+                    //|| m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
                 {
                     // 2021-12-04 sm only for BNT
                     // 2021-12-09 sm added for partnerCard
@@ -815,7 +824,6 @@
                         || order.ActivationType == EActivationType.multiSimBooking)
                         this.ApplyFee(container.GetContainerType(), order, csOrder, csProduct.Key, m);
                     //if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases)
-
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Discount
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption
@@ -825,22 +833,23 @@
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption
-                    || m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount
+                    //|| m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount
                     || m.ContractSummaryType == EOsfContractSummaryType.GoodyAsDiscount)
                 {
+                    // 2023-01-31 sm disabled both below
                     // 2022-05-12 sm fix no rabat on vvl
-                    if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.ActivationType != EActivationType.multiSimBooking)
-                    {
-                        return;
-                    }
+                    //if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.ActivationType != EActivationType.multiSimBooking)
+                    //{
+                    //    return;
+                    //}
 
-                    if (order.ActivationType == EActivationType.multiSimBooking)
-                    {
-                        if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject == false)
-                        {
-                            return;
-                        }
-                    }
+                    //if (order.ActivationType == EActivationType.multiSimBooking)
+                    //{
+                    //    if (m.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount && order.DynamicObject != null && order.DynamicObject == false)
+                    //    {
+                    //        return;
+                    //    }
+                    //}
 
                     bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
@@ -893,11 +902,12 @@
                 }
             }
 
+            // 2023-01-31 sm disabled
             // 2022-05-11 sm for the top level add addtional maps which do not belong to any element
-            if (main)
-            {
-                target.AddRange(this.containerCache.Maps.Where(x=>x.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber).ToList());
-            }
+            //if (main)
+            //{
+            //    target.AddRange(this.containerCache.Maps.Where(x => x.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber).ToList());
+            //}
 
             return target;
         }
@@ -1146,7 +1156,7 @@
             var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
 
             // 2023-01-31 sm workarround for conditional
-            if (target == null && map.ContractSummaryType == EOsfContractSummaryType.AddOption)
+            if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
             {
                 target = this.pcatService.GetProductAsync(product.Key).Result;
             }
@@ -1175,6 +1185,66 @@
 
                 this.result.DebugInformation.Add($"AddOptionToTarget {map.SourceId} to {map.TargetId}");
             }
+        }
+
+        private async Task AddConditionalOption(IOsfContainer container,
+            IOsfOrder order,
+            IOsfProduct product,
+            OsfPropertyMap map)
+        {
+            IOsfWithPrice inBasket = null;
+            var source = this.pcatService.GetProductAsync(map.SourceId).Result;
+            var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
+
+            //var f = order.GetFees();
+
+            //if (f != null && f.Count() > 0)
+            //{
+            //    order.RemoveFees();
+            //}
+
+            // 2023-01-31 sm conditional maps support empty target since in the condition can contain a lot of tariffs, so the current tariff becomes target
+            if (target == null)
+            {
+                target = this.pcatService.GetProductAsync(product.Key).Result;
+            }
+
+            // if set try to find it, if not found skip the option
+            if (map.TargetId != null)
+            {
+                inBasket = map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
+
+                if (inBasket != null)
+                    return;
+            }
+
+            // 2022-04-01 sm check if source already in basket, since some of the services come from IB
+            var inBasketSource = order.Find(product.Key, map.SourceId);
+            if (inBasketSource != null)
+                return;
+
+            var csOption = this.InitializeOption(container);
+
+            var option = new OptionDTO()
+            {
+                OsfKey = map.SourceId,
+                PriceType = map.PriceType
+            };
+
+            if (source.Maf != 0)
+            {
+                option.PriceType = EPriceType.Monthly;
+            }
+            else
+            {
+                option.PriceType = EPriceType.OneTime;
+            }
+
+            await csOption.ApplyPcat(0, order, option, this.pcatService, product.MinimumRuntime.Runtime, null, true, container);
+
+            product.AddOption(csOption);
+
+            this.result.DebugInformation.Add($"AddConditionalOption {map.SourceId} to {map.TargetId}");
         }
 
         private void ApplyOrderTotals(IOsfOrder target)
@@ -1419,7 +1489,8 @@
 
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
 
-            if (type == EOsfContainerType.Mobile && map.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
+            // 2023-01-31 sm FeeForcedOneNumber removed
+            if (false && type == EOsfContainerType.Mobile) // && map.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
             {
                 if (map.TargetId != null && map.TargetId.Split(Defaults.DefaultListSeparator[0]).Select(x => int.Parse(x)).ToList().Contains((int)order.ActivationType))
                 {
@@ -1443,7 +1514,7 @@
                 var target = osfOrder.Find(productKey, map.TargetId);
 
                 // 2023-01-31 sm conditional fee -> so add it to the tariff itself
-                if (target == null && map.ContractSummaryType == EOsfContractSummaryType.AddFee)
+                if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalFee)
                 {
                     target = osfOrder.Find(productKey, productKey);
                 }
@@ -1738,8 +1809,9 @@
             }
 
             if (map.ContractSummaryType == EOsfContractSummaryType.DiscountAsDiscount 
-                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected 
-                || map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
+                || map.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected)
+                // 2023-01-31 sm disabled
+                //|| map.ContractSummaryType == EOsfContractSummaryType.SmartTechIsBookedSkipDiscount)
             {
                 order.AddDiscount(new OsfDiscount
                 {
@@ -1950,6 +2022,14 @@
                     };
 
                     i.Prices = new PriceArray(runtime, pcat.Maf);
+
+                    // 2023-01-31 sm onenumber fix 
+                    if (container.GetContainerType() == EOsfContainerType.Mobile && pcat.Maf == 0 && pcat.PriceDiscount > 0)
+                    {
+                        i.PriceInfo.Type = EPriceType.OneTime;
+                        i.PriceInfo.OneTimeTotalIncTax = -Math.Abs(pcat.PriceDiscount);
+                        return;
+                    }
 
                     // 2021-12-14 sm soho rabbat
                     if (container.GetContainerType() == EOsfContainerType.Mobile && pcat.Maf == 0 && pcat.MafDiscount > 0)

@@ -141,12 +141,17 @@
         /// <summary>
         ///     Add fee to basket - used for conditional maps
         /// </summary>
-        AddFee = 202,
+        ConditionalFee = 202,
 
         /// <summary>
         ///     Add option to basket - used for conditional maps
         /// </summary>
-        AddOption = 106,
+        ConditionalOption = 106,
+
+        /// <summary>
+        /// Will try to remove all items inside ; searated list from fees, hardware, options
+        /// </summary>
+        RemoveAnyItem = 206,
 
         /// <summary>
         /// We look in this case in pcat for dynamic SKUs e.g. {skoSource}dK{TariffId}{SubId}
@@ -195,12 +200,12 @@
         /// <summary>
         /// in multisimbooking if smartech oneNumber is booked we need to add 3 services, otherwise only 1 https://lightds.atlassian.net/browse/EPS-471
         /// </summary>
-        SmartTechIsBookedSkipDiscount = 8,
+        //SmartTechIsBookedSkipDiscount = 8,
 
         /// <summary>
         /// replace default activation fee if exists, or add the activationfee for OneNumber. In this case the targetid contains ";" separated activationTypes
         /// </summary>
-        FeeForcedOneNumber = 102,
+        //FeeForcedOneNumber = 102,
 
         Conditional = 1000,
         ConditionInBasket = 1001,

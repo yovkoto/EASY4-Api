@@ -165,10 +165,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 this.MapServices(product, this.customerData);
 
-                if (o.ActivationType == EActivationType.multiSimBooking)
-                {
-                    this.SmartTechOneNumberCheck(product, this.customerData,o);
-                }
+                //if (o.ActivationType == EActivationType.multiSimBooking)
+                //{
+                //    this.SmartTechOneNumberCheck(product, this.customerData,o);
+                //}
 
                 if (product == null)
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
@@ -336,48 +336,49 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        void SmartTechOneNumberCheck(ProductDTO product, CustomerResultModel crm, CsOrder order)
-        {
-            if (crm == null || crm.ProductInventory == null)
-                return; //think of what will happen if they fail the check can not be made 
+        //void SmartTechOneNumberCheck(ProductDTO product, CustomerResultModel crm, CsOrder order)
+        //{
+        //    if (crm == null || crm.ProductInventory == null)
+        //        return; //think of what will happen if they fail the check can not be made 
 
-            bool smartTechIsBooked = false;
-            bool serviceIsBooked = false;
-            ProductDTO searchCriteria = this.containerCache.Products.Where(x => x.FamilyId == 23).FirstOrDefault();
-            OptionDTO optionMultiSim = this.containerCache.Options.Where(x => x.Type == EServiceType.multisimBookingAlwaysAdd).FirstOrDefault();
-            //v.g. e.g -> despite the fact that we are loggedin with GSM1733622693 the tariff is booked by GSM1622613623
-            //so just check in general if it is even there
-            crm.ProductInventory.ForEach(x =>
-            {
-                x.products.ForEach(y =>
-                {
-                    if (y.id != null && y.id.StartsWith(searchCriteria.Id))
-                    {
-                        smartTechIsBooked = true;
-                    }
+        //    bool smartTechIsBooked = false;
+        //    bool serviceIsBooked = false;
+        //    ProductDTO searchCriteria = this.containerCache.Products.Where(x => x.FamilyId == 23).FirstOrDefault();
+        //    OptionDTO optionMultiSim = this.containerCache.Options.Where(x => x.Type == EServiceType.multisimBookingAlwaysAdd).FirstOrDefault();
+        //    //v.g. e.g -> despite the fact that we are loggedin with GSM1733622693 the tariff is booked by GSM1622613623
+        //    //so just check in general if it is even there
+        //    crm.ProductInventory.ForEach(x =>
+        //    {
+        //        x.products.ForEach(y =>
+        //        {
+        //            if (y.id != null && y.id.StartsWith(searchCriteria.Id))
+        //            {
+        //                smartTechIsBooked = true;
+        //            }
 
-                    if (y.id != null && y.id.StartsWith(optionMultiSim.OsfKey))
-                    {
-                        serviceIsBooked = true;
-                    }
-                });
-            });
+        //            if (y.id != null && y.id.StartsWith(optionMultiSim.OsfKey))
+        //            {
+        //                serviceIsBooked = true;
+        //            }
+        //        });
+        //    });
 
-            order.DynamicObject = smartTechIsBooked;
-            if (!smartTechIsBooked)
-            {
-                if (!product.Options.Select(x => x.Id).ToList().Contains(optionMultiSim.Id))
-                    product.Options.Add(optionMultiSim);
-            }
-            else
-            {
-                if (!serviceIsBooked)
-                {
-                    if(!product.Options.Select(x=>x.Id).ToList().Contains(optionMultiSim.Id))
-                        product.Options.Add(optionMultiSim);
-                }
-            }  
-        }
+        //    order.DynamicObject = smartTechIsBooked;
+
+        //    if (!smartTechIsBooked)
+        //    {
+        //        if (!product.Options.Select(x => x.Id).ToList().Contains(optionMultiSim.Id))
+        //            product.Options.Add(optionMultiSim);
+        //    }
+        //    else
+        //    {
+        //        if (!serviceIsBooked)
+        //        {
+        //            if(!product.Options.Select(x=>x.Id).ToList().Contains(optionMultiSim.Id))
+        //                product.Options.Add(optionMultiSim);
+        //        }
+        //    }  
+        //}
 
         public bool NeedsInstalled(CsOrder order)
         {

@@ -78,9 +78,17 @@
             this.feesField = new MobileContractTypeFees[0];
         }
 
+        public virtual void Remove(IList<string> ids)
+        {
+            this.feesField = this.feesField.Where(x => !ids.Contains(x.TechType)).ToArray();
+
+            this.hardwareField = this.hardwareField.Where(x => !ids.Contains(x.TechType)).ToArray();
+        }
+
         public IEnumerable<IOsfFee> GetFees()
         {
-            return this.Fees != null ? this.Fees.Select(x => new OsfFee() { 
+            return this.Fees != null ? this.Fees.Select(x => new OsfFee()
+            {
                 Name = x.Name,
                 Price = x.PriceInfo.OneTimeTotalIncTax.HasValue ? x.PriceInfo.OneTimeTotalIncTax.Value : 0
             }).ToList() : null;

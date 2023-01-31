@@ -288,8 +288,16 @@
         }
 
 
+        public override void Remove(IList<string> ids)
+        {
+            base.Remove(ids);
+
+            foreach (var t in this.tariffField)
+                t.Option = t.Option.Where(x => !ids.Contains(x.TechType)).ToArray();
+        }
+
         #region IOsfOrder
-        public void AddProduct(IOsfProduct product)
+            public void AddProduct(IOsfProduct product)
         {
             if (this.tariffField == null)
                 this.tariffField = new MobileContractTypeTariff[0];
