@@ -230,16 +230,6 @@
             null, null);
         }
 
-        [HttpPut]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserDTO model)
-        {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Update(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
-        }
-
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{username}/[action]")]
