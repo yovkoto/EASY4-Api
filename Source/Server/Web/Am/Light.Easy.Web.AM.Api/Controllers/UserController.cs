@@ -304,16 +304,6 @@
             return Ok();
         }
 
-        [HttpDelete("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete(Guid id)
-        {
-            this.logger.LogInformation($"Attempting to delete user with id: {id}");
-            await this.userService.RemoveByKey(id);
-            this.logger.LogInformation($"Successfully deleted user with id: {id}");
-            return Ok();
-        }
-
         [HttpGet("{id}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get(string id)
@@ -441,6 +431,7 @@
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpDelete("{key}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete(string key)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
