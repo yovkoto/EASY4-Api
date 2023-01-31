@@ -17,6 +17,11 @@
 
         public int? PriceTypeId { get; set; }
 
+        /// <summary>
+        /// used for conditional maps
+        /// </summary>
+        public int? ParentId { get; set; }
+
         public EOsfMapType TargetType
         {
             get { return (EOsfMapType)this.TargetTypeId; }
@@ -65,6 +70,33 @@
         /// </summary>
         [NotMapped]
         public object Prices { get; set; }
+
+        [NotMapped]
+        public bool IsCondition
+        {
+            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory; }
+        }
+
+        [NotMapped]
+        public bool TargetBoolean
+        {
+            get
+            {
+                var b = false;
+
+                if (bool.TryParse(this.TargetId, out b))
+                {
+                    return b;
+                }
+                else
+                {
+                    if (this.TargetId == "1")
+                        return true;
+                }
+
+                return false;
+            }
+        }
     }
 
     public enum EOsfMapType
@@ -158,6 +190,11 @@
         /// <summary>
         /// replace default activation fee if exists, or add the activationfee for OneNumber. In this case the targetid contains ";" separated activationTypes
         /// </summary>
-        FeeForcedOneNumber = 102
+        FeeForcedOneNumber = 102,
+
+        Conditional = 1000,
+        ConditionInBasket = 1001,
+        ConditionInInventory = 1002
+
     }
 }

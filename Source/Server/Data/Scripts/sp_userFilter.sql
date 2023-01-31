@@ -5,6 +5,12 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+select top 10 * from am.account 
+
+select * from am.useraccountfilter
+
+
+
 
 /*****************************************************************************
 ** Desc: This proz will filter users according to given ctiteria
@@ -77,8 +83,3 @@ BEGIN
 END
 GO
 
-
-select 
-	row_number() over(order by getdate()) as p,
-	username
-from am.[user]

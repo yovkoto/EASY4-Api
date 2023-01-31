@@ -14,6 +14,9 @@
 
         public static string NA = "na";
 
+        /// <summary>
+        /// ;
+        /// </summary>
         public static string DefaultListSeparator = ";";
 
         public static string DefaultSqlSeparator = ",";
