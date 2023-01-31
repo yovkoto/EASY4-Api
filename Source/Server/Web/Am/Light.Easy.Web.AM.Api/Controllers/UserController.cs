@@ -230,16 +230,6 @@
             null, null);
         }
 
-        [HttpPut]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserDTO model)
-        {
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Update(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
-        }
-
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{username}/[action]")]
@@ -311,16 +301,6 @@
             this.logger.LogInformation($"Attempting to delete user: {model.Username}");
             await this.userService.Remove(model);
             this.logger.LogInformation($"User: {model.Username} deleted successfully");
-            return Ok();
-        }
-
-        [HttpDelete("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete(Guid id)
-        {
-            this.logger.LogInformation($"Attempting to delete user with id: {id}");
-            await this.userService.RemoveByKey(id);
-            this.logger.LogInformation($"Successfully deleted user with id: {id}");
             return Ok();
         }
 
@@ -451,6 +431,7 @@
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
 
         [HttpDelete("{key}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete(string key)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>

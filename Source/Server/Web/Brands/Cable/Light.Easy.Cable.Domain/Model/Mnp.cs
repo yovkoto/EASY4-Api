@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Cable.Domain.Model
+﻿using static Light.Easy.Cable.Domain.Model.OrderBase;
+
+namespace Light.Easy.Cable.Domain.Model
 {
     public class Mnp
     {
@@ -44,7 +46,7 @@
 
         public PortingNumbers portingNumbers { get; set; }
 
-        public NameSalutation subscriber { get; set; }
+        public PortingSubscriber subscriber { get; set; }
     }
 
     public class PortingNumbers
