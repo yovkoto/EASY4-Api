@@ -289,13 +289,14 @@
                 List<string> services = new List<string>();
                 Tree.GetAllPaths(services, null, selTree.Children, 0);
 
-                
                 if (process.Orders[0].ActivationType == EActivationType.portDefault)
                 {
-                   // this.ApplyPortation(services, order.order.cable.Private.selection);
+                    ApplyPortation(process, services, order.order.cable.Private.selection, false);
                 }
                 else
+                {
                     ApplyActivation(services);
+                }
 
                 foreach (var svc in services)
                 {
@@ -423,176 +424,176 @@
                 elementsForBooking.Add("rufnummernneuvergabe");
         }
 
-        //void ApplyPortation(
-        //    ProcessDTO proc,
-        //    List<string> elementsForBooking,
-        //    Light.Easy.Cable.Domain.Model.OrderBase.Selection selection, bool unityProduct)
-        //{
-        //    elementsForBooking.Remove("rufnummernneuvergabe");
-        //    elementsForBooking.Remove("rufnummernmitnahme-1");
-        //    elementsForBooking.Remove("rufnummernmitnahme-x");
-        //    elementsForBooking.Remove("rufnummernmitnahme-f");
-        //    var order = proc.Orders[0];
-          
-        //    if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.single)
-        //    {
-        //        if (!elementsForBooking.Contains("rufnummernmitnahme-1"))
-        //            elementsForBooking.Add("rufnummernmitnahme-1");
-        //    }
-        //    else if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.multiple)
-        //    {
-        //        if (!elementsForBooking.Contains("rufnummernmitnahme-x"))
-        //            elementsForBooking.Add("rufnummernmitnahme-x");
-        //    }
-        //    else
-        //    {
-        //        if (!elementsForBooking.Contains("rufnummernmitnahme-f"))
-        //            elementsForBooking.Add("rufnummernmitnahme-f");
-        //    }
+       static void ApplyPortation(
+            ProcessDTO proc,
+            List<string> elementsForBooking,
+            Light.Easy.Cable.Domain.Model.OrderBase.Selection selection, bool unityProduct)
+        {
+            elementsForBooking.Remove("rufnummernneuvergabe");
+            elementsForBooking.Remove("rufnummernmitnahme-1");
+            elementsForBooking.Remove("rufnummernmitnahme-x");
+            elementsForBooking.Remove("rufnummernmitnahme-f");
+            var order = proc.Orders[0];
 
-        //    if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || (proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG")) && unityProduct)
-        //    {
-        //        selection.numberPorting = new NumberPorting()
-        //        {
-        //            handDataInLater = new HandDataInLater()
-        //            {
-        //                endOfTermMode = new EndOfTermMode()
-        //                {
-        //                    endTerm = ((ECablePortationType)2).ToString()
-        //                }
-        //            }
-        //        };
-        //    }
-        //    else
-        //    {
-        //        selection.numberPorting = new NumberPorting()
-        //        {
-        //            portingInformation = new PortingInformation()
-        //            {
-        //                cancelCarrierContract = true,
-        //                endOfTermMode = new EndOfTermMode()
-        //                {
-        //                    endTerm = ((ECablePortationType)order.portationTypeId).ToString(),
-        //                    endDate = ((int)order.PortationType) == ((int)ECablePortationType.EndDate) ? order.PortationDate.ToString(Format.DateISO) : null
-        //                },
-        //                carrierIdentification = new CarrierIdentification()
-        //            }
-        //        };
+            if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.single)
+            {
+                if (!elementsForBooking.Contains("rufnummernmitnahme-1"))
+                    elementsForBooking.Add("rufnummernmitnahme-1");
+            }
+            else if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.multiple)
+            {
+                if (!elementsForBooking.Contains("rufnummernmitnahme-x"))
+                    elementsForBooking.Add("rufnummernmitnahme-x");
+            }
+            else
+            {
+                if (!elementsForBooking.Contains("rufnummernmitnahme-f"))
+                    elementsForBooking.Add("rufnummernmitnahme-f");
+            }
 
-        //        selection.numberPorting.portingInformation.portingNumbers = new PortingNumbers()
-        //        {
-        //            phoneNumbers = new PhoneNumber()
-        //            {
-        //                areaCode = proc.customer.delivery.tel.prefix.CheckLeadingZero(),
-        //                extensions = new List<string>()
-        //            }
-        //        };
+            if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || (proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG")) && unityProduct)
+            {
+                selection.numberPorting = new NumberPorting()
+                {
+                    handDataInLater = new HandDataInLater()
+                    {
+                        endOfTermMode = new EndOfTermMode()
+                        {
+                            endTerm = ((ECablePortationType)2).ToString()
+                        }
+                    }
+                };
+            }
+            else
+            {
+                selection.numberPorting = new NumberPorting()
+                {
+                    portingInformation = new PortingInformation()
+                    {
+                        cancelCarrierContract = true,
+                        endOfTermMode = new EndOfTermMode()
+                        {
+                            endTerm = ((ECablePortationType)order.Mnp.PortingType).ToString(),
+                            endDate = ((int)order.Mnp.PortingType) == ((int)ECablePortationType.EndDate) ? order.Mnp.PortingDate?.ToString(Format.DateISO) : null
+                        },
+                        carrierIdentification = new CarrierIdentification()
+                    }
+                };
 
-        //        if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
-        //        {
-        //            selection.numberPorting.handDataInLater = new HandDataInLater()
-        //            {
-        //                carrier = proc.Orders[0].Mnp.Provider
-        //            };
+                selection.numberPorting.portingInformation.portingNumbers = new PortingNumbers()
+                {
+                    phoneNumbers = new PhoneNumber()
+                    {
+                        areaCode = proc.Customer.Delivery.tel.prefix.CheckLeadingZero(),
+                        extensions = new List<string>()
+                    }
+                };
 
-        //            selection.numberPorting.cancelContractWithoutPorting = new CancelContractWithoutPorting()
-        //            {
-        //                carrierIdentification = new CarrierIdentification() { },
-        //                endOfTermMode = new EndOfTermMode()
-        //                {
-        //                    endTerm = ((ECablePortationType)order.portationTypeId).ToString(),
-        //                    endDate = ((int)order.portationType) == ((int)ECablePortationType.EndDate) ? order.portationDate.Value.ToString(Defaults.DefaultDateFormatIso) : null
-        //                }
-        //            };
-        //        }
-        //        else
-        //        {
-        //            var msisdns = order.msisdn.Split(Defaults.DefaultListSeparator[0]);
+                if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+                {
+                    selection.numberPorting.handDataInLater = new HandDataInLater()
+                    {
+                        carrier = proc.Orders[0].Mnp.Provider
+                    };
 
-        //            foreach (var m in msisdns)
-        //            {
-        //                var sa = m.Split('-');
+                    selection.numberPorting.cancelContractWithoutPorting = new CancelContractWithoutPorting()
+                    {
+                        carrierIdentification = new CarrierIdentification() { },
+                        endOfTermMode = new EndOfTermMode()
+                        {
+                            endTerm = ((ECablePortationType)order.Mnp.PortingType).ToString(),
+                            endDate = ((int)order.Mnp.PortingType) == ((int)ECablePortationType.EndDate) ? order.Mnp.PortingType.ToString(Defaults.DefaultDateFormatIso) : null
+                        }
+                    };
+                }
+                else
+                {
+                    var msisdns = order.Config.Msisdn.Split(Defaults.DefaultListSeparator[0]);
 
-        //                selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode = sa[0].CheckLeadingZero();
-        //                selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.Add(sa[1]);
-        //            }
-        //        }
+                    foreach (var m in msisdns)
+                    {
+                        var sa = m.Split('-');
 
-        //        if (proc.Orders[0].Mnp.Provider == "DEU.VFDE")
-        //        {
-        //            var cid = new CarrierIdentificationData()
-        //            {
-        //                carrierCustomerId = proc.Orders[0].Mnp.CustomerNumber,
-        //                identificationPhoneNumber = new PhoneNumber()
-        //                {
-        //                    areaCode = proc.customer.delivery.tel.prefix.CheckLeadingZero(), //sa[0],
-        //                    extension = proc.customer.delivery.tel.number //sa[1]
-        //                }
-        //            };
+                        selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode = sa[0].CheckLeadingZero();
+                        selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.Add(sa[1]);
+                    }
+                }
 
-        //            if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
-        //                selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.vodafone = cid;
-        //            else
-        //            {
-        //                cid.identificationPhoneNumber = new PhoneNumber()
-        //                {
-        //                    areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
-        //                    extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
-        //                };
+                if (proc.Orders[0].Mnp.Provider == "DEU.VFDE")
+                {
+                    var cid = new CarrierIdentificationData()
+                    {
+                        carrierCustomerId = proc.Orders[0].Mnp.CustomerNumber,
+                        identificationPhoneNumber = new PhoneNumber()
+                        {
+                            areaCode = proc.Customer.Delivery.tel.prefix.CheckLeadingZero(), //sa[0],
+                            extension = proc.Customer.Delivery.tel.number //sa[1]
+                        }
+                    };
 
-        //                selection.numberPorting.portingInformation.carrierIdentification.vodafone = cid;
-        //            }
-        //        }
-        //        else
-        //        {
-        //            var cid = new CarrierIdentificationData()
-        //            {
-        //                carrier = proc.Orders[0].Mnp.Provider,
-        //                identificationPhoneNumber = new PhoneNumber()
-        //                {
-        //                    areaCode = proc.customer.delivery.tel.prefix.CheckLeadingZero(), //sa[0],
-        //                    extension = proc.customer.delivery.tel.number //sa[1]
-        //                }
-        //            };
+                    if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+                        selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.vodafone = cid;
+                    else
+                    {
+                        cid.identificationPhoneNumber = new PhoneNumber()
+                        {
+                            areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
+                            extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
+                        };
 
-        //            if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
-        //                selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.other = cid;
-        //            else
-        //            {
-        //                cid.identificationPhoneNumber = new PhoneNumber()
-        //                {
-        //                    areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
-        //                    extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
-        //                };
+                        selection.numberPorting.portingInformation.carrierIdentification.vodafone = cid;
+                    }
+                }
+                else
+                {
+                    var cid = new CarrierIdentificationData()
+                    {
+                        carrier = proc.Orders[0].Mnp.Provider,
+                        identificationPhoneNumber = new PhoneNumber()
+                        {
+                            areaCode = proc.Customer.Delivery.tel.prefix.CheckLeadingZero(), //sa[0],
+                            extension = proc.Customer.Delivery.tel.number //sa[1]
+                        }
+                    };
 
-        //                selection.numberPorting.portingInformation.carrierIdentification.other = cid;
-        //            }
-        //        }
+                    if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+                        selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.other = cid;
+                    else
+                    {
+                        cid.identificationPhoneNumber = new PhoneNumber()
+                        {
+                            areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
+                            extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
+                        };
 
-        //        if (proc.customer.deviantOwner == EActionDeviantOwnerType.knownOwner)
-        //        {
-        //            selection.numberPorting.portingInformation.subscriber = new PortingSubscriber()
-        //            {
-        //                alternativeSubscriber = new Subscriber()
-        //                {
-        //                    name = new PrivatePersonName()
-        //                    {
-        //                        salutation = proc.customer.mnp.accessOwner.person.salutation == ESalutation.mr ? "Herr" : "Frau",
-        //                        firstName = proc.customer.mnp.accessOwner.person.firstname,
-        //                        lastName = proc.customer.mnp.accessOwner.person.surname
-        //                    },
-        //                    address = new AddressOptions()
-        //                    {
-        //                        zipcode = proc.customer.mnp.accessOwner.address.zip,
-        //                        city = proc.customer.mnp.accessOwner.address.city,
-        //                        street = proc.customer.mnp.accessOwner.address.street,
-        //                        houseNumber = proc.customer.mnp.accessOwner.address.nr,
-        //                        houseNumberExtra = String.IsNullOrEmpty(proc.customer.mnp.accessOwner.address.nre) ? null : proc.customer.mnp.accessOwner.address.nre
-        //                    }
-        //                }
-        //            };
-        //        }
-        //    }
-        //}
+                        selection.numberPorting.portingInformation.carrierIdentification.other = cid;
+                    }
+                }
+
+                if (proc.Customer.DeviantOwner == EActionDeviantOwnerType.knownOwner)
+                {
+                    selection.numberPorting.portingInformation.subscriber = new PortingSubscriber()
+                    {
+                        alternativeSubscriber = new Subscriber()
+                        {
+                            name = new Name()
+                            {
+                                salutation = proc.Orders[0].Mnp.AccessOwner.person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                firstName = proc.Orders[0].Mnp.AccessOwner.person.Firstname,
+                                lastName = proc.Orders[0].Mnp.AccessOwner.person.Surname
+                            },
+                            address = new PostalAddress()
+                            {
+                                zipcode = proc.Orders[0].Mnp.AccessOwner.address.Zip,
+                                city = proc.Orders[0].Mnp.AccessOwner.address.City,
+                                street = proc.Orders[0].Mnp.AccessOwner.address.Street,
+                                houseNumber = proc.Orders[0].Mnp.AccessOwner.address.Nr,
+                                houseNumberExtra = String.IsNullOrEmpty(proc.Orders[0].Mnp.AccessOwner.address.Nre) ? null : proc.Orders[0].Mnp.AccessOwner.address.Nre
+                            }
+                        }
+                    };
+                }
+            }
+        }
     }
 }

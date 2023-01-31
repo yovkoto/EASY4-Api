@@ -7,4 +7,11 @@
         soho = 2,
         business = 3
     }
+
+    public enum EActionDeviantOwnerType
+    {
+        undefined = 0,
+        knownOwner = 1,
+        unknownOWner = 2
+    };
 }

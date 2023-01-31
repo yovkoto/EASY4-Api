@@ -33,5 +33,10 @@
         public bool Consent { get; set; }
 
         public Guid OrderId { get; set; }
+
+        /// <summary>
+        /// only for kabel dsl
+        /// </summary>
+        public OrderDelivery AccessOwner { get; set; }
     }
 }

@@ -283,6 +283,9 @@ namespace Light.Easy.Cable.Domain.Model
 
             //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
             //public CarrierIdentification carrierIdentification { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public PortingSubscriber subscriber { get; set; }
         }
 
         public class Cable
@@ -294,6 +297,23 @@ namespace Light.Easy.Cable.Domain.Model
         {
             public string contractSummaryId { get; set; }
             public bool readContractSummary { get; set; }
+        }
+
+        public class PortingSubscriber
+        {
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public Subscriber additionalSubscriber { get; set; }
+
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public Subscriber alternativeSubscriber { get; set; }
+        }
+
+        public class Subscriber
+        {
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public Name name { get; set; }
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public PostalAddress address { get; set; }
         }
 
         public class Agreements
@@ -311,7 +331,7 @@ namespace Light.Easy.Cable.Domain.Model
 
         public class Root
         {
-            public Order order { get; set; }          
+            public Order order { get; set; }
         }
 
         public class MarketingPermissions
@@ -328,8 +348,6 @@ namespace Light.Easy.Cable.Domain.Model
         public string data { get; set; }
     }
 
-   
-
     public class OrderDocumentsBase
     {
         public OrderDocuments orderDocuments { get; set; }
@@ -338,7 +356,6 @@ namespace Light.Easy.Cable.Domain.Model
             public List<Cable> cable { get; set; }
         }
     }
-
 }
 
 
