@@ -2,6 +2,7 @@
 using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Brand;
@@ -60,7 +61,37 @@ namespace Light.Easy.Osf.BusinessLogic
             return await this.Compile();
         }
 
-        public IHasOsfKey SearchInventory(string needle)
+        public object SearchInventory(string needle, bool actual)
+        {
+            if (this.customerData.ProductInventory != null)
+            {
+                var arr = actual ? this.customerData.ProductInventory.Where(x=> MsisdnHelper.ToGermanMsisdn(x.id) == MsisdnHelper.ToGermanMsisdn(this.customerData.Msisdn)).ToList()
+                    : this.customerData.ProductInventory;
+
+                foreach (var a in arr)
+                {
+                    if (a.products != null)
+                    {
+                        foreach (var p in a.products)
+                        {
+                            if (p.id == needle || p.productSerialNumber == needle)
+                            {
+                                return p;
+                            }
+
+                            if (p.productOffering != null && p.productOffering.id == needle)
+                            {
+                                return p;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        public IHasOsfKey SearchCustomer(string needle)
         {
             if (this.customerData == null || this.customerData.Products == null)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfSearchInEmptyInventory);
@@ -81,7 +112,8 @@ namespace Light.Easy.Osf.BusinessLogic
                             return h;
                         }
 
-                        foreach (var o in p.Hardware)
+                        // 2023-01-31 sm fix was Hardware
+                        foreach (var o in p.Options)
                         {
                             if (o.Id == needle || o.OsfKey == needle)
                             {

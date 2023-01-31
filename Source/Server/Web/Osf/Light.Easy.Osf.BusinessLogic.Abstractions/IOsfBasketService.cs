@@ -12,6 +12,8 @@ namespace Light.Easy.Osf.BusinessLogic.Abstractions
     {
         Task<IEnumerable<KeyValuePair<Guid, ProductDTO>>> Prepare(OperationContext context);
 
-        IHasOsfKey SearchInventory(string needle);
+        IHasOsfKey SearchCustomer(string needle);
+
+        object SearchInventory(string needle, bool actual);
     }
 }

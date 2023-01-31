@@ -29,11 +29,15 @@
 
             var all = source.Where(x => x.IsCondition && !x.ParentId.HasValue).ToList();
 
+            this.Conditions = new List<Condition>();
+
             foreach (var a in all)
             {
                 var c = new Condition() { Main = a };
 
                 this.PrepareCondition(c, source);
+
+                this.Conditions.Add(c);
             }
         }
 
@@ -63,17 +67,22 @@
         /// <exception cref="EasyException"></exception>
         object IsConditionActive(Condition condition)
         {
-            if (string.IsNullOrEmpty(condition.Main.SourceId))
+            if (string.IsNullOrEmpty(condition.Main.SourceId) && condition.Main.ContractSummaryType != EOsfContractSummaryType.ConditionGroup)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfConditionalMapMissingSource);
 
             if (condition.TruePart == null && condition.FalsePart == null)
             {
+                System.Diagnostics.Trace.WriteLine("CM selected condition: " + (condition.Main != null ? condition.Main.Id.ToString() : "{null}"));
                 return condition.Children;
             }
 
             var sa = condition.Main.SourceId.Split(Defaults.DefaultListSeparator[0]);
 
-            if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket)
+            if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionGroup)
+            {
+                return condition.Children;
+            }
+            else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket)
             {
                 foreach (var s in sa)
                 {
@@ -90,7 +99,7 @@
             {
                 foreach (var s in sa)
                 {
-                    var p = this.basket.SearchInventory(s);
+                    var p = this.basket.SearchInventory(s, true);
 
                     //product is in inventory of installedbase so condition=true
                     if (p != null && condition.TruePart != null)
@@ -123,7 +132,20 @@
                 this.PrepareCondition(container.FalsePart, source);
             }
 
-            container.Children = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).ToList();
+            //var cc = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).ToList();
+
+            // sm temp support for only one child condition
+            //if (cc != null && cc.Count == 1)
+            //{ 
+                
+            //}
+
+            //if (container.TruePart == null && container.FalsePart == null)
+            //{
+            //    System.Diagnostics.Trace.WriteLine("here");
+            //}
+            //else 
+            container.Children = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id).ToList();
         }
 
         public List<int> MapsWithConditions

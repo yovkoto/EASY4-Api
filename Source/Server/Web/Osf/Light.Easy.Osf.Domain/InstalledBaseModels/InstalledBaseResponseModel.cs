@@ -2,6 +2,7 @@
 {
     using System;
     using System.Collections.Generic;
+    using System.Diagnostics;
 
     public class InstalledBaseResponseModel
     {
@@ -110,6 +111,7 @@
         public string bandwidthUnit { get; set; }
     }
 
+    [DebuggerDisplay("Product: {id} Options: {options}")]
     public class Product
     {
         public string id { get; set; }
@@ -153,6 +155,7 @@
         Hardware
     }
 
+    [DebuggerDisplay("Product: {id}")]
     public class ProductInventory
     {
         public string id { get; set; }

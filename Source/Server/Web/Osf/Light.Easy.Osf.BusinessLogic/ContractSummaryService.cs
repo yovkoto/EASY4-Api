@@ -678,7 +678,7 @@
                 // 2022-11-23 sm try add virtual https://lightds.atlassian.net/browse/EO-2081
                 if (product.Hardware.Count == 0 && order.ActivationType == EActivationType.bookService)
                 {
-                    var hw = this.basketService.SearchInventory(order.Selection.Children[0].Children[0].Id);
+                    var hw = this.basketService.SearchCustomer(order.Selection.Children[0].Children[0].Id);
 
                     product.Hardware.Add(new HardwareDTO()
                     {
@@ -786,13 +786,14 @@
         {
             try
             {
-                System.Diagnostics.Trace.WriteLine(m.SourceId + "=>" + m.TargetId);
+                System.Diagnostics.Trace.WriteLine(m.SourceId + "=>" + m.ContractSummaryType.ToString() + "=>" + m.TargetId);
 
                 if (m.ContractSummaryType == EOsfContractSummaryType.SetPrice)
                 {
                     this.ApplyPrice(csOrder, csProduct.Key, m);
                 }
-                else if (m.ContractSummaryType == EOsfContractSummaryType.AddOptionToBasketIfTargetInBasket)
+                else if (m.ContractSummaryType == EOsfContractSummaryType.AddOptionToBasketIfTargetInBasket
+                    || m.ContractSummaryType == EOsfContractSummaryType.AddOption)
                 {
                     await this.AddOptionToTarget(container, csOrder, csProduct, m);
                 }
@@ -801,6 +802,7 @@
                     this.ApplyBandwidth(container, csOrder, csProduct.Key, m);
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Fee
+                    || m.ContractSummaryType == EOsfContractSummaryType.AddFee
                     || m.ContractSummaryType == EOsfContractSummaryType.FeeForcedOneNumber)
                 {
                     // 2021-12-04 sm only for BNT
@@ -858,7 +860,7 @@
             {
                 System.Diagnostics.Trace.WriteLine(e);
 
-                throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.TargetId + "------>");
+                throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.ContractSummaryType.ToString()  + "=>"+ m.TargetId + "------>");
             }
         }
 
@@ -1085,7 +1087,7 @@
             {
                 try
                 {
-                    System.Diagnostics.Trace.WriteLine("Current:" + property.Name);
+                    //System.Diagnostics.Trace.WriteLine("Current:" + property.Name);
 
                     var current = property.GetValue(entry);
 
@@ -1139,11 +1141,18 @@
             IOsfProduct product,
             OsfPropertyMap map)
         {
+            IOsfWithPrice inBasket = null;
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
-            var target = this.pcatService.GetProductAsync(map.TargetId).Result;
+            var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
+
+            // 2023-01-31 sm workarround for conditional
+            if (target == null && map.ContractSummaryType == EOsfContractSummaryType.AddOption)
+            {
+                target = this.pcatService.GetProductAsync(product.Key).Result;
+            }
 
             // 2021-12-13 sm if virtual then use the virtualId to find
-            var inBasket = map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
+            inBasket = map.TargetId != null && map.TargetId.IndexOf("!") > 0 ? order.Find(product.Key, map.TargetId) : order.Find(product.Key, target.Sku);
 
             // 2022-04-01 sm check if source already in basket, since some of the services come from IB
             var inBasketSource = order.Find(product.Key, map.SourceId);
@@ -1432,6 +1441,12 @@
             else
             {
                 var target = osfOrder.Find(productKey, map.TargetId);
+
+                // 2023-01-31 sm conditional fee -> so add it to the tariff itself
+                if (target == null && map.ContractSummaryType == EOsfContractSummaryType.AddFee)
+                {
+                    target = osfOrder.Find(productKey, productKey);
+                }
 
                 if (target != null)
                 {

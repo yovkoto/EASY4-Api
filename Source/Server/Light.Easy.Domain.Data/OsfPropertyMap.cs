@@ -74,7 +74,7 @@
         [NotMapped]
         public bool IsCondition
         {
-            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory; }
+            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory || this.ContractSummaryType == EOsfContractSummaryType.ConditionGroup; }
         }
 
         [NotMapped]
@@ -139,6 +139,16 @@
         AddOptionToBasketIfTargetInBasket = 6,
 
         /// <summary>
+        ///     Add fee to basket - used for conditional maps
+        /// </summary>
+        AddFee = 202,
+
+        /// <summary>
+        ///     Add option to basket - used for conditional maps
+        /// </summary>
+        AddOption = 106,
+
+        /// <summary>
         /// We look in this case in pcat for dynamic SKUs e.g. {skoSource}dK{TariffId}{SubId}
         /// </summary>
         DiscountDynamicOptionSelected = 104,
@@ -194,7 +204,7 @@
 
         Conditional = 1000,
         ConditionInBasket = 1001,
-        ConditionInInventory = 1002
-
+        ConditionInInventory = 1002,
+        ConditionGroup = 1003
     }
 }
