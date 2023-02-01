@@ -80,9 +80,11 @@
 
         public virtual void Remove(IList<string> ids)
         {
-            this.feesField = this.feesField.Where(x => !ids.Contains(x.TechType)).ToArray();
+            if (this.feesField != null)
+                this.feesField = this.feesField.Where(x => !ids.Contains(x.TechType)).ToArray();
 
-            this.hardwareField = this.hardwareField.Where(x => !ids.Contains(x.TechType)).ToArray();
+            if(this.hardwareField != null)
+                this.hardwareField = this.hardwareField.Where(x => !ids.Contains(x.TechType)).ToArray();
         }
 
         public IEnumerable<IOsfFee> GetFees()

@@ -82,6 +82,26 @@
             {
                 return condition.Children;
             }
+            else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType)
+            {
+                if(sa.Contains(((int)this.order.ActivationType).ToString()))
+                {
+                    if (condition.TruePart != null)
+                    {
+                        return IsConditionActive(condition.TruePart);
+                    }
+                }
+            }
+            else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase)
+            {
+                if (sa.Contains(((int)this.order.BusinessCase).ToString()))
+                {
+                    if (condition.TruePart != null)
+                    {
+                        return IsConditionActive(condition.TruePart);
+                    }
+                }
+            }
             else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket)
             {
                 foreach (var s in sa)
