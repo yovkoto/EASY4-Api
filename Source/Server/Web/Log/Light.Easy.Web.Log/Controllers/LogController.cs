@@ -4,21 +4,21 @@
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]
     public class LogController : ControllerBase
     {
-        private readonly ILogJournalService logJournalService;
+        private readonly IBus bus;
         private readonly ILogWebRequestRepository logWebRequestService;
 
-        public LogController(ILogJournalService logJournalService, ILogWebRequestRepository logWebRequestService)
+        public LogController(IBus bus, ILogWebRequestRepository logWebRequestService)
         {
-            this.logJournalService = logJournalService;
+            this.bus = bus;
             this.logWebRequestService = logWebRequestService;
         }
 
@@ -33,17 +33,9 @@
         [AllowAnonymous]
         public async Task<IActionResult> Journal(JournalBusRequest request)
         {
-            try
-            {
-                await this.logJournalService.Add(MappingProfile.MapperInstance.Map<LogJournal>(request));
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Trace.WriteLine(e);
-            }
+            await this.bus.Publish(MappingProfile.MapperInstance.Map<LogJournal>(request));
 
             return Ok();
         }
-
     }
 }

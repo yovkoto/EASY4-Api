@@ -78,9 +78,7 @@
                     }
                 };
 
-                Task.Run(() => {
-                    this.LogInternalError(context, error, exception);
-                });
+                this.LogInternalError(context, error, exception);
             }
 
 #if DEBUG
@@ -109,9 +107,7 @@
 
                 ContainerContext.Current.LogJournal(item);
             }
-            finally { 
-            
-            }
+            catch { }
         }
     }
 

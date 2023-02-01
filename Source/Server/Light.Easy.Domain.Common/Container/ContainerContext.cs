@@ -41,7 +41,8 @@
 
             if (log != null)
             {
-                NetHelper.Run(new NetRequest() { 
+                NetHelper.Run(new NetRequest()
+                {
                     Url = NetPath.Combine(log.Url, "log/journal"),
                     Method = System.Net.Http.HttpMethod.Post,
                     Data = data
