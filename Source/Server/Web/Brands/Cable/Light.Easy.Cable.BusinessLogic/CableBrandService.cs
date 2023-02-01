@@ -16,7 +16,7 @@
     using Light.Easy.Domain.Common.Enums;
     using MassTransit;
     using Light.Easy.Domain.Messaging.Services;
-
+    using Newtonsoft.Json;
 
     public class CableBrandService : ICableService
     {

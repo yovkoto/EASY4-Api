@@ -224,10 +224,8 @@
                             prices = availability.products.Where(x => x.productId == p.productId).First().prices.Cast<Light.Easy.Cable.Domain.Model.OrderBase.Price>().ToList()
                         });
             }
-            //more logic down
+
             ApplyElements(order, process, availability);
-
-
         }
         public static AvailabilityResponse CheckAvailabilityPut(ProcessDTO process, ICableService cableService, OperationContextTyped<ProcessDTO> contextTyped)
         {
@@ -265,8 +263,30 @@
             //do try catch throw error etc
             if (res != null && res.Raw != null)
             {
-                answerAvailability = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
-                return answerAvailability;
+                //answerAvailability = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
+                //return answerAvailability;
+
+                //describe response from put
+                //insert into products the info only for the selected products
+                //avl.products[i] = av.cable
+                //          .Where(x => x.metaname == ap.productId)
+                //          .Select(x => new AvailabilityProductJson()
+                //          {
+                //              productId = x.metaname,
+                //              prices = x.prices,
+                //              available = x.available,
+                //              elements = x.elements,
+                //              selected = x.selected,
+                //              businessUnitId = x.businessUnitId,
+                //              productCode = x.productCode,
+                //              isAllowedByPreconditions = x.isAllowedByPreconditions
+                //          }).First();
+
+                //var portfolioProduct = CableGlobal.Portfolio.cable.Where(x => x.metaname == ap.productId).First();
+
+                //ApplyTypes(portfolioProduct, avl.products[i].elements);
+
+                answerAvailability.products
             }
             return answerAvailability;
         }
@@ -280,11 +300,11 @@
 
             foreach (var p in pp)
             {
-                var avp = availability.products.Where(x => x.productId == p.metaname).First();
+                var avp = availability.products.Where(x => x.productId == p.id).First();
 
-                order.order.cable.Private.selection.portfolio.First(x => x.metaname == p.metaname).elements = p.elements.Cast<OrderBase.Element>().ToList();
+                order.order.cable.Private.selection.portfolio.First(x => x.metaname == p.id).elements = p.elements.Cast<OrderBase.Element>().ToList();
 
-                var selTree = sel.Children.Where(x => x.Id == p.metaname).First();
+                var selTree = sel.Children.Where(x => x.Id == p.id).First();
 
                 List<string> services = new List<string>();
                 Tree.GetAllPaths(services, null, selTree.Children, 0);
