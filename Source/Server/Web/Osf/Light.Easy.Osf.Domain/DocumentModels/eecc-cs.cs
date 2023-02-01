@@ -292,8 +292,12 @@
         {
             base.Remove(ids);
 
-            foreach (var t in this.tariffField)
-                t.Option = t.Option.Where(x => !ids.Contains(x.TechType)).ToArray();
+            if (this.tariffField != null)
+                foreach (var t in this.tariffField)
+                {
+                    if(t.Option != null)
+                        t.Option = t.Option.Where(x => !ids.Contains(x.TechType)).ToArray();
+                }
         }
 
         #region IOsfOrder

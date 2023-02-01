@@ -74,7 +74,12 @@
         [NotMapped]
         public bool IsCondition
         {
-            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory || this.ContractSummaryType == EOsfContractSummaryType.ConditionGroup; }
+            get { return this.ContractSummaryType == EOsfContractSummaryType.Conditional
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionGroup
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase; }
         }
 
         [NotMapped]
@@ -210,6 +215,8 @@
         Conditional = 1000,
         ConditionInBasket = 1001,
         ConditionInInventory = 1002,
-        ConditionGroup = 1003
+        ConditionGroup = 1003,
+        ConditionActivationType = 1004,
+        ConditionBusinessCase = 1005,
     }
 }
