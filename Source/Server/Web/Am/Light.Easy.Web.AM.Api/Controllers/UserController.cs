@@ -132,11 +132,13 @@
             null, null);
         }
 
-        [HttpPost]
+        [HttpPut]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
         {
-            var task = this.User.IsInRole(Roles.PortalAdministrator)
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
+
+            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
                 ? this.userService.ChangePassword(model)
                 : this.userService.ChangeOwnPassword(model);
 
@@ -360,7 +362,6 @@
 
         [HttpGet]
         [Authorize(Roles = Roles.PortalAdministrator)]
-
         public async Task<IActionResult> Get()
         {
             this.logger.LogInformation("Getting information for all users");
