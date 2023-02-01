@@ -106,6 +106,31 @@ namespace Light.Easy.ContractSummary.Domain
 
         public string BusinessUnitId { get; set; }
 
+        // todo: merge with Tree.hasitem
+        public CsTree HasItem(string id, List<CsTree> items = null)
+        {
+            if (items == null)
+                items = new List<CsTree>() { this };
+
+            foreach (var i in items)
+            {
+                if (i.Id == id)
+                    return i;
+
+                if (i.Children != null && i.Children.Count > 0)
+                {
+                    var ii = HasItem(id, i.Children);
+
+                    if (ii != null)
+                    {
+                        return ii;
+                    }
+                }
+            }
+
+            return null;
+        }
+
         [JsonIgnore]
         public string ProductAndHardware
         {

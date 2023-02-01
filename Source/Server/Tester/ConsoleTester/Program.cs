@@ -16,12 +16,24 @@
     using System.Threading.Tasks;
     using System.Linq;
     using Light.Easy.Osf.BusinessLogic;
+    using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class Program : ProgramBase
     {
         internal static IServiceProvider serviceProvider;
         public static Microsoft.Extensions.Hosting.IHost host;
         public static IConfiguration configuration;
+
+        public class Cont
+        { 
+            public List<Some> all { get; set; }
+        }
+
+        public class Some
+        { 
+            public string x { get; set; }
+        }
 
         static void Main(string[] args)
         {

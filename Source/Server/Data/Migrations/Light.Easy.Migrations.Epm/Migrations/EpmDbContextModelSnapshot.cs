@@ -373,6 +373,12 @@ namespace Light.Easy.Migrations.Epm.Migrations
                     b.Property<int>("CsType")
                         .HasColumnType("int");
 
+                    b.Property<int?>("LogicalLink")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LogicalLinkType")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 

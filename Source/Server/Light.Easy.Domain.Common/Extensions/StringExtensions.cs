@@ -78,6 +78,16 @@ namespace Light.Easy.Domain.Common.Extensions
 
     public static class ReflectionExtensions
     {
+        public static object GetDeepPropertyValue(this object obj, string propertyName)
+        {
+            foreach (var prop in propertyName.Split('.').Select(s => obj.GetType().GetProperty(s)))
+            {
+                obj = prop.GetValue(obj, null);
+            }
+
+            return obj;
+        }
+
         public static bool IsList(this object o)
         {
             if (o == null)

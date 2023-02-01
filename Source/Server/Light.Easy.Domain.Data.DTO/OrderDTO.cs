@@ -36,7 +36,7 @@
 
         public List<PricePerMonth> TotalPrices { get; set; }
 
-        public string PromoCode {get;set;} = null;
+        public string PromoCode { get; set; } = null;
 
         /// <summary>
         /// Represents the basket in the UI
@@ -71,6 +71,8 @@
 
         public ContractDTO Contract { get; set; }
 
+        public List<SimCardDTO> Sim { get; set; }
+
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
@@ -99,6 +101,24 @@
         /// dynamic prop, for now used in multisimbooking where based on a rule a service should or should not be added from osfpropertymap
         /// </summary>
         public dynamic DynamicObject { get; set; }
+
+        public List<string> Tags
+        {
+            get
+            {
+                var res = new List<string>();
+
+                if(this.Sim != null)
+                    res.Add(string.Format("SIM{0}", this.Sim.Count));
+
+                return res;
+            }
+        }
+    }
+
+    public class SimCardDTO
+    { 
+        public string Serial { get; set; }
     }
 
     internal class SelectionsConverter : JsonConverter

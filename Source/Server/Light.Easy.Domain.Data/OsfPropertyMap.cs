@@ -22,6 +22,8 @@
         /// </summary>
         public int? ParentId { get; set; }
 
+        public int? LogicalLink { get; set; }
+
         public EOsfMapType TargetType
         {
             get { return (EOsfMapType)this.TargetTypeId; }
@@ -32,6 +34,13 @@
         {
             get { return (EOsfMapType)this.SourceTypeId; }
             set { this.SourceTypeId = (int)value; }
+        }
+
+        [NotMapped]
+        public ELogicalLinkType LogicalLinkType
+        {
+            get { return this.LogicalLink.HasValue ? (ELogicalLinkType)this.LogicalLink.Value : ELogicalLinkType.Undefined; }
+            set { this.LogicalLink = (int)value; }
         }
 
         public EOsfContractSummaryType ContractSummaryType
@@ -79,7 +88,8 @@
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionInInventory
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionGroup
                     || this.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType
-                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase; }
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase
+                    || this.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag; }
         }
 
         [NotMapped]
@@ -102,6 +112,11 @@
                 return false;
             }
         }
+    }
+
+    public enum ELogicalLinkType
+    { 
+        Undefined = 0, Or = 1, And = 2
     }
 
     public enum EOsfMapType
@@ -236,5 +251,9 @@
         /// if current order contains one of the businescases listed in the map.sourceid (e.g. "1;2;2048")
         /// </summary>
         ConditionBusinessCase = 1005,
+        /// <summary>
+        /// Checks if the order has a value inside the TAGS
+        /// </summary>
+        ConditionOrderTag = 1006,
     }
 }
