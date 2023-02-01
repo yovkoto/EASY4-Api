@@ -1196,6 +1196,9 @@
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
             var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
 
+            if (source == null)
+                throw new EasyException(ErrorCodes.Container.Osf.OsfSourceNotFoundInPCAT, "Missing:" + map.SourceId);
+
             //var f = order.GetFees();
 
             //if (f != null && f.Count() > 0)

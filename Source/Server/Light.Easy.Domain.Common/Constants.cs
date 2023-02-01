@@ -110,6 +110,8 @@
                     public static string OsfSearchInEmptyInventory = "7x0600026-500";
                     public static string OsfBasketProductNull = "7x0600027-500";
                     public static string OsfConditionalMapMissingSource = "7x0600028-500";
+
+                    public static string OsfSourceNotFoundInPCAT = "7x0600029-500";
                 }
 
                 public static class Tivano

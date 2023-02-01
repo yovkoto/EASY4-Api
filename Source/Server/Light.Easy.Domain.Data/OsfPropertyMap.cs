@@ -112,6 +112,15 @@
                 return false;
             }
         }
+
+        [NotMapped]
+        public bool Linked
+        {
+            get
+            {
+                return this.LogicalLinkType != ELogicalLinkType.Undefined;
+            }
+        }
     }
 
     public enum ELogicalLinkType

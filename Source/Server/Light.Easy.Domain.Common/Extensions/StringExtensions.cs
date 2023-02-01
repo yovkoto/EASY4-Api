@@ -23,6 +23,17 @@ namespace Light.Easy.Domain.Common.Extensions
               .Select(s => s[random.Next(s.Length)]).ToArray());
         }
 
+        public static bool ContainsAny(this List<string> haystack, List<string> needles)
+        {
+            foreach (string needle in needles)
+            {
+                if (haystack.Contains(needle))
+                    return true;
+            }
+
+            return false;
+        }
+
         public static string CheckLeadingZero(this string target)
         {
             if (target != null && !target.StartsWith("0"))

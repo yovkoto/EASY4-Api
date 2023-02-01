@@ -11,6 +11,7 @@
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class ConditionMapper
     {
@@ -45,7 +46,7 @@
         {
             foreach (var c in this.Conditions)
             {
-                var next = IsConditionActive(c);
+                var next = GetActions(c);
 
                 if (next != null && next is List<OsfPropertyMap>)
                 {
@@ -65,13 +66,15 @@
         /// <param name="condition"></param>
         /// <returns></returns>
         /// <exception cref="EasyException"></exception>
-        object IsConditionActive(Condition condition)
+        object GetActions(Condition condition)
         {
             if (condition == null || condition.Main == null)
                 return null;
 
             if (string.IsNullOrEmpty(condition.Main.SourceId) && condition.Main.ContractSummaryType != EOsfContractSummaryType.ConditionGroup)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfConditionalMapMissingSource);
+
+            System.Diagnostics.Trace.WriteLine("Condition path: " + (condition.Main != null ? condition.Main.Id.ToString() : "{null}"));
 
             if (condition.TruePart == null && condition.FalsePart == null)
             {
@@ -85,24 +88,60 @@
             {
                 return condition.Children;
             }
-            else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType)
+            else
             {
-                if(sa.Contains(((int)this.order.ActivationType).ToString()))
+                if(CheckCondition(condition))
                 {
                     if (condition.TruePart != null)
                     {
-                        return IsConditionActive(condition.TruePart);
+                        return GetActions(condition.TruePart);
                     }
+                }
+            }
+
+            return GetActions(condition.FalsePart);
+        }
+
+        bool CheckCondition(Condition condition)
+        {
+            var result = CheckConditionSimple(condition);
+
+            // has linked conditions 
+            if (condition.Links != null)
+            {
+                foreach (var l in condition.Links)
+                {
+                    var temp = this.CheckConditionSimple(l);
+
+                    // link type is OR so first true is master
+                    if (l.Main.LogicalLinkType == ELogicalLinkType.Or && temp)
+                        return true;
+                    // link type is AND so first false is master
+                    else if (l.Main.LogicalLinkType == ELogicalLinkType.And && !temp)
+                        return false;
+                }
+            }
+
+            // fallback default output from condition itself
+            return result;
+        }
+
+        bool CheckConditionSimple(Condition condition)
+        {
+            var sa = condition.Main.SourceId.Split(Defaults.DefaultListSeparator[0]);
+
+            if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionActivationType)
+            {
+                if (sa.Contains(((int)this.order.ActivationType).ToString()))
+                {
+                    return true;
                 }
             }
             else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionBusinessCase)
             {
                 if (sa.Contains(((int)this.order.BusinessCase).ToString()))
                 {
-                    if (condition.TruePart != null)
-                    {
-                        return IsConditionActive(condition.TruePart);
-                    }
+                    return true;
                 }
             }
             else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionInBasket)
@@ -112,9 +151,9 @@
                     var p = order.Selection.HasItem(s);
 
                     //product is in order so condition=true
-                    if (p != null && condition.TruePart != null)
+                    if (p != null)
                     {
-                        return IsConditionActive(condition.TruePart);
+                        return true;
                     }
                 }
             }
@@ -125,19 +164,26 @@
                     var p = this.basket.SearchInventory(s, true);
 
                     //product is in inventory of installedbase so condition=true
-                    if (p != null && condition.TruePart != null)
+                    if (p != null)
                     {
-                        return IsConditionActive(condition.TruePart);
+                        return true;
                     }
                 }
             }
+            else if (condition.Main.ContractSummaryType == EOsfContractSummaryType.ConditionOrderTag)
+            {
+                if (order.Tags != null && order.Tags.ContainsAny(sa.ToList()))
+                {
+                    return true;
+                }
+            }
 
-            return IsConditionActive(condition.FalsePart);
+            return false;
         }
 
         void PrepareCondition(Condition container, List<OsfPropertyMap> source)
         {
-            var mt = source.Where(x => x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).FirstOrDefault();
+            var mt = source.Where(x => x.IsCondition && !x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).FirstOrDefault();
 
             if (mt != null)
             {
@@ -146,7 +192,7 @@
                 this.PrepareCondition(container.TruePart, source);
             }
 
-            var mf = source.Where(x => x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && !x.TargetBoolean).FirstOrDefault();
+            var mf = source.Where(x => x.IsCondition && !x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && !x.TargetBoolean).FirstOrDefault();
 
             if (mf != null)
             {
@@ -155,19 +201,10 @@
                 this.PrepareCondition(container.FalsePart, source);
             }
 
-            //var cc = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id && x.TargetBoolean).ToList();
+            container.Links = source.Where(x => x.IsCondition && x.Linked && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id)
+                .Select(x=> new Condition() { Main = x })
+                .ToList();
 
-            // sm temp support for only one child condition
-            //if (cc != null && cc.Count == 1)
-            //{ 
-                
-            //}
-
-            //if (container.TruePart == null && container.FalsePart == null)
-            //{
-            //    System.Diagnostics.Trace.WriteLine("here");
-            //}
-            //else 
             container.Children = source.Where(x => !x.IsCondition && x.ParentId.HasValue && x.ParentId.Value == container.Main.Id).ToList();
         }
 
@@ -210,5 +247,7 @@
         public Condition FalsePart { get; set; }
 
         public List<OsfPropertyMap> Children { get; set; }
+
+        public List<Condition> Links { get; set; }
     }
 }
