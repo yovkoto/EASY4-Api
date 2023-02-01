@@ -1933,10 +1933,11 @@
 
                         i.SetBandwidth(new OsfBandWidth()
                         {
+                            // 2023-01-31 sm we take throttle https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2256
                             UpMax = Math.Round(pcat.BandwidthUpMax, 2),
                             DownMax = Math.Round(pcat.BandwidthDownMax, 2),
                             Unit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.BandwidthUnit.Replace("/", "")),
-                            ThrottleUpMax = Math.Round(pcat.BandwidthUpMax, 2),
+                            ThrottleUpMax = Math.Round(pcat.ThrottleUpMax, 2),
                             ThrottleDownMax = Math.Round(pcat.ThrottleDownMax, 2),
                             ThrottleUnit = (BandwidthUnitType)Enum.Parse(typeof(BandwidthUnitType), pcat.ThrottleUnit.Replace("/", ""))
                         });

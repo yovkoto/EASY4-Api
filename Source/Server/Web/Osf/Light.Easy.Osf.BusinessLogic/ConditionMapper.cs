@@ -67,6 +67,9 @@
         /// <exception cref="EasyException"></exception>
         object IsConditionActive(Condition condition)
         {
+            if (condition == null || condition.Main == null)
+                return null;
+
             if (string.IsNullOrEmpty(condition.Main.SourceId) && condition.Main.ContractSummaryType != EOsfContractSummaryType.ConditionGroup)
                 throw new EasyException(ErrorCodes.Container.Osf.OsfConditionalMapMissingSource);
 

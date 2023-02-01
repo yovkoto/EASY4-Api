@@ -212,11 +212,29 @@
         /// </summary>
         //FeeForcedOneNumber = 102,
 
+        /// <summary>
+        /// dummy 
+        /// </summary>
         Conditional = 1000,
+        /// <summary>
+        /// if the basket (selection UI) contains one of the tariffs listed in the map.sourceid (e.g. "SM2L;SM3L;ETC")
+        /// </summary>
         ConditionInBasket = 1001,
+        /// <summary>
+        /// if the inventory for the current msisdn contains one of the items listed in the map.sourceid (e.g. "SM2L;SM3L;ETC")
+        /// </summary>
         ConditionInInventory = 1002,
+        /// <summary>
+        /// Grouping map to collect sub-maps for true-fals paths
+        /// </summary>
         ConditionGroup = 1003,
+        /// <summary>
+        /// if current order contains one of the activationtypes listed in the map.sourceid (e.g. "1;2;2048")
+        /// </summary>
         ConditionActivationType = 1004,
+        /// <summary>
+        /// if current order contains one of the businescases listed in the map.sourceid (e.g. "1;2;2048")
+        /// </summary>
         ConditionBusinessCase = 1005,
     }
 }
