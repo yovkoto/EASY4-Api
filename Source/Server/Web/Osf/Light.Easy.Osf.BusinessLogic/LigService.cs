@@ -229,7 +229,7 @@
                         Receiver = new DispatchInfoTypeReceiver()
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
-                            //KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
+                            KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
                             Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), 
                            // Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
