@@ -19,14 +19,18 @@
         /// </summary>
         public string businessUnitId { get; set; }
         public bool approved { get; set; }
+
+        public List<Light.Easy.Cable.Domain.Model.OrderBase.Price> prices { get; set; }
         /// <summary>
         /// Represents the unique cable metaname
         /// </summary>
         [JsonProperty("metaname")]
         public string id { get; set; }
 
-        public List<Element> elements { get; set; }
+        public List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements { get; set; }
 
         public string selected { get; set; }
+
+        public bool isAllowedByPreconditions { get; set; }
     }
 }

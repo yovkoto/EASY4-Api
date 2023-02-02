@@ -70,5 +70,7 @@
         public ECustomerType CustomerType { get; set; }
 
         public EActionDeviantOwnerType? DeviantOwner { get; set; }
+
+        public EActionAddressType DeliveryType { get; set; }
     }
 }

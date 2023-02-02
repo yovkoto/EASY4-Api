@@ -58,6 +58,8 @@
                 KabelOrderHelper.ApplyDeliveryInfo(orderBase, context.Message.Context.model);
                 KabelOrderHelper.ApplyConsents(orderBase, context.Message.Context.model);
 
+                var test = JsonConvert.SerializeObject(orderBase);
+
                 var oContextOrederBase = new OperationContext()
                 {
                     ParentId = context.Message.CorrelationId,

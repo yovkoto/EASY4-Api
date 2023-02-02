@@ -154,7 +154,7 @@
 
             order.order.cable.Private.customer.delivery.deliveryAddress = new OrderBase.DeliveryAddress()
             {
-                name = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ?
+                name = process.Customer.DeliveryType == EActionAddressType.differentAddress ?
                 new Name()
                 {
                     salutation = process.Customer.Delivery.person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
@@ -221,7 +221,7 @@
                             metaname = p.productId,
                             selected = "user",
                             available = true,
-                            prices = availability.products.Where(x => x.productId == p.productId).First().prices.Cast<Light.Easy.Cable.Domain.Model.OrderBase.Price>().ToList()
+                            prices = availability.products.Where(x => x.productId == p.productId).First().prices
                         });
             }
 
@@ -263,30 +263,27 @@
             //do try catch throw error etc
             if (res != null && res.Raw != null)
             {
-                //answerAvailability = JsonConvert.DeserializeObject<AvailabilityResponse>(res.Raw);
-                //return answerAvailability;
+                var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
 
-                //describe response from put
-                //insert into products the info only for the selected products
-                //avl.products[i] = av.cable
-                //          .Where(x => x.metaname == ap.productId)
-                //          .Select(x => new AvailabilityProductJson()
-                //          {
-                //              productId = x.metaname,
-                //              prices = x.prices,
-                //              available = x.available,
-                //              elements = x.elements,
-                //              selected = x.selected,
-                //              businessUnitId = x.businessUnitId,
-                //              productCode = x.productCode,
-                //              isAllowedByPreconditions = x.isAllowedByPreconditions
-                //          }).First();
+                answerAvailability.products = availabilityPutResponse.selection.portfolio.cable
+                          .Select(x => new Light.Easy.Cable.Domain.Model.Element()
+                          {
+                              productId = x.id,
+                              prices = x.prices,
+                              available = x.available,
+                              elements = x.elements,
+                              selected = x.selected,
+                              businessUnitId = x.businessUnitId,
+                              productCode = x.productCode,
+                              isAllowedByPreconditions = x.isAllowedByPreconditions
+                          }).ToList();
 
-                //var portfolioProduct = CableGlobal.Portfolio.cable.Where(x => x.metaname == ap.productId).First();
+                answerAvailability.products.ForEach(x =>
+                {
+                    var portfolioProduct = portfolio.portfolio.cable.Where(p => p.id == x.productId).First();
 
-                //ApplyTypes(portfolioProduct, avl.products[i].elements);
-
-                answerAvailability.products
+                    ApplyTypes(portfolioProduct, x.elements);
+                });
             }
             return answerAvailability;
         }
@@ -302,7 +299,7 @@
             {
                 var avp = availability.products.Where(x => x.productId == p.id).First();
 
-                order.order.cable.Private.selection.portfolio.First(x => x.metaname == p.id).elements = p.elements.Cast<OrderBase.Element>().ToList();
+                order.order.cable.Private.selection.portfolio.First(x => x.metaname == p.id).elements = p.elements;
 
                 var selTree = sel.Children.Where(x => x.Id == p.id).First();
 
@@ -339,7 +336,7 @@
             foreach (var p in products)
                 ResetElements(p.elements);
         }
-        static void ResetElements(List<Domain.Model.Element> elements)
+        static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
         {
             foreach (var e in elements)
             {
@@ -352,7 +349,7 @@
             }
         }
 
-        static void ApplySelection(List<Domain.Model.Element> target,
+        static void ApplySelection(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> target,
             Tree model,
             List<string> path)
         {
@@ -382,13 +379,13 @@
             }
         }
 
-       static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
-           Light.Easy.Cable.Domain.Model.Element productAvailability,
-           List<string> path)
+        static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
+            Light.Easy.Cable.Domain.Model.Element productAvailability,
+            List<string> path)
         {
 
             var el = productAvailability.elements;
-            Light.Easy.Cable.Domain.Model.Element element = null;
+            Light.Easy.Cable.Domain.Model.OrderBase.Element element = null;
 
             for (int i = 0; i < path.Count; i++)
             {
@@ -432,7 +429,37 @@
             }
         }
 
-       static void ApplyActivation(
+        static void ApplyTypes(object parent, List<OrderBase.Element> elements)
+        {
+            foreach (var e in elements)
+            {
+                OrderBase.Element el = null;
+                if (parent.GetType() == typeof(PortfolioProduct))
+                {
+                    var pp = parent as PortfolioProduct;
+                    el = pp.elements.Where(x => x.metaname == e.metaname).FirstOrDefault();
+                }
+                else
+                {
+                    var ee = parent as OrderBase.Element;
+                    el = ee.elements.Where(x => x.metaname == e.metaname).FirstOrDefault();
+                }
+
+                if (el != null)
+                {
+                    e.type = el.GetelementType();
+                    e.properties = el.properties;
+
+                }
+
+                if (e.elements != null)
+                {
+                    ApplyTypes(e, e.elements);
+                }
+            }
+        }
+
+        static void ApplyActivation(
           List<string> elementsForBooking)
         {
             elementsForBooking.Remove("rufnummernneuvergabe");
