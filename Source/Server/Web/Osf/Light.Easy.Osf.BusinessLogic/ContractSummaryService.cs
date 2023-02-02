@@ -1246,11 +1246,11 @@
             // 2023-02-02 sm forced pricestypes
             if (map.PriceType != EPriceType.Undefined)
             {
-                if (option.PriceType == EPriceType.Monthly)
+                if (map.PriceType == EPriceType.Monthly)
                 {
                     option.PriceType = EPriceType.Monthly;
                 }
-                else if (option.PriceType == EPriceType.OneTime)
+                else if (map.PriceType == EPriceType.OneTime)
                 {
                     option.PriceType = EPriceType.OneTime;
                 }
