@@ -1,5 +1,7 @@
-﻿using Newtonsoft.Json;
+﻿using Light.Easy.Domain.Common;
+using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Light.Easy.Cable.Domain.Model
 {
@@ -170,6 +172,13 @@ namespace Light.Easy.Cable.Domain.Model
 
         public class Element
         {
+            public string GetelementType()
+            {
+                var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
+
+                return p == null ? Defaults.NA : p.value.ToString();
+            }
+
             public string type { get; set; } = null;
             public string metaname { get; set; }
             public string selected { get; set; }
@@ -179,8 +188,26 @@ namespace Light.Easy.Cable.Domain.Model
             public object productCode { get; set; } = null;
             public bool mandatory { get; set; }
             public List<Price> prices { get; set; }
-            public List<object> elements { get; set; }
-            public Properties properties { get; set; }
+            public List<Element> elements { get; set; }
+            private Dictionary<string, PortfolioProperty> _properties { get; set; } = new Dictionary<string, PortfolioProperty>();
+
+            [JsonProperty(PropertyName = "properties")]
+            [JsonConverter(typeof(EmptyArrayOrDictionaryConverter))]
+            public Dictionary<string, PortfolioProperty> properties
+            {
+                get { return this._properties; }
+                set
+                {
+                    this._properties = value;
+                    this.type = GetelementType();
+                }
+            }
+            public PortfolioProperty GetProperty(string key)
+            {
+                var p = this.properties.Where(x => x.Key == key).FirstOrDefault();
+                return p.Value;
+            }
+            //public List<object> properties { get; set; }
             public string name { get; set; }
         }
 
