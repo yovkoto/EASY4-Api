@@ -54,6 +54,8 @@ namespace Light.Easy.Cable.Domain.Model
             public string district { get; set; }
             public string street { get; set; }
             public string houseNumber { get; set; }
+            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+            public string houseNumberExtra { get; set; }
         }
 
         public class BillingAddress
@@ -208,7 +210,53 @@ namespace Light.Easy.Cable.Domain.Model
                 return p.Value;
             }
             //public List<object> properties { get; set; }
-            public string name { get; set; }
+            public string name
+            {
+                get
+                {
+                    var p = this.GetProperty(PortfolioProperty.PropertyName);
+                    return p == null ? Defaults.NA : p.value.ToString();
+                }
+            }
+
+            [JsonIgnore]
+            public string SheetTm
+            {
+                get
+                {
+                    var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
+                    return p == null ? Defaults.NA : p.value.ToString();
+                }
+            }
+
+            [JsonIgnore]
+            public EElementType ElementType
+            {
+                get
+                {
+                    string tm = this.SheetTm;
+
+                    if (tm == EElementType.Devices.ToString())
+                        return EElementType.Devices;
+                    if (tm == EElementType.Optionen.ToString())
+                        return EElementType.Optionen;
+
+                    return EElementType.undefined;
+                }
+            }
+        }
+        public enum EElementType
+        {
+            undefined = 0,
+            Optionen = 1,
+            Devices = 3
+        }
+
+        public enum EPriceType
+        {
+            undefined = 0,
+            MONTHLY = 1,
+            ONCE = 2
         }
 
         public class SEGMENT

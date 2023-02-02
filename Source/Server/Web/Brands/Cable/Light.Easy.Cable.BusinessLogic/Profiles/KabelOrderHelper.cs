@@ -85,7 +85,12 @@
                                         },
                                         address = new OrderBase.Address()
                                         {
-
+                                            zipcode = process.Customer.Address.Zip,
+                                            city = process.Customer.Address.City,
+                                            street = process.Customer.Address.Street,
+                                            houseNumber = process.Customer.Address.Nr,
+                                            houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
+                                            district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
                                         }
                                     },
                                     accountHolder = new OrderBase.AccountHolder()
@@ -98,7 +103,12 @@
                                         },
                                         address = new OrderBase.Address()
                                         {
-
+                                            zipcode = process.Customer.Address.Zip,
+                                            city = process.Customer.Address.City,
+                                            street = process.Customer.Address.Street,
+                                            houseNumber = process.Customer.Address.Nr,
+                                            houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
+                                            district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
                                         },
                                         email = process.Customer.Email
                                     },
@@ -280,6 +290,10 @@
 
                 answerAvailability.products.ForEach(x =>
                 {
+                    if(x.productId == "kip-100")
+                    {
+                        var test = 1;
+                    }
                     var portfolioProduct = portfolio.portfolio.cable.Where(p => p.id == x.productId).First();
 
                     ApplyTypes(portfolioProduct, x.elements);
@@ -326,7 +340,7 @@
         {
             var ids = model.Children.Select(x => x.Id).ToList();
             var pp = portfolio.portfolio.cable.Where(x => ids.Contains(x.id))
-                .Select(x => x.CloneJson<PortfolioProduct>())
+                .Select(x => x)
                 .ToList();
 
             return pp;

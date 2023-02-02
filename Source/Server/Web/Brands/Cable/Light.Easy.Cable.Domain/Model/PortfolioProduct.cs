@@ -1,6 +1,8 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
     using System.Collections.Generic;
+    using System.Linq;
+    using Light.Easy.Domain.Common;
     using Newtonsoft.Json;
 
     public class PortfolioProduct
@@ -21,6 +23,11 @@
         public bool approved { get; set; }
 
         public List<Light.Easy.Cable.Domain.Model.OrderBase.Price> prices { get; set; }
+
+        [JsonProperty(PropertyName = "properties")]
+        [JsonConverter(typeof(EmptyArrayOrDictionaryConverter))]
+        public Dictionary<string, PortfolioProperty> properties { get; set; } = new Dictionary<string, PortfolioProperty>();
+
         /// <summary>
         /// Represents the unique cable metaname
         /// </summary>
@@ -32,5 +39,35 @@
         public string selected { get; set; }
 
         public bool isAllowedByPreconditions { get; set; }
+
+        public PortfolioProperty GetProperty(string key)
+        {
+            //todo fix
+            var p = this.properties.Where(x => x.Key == key).FirstOrDefault();
+            return p.Value;
+        }
+
+        public string type { get; set; }
+
+        public PortfolioProduct()
+        {
+            this.type = this.GetelementType();
+        }
+
+        [JsonIgnore]
+        public string Name
+        {
+            get
+            {
+                var p = this.GetProperty(PortfolioProperty.PropertyName);
+                return p == null ? Defaults.NA : p.value.ToString();
+            }
+        }
+
+        public string GetelementType()
+        {
+            var p = this.GetProperty(PortfolioProperty.PropertyCostSheetTm);
+            return p == null ? Defaults.NA : p.value.ToString();
+        }
     }
 }
