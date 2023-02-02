@@ -32,7 +32,7 @@
                     System.Diagnostics.Debugger.Break();
                 }
 #endif
-                Log.Fatal(ex, "Application start-up failed");
+                Log.Fatal(ex, "Application start-up failed: " + DateTime.Now.ToString());
             }
             finally
             {
