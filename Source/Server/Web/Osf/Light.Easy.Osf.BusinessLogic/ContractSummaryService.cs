@@ -1243,6 +1243,19 @@
                 option.PriceType = EPriceType.OneTime;
             }
 
+            // 2023-02-02 sm forced pricestypes
+            if (map.PriceType != EPriceType.Undefined)
+            {
+                if (option.PriceType == EPriceType.Monthly)
+                {
+                    option.PriceType = EPriceType.Monthly;
+                }
+                else if (option.PriceType == EPriceType.OneTime)
+                {
+                    option.PriceType = EPriceType.OneTime;
+                }
+            }
+
             await csOption.ApplyPcat(0, order, option, this.pcatService, product.MinimumRuntime.Runtime, null, true, container);
 
             product.AddOption(csOption);
