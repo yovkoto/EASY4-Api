@@ -1,0 +1,107 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+allowVolumeExpansion: true
+metadata:
+  labels:
+    addonmanager.kubernetes.io/mode: EnsureExists
+    kubernetes.io/cluster-service: "true"
+  name: azurefile-mongodb
+mountOptions:
+  - dir_mode=0777
+  - file_mode=0777
+  - uid=1001
+  - gid=1001
+  - mfsymlinks
+  - nobrl
+  - cache=none
+  - nosharesock  # reduce probability of reconnect race
+  - actimeo=30  # reduce latency for metadata-heavy workload
+parameters:
+  skuName: Standard_LRS
+  resourceGroup: mc_germanyresourcegroup_k8s-test_germanywestcentral
+  storageAccount: f68b565df87e74d3899eefb
+  shareName: mongo-db
+provisioner: file.csi.azure.com
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-pv-claim
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: "azurefile-mongodb"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  labels:
+    app: mongodb
+spec:
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 32463
+      targetPort: 27017
+  selector:
+    app: mongodb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+spec:
+  selector:
+    matchLabels:
+      app: mongodb # has to match .spec.template.metadata.labels
+  serviceName: "mongodb"
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: mongodb # has to match .spec.selector.matchLabels
+    spec:
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+      containers:
+      - env:
+        - name: TZ
+          value: Europe/Berlin
+        - name: MONGODB_DBNAME 
+          value: easy4_test 
+        - name: MONGO_INITDB_ROOT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: MONGO_INITDB_ROOT_USERNAME
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: easy4-test-secrets
+              key: MONGO_INITDB_ROOT_PASSWORD
+        name: mongodb
+        image: mongo:6.0
+        args: ["--dbpath","/dbdata"]
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+           - name: mongodb-pv
+             mountPath: /dbdata
+        ports:
+         - containerPort: 27017
+        resources:
+          requests:
+            memory: "512Mi"
+      restartPolicy: Always
+      volumes:
+          - name: mongodb-pv
+            persistentVolumeClaim:
+              claimName: mongodb-pv-claim
+      serviceAccountName: ""
