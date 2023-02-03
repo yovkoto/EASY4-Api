@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<BookedProduct> builder)
         {
-            builder.ToTable(nameof(BookedProduct), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(BookedProduct), BookingDbContext.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

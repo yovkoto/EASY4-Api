@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<Step> builder)
         {
-            builder.ToTable(nameof(Step), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Step), BookingDbContext.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<Customer> builder)
         {
-            builder.ToTable(nameof(Customer), EntityBase.DefaultSchema).HasKey(x => x.Id);
+            builder.ToTable(nameof(Customer), BookingDbContext.DefaultSchema).HasKey(x => x.Id);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

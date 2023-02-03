@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<Order> builder)
         {
-            builder.ToTable(nameof(Order), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Order), BookingDbContext.DefaultSchema);
 
             builder.HasKey(x => x.Id);
 

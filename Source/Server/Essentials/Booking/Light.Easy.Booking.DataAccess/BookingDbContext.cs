@@ -16,6 +16,8 @@
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Booking";
 
+        public static string DefaultSchema { get; set; } = "booking";
+
         public override string ConnectionString
         {
             get

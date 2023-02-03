@@ -9,7 +9,7 @@
     {
         public void Configure(EntityTypeBuilder<Process> builder)
         {
-            builder.ToTable(nameof(Process), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Process), BookingDbContext.DefaultSchema);
 
             builder.HasKey(x => x.Id);
 
