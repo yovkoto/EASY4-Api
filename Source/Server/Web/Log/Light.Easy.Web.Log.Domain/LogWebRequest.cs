@@ -1,12 +1,12 @@
 ﻿
+using Light.Easy.Domain.Shared.Interfaces;
+using Light.Easy.Domain.Shared.Utils;
 using System;
 
 namespace Light.Easy.Web.Log.Domain
 {
-    
-    public class LogWebRequest : LogEntityBase
+    public class LogWebRequest : LogEntityBase, ILimitedSizedObject<LogWebRequest>
     {
-
         public LogWebRequest()
         {
             this.Started = DateTime.Now;
@@ -42,5 +42,103 @@ namespace Light.Easy.Web.Log.Domain
         public string DetailCode { get; set; }
 
         public string Url { get; set; }
+
+        public int GetSize()
+        {
+            int size = 0;
+
+            size += 2 * 8; // we have x2 DateTime's each 8 bytes
+
+            if (this.Ended.HasValue)
+            {
+                size += 8;
+            }
+
+            size += 4; // we have one int with size 4 bytes
+
+            size += 16; // we have one Guid with 16 bytes size
+
+            if (this.ParentId.HasValue)
+            {
+                size += 16;
+            }
+
+            if (!string.IsNullOrEmpty(this.Container))
+            {
+                size += this.Container.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.Username))
+            {
+                size += this.Username.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.Request))
+            {
+                size += this.Request.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.Response))
+            {
+                size += this.Response.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.RequestHeaders))
+            {
+                size += this.RequestHeaders.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.ResponseHeaders))
+            {
+                size += this.ResponseHeaders.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.Method))
+            {
+                size += this.Method.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.DetailCode))
+            {
+                size += this.DetailCode.Length * 2; // cause one char is 2 bytes
+            }
+
+            if (!string.IsNullOrEmpty(this.Url))
+            {
+                size += this.Url.Length * 2; // cause one char is 2 bytes
+            }
+
+            return size;
+        }
+
+        public LogWebRequest MeasureAndTruncateObject(int maxSizeInBytes = 262144)
+        {
+            if (this.GetSize() > maxSizeInBytes)
+            {
+                return new LogWebRequest()
+                {
+                    Changed = this.Changed,
+                    Started = this.Started,
+                    Ended = this.Ended,
+                    OperationId = this.OperationId,
+                    ParentId = this.ParentId,
+                    Container = this.Container,
+                    Username = this.Username,
+                    Request = this.Request,
+
+                    // the Truncation of object size happens here
+                    Response = null,
+
+                    RequestHeaders = this.RequestHeaders,
+                    ResponseHeaders = this.ResponseHeaders,
+                    HttpCode = this.HttpCode,
+                    Method = this.Method,
+                    DetailCode = this.DetailCode,
+                    Url = this.Url
+                };
+            }
+
+            return this;
+        }
     }
 }
