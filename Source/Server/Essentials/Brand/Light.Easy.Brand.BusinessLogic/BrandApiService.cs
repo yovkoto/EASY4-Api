@@ -110,7 +110,7 @@
                 {
                     x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
                 }
-            }).Wait();
+            });
 
             return response;
         }
