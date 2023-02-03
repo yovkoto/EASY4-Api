@@ -104,13 +104,14 @@
                 log.DetailCode = response.Error.Detail.Code;
             }
 
-            this.bus.Publish<LogWebRequest>(log, x =>
+            this.bus.Publish<LogWebRequest>(log.MeasureAndTruncateObject(), x =>
             {
                 if (request.Operation.Principal != null)
                 {
                     x.Headers.Set(Constants.Security.Token, EasyPrincipal.GetToken(request.Operation.Principal));
                 }
             }).Wait();
+
 
             return response;
         }
