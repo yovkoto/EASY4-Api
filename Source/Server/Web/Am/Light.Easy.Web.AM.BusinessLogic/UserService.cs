@@ -848,6 +848,8 @@
 
         public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Am.Domain.Role>()).Select(x => x.ToListBase()).ToList();
 
+        public async Task<IEnumerable<ListBase<string>>> GetRegions() => (await this.mainRepository.GetTypes<AccountRegionType>()).Select(x => x.ToListBase()).ToList();
+
         public async Task<IEnumerable<ListBase<int>>> GetPositions() => (await this.mainRepository.GetTypes<UserPositionType>()).Select(x => x.ToListBase()).ToList();
 
         public async Task<IEnumerable<ListBase<int>>> GetStatuses() => (await this.mainRepository.GetTypes<UserStatusType>()).Select(x => x.ToListBase()).ToList();

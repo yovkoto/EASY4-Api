@@ -7,17 +7,33 @@
     using System;
     using System.ComponentModel.DataAnnotations;
 
+    public class AccountFitLevel : AccountFit
+    {
+        public string VoidL1 { get; set; }
+
+        public string VoidL2 { get; set; }
+    }
+
     public class AccountFit
     {
-        public int Id { get; set; }
+        public int? Id { get; set; }
 
         public string Void { get; set; }
+    }
+
+    public class AccountStatusDTO : BaseModelContext<int>, IContainsError
+    {
+        public string Void { get; set; }
+
+        public string StatusCode { get; set; }
     }
 
     public class AccountFilterResult : AccountDTO
     {
         public string KamName { get; set; }
+
         public string VbName { get; set; }
+
         public string VlName { get; set; }
 
         public string VoidL1 { get; set; }

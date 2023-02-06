@@ -91,6 +91,19 @@ namespace Light.Easy.Web.Am.BusinessLogic
             await this.mainRepository.Remove(account);
         }
 
+        public async Task<AccountStatusDTO> PatchStatus(string @void, string status)
+        {
+            var a = await this.mainRepository.Query()
+                .Where(x => x.Void == @void).FirstOrDefaultAsync();
+
+            a.StatusCode = status;
+            a.Changed = DateTime.Now;
+
+            await this.mainRepository.Update(a);
+
+            return MappingProfile.MapperInstance.Map<Account, AccountStatusDTO>(a);
+        }
+
         public async Task RemoveByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
@@ -174,6 +187,18 @@ namespace Light.Easy.Web.Am.BusinessLogic
                 .Where(x => ids.Contains(x.Id))
                 .Select(x => MappingProfile.MapperInstance.Map<Account, AccountFilterResult>(x))
                 .ToListAsync();
+
+            model.Accounts.ToList()
+                .ForEach(x =>
+                {
+                    var a = model.TempSet.Where(x => x.Void == x.Void).FirstOrDefault();
+
+                    if (a != null)
+                    {
+                        x.VoidL1 = a.VoidL1;
+                        x.VoidL2 = a.VoidL2;
+                    }
+                });
 
             return model;
         }

@@ -17,7 +17,7 @@
     public class AccountFilterResponse : FilterResponse
     { 
         [JsonIgnore]
-        public IList<AccountFit> TempSet { get; set; }
+        public IList<AccountFitLevel> TempSet { get; set; }
 
         public IEnumerable<AccountFilterResult> Accounts { get; set; }
     }

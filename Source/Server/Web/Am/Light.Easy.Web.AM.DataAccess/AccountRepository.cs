@@ -44,7 +44,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFit>("exec am.sp_accountFilter @needle, @status, @region, @start, @pageSize, @all output", par.ToArray());
+            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountFilter @needle, @status, @region, @start, @pageSize, @all output", par.ToArray());
 
             res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 

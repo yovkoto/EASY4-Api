@@ -51,6 +51,7 @@
         Task<IEnumerable<ListBase<int>>> GetUserTypes();
         Task<IEnumerable<ListBase<int>>> GetSalutations();
         Task<IEnumerable<ListBase<Guid>>> GetRoles();
+        Task<IEnumerable<ListBase<string>>> GetRegions();
         Task<IEnumerable<T>> GetCast<T>() where T : class;
         Task RemoveByUsername(string username);
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);

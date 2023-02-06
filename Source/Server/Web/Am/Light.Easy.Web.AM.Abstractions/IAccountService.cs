@@ -17,5 +17,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<int> GetAccountLevel(string targetVoid);
         IQueryable<Account> FilterByLevel(int level);
         Task<AccountFilterResponse> Filter(AccountFilterCriteria model);
+
+        Task<AccountStatusDTO> PatchStatus(string id, string status);
     }
 }
