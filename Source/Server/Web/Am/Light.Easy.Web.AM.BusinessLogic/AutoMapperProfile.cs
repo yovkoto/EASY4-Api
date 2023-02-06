@@ -28,7 +28,18 @@
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
             this.CreateMap<Account, AccountDTO>()
-                .ForMember(d=>d.Address, o => o.MapFrom(s => new Address()
+                .ForMember(d => d.RegionText, o => o.MapFrom(x => x.RegionType == null ? null : x.RegionType.Name))
+                .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
+                {
+                    Street = s.Street,
+                    Zip = s.Zip,
+                    City = s.City,
+                    Nr = s.Nr
+                }));
+
+            this.CreateMap<Account, AccountFilterResult>()
+                .ForMember(d => d.RegionText, o => o.MapFrom(x => x.RegionType == null ? null : x.RegionType.Name))
+                .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
                 {
                     Street = s.Street,
                     Zip = s.Zip,

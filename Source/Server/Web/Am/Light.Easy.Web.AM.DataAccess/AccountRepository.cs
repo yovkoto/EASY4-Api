@@ -13,6 +13,7 @@
     using System.Data;
     using Light.Easy.Domain.Common;
     using System;
+    using Light.Easy.Domain.Data.DTO;
 
     public class AccountRepository : EntityFrameworkReadWriteRepository<Account, DbContext>, IAccountRepository
     {
@@ -31,7 +32,7 @@
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
-                new SqlParameter("@status", SqlDbType.VarChar) { Value = model.StatusId == null ? (object)DBNull.Value : model.StatusId},
+                new SqlParameter("@status", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.StatusId)? (object)DBNull.Value : model.StatusId},
                 new SqlParameter("@region", SqlDbType.VarChar) { Value = model.Regions != null ? string.Join(Defaults.DefaultListSeparator, model.Regions) : (object)DBNull.Value },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },

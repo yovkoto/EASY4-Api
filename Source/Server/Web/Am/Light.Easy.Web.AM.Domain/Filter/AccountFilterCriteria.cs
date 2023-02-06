@@ -19,13 +19,6 @@
         [JsonIgnore]
         public IList<AccountFit> TempSet { get; set; }
 
-        public IEnumerable<AccountDTO> Accounts { get; set; }
-    }
-
-    public class AccountFit
-    {
-        public int Id { get; set; }
-
-        public string Void { get; set; }
+        public IEnumerable<AccountFilterResult> Accounts { get; set; }
     }
 }

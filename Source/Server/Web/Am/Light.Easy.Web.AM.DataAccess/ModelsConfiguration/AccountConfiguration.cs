@@ -29,11 +29,11 @@
 
             builder.Property(x => x.SfType).HasMaxLength(2);
 
-            builder.HasOne(x => x.Region)
+            builder.HasOne(x => x.RegionType)
                 .WithMany(x => x.Accounts)
                 .HasForeignKey(x => x.RegionId);
 
-            builder.HasOne(x => x.Status)
+            builder.HasOne(x => x.StatusType)
                 .WithMany(x => x.Accounts)
                 .HasForeignKey(x => x.StatusCode);
         }

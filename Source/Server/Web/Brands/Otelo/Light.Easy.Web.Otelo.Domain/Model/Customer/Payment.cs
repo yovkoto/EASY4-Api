@@ -16,7 +16,8 @@
         [JsonConverter(typeof(StringEnumConverter))]
         public EOteloPaymentType Type { get; set; }
 
-        public Easy.Domain.Shared.Models.PaymentDTO ToDTO() {
+        public Easy.Domain.Shared.Models.PaymentDTO ToDTO()
+        {
             Easy.Domain.Shared.Models.PaymentDTO p = new Easy.Domain.Shared.Models.PaymentDTO();
 
             //todo: tbd
