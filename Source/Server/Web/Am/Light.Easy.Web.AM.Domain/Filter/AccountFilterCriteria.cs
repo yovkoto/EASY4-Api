@@ -1,17 +1,26 @@
 ﻿namespace Light.Easy.Web.Am.Domain.Filter
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
-    using System.Text;
+    using System.Linq;
 
     public class AccountFilterCriteria : FilterCriteriaPagination
     {
         public string StatusId { get; set; }
 
-        public List<string> Regions { get; set; }
+        public string RegionId { get; set; }
+
+        public List<string> Regions
+        {
+            get
+            {
+                return string.IsNullOrEmpty(this.RegionId) ? null : this.RegionId.Split(Defaults.DefaultListSeparator[0]).ToList();
+            }
+        }
     }
 
     public class AccountFilterResponse : FilterResponse

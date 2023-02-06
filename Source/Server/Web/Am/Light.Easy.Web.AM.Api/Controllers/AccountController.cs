@@ -110,6 +110,17 @@
             null, null);
         }
 
+        [HttpGet("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Am(string id)
+        {
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            {
+                return await this.accountService.GetByKey(id);
+            },
+            null, null);
+        }
+
         [HttpPost]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Filter(AccountFilterCriteria model)
@@ -123,7 +134,7 @@
 
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        [Route("{void}/{status}")]
+        [Route("~/[controller]/{void}/status/{status}")]
         public async Task<IActionResult> Status(string @void, string status)
         {
             return await EasyWrapper<AccountStatusDTO>.RunAutoAsync<AccountStatusDTO, object>(async () =>
