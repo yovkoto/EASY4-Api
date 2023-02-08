@@ -263,7 +263,9 @@
             null, null);
         }
 
-        [HttpGet("{sessionId}/{needle?}")]
+        //[HttpGet("{sessionId}/{needle?}")]
+        [HttpGet]
+        [Route("~/[controller]/{sessionId}/{needle}/[action]")]
         [AllowAnonymous]
         public async Task<IActionResult> GetTargets(Guid sessionId, string needle)
         {

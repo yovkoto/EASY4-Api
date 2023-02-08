@@ -92,6 +92,8 @@
 
         public DateTime? PwChangedDate { get; set; }
 
+        public bool? IsSuperuser { get; set; }
+
         public int PwLifetime
         {
             get

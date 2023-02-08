@@ -465,6 +465,7 @@
             });
 
             res.SessionId = sess.Id;
+            res.IsSuperuser = user.IsSuperuser;
 
             return res;
         }
@@ -728,7 +729,7 @@
         }
 
         public async Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = null)
-        {
+        {         
             var session = await this.sessionService.GetByKey(sessionId);
 
             var requestUser = await this.mainRepository.Query()
