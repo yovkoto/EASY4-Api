@@ -706,12 +706,10 @@
             if (t != null)
             {
                 // we are looking for the tariff
-                // 2023-02-08 sm check without virtual settings (https://lightds.atlassian.net/browse/EO-2342)
-#if DEBUG
-                if (t.Key == tariff && Light.Easy.Domain.Common.Vodafone.VirtualService.AreEqual(tariff, key))
-#else
+                // 2023-02-08 sm (and disabled) check without virtual settings (https://lightds.atlassian.net/browse/EO-2342)
+                // if (t.Key == tariff && Light.Easy.Domain.Common.Vodafone.VirtualService.AreEqual(tariff, key))
+
                 if (t.Key == tariff && tariff == key)
-#endif
                     return t;
                 
                 if (t.Option != null)
@@ -796,7 +794,7 @@
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.8.3928.0")]
     [System.SerializableAttribute()]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    //[System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class FixedNetProductType : ProductType, IOsfOption, IOsfBandwidth
@@ -825,6 +823,7 @@
             this.bandwidthField.ItemsElementName = new ItemsChoiceType[] { ItemsChoiceType.Bandwidth };
             this.bandwidthField.Items = new object[1];
             this.bandwidthField.Items[0] = new BandwidthType() { 
+                Unit = bandwidth.Unit,
                 Upstream = new BandwidthTypeUpstream() { 
                     Min = bandwidth.UpMin,
                     Max = bandwidth.UpMax,
@@ -2297,7 +2296,7 @@
     /// <remarks/>
     [System.CodeDom.Compiler.GeneratedCodeAttribute("xsd", "4.8.3928.0")]
     [System.SerializableAttribute()]
-    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    //[System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.ComponentModel.DesignerCategoryAttribute("code")]
     [System.Xml.Serialization.XmlTypeAttribute(AnonymousType = true, Namespace = "http://vodafone.de/outputmgmt/eecc")]
     public partial class CableContractTypeTariff : CableProductType, IOsfProduct, IOsfBandwidth
