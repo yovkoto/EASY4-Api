@@ -1,0 +1,45 @@
+﻿namespace Light.Easy.Domain.Common.Utils
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Reflection;
+    using System.Linq;
+
+    public class PropertyMapper
+    {
+        public static void Apply<T>(T target, PropertyMapperModel data) where T : class
+        {
+            if (target == null)
+                return;
+
+            Type targetType = target.GetType();
+
+            IList<PropertyInfo> props = new List<PropertyInfo>(targetType.GetProperties());
+
+            foreach (var d in data.Properties)
+            {
+                var p = props.Where(x => x.Name.ToLower() == d.Key.ToLower()).FirstOrDefault();
+
+                if (p != null)
+                {
+                    string sValue = d.Value == null ? null : d.Value.ToString().Trim();
+
+                    if (p.PropertyType == typeof(Int32) || p.PropertyType == typeof(string))
+                    {
+                        p.SetValue(target,
+                                d.Value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                                null);
+                    }
+                }
+            }
+        }
+    }
+
+    public class PropertyMapperModel
+    {
+        public object Id { get; set; }
+
+        public Dictionary<string, object> Properties { get; set; }
+
+    }
+}
