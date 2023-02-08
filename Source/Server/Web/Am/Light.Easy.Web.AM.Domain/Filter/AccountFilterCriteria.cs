@@ -24,7 +24,7 @@
     }
 
     public class AccountFilterResponse : FilterResponse
-    { 
+    {
         [JsonIgnore]
         public IList<AccountFitLevel> TempSet { get; set; }
 
