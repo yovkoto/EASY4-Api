@@ -2,9 +2,8 @@
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.Base;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
+    using System.ComponentModel.DataAnnotations;
     using static Light.Easy.Shop.Domain.Types;
 
     public class Order : BaseEntityCreatedChanged<int>, IHasAddress
@@ -14,6 +13,9 @@
         public string Void { get; set; }
 
         public int StatusId { get; set; }
+
+        [MaxLength(16)]
+        public string VoidDelivery { get; set; }
 
         public OrderStatusType StatusType { get; set; }
 

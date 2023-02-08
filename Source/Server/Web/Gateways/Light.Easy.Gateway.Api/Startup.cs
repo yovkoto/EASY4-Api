@@ -11,6 +11,8 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Shop.Abstractions;
+    using Light.Easy.Shop.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -52,6 +54,8 @@
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
+                .AddScoped<IProductService, ProductService>()
+                .AddScoped<IOrderService, OrderService>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
 

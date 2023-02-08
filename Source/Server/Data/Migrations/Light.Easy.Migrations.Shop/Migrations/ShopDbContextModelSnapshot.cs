@@ -53,6 +53,10 @@ namespace Light.Easy.Migrations.Shop.Migrations
                     b.Property<string>("Void")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("VoidDelivery")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
                     b.Property<string>("Zip")
                         .HasColumnType("nvarchar(max)");
 
@@ -82,6 +86,9 @@ namespace Light.Easy.Migrations.Shop.Migrations
                     b.Property<int?>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<double>("TotalPrice")
+                        .HasColumnType("float");
+
                     b.HasKey("Id");
 
                     b.HasIndex("OrderId");
@@ -97,6 +104,25 @@ namespace Light.Easy.Migrations.Shop.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .UseIdentityColumn();
+
+                    b.Property<string>("ArticleId")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool?>("Available")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("Bookable")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CreditDebitId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
