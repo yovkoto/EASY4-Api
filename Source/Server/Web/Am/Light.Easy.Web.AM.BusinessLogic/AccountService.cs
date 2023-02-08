@@ -1,26 +1,21 @@
-﻿using Light.Easy.Domain.Common;
-using Light.Easy.Domain.Data.DTO;
-using Light.Easy.Domain.Services.Mapping;
-using Light.Easy.Domain.Shared.Error;
-using Light.Easy.Web.Am.Abstractions;
-using Light.Easy.Web.Am.DataAccess;
-using Light.Easy.Web.Am.Domain;
-using Light.Easy.Web.Am.Domain.DTO;
-using Light.Easy.Web.Am.Domain.Filter;
-using Light.Easy.Web.Am.Domain.Models;
-using Light.Easy.Web.AM.Abstractions;
-using Light.Easy.Web.AM.Domain.Filter;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using static Light.Easy.Domain.Common.Constants;
-
-namespace Light.Easy.Web.Am.BusinessLogic
+﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.Am.Domain.Models;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+
     public class AccountService : IAccountService
     {
         private readonly IAccountRepository mainRepository;

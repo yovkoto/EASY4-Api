@@ -5,8 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Data.DTO\Light.Easy.Domain.Data.DTO.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.DataAccess\Light.Easy.Domain.DataAccess.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Shop.Abstractions\Light.Easy.Shop.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Shop.DataAccess\Light.Easy.Shop.DataAccess.csproj" />
   </ItemGroup>
 
 </Project>

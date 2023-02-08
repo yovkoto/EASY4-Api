@@ -231,6 +231,14 @@
                 public static string DataMissmatch = "2x0000006";
                 public static string AddFailed = "2x0000007";
             }
+
+            public static class Shop
+            {
+                public static string KeyNotProvided = "8x0000001-400";
+                public static string OrderNotFound = "8x0000002-404";
+                public static string ProductNotFound = "8x0000003-404";
+            }
+
         }
 
         public static class Properties

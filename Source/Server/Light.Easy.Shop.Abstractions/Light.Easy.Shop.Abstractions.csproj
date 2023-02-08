@@ -5,4 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Essentials\Shop\Light.Easy.Shop.Domain\Light.Easy.Shop.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy.Domain.Abstractions\Light.Easy.Domain.Abstractions.csproj" />
+  </ItemGroup>
+
 </Project>
