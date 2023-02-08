@@ -14,6 +14,8 @@
 
         public IEnumerable<ListBase<Guid>> Roles { get; set; }
 
+        public IEnumerable<ListBase<string>> Regions { get; set; }
+
         public IEnumerable<ListBase<int>> Positions { get; set; }
 
         public IEnumerable<ListBase<int>> Statuses { get; set; }

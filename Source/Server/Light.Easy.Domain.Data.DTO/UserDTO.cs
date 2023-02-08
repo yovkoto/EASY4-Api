@@ -109,6 +109,7 @@
         [Required]
         public IEnumerable<string> Roles { get; set; }
 
+        [JsonIgnore]
         [NotMapped]
         public IEnumerable<RoleDTO> RoleDTOs { get; set; }
 

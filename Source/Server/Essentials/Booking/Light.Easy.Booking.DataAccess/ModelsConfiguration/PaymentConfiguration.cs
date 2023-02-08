@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<Payment> builder)
         {
-            builder.ToTable(nameof(Payment), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Payment), BookingDbContext.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

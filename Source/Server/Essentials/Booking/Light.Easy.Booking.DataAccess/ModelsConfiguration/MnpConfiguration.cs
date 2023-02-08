@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<Mnp> builder)
         {
-            builder.ToTable(nameof(Mnp), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(Mnp), BookingDbContext.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

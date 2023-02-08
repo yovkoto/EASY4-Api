@@ -56,9 +56,9 @@ namespace Light.Easy.Web.Am.Domain
 
         public string RegionId { get; set; }
 
-        public virtual AccountRegionType Region { get; set; }
+        public virtual AccountRegionType RegionType { get; set; }
 
-        public virtual AccountStatusType Status { get; set; }
+        public virtual AccountStatusType StatusType { get; set; }
 
         //public virtual AccountProperties Properties { get; set; }
     }

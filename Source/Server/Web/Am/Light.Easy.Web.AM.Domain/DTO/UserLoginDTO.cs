@@ -14,6 +14,8 @@
     {
         public DealerDTO Dealer { get; set; }
 
+        public bool? IsSuperuser { get; set; }
+
         public string GetVoid()
         {
             return VodafoneUsername.Parse(this.Username).Void;

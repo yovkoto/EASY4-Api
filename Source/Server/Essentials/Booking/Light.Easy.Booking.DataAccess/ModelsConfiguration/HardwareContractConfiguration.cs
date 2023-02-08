@@ -8,7 +8,7 @@
     {
         public void Configure(EntityTypeBuilder<HardwareContract> builder)
         {
-            builder.ToTable(nameof(HardwareContract), EntityBase.DefaultSchema);
+            builder.ToTable(nameof(HardwareContract), BookingDbContext.DefaultSchema);
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

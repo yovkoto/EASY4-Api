@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -109,12 +110,36 @@
             null, null);
         }
 
+        [HttpGet("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Am(string id)
+        {
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            {
+                return await this.accountService.GetByKey(id);
+            },
+            null, null);
+        }
+
         [HttpPost]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Filter(AccountFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
             {
                 return await this.accountService.Filter(model);
+            },
+            null, null);
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/status/{status}")]
+        public async Task<IActionResult> Status(string @void, string status)
+        {
+            return await EasyWrapper<AccountStatusDTO>.RunAutoAsync<AccountStatusDTO, object>(async () =>
+            {
+                return await this.accountService.PatchStatus(@void, status);
             },
             null, null);
         }

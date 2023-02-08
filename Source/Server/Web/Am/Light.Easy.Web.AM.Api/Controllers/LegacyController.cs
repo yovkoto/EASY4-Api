@@ -49,6 +49,8 @@
 
                 res.UserTypes = await this.userService.GetUserTypes();
 
+                res.Regions = await this.userService.GetRegions();
+
                 return res;
             },
             null, null);
@@ -70,6 +72,8 @@
                 res.Statuses = await this.userService.GetStatuses();
 
                 res.UserTypes = await this.userService.GetUserTypes();
+
+                res.Regions = await this.userService.GetRegions();
 
                 return res;
             },
