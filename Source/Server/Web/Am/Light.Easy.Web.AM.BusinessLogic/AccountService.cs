@@ -24,13 +24,16 @@ namespace Light.Easy.Web.Am.BusinessLogic
     public class AccountService : IAccountService
     {
         private readonly IAccountRepository mainRepository;
+        private readonly IAccountPropertiesRepository propertiesRepository;
         private readonly AmDbContext dbContext;
 
         public AccountService(IAccountRepository mainRepository,
+            IAccountPropertiesRepository propertiesRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
+            this.propertiesRepository = propertiesRepository;
         }
 
         public async Task<AccountDTO> Add(AccountDTO model)
@@ -176,6 +179,11 @@ namespace Light.Easy.Web.Am.BusinessLogic
             .Filter(model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
+        /// <summary>
+        /// will append the important data filed to the result of the fast procedure
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
         async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
@@ -201,6 +209,16 @@ namespace Light.Easy.Web.Am.BusinessLogic
                 });
 
             return model;
+        }
+
+        public async Task<AccountPropertiesDTO> PatchProperties(string id, AccountPropertiesDTO properties)
+        {
+            return null;
+        }
+
+        public async Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties)
+        {
+            return null;
         }
     }
 }

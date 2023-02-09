@@ -11,6 +11,8 @@ namespace Light.Easy.Web.Am.Abstractions
 {
     public interface IAccountRepository : IReadWriteRepository<Account>
     {
+        Task<Account> GetByVoid(string @void);
+
         Task<AccountProperties> GetProperties(string key);
 
         Task<AccountFilterResponse> Filter(AccountFilterCriteria model);

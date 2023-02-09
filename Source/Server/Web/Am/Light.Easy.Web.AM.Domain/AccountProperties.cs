@@ -9,7 +9,5 @@
     public class AccountProperties : AccountPropertiesDTO
     {
         public DateTime? BookManualDate { get; set; }
-
-        //public virtual Account Account { get; set; }
     }
 }
