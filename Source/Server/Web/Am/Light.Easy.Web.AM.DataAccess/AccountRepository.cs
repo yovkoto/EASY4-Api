@@ -27,6 +27,9 @@
                 .Where(x => x.Id == key)
                 .FirstOrDefaultAsync();
 
+        public async Task AddProperties(AccountProperties properties) => await ((AmDbContext)this.dbContext).AccountProperties
+                .AddAsync(properties);
+
         public async Task<AccountFilterResponse> Filter(AccountFilterCriteria model)
         {
             List<SqlParameter> par = new List<SqlParameter>()

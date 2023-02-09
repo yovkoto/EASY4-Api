@@ -154,9 +154,6 @@ namespace Light.Easy.Web.Am.BusinessLogic
 
         public async Task<bool> Exists(string key) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Void == key);
 
-        public async Task<AccountPropertiesDTO> GetProperties(string id) =>
-            MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
-
         public async Task<DealerDTO> GetDealer(string id)
         {
             var a = await this.GetByKey(id);
@@ -211,14 +208,18 @@ namespace Light.Easy.Web.Am.BusinessLogic
             return model;
         }
 
+        public async Task<AccountPropertiesDTO> GetProperties(string id) =>
+            MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
+
         public async Task<AccountPropertiesDTO> PatchProperties(string id, AccountPropertiesDTO properties)
         {
-            return null;
+            var p = await this.propertiesRepository.GetByKey(id);
+            MappingProfile.MapperInstance.Map<AccountPropertiesDTO, AccountProperties>(properties, p);
+            await this.propertiesRepository.Update(p);
+            return properties;
         }
 
         public async Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties)
-        {
-            return null;
-        }
+            => MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.propertiesRepository.Add(MappingProfile.MapperInstance.Map<AccountProperties>(properties)));
     }
 }

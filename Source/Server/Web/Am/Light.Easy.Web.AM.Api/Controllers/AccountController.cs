@@ -145,6 +145,18 @@
         }
 
 
+        [HttpGet]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/properties")]
+        public async Task<IActionResult> GetProperties(string @void)
+        {
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            {
+                return await this.accountService.GetProperties(@void);
+            },
+            null, null);
+        }
+
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{void}/properties")]

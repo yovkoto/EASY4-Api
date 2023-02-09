@@ -12,13 +12,20 @@ namespace Light.Easy.Web.Am.Abstractions
     public interface IAccountService : IReadWriteService<AccountDTO>
     {
         Task<AccountRmsResponse> CheckRms(string id);
+
         Task<bool> Exists(string key);
+
         Task<DealerDTO> GetDealer(string key);
+
         Task<int> GetAccountLevel(string targetVoid);
+
         IQueryable<Account> FilterByLevel(int level);
+
         Task<AccountFilterResponse> Filter(AccountFilterCriteria model);
 
         Task<AccountStatusDTO> PatchStatus(string id, string status);
+
+        Task<AccountPropertiesDTO> GetProperties(string id);
 
         Task<AccountPropertiesDTO> PatchProperties(string id, AccountPropertiesDTO properties);
 
