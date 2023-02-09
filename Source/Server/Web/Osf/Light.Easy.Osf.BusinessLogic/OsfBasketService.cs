@@ -163,6 +163,12 @@ namespace Light.Easy.Osf.BusinessLogic
                         this.AppendFromInstalled(ref product, this.customerData);
                 }
 
+                // 2023-02-09 sm => append services from epos https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2321
+                if (o.Id != Guid.Empty && o.ActivationType == EActivationType.updateContract)
+                {
+                    this.AppendFromEpos(ref product, model);
+                }
+
                 this.MapServices(product, this.customerData);
 
                 //if (o.ActivationType == EActivationType.multiSimBooking)
@@ -336,50 +342,6 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        //void SmartTechOneNumberCheck(ProductDTO product, CustomerResultModel crm, CsOrder order)
-        //{
-        //    if (crm == null || crm.ProductInventory == null)
-        //        return; //think of what will happen if they fail the check can not be made 
-
-        //    bool smartTechIsBooked = false;
-        //    bool serviceIsBooked = false;
-        //    ProductDTO searchCriteria = this.containerCache.Products.Where(x => x.FamilyId == 23).FirstOrDefault();
-        //    OptionDTO optionMultiSim = this.containerCache.Options.Where(x => x.Type == EServiceType.multisimBookingAlwaysAdd).FirstOrDefault();
-        //    //v.g. e.g -> despite the fact that we are loggedin with GSM1733622693 the tariff is booked by GSM1622613623
-        //    //so just check in general if it is even there
-        //    crm.ProductInventory.ForEach(x =>
-        //    {
-        //        x.products.ForEach(y =>
-        //        {
-        //            if (y.id != null && y.id.StartsWith(searchCriteria.Id))
-        //            {
-        //                smartTechIsBooked = true;
-        //            }
-
-        //            if (y.id != null && y.id.StartsWith(optionMultiSim.OsfKey))
-        //            {
-        //                serviceIsBooked = true;
-        //            }
-        //        });
-        //    });
-
-        //    order.DynamicObject = smartTechIsBooked;
-
-        //    if (!smartTechIsBooked)
-        //    {
-        //        if (!product.Options.Select(x => x.Id).ToList().Contains(optionMultiSim.Id))
-        //            product.Options.Add(optionMultiSim);
-        //    }
-        //    else
-        //    {
-        //        if (!serviceIsBooked)
-        //        {
-        //            if(!product.Options.Select(x=>x.Id).ToList().Contains(optionMultiSim.Id))
-        //                product.Options.Add(optionMultiSim);
-        //        }
-        //    }  
-        //}
-
         public bool NeedsInstalled(CsOrder order)
         {
             if (order.ActivationType == EActivationType.bookService
@@ -398,7 +360,8 @@ namespace Light.Easy.Osf.BusinessLogic
             return false;
         }
 
-        void AppendFromInstalled(ref ProductDTO product, CustomerResultModel crm)
+        void AppendFromInstalled(ref ProductDTO product, 
+            CustomerResultModel crm)
         {
             var current = crm.BrandId == BrandKeys.Dsl ? crm.GetCurrentProductDSL() : crm.GetCurrentProduct();
 
@@ -441,7 +404,9 @@ namespace Light.Easy.Osf.BusinessLogic
                     // https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1562 , https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-1563
                     if (second && !"KVFGSAIOHKaDV_4_2017;KVFGSAIOHKaDV_8_4034".Split(';').Contains(b.productSerialNumber))
                     {
-                        var thelist = this.containerCache.OptionMaps.Select(x => new { ProductKey = x.ProductKey, OptionKey = x.OptionKey.IndexOf("!") > 0 ? x.OptionKey.Substring(0, x.OptionKey.IndexOf("!")) : x.OptionKey }).ToList();
+                        var thelist = this.containerCache
+                            .OptionMaps.Select(x => new { ProductKey = x.ProductKey, OptionKey = x.OptionKey.IndexOf("!") > 0 ? x.OptionKey.Substring(0, x.OptionKey.IndexOf("!")) : x.OptionKey })
+                            .ToList();
 
                         if (
                             thelist.Where(x => x.ProductKey == productId && x.OptionKey == b.id).Count() == 0
@@ -454,6 +419,25 @@ namespace Light.Easy.Osf.BusinessLogic
                 if(first && second && third)
                     product.Options.Add(new OptionDTO() { Id = b.productOffering.id, OsfKey = b.productOffering.id });
             }
+        }
+
+        void AppendFromEpos(ref ProductDTO product,
+            CsProcess process)
+        {
+            try
+            {
+                if (process != null && process.Customer != null && process.Customer.Contracts != null)
+                {
+                    var p = process.Orders.Where(x => x.Id == Guid.Empty).FirstOrDefault();
+
+                    foreach (var o in p.Selection.Children[0].Children[0].Children)
+                    {
+                        if (!product.Options.Select(x => x.Id).Contains(o.Id))
+                            product.Options.Add(new OptionDTO() { Id = o.Id  });
+                    }
+                }
+            }
+            finally { }
         }
 
         string NormalizeVodafoneKey(string key)

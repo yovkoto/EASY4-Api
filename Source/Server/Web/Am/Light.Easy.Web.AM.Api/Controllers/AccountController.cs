@@ -164,6 +164,8 @@
         {
             return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
             {
+                if (model.Id == null)
+                    model.Id = @void;
                 return await this.accountService.PatchProperties(@void, model);
             },
             null, null);
@@ -176,6 +178,8 @@
         {
             return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
             {
+                if (model.Id == null)
+                    model.Id = @void;
                 return await this.accountService.PutProperties(@void, model);
             },
             null, null);
