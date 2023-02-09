@@ -237,6 +237,7 @@
                 public static string KeyNotProvided = "8x0000001-400";
                 public static string OrderNotFound = "8x0000002-404";
                 public static string ProductNotFound = "8x0000003-404";
+                public static string VoidNotProvided = "8x0000004-404";
             }
 
         }

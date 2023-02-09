@@ -1,6 +1,9 @@
 ﻿namespace Light.Easy.Shop.Abstractions
 {
-    public interface IProductService
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Shop.Domain.DTO;
+
+    public interface IProductService : IReadWriteService<ProductDTO>
     {
 
     }

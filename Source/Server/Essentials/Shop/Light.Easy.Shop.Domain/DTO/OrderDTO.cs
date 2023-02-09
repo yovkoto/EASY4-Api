@@ -8,6 +8,8 @@
     {
         public string Void { get; set; }
 
+        public int StatusId { get; set; }
+
         public Address Address { get; set; }
     }
 }

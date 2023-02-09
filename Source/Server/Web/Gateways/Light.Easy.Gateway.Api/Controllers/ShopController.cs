@@ -3,49 +3,100 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Shop.BusinessLogic;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Shop.Abstractions;
+    using Light.Easy.Shop.Domain.DTO;
+    using Light.Easy.Shop.Domain.RequestModels;
     using Microsoft.AspNetCore.Mvc;
-    using System;
+    using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
 
     [Route("[controller]/order")]
     public class ShopController : EasyBaseController
     {
+        private readonly ILogger<ShopController> logger;
+        private readonly IOrderService orderService;
+        private readonly IProductService productService;
+
+        public ShopController(ILogger<ShopController> logger,
+            IOrderService orderService,
+            IProductService productService)
+        {
+            this.logger = logger;
+            this.orderService = orderService;
+            this.productService = productService;
+        }
+
         [HttpGet("~/[controller]/products")]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
         public async Task<IActionResult> GetProducts()
         {
-            throw new NotImplementedException();
+            return await EasyWrapper<EasyList<Shop.Domain.DTO.ProductDTO>>.RunAutoAsync<EasyList<Shop.Domain.DTO.ProductDTO>, object>(async () =>
+            {
+                var products = await this.productService.Get();
+                return new EasyList<Shop.Domain.DTO.ProductDTO>
+                {
+                    Data = products
+                };
+            },
+            null, null);
         }
 
         [HttpGet("list")]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetOrders()
         {
-            throw new NotImplementedException();
+            return await EasyWrapper<EasyList<OrderDTO>>.RunAutoAsync<EasyList<OrderDTO>, object>(async () =>
+            {
+                var orders = await this.orderService.Get();
+                return new EasyList<OrderDTO>
+                {
+                    Data = orders
+                };
+            },
+            null, null);
         }
 
         [HttpGet("{_void}/list")]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
         public async Task<IActionResult> GetVoidOrders(string _void)
         {
-            throw new NotImplementedException();
+            return await EasyWrapper<EasyList<OrderDTO>>.RunAutoAsync<EasyList<OrderDTO>, object>(async () =>
+            {
+                var orders = await this.orderService.GetByVoid(_void);
+                return new EasyList<OrderDTO>
+                {
+                    Data = orders
+                };
+            },
+            null, null);
         }
 
         [HttpPost]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
-        public async Task<IActionResult> AddOrder()
+        public async Task<IActionResult> AddOrder([FromBody] OrderDTO model)
         {
-            throw new NotImplementedException();
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(async () =>
+            {
+                return await this.orderService.Add(model);
+            },
+            null, null);
         }
 
-        [HttpPatch("status")]
+        [HttpPatch("status/{id}")]
         [AuthorizeRoles(Roles.BackOffice)]
-        public async Task<IActionResult> ChangeOrderStatus()
+        public async Task<IActionResult> ChangeOrderStatus(int id, [FromBody] ChangeOrderStatusRequest request)
         {
-            throw new NotImplementedException();
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                await this.orderService.ChangeOrderStatus(id, request.StatusId);
+                return new VoidResponseDTO();
+            },
+            null, null);
         }
     }
 }

@@ -6,6 +6,7 @@
     using Light.Easy.Shop.DataAccess;
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.DTO;
+    using Light.Easy.Shop.Domain.Enums;
     using Microsoft.EntityFrameworkCore;
     using System.Collections.Generic;
     using System.Linq;
@@ -38,6 +39,14 @@
             return entities;
         }
 
+        public async Task ChangeOrderStatus(int id, OrderStatus statusId)
+        {
+            var order = await this.GetByKey(id);
+
+            order.StatusId = (int)statusId;
+            await this.Update(order);
+        }
+
         public async void Clear() => await this.mainRepository.Clear();
 
         public async Task<IEnumerable<OrderDTO>> Get()
@@ -68,6 +77,21 @@
             }
 
             return MappingProfile.MapperInstance.Map<OrderDTO>(order);
+        }
+
+        public async Task<IEnumerable<OrderDTO>> GetByVoid(string _void)
+        {
+            if (_void == null)
+            {
+                throw new EasyException(ErrorCodes.Shop.VoidNotProvided);
+            }
+
+            var orders = await this.mainRepository
+                .Query()
+                .Where(o => o.Void == _void)
+                .ToListAsync();
+
+            return MappingProfile.MapperInstance.Map<IEnumerable<OrderDTO>>(orders);
         }
 
         public async Task Remove(OrderDTO entity)
