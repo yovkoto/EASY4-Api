@@ -143,5 +143,30 @@
             },
             null, null);
         }
+
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/properties")]
+        public async Task<IActionResult> PatchProperties(string @void, [FromBody] AccountPropertiesDTO model)
+        {
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            {
+                return await this.accountService.PatchProperties(@void, model);
+            },
+            null, null);
+        }
+
+        [HttpPut]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/properties")]
+        public async Task<IActionResult> PutProperties(string @void, [FromBody] AccountPropertiesDTO model)
+        {
+            return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>
+            {
+                return await this.accountService.PutProperties(@void, model);
+            },
+            null, null);
+        }
     }
 }

@@ -50,5 +50,9 @@
 
             return res;
         }
+
+        public async Task<Account> GetByVoid(string @void) => await ((AmDbContext)this.dbContext).Account
+                .Where(x => x.Void == @void)
+                .FirstOrDefaultAsync();
     }
 }

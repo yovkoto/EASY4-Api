@@ -19,5 +19,9 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountFilterResponse> Filter(AccountFilterCriteria model);
 
         Task<AccountStatusDTO> PatchStatus(string id, string status);
+
+        Task<AccountPropertiesDTO> PatchProperties(string id, AccountPropertiesDTO properties);
+
+        Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties);
     }
 }

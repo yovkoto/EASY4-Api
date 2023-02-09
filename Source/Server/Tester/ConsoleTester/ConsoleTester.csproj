@@ -35,6 +35,7 @@
     <ProjectReference Include="..\..\Essentials\Connectivity\Light.Easy.Connectivity.Domain\Light.Easy.Connectivity.Domain.csproj" />
     <ProjectReference Include="..\..\Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj" />
     <ProjectReference Include="..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\..\Web\Am\Light.Easy.Web.AM.Domain\Light.Easy.Web.AM.Domain.csproj" />
     <ProjectReference Include="..\..\Web\Brands\Cable\Light.Easy.Cable.BusinessLogic\Light.Easy.Cable.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Web\Brands\Otelo\Light.Easy.Web.Otelo.BusinessLogic\Light.Easy.Web.Otelo.BusinessLogic.csproj" />
     <ProjectReference Include="..\..\Web\Epm\Light.Easy.Web.EPM.DataAccess\Light.Easy.Web.EPM.DataAccess.csproj" />

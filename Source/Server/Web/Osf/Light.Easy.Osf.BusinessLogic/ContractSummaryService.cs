@@ -1488,10 +1488,29 @@
                             DownMin = Math.Round(source.BandwidthDownMin, 2),
                             DownMax = Math.Round(source.BandwidthDownMax, 2),
                             DownAvg = Math.Round(source.BandwidthDownAvg, 2),
+                            Unit = ParseBandwidth(source.BandwidthUnit),
+                            ThrottleUnit = ParseBandwidth(source.ThrottleUnit)
                         });
                     }
                 }
             }
+        }
+
+        private BandwidthUnitType ParseBandwidth(string input)
+        {
+            if (!string.IsNullOrEmpty(input))
+            {
+                if (input.ToLower() == "mbit/s")
+                {
+                    return BandwidthUnitType.Mbits;
+                }
+                else if (input.ToLower() == "gbit/s")
+                {
+                    return BandwidthUnitType.Gbits;
+                }
+            }
+
+            return BandwidthUnitType.kbits;
         }
 
         private void ApplyFee(
