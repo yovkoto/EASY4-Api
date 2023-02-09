@@ -7,6 +7,7 @@
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.DTO;
     using Light.Easy.Shop.Domain.Enums;
+    using Light.Easy.Shop.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using System.Collections.Generic;
     using System.Linq;
@@ -48,6 +49,26 @@
         }
 
         public async void Clear() => await this.mainRepository.Clear();
+
+        public async Task<OrderFilterResponse> Filter(OrderFilterCriteria model)
+        {
+            var orderResponse = await this.mainRepository.Filter(model);
+            return await this.PrepareFilterData(orderResponse);
+        }
+
+        public async Task<OrderFilterResponse> PrepareFilterData(OrderFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            var orders = await this.mainRepository
+                .Query()
+                .AsNoTracking()
+                .Where(o => ids.Contains(o.Id))
+                .ToListAsync();
+
+            model.Orders = MappingProfile.MapperInstance.Map<List<OrderDTO>>(orders);
+            return model;
+        }
 
         public async Task<IEnumerable<OrderDTO>> Get()
         {

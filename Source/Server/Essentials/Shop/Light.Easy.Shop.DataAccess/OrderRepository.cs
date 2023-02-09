@@ -3,7 +3,14 @@
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.Domain;
+    using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Threading.Tasks;
+    using System;
+    using Light.Easy.Shop.Domain.Filter;
+    using System.Linq;
 
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, DbContext>, IOrderRepository
     {
@@ -12,5 +19,30 @@
         public OrderRepository(ShopDbContext dbContext) : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
+
+        public async Task<OrderFilterResponse> Filter(OrderFilterCriteria model)
+        {
+            var sort = model.GetSort();
+
+            List<SqlParameter> par = new List<SqlParameter>()
+            {
+                new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object) DBNull.Value : model.Needle },
+                new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
+                new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
+                new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
+                new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
+            };
+
+            OrderFilterResponse res = new OrderFilterResponse()
+            {
+                Paging = model.Paging
+            };
+
+            res.TempSet = await this.dbContext.SqlQueryAsync<OrderFit>("exec shop.sp_orderFilter @needle, @status, @start, @pageSize, @all output", par.ToArray());
+
+            res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
+
+            return res;
+        }
     }
 }

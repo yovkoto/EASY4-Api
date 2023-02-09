@@ -2,8 +2,11 @@
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Shop.Domain;
+    using Light.Easy.Shop.Domain.Filter;
+    using System.Threading.Tasks;
 
     public interface IOrderRepository : IReadWriteRepository<Order>
     {
+        Task<OrderFilterResponse> Filter(OrderFilterCriteria model);
     }
 }

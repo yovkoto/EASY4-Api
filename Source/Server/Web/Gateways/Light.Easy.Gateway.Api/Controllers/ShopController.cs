@@ -10,7 +10,9 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.Domain.DTO;
+    using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
@@ -83,6 +85,17 @@
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(async () =>
             {
                 return await this.orderService.Add(model);
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> FilterOrders(OrderFilterCriteria model)
+        {
+            return await EasyWrapper<OrderFilterResponse>.RunAutoAsync<OrderFilterResponse, object>(async () =>
+            {
+                return await this.orderService.Filter(model);
             },
             null, null);
         }
