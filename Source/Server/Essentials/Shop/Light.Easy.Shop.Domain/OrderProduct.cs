@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Shop.Domain
 {
     using Light.Easy.Domain.Data.Base;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class OrderProduct : BaseEntity<int>
     {
@@ -12,6 +9,8 @@
         public double Amount { get; set; }
 
         public double Price { get; set; }
+
+        public double TotalPrice { get; set; }
 
         public virtual Product Product { get; set; }
 

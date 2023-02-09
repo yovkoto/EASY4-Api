@@ -1,0 +1,131 @@
+﻿namespace Light.Easy.Shop.BusinessLogic
+{
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Shop.Abstractions;
+    using Light.Easy.Shop.DataAccess;
+    using Light.Easy.Shop.Domain;
+    using Light.Easy.Shop.Domain.DTO;
+    using Light.Easy.Shop.Domain.Enums;
+    using Microsoft.EntityFrameworkCore;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Constants;
+
+    public class OrderService : IOrderService
+    {
+        private readonly IOrderRepository mainRepository;
+        private readonly ShopDbContext dbContext;
+
+        public OrderService(IOrderRepository mainRepository,
+            ShopDbContext dbContext)
+        {
+            this.dbContext = dbContext;
+            this.mainRepository = mainRepository;
+        }
+
+        public async Task<OrderDTO> Add(OrderDTO entity)
+        {
+            var order = MappingProfile.MapperInstance.Map<Order>(entity);
+            await this.mainRepository.Add(order);
+            return MappingProfile.MapperInstance.Map<OrderDTO>(order);
+        }
+
+        public async Task<IEnumerable<OrderDTO>> AddRange(IEnumerable<OrderDTO> entities)
+        {
+            var orders = MappingProfile.MapperInstance.Map<IEnumerable<OrderDTO>, IEnumerable<Order>>(entities);
+            await this.mainRepository.AddRange(orders);
+            return entities;
+        }
+
+        public async Task ChangeOrderStatus(int id, OrderStatus statusId)
+        {
+            var order = await this.GetByKey(id);
+
+            order.StatusId = (int)statusId;
+            await this.Update(order);
+        }
+
+        public async void Clear() => await this.mainRepository.Clear();
+
+        public async Task<IEnumerable<OrderDTO>> Get()
+        {
+            var orders = await this.mainRepository.Get();
+            return MappingProfile.MapperInstance.Map<IEnumerable<Order>, IEnumerable<OrderDTO>>(orders);
+        }
+
+        public async Task<OrderDTO> GetByKey(params object[] keyValues)
+        {
+            if (keyValues == null || keyValues.Length == 0)
+            {
+                throw new EasyException(ErrorCodes.Shop.KeyNotProvided);
+            }
+
+            var all = keyValues
+                .Where(x => x != null && int.TryParse(x.ToString(), out _))
+                .Select(x => int.Parse(x.ToString()))
+                .ToList();
+
+            var order = await this.mainRepository
+                  .Query()
+                  .FirstOrDefaultAsync(x => all.Contains(x.Id));
+
+            if (order == null)
+            {
+                throw new EasyException(ErrorCodes.Shop.OrderNotFound);
+            }
+
+            return MappingProfile.MapperInstance.Map<OrderDTO>(order);
+        }
+
+        public async Task<IEnumerable<OrderDTO>> GetByVoid(string _void)
+        {
+            if (_void == null)
+            {
+                throw new EasyException(ErrorCodes.Shop.VoidNotProvided);
+            }
+
+            var orders = await this.mainRepository
+                .Query()
+                .Where(o => o.Void == _void)
+                .ToListAsync();
+
+            return MappingProfile.MapperInstance.Map<IEnumerable<OrderDTO>>(orders);
+        }
+
+        public async Task Remove(OrderDTO entity)
+        {
+            var order = MappingProfile.MapperInstance.Map<Order>(entity);
+            await this.mainRepository.Remove(order);
+        }
+
+        public async Task RemoveByKey(params object[] keyValues)
+        {
+            if (keyValues == null || keyValues.Length == 0)
+            {
+                throw new EasyException(ErrorCodes.Shop.KeyNotProvided);
+            }
+
+            var existing = await this.mainRepository.GetByKey(keyValues);
+
+            if (existing == null)
+            {
+                throw new EasyException(ErrorCodes.Shop.OrderNotFound);
+            }
+
+            await this.mainRepository.Remove(existing);
+        }
+
+        public async Task Update(OrderDTO entity)
+        {
+            if (await this.GetByKey(entity.Id) == null)
+            {
+                throw new EasyException(ErrorCodes.Shop.OrderNotFound);
+            }
+
+            var order = MappingProfile.MapperInstance.Map<Order>(entity);
+            await this.mainRepository.Update(order);
+        }
+    }
+}

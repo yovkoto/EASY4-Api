@@ -11,6 +11,9 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Shop.Abstractions;
+    using Light.Easy.Shop.BusinessLogic;
+    using Light.Easy.Shop.DataAccess;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -37,7 +40,7 @@
             services
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
-                .AddScoped<IOrderRepository, OrderRepository>()
+                .AddScoped<Booking.DataAccess.Abstractions.IOrderRepository, Booking.DataAccess.OrderRepository>()
                 .AddScoped<IContractRepository, ContractRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
@@ -52,6 +55,10 @@
                 .AddScoped<IBridgeApiService, BridgeApiService>()
                 .AddScoped<IBrandApiService, BrandApiService>()
                 .AddScoped<IBridgeService, BridgeService>()
+                .AddScoped<IProductService, ProductService>()
+                .AddScoped<IOrderService, OrderService>()
+                .AddScoped<IProductRepository, ProductRepository>()
+                .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
 

@@ -272,13 +272,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Gateway.Domain",
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shop", "Shop", "{A1148E49-F65D-4E78-B447-F93D6E1961E5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Shop.DataAccess", "Essentials\Shop\Light.Easy.Shop.DataAccess\Light.Easy.Shop.DataAccess.csproj", "{AA73D0A8-1B0C-439E-A053-F8005987E89F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Shop.DataAccess", "Essentials\Shop\Light.Easy.Shop.DataAccess\Light.Easy.Shop.DataAccess.csproj", "{AA73D0A8-1B0C-439E-A053-F8005987E89F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Shop.Domain", "Essentials\Shop\Light.Easy.Shop.Domain\Light.Easy.Shop.Domain.csproj", "{05C016AE-BF0E-467F-9A42-7C3A37B82C9C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Shop.Domain", "Essentials\Shop\Light.Easy.Shop.Domain\Light.Easy.Shop.Domain.csproj", "{05C016AE-BF0E-467F-9A42-7C3A37B82C9C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Shop.BusinessLogic", "Essentials\Shop\Light.Easy.Shop.BusinessLogic\Light.Easy.Shop.BusinessLogic.csproj", "{F245193C-CB1E-4DFA-B48D-10CBE34202DB}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Shop.BusinessLogic", "Essentials\Shop\Light.Easy.Shop.BusinessLogic\Light.Easy.Shop.BusinessLogic.csproj", "{F245193C-CB1E-4DFA-B48D-10CBE34202DB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Shop", "Data\Migrations\Light.Easy.Migrations.Shop\Light.Easy.Migrations.Shop.csproj", "{A61813A1-354B-44CA-9202-7EF940A76D97}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Shop", "Data\Migrations\Light.Easy.Migrations.Shop\Light.Easy.Migrations.Shop.csproj", "{A61813A1-354B-44CA-9202-7EF940A76D97}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Shop.Abstractions", "Light.Easy.Shop.Abstractions\Light.Easy.Shop.Abstractions.csproj", "{551BC2A5-480A-43BB-AC2E-D95951EF3B75}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -686,6 +688,10 @@ Global
 		{A61813A1-354B-44CA-9202-7EF940A76D97}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A61813A1-354B-44CA-9202-7EF940A76D97}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A61813A1-354B-44CA-9202-7EF940A76D97}.Release|Any CPU.Build.0 = Release|Any CPU
+		{551BC2A5-480A-43BB-AC2E-D95951EF3B75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{551BC2A5-480A-43BB-AC2E-D95951EF3B75}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{551BC2A5-480A-43BB-AC2E-D95951EF3B75}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{551BC2A5-480A-43BB-AC2E-D95951EF3B75}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -802,6 +808,7 @@ Global
 		{05C016AE-BF0E-467F-9A42-7C3A37B82C9C} = {A1148E49-F65D-4E78-B447-F93D6E1961E5}
 		{F245193C-CB1E-4DFA-B48D-10CBE34202DB} = {A1148E49-F65D-4E78-B447-F93D6E1961E5}
 		{A61813A1-354B-44CA-9202-7EF940A76D97} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
+		{551BC2A5-480A-43BB-AC2E-D95951EF3B75} = {A1148E49-F65D-4E78-B447-F93D6E1961E5}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
