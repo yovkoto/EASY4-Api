@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Shop.BusinessLogic
 {
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -31,6 +32,8 @@
             return MappingProfile.MapperInstance.Map<ProductDTO>(product);
         }
 
+        public Task<Domain.DTO.ProductDTO> Add(Domain.DTO.ProductDTO entity) => throw new System.NotImplementedException();
+
         public async Task<IEnumerable<ProductDTO>> AddRange(IEnumerable<ProductDTO> entities)
         {
             var products = MappingProfile.MapperInstance.Map<IEnumerable<ProductDTO>, IEnumerable<Product>>(entities);
@@ -38,6 +41,7 @@
             return entities;
         }
 
+        public Task<IEnumerable<Domain.DTO.ProductDTO>> AddRange(IEnumerable<Domain.DTO.ProductDTO> entities) => throw new System.NotImplementedException();
         public async void Clear() => await this.mainRepository.Clear();
 
         public async Task<IEnumerable<ProductDTO>> Get()
@@ -76,6 +80,8 @@
             await this.mainRepository.Remove(product);
         }
 
+        public Task Remove(Domain.DTO.ProductDTO entity) => throw new System.NotImplementedException();
+
         public async Task RemoveByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
@@ -103,5 +109,9 @@
             var product = MappingProfile.MapperInstance.Map<Product>(entity);
             await this.mainRepository.Update(product);
         }
+
+        public Task Update(Domain.DTO.ProductDTO entity) => throw new System.NotImplementedException();
+        Task<IEnumerable<Domain.DTO.ProductDTO>> IReadService<Domain.DTO.ProductDTO>.Get() => throw new System.NotImplementedException();
+        Task<Domain.DTO.ProductDTO> IReadService<Domain.DTO.ProductDTO>.GetByKey(params object[] keyValues) => throw new System.NotImplementedException();
     }
 }
