@@ -39,6 +39,8 @@
 
         static void Main(string[] args)
         {
+            (new Pdf()).Run();
+
             System.Diagnostics.Trace.WriteLine(EContractSummaryCustomerType.VKD.ToString());
 
             Program.configuration = new ConfigurationBuilder()
