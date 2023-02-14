@@ -9,10 +9,10 @@
         public AutoMapperProfile()
         {
             this.CreateMap<Order, OrderDTO>()
-                .ForMember(d => d.Address.Zip, src => src.MapFrom(o => o.Zip))
-                .ForMember(d => d.Address.City, src => src.MapFrom(o => o.City))
-                .ForMember(d => d.Address.Street, src => src.MapFrom(o => o.Street))
-                .ForMember(d => d.Address.Nr, src => src.MapFrom(o => o.Nr));
+                .ForPath(d => d.Address.Zip, src => src.MapFrom(o => o.Zip))
+                .ForPath(d => d.Address.City, src => src.MapFrom(o => o.City))
+                .ForPath(d => d.Address.Street, src => src.MapFrom(o => o.Street))
+                .ForPath(d => d.Address.Nr, src => src.MapFrom(o => o.Nr));
 
             this.CreateMap<OrderDTO, Order>()
                 .ForMember(d => d.Zip, src => src.MapFrom(o => o.Address.Zip))

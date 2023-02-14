@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Shop.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Shop.Abstractions;
@@ -90,6 +92,7 @@
 
             var order = await this.mainRepository
                   .Query()
+                  .AsNoTracking()
                   .FirstOrDefaultAsync(x => all.Contains(x.Id));
 
             if (order == null)
@@ -140,13 +143,15 @@
 
         public async Task Update(OrderDTO entity)
         {
-            if (await this.GetByKey(entity.Id) == null)
+            var originalOrder = await this.GetByKey(entity.Id);
+            if (originalOrder == null)
             {
                 throw new EasyException(ErrorCodes.Shop.OrderNotFound);
             }
 
             var order = MappingProfile.MapperInstance.Map<Order>(entity);
-            await this.mainRepository.Update(order);
+            //await this.mainRepository.Update(order);
+            await this.mainRepository.Update(MappingProfile.MapperInstance.Map<Order>(originalOrder), order, typeof(OrderDTO));
         }
     }
 }
