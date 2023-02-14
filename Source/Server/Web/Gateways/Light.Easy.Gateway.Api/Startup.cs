@@ -39,6 +39,7 @@
 
             services
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
+                .AddSqlServerDb<ShopDbContext, ShopDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<Booking.DataAccess.Abstractions.IOrderRepository, Booking.DataAccess.OrderRepository>()
                 .AddScoped<IContractRepository, ContractRepository>()
@@ -58,8 +59,8 @@
                 .AddScoped<IProductService, ProductService>()
                 .AddScoped<IOrderService, OrderService>()
                 .AddScoped<IProductRepository, ProductRepository>()
-                .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
+                .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
