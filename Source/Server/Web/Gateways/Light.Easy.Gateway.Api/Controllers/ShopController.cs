@@ -35,7 +35,7 @@
         }
 
         [HttpGet("~/[controller]/products")]
-        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
+        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
         public async Task<IActionResult> GetProducts()
         {
             return await EasyWrapper<EasyList<Shop.Domain.DTO.ProductDTO>>.RunAutoAsync<EasyList<Shop.Domain.DTO.ProductDTO>, object>(async () =>
