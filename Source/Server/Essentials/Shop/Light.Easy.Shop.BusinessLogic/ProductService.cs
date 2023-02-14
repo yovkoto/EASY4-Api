@@ -43,14 +43,22 @@
 
         public Task<IEnumerable<Domain.DTO.ProductDTO>> AddRange(IEnumerable<Domain.DTO.ProductDTO> entities) => throw new System.NotImplementedException();
         public async void Clear() => await this.mainRepository.Clear();
-
-        public async Task<IEnumerable<ProductDTO>> Get()
+        public async Task<IEnumerable<Domain.DTO.ProductDTO>> Get()
         {
             var products = await this.mainRepository.Get();
-            return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<ProductDTO>>(products);
+            var res = products.Select(x => new Domain.DTO.ProductDTO { Id = x.Id, Name = x.Name });
+            return res;
+           // return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<Domain.DTO.ProductDTO>>(products);
+           // return test;
         }
 
-        public async Task<ProductDTO> GetByKey(params object[] keyValues)
+        //public async Task<IEnumerable<Domain.DTO.ProductDTO>> Get()
+        //{
+        //    var products = await this.mainRepository.Get();
+        //    return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<Domain.DTO.ProductDTO>>(products);
+        //}
+
+        public async Task<Domain.DTO.ProductDTO> GetByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
             {
@@ -71,7 +79,7 @@
                 throw new EasyException(ErrorCodes.Shop.ProductNotFound);
             }
 
-            return MappingProfile.MapperInstance.Map<ProductDTO>(product);
+            return MappingProfile.MapperInstance.Map<Domain.DTO.ProductDTO>(product);
         }
 
         public async Task Remove(ProductDTO entity)
@@ -111,7 +119,7 @@
         }
 
         public Task Update(Domain.DTO.ProductDTO entity) => throw new System.NotImplementedException();
-        Task<IEnumerable<Domain.DTO.ProductDTO>> IReadService<Domain.DTO.ProductDTO>.Get() => throw new System.NotImplementedException();
+        //Task<IEnumerable<Domain.DTO.ProductDTO>> IReadService<Domain.DTO.ProductDTO>.Get() => throw new System.NotImplementedException();
         Task<Domain.DTO.ProductDTO> IReadService<Domain.DTO.ProductDTO>.GetByKey(params object[] keyValues) => throw new System.NotImplementedException();
     }
 }
