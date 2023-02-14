@@ -39,6 +39,7 @@
 
             services
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
+                .AddSqlServerDb<ShopDbContext, ShopDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()
                 .AddScoped<Booking.DataAccess.Abstractions.IOrderRepository, Booking.DataAccess.OrderRepository>()
                 .AddScoped<IContractRepository, ContractRepository>()
