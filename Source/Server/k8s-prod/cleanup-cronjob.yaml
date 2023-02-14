@@ -129,7 +129,7 @@ data:
     apt update
     apt install python3 pip curl -y
     # apt install nodejs npm -y ## not used anymore
-    pip install -U elasticsearch-curator
+    pip install -U elasticsearch-curator click
 
     export PATH=/root/.local/bin:$PATH
 
