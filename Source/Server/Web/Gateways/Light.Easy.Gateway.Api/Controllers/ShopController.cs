@@ -12,7 +12,6 @@
     using Light.Easy.Shop.Domain.DTO;
     using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
-    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -90,7 +89,7 @@
             null, null);
         }
 
-        [HttpPost]
+        [HttpPost("filter")]
         [Authorize]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> FilterOrders(OrderFilterCriteria model)
