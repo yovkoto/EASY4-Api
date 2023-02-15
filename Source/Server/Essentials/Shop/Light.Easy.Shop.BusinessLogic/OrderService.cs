@@ -113,6 +113,7 @@
             var orders = await this.mainRepository
                 .Query()
                 .Where(o => o.Void == _void)
+                .Include(o=>o.StatusType)
                 .ToListAsync();
 
             return MappingProfile.MapperInstance.Map<IEnumerable<ShopOrderDTO>>(orders);
