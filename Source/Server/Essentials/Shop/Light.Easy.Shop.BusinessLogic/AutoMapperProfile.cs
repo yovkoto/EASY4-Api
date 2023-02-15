@@ -3,6 +3,7 @@
     using AutoMapper;
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.DTO;
+    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {
@@ -12,7 +13,8 @@
                 .ForPath(d => d.Address.Zip, src => src.MapFrom(o => o.Zip))
                 .ForPath(d => d.Address.City, src => src.MapFrom(o => o.City))
                 .ForPath(d => d.Address.Street, src => src.MapFrom(o => o.Street))
-                .ForPath(d => d.Address.Nr, src => src.MapFrom(o => o.Nr));
+                .ForPath(d => d.Address.Nr, src => src.MapFrom(o => o.Nr))
+                .ForMember(d => d.Products, src => src.MapFrom(o => o.Products.Select(p => p.Product)));
 
             this.CreateMap<OrderDTO, Order>()
                 .ForMember(d => d.Zip, src => src.MapFrom(o => o.Address.Zip))

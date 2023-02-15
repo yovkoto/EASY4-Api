@@ -48,6 +48,17 @@
             null, null);
         }
 
+        [HttpGet("{id}")]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> GetOrder(int id)
+        {
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(async () =>
+            {
+                return await this.orderService.GetByKey(id);
+            },
+            null, null);
+        }
+
         [HttpGet("list")]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetOrders()
