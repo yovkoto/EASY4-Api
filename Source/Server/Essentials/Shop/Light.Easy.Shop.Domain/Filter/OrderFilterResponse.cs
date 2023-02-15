@@ -9,6 +9,6 @@
     {
         [JsonIgnore]
         public IList<OrderFit> TempSet { get; set; }
-        public List<OrderDTO> Orders { get; set; }
+        public List<ShopOrderDTO> Orders { get; set; }
     }
 }

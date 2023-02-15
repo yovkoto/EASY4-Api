@@ -7,9 +7,9 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
-    public interface IOrderService : IReadWriteService<OrderDTO>
+    public interface IOrderService : IReadWriteService<ShopOrderDTO>
     {
-        Task<IEnumerable<OrderDTO>> GetByVoid(string _void);
+        Task<IEnumerable<ShopOrderDTO>> GetByVoid(string _void);
         Task ChangeOrderStatus(int id, OrderStatus statusId);
         Task<OrderFilterResponse> Filter(OrderFilterCriteria model);
         Task<OrderFilterResponse> PrepareFilterData(OrderFilterResponse model);

@@ -37,10 +37,10 @@
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
         public async Task<IActionResult> GetProducts()
         {
-            return await EasyWrapper<EasyList<Shop.Domain.DTO.ProductDTO>>.RunAutoAsync<EasyList<Shop.Domain.DTO.ProductDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<Shop.Domain.DTO.ShopProductDTO>>.RunAutoAsync<EasyList<Shop.Domain.DTO.ShopProductDTO>, object>(async () =>
             {
                 var products = await this.productService.Get();
-                return new EasyList<Shop.Domain.DTO.ProductDTO>
+                return new EasyList<Shop.Domain.DTO.ShopProductDTO>
                 {
                     Data = products
                 };
@@ -52,7 +52,7 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetOrder(int id)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(async () =>
+            return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
             {
                 return await this.orderService.GetByKey(id);
             },
@@ -63,10 +63,10 @@
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetOrders()
         {
-            return await EasyWrapper<EasyList<OrderDTO>>.RunAutoAsync<EasyList<OrderDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>
             {
                 var orders = await this.orderService.Get();
-                return new EasyList<OrderDTO>
+                return new EasyList<ShopOrderDTO>
                 {
                     Data = orders
                 };
@@ -75,13 +75,13 @@
         }
 
         [HttpGet("{_void}/list")]
-        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
+        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
         public async Task<IActionResult> GetVoidOrders(string _void)
         {
-            return await EasyWrapper<EasyList<OrderDTO>>.RunAutoAsync<EasyList<OrderDTO>, object>(async () =>
+            return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>
             {
                 var orders = await this.orderService.GetByVoid(_void);
-                return new EasyList<OrderDTO>
+                return new EasyList<ShopOrderDTO>
                 {
                     Data = orders
                 };
@@ -91,9 +91,9 @@
 
         [HttpPost]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
-        public async Task<IActionResult> AddOrder([FromBody] OrderDTO model)
+        public async Task<IActionResult> AddOrder([FromBody] ShopOrderDTO model)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(async () =>
+            return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
             {
                 return await this.orderService.Add(model);
             },

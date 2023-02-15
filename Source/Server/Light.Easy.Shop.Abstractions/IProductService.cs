@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Shop.Domain.DTO;
 
-    public interface IProductService : IReadWriteService<ProductDTO>
+    public interface IProductService : IReadWriteService<ShopProductDTO>
     {
 
     }

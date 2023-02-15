@@ -9,21 +9,21 @@
     {
         public AutoMapperProfile()
         {
-            this.CreateMap<Order, OrderDTO>()
+            this.CreateMap<Order, ShopOrderDTO>()
                 .ForPath(d => d.Address.Zip, src => src.MapFrom(o => o.Zip))
                 .ForPath(d => d.Address.City, src => src.MapFrom(o => o.City))
                 .ForPath(d => d.Address.Street, src => src.MapFrom(o => o.Street))
                 .ForPath(d => d.Address.Nr, src => src.MapFrom(o => o.Nr))
                 .ForMember(d => d.Products, src => src.MapFrom(o => o.Products.Select(p => p.Product)));
 
-            this.CreateMap<OrderDTO, Order>()
+            this.CreateMap<ShopOrderDTO, Order>()
                 .ForMember(d => d.Zip, src => src.MapFrom(o => o.Address.Zip))
                 .ForMember(d => d.City, src => src.MapFrom(o => o.Address.City))
                 .ForMember(d => d.Street, src => src.MapFrom(o => o.Address.Street))
                 .ForMember(d => d.Nr, src => src.MapFrom(o => o.Address.Nr));
 
-            this.CreateMap<Product, ProductDTO>();
-            this.CreateMap<ProductDTO, Product>();
+            this.CreateMap<Product, ShopProductDTO>();
+            this.CreateMap<ShopProductDTO, Product>();
         }
     }
 }

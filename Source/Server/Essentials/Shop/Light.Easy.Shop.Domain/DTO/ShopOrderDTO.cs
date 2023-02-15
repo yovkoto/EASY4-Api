@@ -7,7 +7,7 @@
     using System.Collections.Generic;
     using System.Linq;
 
-    public class OrderDTO : BaseModelSessionContext<int>, IContainsError, IHasVoid
+    public class ShopOrderDTO : BaseModelSessionContext<int>, IContainsError, IHasVoid
     {
         public string Void { get; set; }
 
@@ -19,6 +19,6 @@
 
         public Address Address { get; set; }
 
-        public IEnumerable<ProductDTO> Products { get; set; }
+        public IEnumerable<ShopProductDTO> Products { get; set; }
     }
 }

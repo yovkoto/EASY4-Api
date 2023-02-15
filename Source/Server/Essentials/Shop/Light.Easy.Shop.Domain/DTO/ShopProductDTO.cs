@@ -2,7 +2,7 @@
 {
     using Light.Easy.Domain.Shared.Models.Base;
 
-    public class ProductDTO : BaseModel<int>
+    public class ShopProductDTO : BaseModel<int>
     {
 
     }

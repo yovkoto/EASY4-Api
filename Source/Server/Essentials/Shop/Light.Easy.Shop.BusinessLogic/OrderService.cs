@@ -26,16 +26,16 @@
             this.mainRepository = mainRepository;
         }
 
-        public async Task<OrderDTO> Add(OrderDTO entity)
+        public async Task<ShopOrderDTO> Add(ShopOrderDTO entity)
         {
             var order = MappingProfile.MapperInstance.Map<Order>(entity);
             await this.mainRepository.Add(order);
-            return MappingProfile.MapperInstance.Map<OrderDTO>(order);
+            return MappingProfile.MapperInstance.Map<ShopOrderDTO>(order);
         }
 
-        public async Task<IEnumerable<OrderDTO>> AddRange(IEnumerable<OrderDTO> entities)
+        public async Task<IEnumerable<ShopOrderDTO>> AddRange(IEnumerable<ShopOrderDTO> entities)
         {
-            var orders = MappingProfile.MapperInstance.Map<IEnumerable<OrderDTO>, IEnumerable<Order>>(entities);
+            var orders = MappingProfile.MapperInstance.Map<IEnumerable<ShopOrderDTO>, IEnumerable<Order>>(entities);
             await this.mainRepository.AddRange(orders);
             return entities;
         }
@@ -66,17 +66,17 @@
                 .Where(o => ids.Contains(o.Id))
                 .ToListAsync();
 
-            model.Orders = MappingProfile.MapperInstance.Map<List<OrderDTO>>(orders);
+            model.Orders = MappingProfile.MapperInstance.Map<List<ShopOrderDTO>>(orders);
             return model;
         }
 
-        public async Task<IEnumerable<OrderDTO>> Get()
+        public async Task<IEnumerable<ShopOrderDTO>> Get()
         {
             var orders = await this.mainRepository.Get();
-            return MappingProfile.MapperInstance.Map<IEnumerable<Order>, IEnumerable<OrderDTO>>(orders);
+            return MappingProfile.MapperInstance.Map<IEnumerable<Order>, IEnumerable<ShopOrderDTO>>(orders);
         }
 
-        public async Task<OrderDTO> GetByKey(params object[] keyValues)
+        public async Task<ShopOrderDTO> GetByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
             {
@@ -100,10 +100,10 @@
                 throw new EasyException(ErrorCodes.Shop.OrderNotFound);
             }
 
-            return MappingProfile.MapperInstance.Map<OrderDTO>(order);
+            return MappingProfile.MapperInstance.Map<ShopOrderDTO>(order);
         }
 
-        public async Task<IEnumerable<OrderDTO>> GetByVoid(string _void)
+        public async Task<IEnumerable<ShopOrderDTO>> GetByVoid(string _void)
         {
             if (_void == null)
             {
@@ -115,10 +115,10 @@
                 .Where(o => o.Void == _void)
                 .ToListAsync();
 
-            return MappingProfile.MapperInstance.Map<IEnumerable<OrderDTO>>(orders);
+            return MappingProfile.MapperInstance.Map<IEnumerable<ShopOrderDTO>>(orders);
         }
 
-        public async Task Remove(OrderDTO entity)
+        public async Task Remove(ShopOrderDTO entity)
         {
             var order = MappingProfile.MapperInstance.Map<Order>(entity);
             await this.mainRepository.Remove(order);
@@ -141,7 +141,7 @@
             await this.mainRepository.Remove(existing);
         }
 
-        public async Task Update(OrderDTO entity)
+        public async Task Update(ShopOrderDTO entity)
         {
             var originalOrder = await this.GetByKey(entity.Id);
             if (originalOrder == null)
@@ -151,7 +151,7 @@
 
             var order = MappingProfile.MapperInstance.Map<Order>(entity);
 
-            await this.mainRepository.Update(MappingProfile.MapperInstance.Map<Order>(originalOrder), order, typeof(OrderDTO));
+            await this.mainRepository.Update(MappingProfile.MapperInstance.Map<Order>(originalOrder), order, typeof(ShopOrderDTO));
         }
     }
 }
