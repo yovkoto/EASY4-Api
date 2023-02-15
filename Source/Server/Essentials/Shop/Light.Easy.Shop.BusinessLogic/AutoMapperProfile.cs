@@ -13,6 +13,7 @@
                 .ForPath(d => d.Address.City, src => src.MapFrom(o => o.City))
                 .ForPath(d => d.Address.Street, src => src.MapFrom(o => o.Street))
                 .ForPath(d => d.Address.Nr, src => src.MapFrom(o => o.Nr))
+                .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))
                 .ForMember(d => d.Products, src => src.MapFrom(o => o.Products));
 
             this.CreateMap<ShopOrderDTO, Order>()
