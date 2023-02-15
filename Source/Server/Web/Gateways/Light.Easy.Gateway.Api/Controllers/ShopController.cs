@@ -12,6 +12,7 @@
     using Light.Easy.Shop.Domain.DTO;
     using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -34,7 +35,7 @@
         }
 
         [HttpGet("~/[controller]/products")]
-        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
         public async Task<IActionResult> GetProducts()
         {
             return await EasyWrapper<EasyList<Shop.Domain.DTO.ProductDTO>>.RunAutoAsync<EasyList<Shop.Domain.DTO.ProductDTO>, object>(async () =>
@@ -44,17 +45,6 @@
                 {
                     Data = products
                 };
-            },
-            null, null);
-        }
-
-        [HttpGet("{id}")]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> GetOrder(int id)
-        {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, object>(async () =>
-            {
-                return await this.orderService.GetByKey(id);
             },
             null, null);
         }
@@ -100,7 +90,7 @@
             null, null);
         }
 
-        [HttpPost("filter")]
+        [HttpPost]
         [Authorize]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> FilterOrders(OrderFilterCriteria model)

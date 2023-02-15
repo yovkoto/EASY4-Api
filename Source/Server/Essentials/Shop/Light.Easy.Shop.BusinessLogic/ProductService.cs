@@ -43,20 +43,20 @@
 
         public Task<IEnumerable<Domain.DTO.ProductDTO>> AddRange(IEnumerable<Domain.DTO.ProductDTO> entities) => throw new System.NotImplementedException();
         public async void Clear() => await this.mainRepository.Clear();
+        // public async Task<IEnumerable<Domain.DTO.ProductDTO>> Get()
+        // {
+        //   var products = await this.mainRepository.Get();
+        //   var res = products.Select(x => new Domain.DTO.ProductDTO { Id = x.Id, Name = x.Name });
+        //    return res;
+        // return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<Domain.DTO.ProductDTO>>(products);
+        // return test;
+        // }
+
         public async Task<IEnumerable<Domain.DTO.ProductDTO>> Get()
         {
             var products = await this.mainRepository.Get();
-            var res = products.Select(x => new Domain.DTO.ProductDTO { Id = x.Id, Name = x.Name });
-            return res;
-           // return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<Domain.DTO.ProductDTO>>(products);
-           // return test;
+            return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<Domain.DTO.ProductDTO>>(products);
         }
-
-        //public async Task<IEnumerable<Domain.DTO.ProductDTO>> Get()
-        //{
-        //    var products = await this.mainRepository.Get();
-        //    return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<Domain.DTO.ProductDTO>>(products);
-        //}
 
         public async Task<Domain.DTO.ProductDTO> GetByKey(params object[] keyValues)
         {
