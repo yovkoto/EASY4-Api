@@ -5,6 +5,7 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
     using static Light.Easy.Shop.Domain.Types;
 
     public class Order : BaseEntityCreatedChanged<int>, IHasAddress
@@ -17,9 +18,10 @@
 
         public int StatusId { get; set; }
 
-        public int ProductsCount => this.Products.Count;
+        public int ProductsCount => this.Products == null ? 0 : this.Products.Count;
 
-        public DateTime OrderDate { get; set; }
+        [NotMapped]
+        public DateTime OrderDate { get { return this.Created; } }
 
         [MaxLength(16)]
         public string VoidDelivery { get; set; }

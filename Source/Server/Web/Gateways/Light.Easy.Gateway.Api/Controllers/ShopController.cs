@@ -76,7 +76,7 @@
 
         [HttpGet("{_void}/list")]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
-        public async Task<IActionResult> GetVoidOrders(string _void)
+        public async Task<IActionResult> GetVoidOrders(string _void)    
         {
             return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>
             {
