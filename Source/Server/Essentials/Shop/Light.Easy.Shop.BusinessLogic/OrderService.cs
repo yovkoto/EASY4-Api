@@ -112,6 +112,9 @@
 
             var orders = await this.mainRepository
                 .Query()
+                .AsNoTracking()
+                  .Include(o => o.Products)
+                    .ThenInclude(p => p.Product)
                 .Where(o => o.Void == _void)
                 .ToListAsync();
 
