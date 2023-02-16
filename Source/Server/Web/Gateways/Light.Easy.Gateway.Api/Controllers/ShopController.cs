@@ -113,13 +113,13 @@
             null, null);
         }
 
-        [HttpPatch("{id}/status/{statusId}")]
+        [HttpPatch("{id}/status")]
         [AuthorizeRoles(Roles.BackOffice, Roles.PortalAdministrator)]
-        public async Task<IActionResult> ChangeOrderStatus(int id, int statusId)
+        public async Task<IActionResult> ChangeOrderStatus(int id, [FromBody] ChangeOrderStatusRequest model)
         {
             return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
             {
-                return await this.orderService.ChangeOrderStatus(id, (EOrderStatus)statusId);
+                return await this.orderService.ChangeOrderStatus(id, model);
             },
             null, null);
         }

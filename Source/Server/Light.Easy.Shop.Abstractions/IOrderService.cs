@@ -5,6 +5,7 @@
     using Light.Easy.Shop.Domain.DTO;
     using Light.Easy.Shop.Domain.Enums;
     using Light.Easy.Shop.Domain.Filter;
+    using Light.Easy.Shop.Domain.RequestModels;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -12,7 +13,7 @@
     {
         Task<IEnumerable<ShopOrderDTO>> GetByVoid(string _void);
         Task<Order> GetById(int id);
-        Task<ShopOrderDTO> ChangeOrderStatus(int id, EOrderStatus statusId);
+        Task<ShopOrderDTO> ChangeOrderStatus(int id, ChangeOrderStatusRequest model);
         Task<OrderFilterResponse> Filter(OrderFilterCriteria model);
         Task<OrderFilterResponse> PrepareFilterData(OrderFilterResponse model);
     }

@@ -16,6 +16,8 @@
 
         public string Void { get; set; }
 
+        public string Text { get; set; }
+
         public int StatusId { get; set; }
 
         public int ProductsCount => this.Products == null ? 0 : this.Products.Count;

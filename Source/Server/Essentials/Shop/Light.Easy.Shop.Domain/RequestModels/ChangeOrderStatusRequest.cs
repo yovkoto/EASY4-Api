@@ -5,5 +5,7 @@
     public class ChangeOrderStatusRequest
     {
         public EOrderStatus StatusId { get; set; }
+
+        public string Text { get; set; }
     }
 }

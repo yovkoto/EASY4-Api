@@ -8,6 +8,7 @@
     using Light.Easy.Shop.Domain.DTO;
     using Light.Easy.Shop.Domain.Enums;
     using Light.Easy.Shop.Domain.Filter;
+    using Light.Easy.Shop.Domain.RequestModels;
     using Microsoft.EntityFrameworkCore;
     using System.Collections.Generic;
     using System.Linq;
@@ -40,11 +41,12 @@
             return entities;
         }
 
-        public async Task<ShopOrderDTO> ChangeOrderStatus(int id, EOrderStatus statusId)
+        public async Task<ShopOrderDTO> ChangeOrderStatus(int id, ChangeOrderStatusRequest model)
         {
             var order = await this.GetById(id);
 
-            order.StatusId = (int)statusId;
+            order.StatusId = (int)model.StatusId;
+            order.Text = model.Text;
 
             await this.mainRepository.Update(order);
 
