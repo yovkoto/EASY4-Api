@@ -216,5 +216,8 @@
 
         public async Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties)
             => MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.propertiesRepository.Add(MappingProfile.MapperInstance.Map<AccountProperties>(properties)));
+        public List<AccountBookingPackageType> GetAccountBookingPackageTypes() => this.dbContext.AccountBookingPackageType.ToList();
+        public List<AccountFilterType> GetAccountFilterTypes() => this.dbContext.AccountFilterType.ToList();
+        public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
     }
 }
