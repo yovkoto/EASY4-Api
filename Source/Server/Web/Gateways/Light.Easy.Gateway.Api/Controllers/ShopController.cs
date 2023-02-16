@@ -10,6 +10,7 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.Domain.DTO;
+    using Light.Easy.Shop.Domain.Enums;
     using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
     using Microsoft.AspNetCore.Authorization;
@@ -112,14 +113,13 @@
             null, null);
         }
 
-        [HttpPatch("status/{id}")]
-        [AuthorizeRoles(Roles.BackOffice)]
-        public async Task<IActionResult> ChangeOrderStatus(int id, [FromBody] ChangeOrderStatusRequest request)
+        [HttpPatch("{id}/status/{statusId}")]
+        [AuthorizeRoles(Roles.BackOffice, Roles.PortalAdministrator)]
+        public async Task<IActionResult> ChangeOrderStatus(int id, int statusId)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
             {
-                await this.orderService.ChangeOrderStatus(id, request.StatusId);
-                return new VoidResponseDTO();
+                return await this.orderService.ChangeOrderStatus(id, (EOrderStatus)statusId);
             },
             null, null);
         }

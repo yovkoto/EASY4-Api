@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Shop.Domain.Enums;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -27,6 +28,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
+    using static Light.Easy.Shop.Domain.Types;
 
     public class UserService : IUserService
     {
@@ -858,6 +860,8 @@
         public async Task<IEnumerable<ListBase<int>>> GetUserTypes() => (await this.mainRepository.GetTypes<UserType>()).Select(x => x.ToListBase()).ToList();
 
         public async Task<IEnumerable<ListBase<int>>> GetSalutations() => (await this.mainRepository.GetTypes<SalutationType>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<int>>> GetOrderStatuses() => (await this.mainRepository.GetTypes<OrderStatusType>()).Select(x => x.ToListBase()).ToList();
 
         public async Task<IEnumerable<T>> GetCast<T>() where T : class => MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<T>>(await this.mainRepository.Get());
     }

@@ -40,12 +40,15 @@
             return entities;
         }
 
-        public async Task ChangeOrderStatus(int id, OrderStatus statusId)
+        public async Task<ShopOrderDTO> ChangeOrderStatus(int id, EOrderStatus statusId)
         {
-            var order = await this.GetByKey(id);
+            var order = await this.GetById(id);
 
             order.StatusId = (int)statusId;
-            await this.Update(order);
+
+            await this.mainRepository.Update(order);
+
+            return MappingProfile.MapperInstance.Map<Order, ShopOrderDTO>(order);
         }
 
         public async void Clear() => await this.mainRepository.Clear();
@@ -75,6 +78,11 @@
             var orders = await this.mainRepository.Get();
             return MappingProfile.MapperInstance.Map<IEnumerable<Order>, IEnumerable<ShopOrderDTO>>(orders);
         }
+
+        public async Task<Order> GetById(int id) => await this.mainRepository
+                .Query()
+                .Where(x => x.Id == id)
+                .FirstOrDefaultAsync();
 
         public async Task<ShopOrderDTO> GetByKey(params object[] keyValues)
         {
@@ -144,14 +152,15 @@
         public async Task Update(ShopOrderDTO entity)
         {
             var originalOrder = await this.GetByKey(entity.Id);
+
             if (originalOrder == null)
             {
                 throw new EasyException(ErrorCodes.Shop.OrderNotFound);
             }
 
-            var order = MappingProfile.MapperInstance.Map<Order>(entity);
+            var order = MappingProfile.MapperInstance.Map<Light.Easy.Shop.Domain.Order>(entity);
 
-            await this.mainRepository.Update(MappingProfile.MapperInstance.Map<Order>(originalOrder), order, typeof(ShopOrderDTO));
+            await this.mainRepository.Update(MappingProfile.MapperInstance.Map<Light.Easy.Shop.Domain.Order>(originalOrder), order, typeof(ShopOrderDTO));
         }
     }
 }

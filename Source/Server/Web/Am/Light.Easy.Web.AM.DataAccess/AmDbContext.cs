@@ -5,7 +5,7 @@
     using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
-
+    
     public class AmDbContext : SqlServerDbContext
     {
         public static string DefaultSchema = "am";

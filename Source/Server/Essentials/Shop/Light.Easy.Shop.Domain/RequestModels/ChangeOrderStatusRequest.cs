@@ -4,6 +4,6 @@
 
     public class ChangeOrderStatusRequest
     {
-        public OrderStatus StatusId { get; set; }
+        public EOrderStatus StatusId { get; set; }
     }
 }
