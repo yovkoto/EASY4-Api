@@ -13,6 +13,8 @@
 
         public int StatusId { get; set; }
 
+        public string StatusText { get; set; }
+
         public int ProductsCount { get; set; }
 
         public DateTime OrderDate { get; set; }
