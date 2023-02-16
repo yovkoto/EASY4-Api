@@ -8,8 +8,10 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Threading.Tasks;
+    using System.Linq;
 
     public class StorageService : IStorageService
     {
@@ -20,6 +22,42 @@
         {
             this.settings = options.CurrentValue;
             this.logger = logger;
+        }
+
+        public async Task<IEnumerable<BlobResponseWithTags>> Search(string pattern, string containerName)
+        {
+            // 2023-02-16 sm not wortking missing tags
+            var blobService = this.CreateBlobServiceClient();
+
+            List<BlobResponseWithTags> blobs = new List<BlobResponseWithTags>();
+
+            try
+            {
+                string query = "\"Name\" = '" + pattern + "' AND \"Date\" >= '1976-12-21'";
+                query = "@container='" + containerName + "' AND \"Key\" = '4007424'";
+
+                await foreach (var d in blobService.GetBlobContainersAsync(BlobContainerTraits.None))
+                {
+                    System.Diagnostics.Trace.Write("X" + d.Name);
+                }
+
+                var a = blobService.FindBlobsByTags(query);
+
+                await foreach (var x in blobService.FindBlobsByTagsAsync(query))
+                {
+                    blobs.Add(new BlobResponseWithTags()
+                    {
+                        Name = x.BlobName,
+                        Tags = x.Tags
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+            
+            }
+
+            return blobs;
         }
 
         public async Task<BaseBlobResponse> GetByName(string blobName, string containerName)
@@ -49,11 +87,16 @@
 
         private BlobContainerClient CreateBlobContainerClient(string containerName)
         {
-            StorageSharedKeyCredential credential = new StorageSharedKeyCredential(this.settings.BlobName, this.settings.BlobKey);
-
-            BlobServiceClient blobServiceClient = new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
+            BlobServiceClient blobServiceClient = this.CreateBlobServiceClient();
 
             return blobServiceClient.GetBlobContainerClient(containerName);
+        }
+
+        private BlobServiceClient CreateBlobServiceClient()
+        {
+            StorageSharedKeyCredential credential = new StorageSharedKeyCredential(this.settings.BlobName, this.settings.BlobKey);
+
+            return new BlobServiceClient(new Uri($"https://{this.settings.BlobName}.blob.core.windows.net"), credential, new BlobClientOptions(BlobClientOptions.ServiceVersion.V2019_12_12));
         }
     }
 }

@@ -16,6 +16,13 @@
     using Light.Easy.ContractSummary.Domain;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Common;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
+    using MassTransit;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Microsoft.Extensions.Logging;
+    using System.IO;
 
     public class DocumentController : ApiController
     {
@@ -24,14 +31,22 @@
         private readonly IContractSummaryRepository contractSummaryRepository;
         private readonly ICache cache;
         private readonly IMapper mapper;
+        private readonly IBus bus;
+        private readonly ILogger<DocumentController> logger;
 
-        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, IContractSummaryRepository contractSummaryRepository, ICache cache, IMapper mapper)
+        public DocumentController(ILigService ligService, IContractSummaryService contractSummaryService, 
+            IContractSummaryRepository contractSummaryRepository, ICache cache,
+            IMapper mapper,
+            IBus bus,
+            ILogger<DocumentController> logger)
         {
             this.ligService = ligService;
             this.contractSummaryService = contractSummaryService;
             this.contractSummaryRepository = contractSummaryRepository;
             this.cache = cache;
             this.mapper = mapper;
+            this.bus = bus;
+            this.logger = logger;
         }
 
         [HttpGet("[action]/{processId}")]
@@ -39,6 +54,26 @@
         {
             Document requestToLig = await this.ligService.GetCallbackDocuByProcessId(processId);
             return requestToLig;
+        }
+
+        [HttpGet("{id}/download")]
+        public async Task<IActionResult> Download(string id)
+        {
+            var doc = this.contractSummaryRepository.GetByCsId(id);
+
+            var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+
+            using var request = client.Create(new
+            {
+                ContainerName = BlobContainerNames.CallbackDocuments,
+                BlobName = doc.FileName
+            });
+
+            var response = await request.GetResponse<IBlobFileDownloadResponse>();
+
+            var mem = new MemoryStream(await response.Message.Data.Value);
+
+            return new FileStreamResult(mem, response.Message.ContentType);
         }
 
         [HttpPost("[action]")]
@@ -89,54 +124,6 @@
 
             return Ok(this.mapper.Map<ConfirmSummaryResponseModel>(csEntity));
         }
-
-        /*
-        [HttpPost("[action]")]
-        public async Task<IActionResult> Process(OperationContextTyped<ProcessDTO> context, Guid processId)
-        {
-            var res = (await this.contractSummaryService.Prepare(context.Unwrap(HttpContext)) as ContractSummaryModel);
-
-            LigDataModel output;
-
-            if (res.cs.MobilePostPaid != null && res.cs.FixedNet == null && res.cs.Cable == null) //mobile only
-            {
-                //in vvl casea  attach the customer
-
-                if (context.model.Orders[0].ActivationType == Easy.Domain.Common.Enums.EActivationType.bookService)
-                {
-                    context.model.Orders[0].Customer = context.model.Customer;
-                }
-                else if (context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff || context.model.eEasy3LogicalBusinessCasesForCS == Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff)
-                {
-                    context.model.Orders[0].Customer = context.model.Customer;
-                }
-
-                output = await this.ligService.SendDocumentMobile(res.cs, context);
-            }
-            else if (res.cs.FixedNet != null && res.cs.MobilePostPaid == null && res.cs.Cable == null) // dsl only
-            {
-                output = await this.ligService.SendDocumentFixed(res.cs, context);
-            }
-            else if (res.cs.Cable != null && res.cs.MobilePostPaid == null && res.cs.FixedNet == null) //kabel only
-            {
-                output = await this.ligService.SendDocumentCable(res.cs, context);
-            }
-            else // mix of them
-            {
-                output = await this.ligService.SendDocumentMulti(res.cs, context);
-            }
-
-            res.Lig = output;
-
-            var response = new ConfirmSummaryResponseModel()
-            {
-                ContractSummaryId = res.Lig.ContractId,
-                ProcessId = context.GetModel().Id
-            };
-
-            return Ok(response);
-        }
-        */
 
         [HttpPost("[action]")]
         public async Task<IActionResult> Process(OperationContextTyped<CsProcess> context, Guid processId)

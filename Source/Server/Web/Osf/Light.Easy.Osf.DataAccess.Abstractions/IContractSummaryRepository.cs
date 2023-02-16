@@ -5,5 +5,6 @@
 
     public interface IContractSummaryRepository : IReadWriteRepository<ContractSummary>
     {
+        ContractSummary GetByCsId(string id);
     }
 }

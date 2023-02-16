@@ -36,6 +36,7 @@
     using System.Globalization;
     using MassTransit;
     using Light.Easy.ContractSummary.Domain;
+    using Light.Easy.Domain.Shared.Models;
 
     internal class ContractSummaryService : IContractSummaryService
     {

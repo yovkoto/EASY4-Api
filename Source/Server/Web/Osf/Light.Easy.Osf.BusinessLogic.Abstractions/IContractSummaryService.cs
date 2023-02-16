@@ -1,6 +1,7 @@
 namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using System.Threading.Tasks;
 
     public interface IContractSummaryService

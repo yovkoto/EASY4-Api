@@ -50,7 +50,8 @@
         private readonly IHostingEnvironment hostingEnv;
         private readonly IContractSummaryRepository contractSummaryRepository;
 
-        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper,
+        public LigService(IOptions<OsfSettings> settings, IServiceProvider serviceProvider, 
+            ILogger<LigService> logger, IBus bus, ICache cache, IMapper mapper,
             IHostingEnvironment hostingEnv, IContractSummaryRepository contractSummaryRepository)
         {
             this.settings = settings.Value;
