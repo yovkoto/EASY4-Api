@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.0.32014.148
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.33027.164
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Domain.Shared", "Light.Easy.Domain.Shared\Light.Easy.Domain.Shared.csproj", "{2C8886F0-8487-42C3-BE05-C57DB4E87B2B}"
 EndProject
@@ -281,6 +281,12 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Shop.Abstractions", "Light.Easy.Shop.Abstractions\Light.Easy.Shop.Abstractions.csproj", "{551BC2A5-480A-43BB-AC2E-D95951EF3B75}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConsoleTester", "Tester\ConsoleTester\ConsoleTester.csproj", "{B91003A7-B3BC-403F-A6E1-BEA75AAFDA5E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{2865E50C-24AA-4858-9BE5-285BAEF72E0B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.Otelo", "Tests\Light.Easy.Tests.Otelo\Light.Easy.Tests.Otelo.csproj", "{C9C83BDB-990A-448C-8109-B739936A5807}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Tests.Osf", "Tests\Light.Easy.Tests.Osf\Light.Easy.Tests.Osf.csproj", "{E5B554EB-496F-4AC9-9877-8D9A032EC441}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -692,6 +698,14 @@ Global
 		{B91003A7-B3BC-403F-A6E1-BEA75AAFDA5E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B91003A7-B3BC-403F-A6E1-BEA75AAFDA5E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B91003A7-B3BC-403F-A6E1-BEA75AAFDA5E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C9C83BDB-990A-448C-8109-B739936A5807}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C9C83BDB-990A-448C-8109-B739936A5807}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C9C83BDB-990A-448C-8109-B739936A5807}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C9C83BDB-990A-448C-8109-B739936A5807}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5B554EB-496F-4AC9-9877-8D9A032EC441}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5B554EB-496F-4AC9-9877-8D9A032EC441}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5B554EB-496F-4AC9-9877-8D9A032EC441}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5B554EB-496F-4AC9-9877-8D9A032EC441}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -809,6 +823,8 @@ Global
 		{A61813A1-354B-44CA-9202-7EF940A76D97} = {E0734E7F-60C0-4FCD-9ABF-CCDF453ED6EE}
 		{551BC2A5-480A-43BB-AC2E-D95951EF3B75} = {A1148E49-F65D-4E78-B447-F93D6E1961E5}
 		{B91003A7-B3BC-403F-A6E1-BEA75AAFDA5E} = {A3E2DF60-8564-4077-BD6E-7AA11EE7CB7E}
+		{C9C83BDB-990A-448C-8109-B739936A5807} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
+		{E5B554EB-496F-4AC9-9877-8D9A032EC441} = {2865E50C-24AA-4858-9BE5-285BAEF72E0B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
