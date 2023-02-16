@@ -4,6 +4,7 @@ using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.DTO;
 using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -30,5 +31,10 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountPropertiesDTO> PatchProperties(string id, AccountPropertiesDTO properties);
 
         Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties);
+
+        List<AccountBookingPackageType> GetAccountBookingPackageTypes();
+        List<AccountFilterType> GetAccountFilterTypes();
+        List<AccountRegionType> GetAccountRegionTypes();
+        //List<> GetAccountStatusTypes(); cnat find it in db context for now
     }
 }

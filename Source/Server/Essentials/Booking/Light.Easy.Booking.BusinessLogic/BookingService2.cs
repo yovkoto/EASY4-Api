@@ -13,6 +13,8 @@
     using Microsoft.EntityFrameworkCore;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Booking.DataAccess;
 
     public class BookingService2 : IBookingService
     {
@@ -24,6 +26,7 @@
         private readonly IMnpRepository mnpRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
+        private readonly BookingDbContext bookingDbContext;
 
         public BookingService2(IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
@@ -32,7 +35,7 @@
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
             IMnpRepository mnpRepository,
-            IPaymentRepository paymentRepository)
+            IPaymentRepository paymentRepository, BookingDbContext bookingDbContext)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -43,6 +46,7 @@
             this.paymentRepository = paymentRepository;
 
             this.mapper = mapper;
+            this.bookingDbContext = bookingDbContext;
         }
 
         public async Task<ProcessDTO> Synchronise(OperationContext context)
@@ -249,18 +253,18 @@
                 foreach (var product in order.Selection.Children)
                 {
                     if (oo.Products == null)
-                        oo.Products = new List<Product>();
+                        oo.Products = new List<Light.Easy.Booking.Domain.Product>();
 
                     var targetProduct = oo.Products.Where(x => x.ProductId == product.Id).FirstOrDefault();
 
                     // product is not present
                     if (targetProduct == null)
                     {
-                        targetProduct = new Product()
+                        targetProduct = new Light.Easy.Booking.Domain.Product()
                         {
                             ProductId = product.Id,
                             HardwareId = product.Children[0].Id,
-                            Options = new List<Option>()
+                            Options = new List<Light.Easy.Booking.Domain.Option>()
                         };
 
                         oo.Products.Add(targetProduct);
@@ -286,7 +290,7 @@
 
                         // not found so add
                         if (targetOption == null)
-                            targetProduct.Options.Add(new Option()
+                            targetProduct.Options.Add(new Light.Easy.Booking.Domain.Option()
                             {
                                 OptionId = option.Id
                             });
@@ -434,10 +438,10 @@
 
             if (c.BookedProduct.Options == null)
             {
-                c.BookedProduct.Options = new List<Option>();
+                c.BookedProduct.Options = new List<Light.Easy.Booking.Domain.Option>();
             }
 
-            var o = MappingProfile.MapperInstance.Map<Option>(option);
+            var o = MappingProfile.MapperInstance.Map<Light.Easy.Booking.Domain.Option>(option);
             o.BookingDate = DateTime.Now;
 
             await this.contractRepository.Update(c);
@@ -463,5 +467,9 @@
                 return MappingProfile.MapperInstance.Map<OrderDTO>(mapper.Map<Order>(order));
             }
         }
+
+        public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
+        public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
+        public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
     }
 }

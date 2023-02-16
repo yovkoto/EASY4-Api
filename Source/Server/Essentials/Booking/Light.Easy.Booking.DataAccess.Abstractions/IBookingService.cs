@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Models.DTO.Booking;
     using System;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     /// <summary>
@@ -30,5 +31,9 @@
         Task<OrderDTO> GetOrderAsync(Guid id);
 
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
+
+        public IEnumerable<ActivationType> GetActivationTypes();
+        public IEnumerable<BusinessCase> GetBysinessCaseTypes();
+        public IEnumerable<PortationType> GetPortationTypes();
     }
 }

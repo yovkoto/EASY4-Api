@@ -12,6 +12,7 @@
     using Light.Easy.Domain.Services.Mapping;
     using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Booking.DataAccess;
 
     public class BookingService : IBookingService
     {
@@ -23,6 +24,7 @@
         private readonly IMnpRepository mnpRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
+        private readonly BookingDbContext bookingDbContext;
 
         public BookingService(IBookingRepository bookingReposiotry,
             IOrderRepository orderReposiotry,
@@ -31,7 +33,7 @@
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
             IMnpRepository mnpRepository,
-            IPaymentRepository paymentRepository)
+            IPaymentRepository paymentRepository, BookingDbContext bookingDbContext)
         {
             this.bookingReposiotry = bookingReposiotry;
             this.orderRepository = orderReposiotry;
@@ -42,6 +44,7 @@
             this.paymentRepository = paymentRepository;
 
             this.mapper = mapper;
+            this.bookingDbContext = bookingDbContext;
         }
 
         public async Task<ProcessDTO> Auto(ProcessDTO process)
@@ -385,5 +388,9 @@
                 return MappingProfile.MapperInstance.Map<OrderDTO>(mapper.Map<Order>(order));
             }
         }
+
+        public IEnumerable<ActivationType> GetActivationTypes() => this.bookingDbContext.ActivationType.ToList();
+        public IEnumerable<BusinessCase> GetBysinessCaseTypes() => this.bookingDbContext.BusinessCase.ToList();
+        public IEnumerable<PortationType> GetPortationTypes() => this.bookingDbContext.PortationType.ToList();
     }
 }
