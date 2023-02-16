@@ -46,6 +46,7 @@
             var order = await this.GetById(id);
 
             order.StatusId = (int)model.StatusId;
+
             order.Text = model.Text;
 
             await this.mainRepository.Update(order);
