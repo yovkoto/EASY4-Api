@@ -44,7 +44,11 @@
 
         public async Task<IEnumerable<ShopProductDTO>> Get()
         {
-            var products = await this.mainRepository.Get();
+            var products = await this.mainRepository
+                .Query()
+                .AsNoTracking()
+                .Where(p => p.Bookable != null && p.Bookable.Value)
+                .ToListAsync();
             return MappingProfile.MapperInstance.Map<IEnumerable<Product>, IEnumerable<ShopProductDTO>>(products);
         }
 
@@ -71,6 +75,13 @@
 
             return MappingProfile.MapperInstance.Map<ShopProductDTO>(product);
         }
+
+        public async Task<Product> GetByKeyRaw(int id) =>
+            await this.mainRepository
+                .Query()
+                .AsNoTracking()
+                .Include(p => p.OrderProducts)
+                .FirstOrDefaultAsync(p => p.Id == id);
 
         public async Task Remove(ShopProductDTO entity)
         {

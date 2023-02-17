@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Shop.BusinessLogic
 {
+    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Shop.Abstractions;
@@ -18,20 +19,40 @@
     public class OrderService : IOrderService
     {
         private readonly IOrderRepository mainRepository;
+        private readonly IOrderProductRepository orderProductRepository;
+        private readonly IProductService productService;
         private readonly ShopDbContext dbContext;
 
         public OrderService(IOrderRepository mainRepository,
+            IOrderProductRepository orderProductRepository,
+            IProductService productService,
             ShopDbContext dbContext)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
+            this.orderProductRepository = orderProductRepository;
+            this.productService = productService;
         }
 
         public async Task<ShopOrderDTO> Add(ShopOrderDTO entity)
         {
             var order = MappingProfile.MapperInstance.Map<Order>(entity);
-            await this.mainRepository.Add(order);
-            return MappingProfile.MapperInstance.Map<ShopOrderDTO>(order);
+            var addedOrder = await this.mainRepository.Add(order);
+
+            foreach (var requestProduct in entity.Products)
+            {
+                var productEntity = await this.productService.GetByKeyRaw(requestProduct.Id);
+                await this.orderProductRepository.Add(new OrderProduct
+                {
+                    OrderId = addedOrder.Id,
+                    ProductId = productEntity.Id,
+                    Price = requestProduct.Price,
+                    Amount = requestProduct.Amount,
+                });
+            }
+
+
+            return MappingProfile.MapperInstance.Map<ShopOrderDTO>(addedOrder);
         }
 
         public async Task<IEnumerable<ShopOrderDTO>> AddRange(IEnumerable<ShopOrderDTO> entities)
