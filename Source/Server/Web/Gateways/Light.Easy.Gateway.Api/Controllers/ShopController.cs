@@ -51,7 +51,7 @@
         }
 
         [HttpGet("{id}")]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
         public async Task<IActionResult> GetOrder(int id)
         {
             return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
@@ -105,7 +105,7 @@
 
         [HttpPost("filter")]
         [Authorize]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.Hotline, Roles.PortalAdministrator)]
         public async Task<IActionResult> FilterOrders(OrderFilterCriteria model)
         {
             return await EasyWrapper<OrderFilterResponse>.RunAutoAsync<OrderFilterResponse, object>(async () =>

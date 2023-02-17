@@ -135,7 +135,8 @@
         }
 
         [HttpPost]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
@@ -312,10 +313,6 @@
         [AllowAnonymous]
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
-
-
-
-
 
         [HttpPut]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]

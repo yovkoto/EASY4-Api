@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -122,7 +123,8 @@
         }
 
         [HttpPost]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Filter(AccountFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
