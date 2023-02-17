@@ -13,5 +13,12 @@
             public const string Contracts = "contracts";
             public const string ContractSummaryXMLs = "contract-summary-xmls";
         }
+
+        public static class BlobTags
+        {
+            public const string Name = "name";
+            public const string Date = "date";
+            public const string Id = "id";
+        }
     }
 }

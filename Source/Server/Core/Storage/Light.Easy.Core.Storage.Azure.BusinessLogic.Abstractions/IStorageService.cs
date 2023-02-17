@@ -10,6 +10,6 @@
 
         Task<IEnumerable<BlobResponseWithTags>> Search(string pattern, string containerName);
 
-        Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg");
+        Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg", IDictionary<string, string> tags = null);
     }
 }

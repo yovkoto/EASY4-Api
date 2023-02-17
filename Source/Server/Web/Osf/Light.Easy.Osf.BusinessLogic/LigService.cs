@@ -37,6 +37,7 @@
     using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Common.Enums;
     using Newtonsoft.Json;
+    using Light.Easy.Domain.Common;
 
     internal class LigService : ILigService
     {
@@ -285,7 +286,6 @@
                             {
                                 Kundennummer = new DispatchInfoTypeReceiverMultiKundennummernKundennummer[process.Orders.Count]
                             },
-                            // MSISDN = "GSM15770087258",
                             Kundenklasse = nameof(EKundenklasse.MFR),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             Ort = process.Customer.Address.City,
@@ -306,63 +306,13 @@
                     Value = AssignDummyCustomerNumber(process.Orders[i])  // fix eventually for activation
                 };
             }
-            
+
             var res = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.Where(x => x.art == EContractSummaryCustomerType.VKD.ToString());
             if (res != null && res.Count() > 1)
             {
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer = kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer.GroupBy(k => k.art).Select(g => g.First()).ToArray();
             }
             return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs, context);
-        }
-
-        [Obsolete("This method is obsolete.", true)]
-        public async Task<LigDataModel> SendDocumentTv(cs cs)
-        {
-            throw new Exception("Not working");
-
-            //var kommunikationsKonfiguration = new KommunikationsKonfiguration()
-            //{
-            //    kommunikationsZeitpunkt = DateTime.Now,
-            //    dokumentenFormat = DokumentenFormat.letter,
-            //    Item = KommunikationsArt.esb,
-            //    mandant = Mandant.KD,
-            //    useCase = "CableCS",
-            //    archiv = false,
-            //    kommunikationDurchfuehren = true,
-            //    quellenId = "WSS_dev2b",
-            //    auftraggeber = "CT",
-            //    externeId = "ae9ecf43-5aaf-4b3c-925c-1e26a5785803",
-            //    kostenTraeger = " CT",
-            //    suppressionBestaetigeVersandEvent = false,
-            //};
-
-            //var kommunikationsAuftrag = new KommunikationsAuftrag()
-            //{
-            //    version = "01.00",
-            //    applikationsId = "WSS_dev2b",
-            //    MasterData = new MasterData()
-            //    {
-            //        Identification = new IdentificationType() { DocumentType = "3100_Gen_ContractSummary" },
-            //        DispatchInfo = new DispatchInfoType()
-            //        {
-            //            Receiver = new DispatchInfoTypeReceiver()
-            //            {
-            //                Kundennummer = "131865175",
-            //                KundennummerArt = "VKD",
-            //                Kundenklasse = "KDR",
-            //                Sprache = DispatchInfoTypeReceiverSprache.ger,
-            //                EmailAddress = "stefan.michev@lightds.de",
-            //                ItemsElementName = new LigReference.ItemsChoiceType[] { LigReference.ItemsChoiceType.Anrede, LigReference.ItemsChoiceType.Nachname },
-            //                Items = new string[] { string.Empty, "UNBEKANNT" },
-            //                Ort = "UNBEKANNT",
-            //            },
-            //            Briefdatum = new DateTime(2020, 12, 10),
-            //        },
-            //    },
-            //    Inhalt = new Inhalt() { mitRueckantwort = false },
-            //};
-
-            //return await this.SendRequestToLig(kommunikationsKonfiguration, kommunikationsAuftrag, cs);
         }
 
         public async Task<LigDataModel> SendDocument(object csModel)
@@ -435,10 +385,15 @@
 
                 using var request = client.Create(new
                 {
-                    ContainerName = Constants.BlobContainerNames.CallbackDocuments,
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CallbackDocuments,
                     BlobName = docName,
                     ContentType = "application/pdf",
-                    Data = docBytes
+                    Data = docBytes,
+                    Tags = new Dictionary<string, string>() {
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , docName },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Id , contractSummaryId },
+                    }
                 });
 
                 var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
@@ -519,7 +474,7 @@
 
                 using var request = client.Create(new
                 {
-                    ContainerName = Constants.BlobContainerNames.CallbackDocuments,
+                    ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CallbackDocuments,
                     BlobName = contractSummary.FileName,
                 });
 

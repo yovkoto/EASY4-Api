@@ -71,13 +71,19 @@
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
         }
 
-        public async Task<bool> Save(string blobName, string containerName, byte[] bytes, string contentType = "image/jpeg")
+        public async Task<bool> Save(string blobName, string containerName, byte[] bytes,
+            string contentType = "image/jpeg",
+            IDictionary<string, string> tags = null)
         {
             using (var mem = new MemoryStream(bytes))
             {
-                await this.CreateBlobContainerClient(containerName)
-                    .GetBlobClient(blobName)
-                    .UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
+                var cl = this.CreateBlobContainerClient(containerName)
+                    .GetBlobClient(blobName);
+
+                if(tags != null)
+                    await cl.SetTagsAsync(tags);
+
+                await cl.UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
 
                 this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
 

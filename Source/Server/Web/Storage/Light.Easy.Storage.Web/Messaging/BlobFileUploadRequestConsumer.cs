@@ -17,7 +17,7 @@
 
         public async Task Consume(ConsumeContext<IBlobFileUploadRequest> context)
         {
-            if (await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, await context.Message.Data.Value, context.Message.ContentType))
+            if (await this.storageService.Save(context.Message.BlobName, context.Message.ContainerName, await context.Message.Data.Value, context.Message.ContentType, context.Message.Tags))
             {
                 await context.RespondAsync<IBlobFileUploadResponse<string>>(new { Id = context.Message.BlobName });
             }

@@ -18,8 +18,6 @@
 
         Task<LigDataModel> SendDocumentCable(cs cs, OperationContextTyped<CsProcess> process);
 
-        Task<LigDataModel> SendDocumentTv(cs cs);
-
         Task<LigDataModel> SendDocument(object csModel);
 
         Task<string> UpdateCustomerReactionStatusServiceAsync(string requestId);

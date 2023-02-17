@@ -8,6 +8,11 @@
         public static string DefaultDateFormatIso = "yyyy-MM-dd";
 
         /// <summary>
+        /// yyyy-MM-ddTHH:mm:ss
+        /// </summary>
+        public static string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";
+
+        /// <summary>
         /// yyyyMMddHHmmss
         /// </summary>
         public static string UniqueDateTime = "yyyyMMddHHmmss";
