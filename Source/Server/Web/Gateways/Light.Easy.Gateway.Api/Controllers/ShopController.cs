@@ -105,7 +105,7 @@
 
         [HttpPost("filter")]
         [Authorize]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.Hotline, Roles.PortalAdministrator)]
         public async Task<IActionResult> FilterOrders(OrderFilterCriteria model)
         {
             return await EasyWrapper<OrderFilterResponse>.RunAutoAsync<OrderFilterResponse, object>(async () =>

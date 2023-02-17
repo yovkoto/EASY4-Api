@@ -80,8 +80,10 @@
                 var cl = this.CreateBlobContainerClient(containerName)
                     .GetBlobClient(blobName);
 
+                /* 2023-02-17 sm disabled Storage is V1
                 if(tags != null)
                     await cl.SetTagsAsync(tags);
+                */
 
                 await cl.UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
 
