@@ -20,7 +20,8 @@
                 .ForMember(d => d.Zip, src => src.MapFrom(o => o.Address.Zip))
                 .ForMember(d => d.City, src => src.MapFrom(o => o.Address.City))
                 .ForMember(d => d.Street, src => src.MapFrom(o => o.Address.Street))
-                .ForMember(d => d.Nr, src => src.MapFrom(o => o.Address.Nr));
+                .ForMember(d => d.Nr, src => src.MapFrom(o => o.Address.Nr))
+                .ForMember(d => d.Products, src => src.Ignore());
 
             this.CreateMap<OrderProduct, ShopProductDTO>()
                 .ForMember(d => d.Id, src => src.MapFrom(op => op.Product.Id))
