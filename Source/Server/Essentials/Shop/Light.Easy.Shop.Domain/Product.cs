@@ -13,6 +13,8 @@
 
         public string Description { get; set; }
 
+        public double Price { get; set; }
+
         [MaxLength(30)]
         public string ArticleId { get; set; }
 

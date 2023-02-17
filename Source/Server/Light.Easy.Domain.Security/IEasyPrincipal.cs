@@ -75,6 +75,7 @@
                     new Claim(EasyClaimTypes.Dealer.Vpkn, "99999999"),
                     new Claim(EasyClaimTypes.Dealer.FnVoid, "99999999"),
                     new Claim(ClaimTypes.Role, Roles.Bridge.SmsSender),
+                    new Claim(ClaimTypes.Role, Roles.ProductOrder)
                 },
             };
         }

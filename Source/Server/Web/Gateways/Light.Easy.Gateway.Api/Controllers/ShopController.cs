@@ -68,6 +68,7 @@
             return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>
             {
                 var orders = await this.orderService.Get();
+
                 return new EasyList<ShopOrderDTO>
                 {
                     Data = orders
@@ -78,7 +79,7 @@
 
         [HttpGet("{_void}/list")]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
-        public async Task<IActionResult> GetVoidOrders(string _void)    
+        public async Task<IActionResult> GetVoidOrders(string _void)
         {
             return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>
             {
@@ -91,7 +92,7 @@
             null, null);
         }
 
-        [HttpPost]
+        [HttpPost("add")]
         [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager)]
         public async Task<IActionResult> AddOrder([FromBody] ShopOrderDTO model)
         {
