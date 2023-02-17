@@ -51,7 +51,7 @@
         }
 
         [HttpGet("{id}")]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
         public async Task<IActionResult> GetOrder(int id)
         {
             return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
