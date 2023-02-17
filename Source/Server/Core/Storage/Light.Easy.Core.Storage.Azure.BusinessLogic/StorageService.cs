@@ -26,7 +26,6 @@
 
         public async Task<IEnumerable<BlobResponseWithTags>> Search(string pattern, string containerName)
         {
-            // 2023-02-16 sm not wortking missing tags
             var blobService = this.CreateBlobServiceClient();
 
             List<BlobResponseWithTags> blobs = new List<BlobResponseWithTags>();
@@ -34,7 +33,7 @@
             try
             {
                 string query = "\"Name\" = '" + pattern + "' AND \"Date\" >= '1976-12-21'";
-                query = "@container='" + containerName + "' AND \"Key\" = '4007424'";
+                query = $"@container='{containerName}' and \"ContractId\" = '{pattern}'";
 
                 await foreach (var d in blobService.GetBlobContainersAsync(BlobContainerTraits.None))
                 {
@@ -52,10 +51,7 @@
                     });
                 }
             }
-            catch (Exception ex)
-            {
-            
-            }
+            finally { }
 
             return blobs;
         }
@@ -71,7 +67,8 @@
             return new BaseBlobResponse(mem.ToArray(), res.Value.ContentType);
         }
 
-        public async Task<bool> Save(string blobName, string containerName, byte[] bytes,
+        public async Task<bool> Save(string blobName,
+            string containerName, byte[] bytes,
             string contentType = "image/jpeg",
             IDictionary<string, string> tags = null)
         {
@@ -80,10 +77,14 @@
                 var cl = this.CreateBlobContainerClient(containerName)
                     .GetBlobClient(blobName);
 
-                if (tags != null)
-                    await cl.SetTagsAsync(tags);
-
                 await cl.UploadAsync(mem, new BlobUploadOptions() { HttpHeaders = new BlobHttpHeaders() { ContentType = contentType } });
+
+                try
+                {
+                    if (tags != null)
+                        await cl.SetTagsAsync(tags);
+                }
+                finally { }
 
                 this.logger.LogInformation($"Saved blob: {blobName} in container: {containerName} with size: {bytes.Length} and contentType: {contentType}");
 

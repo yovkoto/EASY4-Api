@@ -13,4 +13,9 @@
 
         IDictionary<string, string> Tags { get; }
     }
+
+    public interface IBlobList
+    { 
+        IEnumerable<IBlobFileData> Data { get; }
+    }
 }

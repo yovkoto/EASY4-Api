@@ -23,6 +23,9 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Microsoft.Extensions.Logging;
     using System.IO;
+    using System.Collections;
+    using System.Linq;
+    using System.Collections.Generic;
 
     public class DocumentController : ApiController
     {
@@ -59,21 +62,34 @@
         [HttpGet("{id}/download")]
         public async Task<IActionResult> Download(string id)
         {
-            var doc = this.contractSummaryRepository.GetByCsId(id);
-
-            var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+            var client = this.bus.CreateRequestClient<IBlobSearchRequest>();
 
             using var request = client.Create(new
             {
                 ContainerName = BlobContainerNames.CallbackDocuments,
-                BlobName = doc.FileName
+                BlobName = id
             });
 
-            var response = await request.GetResponse<IBlobFileDownloadResponse>();
+            var response = await request.GetResponse<IBlobList>();
 
-            var mem = new MemoryStream(await response.Message.Data.Value);
+            if (response.Message.Data.Count() > 0)
+            {
+                var clientDld = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
 
-            return new FileStreamResult(mem, response.Message.ContentType);
+                using var requestDld = client.Create(new
+                {
+                    ContainerName = BlobContainerNames.CallbackDocuments,
+                    BlobName = response.Message.Data.First().Name
+                });
+
+                var responseDld = await request.GetResponse<IBlobFileDownloadResponse>();
+
+                var mem = new MemoryStream(await responseDld.Message.Data.Value);
+
+                return new FileStreamResult(mem, responseDld.Message.ContentType);
+            }
+
+            return NotFound();
         }
 
         [HttpPost("[action]")]

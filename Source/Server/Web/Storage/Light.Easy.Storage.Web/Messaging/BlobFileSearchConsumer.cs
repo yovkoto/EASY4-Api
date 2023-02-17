@@ -21,7 +21,7 @@
         {
             var res = (await this.storageService.Search(context.Message.BlobName, context.Message.ContainerName));
 
-            await context.RespondAsync<IEnumerable<IBlobFileData>>(res.Select(x=> new { Name = x.Name, Tags = x.Tags }));
+            await context.RespondAsync<IBlobList>(new { Data = res.Select(x => new { Name = x.Name, Tags = x.Tags }).ToList() });
         }
     }
 }
