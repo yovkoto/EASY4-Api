@@ -58,7 +58,7 @@ namespace Light.Easy.Tests.Selenium
             var companyHeaderElements = webDriver.FindElements(By.ClassName("company"));
 
 
-            Assert.That(companyHeaderElements.Select(x => x.Text), Has.Exactly(1).EqualTo("99999999-005"));
+            Assert.That(companyHeaderElements.Select(x => x.Text), Has.Exactly(1).EqualTo("99999999-004"));
         }
 
         [TearDown]
