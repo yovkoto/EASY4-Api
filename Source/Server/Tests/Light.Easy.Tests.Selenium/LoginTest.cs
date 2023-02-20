@@ -9,11 +9,19 @@ namespace Light.Easy.Tests.Selenium
 {
     public class Tests
     {
-        IWebDriver webDriver = new ChromeDriver();
+        IWebDriver webDriver;
 
         [SetUp]
         public void Setup()
         {
+            ChromeOptions options = new ChromeOptions();
+
+            // options.AddArgument("--no-sandbox");
+            options.AddArgument("--headless"); //!!!should be enabled for Jenkins
+            // options.AddArgument("--disable-dev-shm-usage"); //!!!should be enabled for Jenkins
+            // options.AddArgument("--window-size=1920x1080"); //!!!should be enabled for Jenkins
+
+            webDriver = new ChromeDriver(options);
             webDriver.Navigate().GoToUrl("https://vf-easy.de");
         }
 
