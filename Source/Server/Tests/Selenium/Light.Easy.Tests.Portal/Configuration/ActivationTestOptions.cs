@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Tests.Portal.Configuration
 {
+    using System;
+
     internal class ActivationTestOptions
     {
         public string BasisTarif { get; set; }

@@ -1,7 +1,7 @@
-﻿using System;
-
-namespace Light.Easy.Tests.Portal.Configuration
+﻿namespace Light.Easy.Tests.Portal.Configuration
 {
+    using System;
+
     internal class ContractSummaryTestOptions
     {
         public string BasisTarif { get; set; }
