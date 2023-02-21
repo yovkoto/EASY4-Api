@@ -96,8 +96,8 @@
             }
 
             IJavaScriptExecutor exec = (IJavaScriptExecutor)this.WebDriver;
-            exec.ExecuteScript("window.scrollBy(0,500)");
-
+            exec.ExecuteScript("window.scrollBy(0,700)");
+            Thread.Sleep(1_000);
             Assert.IsNotNull(btnBasisHardware);
 
             btnBasisHardware.Click();

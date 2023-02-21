@@ -103,6 +103,7 @@
             button.SendKeys(Keys.Down);
             Thread.Sleep(1_000);
             button.Click();
+            Thread.Sleep(2_000);
         }
 
         [Test, Order(7)]
