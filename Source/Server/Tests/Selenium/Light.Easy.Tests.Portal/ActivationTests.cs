@@ -317,7 +317,7 @@
         public void TearDown()
         {
             // TODO: uncomment to close the resources used for testing.
-            // Program.Dispose();
+            Program.Dispose();
         }
     }
 }
