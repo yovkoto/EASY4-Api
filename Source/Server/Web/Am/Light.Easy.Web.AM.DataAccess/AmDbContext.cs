@@ -64,6 +64,12 @@
 
         public DbSet<VAccountBooking> VAccountBooking { get; set; }
 
+        public DbSet<ApplicationType> ApplicationTypes { get; set; }
+
+        public DbSet<AccessToken> AccessTokens { get; set; }
+
+        public DbSet<AccessIp> AccessIps { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);

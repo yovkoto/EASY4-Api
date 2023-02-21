@@ -188,6 +188,8 @@
                     public static string UsernameExists = "7x0900030-400";
                     public static string RolesNotSet = "7x0900031-400";
                     public static string VoidDoesNotExists = "7x0900032-400";
+                    public static string IpNotFound = "7x0900033-404";
+                    public static string AccessTokenNotFound = "7x0900034-404";
                 }
             }
 
@@ -365,6 +367,11 @@
         {
             public static string Welcome = "Welcome";
             public static string ResetPassword = "ResetPassword";
+        }
+
+        public static class ApplicationTypeKeys
+        {
+            public static string ContractManager = "cm";
         }
     }
 }
