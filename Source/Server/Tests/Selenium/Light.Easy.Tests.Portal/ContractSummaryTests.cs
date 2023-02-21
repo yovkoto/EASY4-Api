@@ -325,6 +325,8 @@
             var button = this.WebDriver.FindElement(By.CssSelector(".aicon.contractSummaryButton"));
             Assert.That(button.Displayed, Is.True);
             button.Click();
+
+            Thread.Sleep(2_000); // allow the CS pdf to be downloaded
         }
 
         /// <summary>
