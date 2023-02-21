@@ -66,7 +66,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AccessIps");
+                    b.ToTable("AccessIp", "am");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessToken", b =>
@@ -91,7 +91,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("AccessTokens");
+                    b.ToTable("AccessToken", "am");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
@@ -372,7 +372,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ApplicationTypes");
+                    b.ToTable("ApplicationType", "am");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
