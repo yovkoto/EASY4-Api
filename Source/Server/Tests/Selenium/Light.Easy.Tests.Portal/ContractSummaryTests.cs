@@ -333,7 +333,7 @@
         [OneTimeTearDown]
         public void TearDown()
         {
-            // Program.Dispose();
+            Program.Dispose();
         }
     }
 }
