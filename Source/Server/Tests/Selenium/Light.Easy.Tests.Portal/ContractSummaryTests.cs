@@ -328,14 +328,5 @@
 
             Thread.Sleep(2_000); // allow the CS pdf to be downloaded
         }
-
-        /// <summary>
-        /// This is last test so we dispose all resources.
-        /// </summary>
-        [OneTimeTearDown]
-        public void TearDown()
-        {
-            Program.Dispose();
-        }
     }
 }
