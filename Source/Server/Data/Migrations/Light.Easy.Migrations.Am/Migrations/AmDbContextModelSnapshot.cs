@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.1");
+                .HasAnnotation("ProductVersion", "5.0.10");
 
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.UserAccountFilter", b =>
                 {
@@ -37,6 +37,61 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasIndex("AccountFilterTypeId");
 
                     b.ToTable("UserAccountFilter", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessIp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Ip")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AccessIps");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Token")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AccessTokens");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
@@ -301,6 +356,23 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AccountStatusType", "type");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.ApplicationType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ApplicationTypes");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -674,19 +746,65 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("FilterType");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessIp", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Web.Am.Domain.ApplicationType", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Application");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessToken", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.ApplicationType", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
-                    b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "Region")
+                    b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "RegionType")
                         .WithMany("Accounts")
                         .HasForeignKey("RegionId");
 
-                    b.HasOne("Light.Easy.Web.Am.Domain.AccountStatusType", "Status")
+                    b.HasOne("Light.Easy.Web.Am.Domain.AccountStatusType", "StatusType")
                         .WithMany("Accounts")
                         .HasForeignKey("StatusCode");
 
-                    b.Navigation("Region");
+                    b.Navigation("RegionType");
 
-                    b.Navigation("Status");
+                    b.Navigation("StatusType");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
