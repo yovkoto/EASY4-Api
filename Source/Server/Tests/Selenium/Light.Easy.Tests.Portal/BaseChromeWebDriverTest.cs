@@ -8,7 +8,7 @@
     using OpenQA.Selenium.Support.UI;
     using System;
 
-    public abstract class BaseChromeWebDriverTest
+    internal abstract class BaseChromeWebDriverTest
     {
         static BaseChromeWebDriverTest()
         {
@@ -23,13 +23,13 @@
         protected IWebDriver WebDriver { get; } = Program.ServicesProvider.GetRequiredService<IWebDriver>();
         protected TestOptions Options { get; } = Program.ServicesProvider.GetRequiredService<IOptions<TestOptions>>().Value;
 
-        protected WebDriverWait WebDriverWait { get; private set; } 
+        protected WebDriverWait WebDriverWait { get; private set; }
         // protected Mock<IMatchService> MockedMatchService => Mock.Get(MatchService);
 
         [OneTimeSetUp]
         public void Setup()
         {
-           
+
         }
     }
 }

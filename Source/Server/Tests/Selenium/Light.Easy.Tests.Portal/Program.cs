@@ -6,12 +6,10 @@
     using OpenQA.Selenium;
     using OpenQA.Selenium.Chrome;
     using System;
-    using System.Collections.Generic;
     using System.IO;
     using System.Reflection;
-    using System.Text;
 
-    public static class Program
+    internal static class Program
     {
         internal static bool IsInitialized { get; private set; }
 
@@ -49,7 +47,7 @@
             //configuration.GetSection(nameof(TestOptions)).Bind(opts);
 
             services.Configure<TestOptions>(options => configuration.GetSection(nameof(TestOptions)).Bind(options));
-            
+
             ChromeOptions options = new ChromeOptions();
             // options.AddArgument("--no-sandbox");
             // options.AddArgument("--headless"); //!!!should be enabled for Jenkins
@@ -61,7 +59,7 @@
             ServicesProvider = services.BuildServiceProvider();
         }
 
-        internal static void Dispose() 
+        internal static void Dispose()
         {
             if (IsInitialized)
             {

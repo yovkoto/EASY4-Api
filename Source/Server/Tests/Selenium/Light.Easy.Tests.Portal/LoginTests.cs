@@ -1,20 +1,15 @@
 namespace Light.Easy.Tests.Portal
 {
-    using Light.Easy.Tests.Portal.Configuration;
-    using Microsoft.Extensions.Options;
     using NUnit.Framework;
     using OpenQA.Selenium;
-    using OpenQA.Selenium.Support.UI;
-    using System;
     using System.Linq;
-    using Microsoft.Extensions.DependencyInjection;
     using System.Threading;
 
     /// <summary>
     /// First test we need to ensure sso login first.
     /// </summary>
     [TestFixture, Order(1)]
-    public class LoginTests : BaseChromeWebDriverTest
+    internal class LoginTests : BaseChromeWebDriverTest
     {
         [Test, Order(1)]
         public void SsoSuccessLoginTest()
