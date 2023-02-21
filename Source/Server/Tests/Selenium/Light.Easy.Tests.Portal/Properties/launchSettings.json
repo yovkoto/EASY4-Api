@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Light.Easy.Tests.Portal": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
