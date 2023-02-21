@@ -14,6 +14,7 @@
     using Light.Easy.Domain.Common;
     using System;
     using Light.Easy.Domain.Data.DTO;
+    using System.Security.Principal;
 
     public class AccountRepository : EntityFrameworkReadWriteRepository<Account, DbContext>, IAccountRepository
     {
@@ -30,10 +31,11 @@
         public async Task AddProperties(AccountProperties properties) => await ((AmDbContext)this.dbContext).AccountProperties
                 .AddAsync(properties);
 
-        public async Task<AccountFilterResponse> Filter(AccountFilterCriteria model)
+        public async Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model)
         {
             List<SqlParameter> par = new List<SqlParameter>()
             {
+                new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = model.Needle },
                 new SqlParameter("@status", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.StatusId)? (object)DBNull.Value : model.StatusId},
                 new SqlParameter("@region", SqlDbType.VarChar) { Value = model.Regions != null ? string.Join(Defaults.DefaultListSeparator, model.Regions) : (object)DBNull.Value },
@@ -47,7 +49,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountFilter @needle, @status, @region, @start, @pageSize, @all output", par.ToArray());
+            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountFilter @user, @needle, @status, @region, @start, @pageSize, @all output", par.ToArray());
 
             res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 

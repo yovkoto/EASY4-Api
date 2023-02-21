@@ -6,6 +6,7 @@ using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Principal;
 using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.Abstractions
@@ -22,7 +23,7 @@ namespace Light.Easy.Web.Am.Abstractions
 
         IQueryable<Account> FilterByLevel(int level);
 
-        Task<AccountFilterResponse> Filter(AccountFilterCriteria model);
+        Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
 
         Task<AccountStatusDTO> PatchStatus(string id, string status);
 

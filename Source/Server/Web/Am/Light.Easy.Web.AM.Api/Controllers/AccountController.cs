@@ -129,7 +129,7 @@
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
             {
-                return await this.accountService.Filter(model);
+                return await this.accountService.Filter(this.User, model);
             },
             null, null);
         }
