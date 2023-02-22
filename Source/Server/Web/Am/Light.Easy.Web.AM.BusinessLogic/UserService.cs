@@ -399,7 +399,7 @@
 
             await this.mainRepository.Update(u);
 
-            //await this.ActivateSendMail(u, EUserStatus.resetPassword);
+            await this.ActivateSendMail(u, EUserStatus.resetPassword);
 
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }

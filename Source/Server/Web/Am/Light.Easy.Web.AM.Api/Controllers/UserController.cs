@@ -224,10 +224,6 @@
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
 
-
-
-
-
         [HttpGet("{id}")]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Get(string id)
