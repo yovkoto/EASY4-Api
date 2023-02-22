@@ -13,6 +13,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Principal;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -167,8 +168,8 @@
         public IQueryable<Account> FilterByLevel(int level) =>
             this.mainRepository.Query().Where(a => a.Level >= level);
 
-        public async Task<AccountFilterResponse> Filter(AccountFilterCriteria model) => await this.mainRepository
-            .Filter(model)
+        public async Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model) => await this.mainRepository
+            .Filter(principal, model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
         /// <summary>

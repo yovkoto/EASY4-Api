@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Tests.Portal.Configuration
 {
-    public class SsoConfiguration
+    internal class SsoConfiguration
     {
         public string Username { get; set; }
         public string Password { get; set; }
