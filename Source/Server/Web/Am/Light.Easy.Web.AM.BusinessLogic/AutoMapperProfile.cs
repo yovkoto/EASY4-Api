@@ -129,6 +129,12 @@
 
             this.CreateMap<User, UserSimpleDTO>();
             this.CreateMap<UserDTO, UserSimpleDTO>();
+
+            this.CreateMap<AccessIp, AccessIpDTO>();
+            this.CreateMap<AccessIpDTO, AccessIp>();
+
+            this.CreateMap<AccessToken, AccessTokenDTO>();
+            this.CreateMap<AccessTokenDTO, AccessToken>();
         }
     }
 }

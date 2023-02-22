@@ -45,7 +45,11 @@ namespace Light.Easy.Web.AM.Api
                 .AddScoped<ISessionService, SessionService>()
                 .AddScoped<IRoleRepository, RoleRepository>()
                 .AddScoped<IAccountPropertiesRepository, AccountPropertiesRepository>()
-                .AddScoped<IMembershipRepository, MembershipRepository>();
+                .AddScoped<IMembershipRepository, MembershipRepository>()
+                .AddScoped<IAccessTokenRepository, AccessTokenRepository>()
+                .AddScoped<IAccessTokenService, AccessTokenService>()
+                .AddScoped<IAccessIpRepository, AccessIpRepository>()
+                .AddScoped<IAccessIpService, AccessIpService>();
         }
     }
 }
