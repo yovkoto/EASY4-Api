@@ -1,11 +1,13 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
-    
+    using System;
+
     public class AmDbContext : SqlServerDbContext
     {
         public static string DefaultSchema = "am";
@@ -73,6 +75,13 @@
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);
+            modelBuilder.Entity<ApplicationType>()
+                .HasData(new ApplicationType
+                {
+                    Id = Guid.NewGuid(),
+                    Name = Constants.ApplicationTypes.ContractManager,
+                    Key = Constants.ApplicationTypes.Keys[Constants.ApplicationTypes.ContractManager],
+                });
         }
     }
 }

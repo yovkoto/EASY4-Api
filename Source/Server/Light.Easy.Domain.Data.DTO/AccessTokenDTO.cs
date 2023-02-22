@@ -1,12 +1,11 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
 
-    public class AccessTokenDTO
+    public class AccessTokenDTO : BaseModelContext<int>, IContainsError
     {
-        public int Id { get; set; }
         public string Token { get; set; }
         public Guid UserId { get; set; }
         public Guid ApplicationId { get; set; }

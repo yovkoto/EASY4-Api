@@ -38,7 +38,7 @@
         }
 
         [HttpGet("accesstoken/get/{id}")]
-        public async Task<IActionResult> GetAccessTokens(int id)
+        public async Task<IActionResult> GetAccessToken(int id)
         {
             return await EasyWrapper<AccessTokenDTO>.RunAutoAsync<AccessTokenDTO, object>(async () =>
             {
@@ -67,17 +67,6 @@
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
             {
                 await this.accessTokenService.Update(model);
-                return new VoidResponseDTO();
-            },
-            null, null);
-        }
-
-        [HttpDelete("accesstoken/[action]")]
-        public async Task<IActionResult> Delete([FromBody] AccessTokenDTO model)
-        {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
-            {
-                await this.accessTokenService.Remove(model);
                 return new VoidResponseDTO();
             },
             null, null);
@@ -135,17 +124,6 @@
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
             {
                 await this.accessIpService.Update(model);
-                return new VoidResponseDTO();
-            },
-            null, null);
-        }
-
-        [HttpDelete("accessip/[action]")]
-        public async Task<IActionResult> Delete([FromBody] AccessIpDTO model)
-        {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
-            {
-                await this.accessIpService.Remove(model);
                 return new VoidResponseDTO();
             },
             null, null);

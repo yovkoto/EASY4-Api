@@ -369,9 +369,13 @@
             public static string ResetPassword = "ResetPassword";
         }
 
-        public static class ApplicationTypeKeys
+        public static class ApplicationTypes
         {
-            public static string ContractManager = "cm";
+            public static string ContractManager = "ContractManager";
+            public static Dictionary<string, string> Keys = new Dictionary<string, string>
+            {
+                { ContractManager, "cm" },
+            };
         }
     }
 }

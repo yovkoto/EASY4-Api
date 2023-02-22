@@ -373,6 +373,14 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("ApplicationType", "am");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("60858f3c-85a1-4b76-bab8-de77868016b1"),
+                            Key = "cm",
+                            Name = "ContractManager"
+                        });
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>

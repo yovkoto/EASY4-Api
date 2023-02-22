@@ -29,15 +29,15 @@
         public async Task<AccessTokenDTO> Add(AccessTokenDTO entity)
         {
             var accessTokenEntity = MappingProfile.MapperInstance.Map<AccessToken>(entity);
-            await this.mainRepository.Add(accessTokenEntity);
-            return entity;
+            var addedToken = await this.mainRepository.Add(accessTokenEntity);
+            return MappingProfile.MapperInstance.Map<AccessTokenDTO>(addedToken);
         }
 
         public async Task<IEnumerable<AccessTokenDTO>> AddRange(IEnumerable<AccessTokenDTO> entities)
         {
             var accessTokens = MappingProfile.MapperInstance.Map<IEnumerable<AccessToken>>(entities);
-            await this.mainRepository.AddRange(accessTokens);
-            return entities;
+            var addedTokens = await this.mainRepository.AddRange(accessTokens);
+            return MappingProfile.MapperInstance.Map<IEnumerable<AccessTokenDTO>>(addedTokens);
         }
 
         public async void Clear() => await this.mainRepository.Clear();
