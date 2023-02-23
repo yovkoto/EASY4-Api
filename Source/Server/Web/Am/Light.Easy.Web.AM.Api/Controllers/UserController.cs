@@ -440,10 +440,6 @@
             return Ok(u);
         }
 
-
-
-
-
         [HttpDelete]
         [Authorize(Roles = Roles.PortalAdministrator)]
         public async Task<IActionResult> Delete([FromBody] UserDTO model)
