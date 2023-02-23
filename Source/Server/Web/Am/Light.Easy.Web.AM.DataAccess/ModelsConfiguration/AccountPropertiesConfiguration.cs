@@ -11,6 +11,11 @@
         public void Configure(EntityTypeBuilder<AccountProperties> builder)
         {
             builder.ToTable(nameof(AccountProperties), AmDbContext.DefaultSchema).HasKey(x => x.Id);
+
+            builder.HasOne(x => x.Account)
+                .WithOne(x => x.Properties)
+                .HasPrincipalKey<Account>(x => x.Void)
+                .HasForeignKey<AccountProperties>(x => x.Id);
         }
     }
 }

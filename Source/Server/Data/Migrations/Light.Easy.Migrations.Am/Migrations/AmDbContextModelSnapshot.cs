@@ -184,6 +184,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Void")
+                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
@@ -236,6 +237,43 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("AccountBookingPackageType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountEposConfig", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Cc")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ndc")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Nr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nre")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Sn")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Street")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Zip")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AccountEposConfig", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountFilterType", b =>
                 {
                     b.Property<int>("Id")
@@ -254,7 +292,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountProperties", b =>
                 {
                     b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<bool>("BookBusiness")
                         .HasColumnType("bit");
@@ -377,7 +415,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("60858f3c-85a1-4b76-bab8-de77868016b1"),
+                            Id = new Guid("f830b9aa-e0df-4917-8c18-213681a34e68"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -815,6 +853,30 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("StatusType");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountEposConfig", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
+                        .WithOne("EposConfig")
+                        .HasForeignKey("Light.Easy.Web.Am.Domain.AccountEposConfig", "Id")
+                        .HasPrincipalKey("Light.Easy.Web.Am.Domain.Account", "Void")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountProperties", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
+                        .WithOne("Properties")
+                        .HasForeignKey("Light.Easy.Web.Am.Domain.AccountProperties", "Id")
+                        .HasPrincipalKey("Light.Easy.Web.Am.Domain.Account", "Void")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.Role", "Role")
@@ -911,6 +973,13 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .IsRequired();
 
                     b.Navigation("Position");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
+                {
+                    b.Navigation("EposConfig");
+
+                    b.Navigation("Properties");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountFilterType", b =>
