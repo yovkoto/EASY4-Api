@@ -60,7 +60,7 @@ namespace Light.Easy.Web.Am.Domain
 
         public virtual AccountStatusType StatusType { get; set; }
 
-        public virtual AccountEposConfig EposConfig { get; set; }
+        public virtual AccountEposConfig Epos { get; set; }
 
         public virtual AccountProperties Properties { get; set; }
     }

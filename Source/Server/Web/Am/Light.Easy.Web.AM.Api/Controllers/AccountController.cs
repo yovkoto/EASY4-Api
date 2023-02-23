@@ -188,6 +188,34 @@
             null, null);
         }
 
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/epos")]
+        public async Task<IActionResult> PatchEpos(string @void, [FromBody] AccountEposDTO model)
+        {
+            return await EasyWrapper<AccountEposDTO>.RunAutoAsync<AccountEposDTO, object>(async () =>
+            {
+                if (model.Id == null)
+                    model.Id = @void;
+                return await this.accountService.PatchEpos(model);
+            },
+            null, null);
+        }
+
+        [HttpPut]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/epos")]
+        public async Task<IActionResult> PutEpos(string @void, [FromBody] AccountEposDTO model)
+        {
+            return await EasyWrapper<AccountEposDTO>.RunAutoAsync<AccountEposDTO, object>(async () =>
+            {
+                if (model.Id == null)
+                    model.Id = @void;
+                return await this.accountService.PutEpos(model);
+            },
+            null, null);
+        }
+
         [HttpPut]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{void}/properties")]

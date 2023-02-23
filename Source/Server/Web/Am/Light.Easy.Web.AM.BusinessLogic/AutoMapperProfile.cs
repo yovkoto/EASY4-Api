@@ -37,6 +37,30 @@
                     Nr = s.Nr
                 }));
 
+            this.CreateMap<AccountEposConfig, AccountEposDTO>()
+                .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
+                {
+                    Street = s.Street,
+                    Zip = s.Zip,
+                    City = s.City,
+                    Nr = s.Nr
+                }))
+                .ForMember(d => d.Tel, o => o.MapFrom(s => new AccountNDC()
+                {
+                    Cc = s.Cc,
+                    Ndc = s.Ndc,
+                    Sn = s.Sn
+                }));
+
+            this.CreateMap<AccountEposDTO, AccountEposConfig>()
+                .ForMember(s => s.Street, d => d.MapFrom(x => x.Address == null ? null : x.Address.Street))
+                .ForMember(s => s.Zip, d => d.MapFrom(x => x.Address == null ? null : x.Address.Zip))
+                .ForMember(s => s.City, d => d.MapFrom(x => x.Address == null ? null : x.Address.City))
+                .ForMember(s => s.Nr, d => d.MapFrom(x => x.Address == null ? null : x.Address.Nr))
+                .ForMember(s => s.Ndc, d => d.MapFrom(x => x.Tel == null ? null : x.Tel.Ndc))
+                .ForMember(s => s.Cc, d => d.MapFrom(x => x.Tel == null ? null : x.Tel.Cc))
+                .ForMember(s => s.Sn, d => d.MapFrom(x => x.Tel == null ? null : x.Tel.Sn));
+
             this.CreateMap<Account, AccountFilterResult>()
                 .ForMember(d => d.RegionText, o => o.MapFrom(x => x.RegionType == null ? null : x.RegionType.Name))
                 .ForMember(d => d.Address, o => o.MapFrom(s => new Address()

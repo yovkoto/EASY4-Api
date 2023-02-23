@@ -20,7 +20,7 @@
             builder.Property(x => x.Sn).HasMaxLength(20);
 
             builder.HasOne(x => x.Account)
-                .WithOne(x => x.EposConfig)
+                .WithOne(x => x.Epos)
                 .HasPrincipalKey<Account>(x => x.Void)
                 .HasForeignKey<AccountEposConfig>(x => x.Id);
         }

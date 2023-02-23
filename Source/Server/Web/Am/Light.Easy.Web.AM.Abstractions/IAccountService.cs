@@ -37,7 +37,9 @@ namespace Light.Easy.Web.Am.Abstractions
         List<AccountBookingPackageType> GetAccountBookingPackageTypes();
         List<AccountFilterType> GetAccountFilterTypes();
         List<AccountRegionType> GetAccountRegionTypes();
-
         Task<AccountDTO> ApplyProperties(PropertyMapperModel model);
+        Task<AccountEposDTO> PatchEpos(AccountEposDTO epos);
+        Task<AccountEposDTO> PutEpos(AccountEposDTO epos);
+
     }
 }

@@ -98,6 +98,10 @@
 
         [Required]
         public Address Address { get; set; }
+
+        public AccountPropertiesDTO Properties { get; set; }
+
+        public AccountEposDTO Epos { get; set; }
     }
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
@@ -156,5 +160,21 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
+    }
+
+    public class AccountNDC
+    {
+        public string Cc { get; set; }
+
+        public string Ndc { get; set; }
+
+        public string Sn { get; set; }
+    }
+
+    public class AccountEposDTO : BaseModelContext<string>, IContainsError
+    {
+        public Address Address { get; set; }
+
+        public AccountNDC Tel { get; set; }
     }
 }

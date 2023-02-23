@@ -22,15 +22,18 @@
     {
         private readonly IAccountRepository mainRepository;
         private readonly IAccountPropertiesRepository propertiesRepository;
+        private readonly IAccountEposRepository eposRepository;
         private readonly AmDbContext dbContext;
 
         public AccountService(IAccountRepository mainRepository,
             IAccountPropertiesRepository propertiesRepository,
+            IAccountEposRepository eposRepository,
             AmDbContext dbContext)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
             this.propertiesRepository = propertiesRepository;
+            this.eposRepository = eposRepository;
         }
 
         public async Task<AccountDTO> Add(AccountDTO model)
@@ -75,6 +78,8 @@
             var account = await this.mainRepository.Query()
                   .Where(x => all.Contains(x.Void))
                   .Include(x => x.RegionType)
+                  .Include(x => x.Properties)
+                  .Include(x => x.Epos)
                   .FirstOrDefaultAsync();
 
             if (account == null)
@@ -215,6 +220,17 @@
             await this.propertiesRepository.Update(p);
             return properties;
         }
+
+        public async Task<AccountEposDTO> PatchEpos(AccountEposDTO epos)
+        {
+            var p = await this.eposRepository.GetByKey(epos.Id);
+            MappingProfile.MapperInstance.Map<AccountEposDTO, AccountEposConfig>(epos, p);
+            await this.eposRepository.Update(p);
+            return epos;
+        }
+
+        public async Task<AccountEposDTO> PutEpos(AccountEposDTO epos)
+            => MappingProfile.MapperInstance.Map<AccountEposDTO>(await this.eposRepository.Add(MappingProfile.MapperInstance.Map<AccountEposConfig>(epos)));
 
         private async Task<Account> GetByVoid(string @void)
         {
