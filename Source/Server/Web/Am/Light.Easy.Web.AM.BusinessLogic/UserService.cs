@@ -126,6 +126,17 @@
             return userDTO;
         }
 
+        public async Task<UserDTO> ApplyProperties(PropertyMapperModel model)
+        {
+            var a = await this.GetByUsername(model.Id.ToString());
+
+            a.ApplyPropertyModel(model);
+
+            await this.mainRepository.Update(a);
+
+            return MappingProfile.MapperInstance.Map<UserDTO>(a);
+        }
+
         public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
         {
             Guid sessionId = Guid.Empty;

@@ -5,9 +5,9 @@
     using System.Reflection;
     using System.Linq;
 
-    public class PropertyMapper
+    public static class PropertyMapper
     {
-        public static void Apply<T>(T target, PropertyMapperModel data) where T : class
+        public static void ApplyPropertyModel<T>(this T target, PropertyMapperModel data) where T : class
         {
             if (target == null)
                 return;

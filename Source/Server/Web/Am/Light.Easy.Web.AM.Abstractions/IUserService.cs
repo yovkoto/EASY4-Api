@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
@@ -56,5 +57,6 @@
         Task<IEnumerable<T>> GetCast<T>() where T : class;
         Task RemoveByUsername(string username);
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
+        Task<UserDTO> ApplyProperties(PropertyMapperModel model);
     }
 }

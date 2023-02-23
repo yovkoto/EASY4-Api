@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -213,6 +214,29 @@
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO, AccountProperties>(properties, p);
             await this.propertiesRepository.Update(p);
             return properties;
+        }
+
+        private async Task<Account> GetByVoid(string @void)
+        {
+            var a = await this.mainRepository.GetByVoid(@void);
+
+            if (a == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.AccountNotFound);
+            }
+
+            return a;
+        }
+
+        public async Task<AccountDTO> ApplyProperties(PropertyMapperModel model)
+        {
+            var a = await this.GetByVoid(model.Id.ToString());
+
+            a.ApplyPropertyModel(model);
+
+            await this.mainRepository.Update(a);
+
+            return MappingProfile.MapperInstance.Map<AccountDTO>(a);
         }
 
         public async Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties)

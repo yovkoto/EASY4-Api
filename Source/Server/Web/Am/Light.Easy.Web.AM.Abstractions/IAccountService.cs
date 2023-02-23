@@ -1,4 +1,5 @@
 ﻿using Light.Easy.Domain.Abstractions;
+using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.DTO;
@@ -36,6 +37,7 @@ namespace Light.Easy.Web.Am.Abstractions
         List<AccountBookingPackageType> GetAccountBookingPackageTypes();
         List<AccountFilterType> GetAccountFilterTypes();
         List<AccountRegionType> GetAccountRegionTypes();
-        //List<> GetAccountStatusTypes(); cnat find it in db context for now
+
+        Task<AccountDTO> ApplyProperties(PropertyMapperModel model);
     }
 }

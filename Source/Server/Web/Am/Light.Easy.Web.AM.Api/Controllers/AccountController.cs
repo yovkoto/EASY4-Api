@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
@@ -158,6 +159,20 @@
             },
             null, null);
         }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{void}/apply")]
+        public async Task<IActionResult> Apply(string @void, [FromBody] PropertyMapperModel model)
+        {
+            return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
+            {
+                model.Id = @void;
+                return await this.accountService.ApplyProperties(model);
+            },
+            null, null);
+        }
+
 
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]

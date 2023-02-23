@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
@@ -413,6 +414,19 @@
                 this.logger.LogInformation($"Successfully patch roles: {username}");
                 return MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(username));
             }, null, null);
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{username}/apply")]
+        public async Task<IActionResult> Apply(string username, [FromBody] PropertyMapperModel model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                model.Id = username;
+                return await this.userService.ApplyProperties(model);
+            },
+            null, null);
         }
 
         [HttpPatch]
