@@ -21,7 +21,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
-    [Authorize(Roles = Roles.PortalAdministrator)]
+    [Authorize]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
@@ -32,7 +32,7 @@
         public AccountController(
             ILogger<AccountController> logger,
             IAccountService accountService,
-            IUserService userService) //: base(brandService)
+            IUserService userService) : base()
         {
             this.logger = logger;
             this.accountService = accountService;
@@ -64,6 +64,25 @@
         {
             var accounts = await this.accountService.Get();
             return Ok(accounts);
+        }
+
+        [HttpGet]
+        [Route("~/[controller]/{void}/users")]
+        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager)]
+        public async Task<IActionResult> GetUsers(string @void)
+        {
+            return await EasyWrapper<UserListDTO>.RunAutoAsync<UserListDTO, object>(async () =>
+            {
+                var easyUser = EasyPrincipal.FromContext(HttpContext);
+
+                if (@void != easyUser.VoId)
+                    throw new EasyException(ErrorCodes.Security.VoidAccessError);
+
+                return new UserListDTO() {
+                    Users = await this.userService.GetByVoid(@void)
+                };
+            },
+            null, null);
         }
 
         [HttpPost]

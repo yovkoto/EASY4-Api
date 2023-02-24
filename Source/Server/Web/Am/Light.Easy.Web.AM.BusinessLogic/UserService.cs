@@ -112,6 +112,10 @@
             return models;
         }
 
+        public async Task<IEnumerable<UserDTO>> GetByVoid(string @void) => await this.mainRepository.Query().Where(x => x.Void == @void)
+            .Select(x => MappingProfile.MapperInstance.Map<UserDTO>(x))
+            .ToListAsync();
+
         public async Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
             var entity = await this.GetByUsername(model.Username);

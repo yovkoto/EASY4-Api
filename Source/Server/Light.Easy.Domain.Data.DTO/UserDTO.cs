@@ -56,6 +56,11 @@
         public int StatusId { get; set; }
     }
 
+    public class UserListDTO : BaseModelContext<Guid>, IContainsError
+    {
+        public IEnumerable<UserDTO> Users { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
