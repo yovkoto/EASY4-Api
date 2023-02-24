@@ -1,5 +1,7 @@
 /*
 update [easy4int].[easy4_test].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
+
+delete from [easy4int].[easy4_test].am.AccountEposConfig
 */
 
 if 1 = 0
@@ -10,6 +12,7 @@ begin
 		delete from  [easy4int].[easy4_test].am.[role];
 		delete from  [easy4int].[easy4_test].am.[user];
 		delete from  [easy4int].[easy4_test].am.AccountProperties;
+		delete from  [easy4int].[easy4_test].am.AccountEposConfig;
 		delete from  [easy4int].[easy4_test].am.account;
 	end;
 
@@ -57,7 +60,7 @@ begin
 		a.Controller_id, a.KA_Controller_id, a.KAMName, a.VLName, a.VBName
 	from otelo_Raw..accounts a 
 	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
-	inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
 
 	insert into [easy4int].[easy4_test].am.AccountProperties
 	(
@@ -73,6 +76,21 @@ begin
 	from otelo_Raw..accounts a 
 	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 	inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+
+	insert into [easy4int].[easy4_test].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
+	select 
+		internal_id, 
+		JSON_VALUE(a.model, '$.tel.cc')	,
+		JSON_VALUE(a.model, '$.tel.ndc'),
+		JSON_VALUE(a.model, '$.tel.sn')	,
+		JSON_VALUE(a.model, '$.address.zip')	,
+		JSON_VALUE(a.model, '$.address.city')	,
+		JSON_VALUE(a.model, '$.address.street')	,
+		JSON_VALUE(a.model, '$.address.nr')		,
+		null
+	from otelo_Raw..accounts a 
+	where isnull(a.model, '') != '' and not a.model like '%"zip":null%'
+	and a.internal_id in (select void from [easy4int].[easy4_test].am.Account); 
 
 	insert into [easy4int].[easy4_test].am.[user]
 	(
