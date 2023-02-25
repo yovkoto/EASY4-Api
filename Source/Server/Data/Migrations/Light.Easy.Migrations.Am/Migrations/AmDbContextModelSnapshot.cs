@@ -360,6 +360,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime?>("TanAuthDateSet")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("TanAuthExCustomer")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("TanAuthExtCustomer")
                         .HasColumnType("bit");
 
@@ -418,7 +421,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("16bcaf45-b53a-4003-a7a4-52459921f0f9"),
+                            Id = new Guid("75d4b606-6a56-46b8-bae6-8c7ca13daac6"),
                             Key = "cm",
                             Name = "ContractManager"
                         });

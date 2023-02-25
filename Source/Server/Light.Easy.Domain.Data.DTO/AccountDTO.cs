@@ -120,6 +120,8 @@
 
         public bool BookUnity { get; set; }
 
+        public bool TanAuthExCustomer { get; set; }
+
         public bool BookCallya { get; set; }
 
         public bool BookBusiness { get; set; }
