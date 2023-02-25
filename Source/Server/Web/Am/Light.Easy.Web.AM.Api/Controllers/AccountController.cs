@@ -50,12 +50,12 @@
             null, null);
         }
 
-        [HttpGet("{key}")]
-        public async Task<IActionResult> Get(string key)
+        [HttpGet("~/[controller]/{void}")]
+        public async Task<IActionResult> Get(string @void)
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
-                return await this.accountService.GetByKey(key);
+                return await this.accountService.GetByKey(@void);
             },
             null, null);
         }

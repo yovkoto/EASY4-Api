@@ -318,6 +318,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("BookTivano")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("BookUnity")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("BookVodafone")
                         .HasColumnType("bit");
 
@@ -415,7 +418,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("f830b9aa-e0df-4917-8c18-213681a34e68"),
+                            Id = new Guid("16bcaf45-b53a-4003-a7a4-52459921f0f9"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -856,7 +859,7 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountEposConfig", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
-                        .WithOne("EposConfig")
+                        .WithOne("Epos")
                         .HasForeignKey("Light.Easy.Web.Am.Domain.AccountEposConfig", "Id")
                         .HasPrincipalKey("Light.Easy.Web.Am.Domain.Account", "Void")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -977,7 +980,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
-                    b.Navigation("EposConfig");
+                    b.Navigation("Epos");
 
                     b.Navigation("Properties");
                 });

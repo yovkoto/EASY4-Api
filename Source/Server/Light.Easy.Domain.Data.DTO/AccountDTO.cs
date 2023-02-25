@@ -86,6 +86,8 @@
 
         public bool BookCallya { get; set; }
 
+        public bool BookUnity { get; set; }
+
         /// <summary>
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>
@@ -115,6 +117,8 @@
         public bool BookDsl { get; set; }
 
         public bool BookTivano { get; set; }
+
+        public bool BookUnity { get; set; }
 
         public bool BookCallya { get; set; }
 
