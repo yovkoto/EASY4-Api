@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Models;
     using StackExchange.Redis;
     using System;
     using System.Collections.Generic;
@@ -56,9 +57,17 @@
         public int StatusId { get; set; }
     }
 
-    public class UserListDTO : BaseModelContext<Guid>, IContainsError
+    public class UserListDTO : EasyList<UserDTO>, IContainsError
     {
         public IEnumerable<UserDTO> Users { get; set; }
+
+        public IEnumerable<UserDTO> Data
+        {
+            get
+            {
+                return this.Users;
+            }
+        }
     }
 
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError

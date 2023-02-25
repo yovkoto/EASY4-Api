@@ -69,97 +69,6 @@
         }
 
         [HttpPost]
-        [Authorize(Policy = "ActivateDeactivate")]
-        public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
-        {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
-            string _void = null;
-
-            if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
-            {
-                _void = currentUser.VoId;
-            }
-
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
-            {
-                this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
-                await this.userService.DeactivateUser(model, _void);
-                this.logger.LogInformation($"Successfully deactivated user: {model.Username}");
-                return new VoidResponseDTO();
-            }, null, null);
-        }
-
-        [HttpPost]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> Login([FromBody] UserLoginRequest model)
-        {
-            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
-            {
-                var loginDto = await this.userService.Login(model);
-                this.logger.LogInformation($"User: {model.Username} logged in successfully");
-                return loginDto;
-            },
-            null, null);
-        }
-
-        [HttpPost("~/[controller]/{voidx}/[action]")]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
-                return userDto;
-            },
-            null, null);
-        }
-
-        [HttpPost]
-        [Route("~/[controller]/{username}/[action]")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Reset(string username, [FromBody] UserPatchDTO model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                if (model == null)
-                    model = new UserPatchDTO();
-
-                model.Username = username;
-
-                await this.userService.ResetUser(model, EUserStatus.@new);
-
-                return null;
-            },
-            null, null);
-        }
-
-        [HttpPost]
-        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AuthorizeRoles(Roles.PortalAdministrator)]
-        public async Task<IActionResult> Filter(UserFilterCriteria model)
-        {
-            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
-            {
-                return await this.userService.Filter(model);
-            },
-            null, null);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await this.userService.ChangeStatus(model);
-                this.logger.LogInformation($"User: {model.Username} successfully changed their status to a new one with id: {model.StatusId}");
-                return userDto;
-            },
-            null, null);
-        }
-
-        [HttpPost]
         [AllowAnonymous]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
@@ -175,6 +84,78 @@
 
                 this.logger.LogInformation($"Successfully added user: {model.Username}");
 
+                return userDto;
+            },
+            null, null);
+        }
+
+        [HttpGet("{id}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public async Task<IActionResult> Am(string id)
+        {
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Getting information for user with id: {id}");
+                Guid userId = Guid.Empty;
+
+                UserLoginDTO res = null;
+
+                if (Guid.TryParse(id, out userId))
+                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByKey(id)));
+                else
+                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByUsername(id)));
+
+                if (res.TypeId == (int)EUserType.dealer)
+                {
+                    await this.userService.AppendDealer(res);
+                }
+
+                return res;
+            },
+            null, null);
+        }
+
+        [HttpPatch]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/{username}/apply")]
+        public async Task<IActionResult> Apply(string username, [FromBody] PropertyMapperModel model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                model.Id = username;
+                return await this.userService.ApplyProperties(model);
+            },
+            null, null);
+        }
+
+        [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
+        {
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
+
+            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
+                ? this.userService.ChangePassword(model)
+                : this.userService.ChangeOwnPassword(model);
+
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await task;
+
+                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
+
+                return userDto;
+            },
+            null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ChangeStatus([FromBody] UserChangeStatusRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await this.userService.ChangeStatus(model);
+                this.logger.LogInformation($"User: {model.Username} successfully changed their status to a new one with id: {model.StatusId}");
                 return userDto;
             },
             null, null);
@@ -196,37 +177,74 @@
         }
 
         [HttpPost]
-        [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
+        [Authorize(Policy = "ActivateDeactivate")]
+        public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
         {
-            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
+            var currentUser = EasyPrincipal.FromContext(HttpContext);
+            string _void = null;
+
+            if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
             {
-                this.logger.LogInformation($"Validating tan for user: {model.Username}");
+                _void = currentUser.VoId;
+            }
 
-                var tan = await this.userTanService.ValidateTan(model);
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Attempting to deactivate user: {model.Username}");
+                await this.userService.DeactivateUser(model, _void);
+                this.logger.LogInformation($"Successfully deactivated user: {model.Username}");
+                return new VoidResponseDTO();
+            }, null, null);
+        }
 
-                this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
+        [HttpDelete]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> Delete([FromBody] UserDTO model)
+        {
+            this.logger.LogInformation($"Attempting to delete user: {model.Username}");
+            await this.userService.Remove(model);
+            this.logger.LogInformation($"User: {model.Username} deleted successfully");
+            return Ok();
+        }
 
-                if (tan.TypeId == (int)EUserStatus.resetPassword)
+        [HttpDelete("~/[controller]/{username}/delete")]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> Delete(string username)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                if (Guid.TryParse(username, out Guid userId))
                 {
-                    // in this case we return the userStatusDTO
-                    await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                    await this.userService.RemoveByKey(userId);
                 }
+                else
+                {
+                    await this.userService.RemoveByUsername(username);
+                }
+                return new VoidResponseDTO();
+            }, null, null);
+        }
 
-                return tan;
+        [HttpGet]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AllowAnonymous]
+        [Route("~/[controller]/{username}/[action]")]
+        public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
+
+        [HttpPost]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
+        public async Task<IActionResult> Filter(UserFilterCriteria model)
+        {
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            {
+                return await this.userService.Filter(model);
             },
             null, null);
         }
 
-        [HttpPost]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AllowAnonymous]
-        [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
-
         [HttpGet("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.UserManager, Roles.ShopManager)]
         public async Task<IActionResult> Get(string id)
         {
             return await EasyWrapper<UserRequestResponse>.RunAutoAsync<UserRequestResponse, object>(async () =>
@@ -279,107 +297,31 @@
             null, null);
         }
 
-        [HttpGet("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Am(string id)
+        [HttpPost]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> Login([FromBody] UserLoginRequest model)
         {
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
-                this.logger.LogInformation($"Getting information for user with id: {id}");
-                Guid userId = Guid.Empty;
-
-                UserLoginDTO res = null;
-
-                if (Guid.TryParse(id, out userId))
-                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByKey(id)));
-                else
-                    res = MappingProfile.MapperInstance.Map<UserLoginDTO>((await this.userService.GetByUsername(id)));
-
-                if (res.TypeId == (int)EUserType.dealer)
-                {
-                    await this.userService.AppendDealer(res);
-                }
-
-                return res;
+                var loginDto = await this.userService.Login(model);
+                this.logger.LogInformation($"User: {model.Username} logged in successfully");
+                return loginDto;
             },
             null, null);
         }
 
-        [HttpGet]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AllowAnonymous]
-        [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> Exists(string username) => Ok(await this.userService.Exists(username));
-
-        [HttpPut]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.E3User, Roles.ShopManager, Roles.UserManager)]
-        public async Task<IActionResult> ChangePassword([FromBody] UserChangePasswordRequest model)
-        {
-            var currentUser = EasyPrincipal.FromContext(HttpContext);
-
-            var task = this.User.IsInRole(Roles.PortalAdministrator) && model.Username != currentUser.Username
-                ? this.userService.ChangePassword(model)
-                : this.userService.ChangeOwnPassword(model);
-
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                var userDto = await task;
-
-                this.logger.LogInformation($"Password for user: {model.Username} was changed sucessfully");
-
-                return userDto;
-            },
-            null, null);
-        }
-
-        [HttpPut]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
-        {
-            var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Update(model);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
-        }
-
-
-
-
-        [HttpPatch]
-        [Route("~/[controller]/{username}/changepassword")]
+        [HttpPost("~/[controller]/{voidx}/[action]")]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
-        public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
+        public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                var userDto = await this.userService.ChangePassword(model);
-
-                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
-
+                var userDto = await this.userService.LoginAs(model.SessionId, voidx, model.Void);
                 return userDto;
             },
             null, null);
-        }
-
-        [HttpPatch]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        [Route("~/[controller]/{username}/[action]")]
-        public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
-        {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
-            {
-                this.logger.LogInformation($"Attempting to update user: {model.Username}");
-                var u = await this.userService.Patch(model);
-                this.logger.LogInformation($"Successfully updated user: {model.Username}");
-                var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
-                if (uu.TypeId == (int)EUserType.dealer)
-                {
-                    await this.userService.AppendDealer(uu);
-                }
-                return uu;
-            }, null, null);
         }
 
         [HttpPatch]
@@ -403,6 +345,23 @@
         }
 
         [HttpPatch]
+        [Route("~/[controller]/{username}/changepassword")]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
+        {
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var userDto = await this.userService.ChangePassword(model);
+
+                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
+
+                return userDto;
+            },
+            null, null);
+        }
+
+        [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{username}/roles")]
         public async Task<IActionResult> PatchRoles(string username, [FromBody] IEnumerable<string> roles)
@@ -416,21 +375,32 @@
             }, null, null);
         }
 
-        [HttpPatch]
+        [HttpPost]
+        [Route("~/[controller]/{username}/[action]")]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        [Route("~/[controller]/{username}/apply")]
-        public async Task<IActionResult> Apply(string username, [FromBody] PropertyMapperModel model)
+        public async Task<IActionResult> Reset(string username, [FromBody] UserPatchDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                model.Id = username;
-                return await this.userService.ApplyProperties(model);
+                if (model == null)
+                    model = new UserPatchDTO();
+
+                model.Username = username;
+
+                await this.userService.ResetUser(model, EUserStatus.@new);
+
+                return null;
             },
             null, null);
         }
+        [HttpPost]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AllowAnonymous]
+        [Route("~/[controller]/{username}/[action]")]
+        public async Task<IActionResult> ResetPassword(string username) => Ok(await this.userService.ResetPassword(username));
 
         [HttpPatch]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         [Route("{username}/{status}")]
         public async Task<IActionResult> Status(string username, int status)
         {
@@ -440,32 +410,58 @@
             return Ok(u);
         }
 
-        [HttpDelete]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete([FromBody] UserDTO model)
+        [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
+        public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
-            this.logger.LogInformation($"Attempting to delete user: {model.Username}");
-            await this.userService.Remove(model);
-            this.logger.LogInformation($"User: {model.Username} deleted successfully");
+            var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);
+            this.logger.LogInformation($"Attempting to update user: {model.Username}");
+            await this.userService.Update(model);
+            this.logger.LogInformation($"Successfully updated user: {model.Username}");
             return Ok();
         }
 
-        [HttpDelete("{key}")]
+        [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Delete(string key)
+        [Route("~/[controller]/{username}/[action]")]
+        public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                if (Guid.TryParse(key, out Guid userId))
+                this.logger.LogInformation($"Attempting to update user: {model.Username}");
+                var u = await this.userService.Patch(model);
+                this.logger.LogInformation($"Successfully updated user: {model.Username}");
+                var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
+                if (uu.TypeId == (int)EUserType.dealer)
                 {
-                    await this.userService.RemoveByKey(userId);
+                    await this.userService.AppendDealer(uu);
                 }
-                else
-                {
-                    await this.userService.RemoveByUsername(key);
-                }
-                return new VoidResponseDTO();
+                return uu;
             }, null, null);
+        }
+
+        [HttpPost]
+        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        public async Task<IActionResult> ValidateTan([FromBody] TanDTO model)
+        {
+            return await EasyWrapper<TanDTO>.RunAutoAsync<TanDTO, object>(async () =>
+            {
+                this.logger.LogInformation($"Validating tan for user: {model.Username}");
+
+                var tan = await this.userTanService.ValidateTan(model);
+
+                this.logger.LogInformation($"Successfully validated tan for user: {model.Username}");
+
+                if (tan.TypeId == (int)EUserStatus.resetPassword)
+                {
+                    // in this case we return the userStatusDTO
+                    await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                }
+
+                return tan;
+            },
+            null, null);
         }
     }
 }

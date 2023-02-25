@@ -7,6 +7,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
@@ -71,15 +72,16 @@
         [AuthorizeRoles(Roles.UserManager, Roles.ShopManager)]
         public async Task<IActionResult> GetUsers(string @void)
         {
-            return await EasyWrapper<UserListDTO>.RunAutoAsync<UserListDTO, object>(async () =>
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
             {
                 var easyUser = EasyPrincipal.FromContext(HttpContext);
 
                 if (@void != easyUser.VoId)
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
-                return new UserListDTO() {
-                    Users = await this.userService.GetByVoid(@void)
+                return new EasyList<UserDTO>
+                {
+                    Data = await this.userService.GetByVoid(@void)
                 };
             },
             null, null);

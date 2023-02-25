@@ -39,6 +39,7 @@
     using Microsoft.AspNetCore.HttpOverrides;
     using System.IdentityModel.Tokens.Jwt;
     using Microsoft.AspNetCore.Mvc;
+    using System.Net.Http;
 
     public class EasyStartupBase
     {
@@ -58,10 +59,8 @@
             // inject the configuration directly
             services.AddSingleton(this.configuration);
 
-            //Log.Logger = new LoggerConfiguration()
-            //    .ReadFrom.Configuration(this.configuration)
-            //    .Enrich.WithProperty("Application", Assembly.GetEntryAssembly().FullName)
-            //    .CreateLogger();
+            System.Net.ServicePointManager.ServerCertificateValidationCallback =
+                ((sender, certificate, chain, sslPolicyErrors) => true);
 
             this.InitContainer(); // not used anymore we use mapped shared config
 
@@ -83,13 +82,6 @@
             {
                 this.AddMessaging(services);
             }
-
-            //services.Configure<CookiePolicyOptions>(options =>
-            //{
-            //    // This lambda determines whether user consent for non-essential cookies is needed for a given request.
-            //    options.CheckConsentNeeded = context => true;
-            //    options.MinimumSameSitePolicy = SameSiteMode.None;
-            //});
 
             services.AddAuthentication(opt =>
             {
@@ -128,6 +120,7 @@
 
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
+#if !DEBUG
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
 
@@ -135,6 +128,26 @@
                     ValidateIssuer = false,
                     ValidateAudience = false,
                     ValidateLifetime = false // else token has no expiration error
+#else
+                    ValidateIssuer = false,
+
+                    ValidateAudience = false,
+
+                    ValidateIssuerSigningKey = false,
+
+                    SignatureValidator = delegate (string token, TokenValidationParameters parameters)
+                    {
+                        var jwt = new JwtSecurityToken(token);
+
+                        return jwt;
+                    },
+
+                    RequireExpirationTime = true,
+                    ValidateLifetime = true,
+
+                    ClockSkew = TimeSpan.Zero,
+                    RequireSignedTokens = false
+#endif
                 };
             })
            .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>
@@ -143,13 +156,14 @@
                context =>
                {
                    string authorization = context.Request.Headers["Authorization"];
+
                    if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
                    {
                        var token = authorization.Substring("Bearer ".Length).Trim();
                        var jwtHandler = new JwtSecurityTokenHandler();
                        var jwtTokenRaw = jwtHandler.ReadJwtToken(token);
 
-                       return (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer.Contains("-sso")) ? "SSO" : "HARDCODED";
+                       return (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer.Contains("--sso--")) ? "SSO" : "HARDCODED";
                    }
 
                    return "HARDCODED";

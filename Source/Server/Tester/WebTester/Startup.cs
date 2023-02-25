@@ -22,20 +22,20 @@ namespace WebTester
         {
             services.AddControllers();
 
-            services
-                .AddMassTransit(mt =>
-                {
-                    mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
-                    {
-                        rmq.Host("rabbit", host =>
-                        {
-                            host.Username("guest");
-                            host.Password("guest");
-                        });
-                    }));
-                });
+            //services
+            //    .AddMassTransit(mt =>
+            //    {
+            //        mt.AddBus(context => Bus.Factory.CreateUsingRabbitMq(rmq =>
+            //        {
+            //            rmq.Host("rabbit", host =>
+            //            {
+            //                host.Username("guest");
+            //                host.Password("guest");
+            //            });
+            //        }));
+            //    });
 
-            services.AddSingleton<IHostedService, MassTransitConsoleHostedService>();
+            //services.AddSingleton<IHostedService, MassTransitConsoleHostedService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

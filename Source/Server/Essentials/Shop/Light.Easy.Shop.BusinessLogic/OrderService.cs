@@ -18,11 +18,10 @@
 
     public class OrderService : IOrderService
     {
+        private readonly ShopDbContext dbContext;
         private readonly IOrderRepository mainRepository;
         private readonly IOrderProductRepository orderProductRepository;
         private readonly IProductService productService;
-        private readonly ShopDbContext dbContext;
-
         public OrderService(IOrderRepository mainRepository,
             IOrderProductRepository orderProductRepository,
             IProductService productService,
@@ -83,20 +82,6 @@
             return await this.PrepareFilterData(orderResponse);
         }
 
-        public async Task<OrderFilterResponse> PrepareFilterData(OrderFilterResponse model)
-        {
-            var ids = model.TempSet.Select(x => x.Id).ToList();
-
-            var orders = await this.mainRepository
-                .Query()
-                .AsNoTracking()
-                .Where(o => ids.Contains(o.Id))
-                .ToListAsync();
-
-            model.Orders = MappingProfile.MapperInstance.Map<List<ShopOrderDTO>>(orders);
-            return model;
-        }
-
         public async Task<IEnumerable<ShopOrderDTO>> Get()
         {
             var orders = await this.mainRepository.Get();
@@ -148,12 +133,25 @@
                   .Include(o => o.Products)
                     .ThenInclude(p => p.Product)
                 .Where(o => o.Void == _void)
-                .Include(o=>o.StatusType)
+                .Include(o => o.StatusType)
                 .ToListAsync();
 
             return MappingProfile.MapperInstance.Map<IEnumerable<ShopOrderDTO>>(orders);
         }
 
+        public async Task<OrderFilterResponse> PrepareFilterData(OrderFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            var orders = await this.mainRepository
+                .Query()
+                .AsNoTracking()
+                .Where(o => ids.Contains(o.Id))
+                .ToListAsync();
+
+            model.Orders = MappingProfile.MapperInstance.Map<List<ShopOrderDTO>>(orders);
+            return model;
+        }
         public async Task Remove(ShopOrderDTO entity)
         {
             var order = MappingProfile.MapperInstance.Map<Order>(entity);

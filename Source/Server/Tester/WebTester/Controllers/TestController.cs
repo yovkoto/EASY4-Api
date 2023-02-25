@@ -1,5 +1,6 @@
 ﻿namespace WebTester.Controllers
 {
+    using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Mvc;
 
     [Route("[controller]")]
@@ -15,5 +16,10 @@
             return Ok("done");
         }
 
+        [Route("~/[controller]/[action]/{token}")]
+        public IActionResult CheckToken(string token)
+        {
+            return Ok(EasyPrincipal.FromContext(HttpContext));
+        }
     }
 }
