@@ -1,0 +1,442 @@
+/*
+update [easy4int].[easy4_test].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
+
+delete from [easy4int].[easy4_test].am.AccountEposConfig
+*/
+
+select * from [easy4prod].[easy4_prod].[type].AccountRegionType;
+
+select 'insert into [type].SalutationType(id, name) values(''' + convert(varchar, id) + ''', ''' + name + ''');'
+, *
+from [easy4int].[easy4_test].[type].SalutationType;
+
+if 1 = 0
+begin 
+	if 1 = 0 
+	begin 
+		delete from  [easy4int].[easy4_test].am.membership;
+		delete from  [easy4int].[easy4_test].am.[role];
+		delete from  [easy4int].[easy4_test].am.[user];
+		delete from  [easy4int].[easy4_test].am.AccountProperties;
+		delete from  [easy4int].[easy4_test].am.AccountEposConfig;
+		delete from  [easy4int].[easy4_test].am.account;
+	end;
+
+	insert into [easy4int].[easy4_test].am.account
+	(
+		StatusCode, Name, StatusId, zip, city, 
+		street, nr, nre, changed, created, 
+		fnvoid, latitude, longitude, parentid, rmsid, 
+		void, vpkn, level, unitysalesid, regionid, 
+		sfform, sftype,
+		controllerid, kamcontrollerid, kamname, vlname, vbname
+	)
+	select 
+		case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
+		a.name,
+		1, --a.Status,
+		a.ZIP,
+		a.City, 
+
+		a.Address,
+		'',
+		'',
+		getdate(),
+		getdate(),
+
+		a.fnvoid,
+		a.latitude,
+		a.longitude,
+		case 
+			when aa.SALES_FORCE_LEVEL = 1 then null
+			when aa.SALES_FORCE_LEVEL = 2 then aa.SALES_FORCE_LEVEL_1
+			when aa.SALES_FORCE_LEVEL = 3 then aa.SALES_FORCE_LEVEL_2
+		end as void_parent,
+		s.rms_id,
+
+		aa.SALES_FORCE_ID as void,
+		a.vpkn,
+		aa.SALES_FORCE_LEVEL,
+		a.unity_sales_id,
+		trim(isnull(a.nl_desc, '')), -- a.region_id,
+	
+		aa.SF_FORM_ID,
+		aa.SF_TYPE_ID,
+
+		a.Controller_id, a.KA_Controller_id, a.KAMName, a.VLName, a.VBName
+	from otelo_Raw..accounts a 
+	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
+	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+
+	insert into [easy4int].[easy4_test].am.AccountProperties
+	(
+		void, created,
+
+		bookvodafone, bookotelo, bookcable, bookdsl, booktivano, 
+		bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware
+	)
+	select 
+		a.internal_id, getdate(),
+		isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
+		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
+	from otelo_Raw..accounts a 
+	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
+	inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+
+	insert into [easy4int].[easy4_test].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
+	select 
+		internal_id, 
+		JSON_VALUE(a.model, '$.tel.cc')	,
+		JSON_VALUE(a.model, '$.tel.ndc'),
+		JSON_VALUE(a.model, '$.tel.sn')	,
+		JSON_VALUE(a.model, '$.address.zip')	,
+		JSON_VALUE(a.model, '$.address.city')	,
+		JSON_VALUE(a.model, '$.address.street')	,
+		JSON_VALUE(a.model, '$.address.nr')		,
+		null
+	from otelo_Raw..accounts a 
+	where isnull(a.model, '') != '' and not a.model like '%"zip":null%'
+	and a.internal_id in (select void from [easy4int].[easy4_test].am.Account); 
+
+	insert into [easy4int].[easy4_test].am.[user]
+	(
+		Id, username, password, email, mobile,
+		statusid, typeid, controllerid, changed, created,
+		issuperuser, lastlogindate,positionid,
+		void
+	)
+	select 
+		u.id, u.username, u.password, u.email, u.mobile,
+		u.user_status_id, u.user_type_id, u.controller_id, null, '2022-01-01',
+		0, u.last_login_date, u.position_id,
+		case 
+			when len(u.username) > 8 then SUBSTRING(u.username, 1, 8)
+			else null
+		end
+	from otelo_sso..[user] u
+	where 
+	1 = 1 
+	and u.last_login_Date > '2022-01-01'
+	and not email like 'Gelö%'
+
+	insert into [easy4int].[easy4_test].am.[role]
+	(
+		Id, Name, Description, IsSelectable, IsVisible, Label
+	)
+	select 
+		Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label 
+	from otelo_sso..role;
+
+	insert into [easy4int].[easy4_test].am.[membership]
+	(
+		userid, roleid
+	)
+	select 
+		u.id, m.role_id
+	from otelo_sso..[user] u 
+	inner join otelo_sso..[user_membership] m on m.user_id = u.id
+	where 
+		u.username collate database_default  in (select username from [easy4int].[easy4_test].am.[user]);
+
+end;
+
+select newid()
+
+	select distinct top 100  
+		convert(varchar, l_id),
+		l_action	,
+		'a' as src
+	from otelo_hist..l_hist_accounts
+	where 
+		l_time > '2022-12-14'
+union 
+	select distinct top 100  
+		convert(varchar(36), id),
+		l_action ,
+		'u' as src
+	from otelo_hist..l_hist_sso_user
+	where 
+		l_time > '2022-12-14';
+
+
+select top 10 *
+from [easy4int].[easy4_test].am.account
+where void = '10000000'
+order by void asc;
+
+select top 10 * from [easy4int].[easy4_test].am.[user] order by Created desc;
+
+delete from [easy4int].[easy4_test].am.[user]  where cast(created as date) = '2022-12-14';
+
+
+
+select *
+from [easy4int].[easy4_test].log.journal
+where code = 'ebe-c021e49a1303e300';
+
+
+alter table am.account add constraint uq_accounts_void UNIQUE (void);
+
+select * from [easy4int].[otelo_sso].dbo.[user] where username like '90710641%';
+
+declare @i int 
+exec am.sp_userFilter '99', 0, 0, 10, @i out
+print @i
+
+declare @i int 
+exec am.sp_accountFilter '99', null,  null, 0, 10, @i out
+print @i
+
+create table type.AccountStatusType(id varchar(3) primary key, name varchar(100))
+insert into type.AccountStatusType values('AK', 'Aktiv');
+insert into type.AccountStatusType values('OZ', 'Aktiv');
+insert into type.AccountStatusType values('MZ', 'Aktiv');
+
+drop table type.AccountStatusType
+
+select * from am.[usertan]  order by id desc;
+select * from am.[user] where username = '99999999-021';
+
+if object_id('am.sp_userFilter') > 0 drop proc am.sp_userFilter
+	DROP PROC [am].[sp_accountFilter]
+select distinct typeid from am.[user]
+
+select * from am.account
+
+
+/*****************************************************************************
+** Desc: This proz will filter users according to given ctiteria
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-16  sm      v1
+**  2   2023-01-23  sm      dynamic sort
+*******************************************************************************/
+ALTER PROCEDURE [am].[sp_userFilter]
+	@needle		varchar(100),
+	@status		int			,
+	@type		int			,
+	@sort		varchar(max),
+    @start		int = 0		,
+    @pageSize	int = 10	,
+	@all		int = 0 output
+AS
+BEGIN
+		DECLARE @sql varchar(max);
+		/*
+			debug
+
+			declare @i int 
+			exec am.sp_userFilter null, 1, 0, 'username desc', 0, 12, @i out 
+			print @i
+		*/
+		--;WITH t as 
+		declare @t table (p int, id uniqueidentifier, username varchar(255), statuscode varchar(5));
+		--select -1 as p, newid() as id, '' as username, '' as statuscode into #t;
+
+		--select * from #t;
+
+        set @sql = 'select 
+			ROW_NUMBER() over(order by u.username) as p ,
+			u.id		,
+			u.username	,
+			a.StatusCode
+		from am.[user] u
+		inner join type.UserStatusType			ust on ust.id = u.statusid
+		inner join type.UserPositionType		upt	on upt.id = u.positionid
+		left outer join am.account				a	on a.void = u.void
+		left outer join am.[user]				man on man.id = u.ManagerId
+		where 
+    			1 = 1 
+    		' + (case when isnull(@needle, '') <> '' then ' AND	u.username like ''%' + @needle + '%'' ' else '' end) + '
+    		' + (case when isnull(@status, 0) > 0 then ' AND u.statusid = ' + convert(varchar, @status) else '' end ) + '
+			' + (case when isnull(@type, 0) > 0 then ' AND u.typeid = ' + convert(varchar, @type) else '' end ) + '
+		order by ' + @sort;
+		print @sql
+
+	insert @t exec(@sql);
+
+	delete from @t where p < 0;
+
+	SELECT @all = count(*) from @t;
+
+    SELECT 
+		id, username, statuscode
+	FROM @t 
+	WHERE p between @start AND (@start + @pageSize);
+END
+GO
+
+
+/*****************************************************************************
+** Desc: This proz will filter accounts according to given ctiteria
+** Auth: sm
+** Date: 2023-01-17
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-17  sm      v1
+*******************************************************************************/
+ALTER PROCEDURE [am].[sp_accountFilter]
+	@needle		varchar(100),
+	@status		varchar(2)		= null	,
+	@region		varchar(100)	= null	,	
+    @start		int				= 0		,
+    @pageSize	int				= 10	,
+	@all		int				= 0 output
+AS
+BEGIN
+		--;WITH t as 
+
+        select 
+			ROW_NUMBER() over(order by a.void) as p ,
+			a.void,
+			a.id
+		into #t
+		from am.[account] a
+		inner join type.AccountStatusType	ast on ast.id = a.statusCode
+		inner join type.AccountRegionType	art	on art.id = a.regionId
+		left outer join am.account			a2	on a2.void = a.parentId
+		left outer join am.account			a1	on a1.void = a2.parentId
+		where 
+    			1 = 1 
+    		and a.void like '%' + isnull(@needle, '') + '%'
+    		and 1 =
+    		(
+    			case 
+    				when @status is null			then 1	-- all
+    				when @status = a.statusCode		then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+    		and 1 =
+    		(
+    			case 
+    				when @region is null			then 1	-- all
+    				when @region = a.regionId		then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+		order by void;
+
+    SELECT 
+		id, void
+	FROM #t 
+	WHERE p between @start AND (@start + @pageSize);
+
+	SELECT @all = count(*) from #t;
+END
+go
+
+
+/*****************************************************************************
+** Desc: Represents the account hierarchy
+** Auth: sm
+** Date: 2023-02-03
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-02-03  sm      v1
+*******************************************************************************/
+CREATE VIEW VAccountHierarchy as 
+select 
+	a.void	,
+	a.level	,
+	case when a.level = 3 then aa.void	else null end as voidl2  ,
+	case when a.level = 3 then aaa.void else aa.void end as voidl1
+from am.account a 
+left outer join am.account as aa	on	aa.void = a.parentid
+left outer join am.account as aaa	on	aaa.void= aa.parentid 
+go
+
+
+/*****************************************************************************
+** Desc: Deliver the booking rights for all account 
+** Auth: sm
+** Date: 2023-02-03
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-02-03  sm      v1
+*******************************************************************************/
+ALTER view [am].[VAccountBooking] as 
+select 
+	tt.Void,
+	cast(tt.bookvodafone as bit) as bookvodafone,
+	cast(tt.bookotelo as bit) as bookotelo,
+	cast(tt.nbaallowed as bit) as nbaallowed,
+	cast(tt.bookcable as bit) as bookcable,
+	cast(tt.bookdsl as bit) as bookdsl,
+	cast(tt.bookunity as bit) as bookunity,
+	cast(tt.bookcallya as bit) as bookcallya,
+	cast(tt.BookVodafoneHardware as bit) as BookVodafoneHardware
+from 
+(
+	select 
+		t.Void,
+		case 
+			when t.p1 = 1 then 1 
+			else 0
+		end as bookotelo,
+		case 
+			when t.p1 = 1 or t.p2 = 1 or t.p4 = 1 then 1 
+			else 0
+		end as bookvodafone,
+		case 
+			when t.p1 = 1 or t.p2 = 1 or t.p4 = 1 then 1 
+			else 0
+		end as nbaallowed,
+		case 
+			when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.fnVoid, '') <> '' then 1 
+			else 0 
+		end as bookdsl,
+		case 
+			when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.VPKN, '') <> '' then 1 
+			else 0 
+		end as bookcable,
+		case 
+			when (t.p1 = 1 or t.p2 = 1 or t.p3 = 1) and isnull(t.UnitySalesId, '') <> '' then 1 
+			else 0 
+		end as bookunity,
+		t.p5 as bookcallya,
+		t.p6 as BookVodafoneHardware
+	from 
+	(
+	select 
+		a.Void	,
+		a.VPKN,
+		a.fnVoid,
+		a.UnitySalesId,
+		case when p1.form is null then 0 else 1 end as p1,
+		case when p2.form is null then 0 else 1 end as p2,
+		case when p3.form is null then 0 else 1 end as p3,
+		case when p4.form is null then 0 else 1 end as p4,
+		case when p5.form is null then 0 else 1 end as p5,
+		case when p6.form is null then 0 else 1 end as p6
+	from am.account a 
+	-- Brand - Paket 1 Freigabe(Vodafone Mobilfunk, otelo, DSL, Kable + TV, Unity)
+	left outer join am.AccountBookingPackage p1 on p1.form = a.SfForm and p1.[type] = a.SfType and p1.packageid = 1
+	-- Brand - Pakte 2 Freigabe(Vodafone Mobilfunk, DSL, Kabel + TV, Unity)
+	left outer join am.AccountBookingPackage p2 on p2.form = a.SfForm and p2.[type] = a.SfType and p2.packageid = 2
+	-- Brand - Paket 3 Freigabe(DSL, Kabel + TV, Unity)
+	left outer join am.AccountBookingPackage p3 on p3.form = a.SfForm and p3.[type] = a.SfType and p3.packageid = 3
+	-- Brand - Paket 4 Freigabe(Vodafone Mobilfunk)
+	left outer join am.AccountBookingPackage p4 on p4.form = a.SfForm and p4.[type] = a.SfType and p4.packageid = 4
+	-- Brand - Paket 5 Freigabe(Prepaid)
+	left outer join am.AccountBookingPackage p5 on p5.form = a.SfForm and p5.[type] = a.SfType and p5.packageid = 5
+	-- Brand - Paket 6 Freigabe(Auftragsversandhandel bei VVL)
+	left outer join am.AccountBookingPackage p6 on p6.form = a.SfForm and p6.[type] = a.SfType and p6.packageid = 6
+	) as t
+) as tt 
+
+GO

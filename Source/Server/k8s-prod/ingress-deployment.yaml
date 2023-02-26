@@ -127,6 +127,16 @@ spec:
               name: easy4-epm
               port:
                 name: web
+    - host: am.vf-easy.de
+      http:
+        paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: easy4-am
+              port:
+                name: web
     - host: otelo.vf-easy.de
       http:
         paths:
