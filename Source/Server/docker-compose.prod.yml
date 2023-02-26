@@ -236,7 +236,7 @@ services:
       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-am:
-    image: lightds.azurecr.io/easy4-am:latest
+    image: lightdsprod.azurecr.io/easy4-am:latest
     container_name: easy4-am
     build:
       context: .
