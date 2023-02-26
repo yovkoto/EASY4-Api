@@ -188,6 +188,7 @@ spec:
             - osf.vf-easy.de
             - gate.vf-easy.de
             - epos.vf-easy.de
+	    - am.vf-easy.de
             - epm.vf-easy.de
             - otelo.vf-easy.de
             - cable.vf-easy.de
