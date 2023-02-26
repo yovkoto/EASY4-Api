@@ -37,6 +37,8 @@
                     Nr = s.Nr
                 }));
 
+            this.CreateMap<Account, AccountStatusDTO>();
+
             this.CreateMap<AccountEposConfig, AccountEposDTO>()
                 .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
                 {
