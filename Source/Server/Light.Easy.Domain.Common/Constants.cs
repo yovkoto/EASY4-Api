@@ -190,6 +190,7 @@
                     public static string VoidDoesNotExists = "7x0900032-400";
                     public static string IpNotFound = "7x0900033-404";
                     public static string AccessTokenNotFound = "7x0900034-404";
+                    public static string UserSubstitutionNotFound = "7x0900035-404";
                 }
             }
 
