@@ -63,5 +63,7 @@ namespace Light.Easy.Web.Am.Domain
         public virtual AccountEposConfig Epos { get; set; }
 
         public virtual AccountProperties Properties { get; set; }
+
+        public virtual ICollection<AccessIp> AccessIps { get; set; }
     }
 }

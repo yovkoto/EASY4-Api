@@ -84,11 +84,21 @@
         /// </summary>
         public string TotpSecret { get; set; }
 
+        public virtual AccessToken AccessToken { get; set; }
+
         public virtual ICollection<Session> Sessions { get; set; }
 
         public virtual ICollection<UserTan> UserTans { get; set; }
 
         public virtual ICollection<UserPasswordHistory> PasswordHistory { get; set; }
+
+        public virtual ICollection<AccessIp> AccessIps { get; set; }
+
+        [InverseProperty("Source")]
+        public virtual ICollection<UserSubstitution> UserSubstitutionSources { get; set; }
+
+        [InverseProperty("Target")]
+        public virtual ICollection<UserSubstitution> UserSubstitutionTargets { get; set; }
 
         public Penalty GetPenalty()
         {

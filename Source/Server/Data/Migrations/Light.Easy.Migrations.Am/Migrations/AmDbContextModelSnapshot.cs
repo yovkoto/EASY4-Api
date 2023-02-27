@@ -89,7 +89,8 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasIndex("ApplicationId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("AccessToken", "am");
                 });
@@ -421,7 +422,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("75d4b606-6a56-46b8-bae6-8c7ca13daac6"),
+                            Id = new Guid("7e6a7dbb-6e44-4ed6-b1b1-875e6f8c49cc"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -674,6 +675,33 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("UserStatusType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserSubstitution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("From")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("To")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceId");
+
+                    b.HasIndex("TargetId");
+
+                    b.ToTable("UserSubstitution", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserTan", b =>
                 {
                     b.Property<int>("Id")
@@ -801,19 +829,19 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessIp", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
-                        .WithMany()
+                        .WithMany("AccessIps")
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Light.Easy.Web.Am.Domain.ApplicationType", "Application")
-                        .WithMany()
+                        .WithMany("AccessIps")
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
-                        .WithMany()
+                        .WithMany("AccessIps")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -828,14 +856,14 @@ namespace Light.Easy.Migrations.Am.Migrations
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccessToken", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.ApplicationType", "Application")
-                        .WithMany()
+                        .WithMany("AccessTokens")
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
+                        .WithOne("AccessToken")
+                        .HasForeignKey("Light.Easy.Web.Am.Domain.AccessToken", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -959,6 +987,25 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserSubstitution", b =>
+                {
+                    b.HasOne("Light.Easy.Web.Am.Domain.User", "Source")
+                        .WithMany("UserSubstitutionSources")
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Web.Am.Domain.User", "Target")
+                        .WithMany("UserSubstitutionTargets")
+                        .HasForeignKey("TargetId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Source");
+
+                    b.Navigation("Target");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.UserTan", b =>
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.User", "User")
@@ -983,6 +1030,8 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
+                    b.Navigation("AccessIps");
+
                     b.Navigation("Epos");
 
                     b.Navigation("Properties");
@@ -1003,6 +1052,13 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Navigation("Accounts");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.ApplicationType", b =>
+                {
+                    b.Navigation("AccessIps");
+
+                    b.Navigation("AccessTokens");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Role", b =>
                 {
                     b.Navigation("Memberships");
@@ -1015,11 +1071,19 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.User", b =>
                 {
+                    b.Navigation("AccessIps");
+
+                    b.Navigation("AccessToken");
+
                     b.Navigation("Memberships");
 
                     b.Navigation("PasswordHistory");
 
                     b.Navigation("Sessions");
+
+                    b.Navigation("UserSubstitutionSources");
+
+                    b.Navigation("UserSubstitutionTargets");
 
                     b.Navigation("UserTans");
                 });

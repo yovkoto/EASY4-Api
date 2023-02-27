@@ -72,6 +72,8 @@
 
         public DbSet<AccessIp> AccessIps { get; set; }
 
+        public DbSet<UserSubstitution> UserSubstitution { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);
@@ -82,6 +84,18 @@
                     Name = Constants.ApplicationTypes.ContractManager,
                     Key = Constants.ApplicationTypes.Keys[Constants.ApplicationTypes.ContractManager],
                 });
+
+            modelBuilder.Entity<User>()
+                .HasMany(u => u.UserSubstitutionSources)
+                .WithOne(s => s.Source)
+                .HasForeignKey(s => s.SourceId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<User>()
+                .HasMany(u => u.UserSubstitutionTargets)
+                .WithOne(s => s.Target)
+                .HasForeignKey(s => s.TargetId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }
