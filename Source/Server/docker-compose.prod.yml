@@ -246,7 +246,7 @@ services:
     networks:
       backend:
     ports:
-      - "5013"
+      - "5009"
     labels:
       kompose.image-pull-policy: Always
       co.elastic.logs/json.keys_under_root: 'true'
