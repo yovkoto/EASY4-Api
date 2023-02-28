@@ -33,7 +33,7 @@
         [AllowAnonymous]
         public async Task<IActionResult> Journal(JournalBusRequest request)
         {
-            await this.bus.Publish(MappingProfile.MapperInstance.Map<LogJournal>(request));
+            await this.bus.Publish(request);
 
             return Ok();
         }
