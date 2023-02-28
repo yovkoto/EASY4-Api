@@ -42,6 +42,21 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
+        public async Task<IEnumerable<UserSubstitutionDTO>> Filter(string needle)
+        {
+            needle ??= string.Empty;
+
+            var entities = await this.mainRepository
+                .Query()
+                .AsNoTracking()
+                .Include(e => e.Source)
+                .Include(e => e.Target)
+                .Where(e => e.Source.Username.Contains(needle) || e.Target.Username.Contains(needle))
+                .ToListAsync();
+
+            return MappingProfile.MapperInstance.Map<IEnumerable<UserSubstitutionDTO>>(entities);
+        }
+
         public async Task<IEnumerable<UserSubstitutionDTO>> Get()
         {
             var entities = await this.mainRepository.Get();

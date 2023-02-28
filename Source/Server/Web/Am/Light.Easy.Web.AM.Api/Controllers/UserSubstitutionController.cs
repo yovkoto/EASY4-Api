@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
@@ -10,8 +11,8 @@
     using System;
     using System.Threading.Tasks;
 
+    [Authorize]
     [Route("user/substitution/[action]")]
-    [AllowAnonymous]
     public class UserSubstitutionController : EasyBaseController
     {
         private readonly ILogger<UserSubstitutionController> logger;
@@ -22,6 +23,19 @@
         {
             this.logger = logger;
             this.userSubstitutionService = userSubstitutionService;
+        }
+
+        [HttpGet("{needle}")]
+        public async Task<IActionResult> Filter(string needle)
+        {
+            return await EasyWrapper<EasyList<UserSubstitutionDTO>>.RunAutoAsync<EasyList<UserSubstitutionDTO>, object>(async () =>
+            {
+                return new EasyList<UserSubstitutionDTO>
+                {
+                    Data = await this.userSubstitutionService.Filter(needle),
+                };
+            },
+            null, null);
         }
 
         [HttpPost]
