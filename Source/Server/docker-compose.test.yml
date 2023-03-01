@@ -411,7 +411,7 @@ services:
       context: .
       dockerfile: ./Web/Cron/Light.Easy.Web.Cron.Api/Dockerfile
       args:
-        - BuildPathSuffix=./Web/Am/Light.Easy.Web.Cron.Api/bin/Release/netcoreapp3.1
+        - BuildPathSuffix=./Web/Cron/Light.Easy.Web.Cron.Api/bin/Release/netcoreapp3.1
     networks:
       backend:
     ports:
