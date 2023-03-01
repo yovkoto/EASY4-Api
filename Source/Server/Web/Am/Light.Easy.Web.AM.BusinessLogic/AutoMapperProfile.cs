@@ -161,6 +161,9 @@
 
             this.CreateMap<AccessToken, AccessTokenDTO>();
             this.CreateMap<AccessTokenDTO, AccessToken>();
+
+            this.CreateMap<UserSubstitution, UserSubstitutionDTO>();
+            this.CreateMap<UserSubstitutionDTO, UserSubstitution>();
         }
     }
 }

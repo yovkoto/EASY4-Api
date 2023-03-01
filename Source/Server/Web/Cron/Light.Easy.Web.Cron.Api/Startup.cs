@@ -1,0 +1,41 @@
+namespace Light.Easy.Web.Cron.Api
+{
+    using Light.Easy.Domain.Web;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
+
+    public class Startup : EasyStartupBase
+    {
+        public Startup(IConfiguration configuration, IWebHostEnvironment env) : base(configuration, env)
+        {
+        }
+
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            this.ConfigureBase(app, env);
+        }
+
+        public void ConfigureServices(IServiceCollection services)
+        {
+            this.ConfigureServicesBase(services);
+
+            // TODO: add services here
+
+            //services
+            //    .AddSqlServerDb<EpmDbContext, EpmDbContext>()
+            //    .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
+            //    .AddScoped<IOsfService, OsfService>()
+            //    .AddScoped<IProductService, ProductService>()
+            //    .AddScoped<IHardwareService, HardwareService>()
+            //    .AddScoped<IOptionService, OptionService>()
+            //    .AddScoped<IBrandService, BrandService>()
+            //    .AddScoped<IOsfRepository, OsfRepository>()
+            //    .AddScoped<IProductRepository, ProductRepository>()
+            //    .AddScoped<IHardwareRepository, HardwareRepository>()
+            //    .AddScoped<IOptionRepository, OptionRepository>()
+            //    .AddScoped<IBrandRepository, BrandRepository>();
+        }
+    }
+}

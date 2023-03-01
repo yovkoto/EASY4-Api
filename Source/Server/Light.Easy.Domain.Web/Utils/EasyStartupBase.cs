@@ -163,7 +163,13 @@
                        var jwtHandler = new JwtSecurityTokenHandler();
                        var jwtTokenRaw = jwtHandler.ReadJwtToken(token);
 
-                       return (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer) && jwtTokenRaw.Issuer.Contains("--sso--")) ? "SSO" : "HARDCODED";
+                       if (jwtHandler.CanReadToken(token) && !string.IsNullOrEmpty(jwtTokenRaw.Issuer))
+                       {
+                           if (jwtTokenRaw.Issuer == configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument"))
+                           {
+                               return "SSO";
+                           }
+                       }
                    }
 
                    return "HARDCODED";
