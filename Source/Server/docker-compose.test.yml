@@ -435,5 +435,3 @@ services:
 networks:
   backend:
     driver: bridge
-  load:
-    driver: bridge
