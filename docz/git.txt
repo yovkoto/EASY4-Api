@@ -161,7 +161,7 @@ k exec -it easy4-sso-0 -- bash -c "tail -f ./log/simplesamlphp_2023-01-17.log"
 docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit masstransit/rabbitmq:latest
 
 #run redis in docker
-docker run -d -p 6379:6379 redis:latest
+docker run -it --rm --name=redis -p 6379:6379 --hostname=redis redis:latest
 
 
 
@@ -278,3 +278,56 @@ k config get-contexts (check dali sme int ili PROD !!!)
 k apply -f easy4-sso-config-INT.yaml
 k delete po easy4-sso-0
 easy4-sso-config-INT.yaml
+
+
+
+
+
+//build images
+docker login lightds.azurecr.io # login to the test azure cr with: Username: lightdsPassword: GDF9QoJxRqCCWQPs1ncMMi+7us4ZxjG3  
+k config set-context k8s-test
+k config set-context --current --namespace=easy4 # use the k8s-test kubernetes for our deployment 
+
+//Build source code:
+cd D:\AzureDevOps\Easy4\Api\Source\Server
+dotnet build -c Release Light.Easy.sln /p:AssemblyVersion=1.0.1 
+
+//Create docker images (Docker compose is needed "docker compose version"):
+docker compose -f docker-compose.test.yml build --parallel 
+
+//Push docker images:
+docker compose -f docker-compose.test.yml 
+
+//push Create / apply kubernetes services:
+cd k8s-testk apply -f easy4-am-deployment.yaml
+
+k apply -f easy4-cable-deployment.yaml
+k apply -f easy4-epm-deployment.yaml
+k apply -f easy4-gateway-deployment.yaml
+k apply -f easy4-log-deployment.yaml
+k apply -f easy4-osf-deployment.yaml
+k apply -f easy4-otelo-deployment.yaml
+k apply -f easy4-storage-deployment.yaml
+k apply -f easy4-store-deployment.yaml  
+
+//Set images:
+k set image statefulset/easy4-am easy4-am=lightds.azurecr.io/easy4-am:latest --record
+k set image statefulset/easy4-cable easy4-cable=lightds.azurecr.io/easy4-cable:latest --record
+k set image statefulset/easy4-epm easy4-epm=lightds.azurecr.io/easy4-epm:latest --record
+k set image statefulset/easy4-gateway easy4-gateway=lightds.azurecr.io/easy4-gateway:latest --record
+k set image statefulset/easy4-log easy4-log=lightds.azurecr.io/easy4-log:latest --record
+...
+
+++++++++++++++++++++++++++++++++++++++++++single image++++++++++++++++++++++++++++++++++++++++++++++
+Build na 1 microservice + push v docker + update kubernetes image 
+k config set-context k8s-test # !!! carefull u should be not on Prod 
+docker login lightds.azurecr.io 
+# if u never logged in  before: lightds /////// GDF9QoJxRqCCWQPs1ncMMi+7us4ZxjG3 
+
+cd D:\AzureDevOps\Easy4\Api\Source\Server 
+cd Web\Brands\Otelo\Light.Easy.Web.Otelo # it has Dockerfile inside
+dotnet build -c Release # build source code 
+docker build -t lightds.azurecr.io/easy4-otelo:latest . # build docker image / container
+docker push lightds.azurecr.io/easy4-otelo:latest # upload to docker container registry 
+k set image statefulset/easy4-otelo easy4-otelo=lightds.azurecr.io/easy4-otelo:latest --record # notify kubernetes to use our new uploaded image 
+k delete po -l app=easy4-otelo # restart pods with label otelo -> the pod to take changes

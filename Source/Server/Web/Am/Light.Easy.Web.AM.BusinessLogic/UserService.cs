@@ -102,6 +102,8 @@
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
+            await this.ActivateSendMail(user.Username, EUserStatus.@new);
+
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
 
