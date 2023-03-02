@@ -1,14 +1,18 @@
 ﻿namespace Light.Easy.Web.Cron.Api.Controllers
 {
+    using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Microsoft.AspNetCore.Mvc;
+    using System.Threading.Tasks;
 
     [Route("api/[controller]")]
     [ApiController]
     public class ImportController : ControllerBase
     {
-        public ImportController()
+        private readonly ICronService service;
+      
+        public ImportController(ICronService cronService)
         {
-
+            this.service = cronService;
         }
 
         /// <summary>
@@ -16,8 +20,11 @@
         /// </summary>
         /// <returns></returns>
         [HttpGet("[action]")]
-        public IActionResult Eva()
+        public async Task<IActionResult> Eva()
         {
+            var res = await this.service.StartEVAimport();
+
+
             return Ok("done");
         }
 

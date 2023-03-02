@@ -1,5 +1,9 @@
 namespace Light.Easy.Web.Cron.Api
 {
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Cron.BusinessLogic;
+    using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
@@ -23,7 +27,7 @@ namespace Light.Easy.Web.Cron.Api
 
             // TODO: add services here
 
-            //services
+            services
             //    .AddSqlServerDb<EpmDbContext, EpmDbContext>()
             //    .AddAutoMapperProfile(typeof(IDeletableEntity).GetTypeInfo().Assembly)
             //    .AddScoped<IOsfService, OsfService>()
@@ -34,8 +38,9 @@ namespace Light.Easy.Web.Cron.Api
             //    .AddScoped<IOsfRepository, OsfRepository>()
             //    .AddScoped<IProductRepository, ProductRepository>()
             //    .AddScoped<IHardwareRepository, HardwareRepository>()
-            //    .AddScoped<IOptionRepository, OptionRepository>()
-            //    .AddScoped<IBrandRepository, BrandRepository>();
+                
+                .AddScoped<ICronService, CronService>()
+                .AddScoped<IBrandApiService, BrandApiService>();
         }
     }
 }
