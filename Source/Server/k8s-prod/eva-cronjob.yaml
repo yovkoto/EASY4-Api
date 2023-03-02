@@ -5,12 +5,13 @@ metadata:
 data:
   import.sh: |
     #!/bin/bash
-    apk --no-cache add curl
+    apt update
+    apt install curl -y
 
     export PATH=/root/.local/bin:$PATH
     
     # Eva Import Get SSO token
-    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjZTU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMDpfOTEzZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
+    token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjYjU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMTpfZWVlZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
     echo $token
 
     # Eva Import Invoke
@@ -43,7 +44,7 @@ spec:
               volumeMounts:
                 - name: static-files
                   mountPath: /usr/local
-              image: alpine:latest
+              image: debian:bookworm-slim
               env:
                 - name: DEBIAN_FRONTEND
                   value: nonintercative

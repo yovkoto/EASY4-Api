@@ -5,7 +5,8 @@ metadata:
 data:
   import.sh: |
     #!/bin/bash
-    apk --no-cache add curl
+    apt update
+    apt install curl -y
 
     export PATH=/root/.local/bin:$PATH
     
@@ -43,7 +44,7 @@ spec:
               volumeMounts:
                 - name: static-files
                   mountPath: /usr/local
-              image: alpine:latest
+              image: debian:bookworm-slim
               env:
                 - name: DEBIAN_FRONTEND
                   value: nonintercative
