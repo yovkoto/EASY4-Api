@@ -129,12 +129,13 @@ data:
     apt update
     apt install python3 pip curl -y
     # apt install nodejs npm -y ## not used anymore
-    pip install -U elasticsearch-curator click
+    
+    # pip install -U elasticsearch-curator click ## not used anymore
 
-    export PATH=/root/.local/bin:$PATH
+    # export PATH=/root/.local/bin:$PATH
 
-    # Clean elasticsearch
-    curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":30,"direction":"older"}'
+    # Clean elasticsearch -> Not used anymore we use elasticsearch index policy
+    # curator_cli --hosts elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":30,"direction":"older"}'
 
     # Clean Azure Container Repository
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
