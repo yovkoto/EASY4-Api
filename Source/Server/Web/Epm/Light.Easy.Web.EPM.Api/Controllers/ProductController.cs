@@ -9,6 +9,7 @@
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
     using System.Linq;
+    using Microsoft.AspNetCore.Authorization;
 
     [Route("[controller]")]
     public class ProductController : ReadController<Product, string>

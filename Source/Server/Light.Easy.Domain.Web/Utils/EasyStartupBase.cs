@@ -120,7 +120,6 @@
 
                 x.TokenValidationParameters = new TokenValidationParameters
                 {
-#if !DEBUG
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Constants.Security.JwtKey)),
 
@@ -128,26 +127,6 @@
                     ValidateIssuer = false,
                     ValidateAudience = false,
                     ValidateLifetime = false // else token has no expiration error
-#else
-                    ValidateIssuer = false,
-
-                    ValidateAudience = false,
-
-                    ValidateIssuerSigningKey = false,
-
-                    SignatureValidator = delegate (string token, TokenValidationParameters parameters)
-                    {
-                        var jwt = new JwtSecurityToken(token);
-
-                        return jwt;
-                    },
-
-                    RequireExpirationTime = true,
-                    ValidateLifetime = true,
-
-                    ClockSkew = TimeSpan.Zero,
-                    RequireSignedTokens = false
-#endif
                 };
             })
            .AddPolicyScheme("SSO_OR_HARDCODED", "SSO_OR_HARDCODED", options =>

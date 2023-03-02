@@ -26,6 +26,7 @@
     using System.Collections;
     using System.Linq;
     using System.Collections.Generic;
+    using Microsoft.AspNetCore.Authorization;
 
     public class DocumentController : ApiController
     {

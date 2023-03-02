@@ -16,6 +16,7 @@
     using Microsoft.AspNetCore.Http;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Common.Configuration;
+    using Microsoft.AspNetCore.Authorization;
 
     [Route("[controller]")]
     public class BrandController : EasyBaseController

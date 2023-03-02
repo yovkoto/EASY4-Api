@@ -868,9 +868,9 @@
             }
             catch (Exception e)
             {
-                System.Diagnostics.Trace.WriteLine(e);
+                this.logger.LogError(e.ToDetailedString());
 
-                throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.ContractSummaryType.ToString()  + "=>"+ m.TargetId + "------>");
+                throw new EasyException(ErrorCodes.Container.Osf.OsfPropertyMapFailed, m.SourceId + "=>" + m.ContractSummaryType.ToString()  + "=>" + m.TargetId + "------>");
             }
         }
 

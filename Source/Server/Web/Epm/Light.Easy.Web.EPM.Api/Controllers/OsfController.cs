@@ -9,6 +9,7 @@
     using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Authorization;
 
     [Route("[controller]")]
     public class OsfController : EasyBaseController

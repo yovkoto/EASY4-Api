@@ -11,6 +11,7 @@
     using System.Threading.Tasks;
     using System.Linq;
     using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Authorization;
 
     [Route("[controller]")]
     public class OptionController : ReadController<Option, string>
