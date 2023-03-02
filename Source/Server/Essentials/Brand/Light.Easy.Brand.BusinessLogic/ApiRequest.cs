@@ -63,5 +63,7 @@
         public OperationContext Operation { get; set; }
 
         public bool IsLegacy { get; set; } = false;
+
+        public bool noBrandRelatedRequest { get; set; } = false;
     }
 }

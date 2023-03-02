@@ -16,6 +16,10 @@
         bookingPrint = 1,
         bookingConfirm = 2,
         login = 3,
-        exception = 4
+        exception = 4,
+        /// <summary>
+        /// automatic cron job linked with EVA import
+        /// </summary>
+        addAccountFromProvis = 5
     }
 }

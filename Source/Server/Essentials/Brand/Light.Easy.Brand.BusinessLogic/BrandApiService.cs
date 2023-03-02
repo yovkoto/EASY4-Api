@@ -18,6 +18,7 @@
     using System.Collections.Concurrent;
     using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Common.Configuration;
 
     public class BrandApiService : IBrandApiService
     {
@@ -112,16 +113,24 @@
                 }
             }).Wait();
 
+            response.Result = nr;
+
 
             return response;
         }
 
         private NetRequest PrepareRequest(IApiRequest request)
         {
-            var brandApi = ContainerContext.Current.Configuration
-                .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+            var brandApi = new EasyConnection();
+            string url = "";
 
-            string url = brandApi.Url;
+            if (!request.noBrandRelatedRequest)
+            {
+                brandApi = ContainerContext.Current.Configuration
+                   .Local.Interfaces.Where(x => x.Id == InterfaceKeys.ApiBrand).First();
+
+                url = brandApi.Url;
+            }
 
             if (request.IsLegacy)
             {
@@ -140,6 +149,11 @@
                     Password = brandApi.Password
                 }
             };
+
+            if (request.noBrandRelatedRequest)
+            {
+                nr.Url = request.Url;
+            }
 
             if (request.Headers.ContainsKey(HttpHeaders.ContentType))
             {

@@ -7,7 +7,7 @@
 
     public interface ICronService
     {
-        Task<object> StartEVAimport();
+        Task<object> StartEVAimport(string token);
         object StartNBAimport();
     }
 }

@@ -22,7 +22,7 @@
         [HttpGet("[action]")]
         public async Task<IActionResult> Eva()
         {
-            var res = await this.service.StartEVAimport();
+            var res = await this.service.StartEVAimport(Request.Headers["Authorization"]);
 
 
             return Ok("done");

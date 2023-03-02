@@ -115,6 +115,8 @@
         }
 
         public async Task<IEnumerable<UserDTO>> GetByVoid(string @void) => await this.mainRepository.Query().Where(x => x.Void == @void)
+            .Include(x => x.Memberships)
+            .ThenInclude(m => m.Role)
             .Select(x => MappingProfile.MapperInstance.Map<UserDTO>(x))
             .ToListAsync();
 

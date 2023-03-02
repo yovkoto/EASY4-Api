@@ -69,7 +69,7 @@
 
         [HttpGet]
         [Route("~/[controller]/{void}/users")]
-        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager)]
+        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager, Roles.PortalAdministrator)]
         public async Task<IActionResult> GetUsers(string @void)
         {
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
@@ -96,8 +96,7 @@
                 {
                     throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
                 }
-
-                return await this.accountService.Add(model);
+               return await this.accountService.Add(model);
             },
             null, null);
         }

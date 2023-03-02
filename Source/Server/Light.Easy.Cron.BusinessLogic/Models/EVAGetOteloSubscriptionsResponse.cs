@@ -1,11 +1,13 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic.Models
 {
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Text;
 
     public class EVAGetOteloSubscriptionsResponse : Base, IApiResponse<DataRaw>
@@ -17,7 +19,13 @@
         public NetResult Result { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
         public Dictionary<string, string> Headers { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
-        public string GetHeaders() => throw new NotImplementedException();
+        public string GetHeaders()
+        {
+            if (this.Headers == null)
+                return null;
+
+            return string.Join(Defaults.DefaultListSeparator, this.Headers.Select(x => $"{x.Key}={x.Value}").ToList());
+        }
     }
 
     public class DataRaw

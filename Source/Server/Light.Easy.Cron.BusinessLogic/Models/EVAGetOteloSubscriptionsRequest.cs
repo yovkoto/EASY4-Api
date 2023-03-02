@@ -8,5 +8,14 @@
 
     public class EVAGetOteloSubscriptionsRequest : ApiRequest
     {
+        public EVAGetOteloSubscriptionsRequest(string url)
+        {
+            this.AuthRequired = false;
+            this.Url = url;
+            this.Method = System.Net.Http.HttpMethod.Get;
+            this.noBrandRelatedRequest = true;
+            this.Headers = new Dictionary<string, string>();
+
+        }
     }
 }
