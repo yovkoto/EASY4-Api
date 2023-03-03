@@ -32,11 +32,11 @@ spec:
         - name: TZ
           value: Europe/Berlin
         - name: ASPNETCORE_ENVIRONMENT
-          value: Test
+          value: Production
         - name: ASPNETCORE_URLS
           value: http://+:5009
 
-        image: lightds.azurecr.io/easy4-am
+        image: lightdsprod.azurecr.io/easy4-am
         imagePullPolicy: Always
         # livenessProbe:
         #     httpGet:
