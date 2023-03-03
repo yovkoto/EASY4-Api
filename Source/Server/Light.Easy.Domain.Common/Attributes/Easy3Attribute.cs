@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Common.Attributes
+﻿namespace Light.Easy.Domain.Web.Attributes
 {
     using System;
 

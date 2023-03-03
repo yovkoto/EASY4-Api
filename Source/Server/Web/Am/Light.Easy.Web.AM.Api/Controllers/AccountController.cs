@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
@@ -22,7 +22,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
-    [Authorize]
+    [AuthorizeRoles(Roles.E3User)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
@@ -51,6 +51,7 @@
         }
 
         [HttpGet("~/[controller]/{void}")]
+        [AllowAnonymous]
         public async Task<IActionResult> Get(string @void)
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>

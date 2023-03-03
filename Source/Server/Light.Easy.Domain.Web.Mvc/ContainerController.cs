@@ -3,18 +3,27 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Models.Info;
+    using Light.Easy.Domain.Web.Attributes;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using Light.Easy.Domain.Common.Utils;
 
     [ApiController]
     [Route("[controller]")]
+    [AuthorizeRoles(Roles.PortalAdministrator)]
     public class ContainerController : EasyBaseController
     {
         [HttpGet("[action]")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
         public IActionResult Version()
         {
             return Ok(ContainerInfo.Get());
+        }
+
+        [HttpGet("[action]")]
+        [AllowAnonymous]
+        public IActionResult Ip()
+        {
+            return Ok(new { yourIp = HttpContext.Connection.RemoteIpAddress.IpToString()});
         }
 
         [HttpGet("[action]")]

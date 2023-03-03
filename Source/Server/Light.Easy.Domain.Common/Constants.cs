@@ -261,6 +261,7 @@
         public static class BrandKeys
         {
             public const string Vodafone = "vf";
+            public const string VodafoneBusiness = "vfb";
             public const string Otelo = "otelo";
             public const string Cable = "kabel";
             public const string Dsl = "dsl";

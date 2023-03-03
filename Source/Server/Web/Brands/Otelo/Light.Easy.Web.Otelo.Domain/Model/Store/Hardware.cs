@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
-    using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Web.Attributes;
     using Newtonsoft.Json;
 
     public class Hardware

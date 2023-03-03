@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Data.DTO;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;

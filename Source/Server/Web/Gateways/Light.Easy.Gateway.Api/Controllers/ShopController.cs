@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Attributes;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
