@@ -4,12 +4,12 @@
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class ImportController : ControllerBase
     {
         private readonly ICronService service;
-      
+
         public ImportController(ICronService cronService)
         {
             this.service = cronService;
