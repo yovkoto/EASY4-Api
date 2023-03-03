@@ -23,6 +23,8 @@
 
         public string AppKey { get; set; }
 
+       public string VFDealerInfo { get; set; }
+
         public string JwtSecret { get; set; }
 
         public bool UseBus { get; set; }
