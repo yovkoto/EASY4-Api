@@ -149,6 +149,11 @@
         {
             Guid sessionId = Guid.Empty;
 
+            if (model.Details == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.DetailsMissing);
+            }
+
             if (model.PasswordNew != model.PasswordRepeat)
             {
                 throw new EasyException(ErrorCodes.Container.Am.PasswordsDoNotMatch);

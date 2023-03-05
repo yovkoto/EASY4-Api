@@ -67,6 +67,7 @@
                     if (hostingContext.HostingEnvironment.IsProduction())
                     {
                         var cfgBuilder = config.Build();
+
                         config.AddAzureKeyVault(
                             new Uri($"https://{cfgBuilder["KeyVault:Name"]}.vault.azure.net/"),
                             new DefaultAzureCredential(new DefaultAzureCredentialOptions

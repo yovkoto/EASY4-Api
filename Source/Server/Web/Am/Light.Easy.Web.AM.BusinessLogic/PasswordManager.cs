@@ -41,15 +41,17 @@
         /// <returns>True if the password is correct. False otherwise.</returns>
         public static bool ValidatePassword(string password, string correctHash)
         {
+            string hashAlgoName = "sha1";
 
             if (!string.IsNullOrEmpty("sha512:") && correctHash.StartsWith("sha512:"))
+            {
                 correctHash = correctHash.Replace("sha512:", "");
+                hashAlgoName = "sha512";
+            }
 
             // Extract the parameters from the hash
             char[] delimiter = { ':' };
             string[] split = correctHash.Split(delimiter);
-
-            string hashAlgoName = "sha1";
 
             if (split.Length == 4)
             {
