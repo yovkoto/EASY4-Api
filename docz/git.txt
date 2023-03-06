@@ -331,3 +331,10 @@ docker build -t lightds.azurecr.io/easy4-otelo:latest . # build docker image / c
 docker push lightds.azurecr.io/easy4-otelo:latest # upload to docker container registry 
 k set image statefulset/easy4-otelo easy4-otelo=lightds.azurecr.io/easy4-otelo:latest --record # notify kubernetes to use our new uploaded image 
 k delete po -l app=easy4-otelo # restart pods with label otelo -> the pod to take changes
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++
+cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api dotnet build -c Release # build source code k config use-context k8s-prod docker login lightdsprod.azurecr.io # <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS  docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / containerdocker push lightdsprod.azurecr.io/easy4-am:latest # upload to docker container registry k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record # notify kubernetes to use our new uploaded image k delete po -l app=easy4-am # restart pods with label am-> the pod to take change
+
+
+    "AmDbContext": "Server=tcp:easy4-srv-prod.database.windows.net,1433;Initial Catalog=easy4_prod;Persist Security Info=False;User ID=easy4prodadm;Password=!!As2345prod;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
