@@ -431,7 +431,8 @@
 
             await this.mainRepository.Update(u);
 
-            await this.ActivateSendMail(u, EUserStatus.resetPassword);
+            // 2023-03-06 sm disabeld, first TAN
+            //await this.ActivateSendMail(u, EUserStatus.resetPassword);
 
             return MappingProfile.MapperInstance.Map<User, UserResetPasswordDTO>(u);
         }
