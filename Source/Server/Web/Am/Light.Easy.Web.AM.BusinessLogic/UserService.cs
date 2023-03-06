@@ -23,6 +23,8 @@
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -38,13 +40,15 @@
         private readonly IRoleRepository roleRepository;
         private readonly IMembershipRepository membershipRepository;
         private readonly IBus bus;
+        private readonly ILogger<UserService> logger;
 
         public UserService(IUserRepository userRepository,
             IAccountService accountService,
             ISessionService sessionService,
             IRoleRepository roleRepository,
             IMembershipRepository membershipRepository,
-            IBus bus)
+            IBus bus,
+            ILogger<UserService> logger)
         {
             this.mainRepository = userRepository;
             this.accountService = accountService;
@@ -52,6 +56,7 @@
             this.roleRepository = roleRepository;
             this.membershipRepository = membershipRepository;
             this.bus = bus;
+            this.logger = logger;
         }
 
         public async Task<UserDTO> Add(UserDTO model)
@@ -177,7 +182,10 @@
             if (entity.Status == EUserStatus.resetPassword)
             {
                 if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
+                {
+                    logger.LogInformation("Model: " + JsonConvert.SerializeObject(model));
                     throw new EasyException(ErrorCodes.Container.Am.OldPasswordMissmatch);
+                }
 
                 var sess = await this.sessionService.Start(new SessionDTO() { UserId = entity.Id }, (e) =>
                 {
