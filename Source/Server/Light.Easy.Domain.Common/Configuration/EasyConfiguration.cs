@@ -72,6 +72,7 @@
         undefined = 0,
         dev = 1,
         prod = 2,
-        test = 4
+        staging = 4,
+        light = 8
     }
 }

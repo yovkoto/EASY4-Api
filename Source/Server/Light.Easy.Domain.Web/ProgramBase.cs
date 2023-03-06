@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web
 {
     using Azure.Identity;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Utils.ConfigMap;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

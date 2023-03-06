@@ -62,7 +62,7 @@
             System.Net.ServicePointManager.ServerCertificateValidationCallback =
                 ((sender, certificate, chain, sslPolicyErrors) => true);
 
-            this.InitContainer(); // not used anymore we use mapped shared config
+            this.InitContainer(this.env);
 
             var ipSafeListConfig = this.configuration.GetSection("Easy:Auth:IpSafeList").Get<IpSafeList>();
             if (ipSafeListConfig != null)
@@ -448,7 +448,7 @@
         /// <summary>
         /// Will get some basic settings from the gateway/router
         /// </summary>
-        private void InitContainer()
+        private void InitContainer(IWebHostEnvironment env)
         {
             if (ContainerContext.Current == null || !ContainerContext.Current.Configuration.Initialized)
             {
@@ -464,6 +464,17 @@
                 ContainerContext.Current.Logger = Log.Logger;
 
                 config.Initialized = true;
+
+                ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.dev;
+
+                if (env.IsProduction())
+                {
+                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.prod;
+                }
+                else if (env.IsStaging())
+                {
+                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                }
             }
         }
     }

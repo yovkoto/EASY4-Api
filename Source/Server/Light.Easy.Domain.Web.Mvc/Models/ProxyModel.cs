@@ -20,7 +20,8 @@
             NetRequest nr = new NetRequest()
             {
                 Url = this.Url,
-                Method = new System.Net.Http.HttpMethod(this.Method)
+                Method = new System.Net.Http.HttpMethod(this.Method),
+                Headers = new Dictionary<string, string>()
             };
 
             if (nr.Method != System.Net.Http.HttpMethod.Get)
