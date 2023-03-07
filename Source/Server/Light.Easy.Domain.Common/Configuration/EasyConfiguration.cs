@@ -23,7 +23,7 @@
 
         public string AppKey { get; set; }
 
-       public string VFDealerInfo { get; set; }
+        public EVAurls EVAurls { get; set; }
 
         public string JwtSecret { get; set; }
 
@@ -65,6 +65,13 @@
 
             return null;
         }
+    }
+
+    public class EVAurls
+    {
+        public string EVAEndpoint { get; set; }
+        public string AMBase { get; set; }
+        public string Easy3Provis { get; set; }
     }
 
     public enum EMode

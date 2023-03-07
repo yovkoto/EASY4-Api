@@ -190,7 +190,7 @@ spec:
               volumeMounts:
                 - name: static-files
                   mountPath: /usr/local
-              image: ubuntu
+              image: bitnami/minideb:latest
               env:
                 - name: MSSQL_CLI_SERVER
                   valueFrom:

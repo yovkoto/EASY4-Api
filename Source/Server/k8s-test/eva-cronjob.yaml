@@ -44,7 +44,7 @@ spec:
               volumeMounts:
                 - name: static-files
                   mountPath: /usr/local
-              image: debian:bookworm-slim
+              image: bitnami/minideb:latest
               env:
                 - name: DEBIAN_FRONTEND
                   value: nonintercative

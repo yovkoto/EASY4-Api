@@ -93,6 +93,15 @@
         /// </summary>
         public string SfForm { get; set; }
         public string SfType { get; set; }
+        public string KamName { get; set; }
+
+        public string VbName { get; set; }
+
+        public string VlName { get; set; }
+
+        public string ControllerId { get; set; }
+
+        public string KamControllerId { get; set; }
 
         public string RegionId { get; set; }
 
@@ -104,6 +113,7 @@
         public AccountPropertiesDTO Properties { get; set; }
 
         public AccountEposDTO Epos { get; set; }
+
     }
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
