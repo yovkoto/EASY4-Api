@@ -475,6 +475,10 @@
                 {
                     ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
                 }
+                else if (env.IsEnvironment("Test"))
+                {
+                    ContainerContext.Current.Configuration.Mode = Common.Configuration.EMode.staging;
+                }
             }
         }
     }
