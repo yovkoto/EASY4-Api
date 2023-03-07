@@ -315,6 +315,9 @@
             public static string ApiBridgeMail = "apiBridgeMail";
 
             public static string RemoteJournal = "remoteJournal";
+            public static string EVAEndpoint = "EVAEndpoint";
+            public static string AMBase = "AMBase";
+            public static string Easy3Provis = "Easy3Provis";
         }
 
         public static class HttpContentType
@@ -370,6 +373,7 @@
         {
             public static string Welcome = "Welcome";
             public static string ResetPassword = "ResetPassword";
+            public static string Raw = "Raw";
         }
 
         public static class ApplicationTypes

@@ -102,7 +102,7 @@
 
             if(model.Roles == null || model.Roles.Count() == 0)
                 throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
-
+  
             var user = await this.mainRepository.Add(userEntity);
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
