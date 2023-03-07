@@ -380,5 +380,10 @@
                 { ContractManager, "cm" },
             };
         }
+
+        public static class General
+        {
+            public static string NA = "k.A.";
+        }
     }
 }

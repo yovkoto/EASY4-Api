@@ -658,9 +658,9 @@
                         {
                             Properties = new Dictionary<string, string>
                             {
-                                { "Firstname", user.Firstname },
-                                { "Surname", user.Surname},
-                                { "Username", user.Username},
+                                { "Firstname", user.Firstname ?? Constants.General.NA },
+                                { "Surname", user.Surname ?? Constants.General.NA },
+                                { "Username", user.Username ?? Constants.General.NA },
                                 { "Password", password },
                                 { "Link", Links.Prod }
                             },
