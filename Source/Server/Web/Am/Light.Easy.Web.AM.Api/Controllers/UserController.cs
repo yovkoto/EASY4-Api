@@ -23,6 +23,7 @@
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
+    using Newtonsoft.Json;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -299,7 +300,7 @@
 
         [HttpPost]
         [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Login([FromBody] UserLoginRequest model)
         {
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
@@ -313,7 +314,7 @@
 
         [HttpPost("~/[controller]/{voidx}/[action]")]
         [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> LoginAs(string voidx, [FromBody] SuperUserLoginRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
@@ -347,15 +348,18 @@
         [HttpPatch]
         [Route("~/[controller]/{username}/changepassword")]
         [AllowAnonymous]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> PatchPassword([FromBody] UserChangePasswordRequest model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
+                this.logger.LogInformation($"Try patch password for: {model.Username}");
+
                 var userDto = await this.userService.ChangePassword(model);
 
-                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully");
-
+                this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully: " + JsonConvert.SerializeObject(userDto));
+                // test for prod userattr
+                userDto.RoleDTOs = null;
                 return userDto;
             },
             null, null);

@@ -14,9 +14,6 @@
     {
         public static class Rules
         {
-            public const string Local = "local";
-            public const string LocalRange = "localRange";
-
             /// <summary>
             /// for internal light network access
             /// </summary>

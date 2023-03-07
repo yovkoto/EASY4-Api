@@ -354,3 +354,5 @@ k logs -f easy4-am-0
 
 
 git gc --prune=now
+k delete po easy4-sso-0
+k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
