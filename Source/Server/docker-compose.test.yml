@@ -2,6 +2,8 @@ version: "3.2"
 
 services:
   easy4-storage:
+    container_name: "easy4-storage"
+    image: easy4-storage
     build:
       context: .
       dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
@@ -10,7 +12,6 @@ services:
         - lightds.azurecr.io/easy4-storage:${TAG}
       args:
         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/netcoreapp3.1
-    container_name: "easy4-storage"
     networks:
       backend:
     ports:
@@ -34,6 +35,8 @@ services:
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
   easy4-store:
+    container_name: "easy4-store"
+    image: easy4-store
     build:
       context: .
       dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
@@ -42,7 +45,6 @@ services:
         - lightds.azurecr.io/easy4-store:${TAG}
       args:
         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/netcoreapp3.1
-    container_name: "easy4-store"
     networks:
       backend:
     ports:
@@ -67,6 +69,8 @@ services:
       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
 
   easy4-osf:
+    container_name: "easy4-osf"
+    image: easy4-osf
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
@@ -75,7 +79,6 @@ services:
         - lightds.azurecr.io/easy4-osf:${TAG}
       args:
         - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/netcoreapp3.1
-    container_name: "easy4-osf"
     restart: "always"
     networks:
       backend:
@@ -98,6 +101,8 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-dsl:
+    container_name: "easy4-dsl"
+    image: easy4-dsl 
     build:
       context: .
       dockerfile: ./Web/Brands/Dsl/Light.Easy.Dsl.Web/Dockerfile
@@ -106,7 +111,6 @@ services:
         - lightds.azurecr.io/easy4-dsl:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Dsl/Light.Easy.Dsl.Web/bin/Release/netcoreapp3.1
-    container_name: "easy4-dsl"
     networks:
       backend:
     ports:
@@ -128,6 +132,8 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-cable:
+    container_name: "easy4-cable"
+    image: easy4-cable  
     build:
       context: .
       dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
@@ -136,7 +142,6 @@ services:
         - lightds.azurecr.io/easy4-cable:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/netcoreapp3.1
-    container_name: "easy4-cable"
     networks:
       backend:
     ports:
@@ -158,6 +163,8 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-vf:
+    container_name: "easy4-vf"
+    image: easy4-vf
     build:
       context: .
       dockerfile: ./Web/Brands/Vf/Light.Easy.Web.Vf/Dockerfile
@@ -166,7 +173,7 @@ services:
         - lightds.azurecr.io/easy4-vf:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Vf/Light.Easy.Web.Vf/bin/Release/netcoreapp3.1
-    container_name: "easy4-vf"
+
     networks:
       backend:
     ports:
@@ -188,6 +195,8 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
       
   easy4-tivano:
+    container_name: "easy4-tivano"
+    image: easy4-tivano
     build:
       context: .
       dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
@@ -196,7 +205,7 @@ services:
         - lightds.azurecr.io/easy4-tivano:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/netcoreapp3.1
-    container_name: "easy4-tivano"
+
     networks:
       backend:
     ports:
@@ -218,6 +227,8 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-otelo:
+    container_name: "easy4-otelo"
+    image: easy4-otelo
     build:
       context: .
       dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
@@ -226,7 +237,6 @@ services:
         - lightds.azurecr.io/easy4-otelo:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/netcoreapp3.1
-    container_name: "easy4-otelo"
     networks:
       backend:
     ports:
@@ -252,6 +262,7 @@ services:
 
   easy4-gateway:
     container_name: easy4-gateway
+    image: easy4-gateway
     build:
       context: .
       dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
@@ -282,6 +293,7 @@ services:
 
   easy4-epm:
     container_name: easy4-epm
+    image: easy4-epm
     build:
       context: .
       dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
@@ -313,6 +325,7 @@ services:
 
   easy4-epos:
     container_name: easy4-epos
+    image: easy4-epos
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
@@ -343,6 +356,7 @@ services:
 
   easy4-log:
     container_name: easy4-log
+    image: easy4-log
     build:
       context: .
       dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
@@ -402,6 +416,7 @@ services:
 
   easy4-am:
     container_name: easy4-am
+    image: easy4-am
     build:
       context: .
       dockerfile: ./Web/Am/Light.Easy.Web.AM.Api/Dockerfile
@@ -432,6 +447,7 @@ services:
 
   easy4-cron:
     container_name: easy4-cron
+    image: easy4-cron
     build:
       context: .
       dockerfile: ./Web/Cron/Light.Easy.Web.Cron.Api/Dockerfile
