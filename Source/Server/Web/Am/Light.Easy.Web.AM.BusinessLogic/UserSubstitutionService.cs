@@ -7,6 +7,7 @@
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -42,19 +43,30 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
-        public async Task<IEnumerable<UserSubstitutionDTO>> Filter(string needle)
+        public async Task<UserSubFilterResponse> Filter(UserSubFilterCriteria model)
         {
-            needle ??= string.Empty;
+            model.Source ??= string.Empty;
+            model.Target ??= string.Empty;
 
             var entities = await this.mainRepository
                 .Query()
                 .AsNoTracking()
                 .Include(e => e.Source)
                 .Include(e => e.Target)
-                .Where(e => e.Source.Username.Contains(needle) || e.Target.Username.Contains(needle))
+                .Where(e => e.Source.Username.Contains(model.Source) && e.Target.Username.Contains(model.Target))
                 .ToListAsync();
 
-            return MappingProfile.MapperInstance.Map<IEnumerable<UserSubstitutionDTO>>(entities);
+            var userSubs = MappingProfile.MapperInstance.Map<IEnumerable<UserSubstitutionDTO>>(entities);
+
+            UserSubFilterResponse res = new UserSubFilterResponse()
+            {
+                Paging = model.Paging
+            };
+
+            res.Paging.All = userSubs.Count();
+            res.UserSubstitutions = userSubs;
+
+            return res;
         }
 
         public async Task<IEnumerable<UserSubstitutionDTO>> Get()

@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
@@ -25,15 +26,12 @@
             this.userSubstitutionService = userSubstitutionService;
         }
 
-        [HttpGet("{needle}")]
-        public async Task<IActionResult> Filter(string needle)
+        [HttpPost]
+        public async Task<IActionResult> Filter(UserSubFilterCriteria model)
         {
-            return await EasyWrapper<EasyList<UserSubstitutionDTO>>.RunAutoAsync<EasyList<UserSubstitutionDTO>, object>(async () =>
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
             {
-                return new EasyList<UserSubstitutionDTO>
-                {
-                    Data = await this.userSubstitutionService.Filter(needle),
-                };
+                return await this.userSubstitutionService.Filter(model);
             },
             null, null);
         }
