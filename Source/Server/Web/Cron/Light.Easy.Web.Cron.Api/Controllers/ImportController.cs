@@ -23,7 +23,7 @@
         public async Task<IActionResult> Eva()
         {
             var res = await this.service.StartEVAimport(Request.Headers["Authorization"]);
-            return Ok("done"); //fix
+            return Ok();
         }
 
         /// <summary>

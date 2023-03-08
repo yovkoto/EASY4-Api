@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Web.Am.Abstractions;
@@ -71,11 +72,11 @@
 
                     if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Void != null)) //goto step AddShopManager
                     {
-                        this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
+                        await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
                     }
                     else if (respAM != null && respAM.Error != null && respAM.Error.Detail.Code == ErrorCodes.Container.Am.AccountNotFound)
                     {
-                        this.TransferFromProvis(item.vodafoneId, token, log.steps, item);
+                        await this.TransferFromProvis(item.vodafoneId, token, log.steps, item);
                     }
                     else
                     {
@@ -85,13 +86,12 @@
                     this.logData.Add(log);
                 }
 
-               await this.SendMail(this.logData, this.executionDate, this.processId);
+                await this.SendMail(this.logData, this.executionDate, this.processId);
             }
             else
             {
                 //log error that we dont have data to work with
                 await this.SendMail(this.logData, this.executionDate, this.processId);
-
             }
             return null;
         }
@@ -100,12 +100,20 @@
 
         private void FetchDealersEVA()
         {
-            var urlEVA = ContainerContext.Current.Configuration
-                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
+            //keep this is original eva
+            //var urlEVA = ContainerContext.Current.Configuration
+            //        .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
+            var urlEVA = "https://api-local.tradelight.net/api/account/getfakeevadata";
             //does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
 
-            HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlEVA.Url);
+            //this is fake will call a demo endpoint in easy3 with fake eva data 
+            HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlEVA);
+            objRequest.Method = "GET";
+            objRequest.Headers = new WebHeaderCollection();
+            objRequest.Headers.Add("Authorization", "Bearer eyJhbGciOiJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGRzaWctbW9yZSNobWFjLXNoYTI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic3lzIiwiaHR0cDovL3NjaGVtYXMub3RlbG8uZGUvY2xhaW1zL3Byb2ZpbGUvdm8vcmV0YWlsZXJOYW1lIjoibGlnaHRkcyIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3ZvaWQiOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3Zwa24iOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL2Zudm9pZCI6Ijk5OTk5OTk5IiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiUG9ydGFsQWRtaW5pc3RyYXRvciJ9.sY6ioMuD6DolvtS7HJubtTcSYLY-odPlUT6tW2fQo0s");
+
+
             HttpWebResponse objResponse = (HttpWebResponse)objRequest.GetResponse();
             string result = "";
 
@@ -118,15 +126,13 @@
             }
 
             var voidsData = JsonConvert.DeserializeObject<DataRaw>(result);
-
-            var filter = voidsData.data.Find(x => x.vodafoneId == "40856677");
-            filter.mail = "vladislavg@lightds.de";
-            voidsData.data = new List<Data>() { filter };
+            //var filter = voidsData.data.Find(x => x.vodafoneId == "80021477");
+            //filter.mail = "vladislavg@lightds.de";
+            // voidsData.data = new List<Data>() { filter };
 
             this.evaData = voidsData;
-            //check if  not ok log error
         }
-        private async void AccountExistAddShopManager(string voId, string token, Data item, Dictionary<string, int> steps)
+        private async Task AccountExistAddShopManager(string voId, string token, Data item, Dictionary<string, int> steps)
         {
             var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
             string amUsersEndpoint = baseURL.Url + "account/" + item.vodafoneId + "/users";
@@ -161,8 +167,10 @@
             {
                 steps[DefaultsEVA.FetchAllUsers] = (int)EStepStatus.failed;
             }
+            await Task.Delay(1000);
+            return;
         }
-        private async void TransferFromProvis(string voId, string token, Dictionary<string, int> steps, Data item)
+        private async Task TransferFromProvis(string voId, string token, Dictionary<string, int> steps, Data item)
         {
             var baseURL = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.Easy3Provis).First();
             string easy3ProvisEndpoint = baseURL.Url + voId;
@@ -179,7 +187,7 @@
                     steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
 
                     UserDTO newUser = this.PrepareUser(item);
-                    string amUserAddEndpoint = baseURLAM + "user/Add";
+                    string amUserAddEndpoint = baseURLAM.Url + "user/Add";
                     var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
 
                     if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
@@ -200,6 +208,8 @@
             {
                 steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
             }
+            await Task.Delay(1000);
+            return;
         }
 
         private class LogData
@@ -284,14 +294,15 @@
                 string errorsTable = @"<table width=100%>
                                 <tr class=""head""><td>Errors</td></tr>";
 
-                //foreach (var l in this.errors)
-                //{
-                //    string cl = "error";
+                if (logData.Count() == 0)
+                {
+                    string cl = "error";
 
-                //    errorsTable += @"<tr class=""" + cl + @""">
-                //            <td>" + l.ToString() + @"</td>
-                //          </tr>";
-                //}
+                    errorsTable += @"<tr class=""" + cl + @""">
+                            <td>" + "Problem with eva import endpoint. No data to work with." + @"</td>
+                          </tr>";
+                }
+
                 errorsTable += "</table>";
                 html = html.Replace("@table", table);
                 html = html.Replace("@errors", errorsTable);
@@ -312,17 +323,12 @@
                             }
                     });
 
-
                     var response = await request.GetResponse<IBridgeResponse>();
-                    return true;
                 }
                 catch (Exception e)
                 {
-                    // throw new EasyException(ErrorCodes.Container.Am.ActivationMailFailed, e);
+                    throw new EasyException(ErrorCodes.Container.Am.EVAlogMailFailed, e);
                 }
-
-                return true;
-
             }
             catch (Exception ex)
             {
