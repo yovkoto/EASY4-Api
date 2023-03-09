@@ -103,7 +103,7 @@
             //keep this is original eva
             //var urlEVA = ContainerContext.Current.Configuration
             //        .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
-            var urlEVA = "https://api-local.tradelight.net/api/account/getfakeevadata";
+            var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
             //does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
 
