@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.Cron.Api.Controllers
 {
     using Light.Easy.Cron.BusinessLogic.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Microsoft.AspNetCore.Mvc;
     using System.Threading.Tasks;
 
@@ -16,16 +17,14 @@
         }
 
         /// <summary>
-        /// /Import/Eva TODO: implement
+        /// /Import/Eva 
         /// </summary>
         /// <returns></returns>
         [HttpGet("[action]")]
         public async Task<IActionResult> Eva()
         {
-            var res = await this.service.StartEVAimport(Request.Headers["Authorization"]);
-
-
-            return Ok("done");
+            var res = await this.service.StartEVAimport(ContainerContext.Current.Configuration.EVAinfo.Token);
+            return Ok();
         }
 
         /// <summary>

@@ -39,6 +39,7 @@
         public async Task<AccountDTO> Add(AccountDTO model)
         {
             var entity = MappingProfile.MapperInstance.Map<Account>(model);
+
             await this.mainRepository.Add(entity);
             return MappingProfile.MapperInstance.Map<AccountDTO>(entity);
         }

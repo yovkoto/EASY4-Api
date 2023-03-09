@@ -62,7 +62,7 @@
         }
 
         [HttpGet("list")]
-        [Security(SecurityRuleIp.Rules.Local, ESecurityType.valdiateIp)]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetOrders()
         {
             return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>

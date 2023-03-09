@@ -351,3 +351,8 @@ k delete po -l app=easy4-am # restart pods with label am-> the pod to take chang
 k logs -f easy4-am-0
 
 "AmDbContext": "Server=tcp:easy4-srv-prod.database.windows.net,1433;Initial Catalog=easy4_prod;Persist Security Info=False;User ID=easy4prodadm;Password=!!As2345prod;MultipleActiveResultSets=True;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+
+
+git gc --prune=now
+k delete po easy4-sso-0
+k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
