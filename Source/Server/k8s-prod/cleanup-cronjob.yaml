@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: static-files
+  name: cleanup-cfg
 data:
   asb_clean.js: |
     const { delay, isServiceBusError, ServiceBusClient, ServiceBusMessage, ServiceBusAdministrationClient } = require("@azure/service-bus");
@@ -174,13 +174,13 @@ spec:
         spec:
           restartPolicy: "Never"
           volumes:
-            - name: static-files
+            - name: cleanup-cfg
               configMap:
-                name: static-files
+                name: cleanup-cfg
           containers:
             - name: ingestor
               volumeMounts:
-                - name: static-files
+                - name: cleanup-cfg
                   mountPath: /scripts
               image: bitnami/minideb:latest
               env:
