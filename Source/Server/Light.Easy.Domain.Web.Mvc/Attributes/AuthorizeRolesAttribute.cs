@@ -11,5 +11,11 @@
         {
             Roles = string.Join(",", roles);
         }
+
+        //public AuthorizeRolesAttribute(string policy, params string[] roles) : base()
+        //{
+        //    Policy = policy;
+        //    Roles = string.Join(",", roles);
+        //}
     }
 }

@@ -52,6 +52,7 @@
             var resPosType = await this.userService.GetPositions();
             var resUserStat = await this.userService.GetStatuses();
             var resUserType = await this.userService.GetUserTypes();
+            var resUMRoles = await this.userService.GetRoles(ERoleType.am);
             // }
             //  catch (Exception e)
             //  {
@@ -69,7 +70,8 @@
                     SalutationType = resSalutation.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserPositionType = resPosType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserStatusType = resUserStat.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
-                    UserType = resUserType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name })
+                    UserType = resUserType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
+                    UserManagerRoles = resUMRoles.Select(x => new Easy.Domain.Shared.Models.ListBase<string>() { Id = x.Id, Name = x.Name })
                 }
             });
         }

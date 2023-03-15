@@ -12,6 +12,9 @@
 
         public bool IsVisible { get; set; }
 
+        // 2023-03-15 sm if true can be edited in AM
+        public bool IsAm { get; set; }
+
         public string Label { get; set; }
 
         public string Description { get; set; }
@@ -24,6 +27,16 @@
             {
                 Id = this.Id,
                 Name = this.Name,
+                IsSelectable = this.IsSelectable
+            };
+        }
+
+        public ListBase<string> ToListAm()
+        {
+            return new ListBase<string>()
+            {
+                Id = this.Name,
+                Name = this.Description,
                 IsSelectable = this.IsSelectable
             };
         }

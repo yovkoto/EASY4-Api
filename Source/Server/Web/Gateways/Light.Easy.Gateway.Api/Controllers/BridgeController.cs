@@ -10,10 +10,11 @@
     using System.Threading.Tasks;
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common;
 
     [ApiController]
     [Route("[controller]")]
-    [Authorize(Policy = "SmsSenderPolicy")]
+    [Authorize(Policy = Policies.SmsSender)]
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;

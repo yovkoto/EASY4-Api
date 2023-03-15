@@ -103,6 +103,26 @@
                         src.Position.Name
                     } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
                 ))
+                //.ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
+                .ForMember(d => d.Password, o => o.Ignore())
+                .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))
+                .ForMember(d => d.TypeText, o => o.MapFrom(x => x.UserType == null ? null : x.UserType.Name))
+                .ForMember(d => d.PositionText, o => o.MapFrom(x => x.Position == null ? null : x.Position.Name))
+                .ForMember(d => d.SalutationText, o => o.MapFrom(x => x.Salutation == null ? null : x.Salutation.Name))
+                .ForMember(d => d.PwTry, o => o.MapFrom(x => new PwTry()
+                {
+                    Count = x.PwTryCounter,
+                    Blocked = x.PwTryBlocked,
+                    BlockedTo = x.PwTryBlockedTime
+                }));
+
+            this.CreateMap<User, UserEditDTO>()
+                .ForMember(dest => dest.Roles, opts => opts.MapFrom(src => src.TypeId == 2 ?
+                    new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
+                    {
+                        src.Position.Name
+                    } : new List<string>(src.Memberships.Select(m => m.Role.Name).ToList())
+                ))
                 .ForMember(d => d.RoleDTOs, opts => opts.MapFrom(src => src.Memberships.Select(m => m.Role)))
                 .ForMember(d => d.Password, o => o.Ignore())
                 .ForMember(d => d.StatusText, o => o.MapFrom(x => x.StatusType == null ? null : x.StatusType.Name))
@@ -116,11 +136,16 @@
                     BlockedTo = x.PwTryBlockedTime
                 }));
 
+            this.CreateMap<UserEditDTO, UserDTO>()
+                .ForMember(d => d.Roles, o => o.MapFrom(src => src.RoleDTOs.Where(x => x.Selected).Select(x => x.Name).ToList()));
+
+            this.CreateMap<UserDTO, UserEditDTO>();
+
             this.CreateMap<User, UserStatusDTO>();
-            this.CreateMap<UserRequestResponse, UserDTO>()
+            this.CreateMap<UserRequestResponse, UserEditDTO>()
                 .ForMember(d => d.RoleDTOs, o => o.MapFrom(src => src.Roles));
 
-            this.CreateMap<UserDTO, UserRequestResponse>()
+            this.CreateMap<UserEditDTO, UserRequestResponse>()
                 .ForMember(d => d.Roles, o => o.MapFrom(src => src.RoleDTOs));
 
             this.CreateMap<UserDTO, User>();

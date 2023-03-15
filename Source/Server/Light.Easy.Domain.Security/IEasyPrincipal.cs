@@ -114,6 +114,15 @@
             }
         }
 
+        public static string ToString(IPrincipal principal)
+        {
+            var user = principal as EasyPrincipal;
+            if(user != null && user.Claims != null)
+                return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x=>x.Type == ClaimTypes.Role).Select(x => x.Value))}";
+
+            return Defaults.NULL;
+        }
+
         public static EasyPrincipal FromToken(string input)
         {
             if (!string.IsNullOrEmpty(input))
@@ -139,12 +148,9 @@
                 Claims = token.Claims,
             };
 
-            p.AddIdentity(
-                new ClaimsIdentity(
-                    p
-                    .Claims
-                    .Where(
-                        claimType => claimType.Type == ClaimTypes.Role)));
+            var ci = new ClaimsIdentity(p.Claims); //.Where(claimType => claimType.Type == ClaimTypes.Role));
+
+            p.AddIdentity(ci);
 
             return p;
         }

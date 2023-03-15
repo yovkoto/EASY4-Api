@@ -70,6 +70,11 @@
         }
     }
 
+    public class UserEditDTO : UserDTO
+    {
+        public IEnumerable<RoleDTO> RoleDTOs { get; set; }
+    }
+
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
         public string Username { get; set; }
@@ -122,10 +127,6 @@
 
         [Required]
         public IEnumerable<string> Roles { get; set; }
-
-        [JsonIgnore]
-        [NotMapped]
-        public IEnumerable<RoleDTO> RoleDTOs { get; set; }
 
         public int StatusId { get; set; }
 

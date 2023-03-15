@@ -49,7 +49,7 @@
         // If username is provided we do not have to provide the UserInfo field and in this case we just search for the
         // user with the correct username and activate their account
         [HttpPost]
-        [Authorize(Policy = "ActivateDeactivate")]
+        [Authorize(Policy = Policies.ActivateDeactivate)]
         public async Task<IActionResult> Activate([FromBody] UserActivationRequest model)
         {
             var currentUser = EasyPrincipal.FromContext(HttpContext);
@@ -178,7 +178,7 @@
         }
 
         [HttpPost]
-        [Authorize(Policy = "ActivateDeactivate")]
+        [Authorize(Policy = Policies.ActivateDeactivate)]
         public async Task<IActionResult> Deactivate([FromBody] UserDeactivationRequest model)
         {
             var currentUser = EasyPrincipal.FromContext(HttpContext);
@@ -252,9 +252,8 @@
             {
                 this.logger.LogInformation($"Getting information for user with id: {id}");
                 Guid userId = Guid.Empty;
-                UserDTO result = Guid.TryParse(id, out userId) ?
-                        await this.userService.GetByKey(id) :
-                        MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(id));
+                var u = Guid.TryParse(id, out userId) ? await this.userService.GetByKey(id) : MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(id));
+                UserEditDTO result = MappingProfile.MapperInstance.Map<UserEditDTO>(u);
 
                 result.RoleDTOs = await this.userService.GetUsersSelectableRoles(result);
                 return MappingProfile.MapperInstance.Map<UserRequestResponse>(result);
@@ -358,8 +357,7 @@
                 var userDto = await this.userService.ChangePassword(model);
 
                 this.logger.LogInformation($"Password for user: {model.Username} was patched sucessfully: " + JsonConvert.SerializeObject(userDto));
-                // test for prod userattr
-                userDto.RoleDTOs = null;
+
                 return userDto;
             },
             null, null);
@@ -418,9 +416,10 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
-            var model = MappingProfile.MapperInstance.Map<UserDTO>(requestModel);
+            var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
             this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            await this.userService.Update(model);
+            var m = MappingProfile.MapperInstance.Map<UserDTO>(model);
+            await this.userService.Update(m);
             this.logger.LogInformation($"Successfully updated user: {model.Username}");
             return Ok();
         }

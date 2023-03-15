@@ -12,6 +12,8 @@
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Messaging;
+    using System.Security.Claims;
+    using Light.Easy.Domain.Common;
 
     public class ExceptionMiddleware
     {
@@ -31,8 +33,8 @@
         {
             try
             {
-                this.logger.LogDebug("Request: " + httpContext.Request.Path);
                 httpContext.User = EasyPrincipal.FromContext(httpContext);
+                this.logger.LogDebug("Request (" + EasyPrincipal.ToString(httpContext.User) + "): " + httpContext.Request.Path);
                 await this.next(httpContext);
             }
             catch (Exception e)

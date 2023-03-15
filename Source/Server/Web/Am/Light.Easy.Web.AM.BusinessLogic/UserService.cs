@@ -327,15 +327,15 @@
 
             var newUser = MappingProfile.MapperInstance.Map<User>(model);
 
-            foreach (var role in model.RoleDTOs)
+            foreach (var role in model.Roles)
             {
-                if (role.Selected)
+                await this.AssignToRole(originalUser, role);
+
+                var toremove = originalUser.Memberships.Where(x => Roles.SelectableRoles.Contains(x.Role.Name)).Select(x => x.Role.Name).Where(x => !model.Roles.Contains(x)).ToList();
+
+                foreach(var r in toremove)
                 {
-                    await this.AssignToRole(originalUser, role.Name);
-                }
-                else
-                {
-                    await this.UnassignFromRole(originalUser, role.Name);
+                    await this.UnassignFromRole(originalUser, r);
                 }
             }
 
@@ -882,7 +882,17 @@
             return roles;
         }
 
-        public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Am.Domain.Role>()).Select(x => x.ToListBase()).ToList();
+        public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Role>()).Select(x => x.ToListBase()).ToList();
+
+        public async Task<IEnumerable<ListBase<string>>> GetRoles(ERoleType type)
+        {
+            var all = await this.mainRepository.GetTypes<Role>();
+
+            if (type == ERoleType.am)
+                all = all.Where(x => x.IsAm).ToList();
+
+            return all.Select(x => x.ToListAm()).ToList();
+        }
 
         public async Task<IEnumerable<ListBase<string>>> GetRegions() => (await this.mainRepository.GetTypes<AccountRegionType>()).Select(x => x.ToListBase()).ToList();
 

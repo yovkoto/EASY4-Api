@@ -40,18 +40,7 @@
             this.userService = userService;
         }
 
-        [HttpGet("{id}")]
-        public async Task<IActionResult> CheckRms(string id)
-        {
-            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
-            {
-                return await this.accountService.CheckRms(id);
-            },
-            null, null);
-        }
-
         [HttpGet("~/[controller]/{void}")]
-        [AllowAnonymous]
         public async Task<IActionResult> Get(string @void)
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
@@ -62,6 +51,7 @@
         }
 
         [HttpGet]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Get()
         {
             var accounts = await this.accountService.Get();

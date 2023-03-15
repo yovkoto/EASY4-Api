@@ -86,12 +86,12 @@
             services.AddAuthentication(opt =>
             {
                 opt.DefaultScheme = "SSO_OR_HARDCODED";
-                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED"; // JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED"; 
             })
            .AddJwtBearer("SSO", options =>
             {
                 string authority = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:DiscoveryDocument");
-                string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
+                //string clientId = this.configuration.GetValue<string>("Easy:Auth:OpenIdConnect:ClientId");
                 string[] audiences = this.configuration.GetSection("Easy:Auth:OpenIdConnect:Audiences").Get<string[]>();
 
                 options.Authority = authority;
@@ -99,9 +99,9 @@
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateAudience = true,
-                    ValidateIssuer = true,
                     ValidAudiences = audiences,
 
+                    ValidateIssuer = true,
                     ValidIssuer = authority,
 
                     ValidateIssuerSigningKey = true,
@@ -164,8 +164,12 @@
                         .Build();
 
                     // TODO don`t hardcode the client id (aud) => but take it via appsettings.json
-                    options.AddPolicy("SmsSenderPolicy", policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement("_ed165009d2bd4c54f03a876e251a51b69088c4b4db", Roles.Bridge.SmsSender)));
-                    options.AddPolicy("ActivateDeactivate", policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Hotline, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
+                    options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement("_ed165009d2bd4c54f03a876e251a51b69088c4b4db", Roles.Bridge.SmsSender)));
+                    options.AddPolicy(Policies.Authenticated, policy => policy.RequireRole(Roles.E3User));
+                    options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Hotline, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
+
+                    //options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
+                    options.FallbackPolicy = options.GetPolicy(Policies.Authenticated);
                 });
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
