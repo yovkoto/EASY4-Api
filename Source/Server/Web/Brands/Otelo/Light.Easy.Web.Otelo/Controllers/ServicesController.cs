@@ -9,7 +9,10 @@
     using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
     using Light.Easy.Domain.Data.DTO;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
+    [Authorize(Policy = Policies.Authenticated)]
     public class ServicesController : EasyBaseController
     {
         IBrandContainerService brandService;

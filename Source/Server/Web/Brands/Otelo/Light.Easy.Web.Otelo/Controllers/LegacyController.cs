@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain.Model.Legacy;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
@@ -12,6 +14,7 @@
 
     [Route("[controller]")]
     [ApiController]
+    [Authorize(Policy = Policies.Authenticated)]
     public class LegacyController : Controller
     {
         IBrandContainerService brandService;

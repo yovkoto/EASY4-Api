@@ -14,7 +14,10 @@
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Mnp;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
+    [Authorize(Policy = Policies.Authenticated)]
     public class CustomerController : EasyBaseController
     {
         IBrandContainerService brandService;
