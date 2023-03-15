@@ -25,7 +25,7 @@
             this.cache = cache;
         }
 
-        [HttpGet("[action]")]
+        [HttpGet("alltypes")]
         public async Task<GetTypesResponse> GetAllTypes()
         {
             var data = await this.cache.GetObjectAsync<GetTypesResponse>(this.key);

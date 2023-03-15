@@ -92,6 +92,10 @@
                 userEntity.Username = await this.GetNextUsername(model.Void);
             }
 
+            // default status
+            if (userEntity.Status == EUserStatus.undefined)
+                userEntity.Status = EUserStatus.@new;
+
             if (model.TypeId == (int)EUserType.vodafone || model.TypeId == (int)EUserType.admin)
             {
                 if (await this.UsernameReservd(model.Username))
@@ -107,7 +111,8 @@
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
-            await this.ActivateSendMail(user.Username, EUserStatus.@new);
+            if(model.AutoActivate == true)
+                await this.ActivateSendMail(user.Username, EUserStatus.@new);
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
@@ -884,7 +889,7 @@
 
         public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Role>()).Select(x => x.ToListBase()).ToList();
 
-        public async Task<IEnumerable<ListBase<string>>> GetRoles(ERoleType type)
+        public async Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleType type)
         {
             var all = await this.mainRepository.GetTypes<Role>();
 

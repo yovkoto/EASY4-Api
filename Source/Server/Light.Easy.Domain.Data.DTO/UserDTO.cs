@@ -151,6 +151,11 @@
         /// used for backoffice AZ,AK - userFilter
         /// </summary>
         public AccountDTO Account { get; set; }
+
+        /// <summary>
+        /// if true an email will be send upon add
+        /// </summary>
+        public bool? AutoActivate { get; set; }
     }
 
     public class UserRequestResponse : BaseModelSessionContext<Guid>, IContainsError
@@ -162,10 +167,12 @@
         public string Mobile { get; set; }
         public DateTime? BirthDate { get; set; }
         public string Void { get; set; }
-        public string PortalStatus { get; set; }
+        //public string PortalStatus { get; set; }
         public int SalutationId { get; set; }
+        public int StatusId { get; set; }
         //public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
+        public int TypeId { get; set; }
         public IEnumerable<RoleRequest> Roles { get; set; }
     }
 

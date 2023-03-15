@@ -70,7 +70,7 @@
         }
 
         [HttpPost]
-        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
@@ -80,6 +80,8 @@
                     this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
                     throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
                 }
+                
+                model.AutoActivate = true;
 
                 var userDto = await this.userService.Add(model);
 
@@ -419,7 +421,10 @@
             var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
             this.logger.LogInformation($"Attempting to update user: {model.Username}");
             var m = MappingProfile.MapperInstance.Map<UserDTO>(model);
-            await this.userService.Update(m);
+            if(m.Id == Guid.Empty)
+                await this.userService.Add(m);
+            else 
+                await this.userService.Update(m);
             this.logger.LogInformation($"Successfully updated user: {model.Username}");
             return Ok();
         }

@@ -31,12 +31,13 @@
             };
         }
 
-        public ListBase<string> ToListAm()
+        public ListBaseDesc<Guid> ToListAm()
         {
-            return new ListBase<string>()
+            return new ListBaseDesc<Guid>()
             {
-                Id = this.Name,
-                Name = this.Description,
+                Id = this.Id,
+                Name = this.Name,
+                Description= this.Description,
                 IsSelectable = this.IsSelectable
             };
         }

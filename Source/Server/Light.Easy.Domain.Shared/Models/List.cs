@@ -12,4 +12,9 @@
 
         public bool? IsSelectable { get; set; }
     }
+
+    public class ListBaseDesc<T> : ListBase<T>
+    {
+        public string Description { get; set; }
+    }
 }

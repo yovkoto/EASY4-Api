@@ -11,6 +11,8 @@
     using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
 
     [ApiController]
     [Route("[controller]")]
@@ -19,11 +21,15 @@
     {
         private readonly IBridgeService bridgeService;
         private readonly IBus bus;
+        private readonly ILogger<BridgeController> logger;
+
         public BridgeController(IBridgeService bridgeService,
-            IBus bus)
+            IBus bus,
+            ILogger<BridgeController> logger)
         {
             this.bridgeService = bridgeService;
             this.bus = bus;
+            this.logger = logger;
         }
 
         [HttpPost("[action]")]
@@ -46,6 +52,9 @@
         {
             var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
 
+            // 2023-03-15 log for temo
+            this.logger.LogInformation("Send sms: " + JsonConvert.SerializeObject(message));
+
             using (var request = client.Create(new
             {
                 CorrelationId = Guid.NewGuid(),
@@ -61,6 +70,7 @@
                         return StatusCode(response.Message.Response.First().Status, response.Message.Response.First());
                     }
                 }
+
                 return Ok(response.Message.Response);
             }
         }
