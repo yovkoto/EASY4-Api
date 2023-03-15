@@ -42,7 +42,7 @@
 
     public class Data
     {
-        [JsonProperty(PropertyName = "void")]
+       // [JsonProperty(PropertyName = "void")]
         public string vodafoneId { get; set; }
 
         public string contact_forename { get; set; }

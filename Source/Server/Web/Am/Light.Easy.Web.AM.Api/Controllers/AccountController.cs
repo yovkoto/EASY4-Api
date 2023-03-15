@@ -22,7 +22,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
-    [AuthorizeRoles(Roles.E3User)]
+    [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
@@ -67,7 +67,7 @@
             {
                 var easyUser = EasyPrincipal.FromContext(HttpContext);
 
-                if (@void != easyUser.VoId)
+                if (@void != easyUser.VoId && !easyUser.IsInRole(Roles.PortalAdministrator))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
                 return new EasyList<UserDTO>

@@ -23,7 +23,7 @@
 
         public string AppKey { get; set; }
 
-        public EVAurls EVAurls { get; set; }
+        public EVAinfo EVAinfo { get; set; }
 
         public string JwtSecret { get; set; }
 
@@ -67,11 +67,9 @@
         }
     }
 
-    public class EVAurls
+    public class EVAinfo
     {
-        public string EVAEndpoint { get; set; }
-        public string AMBase { get; set; }
-        public string Easy3Provis { get; set; }
+        public string Token { get; set; }
     }
 
     public enum EMode

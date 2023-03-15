@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: static-files
+  name: eva-import-cfg
 data:
   import.sh: |
     #!/bin/bash
@@ -36,17 +36,17 @@ spec:
         spec:
           restartPolicy: "Never"
           volumes:
-            - name: static-files
+            - name: eva-import-cfg
               configMap:
-                name: static-files
+                name: eva-import-cfg
           containers:
             - name: ingestor
               volumeMounts:
-                - name: static-files
-                  mountPath: /usr/local
+                - name: eva-import-cfg
+                  mountPath: /scripts
               image: bitnami/minideb:latest
               env:
                 - name: DEBIAN_FRONTEND
                   value: nonintercative
-              args: ["/bin/bash", "/usr/local/import.sh"]
+              args: ["/bin/bash", "/scripts/import.sh"]
       backoffLimit: 1

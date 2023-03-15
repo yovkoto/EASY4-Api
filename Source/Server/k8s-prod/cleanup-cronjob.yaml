@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: static-files
+  name: cleanup-cfg
 data:
   asb_clean.js: |
     const { delay, isServiceBusError, ServiceBusClient, ServiceBusMessage, ServiceBusAdministrationClient } = require("@azure/service-bus");
@@ -128,13 +128,6 @@ data:
     #!/bin/bash
     apt update
     apt install python3 pip curl -y
-    # apt install nodejs npm -y ## not used anymore
-    # pip install -U elasticsearch-curator click ## not used anymore
-
-    # export PATH=/root/.local/bin:$PATH
-
-    # Clean elasticsearch -> Not used anymore we use elasticsearch index policy
-    # curator_cli --host elasticsearch-logging.easy4-log.svc.cluster.local --username $ELASTIC_USERNAME --password $ELASTIC_PASSWORD delete-indices --filter_list '{"filtertype":"age","source":"name","timestring":"logstash-%Y.%m.%d","unit":"days","unit_count":30,"direction":"older"}'
 
     # Clean Azure Container Repository
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
@@ -147,12 +140,12 @@ data:
     ## Log and clean Azure Service Bus -> not working and depricated - we don`t want to delete them maybe we can reschedule them.
     # npm install @azure/service-bus
     # npm install @azure/arm-servicebus
-    # node /usr/local/asb_clean.js
+    # node /scripts/asb_clean.js
 
     # Clean sql server tables
     pip install mssql-cli
     export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
-    command -v python3 && python3 -m mssqlcli.main "$@" -i /usr/local/cleanup.sql
+    command -v python3 && python3 -m mssqlcli.main "$@" -i /scripts/cleanup.sql
 
     # Pcat Export invoke
     token=$(curl -H "Content-Type: application/x-www-form-urlencoded" -H "Accept: application/json" -H "Authorization: Basic X2ZjYjU5MjBiMmJmZjBlNzJiZjMyMzZmNjU1NTdmNDZjNzMzYjg5NDJlMTpfZWVlZTE4MDU1MTJjMDM3MmYyODliYjc4MmY4MjJmNDk2Mjk4ZWEwYmI2" --data "grant_type=client_credentials&scope=vodafone" https://easy4-sso.vf-easy.de/simplesaml/module.php/oidc/token.php | grep "access_token" | sed -e 's/^.*"access_token":"\([^"]*\)".*$/\1/')
@@ -181,14 +174,14 @@ spec:
         spec:
           restartPolicy: "Never"
           volumes:
-            - name: static-files
+            - name: cleanup-cfg
               configMap:
-                name: static-files
+                name: cleanup-cfg
           containers:
             - name: ingestor
               volumeMounts:
-                - name: static-files
-                  mountPath: /usr/local
+                - name: cleanup-cfg
+                  mountPath: /scripts
               image: bitnami/minideb:latest
               env:
                 - name: MSSQL_CLI_SERVER
@@ -223,13 +216,6 @@ spec:
                       key: ASB_CON_STR
                 - name: DEBIAN_FRONTEND
                   value: nonintercative
-                - name: ELASTIC_USERNAME
-                  value: "elastic"
-                - name: ELASTIC_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: easy4-prod-secrets
-                      key: ELASTIC_PASSWORD
                 - name: TENANT_ID
                   valueFrom:
                     secretKeyRef:
@@ -250,5 +236,5 @@ spec:
                     secretKeyRef:
                       name: easy4-prod-secrets
                       key: ACR_REGISTRY
-              args: ["/bin/bash", "/usr/local/cleanup.sh"]
+              args: ["/bin/bash", "/scripts/cleanup.sh"]
       backoffLimit: 1

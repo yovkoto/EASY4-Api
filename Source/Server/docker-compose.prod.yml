@@ -2,10 +2,13 @@ version: "3.2"
 
 services:
   easy4-storage:
-    image: lightdsprod.azurecr.io/easy4-storage:latest
+    image: lightdsprod.azurecr.io/easy4-storage:${TAG}
     build:
       context: .
       dockerfile: ./Web/Storage/Light.Easy.Storage.Web/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-storage:latest
+        - lightdsprod.azurecr.io/easy4-storage:${TAG}
       args:
         - BuildPathSuffix=./Web/Storage/Light.Easy.Storage.Web/bin/Release/netcoreapp3.1
     container_name: "easy4-storage"
@@ -32,10 +35,13 @@ services:
       - BlobStorageSettings__BlobKey=${STORAGE_BLOB_KEY}
 
   easy4-store:
-    image: lightdsprod.azurecr.io/easy4-store:latest
+    image: lightdsprod.azurecr.io/easy4-store:${TAG}
     build:
       context: .
       dockerfile: ./Web/Store/Light.Easy.Web.Store/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-store:latest
+        - lightdsprod.azurecr.io/easy4-store:${TAG}
       args:
         - BuildPathSuffix=./Web/Store/Light.Easy.Web.Store/bin/Release/netcoreapp3.1
     container_name: "easy4-store"
@@ -63,10 +69,13 @@ services:
       - ConnectionStrings__BookingDbContext=${ConnectionStrings__BookingDbContext}
       
   easy4-osf:
-    image: lightdsprod.azurecr.io/easy4-osf:latest
+    image: lightdsprod.azurecr.io/easy4-osf:${TAG}
     build:
       context: .
       dockerfile: ./Web/Osf/Light.Easy.Osf.Api/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-osf:latest
+        - lightdsprod.azurecr.io/easy4-osf:${TAG}
       args:
         - BuildPathSuffix=./Web/Osf/Light.Easy.Osf.Api/bin/Release/netcoreapp3.1
     container_name: "easy4-osf"
@@ -92,10 +101,13 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
  
   #easy4-tivano:
-  #    image: lightdsprod.azurecr.io/easy4-tivano:latest
+  #    image: lightdsprod.azurecr.io/easy4-tivano:${TAG}
   #    build:
   #      context: .
   #      dockerfile: ./Web/Brands/Tivano/Light.Easy.Tivano.Web/Dockerfile
+  #      tags: 
+  #        - lightdsprod.azurecr.io/easy4-tivano:latest
+  #        - lightdsprod.azurecr.io/easy4-tivano:${TAG}
   #      args:
   #        - BuildPathSuffix=./Web/Brands/Tivano/Light.Easy.Tivano.Web/bin/Release/netcoreapp3.1
   #    container_name: "easy4-tivano"
@@ -120,10 +132,13 @@ services:
   #      - Easy__Global__Cache__Connection__Url=${CACHE_URL}    
 
   easy4-cable:
-    image: lightdsprod.azurecr.io/easy4-cable:latest
+    image: lightdsprod.azurecr.io/easy4-cable:${TAG}
     build:
       context: .
       dockerfile: ./Web/Brands/Cable/Light.Easy.Cable.Web/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-cable:latest
+        - lightdsprod.azurecr.io/easy4-cable:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Cable/Light.Easy.Cable.Web/bin/Release/netcoreapp3.1
     container_name: "easy4-cable"
@@ -148,10 +163,13 @@ services:
       - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
   easy4-otelo:
-    image: lightdsprod.azurecr.io/easy4-otelo:latest
+    image: lightdsprod.azurecr.io/easy4-otelo:${TAG}
     build:
       context: .
       dockerfile: ./Web/Brands/Otelo/Light.Easy.Web.Otelo/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-otelo:latest
+        - lightdsprod.azurecr.io/easy4-otelo:${TAG}
       args:
         - BuildPathSuffix=./Web/Brands/Otelo/Light.Easy.Web.Otelo/bin/Release/netcoreapp3.1
     container_name: "easy4-otelo"
@@ -184,6 +202,9 @@ services:
     build:
       context: .
       dockerfile: ./Web/Gateways/Light.Easy.Gateway.Api/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-gateway:latest
+        - lightdsprod.azurecr.io/easy4-gateway:${TAG}
       args:
         - BuildPathSuffix=./Web/Gateways/Light.Easy.Gateway.Api/bin/Release/netcoreapp3.1
     networks:
@@ -212,6 +233,9 @@ services:
     build:
       context: .
       dockerfile: ./Web/Epm/Light.Easy.Web.EPM.Api/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-epm:latest
+        - lightdsprod.azurecr.io/easy4-epm:${TAG}
       args:
         - BuildPathSuffix=./Web/Epm/Light.Easy.Web.EPM.Api/bin/Release/netcoreapp3.1
     networks:
@@ -236,11 +260,14 @@ services:
       - ConnectionStrings__EpmDbContext=${ConnectionStrings__EpmDbContext}
 
   easy4-am:
-    image: lightdsprod.azurecr.io/easy4-am:latest
+    image: lightdsprod.azurecr.io/easy4-am:${TAG}
     container_name: easy4-am
     build:
       context: .
       dockerfile: ./Web/Am/Light.Easy.Web.AM.Api/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-am:latest
+        - lightdsprod.azurecr.io/easy4-am:${TAG}
       args:
         - BuildPathSuffix=./Web/Am/Light.Easy.Web.AM.Api/bin/Release/netcoreapp3.1
     networks:
@@ -265,11 +292,14 @@ services:
       - ConnectionStrings__AmDbContext=${ConnectionStrings__AmDbContext}
 
   easy4-epos:
-    image: lightdsprod.azurecr.io/easy4-epos:latest
+    image: lightdsprod.azurecr.io/easy4-epos:${TAG}
     container_name: easy4-epos
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-epos:latest
+        - lightdsprod.azurecr.io/easy4-epos:${TAG}
       args:
         - BuildPathSuffix=./Web/Epos/Light.Easy.Epos.Web/bin/Release/netcoreapp3.1
     networks:
@@ -298,6 +328,9 @@ services:
     build:
       context: .
       dockerfile: ./Web/Log/Light.Easy.Web.Log/Dockerfile
+      tags: 
+        - lightdsprod.azurecr.io/easy4-log:latest
+        - lightdsprod.azurecr.io/easy4-log:${TAG}
       args:
         - BuildPathSuffix=./Web/Log/Light.Easy.Web.Log/bin/Release/netcoreapp3.1
     networks:
@@ -322,11 +355,14 @@ services:
       - ConnectionStrings__LogDbContext=${ConnectionStrings__LogDbContext}
 
   easy4-cron:
-      image: lightdsprod.azurecr.io/easy4-cron:latest
+      image: lightdsprod.azurecr.io/easy4-cron:${TAG}
       container_name: easy4-cron
       build:
         context: .
         dockerfile: ./Web/Cron/Light.Easy.Web.Cron.Api/Dockerfile
+        tags: 
+        - lightdsprod.azurecr.io/easy4-cron:latest
+        - lightdsprod.azurecr.io/easy4-cron:${TAG}
         args:
           - BuildPathSuffix=./Web/Cron/Light.Easy.Web.Cron.Api/bin/Release/netcoreapp3.1
       networks:

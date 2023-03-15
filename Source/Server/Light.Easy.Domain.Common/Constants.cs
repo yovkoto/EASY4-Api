@@ -191,6 +191,7 @@
                     public static string IpNotFound = "7x0900033-404";
                     public static string AccessTokenNotFound = "7x0900034-404";
                     public static string UserSubstitutionNotFound = "7x0900035-404";
+                    public static string EVAlogMailFailed = "7x0900036-500";
                 }
             }
 
@@ -315,6 +316,9 @@
             public static string ApiBridgeMail = "apiBridgeMail";
 
             public static string RemoteJournal = "remoteJournal";
+            public static string EVAEndpoint = "EVAEndpoint";
+            public static string AMBase = "AMBase";
+            public static string Easy3Provis = "Easy3Provis";
         }
 
         public static class HttpContentType
@@ -370,6 +374,7 @@
         {
             public static string Welcome = "Welcome";
             public static string ResetPassword = "ResetPassword";
+            public static string Raw = "Raw";
         }
 
         public static class ApplicationTypes

@@ -39,7 +39,7 @@ spec:
           - name: ingestor
             volumeMounts:
             - name: clean-blobs-cfg
-              mountPath: /usr/local
+              mountPath: /scripts
             image: bitnami/minideb:latest
             env:
               - name: AZURE_STORAGE_ACCOUNT
@@ -55,5 +55,5 @@ spec:
                     key: AZURE_STORAGE_CONNECTION_STRING
               - name: DEBIAN_FRONTEND
                 value: nonintercative
-            args: ["/bin/bash", "/usr/local/cleanup.sh"]
+            args: ["/bin/bash", "/scripts/cleanup.sh"]
       backoffLimit: 1
