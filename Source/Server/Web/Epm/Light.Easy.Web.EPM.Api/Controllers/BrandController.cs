@@ -19,6 +19,7 @@
     using Microsoft.AspNetCore.Authorization;
 
     [Route("[controller]")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class BrandController : EasyBaseController
     {
         private readonly ILogger<BrandController> logger;

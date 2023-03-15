@@ -12,8 +12,10 @@
     using System.Linq;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
     [Route("[controller]")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class OptionController : ReadController<Option, string>
     {
         private readonly ILogger<OptionController> logger;

@@ -10,8 +10,10 @@
     using System.Threading.Tasks;
     using System.Linq;
     using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
     [Route("[controller]")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class HardwareController : ReadController<Hardware, string>
     {
         private readonly IHardwareService hardwareService;

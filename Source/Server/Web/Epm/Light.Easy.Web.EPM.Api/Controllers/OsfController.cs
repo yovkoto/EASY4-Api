@@ -10,8 +10,10 @@
     using Light.Easy.Domain.Services.Mapping;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
     [Route("[controller]")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class OsfController : EasyBaseController
     {
         private readonly IOsfService osfService;
