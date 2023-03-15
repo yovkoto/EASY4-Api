@@ -16,7 +16,10 @@
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
+    [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController
     {
         IBrandContainerService brandService;
@@ -36,11 +39,6 @@
         [Route("bookable-products")]
         public async Task<IActionResult> GetBookableProducts(string market)
         {
-            //context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-            //var res = await ((OteloBrandService)this.brandService).GetBookableProductsAsync(context.Unwrap(HttpContext));
-
-            //return this.Ok(res);
             return await EasyWrapper<BookableProducts>.RunAutoAsync<BookableProducts, OperationContext>(async () =>
             {
 
@@ -48,7 +46,6 @@
                 {
                     c.Model = new Portfolio()
                     {
-                        // Market = (EMarket)Enum.Parse(typeof(EMarket), market)
                         Market = Enum.Parse<EMarket>(market)
                     };
                 });

@@ -22,7 +22,8 @@
         private readonly IBus bus;
         private readonly ILogger<BridgeApiService> logger;
 
-        public BridgeApiService(IBus bus, ILogger<BridgeApiService> logger)
+        public BridgeApiService(IBus bus, 
+            ILogger<BridgeApiService> logger)
         {
             if (bus == null)
             {

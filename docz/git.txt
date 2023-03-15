@@ -164,7 +164,7 @@ docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit 
 docker run -it --rm --name=redis -p 6379:6379 --hostname=redis redis:latest
 
 
-
+k config use-context k8s-prod
 k config use-context k8s-test
 k apply -f {full path to easy4-sso-config-INT.yaml}
 k delete po easy4-sso-0
@@ -372,3 +372,7 @@ k get configmaps
 [1:53 PM] Krastan Petrov
 k get configmap/easy4-sso-config -o yaml > D:\prj\vf\easy3\sso.yaml\easy4-sso-config-prod.yaml
 
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k exec -it easy4-gateway-0 -- bash
