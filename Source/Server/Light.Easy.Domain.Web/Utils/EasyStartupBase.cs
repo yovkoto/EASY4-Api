@@ -40,6 +40,7 @@
     using System.IdentityModel.Tokens.Jwt;
     using Microsoft.AspNetCore.Mvc;
     using System.Net.Http;
+    using Microsoft.AspNetCore.Authorization;
 
     public class EasyStartupBase
     {
@@ -445,7 +446,7 @@
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
-                endpoints.MapHealthChecks("/health");
+                endpoints.MapHealthChecks("/health").WithMetadata(new AllowAnonymousAttribute());
             });
         }
 
