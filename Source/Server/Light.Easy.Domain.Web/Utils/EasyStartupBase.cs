@@ -170,7 +170,7 @@
                     options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Hotline, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
 
                     // options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
-                    options.FallbackPolicy = options.GetPolicy(Policies.Authenticated);
+                    // options.FallbackPolicy = options.GetPolicy(Policies.Authenticated); // kp commented as it restricts all endpoints like /swagger/*.js and etc.
                 });
 
             // services.AddAuthorization(options => options.AddPolicy("AllowedIpsPolicy", policy => policy.Requirements.Add(new ClientIpRequirement()))); // TODO IP AUTH
@@ -447,10 +447,6 @@
             {
                 endpoints.MapControllers();
                 endpoints.MapHealthChecks("/health").WithMetadata(new AllowAnonymousAttribute());
-
-                var pipeline = endpoints.CreateApplicationBuilder().Build();
-                endpoints.Map("/swagger/index.html", pipeline).WithMetadata(new AllowAnonymousAttribute());
-                endpoints.Map("/swagger/1.0.1/swagger.json", pipeline).WithMetadata(new AllowAnonymousAttribute());
             });
         }
 
