@@ -1,0 +1,50 @@
+FROM mcr.microsoft.com/dotnet/aspnet:3.1-bullseye-slim AS base
+
+# In order to allow ipsec (strongswan) via the default azure load balancer
+# We need to create additonal nodepool (virtual machine scaleset "vmss")
+# With the option: "public ip address per instance"
+# In this way the ipsec trafic is not going thru the load balancer -> else its blocked:
+# ref: https://blog.azureinfra.com/2016/07/09/azure-3rd-party-firewalls-and-vpn/
+
+# To not ask questions about our timezone during apt install cmd
+# ENV TZ=Europe/Berlin
+# RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+RUN apt update -y \
+  && apt install xl2tpd libreswan iproute2 -y \
+  && ipsec initnss \
+  && mkdir -p /var/run/xl2tpd
+
+# Strongswan
+# RUN DEV_PACKAGES="git autoconf automake libtool pkg-config make gcc libcurl4-openssl-dev libgmp3-dev perl python flex bison gettext gperf" && \
+#   apt -y update && \
+#   apt -y install \
+#     xl2tpd bind9 libcurl4 libgmp10 libssl1.1 iproute2 \
+#     $DEV_PACKAGES && \
+#     mkdir /strongswan-build && \
+#     git clone https://wtxy3jj2ulxmjpr3kcfvojh7b54uafrwing7ednvmqvwj6lh5rga@dev.azure.com/lightds/Easy4/_git/StrongSwanEdited-5.9.5 /strongswan-build && \
+#     cd /strongswan-build && \
+#     chmod 700 . -R && \
+#     ./autogen.sh && \
+#     ./configure --sysconfdir=/etc && make all && make install && \
+# # Clean up
+#     cd / && rm -R /strongswan-build && \  
+#     apt -y remove $DEV_PACKAGES && \
+#     apt -y autoremove && \
+#     apt clean
+
+EXPOSE 500/udp 1701/udp 4500/udp 5012/tcp
+
+# Dot NET
+WORKDIR /build2
+
+ARG BuildPathSuffix
+COPY ${BuildPathSuffix} .
+
+# CMD ipsec start && mkdir -p /var/run/xl2tpd && xl2tpd && dotnet "Light.Easy.Epos.Web.dll"
+CMD cd /etc/ipsec.d && openssl pkcs12 -export -out vodafone.user.p12 -inkey private/vodafonekey.pem -in certs/vodafone.user.pem -certfile cacerts/vodafone.ca.pem -passout pass:1234 \
+    && pk12util -i vodafone.user.p12 -d /var/lib/ipsec/nss -W 1234 \
+    && rm vodafone.user.p12 \
+    && certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem \
+    && ipsec pluto --config /etc/ipsec.conf && xl2tpd \ 
+    && cd /build2 && dotnet "Light.Easy.Epos.Web.dll"
