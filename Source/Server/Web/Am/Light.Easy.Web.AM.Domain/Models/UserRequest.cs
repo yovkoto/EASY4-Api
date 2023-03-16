@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
+    using System;
     using System.ComponentModel.DataAnnotations;
 
     public class UsernameRequest
@@ -21,6 +22,8 @@
 
     public class UserActivationRequest
     {
+        public Guid Id { get; set; }
+
         public string Username { get; set; }
 
         [Required]

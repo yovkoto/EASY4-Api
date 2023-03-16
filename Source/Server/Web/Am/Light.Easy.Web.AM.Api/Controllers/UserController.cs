@@ -53,6 +53,7 @@
         public async Task<IActionResult> Activate([FromBody] UserActivationRequest model)
         {
             var currentUser = EasyPrincipal.FromContext(HttpContext);
+
             string _void = null;
 
             if (currentUser.IsInRole(Roles.ShopManager) || currentUser.IsInRole(Roles.UserManager))
@@ -282,10 +283,10 @@
             null, null);
         }
 
-        //[HttpGet("{sessionId}/{needle?}")]
         [HttpGet]
         [Route("~/[controller]/{sessionId}/{needle}/[action]")]
         [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> GetTargets(Guid sessionId, string needle)
         {
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
@@ -418,15 +419,21 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.ShopManager, Roles.UserManager)]
         public async Task<IActionResult> Update([FromBody] UserRequestResponse requestModel)
         {
-            var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
-            this.logger.LogInformation($"Attempting to update user: {model.Username}");
-            var m = MappingProfile.MapperInstance.Map<UserDTO>(model);
-            if(m.Id == Guid.Empty)
-                await this.userService.Add(m);
-            else 
-                await this.userService.Update(m);
-            this.logger.LogInformation($"Successfully updated user: {model.Username}");
-            return Ok();
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            {
+                var model = MappingProfile.MapperInstance.Map<UserEditDTO>(requestModel);
+                this.logger.LogInformation($"Attempting to update user: {model.Username}");
+                var m = MappingProfile.MapperInstance.Map<UserDTO>(model);
+
+                if (m.Id == Guid.Empty)
+                    m = await this.userService.Add(m);
+                else
+                    await this.userService.Update(m);
+                this.logger.LogInformation($"Successfully updated user: {model.Username}");
+
+                return m;
+            },
+            null, null);
         }
 
         [HttpPatch]

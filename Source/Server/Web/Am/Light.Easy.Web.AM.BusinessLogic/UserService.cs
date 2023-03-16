@@ -112,7 +112,7 @@
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
             if(model.AutoActivate == true)
-                await this.ActivateSendMail(user.Username, EUserStatus.@new);
+                await this.ActivateSendMail(user.Username, EUserStatus.active);
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }
@@ -286,6 +286,23 @@
             return user;
         }
 
+        public async Task<User> GetById(Guid id)
+        {
+            var user = await this.mainRepository.Query()
+                .Include(u => u.Position)
+                .Include(u => u.Salutation)
+                .Include(u => u.Memberships)
+                    .ThenInclude(m => m.Role)
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (user == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound);
+            }
+
+            return user;
+        }
+
         public bool IsAllowedToAddAccounts(EasyPrincipal user)
             => user.IsInRole(Roles.PortalAdministrator);
 
@@ -323,7 +340,8 @@
 
         public async Task Update(UserDTO model)
         {
-            var originalUser = await this.GetByUsername(model.Username);
+            var originalUser = string.IsNullOrEmpty(model.Username) ?
+                await this.GetById(model.Id) : await this.GetByUsername(model.Username);
 
             if (originalUser == null)
             {
@@ -332,16 +350,22 @@
 
             var newUser = MappingProfile.MapperInstance.Map<User>(model);
 
+            // preserve some important fields that are not managed by e3.ui
+            if (newUser.Status == EUserStatus.undefined)
+            {
+                newUser.Status = originalUser.Status;
+            }
+
             foreach (var role in model.Roles)
             {
                 await this.AssignToRole(originalUser, role);
+            }
 
-                var toremove = originalUser.Memberships.Where(x => Roles.SelectableRoles.Contains(x.Role.Name)).Select(x => x.Role.Name).Where(x => !model.Roles.Contains(x)).ToList();
+            var toremove = originalUser.Memberships.Where(x => Roles.SelectableRoles.Contains(x.Role.Name)).Select(x => x.Role.Name).Where(x => !model.Roles.Contains(x)).ToList();
 
-                foreach(var r in toremove)
-                {
-                    await this.UnassignFromRole(originalUser, r);
-                }
+            foreach (var r in toremove)
+            {
+                await this.UnassignFromRole(originalUser, r);
             }
 
             await this.mainRepository.Update(originalUser, newUser, typeof(UserRequestResponse));
@@ -549,7 +573,7 @@
 
             if (user.Status == EUserStatus.@new || user.Status == EUserStatus.undefined)
             {
-                await this.ActivateSendMail(user, EUserStatus.@new);
+                await this.ActivateSendMail(user, EUserStatus.active);
             }
 
             else if (user.Status == EUserStatus.active)
@@ -654,11 +678,10 @@
 
             try
             {
-                if (ContainerContext.Current.Configuration.Mode != Easy.Domain.Common.Configuration.EMode.dev)
+                using var request = bridge.Create(new
                 {
-                    using var request = bridge.Create(new
+                    Model = new List<Email>
                     {
-                        Model = new List<Email> {
                         new Email
                         {
                             Properties = new Dictionary<string, string>
@@ -669,15 +692,14 @@
                                 { "Password", password },
                                 { "Link", Links.Prod }
                             },
-                            Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
-                            Target = user.Email
+                                Template = status == EUserStatus.resetPassword ? TemplateNames.ResetPassword : TemplateNames.Welcome,
+                                Target = user.Email
+                            }
                         }
-                }
-                    });
+                });
 
-                    //todo: sm-> validate response
-                    var response = await request.GetResponse<IBridgeResponse>();
-                }
+                //todo: sm-> validate response
+                var response = await request.GetResponse<IBridgeResponse>();
             }
             catch (Exception e)
             {

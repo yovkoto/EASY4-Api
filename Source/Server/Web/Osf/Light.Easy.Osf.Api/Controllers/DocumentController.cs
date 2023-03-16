@@ -28,6 +28,7 @@
     using System.Collections.Generic;
     using Microsoft.AspNetCore.Authorization;
 
+    [AllowAnonymous]
     public class DocumentController : ApiController
     {
         private readonly ILigService ligService;
