@@ -9,6 +9,7 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc.Models;
+    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
@@ -25,7 +26,13 @@
         [AllowAnonymous]
         public IActionResult Ip()
         {
-            return Ok(new { yourIp = HttpContext.Connection.RemoteIpAddress.IpToString()});
+            Dictionary<string, string> requestHeaders = new Dictionary<string, string>();
+            foreach (var header in Request.Headers)
+            {
+                requestHeaders.Add(header.Key, header.Value);
+            }
+
+            return Ok(new { yourIp = HttpContext.Connection.RemoteIpAddress.IpToString(), requestHeaders });
         }
 
         [HttpGet("[action]")]
