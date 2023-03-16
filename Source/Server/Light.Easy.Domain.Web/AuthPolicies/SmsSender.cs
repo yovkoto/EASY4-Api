@@ -7,18 +7,24 @@
     {
         protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, SmsSenderRequirement requirement)
         {
-            // Validate that the clientId from the claim is the same as the requirement
-            if (context.User.HasClaim("aud", requirement.ClientId))
+            foreach (string allowedClientId in requirement.ClientIds)
             {
-                // Mark the requirement as satisfied
-                context.Succeed(requirement);
+                if (context.User.HasClaim("aud", allowedClientId))
+                {
+                    context.Succeed(requirement);
+                    return Task.CompletedTask; // no need to check further => the roles
+                }
             }
 
-            // Validate that the user has a role same as the requirement
-            if (context.User.IsInRole(requirement.RoleName))
+            foreach (string allowedRole in requirement.RoleNames)
             {
-                // Mark the requirement as satisfied
-                context.Succeed(requirement);
+                // Validate that the user has a role same as the requirement
+                if (context.User.IsInRole(allowedRole))
+                {
+                    // Mark the requirement as satisfied
+                    context.Succeed(requirement);
+                    return Task.CompletedTask; // no need to check further
+                }
             }
 
             return Task.CompletedTask;
@@ -27,13 +33,23 @@
 
     public class SmsSenderRequirement : IAuthorizationRequirement
     {
-        public SmsSenderRequirement(string clientId, string roleName)
+        public SmsSenderRequirement(string[] clientIds, string[] roleNames)
         {
-            ClientId = clientId;
-            RoleName = roleName;
+            ClientIds = clientIds;
+            RoleNames = roleNames;
+
+            if (ClientIds == null)
+            {
+                this.ClientIds = new string[0];
+            }
+
+            if (RoleNames == null)
+            {
+                this.RoleNames = new string[0];
+            }
         }
 
-        public string ClientId { get; private set; }
-        public string RoleName { get; set; }
+        public string[] ClientIds { get; private set; }
+        public string[] RoleNames { get; set; }
     }
 }
