@@ -132,7 +132,7 @@ data:
     # Clean Azure Container Repository
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
     az login --service-principal --username $APP_ID --password $APP_SECRET --tenant $TENANT_ID
-    az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 3" -r $ACR_REGISTRY /dev/null
+    az acr repository list -n $ACR_REGISTRY -o tsv | xargs -I% az acr run --cmd "acr purge --filter '%:.*' --untagged --ago 0d --keep 5" -r $ACR_REGISTRY /dev/null
 
     # Clean SSO
     curl --silent "https://easy4-sso.tradelight.net/simplesaml/module.php/cron/cron.php?key=$SSO_CRON_KEY&tag=daily" > /dev/null 2>&1
