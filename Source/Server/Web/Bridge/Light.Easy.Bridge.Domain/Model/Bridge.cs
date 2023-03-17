@@ -2,6 +2,7 @@
 using Light.Easy.Domain.Data.DTO.Base;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Light.Easy.Bridge.Domain.Model
 {
@@ -35,6 +36,9 @@ namespace Light.Easy.Bridge.Domain.Model
         }
 
         public string Mobile { get { return this.Target; } set { this.Target = value; } }
+
+        //https://www.quora.com/Why-is-the-maximum-for-SMS-Sender-ID-only-11-characters
+        [MaxLength(11)]
         public string Sender { get; set; }
     }
 
