@@ -328,7 +328,7 @@ services:
     image: lightds.azurecr.io/easy4-epos:${TAG}
     build:
       context: .
-      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
+      dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile.libreswan
       tags: 
         - lightds.azurecr.io/easy4-epos:latest
         - lightds.azurecr.io/easy4-epos:${TAG}
