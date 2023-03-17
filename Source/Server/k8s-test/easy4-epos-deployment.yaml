@@ -78,6 +78,7 @@ spec:
             xl2tpd;
             export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
             sleep 2;
+            cd /build2;
             dotnet "Light.Easy.Epos.Web.dll";
         imagePullPolicy: Always
         securityContext:
@@ -150,7 +151,7 @@ spec:
               readOnly: true
 
             - name: static-data
-              mountPath: /etc/ipsec.d/certs/vodafonekey.pem
+              mountPath: /etc/ipsec.d/private/vodafonekey.pem
               subPath: epos/vpn-data/vodafonekey.pem
               readOnly: true
               
