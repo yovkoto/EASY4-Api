@@ -102,6 +102,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<int>("AccountTypeId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
@@ -197,6 +200,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccountTypeId");
 
                     b.HasIndex("RegionId");
 
@@ -403,6 +408,21 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.ToTable("AccountStatusType", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AccountType", "type");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.ApplicationType", b =>
                 {
                     b.Property<Guid>("Id")
@@ -422,7 +442,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("b305cd57-0944-4ca2-9a6e-96af79e53b6a"),
+                            Id = new Guid("839ed1e9-54d6-4b07-8c0f-c5ada43a3581"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -877,6 +897,12 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
+                    b.HasOne("Light.Easy.Web.Am.Domain.AccountType", "AccountType")
+                        .WithMany("Accounts")
+                        .HasForeignKey("AccountTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Light.Easy.Web.Am.Domain.AccountRegionType", "RegionType")
                         .WithMany("Accounts")
                         .HasForeignKey("RegionId");
@@ -884,6 +910,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasOne("Light.Easy.Web.Am.Domain.AccountStatusType", "StatusType")
                         .WithMany("Accounts")
                         .HasForeignKey("StatusCode");
+
+                    b.Navigation("AccountType");
 
                     b.Navigation("RegionType");
 
@@ -1051,6 +1079,11 @@ namespace Light.Easy.Migrations.Am.Migrations
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountStatusType", b =>
+                {
+                    b.Navigation("Accounts");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Am.Domain.AccountType", b =>
                 {
                     b.Navigation("Accounts");
                 });

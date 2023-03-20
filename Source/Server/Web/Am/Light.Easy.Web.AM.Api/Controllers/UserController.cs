@@ -383,12 +383,12 @@
         [HttpPost]
         [Route("~/[controller]/{username}/[action]")]
         [Authorize(Roles = Roles.PortalAdministrator)]
-        public async Task<IActionResult> Reset(string username, [FromBody] UserPatchDTO model)
+        public async Task<IActionResult> Reset(string username, [FromBody] UserResetDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
                 if (model == null)
-                    model = new UserPatchDTO();
+                    model = new UserResetDTO();
 
                 model.Username = username;
 

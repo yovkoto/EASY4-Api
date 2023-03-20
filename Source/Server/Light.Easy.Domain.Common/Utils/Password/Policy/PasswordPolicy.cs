@@ -47,7 +47,7 @@
                 error |= EPasswordPolicyError.NotEnoughLowerCase;
             }
 
-            var passwordSpecialChars = password.Where(char.IsPunctuation);
+            var passwordSpecialChars = password.Where(x => !char.IsLetterOrDigit(x));
             var hasSpecial = passwordSpecialChars.Count() > 0;
 
             if (!this.SpecialAllowed && hasSpecial)

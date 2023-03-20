@@ -41,7 +41,7 @@
         Task<UserResetPasswordDTO> ResetPassword(string username);
         Task<bool> UsernameReservd(string username);
         Task<UserStatusDTO> Exists(string username);
-        Task ResetUser(UserPatchDTO model, EUserStatus status);
+        Task ResetUser(UserResetDTO model, EUserStatus status);
         Task ResetUser(string username, EUserStatus status);
         Task ActivateSendMail(User user, EUserStatus status, Action<User> apply);
         Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);

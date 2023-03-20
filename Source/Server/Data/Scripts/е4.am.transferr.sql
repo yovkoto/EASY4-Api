@@ -18,6 +18,7 @@ begin
 
 	insert into [easy4int].[easy4_test].am.account
 	(
+		AccountTypeId,
 		StatusCode, Name, StatusId, zip, city, 
 		street, nr, nre, changed, created, 
 		fnvoid, latitude, longitude, parentid, rmsid, 
@@ -26,6 +27,7 @@ begin
 		controllerid, kamcontrollerid, kamname, vlname, vbname
 	)
 	select 
+		a.dealer_type,
 		case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
 		a.name,
 		1, --a.Status,
@@ -96,8 +98,9 @@ begin
 	(
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
-		issuperuser, lastlogindate,positionid,
-		void
+		issuperuser, lastlogindate, positionid,
+		void,
+		firstname, surname
 	)
 	select 
 		u.id, u.username, u.password, u.email, u.mobile,
@@ -106,7 +109,8 @@ begin
 		case 
 			when len(u.username) > 8 then SUBSTRING(u.username, 1, 8)
 			else null
-		end
+		end,
+		firstname, surname
 	from otelo_sso..[user] u
 	where 
 	1 = 1 

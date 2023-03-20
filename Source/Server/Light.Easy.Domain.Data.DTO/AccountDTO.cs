@@ -107,6 +107,8 @@
 
         public string RegionText { get; set; }
 
+        public int AccountTypeId { get; set; }
+
         [Required]
         public Address Address { get; set; }
 

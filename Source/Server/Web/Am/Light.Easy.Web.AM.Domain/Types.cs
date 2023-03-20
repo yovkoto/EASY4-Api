@@ -29,6 +29,11 @@
         public virtual ICollection<User> Users { get; set; }
     }
 
+    public class AccountType : BaseEntityName<int>
+    {
+        public ICollection<Account> Accounts { get; set; }
+    }
+
     public class UserType : BaseEntityName<int>
     {
         public virtual ICollection<User> Users { get; set; }

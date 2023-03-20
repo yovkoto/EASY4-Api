@@ -12,6 +12,16 @@
     using System.Linq;
     using System.Text.Json.Serialization;
 
+    public class UserResetDTO 
+    {
+        [Required]
+        public string Username { get; set; }
+
+        public string Mobile { get; set; }
+
+        public string Email { get; set; }
+    }
+
     public class UserPatchDTO : UserDTO
     {
         public new string Password { get; set; }

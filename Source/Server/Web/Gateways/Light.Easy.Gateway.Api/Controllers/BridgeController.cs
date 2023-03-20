@@ -100,7 +100,6 @@
             return Ok(resp);
         }
 
-
         [HttpPost("[action]")]
         [ApiExplorerSettings(IgnoreApi = true)] // hide the action - not visible for multiple parallel smes
         public async Task<IActionResult> SendAsyncParallel([FromBody] OperationContextTyped<Bridges> context)
