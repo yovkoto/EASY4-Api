@@ -292,8 +292,8 @@ services:
       - ConnectionStrings__AmDbContext=${ConnectionStrings__AmDbContext}
 
   easy4-epos:
-    image: lightdsprod.azurecr.io/easy4-epos:${TAG}
     container_name: easy4-epos
+    image: lightdsprod.azurecr.io/easy4-epos:${TAG}
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
