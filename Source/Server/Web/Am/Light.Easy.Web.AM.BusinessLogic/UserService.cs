@@ -707,7 +707,7 @@
             }
         }
 
-        public async Task ResetUser(UserPatchDTO model, EUserStatus status)
+        public async Task ResetUser(UserResetDTO model, EUserStatus status)
         {
             var u = await this.GetByUsername(model.Username);
 

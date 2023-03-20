@@ -98,8 +98,9 @@ begin
 	(
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
-		issuperuser, lastlogindate,positionid,
-		void
+		issuperuser, lastlogindate, positionid,
+		void,
+		firstname, surname
 	)
 	select 
 		u.id, u.username, u.password, u.email, u.mobile,
@@ -108,7 +109,8 @@ begin
 		case 
 			when len(u.username) > 8 then SUBSTRING(u.username, 1, 8)
 			else null
-		end
+		end,
+		firstname, surname
 	from otelo_sso..[user] u
 	where 
 	1 = 1 
