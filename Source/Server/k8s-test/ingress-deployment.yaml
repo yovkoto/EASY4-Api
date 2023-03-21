@@ -146,16 +146,16 @@ spec:
                 port:
                   name: web
                   
-      - host: easy4-tivano.tradelight.net
-        http:
-          paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-tivano
-                port:
-                  name: web
+      # - host: easy4-tivano.tradelight.net
+      #   http:
+      #     paths:
+      #     - path: /
+      #       pathType: Prefix
+      #       backend:
+      #         service:
+      #           name: easy4-tivano
+      #           port:
+      #             name: web
 
       - host: easy4-cable.tradelight.net
         http:
@@ -178,6 +178,7 @@ spec:
                 name: temo-web
                 port:
                   name: web
+                  
       - host: easy4-ui.tradelight.net
         http:
           paths:
@@ -200,27 +201,27 @@ spec:
                 port:
                   name: web
 
-      - host: easy4-signosign.tradelight.net
+      - host: easy4-sign.tradelight.net
         http:
           paths:
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: easy4-signosign
+                name: easy4-digitalsigner
                 port:
                   name: web
 
-      - host: easy4-maps.tradelight.net
-        http:
-          paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: easy4-maps
-                port:
-                  name: web
+      # - host: easy4-maps.tradelight.net
+      #   http:
+      #     paths:
+      #     - path: /
+      #       pathType: Prefix
+      #       backend:
+      #         service:
+      #           name: easy4-maps
+      #           port:
+      #             name: web
                 
     # This section is only required if TLS is to be enabled for the Ingress
     tls:
@@ -237,7 +238,7 @@ spec:
             - base.tradelight.net
             - easy4-ui.tradelight.net
             - easy4-am.tradelight.net
-            - easy4-signosign.tradelight.net
+            - easy4-sign.tradelight.net
             - easy4-maps.tradelight.net
-            - easy4-tivano.tradelight.net
+            # - easy4-tivano.tradelight.net
           secretName: easy4-cert

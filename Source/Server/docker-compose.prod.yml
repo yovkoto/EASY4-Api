@@ -292,8 +292,8 @@ services:
       - ConnectionStrings__AmDbContext=${ConnectionStrings__AmDbContext}
 
   easy4-epos:
-    image: lightdsprod.azurecr.io/easy4-epos:${TAG}
     container_name: easy4-epos
+    image: lightdsprod.azurecr.io/easy4-epos:${TAG}
     build:
       context: .
       dockerfile: ./Web/Epos/Light.Easy.Epos.Web/Dockerfile
@@ -384,6 +384,37 @@ services:
         - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
         - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
         - Easy__Global__Cache__Connection__Url=${CACHE_URL}
+
+  # easy4-digitalsigner:
+  #   image: lightdsprod.azurecr.io/easy4-digitalsigner:${TAG}
+  #   container_name: easy4-digitalsigner
+  #   build:
+  #     context: .
+  #     dockerfile: ./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/Dockerfile
+  #     tags: 
+  #     - lightdsprod.azurecr.io/easy4-digitalsigner:latest
+  #     - lightdsprod.azurecr.io/easy4-digitalsigner:${TAG}
+  #     args:
+  #       - BuildPathSuffix=./Web/DigitalSigner/Light.Easy.DigitalSigner.Api/bin/Release/netcoreapp3.1
+  #   networks:
+  #     backend:
+  #   ports:
+  #     - "5016"
+  #   labels:
+  #     kompose.image-pull-policy: Always
+  #     co.elastic.logs/json.keys_under_root: 'true'
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Production
+  #     - ASPNETCORE_URLS=http://+:5016
+  #     - Easy__Global__Bus__BrokerType=AzureServiceBus
+  #     - Easy__Global__Bus__MessageData__Type=InMemory
+  #     - Easy__Global__Bus__MessageData__ConString=${BUS_MSGDATA_CONSTR}
+  #     - Easy__Global__Bus__MessageData__ContainerName=${BUS_MSGDATA_CONTAINERNAME}
+  #     - Easy__Global__Bus__Connection__Url=${BUS_URL}
+  #     - Easy__Global__Bus__Connection__TenantId=${BUS_TENANT_ID}
+  #     - Easy__Global__Bus__Connection__ClientId=${BUS_CLIENT_ID}
+  #     - Easy__Global__Bus__Connection__ClientSecret=${BUS_CLIENT_SECRET}
+  #     - Easy__Global__Cache__Connection__Url=${CACHE_URL}
 
 networks:
   backend:

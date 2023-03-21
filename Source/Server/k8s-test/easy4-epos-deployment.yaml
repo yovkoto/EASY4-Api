@@ -68,12 +68,17 @@ spec:
         command: ["/bin/sh", "-c"]
         args:
           - echo starting;
-            ipsec start;
-            mkdir -p /var/run/xl2tpd;
+            cd /etc/ipsec.d;
+            openssl pkcs12 -export -out vodafone.user.p12 -inkey private/vodafonekey.pem -in certs/vodafone.user.pem -certfile cacerts/vodafone.ca.pem -passout pass:1234;
+            pk12util -i vodafone.user.p12 -d /var/lib/ipsec/nss -W 1234;
+            rm vodafone.user.p12;
+            certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
+            ipsec pluto --config /etc/ipsec.conf;
             sleep 2;
             xl2tpd;
             export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
             sleep 2;
+            cd /build2;
             dotnet "Light.Easy.Epos.Web.dll";
         imagePullPolicy: Always
         securityContext:
@@ -110,16 +115,13 @@ spec:
 
             # VPN - Configs
             - name: static-data
-              mountPath: /etc/ipsec.conf
-              subPath: epos/vpn-data/ipsec.conf
+              mountPath: /etc/ipsec.d/voda.conf
+              subPath: epos/vpn-data/voda.conf
               readOnly: true
+
             - name: static-data
               mountPath: /etc/xl2tpd/xl2tpd.conf
               subPath: epos/vpn-data/xl2tpd.conf
-              readOnly: true
-            - name: static-data
-              mountPath: /etc/ipsec.secrets
-              subPath: epos/vpn-data/ipsec.secrets
               readOnly: true
            
             - name: static-data
@@ -134,13 +136,20 @@ spec:
 
             # Certs
             - name: static-data
+              mountPath: /etc/ipsec.d/cacerts/ffmcspeipsec10.pem
+              subPath: epos/vpn-data/ffmcspeipsec10.pem
+              readOnly: true
+
+            - name: static-data
               mountPath: /etc/ipsec.d/cacerts/vodafone.ca.pem
               subPath: epos/vpn-data/vodafone.ca.pem
               readOnly: true
+
             - name: static-data
               mountPath: /etc/ipsec.d/certs/vodafone.user.pem
               subPath: epos/vpn-data/vodafone.user.pem
               readOnly: true
+
             - name: static-data
               mountPath: /etc/ipsec.d/private/vodafonekey.pem
               subPath: epos/vpn-data/vodafonekey.pem

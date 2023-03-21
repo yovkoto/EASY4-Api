@@ -175,7 +175,7 @@ spec:
           pathType: Prefix
           backend:
             service:
-              name: easy4-signosign
+              name: easy4-digitalsigner
               port:
                 name: web  
                 
