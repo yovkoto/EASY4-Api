@@ -71,7 +71,7 @@
         }
 
         [HttpPost]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
