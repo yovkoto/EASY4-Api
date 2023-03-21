@@ -84,12 +84,13 @@
                         res = await eposClientService.CheckForResponse();
                         currentRetry = 0;
                     }
-                    catch (TaskCanceledException) // vpn down
+                    catch (TaskCanceledException ex) // vpn down
                     {
                         currentRetry++;
                         Thread.Sleep(RetryTimeoutSecs * 1000); // wait some timeout -> maybe vpn is re-connecting at this time
                         if (currentRetry > MaxRetryCounter)
                         {
+                            logger.LogWarning("Failed to check for epos response: {Exception}", ex);
                             throw; // will crash the pod making it in restart state
                         }
                     }
