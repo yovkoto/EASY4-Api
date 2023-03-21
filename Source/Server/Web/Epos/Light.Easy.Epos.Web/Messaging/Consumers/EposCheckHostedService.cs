@@ -95,7 +95,7 @@
                     }
                     catch (Exception ex)
                     {
-                        logger.LogWarning($"Failed to check for epos response: {ex}");
+                        logger.LogWarning("Failed to check for epos response: {Exception}", ex);
                         throw;
                     }
 
