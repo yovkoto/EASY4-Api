@@ -91,12 +91,14 @@
                         if (currentRetry > MaxRetryCounter)
                         {
                             logger.LogWarning("Failed to check for epos response: {Exception}", ex);
+                            await Task.Delay(2_000); // to complete the logging
                             throw; // will crash the pod making it in restart state
                         }
                     }
                     catch (Exception ex)
                     {
                         logger.LogWarning("Failed to check for epos response: {Exception}", ex);
+                        await Task.Delay(2_000); // to complete the logging
                         throw;
                     }
 
