@@ -22,7 +22,7 @@
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
-    [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
+    [Authorize(Policy = Policies.Authenticated)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
@@ -135,9 +135,7 @@
         }
 
         [HttpPost]
-        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        //2023-03-23 sm removed in BO one could filter
-        //[AuthorizeRoles(Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(AccountFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>

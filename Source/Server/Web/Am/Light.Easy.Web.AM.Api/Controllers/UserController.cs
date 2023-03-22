@@ -27,7 +27,7 @@
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
-    [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
+    [Authorize(Policy = Policies.Authenticated)]
     public class UserController : EasyBaseController
     {
         private readonly ILogger<UserController> logger;
@@ -237,7 +237,7 @@
 
         [HttpPost]
         //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AuthorizeRoles(Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
