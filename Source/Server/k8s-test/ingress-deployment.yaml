@@ -239,6 +239,6 @@ spec:
             - easy4-ui.tradelight.net
             - easy4-am.tradelight.net
             - easy4-sign.tradelight.net
-            - easy4-maps.tradelight.net
+            # - easy4-maps.tradelight.net
             # - easy4-tivano.tradelight.net
           secretName: easy4-cert
