@@ -144,6 +144,18 @@ begin
 end;
 
 
+/*
+	update position names if necessarry
+*/
+if 1 = 0 
+begin 
+	update pp set 
+		pp.name = p.name 
+	--select p.name, pp.name
+	from otelo_sso..position p 
+	inner join [easy4prod].[easy4_prod].[type].[UserPositionType] pp on pp.id = p.l_id ;
+end;
+
 
 /*****************************************************************************
 ** Desc: This proz will filter users according to given ctiteria

@@ -27,7 +27,7 @@
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
-    [Authorize]
+    [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
     public class UserController : EasyBaseController
     {
         private readonly ILogger<UserController> logger;
