@@ -74,11 +74,10 @@ spec:
             rm vodafone.user.p12;
             certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
             ipsec pluto --config /etc/ipsec.conf;
-            sleep 2;
             xl2tpd;
             export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
-            sleep 2;
             cd /build2;
+            sleep 3;
             dotnet "Light.Easy.Epos.Web.dll";
         imagePullPolicy: Always
         securityContext:
@@ -102,7 +101,7 @@ spec:
             failureThreshold: 2
             periodSeconds: 5
             timeoutSeconds: 1
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
         volumeMounts:
             # Dot NET
             - name: static-data
