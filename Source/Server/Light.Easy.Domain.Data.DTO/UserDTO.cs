@@ -12,7 +12,7 @@
     using System.Linq;
     using System.Text.Json.Serialization;
 
-    public class UserResetDTO 
+    public class UserResetDTO
     {
         [Required]
         public string Username { get; set; }
@@ -29,6 +29,21 @@
         public new string Void { get; set; }
 
         public new IEnumerable<string> Roles { get; set; }
+    }
+
+    public class ProfilePatchDTO
+    {
+        public DateTime Birthday { get; set; }
+
+        public string Username { get; set; }
+
+        public string Firstname { get; set; }
+
+        public string Surname { get; set; }
+
+        public string Mobile { get; set; }
+
+        public string Email { get; set; }
     }
 
     public class UserStatusDTO : BaseModelSessionContext<string>, IContainsError

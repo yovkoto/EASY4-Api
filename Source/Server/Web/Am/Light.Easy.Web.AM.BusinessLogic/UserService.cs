@@ -133,14 +133,18 @@
         public async Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model)
         {
             var entity = await this.GetByUsername(model.Username);
+
             if (!PasswordManager.ValidatePassword(model.Password, entity.Password))
             {
                 throw new EasyException(ErrorCodes.Container.Am.PasswordWrong);
             }
 
             var clone = MappingProfile.MapperInstance.Map<User>(entity);
-            var userDTO = await this.ChangePassword(model, entity);
+            
+            var userDTO = await this.ChangePassword(model, entity, false);
+
             await this.mainRepository.SaveUserPasswordHistory(clone);
+            
             return userDTO;
         }
 
@@ -155,11 +159,13 @@
             return MappingProfile.MapperInstance.Map<UserDTO>(a);
         }
 
-        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null)
+        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, 
+            User entity = null,
+            bool detailsNeeded = true)
         {
             Guid sessionId = Guid.Empty;
 
-            if (model.Details == null)
+            if (model.Details == null && detailsNeeded)
             {
                 throw new EasyException(ErrorCodes.Container.Am.DetailsMissing);
             }

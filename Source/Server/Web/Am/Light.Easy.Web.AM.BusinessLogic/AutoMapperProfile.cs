@@ -189,6 +189,8 @@
 
             this.CreateMap<UserSubstitution, UserSubstitutionDTO>();
             this.CreateMap<UserSubstitutionDTO, UserSubstitution>();
+
+            this.CreateMap<ProfilePatchDTO, User>();
         }
     }
 }

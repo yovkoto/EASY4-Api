@@ -22,7 +22,7 @@
         Task<IEnumerable<UserDTO>> GetByType(int typeId);
         Task<IEnumerable<UserDTO>> GetByVoid(string @void);
         Task<bool> Exists(Guid id);
-        Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null);
+        Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, User entity = null, bool detailsNeeded = true);
         Task<UserLoginDTO> ChangeOwnPassword(UserChangePasswordRequest model);
         Task<UserDTO> ChangeStatus(UserChangeStatusRequest model);
         Task<bool> PasswordIsRepeated(string password);

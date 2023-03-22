@@ -99,6 +99,13 @@ namespace Light.Easy.Domain.Common.Extensions
             return obj;
         }
 
+        public static Dictionary<string,object> ToDictionary(this object o)
+        {
+            return o.GetType()
+                 .GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                      .ToDictionary(prop => prop.Name, prop => prop.GetValue(o, null));
+        }
+
         public static bool IsList(this object o)
         {
             if (o == null)

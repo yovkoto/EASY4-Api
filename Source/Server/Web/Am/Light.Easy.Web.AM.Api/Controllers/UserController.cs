@@ -81,7 +81,7 @@
                     this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
                     throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
                 }
-                
+
                 model.AutoActivate = true;
 
                 var userDto = await this.userService.Add(model);

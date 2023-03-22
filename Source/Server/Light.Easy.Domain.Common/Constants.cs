@@ -225,6 +225,7 @@
             {
                 public static string IpRulesValidation = "7x0000001-403";
                 public static string VoidAccessError = "7x0000002-403";
+                public static string SelfAccessError = "7x0000003-403";
             }
 
             public static class Database

@@ -1,25 +1,27 @@
 /*
-update [easy4int].[easy4_test].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
+update [easy4prod].[easy4_prod].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
 
-delete from [easy4int].[easy4_test].am.AccountEposConfig
+delete from [easy4prod].[easy4_prod].am.AccountEposConfig
 */
 
 if 1 = 0
 begin 
 	if 1 = 0 
 	begin 
-		delete from  [easy4int].[easy4_test].am.membership;
-		delete from  [easy4int].[easy4_test].am.[role];
-		delete from  [easy4int].[easy4_test].am.[user];
-		delete from  [easy4int].[easy4_test].am.AccountProperties;
-		delete from  [easy4int].[easy4_test].am.AccountEposConfig;
-		delete from  [easy4int].[easy4_test].am.account;
+		delete from  [easy4prod].[easy4_prod].am.membership;
+		delete from  [easy4prod].[easy4_prod].am.[role];
+		delete from  [easy4prod].[easy4_prod].am.[user];
+		delete from  [easy4prod].[easy4_prod].am.AccountProperties;
+		delete from  [easy4prod].[easy4_prod].am.AccountEposConfig;
+		delete from  [easy4prod].[easy4_prod].am.account;
 	end;
-
-	insert into [easy4int].[easy4_test].am.account
+	--select * from [easy4prod].[easy4_prod].am.account;
+	--select * from [easy4prod].[easy4_prod].type.accounttype
+	--select distinct dealer_type from otelo_Raw..accounts;
+	insert into [easy4prod].[easy4_prod].am.account
 	(
 		AccountTypeId,
-		StatusCode, Name, StatusId, zip, city, 
+		StatusCode, Name, zip, city, 
 		street, nr, nre, changed, created, 
 		fnvoid, latitude, longitude, parentid, rmsid, 
 		void, vpkn, level, unitysalesid, regionid, 
@@ -27,10 +29,9 @@ begin
 		controllerid, kamcontrollerid, kamname, vlname, vbname
 	)
 	select 
-		a.dealer_type,
+		isnull(a.dealer_type, 0),
 		case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
 		a.name,
-		1, --a.Status,
 		a.ZIP,
 		a.City, 
 
@@ -64,9 +65,9 @@ begin
 	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
 
-	insert into [easy4int].[easy4_test].am.AccountProperties
+	insert into [easy4prod].[easy4_prod].am.AccountProperties
 	(
-		void, created,
+		id, created,
 
 		bookvodafone, bookotelo, bookcable, bookdsl, booktivano, 
 		bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware
@@ -76,10 +77,13 @@ begin
 		isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
 		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
 	from otelo_Raw..accounts a 
-	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
-	inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+	where	
+		1 = 1
+	--inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
+	--inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id
+	;
 
-	insert into [easy4int].[easy4_test].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
+	insert into [easy4prod].[easy4_prod].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
 	select 
 		internal_id, 
 		JSON_VALUE(a.model, '$.tel.cc')	,
@@ -92,9 +96,9 @@ begin
 		null
 	from otelo_Raw..accounts a 
 	where isnull(a.model, '') != '' and not a.model like '%"zip":null%'
-	and a.internal_id in (select void from [easy4int].[easy4_test].am.Account); 
+	and a.internal_id in (select void from [easy4prod].[easy4_prod].am.Account); 
 
-	insert into [easy4int].[easy4_test].am.[user]
+	insert into [easy4prod].[easy4_prod].am.[user]
 	(
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
@@ -113,11 +117,12 @@ begin
 		firstname, surname
 	from otelo_sso..[user] u
 	where 
-	1 = 1 
-	and u.last_login_Date > '2022-01-01'
-	and not email like 'Gelö%'
+		1 = 1 
+		and u.last_login_Date > '2022-01-01'
+		and not email like 'Gelö%'
+	;
 
-	insert into [easy4int].[easy4_test].am.[role]
+	insert into [easy4prod].[easy4_prod].am.[role]
 	(
 		Id, Name, Description, IsSelectable, IsVisible, Label
 	)
@@ -125,81 +130,19 @@ begin
 		Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label 
 	from otelo_sso..role;
 
-	insert into [easy4int].[easy4_test].am.[membership]
+	insert into [easy4prod].[easy4_prod].am.[membership]
 	(
 		userid, roleid
 	)
-	select 
+	select distinct
 		u.id, m.role_id
 	from otelo_sso..[user] u 
 	inner join otelo_sso..[user_membership] m on m.user_id = u.id
 	where 
-		u.username collate database_default  in (select username from [easy4int].[easy4_test].am.[user]);
+		u.username collate database_default  in (select username from [easy4prod].[easy4_prod].am.[user]);
 
 end;
 
-select newid()
-
-	select distinct top 100  
-		convert(varchar, l_id),
-		l_action	,
-		'a' as src
-	from otelo_hist..l_hist_accounts
-	where 
-		l_time > '2022-12-14'
-union 
-	select distinct top 100  
-		convert(varchar(36), id),
-		l_action ,
-		'u' as src
-	from otelo_hist..l_hist_sso_user
-	where 
-		l_time > '2022-12-14';
-
-
-select top 10 *
-from [easy4int].[easy4_test].am.account
-where void = '10000000'
-order by void asc;
-
-select top 10 * from [easy4int].[easy4_test].am.[user] order by Created desc;
-
-delete from [easy4int].[easy4_test].am.[user]  where cast(created as date) = '2022-12-14';
-
-
-
-select *
-from [easy4int].[easy4_test].log.journal
-where code = 'ebe-c021e49a1303e300';
-
-
-alter table am.account add constraint uq_accounts_void UNIQUE (void);
-
-select * from [easy4int].[otelo_sso].dbo.[user] where username like '90710641%';
-
-declare @i int 
-exec am.sp_userFilter '99', 0, 0, 10, @i out
-print @i
-
-declare @i int 
-exec am.sp_accountFilter '99', null,  null, 0, 10, @i out
-print @i
-
-create table type.AccountStatusType(id varchar(3) primary key, name varchar(100))
-insert into type.AccountStatusType values('AK', 'Aktiv');
-insert into type.AccountStatusType values('OZ', 'Aktiv');
-insert into type.AccountStatusType values('MZ', 'Aktiv');
-
-drop table type.AccountStatusType
-
-select * from am.[usertan]  order by id desc;
-select * from am.[user] where username = '99999999-021';
-
-if object_id('am.sp_userFilter') > 0 drop proc am.sp_userFilter
-	DROP PROC [am].[sp_accountFilter]
-select distinct typeid from am.[user]
-
-select * from am.account
 
 
 /*****************************************************************************
