@@ -369,9 +369,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("TanAuthExCustomer")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("TanAuthExtCustomer")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("VfVvlHardware")
                         .HasColumnType("bit");
 
@@ -442,7 +439,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("839ed1e9-54d6-4b07-8c0f-c5ada43a3581"),
+                            Id = new Guid("2790775b-7cac-4b74-a199-f28288f4084e"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
