@@ -19,6 +19,7 @@
     using System.Threading.Tasks;
 
     [Route("[controller]/order")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class ShopController : EasyBaseController
     {
         private readonly ILogger<ShopController> logger;

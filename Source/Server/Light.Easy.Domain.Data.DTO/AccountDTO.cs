@@ -145,11 +145,6 @@
         public bool ParkingEnabled { get; set; }
 
         /// <summary>
-        /// 2022-01-10 sm if true - the employees of account need to put mtan upon customerlogin
-        /// </summary>
-        public bool TanAuthExtCustomer { get; set; }
-
-        /// <summary>
         /// 2022-01-17 vg will set the timestamp when ex cust login with a tan was allowed from the BO tool
         /// </summary>
         public DateTime? TanAuthDateSet { get; set; }
