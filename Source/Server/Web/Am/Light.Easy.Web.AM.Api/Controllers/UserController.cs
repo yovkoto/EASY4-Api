@@ -244,7 +244,7 @@
             {
                 return await this.userService.Filter(this.User, model);
             },
-            null, null);
+            null, null);    
         }
 
         [HttpGet("{id}")]
@@ -366,17 +366,34 @@
             null, null);
         }
 
+        /// <summary>
+        /// 2023-03-23 sm - used in BO.userEdit
+        /// </summary>
+        /// <param name="username"></param>
+        /// <param name="roles"></param>
+        /// <returns></returns>
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{username}/roles")]
         public async Task<IActionResult> PatchRoles(string username, [FromBody] IEnumerable<string> roles)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 this.logger.LogInformation($"Attempting to patch roles: {username} = {string.Join(Defaults.DefaultListSeparator, roles)}");
+
                 await this.userService.PatchRoles(username, roles);
+
                 this.logger.LogInformation($"Successfully patch roles: {username}");
-                return MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(username));
+
+                var u = MappingProfile.MapperInstance.Map<UserLoginDTO>(MappingProfile.MapperInstance.Map<UserDTO>(await this.userService.GetByUsername(username)));
+
+                if (u.TypeId == (int)EUserType.dealer)
+                {
+                    await this.userService.AppendDealer(u);
+                }
+
+                return u;
+
             }, null, null);
         }
 

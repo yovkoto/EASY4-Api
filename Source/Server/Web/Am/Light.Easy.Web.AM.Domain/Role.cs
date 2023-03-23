@@ -21,12 +21,12 @@
 
         public ICollection<Membership> Memberships { get; set; }
 
-        public new ListBase<Guid> ToListBase()
+        public new ListBase<string> ToListBase()
         {
-            return new ListBase<Guid>()
+            return new ListBase<string>()
             {
-                Id = this.Id,
-                Name = this.Name,
+                Id = this.Name,
+                Name = this.Label,
                 IsSelectable = this.IsSelectable
             };
         }

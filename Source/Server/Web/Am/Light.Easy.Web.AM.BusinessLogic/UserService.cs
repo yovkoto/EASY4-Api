@@ -632,9 +632,22 @@
         // Assignes user to a role but does not save changes in the database. Use in combination with db.SaveChanges
         public async Task AssignToRole(User user, string role)
         {
-            var roleEntity = await this.roleRepository
-                    .Query()
-                    .FirstOrDefaultAsync(r => r.Name == role);
+            var guid = Guid.NewGuid();
+
+            Role roleEntity = null;
+
+            if (Guid.TryParse(role, out guid))
+            {
+                roleEntity = await this.roleRepository
+                        .Query()
+                        .FirstOrDefaultAsync(r => r.Id == guid);
+            }
+            else
+            {
+                roleEntity = await this.roleRepository
+                        .Query()
+                        .FirstOrDefaultAsync(r => r.Name == role);
+            }
 
             var alreadyAssignedToRole = user.Memberships.Any(m => m.RoleId == roleEntity.Id);
 
@@ -916,7 +929,7 @@
             return roles;
         }
 
-        public async Task<IEnumerable<ListBase<Guid>>> GetRoles() => (await this.mainRepository.GetTypes<Role>()).Select(x => x.ToListBase()).ToList();
+        public async Task<IEnumerable<ListBase<string>>> GetRoles() => (await this.mainRepository.GetTypes<Role>()).Select(x => x.ToListBase()).ToList();
 
         public async Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleType type)
         {
