@@ -12,6 +12,7 @@
     using Light.Easy.Web.AM.Domain.Models;
     using System;
     using System.Collections.Generic;
+    using System.Security.Principal;
     using System.Threading.Tasks;
 
     public interface IUserService : IReadWriteService<UserDTO>
@@ -47,7 +48,7 @@
         Task<UserStatusDTO> ActivateSendMail(string username, EUserStatus status);
         Task<UserDTO> LoginAs(Guid sessionId, string requestVoidx, string targetVoidx);
         Task<IEnumerable<UserDTO>> GetTargets(Guid sessionId, string needle = "");
-        Task<UserFilterResponse> Filter(UserFilterCriteria model);
+        Task<UserFilterResponse> Filter(IPrincipal principal,UserFilterCriteria model);
         Task<IEnumerable<ListBase<int>>> GetPositions();
         Task<IEnumerable<ListBase<int>>> GetStatuses();
         Task<IEnumerable<ListBase<int>>> GetUserTypes();

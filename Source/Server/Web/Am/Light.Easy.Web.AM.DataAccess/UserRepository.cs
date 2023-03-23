@@ -15,6 +15,7 @@
     using Light.Easy.Domain.DataAccess;
     using Microsoft.Data.SqlClient;
     using System.Data;
+    using System.Security.Principal;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
@@ -72,12 +73,13 @@
                         .Include(u => u.Memberships);
         }
 
-        public async Task<UserFilterResponse> Filter(UserFilterCriteria model)
+        public async Task<UserFilterResponse> Filter(IPrincipal principal, UserFilterCriteria model)
         {
             var sort = model.GetSort();
 
             List<SqlParameter> par = new List<SqlParameter>()
             {
+                new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object) DBNull.Value : model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@type", SqlDbType.Int) { Value = model.TypeId },
@@ -92,7 +94,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @needle, @status, @type, @sort, @start, @pageSize, @all output", par.ToArray());
+            res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @user, @needle, @status, @type, @sort, @start, @pageSize, @all output", par.ToArray());
 
             res.Paging.All = int.Parse(par.Where(x=>x.Direction == ParameterDirection.Output).First().Value.ToString());
 

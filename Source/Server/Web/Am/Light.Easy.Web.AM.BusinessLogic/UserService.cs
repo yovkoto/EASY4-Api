@@ -28,6 +28,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Principal;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
@@ -862,8 +863,8 @@
                         .ToListAsync();
         }
 
-        public async Task<UserFilterResponse> Filter(UserFilterCriteria model) => await this.mainRepository
-            .Filter(model)
+        public async Task<UserFilterResponse> Filter(IPrincipal principal,UserFilterCriteria model) => await this.mainRepository
+            .Filter(principal, model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
         async Task<UserFilterResponse> PrepareFilterData(UserFilterResponse model)
