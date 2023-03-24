@@ -1,10 +1,26 @@
 use otelo_arvato;
 
+/******************************************************************************************
+** Name: gp_e4_transfer_provis
+** Desc: Will transfer provis changes to azure db
+** Auth:
+** Date:
+**************************
+** Change History
+**************************
+** PR   Date          Author    Description 
+** --   -----------   -------   ------------------------------------
+** 1    2023-03-22    sm        v1 
+** 2    2022-03-24    sm        rmsid added
+******************************************************************************************/
+
 /*
 	1 - prepare ssis
 	2 - copy azure
 	4 - remove non ssis
 	8 - split model field
+	16 - transfer
+	32 - mailing
 */
 declare @step	int = 0;
 
@@ -190,7 +206,7 @@ update _a set
 from _a
 inner join		otelo_Raw..accounts									a	on	a.internal_id		= _a.void 
 inner join		otelo_temp..ssis_accounts2							aa	on	aa.sales_force_id	= a.internal_id
---left outer join	otelo_arvato..ssis_accounts_additional_structure	aaa	on	aaa.SALES_FORCE_ID	= a.internal_id and aaa.import_id = @li
+left outer join	otelo_arvato..ssis_accounts_additional_structure	aaa	on	aaa.SALES_FORCE_ID	= a.internal_id and aaa.import_id = @li
 left outer join _m														on	_m.void				= a.internal_id 
 where 
 		1 = 1 
@@ -209,6 +225,7 @@ where
 		or	_a.a_sfform		<> aa.SF_FORM_ID
 		or	_a.a_sftype		<> aa.SF_TYPE_ID
 		or	_a.a_region		<> aa.NL_DESC -- nl_desc contains region name
+		or	_a.a_rmsid		<> aaa.RMS_ID
 	)
 
 print '->apply properties data'
@@ -286,6 +303,7 @@ begin
 		nr				,
 
 		level			,
+		rmsid			,
 		fnvoid			,
 		vpkn			,
 		unitysalesid	,
@@ -310,6 +328,7 @@ begin
 		null				,
 	
 		a.group12			,
+		aaa.RMS_ID			,
 		a.fnvoid			,
 		a.vpkn				,
 		a.unity_sales_id	,
@@ -326,6 +345,7 @@ begin
 	inner join otelo_raw..accounts			a	on	a.internal_id		=	_a.void
 	inner join otelo_temp..ssis_accounts2	aa	on	aa.SALES_FORCE_ID	=	_a.void
 	inner join otelo_raw..v_account_booking	b	on	b.internal_id		=	_a.void
+	left outer join	otelo_arvato..ssis_accounts_additional_structure	aaa	on	aaa.SALES_FORCE_ID	= a.internal_id and aaa.import_id = @li
 	where 
 			1 = 1
 		and _a.v_src = 1;
@@ -421,6 +441,7 @@ begin
 		t.city				= a.city				,
 							
 		t.level				= a.group12				,
+		t.rmsid				= aaa.rms_id			,
 		t.fnvoid			= a.fnvoid				,
 		t.vpkn				= a.vokn				,
 		t.unitysalesid		= a.unity_sales_id		,
@@ -434,10 +455,11 @@ begin
 		t.vlname			= a.VLName				,
 		t.regionid			= aa.NL_DESC
 	from [easy4prod].[easy4_prod].am.[account] t 
-	inner join _a								on	_a.void				=	t.void
-	inner join otelo_raw..accounts			a	on	a.internal_id		=	_a.void
-	inner join otelo_temp..ssis_accounts2	aa	on	aa.SALES_FORCE_ID	=	_a.void
-	inner join otelo_raw..v_account_booking	b	on	b.internal_id		=	_a.void
+	inner join _a															on	_a.void				=	t.void
+	inner join otelo_raw..accounts										a	on	a.internal_id		=	_a.void
+	inner join otelo_temp..ssis_accounts2								aa	on	aa.SALES_FORCE_ID	=	_a.void
+	inner join otelo_raw..v_account_booking								b	on	b.internal_id		=	_a.void
+	left outer join	otelo_arvato..ssis_accounts_additional_structure	aaa	on	aaa.SALES_FORCE_ID	= a.internal_id and aaa.import_id = @li
 	where 
 			1 = 1
 		and _a.a_src = 2;
@@ -617,7 +639,7 @@ where
 	);
 
 
-
+select * from otelo_raw..accounts;
 select * from _a where void = '99999999';
 select * from [easy4prod].[easy4_prod].am.[account] where void = '99999999';
 select * from [easy4prod].[easy4_prod].am.[accounteposconfig] where id = '99999999';
@@ -626,3 +648,26 @@ update [easy4prod].[easy4_prod].am.[accounteposconfig] set ndc = '171' where id 
 update [easy4prod].[easy4_prod].am.[accountproperties] set bookotelo = 0 where id = '99999999';
 */
 
+exec otelo_sso..gp_add_user_to_role '99999999-021', 'XTND_ShopManager'
+
+select top 100 *
+from otelo_portaldataneu..sys_log_middleware_daily
+where brand = 'kabel' 
+and username = '99999999-021'
+order by l_changed desc;
+
+
+select * from otelo_Raw..activation_draft order by l_changed desc
+
+alter table otelo_raw..activation_draft add employee nvarchar(100);
+alter table otelo_raw..activation_draft add username nvarchar(20);
+
+update d set 
+	d.employee = u.firstname + ' ' + u.surname,
+	d.username = u.username
+from otelo_raw..activation_draft d 
+inner join otelo_raw..client c on c.sys_id = d.l_changed_by
+inner join otelo_sso..[user] u on u.username = c.clUserName collate database_default 
+
+alter table otelo_raw..activation_draft add constraint 
+create index idx_activation_Draft_process on otelo_raw..activation_draft(process_id);
