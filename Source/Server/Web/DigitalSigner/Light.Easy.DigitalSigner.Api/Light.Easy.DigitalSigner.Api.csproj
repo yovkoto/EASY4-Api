@@ -13,8 +13,4 @@
     <ProjectReference Include="..\Light.Easy.DigitalSigner.BusinessLogic\Light.Easy.DigitalSigner.BusinessLogic.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Messaging\Consumers\" />
-  </ItemGroup>
-
 </Project>

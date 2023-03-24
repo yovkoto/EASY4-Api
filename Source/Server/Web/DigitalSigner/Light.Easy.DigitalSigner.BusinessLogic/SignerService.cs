@@ -22,7 +22,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             this.options = options.Value;
             this.httpClient = new HttpClient();
         }
-        public async Task<string> SendSignRequest(SignStartRequest signStartRequest)
+        public async Task<SignStartResponse> SendSignRequest(SignStartRequest signStartRequest)
         {
             var modelToSend = new
             {
@@ -64,20 +64,44 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 }
             };
 
+            if (!httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            {
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+            }
+
             var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
             HttpResponseMessage response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
 
             if (response.IsSuccessStatusCode)
             {
-                var definition = new { OrderID = "", Ref = "" };
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
                 var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
-                return responseJson.OrderID;
+                return new SignStartResponse() { ExternalOrderId = responseJson.OrderID, Ref = responseJson.Ref };
             }
 
             return null;
         }
 
-        public Task<string> DownloadSignedBase64Pdf(string orderId) => throw new NotImplementedException();
+        public async Task<string> DownloadSignedBase64Pdf(string externalOrderId)
+        {
+            if (!httpClient.DefaultRequestHeaders.Contains("Authorization"))
+            {
+                httpClient.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", this.options.AuthAttribute);
+            }
+
+            HttpResponseMessage response = await this.httpClient.GetAsync($"{this.options.ExternalSignerUrl}/getESignPDF/{externalOrderId}");
+
+            if (response.IsSuccessStatusCode)
+            {
+                string jsonResponseStr = await response.Content.ReadAsStringAsync();
+                var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.DownloadSignedPdfResponse>(jsonResponseStr);
+                if (responseJson.PDFs != null && responseJson.PDFs.Length > 0)
+                {
+                    return responseJson.PDFs[0].Base64Data;
+                }
+            }
+
+            return null;
+        }
     }
 }
