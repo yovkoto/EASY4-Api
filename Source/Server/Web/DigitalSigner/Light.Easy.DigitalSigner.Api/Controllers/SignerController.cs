@@ -23,8 +23,9 @@
 
         [AllowAnonymous]
         [HttpGet("[action]")]
-        public IActionResult OnFinal(string orderId, string @ref)
+        public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {
+            await this.bus.Publish<SignStartCallback>(new SignStartCallback() { ExternalOderId = orderId, Ref = @ref });
             // TODO: implement download of the signed document as we recieved this event and saving to blob maybe ?!?
             return this.Ok();
         }
