@@ -21,26 +21,23 @@
             this.bus = bus;
         }
 
-        [AllowAnonymous]
-        [HttpGet("[action]")]
-        public async Task<IActionResult> OnFinal(string orderId, string @ref)
-        {
-            await this.bus.Publish<SignStartCallback>(new SignStartCallback() { ExternalOderId = orderId, Ref = @ref });
-            // TODO: implement download of the signed document as we recieved this event and saving to blob maybe ?!?
-            return this.Ok();
-        }
-
-        [HttpPost]
+        [HttpPost("[action]")]
         public async Task<IActionResult> Sign(SignStartRequest request)
         {
             var client = this.bus.CreateRequestClient<SignStartRequest>();
             using (var req = client.Create(request))
             {
                 var response = await req.GetResponse<SignStartResponse>();
-                // bus.Publish<SignStartRequest>(request);
-                // TODO: implement send put order via bus to id-now
                 return this.Ok(response.Message);
             }
+        }
+
+        [AllowAnonymous]
+        [HttpGet("[action]")]
+        public async Task<IActionResult> OnFinal(string orderId, string @ref)
+        {
+            await this.bus.Publish<ISignCallbackMessage>(new { ExternalOderId = orderId, Ref = @ref });
+            return this.Ok();
         }
     }
 }

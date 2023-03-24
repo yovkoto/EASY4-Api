@@ -1,43 +1,47 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Messaging.Sagas
 {
     using Automatonymous;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Messaging.Messages;
-    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
+    using Light.Easy.DigitalSigner.Domain.Messages;
     using MassTransit;
     using MassTransit.Saga;
     using System;
-    using System.Collections.Generic;
-    using static Light.Easy.Domain.Common.Constants;
+    using System.Net.Http;
+    using System.Text;
 
     public class SignState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
         public Guid CorrelationId { get; set; }
         public int CurrentState { get; set; }
-
+        public string Ref { get; set; }
+        public string CallbackPostUrl { get; set; }
         public Uri ResponseAddress { get; set; }
-
         public Guid? RequestId { get; set; }
+        public string ExternalOrderId { get; internal set; }
     }
 
     public class SignStateMachine : MassTransitStateMachine<SignState>
     {
-        public SignStateMachine()
-        {
-            InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
-            // TODO: implement this saga for sign pdfs via idnow webapi
+        private readonly ISignerService signerService;
+        private readonly IQrCodeGeneratorService qrCodeService;
 
-            // Event(() => SignStartRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            Event(() => SignStartResponse);
+        public SignStateMachine(ISignerService signerService, IQrCodeGeneratorService qrCodeService)
+        {
+            this.signerService = signerService;
+            this.qrCodeService = qrCodeService;
+
+            InstanceState(x => x.CurrentState, WaitForSigning, Signed);
+
+            Event(() => SignStartRequest, x => x.CorrelateBy(c => c.Ref, c => c.Message.OrderId));
+            Event(() => SignCallbackEvent, x => x.CorrelateBy(c => c.Ref, c => c.Message.Ref));
 
             Initially(
               When(SignStartRequest).Then(x =>
               {
-                  //x.Instance.AddressResponses = new SortedList<int, AddressResponse>(x.Data.Addresses.Count);
-                  //x.Instance.AddressesCount = x.Data.Addresses.Count;
+                  x.Instance.Ref = x.Data.OrderId;
+                  x.Instance.CallbackPostUrl = x.Data.Callback;
               })
               .Then(x =>
               {
@@ -51,64 +55,35 @@
               })
               .ThenAsync(async x =>
               {
-                  //for (int i = 0; i < x.Data.Addresses.Count; i++)
-                  //{
-                  //    ISendEndpoint endpoint = null;
+                  string externalOrderId = await this.signerService.SendSignRequest(x.Data);
 
-                  //    var a = x.Data.Addresses[i];
-
-                  //    if (a.Brand == BrandKeys.Otelo || x.Data.ApiKey == EApiKeyType.magma)
-                  //    {
-                  //        endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
-                  //    }
-                  //    else if (x.Data.ApiKey == EApiKeyType.tivano || x.Data.ApiKey == EApiKeyType.papi)
-                  //    {
-                  //        endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
-                  //    }
-                  //    else if (x.Data.ApiKey == EApiKeyType.google)
-                  //    {
-                  //        endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
-                  //    }
-                  //    else
-                  //    {
-                  //        throw new EasyException(ErrorCodes.Container.Gateway.InvalidAddressValidator);
-                  //    }
-
-                  //    if (endpoint != null)
-                  //    {
-                  //        await endpoint.Send<ValidateAddressRequest>(new
-                  //        {
-                  //            x.Instance.CorrelationId,
-                  //            Index = i,
-                  //            Address = a,
-
-                  //            Firstname = x.Data.Firstname,
-                  //            Surname = x.Data.Surname,
-                  //            AcademicTitle = x.Data.AcademicTitle,
-                  //            BirthDate = x.Data.BirthDate,
-                  //            Gender = x.Data.Gender,
-
-                  //            Market = x.Data.Market,
-                  //            RetailerId = x.Data.RetailerId,
-                  //            TariffIdentifier = x.Data.TariffIdentifier,
-                  //            Type = x.Data.Type
-                  //        });
-                  //    }
-                  //}
+                  if (!string.IsNullOrEmpty(externalOrderId))
+                  {
+                      x.Instance.ExternalOrderId = externalOrderId;
+                      var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
+                      await endpoint.Send<SignStartResponse>(new SignStartResponse()
+                      {
+                          QrCode = this.qrCodeService.GetQrCodeBase64(externalOrderId),
+                          Status = 0
+                      });
+                  }
               })
-              .TransitionTo(PendingResponses));
+              .TransitionTo(WaitForSigning));
 
-            During(PendingResponses,
-                When(SignStartResponse)
-                .Then(x =>
-                {
-                    // x.Instance.AddressResponses.Add(x.Data.Index, x.Data.Address);
-                }));
-            // .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(ResponsesRecieved)));
+            During(WaitForSigning,
+                When(SignCallbackEvent).Then(x => { })
+                .TransitionTo(Signed));
 
-            During(ResponsesRecieved,
-                When(ResponsesRecieved.Enter).Then(async x =>
+            During(Signed,
+                When(Signed.Enter).Then(async x =>
                 {
+                    var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Instance.ExternalOrderId);
+                    using (var client = new HttpClient())
+                    {
+                        // var modelToSend = { Pdf }
+                        // var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
+                        // HttpResponseMessage response = await client.PostAsync(x.Instance.CallbackPostUrl, content);
+                    }
                     //var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     //await endpoint.Send<SignStartResponse>(new
                     //{
@@ -120,10 +95,10 @@
             SetCompletedWhenFinalized();
         }
 
-        public State PendingResponses { get; private set; }
-        public State ResponsesRecieved { get; private set; }
+        public State WaitForSigning { get; private set; }
+        public State Signed { get; private set; }
 
         public Event<SignStartRequest> SignStartRequest { get; private set; }
-        public Event<SignStartResponse> SignStartResponse { get; private set; }
+        public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
     }
 }

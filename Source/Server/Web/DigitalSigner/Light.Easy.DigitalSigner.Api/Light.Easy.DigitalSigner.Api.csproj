@@ -9,6 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj" />
+    <ProjectReference Include="..\Light.Easy.DigitalSigner.BusinessLogic.Abstractions\Light.Easy.DigitalSigner.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.DigitalSigner.BusinessLogic\Light.Easy.DigitalSigner.BusinessLogic.csproj" />
   </ItemGroup>
 
   <ItemGroup>
