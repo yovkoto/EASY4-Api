@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Messaging\Consumers\" />
+  </ItemGroup>
+
 </Project>
