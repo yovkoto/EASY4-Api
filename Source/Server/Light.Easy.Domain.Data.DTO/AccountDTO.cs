@@ -140,6 +140,8 @@
 
         public bool NbaAllowed { get; set; }
 
+        public bool DigitalSignAllowed { get; set; }
+
         public bool VfVvlHardware { get; set; }
 
         public bool ParkingEnabled { get; set; }

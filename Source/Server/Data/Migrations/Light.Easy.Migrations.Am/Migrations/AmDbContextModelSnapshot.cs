@@ -342,6 +342,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("DigitalSignAllowed")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("FraudCounter")
                         .HasColumnType("bit");
 
@@ -439,7 +442,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("2790775b-7cac-4b74-a199-f28288f4084e"),
+                            Id = new Guid("6ad51fca-8bd9-40e1-80f6-e5e6a0c9a7fb"),
                             Key = "cm",
                             Name = "ContractManager"
                         });

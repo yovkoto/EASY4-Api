@@ -378,3 +378,6 @@ k get configmap/easy4-sso-config -o yaml > D:\prj\vf\easy3\sso.yaml\easy4-sso-co
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k exec -it easy4-gateway-0 -- bash
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k create secret generic static-data --from-literal=azurestorageaccountname=f68b565df87e74d3899eefb --from-literal=azurestorageaccountkey=YCooxVdtFLsp/AihyjFbjuWgeA67GpoEysx0ajVtdjR7WDoo1XOL2zncq7DTRksGtYLGKh5OHTnx4IvtfBaKsw==
