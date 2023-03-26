@@ -1,26 +1,42 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Controllers
 {
+    using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Settings;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Options;
+    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]
     public class SignerController : ControllerBase
     {
         private readonly DigitalSignerSettings settings;
+        private readonly IBus bus;
 
-        public SignerController(IOptions<DigitalSignerSettings> settings)
+        public SignerController(IOptions<DigitalSignerSettings> settings, IBus bus)
         {
             this.settings = settings.Value;
+            this.bus = bus;
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Sign(SignStartRequest request)
+        {
+            var client = this.bus.CreateRequestClient<SignStartRequest>();
+            using (var req = client.Create(request))
+            {
+                var response = await req.GetResponse<SignStartResponse>();
+                return this.Ok(response.Message);
+            }
         }
 
         [AllowAnonymous]
         [HttpGet("[action]")]
-        public IActionResult OnFinal(string orderId, string @ref)
+        public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {
-            // TODO: implement download of the signed document as we recieved this event and saving to blob maybe ?!?
+            await this.bus.Publish<ISignCallbackMessage>(new { ExternalOderId = orderId, Ref = @ref });
             return this.Ok();
         }
     }

@@ -1,5 +1,7 @@
 namespace Light.Easy.DigitalSigner.Api
 {
+    using Light.Easy.DigitalSigner.BusinessLogic;
+    using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Web;
     using Microsoft.AspNetCore.Builder;
@@ -18,6 +20,10 @@ namespace Light.Easy.DigitalSigner.Api
             this.ConfigureServicesBase(services);
 
             services.Configure<DigitalSignerSettings>(this.configuration.GetSection(nameof(DigitalSignerSettings)));
+
+            services
+                .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
+                .AddScoped<ISignerService, SignerService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
