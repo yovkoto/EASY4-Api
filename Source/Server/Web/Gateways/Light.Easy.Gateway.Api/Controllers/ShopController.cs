@@ -111,7 +111,7 @@
         {
             return await EasyWrapper<OrderFilterResponse>.RunAutoAsync<OrderFilterResponse, object>(async () =>
             {
-                return await this.orderService.Filter(model);
+                return await this.orderService.Filter(this.User, model);
             },
             null, null);
         }

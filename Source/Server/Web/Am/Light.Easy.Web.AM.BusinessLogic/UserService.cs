@@ -876,7 +876,7 @@
                         .ToListAsync();
         }
 
-        public async Task<UserFilterResponse> Filter(IPrincipal principal,UserFilterCriteria model) => await this.mainRepository
+        public async Task<UserFilterResponse> Filter(IPrincipal principal, UserFilterCriteria model) => await this.mainRepository
             .Filter(principal, model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 

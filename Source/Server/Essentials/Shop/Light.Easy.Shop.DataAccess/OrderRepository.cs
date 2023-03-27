@@ -11,6 +11,7 @@
     using System;
     using Light.Easy.Shop.Domain.Filter;
     using System.Linq;
+    using System.Security.Principal;
 
     public class OrderRepository : EntityFrameworkReadWriteRepository<Order, DbContext>, IOrderRepository
     {
@@ -20,12 +21,13 @@
 
         protected override DbContext GetDbContext() => this.dbContext;
 
-        public async Task<OrderFilterResponse> Filter(OrderFilterCriteria model)
+        public async Task<OrderFilterResponse> Filter(IPrincipal principal, OrderFilterCriteria model)
         {
             var sort = model.GetSort();
 
             List<SqlParameter> par = new List<SqlParameter>()
             {
+                new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
                 new SqlParameter("@needle", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(model.Needle) ? (object) DBNull.Value : model.Needle },
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
@@ -38,7 +40,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<OrderFit>("exec shop.sp_orderFilter @needle, @status, @start, @pageSize, @all output", par.ToArray());
+            res.TempSet = await this.dbContext.SqlQueryAsync<OrderFit>("exec shop.sp_orderFilter @user, @needle, @status, @start, @pageSize, @all output", par.ToArray());
 
             res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 

@@ -13,6 +13,7 @@
     using Microsoft.EntityFrameworkCore;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Principal;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -76,9 +77,10 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
-        public async Task<OrderFilterResponse> Filter(OrderFilterCriteria model)
+        public async Task<OrderFilterResponse> Filter(IPrincipal principal, OrderFilterCriteria model)
         {
-            var orderResponse = await this.mainRepository.Filter(model);
+            var orderResponse = await this.mainRepository.Filter(principal, model);
+
             return await this.PrepareFilterData(orderResponse);
         }
 
@@ -150,8 +152,12 @@
                 .ToListAsync();
 
             model.Orders = MappingProfile.MapperInstance.Map<List<ShopOrderDTO>>(orders);
+
+            model.Orders.ForEach(x=>x.ProductsCount = model.TempSet.First(y => y.Id == x.Id).ProductsCount);
+
             return model;
         }
+
         public async Task Remove(ShopOrderDTO entity)
         {
             var order = MappingProfile.MapperInstance.Map<Order>(entity);
