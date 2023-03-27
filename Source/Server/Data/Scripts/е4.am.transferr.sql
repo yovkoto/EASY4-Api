@@ -240,7 +240,6 @@ BEGIN
 END
 GO
 
-
 if 1 = 0 
 begin
 	drop view am.VAccountHierarchy;
@@ -474,7 +473,7 @@ BEGIN
 END
 GO
 
-
+drop proc [am].[sp_userFilter];
 /*****************************************************************************
 ** Desc: This proz will filter users according to given ctiteria
 ** Auth: sm
@@ -489,7 +488,7 @@ GO
 **  3   2023-01-25  sm      pagination fixed 10/11
 **  3   2023-01-26  sm      fix ordering
 *******************************************************************************/
-ALTER PROCEDURE [am].[sp_userFilter]
+CREATE PROCEDURE [am].[sp_userFilter]
 	@user		varchar(100),
 	@needle		varchar(100),
 	@status		int			,
@@ -522,7 +521,7 @@ BEGIN
 		from am.[user] u
 		inner join type.UserStatusType			ust on ust.id = u.statusid
 		inner join type.UserPositionType		upt	on upt.id = u.positionid
-		left outer join am.account				a	on a.void = u.void
+		left outer join am.account				a	on a.id	  = u.void
 		left outer join am.[user]				man on man.id = u.ManagerId
 		where 
     			1 = 1 
@@ -547,7 +546,7 @@ BEGIN
 END
 GO
 
-
+drop proc [shop].[sp_orderFilter];
 /*****************************************************************************
 ** Desc: This proz will filter orders according to given ctiteria
 ** Auth: sm
@@ -575,15 +574,15 @@ BEGIN
 		--;WITH t as 
 
         select 
-			ROW_NUMBER() over(order by a.void) as p ,
-			a.void	,
+			ROW_NUMBER() over(order by a.id) as p ,
+			a.id	,
 			o.id	
 		into #t
 		from shop.[Order] o 
-		inner join am.[account] a on a.Void = o.Void
+		inner join am.[account] a on a.id = o.Void
 		where 
     			1 = 1 
-    		and a.void like '%' + isnull(@needle, '') + '%'
+    		and a.id like '%' + isnull(@needle, '') + '%'
     		and 1 =
     		(
     			case 
@@ -607,3 +606,331 @@ BEGIN
 	SELECT @all = count(*) from #t;
 END
 GO
+
+
+
+
+/*
+	tables
+*/
+
+if 1 = 0 
+begin 
+	if 'accessip' = ''
+	begin
+		CREATE TABLE [am].[AccessIp](
+			[Id] [int] IDENTITY(1,1) NOT NULL,
+			[Ip] [nvarchar](max) NULL,
+			[UserId] [uniqueidentifier] NOT NULL,
+			[AccountId] [nvarchar](16) NULL,
+			[ApplicationId] [uniqueidentifier] NOT NULL,
+		 CONSTRAINT [PK_AccessIp] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY];
+
+		ALTER TABLE [am].[AccessIp]  WITH CHECK ADD  CONSTRAINT [FK_AccessIp_Account_AccountId] FOREIGN KEY([AccountId])
+		REFERENCES [am].[Account] ([Id]);
+
+		ALTER TABLE [am].[AccessIp] CHECK CONSTRAINT [FK_AccessIp_Account_AccountId]
+
+		ALTER TABLE [am].[AccessIp]  WITH CHECK ADD  CONSTRAINT [FK_AccessIp_ApplicationType_ApplicationId] FOREIGN KEY([ApplicationId])
+		REFERENCES [am].[ApplicationType] ([Id])
+		ON DELETE CASCADE
+
+		ALTER TABLE [am].[AccessIp] CHECK CONSTRAINT [FK_AccessIp_ApplicationType_ApplicationId]
+
+		ALTER TABLE [am].[AccessIp]  WITH CHECK ADD  CONSTRAINT [FK_AccessIp_User_UserId] FOREIGN KEY([UserId])
+		REFERENCES [am].[User] ([Id])
+		ON DELETE CASCADE
+
+		ALTER TABLE [am].[AccessIp] CHECK CONSTRAINT [FK_AccessIp_User_UserId]
+	end
+
+	if 'AccessToken' = ''
+	begin
+		CREATE TABLE [am].[AccessToken](
+			[Id] [int] IDENTITY(1,1) NOT NULL,
+			[Token] [nvarchar](max) NULL,
+			[UserId] [uniqueidentifier] NOT NULL,
+			[ApplicationId] [uniqueidentifier] NOT NULL,
+		 CONSTRAINT [PK_AccessToken] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY];
+
+		ALTER TABLE [am].[AccessToken]  WITH CHECK ADD  CONSTRAINT [FK_AccessToken_ApplicationType_ApplicationId] FOREIGN KEY([ApplicationId])
+		REFERENCES [am].[ApplicationType] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[AccessToken] CHECK CONSTRAINT [FK_AccessToken_ApplicationType_ApplicationId];
+
+		ALTER TABLE [am].[AccessToken]  WITH CHECK ADD  CONSTRAINT [FK_AccessToken_User_UserId] FOREIGN KEY([UserId])
+		REFERENCES [am].[User] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[AccessToken] CHECK CONSTRAINT [FK_AccessToken_User_UserId];
+	end
+
+	if 'Account' = ''
+	begin
+		CREATE TABLE [am].[Account](
+			[Id] [nvarchar](16) NOT NULL,
+			[StatusCode] [nvarchar](2) NULL,
+			[Name] [nvarchar](128) NULL,
+			[Zip] [nvarchar](max) NULL,
+			[City] [nvarchar](max) NULL,
+			[Street] [nvarchar](max) NULL,
+			[Nr] [nvarchar](max) NULL,
+			[Nre] [nvarchar](max) NULL,
+			[Changed] [datetime2](7) NULL,
+			[Created] [datetime2](7) NOT NULL,
+			[Fnvoid] [nvarchar](16) NULL,
+			[Latitude] [real] NULL,
+			[Level] [int] NOT NULL,
+			[Longitude] [real] NULL,
+			[ParentId] [nvarchar](16) NULL,
+			[RmsId] [nvarchar](16) NULL,
+			[Vpkn] [nvarchar](16) NULL,
+			[Email] [nvarchar](max) NULL,
+			[Fon] [nvarchar](max) NULL,
+			[SfForm] [nvarchar](2) NULL,
+			[SfType] [nvarchar](2) NULL,
+			[UnitySalesId] [varchar](15) NULL,
+			[RegionId] [nvarchar](31) NULL,
+			[KamControllerId] [nvarchar](max) NULL,
+			[KamName] [nvarchar](max) NULL,
+			[ControllerId] [nvarchar](max) NULL,
+			[VbName] [nvarchar](max) NULL,
+			[VlName] [nvarchar](max) NULL,
+			[AccountTypeId] [int] NOT NULL
+		 CONSTRAINT [PK_Accounts] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY];
+
+		ALTER TABLE [am].[Account] ADD  CONSTRAINT [DF__Account__Level__36F11965]  DEFAULT ((0)) FOR [Level];
+
+		ALTER TABLE [am].[Account] ADD  DEFAULT ((0)) FOR [AccountTypeId];
+
+		--ALTER TABLE [am].[Account] ADD  DEFAULT (N'x') FOR [Id];
+
+		ALTER TABLE [am].[Account]  WITH CHECK ADD  CONSTRAINT [FK_Account_AccountRegionType_RegionId] FOREIGN KEY([RegionId])
+		REFERENCES [type].[AccountRegionType] ([Id]);
+
+		ALTER TABLE [am].[Account] CHECK CONSTRAINT [FK_Account_AccountRegionType_RegionId];
+
+		ALTER TABLE [am].[Account]  WITH CHECK ADD  CONSTRAINT [FK_Account_AccountStatusType_StatusCode] FOREIGN KEY([StatusCode])
+		REFERENCES [type].[AccountStatusType] ([Id]);
+
+		ALTER TABLE [am].[Account] CHECK CONSTRAINT [FK_Account_AccountStatusType_StatusCode];
+
+		ALTER TABLE [am].[Account]  WITH CHECK ADD  CONSTRAINT [FK_Account_AccountType_AccountTypeId] FOREIGN KEY([AccountTypeId])
+		REFERENCES [type].[AccountType] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[Account] CHECK CONSTRAINT [FK_Account_AccountType_AccountTypeId];
+	end
+
+	if 'AccountEposConfig' = ''
+	begin
+		CREATE TABLE [am].[AccountEposConfig](
+			[Id] [nvarchar](16) NOT NULL,
+			[Cc] [nvarchar](5) NULL,
+			[Ndc] [nvarchar](10) NULL,
+			[Sn] [nvarchar](20) NULL,
+			[Zip] [nvarchar](max) NULL,
+			[City] [nvarchar](max) NULL,
+			[Street] [nvarchar](max) NULL,
+			[Nr] [nvarchar](max) NULL,
+			[Nre] [nvarchar](max) NULL,
+		 CONSTRAINT [PK_AccountEposConfig] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY];
+
+		ALTER TABLE [am].[AccountEposConfig]  WITH CHECK ADD  CONSTRAINT [FK_AccountEposConfig_Account_Id] FOREIGN KEY([Id])
+		REFERENCES [am].[Account] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[AccountEposConfig] CHECK CONSTRAINT [FK_AccountEposConfig_Account_Id];
+	end
+
+	if 'AccountProperties' = ''
+	begin
+		CREATE TABLE [am].[AccountProperties](
+			[Id] [nvarchar](16) NOT NULL,
+			[Changed] [datetime2](7) NULL,
+			[BookVodafone] [bit] NOT NULL,
+			[BookOtelo] [bit] NOT NULL,
+			[BookCable] [bit] NOT NULL,
+			[BookDsl] [bit] NOT NULL,
+			[BookTivano] [bit] NOT NULL,
+			[BookCallya] [bit] NOT NULL,
+			[Created] [datetime2](7) NOT NULL,
+			[BookBusiness] [bit] NOT NULL,
+			[BookManualDate] [datetime2](7) NULL,
+			[NbaAllowed] [bit] NOT NULL,
+			[VfVvlHardware] [bit] NOT NULL,
+			[Creator] [nvarchar](max) NULL,
+			[Name] [nvarchar](max) NULL,
+			[State] [int] NULL,
+			[ParkingEnabled] [bit] NOT NULL,
+			[TanAuthDateSet] [datetime2](7) NULL,
+			[KabelOrderState] [bit] NOT NULL,
+			[BookHardwarelistBNTmnpDCS] [bit] NOT NULL,
+			[FraudCounter] [bit] NOT NULL,
+			[BuvLimit] [bit] NOT NULL,
+			[FreeTextCMallowed] [bit] NOT NULL,
+			[RegionId] [int] NULL,
+			[BookUnity] [bit] NOT NULL,
+			[TanAuthExCustomer] [bit] NOT NULL,
+			[TanAuthExtCustomer] [bit] NULL,
+			[DigitalSignAllowed] [bit] NOT NULL,
+		 CONSTRAINT [PK_AccountProperties] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__BookB__1A1FD08D]  DEFAULT (CONVERT([bit],(0))) FOR [BookBusiness];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__NbaAl__1B13F4C6]  DEFAULT (CONVERT([bit],(0))) FOR [NbaAllowed];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__VfVvl__1C0818FF]  DEFAULT (CONVERT([bit],(0))) FOR [VfVvlHardware];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__Parki__20CCCE1C]  DEFAULT (CONVERT([bit],(0))) FOR [ParkingEnabled];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__Kabel__2E26C93A]  DEFAULT (CONVERT([bit],(0))) FOR [KabelOrderState];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__BookH__2F1AED73]  DEFAULT (CONVERT([bit],(0))) FOR [BookHardwarelistBNTmnpDCS];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__Fraud__300F11AC]  DEFAULT ((0)) FOR [FraudCounter];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__BuvLi__310335E5]  DEFAULT (CONVERT([bit],(0))) FOR [BuvLimit];
+
+		ALTER TABLE [am].[AccountProperties] ADD  CONSTRAINT [DF__AccountPr__FreeT__31F75A1E]  DEFAULT (CONVERT([bit],(0))) FOR [FreeTextCMallowed];
+
+		ALTER TABLE [am].[AccountProperties] ADD  DEFAULT (CONVERT([bit],(0))) FOR [BookUnity];
+
+		ALTER TABLE [am].[AccountProperties] ADD  DEFAULT (CONVERT([bit],(0))) FOR [TanAuthExCustomer];
+
+		ALTER TABLE [am].[AccountProperties] ADD  DEFAULT ((0)) FOR [TanAuthExtCustomer];
+
+		ALTER TABLE [am].[AccountProperties] ADD  DEFAULT (CONVERT([bit],(0))) FOR [DigitalSignAllowed];
+
+		ALTER TABLE [am].[AccountProperties]  WITH CHECK ADD  CONSTRAINT [FK_AccountProperties_Account_Id] FOREIGN KEY([Id])
+		REFERENCES [am].[Account] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[AccountProperties] CHECK CONSTRAINT [FK_AccountProperties_Account_Id];
+	end
+
+	if 'user' = ''
+	begin
+		CREATE TABLE [am].[User](
+			[Id] [uniqueidentifier] NOT NULL,
+			[Username] [nvarchar](max) NULL,
+			[Password] [nvarchar](max) NULL,
+			[Email] [nvarchar](max) NULL,
+			[Mobile] [nvarchar](max) NULL,
+			[StatusId] [int] NOT NULL,
+			[TypeId] [int] NOT NULL,
+			[ControllerId] [nvarchar](max) NULL,
+			[Changed] [datetime2](7) NULL,
+			[Created] [datetime2](7) NOT NULL,
+			[IsSuperuser] [bit] NULL,
+			[LastLoginDate] [datetime2](7) NULL,
+			[PositionId] [int] NOT NULL,
+			[PwTryBlocked] [int] NOT NULL,
+			[PwTryBlockedTime] [datetime2](7) NULL,
+			[PwTryCounter] [int] NOT NULL,
+			[Void] [nvarchar](max) NULL,
+			[Firstname] [nvarchar](max) NULL,
+			[Surname] [nvarchar](max) NULL,
+			[TotpSecret] [nvarchar](max) NULL,
+			[PwChangedDate] [datetime2](7) NULL,
+			[SalutationId] [int] NOT NULL,
+			[ManagerId] [uniqueidentifier] NULL,
+		 CONSTRAINT [PK_User] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY];
+
+		ALTER TABLE [am].[User] ADD  DEFAULT ('0001-01-01T00:00:00.0000000') FOR [Created];
+
+		ALTER TABLE [am].[User] ADD  DEFAULT ((0)) FOR [PositionId];
+
+		ALTER TABLE [am].[User] ADD  DEFAULT ((0)) FOR [PwTryBlocked];
+
+		ALTER TABLE [am].[User] ADD  DEFAULT ((0)) FOR [PwTryCounter];
+
+		ALTER TABLE [am].[User] ADD  DEFAULT ((0)) FOR [SalutationId];
+
+		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_SalutationType_SalutationId] FOREIGN KEY([SalutationId])
+		REFERENCES [type].[SalutationType] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_SalutationType_SalutationId];
+
+		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_UserPositionType_PositionId] FOREIGN KEY([PositionId])
+		REFERENCES [type].[UserPositionType] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_UserPositionType_PositionId];
+
+		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_UserStatusType_StatusId] FOREIGN KEY([StatusId])
+		REFERENCES [type].[UserStatusType] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_UserStatusType_StatusId];
+
+		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_UserType_TypeId] FOREIGN KEY([TypeId])
+		REFERENCES [type].[UserType] ([Id])
+		ON DELETE CASCADE;
+
+		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_UserType_TypeId];
+	end
+
+	if 'UserSubstitution' = ''
+	begin
+		CREATE TABLE [am].[UserSubstitution](
+			[Id] [uniqueidentifier] NOT NULL,
+			[From] [datetime2](7) NOT NULL,
+			[To] [datetime2](7) NULL,
+			[SourceId] [uniqueidentifier] NOT NULL,
+			[TargetId] [uniqueidentifier] NOT NULL,
+		 CONSTRAINT [PK_UserSubstitution] PRIMARY KEY CLUSTERED 
+		(
+			[Id] ASC
+		)WITH (STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+		) ON [PRIMARY];
+
+		ALTER TABLE [am].[UserSubstitution]  WITH CHECK ADD  CONSTRAINT [FK_UserSubstitution_User_SourceId] FOREIGN KEY([SourceId])
+		REFERENCES [am].[User] ([Id]);
+
+		ALTER TABLE [am].[UserSubstitution] CHECK CONSTRAINT [FK_UserSubstitution_User_SourceId];
+
+		ALTER TABLE [am].[UserSubstitution]  WITH CHECK ADD  CONSTRAINT [FK_UserSubstitution_User_TargetId] FOREIGN KEY([TargetId])
+		REFERENCES [am].[User] ([Id]);
+
+		ALTER TABLE [am].[UserSubstitution] CHECK CONSTRAINT [FK_UserSubstitution_User_TargetId];
+	end
+
+	if 'accessip' = ''
+	begin
+	end
+
+	if 'accessip' = ''
+	begin
+	end
+
+	if 'accessip' = ''
+	begin
+	end
+end

@@ -141,11 +141,11 @@
             }
 
             var clone = MappingProfile.MapperInstance.Map<User>(entity);
-            
+
             var userDTO = await this.ChangePassword(model, entity, false);
 
             await this.mainRepository.SaveUserPasswordHistory(clone);
-            
+
             return userDTO;
         }
 

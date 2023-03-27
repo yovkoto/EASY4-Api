@@ -30,7 +30,7 @@
         {
             this.dbContext.Add(new UserPasswordHistory
             {
-                User = user,
+                //User = user,
                 UserId = user.Id,
                 Password = user.Password,
             });
