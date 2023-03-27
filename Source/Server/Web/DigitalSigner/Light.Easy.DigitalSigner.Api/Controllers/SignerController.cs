@@ -23,7 +23,7 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Sign(SignStartRequest request)
+        public async Task<IActionResult> Initiate(SignStartRequest request)
         {
             var client = this.bus.CreateRequestClient<SignStartRequest>();
             using (var req = client.Create(request))
