@@ -45,6 +45,8 @@
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
+                this.logger.LogInformation($"Try get account: {@void}");
+
                 return await this.accountService.GetByKey(@void);
             },
             null, null);
