@@ -26,9 +26,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
         {
             var modelToSend = new
             {
-                signStartRequest.Ref,
+                Ref = signStartRequest.OrderId,
                 Product = 0,
-                Add = 4194304,
+                Add = 132, // if 4194304 -> not working
                 signStartRequest.Email,
                 // Mobile = "+491711234567",
                 // RedirectURL = new
@@ -76,7 +76,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             {
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
                 var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
-                return new SignStartResponse() { ExternalOrderId = responseJson.OrderID, Ref = responseJson.Ref };
+                return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
             }
 
             return null;
