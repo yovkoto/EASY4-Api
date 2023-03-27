@@ -1,35 +1,46 @@
 /*
-update [easy4prod].[easy4_prod].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
+update [easy4int].[easy4_test].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
 
-delete from [easy4prod].[easy4_prod].am.AccountEposConfig
+delete from [easy4int].[easy4_test].am.AccountEposConfig
+
+select * from [easy4int].[easy4_test].am.role
+insert into [easy4int].[easy4_test].am.[role]
+select * from [easy4prod].[easy4_prod].am.[role]
+
 */
 
 if 1 = 0
 begin 
 	if 1 = 0 
 	begin 
-		delete from  [easy4prod].[easy4_prod].am.membership;
-		delete from  [easy4prod].[easy4_prod].am.[role];
-		delete from  [easy4prod].[easy4_prod].am.[user];
-		delete from  [easy4prod].[easy4_prod].am.AccountProperties;
-		delete from  [easy4prod].[easy4_prod].am.AccountEposConfig;
-		delete from  [easy4prod].[easy4_prod].am.account;
+		delete from  [easy4int].[easy4_test].am.membership;
+		delete from  [easy4int].[easy4_test].am.[role];
+		delete from  [easy4int].[easy4_test].am.[UserSubstitution];
+		delete from  [easy4int].[easy4_test].am.[user];
+		delete from  [easy4int].[easy4_test].am.AccountProperties;
+		delete from  [easy4int].[easy4_test].am.AccountEposConfig;
+		delete from  [easy4int].[easy4_test].am.account;
 	end;
-	--select * from [easy4prod].[easy4_prod].am.account;
+
+	--select * from [easy4int].[easy4_test].am.account;
+	--select * from [easy4int].[easy4_test].type.accounttype
 	--select * from [easy4prod].[easy4_prod].type.accounttype
+	--insert into [easy4int].[easy4_test].type.accounttype(name) values('b')
 	--select distinct dealer_type from otelo_Raw..accounts;
-	insert into [easy4prod].[easy4_prod].am.account
+
+	insert into [easy4int].[easy4_test].am.account
 	(
-		AccountTypeId,
+		Id, AccountTypeId,
 		StatusCode, Name, zip, city, 
 		street, nr, nre, changed, created, 
 		fnvoid, latitude, longitude, parentid, rmsid, 
-		void, vpkn, level, unitysalesid, regionid, 
+		vpkn, level, unitysalesid, regionid, 
 		sfform, sftype,
 		controllerid, kamcontrollerid, kamname, vlname, vbname
 	)
 	select 
-		isnull(a.dealer_type, 0),
+		a.internal_id, isnull(a.dealer_type, 0),
+
 		case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
 		a.name,
 		a.ZIP,
@@ -51,7 +62,6 @@ begin
 		end as void_parent,
 		s.rms_id,
 
-		aa.SALES_FORCE_ID as void,
 		a.vpkn,
 		aa.SALES_FORCE_LEVEL,
 		a.unity_sales_id,
@@ -65,7 +75,7 @@ begin
 	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
 
-	insert into [easy4prod].[easy4_prod].am.AccountProperties
+	insert into [easy4int].[easy4_test].am.AccountProperties
 	(
 		id, created,
 
@@ -78,12 +88,13 @@ begin
 		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
 	from otelo_Raw..accounts a 
 	where	
-		1 = 1
+			1 = 1
+		and a.internal_id in (select id from [easy4int].[easy4_test].am.account) -- filter 888888er acounts
 	--inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 	--inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id
 	;
 
-	insert into [easy4prod].[easy4_prod].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
+	insert into [easy4int].[easy4_test].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
 	select 
 		internal_id, 
 		JSON_VALUE(a.model, '$.tel.cc')	,
@@ -96,9 +107,9 @@ begin
 		null
 	from otelo_Raw..accounts a 
 	where isnull(a.model, '') != '' and not a.model like '%"zip":null%'
-	and a.internal_id in (select void from [easy4prod].[easy4_prod].am.Account); 
+	and a.internal_id in (select id from [easy4int].[easy4_test].am.Account); 
 
-	insert into [easy4prod].[easy4_prod].am.[user]
+	insert into [easy4int].[easy4_test].am.[user]
 	(
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
@@ -122,7 +133,7 @@ begin
 		and not email like 'Gelö%'
 	;
 
-	insert into [easy4prod].[easy4_prod].am.[role]
+	insert into [easy4int].[easy4_test].am.[role]
 	(
 		Id, Name, Description, IsSelectable, IsVisible, Label
 	)
@@ -130,7 +141,7 @@ begin
 		Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label 
 	from otelo_sso..role;
 
-	insert into [easy4prod].[easy4_prod].am.[membership]
+	insert into [easy4int].[easy4_test].am.[membership]
 	(
 		userid, roleid
 	)
@@ -139,7 +150,7 @@ begin
 	from otelo_sso..[user] u 
 	inner join otelo_sso..[user_membership] m on m.user_id = u.id
 	where 
-		u.username collate database_default  in (select username from [easy4prod].[easy4_prod].am.[user]);
+		u.username collate database_default  in (select username from [easy4int].[easy4_test].am.[user]);
 
 end;
 
@@ -153,7 +164,7 @@ begin
 		pp.name = p.name 
 	--select p.name, pp.name
 	from otelo_sso..position p 
-	inner join [easy4prod].[easy4_prod].[type].[UserPositionType] pp on pp.id = p.l_id ;
+	inner join [easy4int].[easy4_test].[type].[UserPositionType] pp on pp.id = p.l_id ;
 end;
 
 

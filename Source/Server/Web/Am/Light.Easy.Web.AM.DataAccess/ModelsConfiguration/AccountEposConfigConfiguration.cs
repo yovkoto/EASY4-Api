@@ -21,7 +21,7 @@
 
             builder.HasOne(x => x.Account)
                 .WithOne(x => x.Epos)
-                .HasPrincipalKey<Account>(x => x.Void)
+                .HasPrincipalKey<Account>(x => x.Id)
                 .HasForeignKey<AccountEposConfig>(x => x.Id);
         }
     }

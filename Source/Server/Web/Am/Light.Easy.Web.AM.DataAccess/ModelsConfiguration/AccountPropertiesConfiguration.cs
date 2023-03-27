@@ -14,7 +14,7 @@
 
             builder.HasOne(x => x.Account)
                 .WithOne(x => x.Properties)
-                .HasPrincipalKey<Account>(x => x.Void)
+                .HasPrincipalKey<Account>(x => x.Id)
                 .HasForeignKey<AccountProperties>(x => x.Id);
         }
     }

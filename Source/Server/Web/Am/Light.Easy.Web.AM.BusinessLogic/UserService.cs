@@ -863,7 +863,7 @@
         private async Task<IEnumerable<User>> FilterTargetsByAccountLevel(string userVoid)
         {
             var accountLevel = await this.accountService.GetAccountLevel(userVoid);
-            var filteredVoids = this.accountService.FilterByLevel(accountLevel).Select(a => a.Void);
+            var filteredVoids = this.accountService.FilterByLevel(accountLevel).Select(a => a.Id);
             var timeBorder = DateTime.Now - TimeSpan.FromDays(Defaults.PASSWORD_LIFETIME);
 
             return await this.mainRepository.Query()

@@ -77,7 +77,7 @@
                 .ToList();
 
             var account = await this.mainRepository.Query()
-                  .Where(x => all.Contains(x.Void))
+                  .Where(x => all.Contains(x.Id))
                   .Include(x => x.RegionType)
                   .Include(x => x.Properties)
                   .Include(x => x.Epos)
@@ -100,7 +100,7 @@
         public async Task<AccountStatusDTO> PatchStatus(string @void, string status)
         {
             var a = await this.mainRepository.Query()
-                .Where(x => x.Void == @void).FirstOrDefaultAsync();
+                .Where(x => x.Id == @void).FirstOrDefaultAsync();
 
             a.StatusCode = status;
             a.Changed = DateTime.Now;
@@ -148,14 +148,14 @@
             {
                 res.Voids = await this.mainRepository.Query()
                     .Where(x => x.RmsId == a.RmsId)
-                    .Select(x => x.Void)
+                    .Select(x => x.Id)
                     .ToListAsync();
             }
 
             return res;
         }
 
-        public async Task<bool> Exists(string key) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Void == key);
+        public async Task<bool> Exists(string key) => await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == key);
 
         public async Task<DealerDTO> GetDealer(string id)
         {
