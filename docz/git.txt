@@ -136,7 +136,6 @@ kubectl create secret generic easy4-test-secrets
 --from-literal=OSF_IB_URL=https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3
 --from-literal=OSF_IB_AUTH="Bearer "
 --from-literal=OSF_IB_APIKEY=jceyWANN0Rltj3IS6REeBF5pngKbCMbb
---from-literal=ELASTIC_PASSWORD=!!As23456
 --from-literal=TENANT_ID=47268b01-9439-4202-a7c9-7978674507ec
 --from-literal=APP_ID=94a82307-893d-4464-93d5-6d6734c92c1b
 --from-literal=APP_SECRET=I.yi9KVOLm.b78CE22.aEH0SE3iM4~kxCs
@@ -265,17 +264,17 @@ wsl --unregister docker-desktop-data
 
 
 [12:53] Krastan Petrov
-        /**************************
-        | E4 CONFIGURATION |
-        **************************/    
-        'e4.on' => 1,
-        'e4.am.url' => 'https://easy4-am.tradelight.net/',
- 
+ï¿½ ï¿½ ï¿½ ï¿½ /**************************
+ï¿½ ï¿½ ï¿½ ï¿½ | E4 CONFIGURATION |
+ï¿½ ï¿½ ï¿½ ï¿½ **************************/ ï¿½ ï¿½
+ï¿½ ï¿½ ï¿½ ï¿½ 'e4.on' => 1,
+ï¿½ ï¿½ ï¿½ ï¿½ 'e4.am.url' => 'https://easy4-am.tradelight.net/',
+ï¿½
 applyvam config map na sso azure INT
 
 [12:54] Krastan Petrov
 latest deployed ver:
- 
+ï¿½
 k config get-contexts (check dali sme int ili PROD !!!)
 k apply -f easy4-sso-config-INT.yaml
 k delete po easy4-sso-0
@@ -286,21 +285,21 @@ easy4-sso-config-INT.yaml
 
 
 //build images
-docker login lightds.azurecr.io # login to the test azure cr with: Username: lightdsPassword: GDF9QoJxRqCCWQPs1ncMMi+7us4ZxjG3  
+docker login lightds.azurecr.io # login to the test azure cr with:ï¿½Username: lightdsPassword: GDF9QoJxRqCCWQPs1ncMMi+7us4ZxjG3ï¿½ï¿½
 k config set-context k8s-test
-k config set-context --current --namespace=easy4 # use the k8s-test kubernetes for our deployment 
+k config set-context --current --namespace=easy4 # use the k8s-test kubernetes for our deploymentï¿½
 
 //Build source code:
 cd D:\AzureDevOps\Easy4\Api\Source\Server
-dotnet build -c Release Light.Easy.sln /p:AssemblyVersion=1.0.1 
+dotnet build -c Release Light.Easy.sln /p:AssemblyVersion=1.0.1ï¿½
 
 //Create docker images (Docker compose is needed "docker compose version"):
-docker compose -f docker-compose.test.yml build --parallel 
+docker compose -f docker-compose.test.yml build --parallelï¿½
 
 //Push docker images:
 docker compose -f docker-compose.test.yml 
 
-//push Create / apply kubernetes services:
+//pushï¿½Create / apply kubernetes services:
 cd k8s-testk apply -f easy4-am-deployment.yaml
 
 k apply -f easy4-cable-deployment.yaml
@@ -310,7 +309,7 @@ k apply -f easy4-log-deployment.yaml
 k apply -f easy4-osf-deployment.yaml
 k apply -f easy4-otelo-deployment.yaml
 k apply -f easy4-storage-deployment.yaml
-k apply -f easy4-store-deployment.yaml  
+k apply -f easy4-store-deployment.yamlï¿½ï¿½
 
 //Set images:
 k set image statefulset/easy4-am easy4-am=lightds.azurecr.io/easy4-am:latest --record
@@ -321,33 +320,33 @@ k set image statefulset/easy4-log easy4-log=lightds.azurecr.io/easy4-log:latest 
 ...
 
 ++++++++++++++++++++++++++++++++++++++++++single image++++++++++++++++++++++++++++++++++++++++++++++
-Build na 1 microservice + push v docker + update kubernetes image 
-k config set-context k8s-test # !!! carefull u should be not on Prod 
+Build na 1 microservice + push v docker + update kubernetes imageï¿½
+k config set-context k8s-test # !!! carefull u should be not on Prodï¿½
 docker login lightds.azurecr.io 
-# if u never logged in  before: lightds /////// GDF9QoJxRqCCWQPs1ncMMi+7us4ZxjG3 
+# if u never logged inï¿½ before: lightds /////// GDF9QoJxRqCCWQPs1ncMMi+7us4ZxjG3ï¿½
 
-cd D:\AzureDevOps\Easy4\Api\Source\Server 
+cd D:\AzureDevOps\Easy4\Api\Source\Serverï¿½
 cd Web\Brands\Otelo\Light.Easy.Web.Otelo # it has Dockerfile inside
-dotnet build -c Release # build source code 
+dotnet build -c Release # build source codeï¿½
 docker build -t lightds.azurecr.io/easy4-otelo:latest . # build docker image / container
-docker push lightds.azurecr.io/easy4-otelo:latest # upload to docker container registry 
-k set image statefulset/easy4-otelo easy4-otelo=lightds.azurecr.io/easy4-otelo:latest --record # notify kubernetes to use our new uploaded image 
+docker push lightds.azurecr.io/easy4-otelo:latest # upload to docker container registryï¿½
+k set image statefulset/easy4-otelo easy4-otelo=lightds.azurecr.io/easy4-otelo:latest --record # notify kubernetes to use our new uploaded imageï¿½
 k delete po -l app=easy4-otelo # restart pods with label otelo -> the pod to take changes
 
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++
-cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api 
-dotnet build -c Release # build source code 
+cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Apiï¿½
+dotnet build -c Release # build source codeï¿½
 
-k config use-context k8s-prod 
-docker login lightdsprod.azurecr.io # <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS  
+k config use-context k8s-prodï¿½
+docker login lightdsprod.azurecr.io # <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYSï¿½ï¿½
 (lightdsprod/gNPRCnf=QaG918tb1E0jExtCfQb1FpFA)
 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest .
 ### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
-docker push lightdsprod.azurecr.io/easy4-am:latest # upload to docker container registry 
+docker push lightdsprod.azurecr.io/easy4-am:latest # upload to docker container registryï¿½
 
-k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record # notify kubernetes to use our new uploaded image 
+k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record # notify kubernetes to use our new uploaded imageï¿½
 k delete po -l app=easy4-am # restart pods with label am-> the pod to take change
 
 k logs -f easy4-am-0
@@ -364,8 +363,8 @@ k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
 // The directory of the file needs to be the ones in ur PC where the file was donwloaded or saved manually
 
 [1:49 PM] Krastan Petrov
-k config use-context k8s-test 
-k apply -f C:\Users\vladislavg\Downloads\easy4-sso-config-INT.yaml 
+k config use-context k8s-testï¿½
+k apply -f C:\Users\vladislavg\Downloads\easy4-sso-config-INT.yamlï¿½
 k delete po easy4-sso-0
 
 [1:52 PM] Krastan Petrov

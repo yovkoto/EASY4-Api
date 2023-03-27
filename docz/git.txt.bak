@@ -133,7 +133,6 @@ kubectl create secret generic easy4-test-secrets
 --from-literal=OSF_IB_URL=https://devproxy-int-osf.tradelight.net/osfinstalledbase/v3
 --from-literal=OSF_IB_AUTH="Bearer "
 --from-literal=OSF_IB_APIKEY=jceyWANN0Rltj3IS6REeBF5pngKbCMbb
---from-literal=ELASTIC_PASSWORD=!!As23456
 --from-literal=TENANT_ID=47268b01-9439-4202-a7c9-7978674507ec
 --from-literal=APP_ID=94a82307-893d-4464-93d5-6d6734c92c1b
 --from-literal=APP_SECRET=I.yi9KVOLm.b78CE22.aEH0SE3iM4~kxCs
