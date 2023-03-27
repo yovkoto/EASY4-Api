@@ -12,7 +12,7 @@
     {
         public IEnumerable<UserSimpleDTO> Users { get; set; }
 
-        public IEnumerable<ListBase<Guid>> Roles { get; set; }
+        public IEnumerable<ListBase<string>> Roles { get; set; }
 
         public IEnumerable<ListBase<string>> Regions { get; set; }
 

@@ -168,8 +168,11 @@ end;
 ** --   ----------	-------	------------------------------------
 **  1   2023-01-16  sm      v1
 **  2   2023-01-23  sm      dynamic sort
+**  3   2023-01-25  sm      pagination fixed 10/11
+**  3   2023-01-26  sm      fix ordering
 *******************************************************************************/
 ALTER PROCEDURE [am].[sp_userFilter]
+	@user		varchar(100),
 	@needle		varchar(100),
 	@status		int			,
 	@type		int			,
@@ -184,7 +187,7 @@ BEGIN
 			debug
 
 			declare @i int 
-			exec am.sp_userFilter null, 1, 0, 'username desc', 0, 12, @i out 
+			exec am.sp_userFilter null, 0, 0, 'username desc', 0, 10, @i out 
 			print @i
 		*/
 		--;WITH t as 
@@ -194,7 +197,7 @@ BEGIN
 		--select * from #t;
 
         set @sql = 'select 
-			ROW_NUMBER() over(order by u.username) as p ,
+			ROW_NUMBER() over(order by getdate()) as p ,
 			u.id		,
 			u.username	,
 			a.StatusCode
@@ -208,8 +211,10 @@ BEGIN
     		' + (case when isnull(@needle, '') <> '' then ' AND	u.username like ''%' + @needle + '%'' ' else '' end) + '
     		' + (case when isnull(@status, 0) > 0 then ' AND u.statusid = ' + convert(varchar, @status) else '' end ) + '
 			' + (case when isnull(@type, 0) > 0 then ' AND u.typeid = ' + convert(varchar, @type) else '' end ) + '
-		order by ' + @sort;
-		print @sql
+			' + (case when isnull(@sort, '') <> '' then ' order by ' + @sort else '' end);
+
+	--print '[' + convert(varchar, @start) + '][' + convert(varchar, @pageSize) + ']' 
+	--print @sql
 
 	insert @t exec(@sql);
 
@@ -218,11 +223,13 @@ BEGIN
 	SELECT @all = count(*) from @t;
 
     SELECT 
-		id, username, statuscode
+		id, username, statusCode
 	FROM @t 
-	WHERE p between @start AND (@start + @pageSize);
+	WHERE p between @start AND (@start + (@pageSize - (case when @start = 0 then 0 else 1 end) ));
 END
 GO
+
+
 
 
 /*****************************************************************************
@@ -235,8 +242,11 @@ GO
 ** PR   Date	    Author	Description	
 ** --   ----------	-------	------------------------------------
 **  1   2023-01-17  sm      v1
+**  2   2023-02-05  sm      hierarchy added
+**  3   2023-02-21  sm      user account filter
 *******************************************************************************/
 ALTER PROCEDURE [am].[sp_accountFilter]
+	@user		varchar(100),
 	@needle		varchar(100),
 	@status		varchar(2)		= null	,
 	@region		varchar(100)	= null	,	
@@ -245,26 +255,74 @@ ALTER PROCEDURE [am].[sp_accountFilter]
 	@all		int				= 0 output
 AS
 BEGIN
+		/*
+			declare @i int 
+			exec am.sp_accountfilter 'sm', '99', null, null, 0, 10, @i out
+			print @i
+		*/
 		--;WITH t as 
+
+		declare @t table (id int);
+
+		-- append by admin
+		insert into @t(id)
+		select a.id
+		from am.Account a
+		inner join am.UserAccountFilter f on f.AccountFilterTypeId = 4
+		inner join am.[User] u on u.id = f.userid
+		where 
+			1 = 1 
+			and f.AccountFilterTypeId = 4
+			and u.Username = @user;
+
+		-- append by controllerid
+		insert into @t(id)
+		select a.id
+		from am.Account a
+		inner join am.UserAccountFilter f on f.FilterValue = a.ControllerId
+		inner join am.[User] u on u.id = f.userid
+		left outer join @t t on t.id = a.Id
+		where 
+			1 = 1 
+			and t.id is null
+			and f.AccountFilterTypeId = 1
+			and u.Username = @user;
+
+		-- append by region
+		insert into @t(id)
+		select a.id
+		from am.Account a
+		inner join am.UserAccountFilter f on f.FilterValue = a.RegionId
+		inner join am.[User] u on u.id = f.userid
+		left outer join @t t on t.id = a.Id
+		where 
+			1 = 1 
+			and t.id is null
+			and f.AccountFilterTypeId = 3
+			and u.Username = @user;
 
         select 
 			ROW_NUMBER() over(order by a.void) as p ,
-			a.void,
-			a.id
+			a.void	,
+			a.id	,
+			h.voidl1,
+			h.voidl2
 		into #t
 		from am.[account] a
+		inner join @t						t	on t.id = a.Id
 		inner join type.AccountStatusType	ast on ast.id = a.statusCode
 		inner join type.AccountRegionType	art	on art.id = a.regionId
-		left outer join am.account			a2	on a2.void = a.parentId
-		left outer join am.account			a1	on a1.void = a2.parentId
+		inner join am.VAccountHierarchy		h	on h.void = a.void
+		left outer join am.account			a2	on a2.void= a.parentId
+		left outer join am.account			a1	on a1.void= a2.parentId
 		where 
     			1 = 1 
     		and a.void like '%' + isnull(@needle, '') + '%'
     		and 1 =
     		(
     			case 
-    				when @status is null			then 1	-- all
-    				when @status = a.statusCode		then 1	-- single
+    				when @status is null or @status = '0'	then 1	-- all
+    				when @status = a.statusCode				then 1	-- single
     				else 0									-- reject
     			end
     		)
@@ -279,13 +337,13 @@ BEGIN
 		order by void;
 
     SELECT 
-		id, void
+		id, void, voidl1, voidl2
 	FROM #t 
 	WHERE p between @start AND (@start + @pageSize);
 
 	SELECT @all = count(*) from #t;
 END
-go
+GO
 
 
 /*****************************************************************************

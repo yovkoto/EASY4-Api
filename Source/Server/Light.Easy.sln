@@ -151,6 +151,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF
 		update_20220427085210.sql = update_20220427085210.sql
 		update_20220505072657.sql = update_20220505072657.sql
 		Data\Scripts\е4.am.transferr.sql = Data\Scripts\е4.am.transferr.sql
+		Data\Scripts\е4.shop.transferr.sql = Data\Scripts\е4.shop.transferr.sql
 	EndProjectSection
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Data", "Data\Light.Easy.Data\Light.Easy.Data.csproj", "{DE232F5E-CBD4-4CC0-8CC6-34280DD54483}"
@@ -298,9 +299,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Cron.BusinessLog
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DigitalSigner", "DigitalSigner", "{6A6E2986-4958-41A0-A73F-2A6968330820}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.DigitalSigner.Api", "Web\DigitalSigner\Light.Easy.DigitalSigner.Api\Light.Easy.DigitalSigner.Api.csproj", "{075D5D07-F87F-4163-9E5C-8AA67B1E660B}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.Api", "Web\DigitalSigner\Light.Easy.DigitalSigner.Api\Light.Easy.DigitalSigner.Api.csproj", "{075D5D07-F87F-4163-9E5C-8AA67B1E660B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.DigitalSigner.Domain", "Web\DigitalSigner\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj", "{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.DigitalSigner.Domain", "Web\DigitalSigner\Light.Easy.DigitalSigner.Domain\Light.Easy.DigitalSigner.Domain.csproj", "{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.DigitalSigner.BusinessLogic", "Web\DigitalSigner\Light.Easy.DigitalSigner.BusinessLogic\Light.Easy.DigitalSigner.BusinessLogic.csproj", "{B42C7CBE-3284-4627-954D-CE3AA1D4C552}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.DigitalSigner.BusinessLogic.Abstractions", "Web\DigitalSigner\Light.Easy.DigitalSigner.BusinessLogic.Abstractions\Light.Easy.DigitalSigner.BusinessLogic.Abstractions.csproj", "{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -736,6 +741,14 @@ Global
 		{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B42C7CBE-3284-4627-954D-CE3AA1D4C552}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B42C7CBE-3284-4627-954D-CE3AA1D4C552}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B42C7CBE-3284-4627-954D-CE3AA1D4C552}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B42C7CBE-3284-4627-954D-CE3AA1D4C552}.Release|Any CPU.Build.0 = Release|Any CPU
+		{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -862,6 +875,8 @@ Global
 		{6A6E2986-4958-41A0-A73F-2A6968330820} = {348F8AD9-435C-45EB-9635-B992DACF32D6}
 		{075D5D07-F87F-4163-9E5C-8AA67B1E660B} = {6A6E2986-4958-41A0-A73F-2A6968330820}
 		{FD821DBA-8334-4ABB-9DEB-800CAB4CBB1D} = {6A6E2986-4958-41A0-A73F-2A6968330820}
+		{B42C7CBE-3284-4627-954D-CE3AA1D4C552} = {6A6E2986-4958-41A0-A73F-2A6968330820}
+		{09B03560-0E9A-45B0-99F6-EAE4DAC96F4D} = {6A6E2986-4958-41A0-A73F-2A6968330820}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {1AACD4C0-D7B5-4C40-B69A-DD08D2171772}
