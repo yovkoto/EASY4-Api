@@ -243,7 +243,7 @@
 
                     // mt.SetInMemorySagaRepositoryProvider();
 
-                    if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
+                    if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
                     {
                         mt.SetRedisSagaRepositoryProvider(configurator =>
                         {
@@ -455,6 +455,10 @@
 
             app.UseEndpoints(endpoints =>
             {
+                endpoints.MapControllerRoute(
+                    name: "Main",
+                    pattern: "main/auth/info",
+                    defaults: new { controller = "Main", action = "AuthorizationInfo" });
                 endpoints.MapControllers();
                 endpoints.MapHealthChecks("/health").WithMetadata(new AllowAnonymousAttribute());
             });

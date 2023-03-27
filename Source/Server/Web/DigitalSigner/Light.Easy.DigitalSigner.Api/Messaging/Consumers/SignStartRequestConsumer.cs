@@ -19,7 +19,7 @@
         public async Task Consume(ConsumeContext<SignStartRequest> context)
         {
             var response = await this.signerService.SendSignRequest(context.Message);
-            await context.RespondAsync(new SignStartResponse()
+            await context.Publish(new SignStartResponse()
             {
                 OrderId = context.Message.OrderId,
                 ExternalOrderId = response.ExternalOrderId,
