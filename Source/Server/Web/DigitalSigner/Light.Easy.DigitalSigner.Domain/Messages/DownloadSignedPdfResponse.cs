@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.DigitalSigner.Domain.Messages
 {
+    using System;
+
     public class DownloadSignedPdfResponse
     {
         public string Ref { get; set; }

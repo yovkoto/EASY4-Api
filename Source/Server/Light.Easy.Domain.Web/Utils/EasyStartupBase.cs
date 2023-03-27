@@ -243,19 +243,29 @@
 
                     // mt.SetInMemorySagaRepositoryProvider();
 
-                    mt.SetRedisSagaRepositoryProvider(configurator =>
+                    if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
                     {
-                        configurator.ConcurrencyMode = MassTransit.RedisIntegration.ConcurrencyMode.Pessimistic;
-                        configurator.Expiry = new TimeSpan(24, 0, 0);
-                        configurator.DatabaseConfiguration(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
+                        mt.SetRedisSagaRepositoryProvider(configurator =>
+                        {
+                            configurator.ConcurrencyMode = MassTransit.RedisIntegration.ConcurrencyMode.Pessimistic;
+                            configurator.Expiry = new TimeSpan(24, 0, 0);
+                            configurator.DatabaseConfiguration(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
 
-                        // Below code is not working and when used with saga state machines messages are not acked...
-                        //configurator.ConnectionFactory((svc) =>
-                        //{
-                        //    var s = svc.GetRequiredService<StackExchange.Redis.ConnectionMultiplexer>();
-                        //    return s;
-                        //});
-                    });
+                            // Below code is not working and when used with saga state machines messages are not acked...
+                            //configurator.ConnectionFactory((svc) =>
+                            //{
+                            //    var s = svc.GetRequiredService<StackExchange.Redis.ConnectionMultiplexer>();
+                            //    return s;
+                            //});
+                        });
+                    }
+                    else if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
+                    {
+                        mt.SetMongoDbSagaRepositoryProvider(r =>
+                        {
+                            r.Connection = ContainerContext.Current.Configuration.Global.Bus.Repository.Url;
+                        });
+                    }
 
                     IMessageDataRepository messageDataRepository = null;
 

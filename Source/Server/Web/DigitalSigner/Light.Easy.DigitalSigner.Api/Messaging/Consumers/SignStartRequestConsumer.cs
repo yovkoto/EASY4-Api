@@ -21,9 +21,9 @@
             var response = await this.signerService.SendSignRequest(context.Message);
             await context.RespondAsync(new SignStartResponse()
             {
+                OrderId = context.Message.OrderId,
                 ExternalOrderId = response.ExternalOrderId,
                 QrCode = this.qrCodeService.GetQrCodeBase64(response.ExternalOrderId),
-                Ref = response.Ref,
                 Status = 0
             });
         }

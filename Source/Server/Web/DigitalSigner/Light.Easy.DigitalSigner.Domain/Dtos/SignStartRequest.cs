@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.DigitalSigner.Domain.Dtos
 {
+    using System;
+
     public class SignStartRequest
     {
         public string OrderId { get; set; }
-        public string Ref { get; set; }
         public string Email { get; set; }
         public string Gender { get; set; }
         public string Firstname { get; set; }
