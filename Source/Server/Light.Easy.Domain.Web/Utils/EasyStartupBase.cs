@@ -445,6 +445,10 @@
 
             app.UseEndpoints(endpoints =>
             {
+                endpoints.MapControllerRoute(
+                    name: "Main",
+                    pattern: "main/auth/info",
+                    defaults: new { controller = "Main", action = "AuthorizationInfo" });
                 endpoints.MapControllers();
                 endpoints.MapHealthChecks("/health").WithMetadata(new AllowAnonymousAttribute());
             });
