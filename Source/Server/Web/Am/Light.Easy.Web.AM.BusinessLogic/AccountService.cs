@@ -199,7 +199,7 @@
             model.Accounts.ToList()
                 .ForEach(x =>
                 {
-                    var a = model.TempSet.Where(x => x.Void == x.Void).FirstOrDefault();
+                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
 
                     if (a != null)
                     {
