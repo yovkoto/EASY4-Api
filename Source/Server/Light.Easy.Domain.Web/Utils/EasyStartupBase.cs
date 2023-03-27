@@ -243,7 +243,7 @@
 
                     // mt.SetInMemorySagaRepositoryProvider();
 
-                    if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
+                    if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
                     {
                         mt.SetRedisSagaRepositoryProvider(configurator =>
                         {
