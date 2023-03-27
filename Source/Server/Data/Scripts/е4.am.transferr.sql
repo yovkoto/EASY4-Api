@@ -1,34 +1,46 @@
 /*
-update [easy4int].[easy4_test].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
+update [easy4prod].[easy4_prod].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
 
-delete from [easy4int].[easy4_test].am.AccountEposConfig
+delete from [easy4prod].[easy4_prod].am.AccountEposConfig
 
-select * from [easy4int].[easy4_test].am.role
-insert into [easy4int].[easy4_test].am.[role]
+select * from [easy4prod].[easy4_prod].am.role
+insert into [easy4prod].[easy4_prod].am.[role]
 select * from [easy4prod].[easy4_prod].am.[role]
 
+select r.name, u.*
+from am.[user] u
+inner join am.membership m on m.userid = u.id
+inner join am.role r on r.id = m.roleid 
+where 
+	r.name like '%temo%'
+
+create schema temp;
+
+select * into temp.[user] from am.[user];
+select * into temp.[role] from am.[role];
+select * into temp.[membership] from am.[membership];
 */
 
 if 1 = 0
 begin 
 	if 1 = 0 
 	begin 
-		delete from  [easy4int].[easy4_test].am.membership;
-		delete from  [easy4int].[easy4_test].am.[role];
-		delete from  [easy4int].[easy4_test].am.[UserSubstitution];
-		delete from  [easy4int].[easy4_test].am.[user];
-		delete from  [easy4int].[easy4_test].am.AccountProperties;
-		delete from  [easy4int].[easy4_test].am.AccountEposConfig;
-		delete from  [easy4int].[easy4_test].am.account;
+		delete from  [easy4prod].[easy4_prod].am.membership;
+		delete from  [easy4prod].[easy4_prod].am.[role];
+		delete from  [easy4prod].[easy4_prod].am.[UserSubstitution];
+		delete from  [easy4prod].[easy4_prod].am.[user];
+		delete from  [easy4prod].[easy4_prod].am.AccountProperties;
+		delete from  [easy4prod].[easy4_prod].am.AccountEposConfig;
+		delete from  [easy4prod].[easy4_prod].am.account;
 	end;
 
-	--select * from [easy4int].[easy4_test].am.account;
-	--select * from [easy4int].[easy4_test].type.accounttype
+	--select * from [easy4prod].[easy4_prod].am.account;
 	--select * from [easy4prod].[easy4_prod].type.accounttype
-	--insert into [easy4int].[easy4_test].type.accounttype(name) values('b')
+	--select * from [easy4prod].[easy4_prod].type.accounttype
+	--insert into [easy4prod].[easy4_prod].type.accounttype(name) values('b')
 	--select distinct dealer_type from otelo_Raw..accounts;
 
-	insert into [easy4int].[easy4_test].am.account
+	insert into [easy4prod].[easy4_prod].am.account
 	(
 		Id, AccountTypeId,
 		StatusCode, Name, zip, city, 
@@ -73,28 +85,29 @@ begin
 		a.Controller_id, a.KA_Controller_id, a.KAMName, a.VLName, a.VBName
 	from otelo_Raw..accounts a 
 	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
-	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
+	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id
+	;
 
-	insert into [easy4int].[easy4_test].am.AccountProperties
+	insert into [easy4prod].[easy4_prod].am.AccountProperties
 	(
 		id, created,
 
 		bookvodafone, bookotelo, bookcable, bookdsl, booktivano, 
-		bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware
+		bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware,
+		DigitalSignAllowed
 	)
 	select 
 		a.internal_id, getdate(),
 		isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
-		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
+		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0),
+		isnull(a.ds_allowed,0)
 	from otelo_Raw..accounts a 
 	where	
 			1 = 1
-		and a.internal_id in (select id from [easy4int].[easy4_test].am.account) -- filter 888888er acounts
-	--inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
-	--inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id
+		and a.internal_id in (select id from [easy4prod].[easy4_prod].am.account)
 	;
 
-	insert into [easy4int].[easy4_test].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
+	insert into [easy4prod].[easy4_prod].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
 	select 
 		internal_id, 
 		JSON_VALUE(a.model, '$.tel.cc')	,
@@ -107,9 +120,10 @@ begin
 		null
 	from otelo_Raw..accounts a 
 	where isnull(a.model, '') != '' and not a.model like '%"zip":null%'
-	and a.internal_id in (select id from [easy4int].[easy4_test].am.Account); 
-
-	insert into [easy4int].[easy4_test].am.[user]
+	and a.internal_id in (select id from [easy4prod].[easy4_prod].am.Account)
+	; 
+	
+	insert into [easy4prod].[easy4_prod].am.[user]
 	(
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
@@ -133,15 +147,16 @@ begin
 		and not email like 'Gelö%'
 	;
 
-	insert into [easy4int].[easy4_test].am.[role]
+	insert into [easy4prod].[easy4_prod].am.[role]
 	(
 		Id, Name, Description, IsSelectable, IsVisible, Label
 	)
 	select 
 		Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label 
-	from otelo_sso..role;
+	from otelo_sso..role
+	;
 
-	insert into [easy4int].[easy4_test].am.[membership]
+	insert into [easy4prod].[easy4_prod].am.[membership]
 	(
 		userid, roleid
 	)
@@ -150,7 +165,8 @@ begin
 	from otelo_sso..[user] u 
 	inner join otelo_sso..[user_membership] m on m.user_id = u.id
 	where 
-		u.username collate database_default  in (select username from [easy4int].[easy4_test].am.[user]);
+		u.username collate database_default  in (select username from [easy4prod].[easy4_prod].am.[user])
+	;
 
 end;
 
@@ -164,7 +180,7 @@ begin
 		pp.name = p.name 
 	--select p.name, pp.name
 	from otelo_sso..position p 
-	inner join [easy4int].[easy4_test].[type].[UserPositionType] pp on pp.id = p.l_id ;
+	inner join [easy4prod].[easy4_prod].[type].[UserPositionType] pp on pp.id = p.l_id ;
 end;
 
 
@@ -242,6 +258,12 @@ GO
 
 if 1 = 0 
 begin
+	drop table am.accountproperties;
+	drop table am.accounteposconfig;
+	drop table am.AccessToken;
+	drop table am.AccessIp;
+	drop table am.account;
+
 	drop view am.VAccountHierarchy;
 	drop view am.VAccountBooking;
 
@@ -473,7 +495,7 @@ BEGIN
 END
 GO
 
-drop proc [am].[sp_userFilter];
+
 /*****************************************************************************
 ** Desc: This proz will filter users according to given ctiteria
 ** Auth: sm
@@ -546,7 +568,7 @@ BEGIN
 END
 GO
 
-drop proc [shop].[sp_orderFilter];
+
 /*****************************************************************************
 ** Desc: This proz will filter orders according to given ctiteria
 ** Auth: sm
@@ -559,7 +581,8 @@ drop proc [shop].[sp_orderFilter];
 **  1   2023-02-08  sm      v1
 *******************************************************************************/
 CREATE PROCEDURE [shop].[sp_orderFilter]
-	@needle		varchar(100),
+	@user		varchar(100)			,
+	@needle		varchar(100)			,
 	@status		varchar(2)		= null	,
     @start		int				= 0		,
     @pageSize	int				= 10	,
@@ -575,11 +598,12 @@ BEGIN
 
         select 
 			ROW_NUMBER() over(order by a.id) as p ,
-			a.id	,
-			o.id	
+			a.id	as void	,
+			o.id			
 		into #t
 		from shop.[Order] o 
-		inner join am.[account] a on a.id = o.Void
+		inner join am.[account]			a	on	a.id = o.Void
+		
 		where 
     			1 = 1 
     		and a.id like '%' + isnull(@needle, '') + '%'
@@ -599,15 +623,15 @@ BEGIN
 		set @end = @end - 1
 
     SELECT 
-		id, void 
-	FROM #t 
-	WHERE p between @start AND (@end);
+		t.id, t.void , cast(sum(isnull(op.amount, 0)) as int) as productsCount
+	FROM #t as t 
+	inner join shop.OrderProduct	op	on	op.orderid = t.id
+	WHERE p between @start AND (@end)
+	GROUP BY t.id, t.void;
 
 	SELECT @all = count(*) from #t;
 END
 GO
-
-
 
 
 /*
@@ -663,13 +687,13 @@ begin
 
 		ALTER TABLE [am].[AccessToken]  WITH CHECK ADD  CONSTRAINT [FK_AccessToken_ApplicationType_ApplicationId] FOREIGN KEY([ApplicationId])
 		REFERENCES [am].[ApplicationType] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[AccessToken] CHECK CONSTRAINT [FK_AccessToken_ApplicationType_ApplicationId];
 
 		ALTER TABLE [am].[AccessToken]  WITH CHECK ADD  CONSTRAINT [FK_AccessToken_User_UserId] FOREIGN KEY([UserId])
 		REFERENCES [am].[User] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[AccessToken] CHECK CONSTRAINT [FK_AccessToken_User_UserId];
 	end
@@ -678,7 +702,7 @@ begin
 	begin
 		CREATE TABLE [am].[Account](
 			[Id] [nvarchar](16) NOT NULL,
-			[StatusCode] [nvarchar](2) NULL,
+			[StatusCode] [nvarchar](31) NULL,
 			[Name] [nvarchar](128) NULL,
 			[Zip] [nvarchar](max) NULL,
 			[City] [nvarchar](max) NULL,
@@ -730,7 +754,7 @@ begin
 
 		ALTER TABLE [am].[Account]  WITH CHECK ADD  CONSTRAINT [FK_Account_AccountType_AccountTypeId] FOREIGN KEY([AccountTypeId])
 		REFERENCES [type].[AccountType] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[Account] CHECK CONSTRAINT [FK_Account_AccountType_AccountTypeId];
 	end
@@ -755,7 +779,7 @@ begin
 
 		ALTER TABLE [am].[AccountEposConfig]  WITH CHECK ADD  CONSTRAINT [FK_AccountEposConfig_Account_Id] FOREIGN KEY([Id])
 		REFERENCES [am].[Account] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[AccountEposConfig] CHECK CONSTRAINT [FK_AccountEposConfig_Account_Id];
 	end
@@ -825,7 +849,7 @@ begin
 
 		ALTER TABLE [am].[AccountProperties]  WITH CHECK ADD  CONSTRAINT [FK_AccountProperties_Account_Id] FOREIGN KEY([Id])
 		REFERENCES [am].[Account] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[AccountProperties] CHECK CONSTRAINT [FK_AccountProperties_Account_Id];
 	end
@@ -874,25 +898,25 @@ begin
 
 		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_SalutationType_SalutationId] FOREIGN KEY([SalutationId])
 		REFERENCES [type].[SalutationType] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_SalutationType_SalutationId];
 
 		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_UserPositionType_PositionId] FOREIGN KEY([PositionId])
 		REFERENCES [type].[UserPositionType] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_UserPositionType_PositionId];
 
 		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_UserStatusType_StatusId] FOREIGN KEY([StatusId])
 		REFERENCES [type].[UserStatusType] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_UserStatusType_StatusId];
 
 		ALTER TABLE [am].[User]  WITH CHECK ADD  CONSTRAINT [FK_User_UserType_TypeId] FOREIGN KEY([TypeId])
 		REFERENCES [type].[UserType] ([Id])
-		ON DELETE CASCADE;
+		;--ON DELETE CASCADE;
 
 		ALTER TABLE [am].[User] CHECK CONSTRAINT [FK_User_UserType_TypeId];
 	end
