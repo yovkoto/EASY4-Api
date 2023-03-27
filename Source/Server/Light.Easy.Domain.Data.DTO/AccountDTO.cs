@@ -16,9 +16,7 @@
 
     public class AccountFit
     {
-        public int? Id { get; set; }
-
-        public string Void { get; set; }
+        public string Id { get; set; }
     }
 
     public class AccountStatusDTO : BaseModelContext<int>, IContainsError

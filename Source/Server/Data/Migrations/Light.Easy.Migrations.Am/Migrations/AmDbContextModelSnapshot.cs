@@ -46,8 +46,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<int>("AccountId")
-                        .HasColumnType("int");
+                    b.Property<string>("AccountId")
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<Guid>("ApplicationId")
                         .HasColumnType("uniqueidentifier");
@@ -97,10 +97,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Account", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                    b.Property<string>("Id")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
 
                     b.Property<int>("AccountTypeId")
                         .HasColumnType("int");
@@ -186,11 +185,6 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<string>("VlName")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Void")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("nvarchar(16)");
 
                     b.Property<string>("Vpkn")
                         .HasMaxLength(16)
@@ -442,7 +436,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("6ad51fca-8bd9-40e1-80f6-e5e6a0c9a7fb"),
+                            Id = new Guid("396b4775-338e-4cd5-b639-90fe685cf27c"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -853,9 +847,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                 {
                     b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
                         .WithMany("AccessIps")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("AccountId");
 
                     b.HasOne("Light.Easy.Web.Am.Domain.ApplicationType", "Application")
                         .WithMany("AccessIps")
@@ -923,7 +915,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
                         .WithOne("Epos")
                         .HasForeignKey("Light.Easy.Web.Am.Domain.AccountEposConfig", "Id")
-                        .HasPrincipalKey("Light.Easy.Web.Am.Domain.Account", "Void")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -935,7 +926,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasOne("Light.Easy.Web.Am.Domain.Account", "Account")
                         .WithOne("Properties")
                         .HasForeignKey("Light.Easy.Web.Am.Domain.AccountProperties", "Id")
-                        .HasPrincipalKey("Light.Easy.Web.Am.Domain.Account", "Void")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -3,6 +3,7 @@
     using Automatonymous;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
+    using MassTransit;
     using MassTransit.Saga;
     using System;
     using System.Net.Http;
@@ -12,8 +13,8 @@
     {
         public int Version { get; set; }
         public Guid CorrelationId { get; set; }
+        public string OrderId { get; set; }
         public int CurrentState { get; set; }
-        public string Ref { get; set; }
         public string CallbackPostUrl { get; set; }
         public Uri ResponseAddress { get; set; }
         public Guid? RequestId { get; set; }
@@ -26,27 +27,31 @@
         {
             InstanceState(x => x.CurrentState, WaitForSigning, Signed);
 
-            Event(() => SignStartRequest, x => x.CorrelateBy(c => c.Ref, c => c.Message.OrderId));
-            Event(() => SignStartResponse, x => x.CorrelateBy(c => c.Ref, c => c.Message.Ref));
+            Event(() => SignStartRequestEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId).SelectId(x => NewId.NextGuid()));
 
-            Event(() => SignCallbackEvent, x => x.CorrelateBy(c => c.Ref, c => c.Message.Ref));
+            Event(() => SignStartResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId));
 
-            Event(() => DownloadSignedPdfResponseEvent, x => x.CorrelateBy(c => c.Ref, c => c.Message.Ref));
+            Event(() => SignCallbackEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
+
+            Event(() => DownloadSignedPdfResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
 
             Initially(
-              When(SignStartRequest).Then(x =>
+              When(SignStartRequestEvent).Then(x =>
               {
-                  x.Instance.Ref = x.Data.OrderId;
                   x.Instance.CallbackPostUrl = x.Data.Callback;
+              }),
+              When(SignStartResponseEvent).Then(x =>
+              {
+                  x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
               }).TransitionTo(WaitForSigning));
 
             During(WaitForSigning,
                 When(SignCallbackEvent)
                 .Then(x =>
                 {
-                    x.Instance.ExternalOrderId = x.Data.ExternalOderId;
+                    Console.WriteLine("Sign callback event");
                 })
-                 .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { ExternalOderId = x.Data.ExternalOderId, Ref = x.Instance.Ref })
+                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { ExternalOderId = x.Data.ExternalOderId })
                 .TransitionTo(Signed));
 
             During(Signed,
@@ -56,7 +61,7 @@
                     // var signedPdf = await this.signerService.DownloadSignedBase64Pdf(x.Instance.ExternalOrderId);
                     using (var client = new HttpClient())
                     {
-                        var modelToSend = new { Pdf = x.Data.Base64PdfSigned, OrderId = x.Instance.Ref };
+                        var modelToSend = new { Pdf = x.Data.Base64PdfSigned, OrderId = x.Instance.OrderId };
                         var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
                         HttpResponseMessage response = await client.PostAsync(x.Instance.CallbackPostUrl, content);
                     }
@@ -69,9 +74,9 @@
         public State WaitForSigning { get; private set; }
         public State Signed { get; private set; }
 
-        public Event<SignStartRequest> SignStartRequest { get; private set; }
-        public Event<SignStartResponse> SignStartResponse { get; private set; }
+        public Event<SignStartRequest> SignStartRequestEvent { get; private set; }
+        public Event<SignStartResponse> SignStartResponseEvent { get; private set; }
         public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
-        public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; set; }
+        public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
     }
 }

@@ -5,13 +5,13 @@ using System.Text;
 
 namespace Light.Easy.Web.Am.Domain
 {
-    public class Account : BaseEntityAddressChangedCreated<int>
+    public class Account : BaseEntityAddressChangedCreated<string>
     {
         public int Level { get; set; }
 
         public string ParentId { get; set; }
 
-        public string Void { get; set; }
+        //public string Void { get; set; }
 
         public string Name { get; set; }
 

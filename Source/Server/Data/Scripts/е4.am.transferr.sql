@@ -1,35 +1,46 @@
 /*
-update [easy4prod].[easy4_prod].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
+update [easy4int].[easy4_test].am.[user] set password = 'sha1:1000:zU2WfxtREPtoF2NWSHHPVEdWdokR/uO1:YiAi/ioHLPXNlF0YrC9o2H1JEzF6TCsn' where username = '99999999-004';
 
-delete from [easy4prod].[easy4_prod].am.AccountEposConfig
+delete from [easy4int].[easy4_test].am.AccountEposConfig
+
+select * from [easy4int].[easy4_test].am.role
+insert into [easy4int].[easy4_test].am.[role]
+select * from [easy4prod].[easy4_prod].am.[role]
+
 */
 
 if 1 = 0
 begin 
 	if 1 = 0 
 	begin 
-		delete from  [easy4prod].[easy4_prod].am.membership;
-		delete from  [easy4prod].[easy4_prod].am.[role];
-		delete from  [easy4prod].[easy4_prod].am.[user];
-		delete from  [easy4prod].[easy4_prod].am.AccountProperties;
-		delete from  [easy4prod].[easy4_prod].am.AccountEposConfig;
-		delete from  [easy4prod].[easy4_prod].am.account;
+		delete from  [easy4int].[easy4_test].am.membership;
+		delete from  [easy4int].[easy4_test].am.[role];
+		delete from  [easy4int].[easy4_test].am.[UserSubstitution];
+		delete from  [easy4int].[easy4_test].am.[user];
+		delete from  [easy4int].[easy4_test].am.AccountProperties;
+		delete from  [easy4int].[easy4_test].am.AccountEposConfig;
+		delete from  [easy4int].[easy4_test].am.account;
 	end;
-	--select * from [easy4prod].[easy4_prod].am.account;
+
+	--select * from [easy4int].[easy4_test].am.account;
+	--select * from [easy4int].[easy4_test].type.accounttype
 	--select * from [easy4prod].[easy4_prod].type.accounttype
+	--insert into [easy4int].[easy4_test].type.accounttype(name) values('b')
 	--select distinct dealer_type from otelo_Raw..accounts;
-	insert into [easy4prod].[easy4_prod].am.account
+
+	insert into [easy4int].[easy4_test].am.account
 	(
-		AccountTypeId,
+		Id, AccountTypeId,
 		StatusCode, Name, zip, city, 
 		street, nr, nre, changed, created, 
 		fnvoid, latitude, longitude, parentid, rmsid, 
-		void, vpkn, level, unitysalesid, regionid, 
+		vpkn, level, unitysalesid, regionid, 
 		sfform, sftype,
 		controllerid, kamcontrollerid, kamname, vlname, vbname
 	)
 	select 
-		isnull(a.dealer_type, 0),
+		a.internal_id, isnull(a.dealer_type, 0),
+
 		case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
 		a.name,
 		a.ZIP,
@@ -51,7 +62,6 @@ begin
 		end as void_parent,
 		s.rms_id,
 
-		aa.SALES_FORCE_ID as void,
 		a.vpkn,
 		aa.SALES_FORCE_LEVEL,
 		a.unity_sales_id,
@@ -65,7 +75,7 @@ begin
 	inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 	left join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id;
 
-	insert into [easy4prod].[easy4_prod].am.AccountProperties
+	insert into [easy4int].[easy4_test].am.AccountProperties
 	(
 		id, created,
 
@@ -78,12 +88,13 @@ begin
 		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0)
 	from otelo_Raw..accounts a 
 	where	
-		1 = 1
+			1 = 1
+		and a.internal_id in (select id from [easy4int].[easy4_test].am.account) -- filter 888888er acounts
 	--inner join otelo_temp..ssis_accounts2 aa on aa.SALES_FORCE_ID = a.internal_id
 	--inner join otelo_temp..ssis_accounts_additional_structure s on s.SALES_FORCE_ID = a.internal_id
 	;
 
-	insert into [easy4prod].[easy4_prod].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
+	insert into [easy4int].[easy4_test].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
 	select 
 		internal_id, 
 		JSON_VALUE(a.model, '$.tel.cc')	,
@@ -96,9 +107,9 @@ begin
 		null
 	from otelo_Raw..accounts a 
 	where isnull(a.model, '') != '' and not a.model like '%"zip":null%'
-	and a.internal_id in (select void from [easy4prod].[easy4_prod].am.Account); 
+	and a.internal_id in (select id from [easy4int].[easy4_test].am.Account); 
 
-	insert into [easy4prod].[easy4_prod].am.[user]
+	insert into [easy4int].[easy4_test].am.[user]
 	(
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
@@ -122,7 +133,7 @@ begin
 		and not email like 'Gelö%'
 	;
 
-	insert into [easy4prod].[easy4_prod].am.[role]
+	insert into [easy4int].[easy4_test].am.[role]
 	(
 		Id, Name, Description, IsSelectable, IsVisible, Label
 	)
@@ -130,7 +141,7 @@ begin
 		Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label 
 	from otelo_sso..role;
 
-	insert into [easy4prod].[easy4_prod].am.[membership]
+	insert into [easy4int].[easy4_test].am.[membership]
 	(
 		userid, roleid
 	)
@@ -139,7 +150,7 @@ begin
 	from otelo_sso..[user] u 
 	inner join otelo_sso..[user_membership] m on m.user_id = u.id
 	where 
-		u.username collate database_default  in (select username from [easy4prod].[easy4_prod].am.[user]);
+		u.username collate database_default  in (select username from [easy4int].[easy4_test].am.[user]);
 
 end;
 
@@ -153,7 +164,7 @@ begin
 		pp.name = p.name 
 	--select p.name, pp.name
 	from otelo_sso..position p 
-	inner join [easy4prod].[easy4_prod].[type].[UserPositionType] pp on pp.id = p.l_id ;
+	inner join [easy4int].[easy4_test].[type].[UserPositionType] pp on pp.id = p.l_id ;
 end;
 
 
@@ -230,121 +241,16 @@ END
 GO
 
 
+if 1 = 0 
+begin
+	drop view am.VAccountHierarchy;
+	drop view am.VAccountBooking;
 
-
-/*****************************************************************************
-** Desc: This proz will filter accounts according to given ctiteria
-** Auth: sm
-** Date: 2023-01-17
-******************************************************************************
-** Change History
-******************************************************************************
-** PR   Date	    Author	Description	
-** --   ----------	-------	------------------------------------
-**  1   2023-01-17  sm      v1
-**  2   2023-02-05  sm      hierarchy added
-**  3   2023-02-21  sm      user account filter
-*******************************************************************************/
-ALTER PROCEDURE [am].[sp_accountFilter]
-	@user		varchar(100),
-	@needle		varchar(100),
-	@status		varchar(2)		= null	,
-	@region		varchar(100)	= null	,	
-    @start		int				= 0		,
-    @pageSize	int				= 10	,
-	@all		int				= 0 output
-AS
-BEGIN
-		/*
-			declare @i int 
-			exec am.sp_accountfilter 'sm', '99', null, null, 0, 10, @i out
-			print @i
-		*/
-		--;WITH t as 
-
-		declare @t table (id int);
-
-		-- append by admin
-		insert into @t(id)
-		select a.id
-		from am.Account a
-		inner join am.UserAccountFilter f on f.AccountFilterTypeId = 4
-		inner join am.[User] u on u.id = f.userid
-		where 
-			1 = 1 
-			and f.AccountFilterTypeId = 4
-			and u.Username = @user;
-
-		-- append by controllerid
-		insert into @t(id)
-		select a.id
-		from am.Account a
-		inner join am.UserAccountFilter f on f.FilterValue = a.ControllerId
-		inner join am.[User] u on u.id = f.userid
-		left outer join @t t on t.id = a.Id
-		where 
-			1 = 1 
-			and t.id is null
-			and f.AccountFilterTypeId = 1
-			and u.Username = @user;
-
-		-- append by region
-		insert into @t(id)
-		select a.id
-		from am.Account a
-		inner join am.UserAccountFilter f on f.FilterValue = a.RegionId
-		inner join am.[User] u on u.id = f.userid
-		left outer join @t t on t.id = a.Id
-		where 
-			1 = 1 
-			and t.id is null
-			and f.AccountFilterTypeId = 3
-			and u.Username = @user;
-
-        select 
-			ROW_NUMBER() over(order by a.void) as p ,
-			a.void	,
-			a.id	,
-			h.voidl1,
-			h.voidl2
-		into #t
-		from am.[account] a
-		inner join @t						t	on t.id = a.Id
-		inner join type.AccountStatusType	ast on ast.id = a.statusCode
-		inner join type.AccountRegionType	art	on art.id = a.regionId
-		inner join am.VAccountHierarchy		h	on h.void = a.void
-		left outer join am.account			a2	on a2.void= a.parentId
-		left outer join am.account			a1	on a1.void= a2.parentId
-		where 
-    			1 = 1 
-    		and a.void like '%' + isnull(@needle, '') + '%'
-    		and 1 =
-    		(
-    			case 
-    				when @status is null or @status = '0'	then 1	-- all
-    				when @status = a.statusCode				then 1	-- single
-    				else 0									-- reject
-    			end
-    		)
-    		and 1 =
-    		(
-    			case 
-    				when @region is null			then 1	-- all
-    				when @region = a.regionId		then 1	-- single
-    				else 0									-- reject
-    			end
-    		)
-		order by void;
-
-    SELECT 
-		id, void, voidl1, voidl2
-	FROM #t 
-	WHERE p between @start AND (@start + @pageSize);
-
-	SELECT @all = count(*) from #t;
-END
-GO
-
+	drop proc [am].[sp_accountFilter];
+	drop proc [am].[sp_userFilter];
+	drop proc [am].[sp_orderFilter];
+end
+go
 
 /*****************************************************************************
 ** Desc: Represents the account hierarchy
@@ -356,16 +262,17 @@ GO
 ** PR   Date	    Author	Description	
 ** --   ----------	-------	------------------------------------
 **  1   2023-02-03  sm      v1
+**  2   2023-03-27  sm      account.id switched
 *******************************************************************************/
-CREATE VIEW VAccountHierarchy as 
+CREATE VIEW am.VAccountHierarchy as 
 select 
-	a.void	,
+	a.id	,
 	a.level	,
-	case when a.level = 3 then aa.void	else null end as voidl2  ,
-	case when a.level = 3 then aaa.void else aa.void end as voidl1
+	case when a.level = 3 then aa.id	else null	end as voidl2  ,
+	case when a.level = 3 then aaa.id	else aa.id	end as voidl1
 from am.account a 
-left outer join am.account as aa	on	aa.void = a.parentid
-left outer join am.account as aaa	on	aaa.void= aa.parentid 
+left outer join am.account as aa	on	aa.id	= a.parentid
+left outer join am.account as aaa	on	aaa.id	= aa.parentid 
 go
 
 
@@ -380,7 +287,7 @@ go
 ** --   ----------	-------	------------------------------------
 **  1   2023-02-03  sm      v1
 *******************************************************************************/
-ALTER view [am].[VAccountBooking] as 
+CREATE view [am].[VAccountBooking] as 
 select 
 	tt.Void,
 	cast(tt.bookvodafone as bit) as bookvodafone,
@@ -450,4 +357,252 @@ from
 	) as t
 ) as tt 
 
+GO
+
+
+/*****************************************************************************
+** Desc: This proz will filter accounts according to given ctiteria
+** Auth: sm
+** Date: 2023-01-17
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-17  sm      v1
+**  2   2023-02-05  sm      hierarchy added
+**  3   2023-02-21  sm      user account filter
+**  4   2023-03-27  sm      account.id switched
+*******************************************************************************/
+CREATE PROCEDURE [am].[sp_accountFilter]
+	@user		varchar(100)			,
+	@needle		varchar(100)			,
+	@status		varchar(2)		= null	,
+	@region		varchar(100)	= null	,	
+    @start		int				= 0		,
+    @pageSize	int				= 10	,
+	@all		int				= 0 output
+AS
+BEGIN
+		/*
+			declare @i int 
+			exec am.sp_accountfilter 'sm', '99', null, null, 0, 10, @i out
+			print @i
+		*/
+		--;WITH t as 
+
+		declare @t table (id varchar(16));
+
+		-- append by admin
+		insert into @t(id)
+		select a.id
+		from am.Account a
+		inner join am.UserAccountFilter f on f.AccountFilterTypeId = 4
+		inner join am.[User] u on u.id = f.userid
+		where 
+			1 = 1 
+			and f.AccountFilterTypeId = 4
+			and u.Username = @user;
+
+		-- append by controllerid
+		insert into @t(id)
+		select a.id
+		from am.Account a
+		inner join am.UserAccountFilter f on f.FilterValue = a.ControllerId
+		inner join am.[User] u on u.id = f.userid
+		left outer join @t t on t.id = a.Id
+		where 
+			1 = 1 
+			and t.id is null
+			and f.AccountFilterTypeId = 1
+			and u.Username = @user;
+
+		-- append by region
+		insert into @t(id)
+		select a.id
+		from am.Account a
+		inner join am.UserAccountFilter f on f.FilterValue = a.RegionId
+		inner join am.[User] u on u.id = f.userid
+		left outer join @t t on t.id = a.Id
+		where 
+			1 = 1 
+			and t.id is null
+			and f.AccountFilterTypeId = 3
+			and u.Username = @user;
+
+        select 
+			ROW_NUMBER() over(order by a.id) as p	,
+			a.id									,
+			h.voidl1								,
+			h.voidl2
+		into #t
+		from am.[account] a
+		inner join @t						t	on t.id		= a.Id
+		inner join type.AccountStatusType	ast on ast.id	= a.statusCode
+		inner join type.AccountRegionType	art	on art.id	= a.regionId
+		inner join am.VAccountHierarchy		h	on h.id		= a.id
+		left outer join am.account			a2	on a2.id	= a.parentId
+		left outer join am.account			a1	on a1.id	= a2.parentId
+		where 
+    			1 = 1 
+    		and a.id like '%' + isnull(@needle, '') + '%'
+    		and 1 =
+    		(
+    			case 
+    				when @status is null or @status = '0'	then 1	-- all
+    				when @status = a.statusCode				then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+    		and 1 =
+    		(
+    			case 
+    				when @region is null			then 1	-- all
+    				when @region = a.regionId		then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+		order by a.id;
+
+    SELECT 
+		id, voidl1, voidl2
+	FROM #t 
+	WHERE p between @start AND (@start + @pageSize);
+
+	SELECT @all = count(*) from #t;
+END
+GO
+
+
+/*****************************************************************************
+** Desc: This proz will filter users according to given ctiteria
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-01-16  sm      v1
+**  2   2023-01-23  sm      dynamic sort
+**  3   2023-01-25  sm      pagination fixed 10/11
+**  3   2023-01-26  sm      fix ordering
+*******************************************************************************/
+ALTER PROCEDURE [am].[sp_userFilter]
+	@user		varchar(100),
+	@needle		varchar(100),
+	@status		int			,
+	@type		int			,
+	@sort		varchar(max),
+    @start		int = 0		,
+    @pageSize	int = 10	,
+	@all		int = 0 output
+AS
+BEGIN
+		DECLARE @sql varchar(max);
+		/*
+			debug
+
+			declare @i int 
+			exec am.sp_userFilter null, 0, 0, 'username desc', 0, 10, @i out 
+			print @i
+		*/
+		--;WITH t as 
+		declare @t table (p int, id uniqueidentifier, username varchar(255), statuscode varchar(5));
+		--select -1 as p, newid() as id, '' as username, '' as statuscode into #t;
+
+		--select * from #t;
+
+        set @sql = 'select 
+			ROW_NUMBER() over(order by getdate()) as p ,
+			u.id		,
+			u.username	,
+			a.StatusCode
+		from am.[user] u
+		inner join type.UserStatusType			ust on ust.id = u.statusid
+		inner join type.UserPositionType		upt	on upt.id = u.positionid
+		left outer join am.account				a	on a.void = u.void
+		left outer join am.[user]				man on man.id = u.ManagerId
+		where 
+    			1 = 1 
+    		' + (case when isnull(@needle, '') <> '' then ' AND	u.username like ''%' + @needle + '%'' ' else '' end) + '
+    		' + (case when isnull(@status, 0) > 0 then ' AND u.statusid = ' + convert(varchar, @status) else '' end ) + '
+			' + (case when isnull(@type, 0) > 0 then ' AND u.typeid = ' + convert(varchar, @type) else '' end ) + '
+			' + (case when isnull(@sort, '') <> '' then ' order by ' + @sort else '' end);
+
+	--print '[' + convert(varchar, @start) + '][' + convert(varchar, @pageSize) + ']' 
+	--print @sql
+
+	insert @t exec(@sql);
+
+	delete from @t where p < 0;
+
+	SELECT @all = count(*) from @t;
+
+    SELECT 
+		id, username, statusCode
+	FROM @t 
+	WHERE p between @start AND (@start + (@pageSize - (case when @start = 0 then 0 else 1 end) ));
+END
+GO
+
+
+/*****************************************************************************
+** Desc: This proz will filter orders according to given ctiteria
+** Auth: sm
+** Date: 2023-02-08
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-02-08  sm      v1
+*******************************************************************************/
+CREATE PROCEDURE [shop].[sp_orderFilter]
+	@needle		varchar(100),
+	@status		varchar(2)		= null	,
+    @start		int				= 0		,
+    @pageSize	int				= 10	,
+	@all		int				= 0 output
+AS
+BEGIN
+		/*
+			declare @i int 
+			exec shop.sp_orderFilter '99', null, 0, 10, @i out
+			print @i
+		*/
+		--;WITH t as 
+
+        select 
+			ROW_NUMBER() over(order by a.void) as p ,
+			a.void	,
+			o.id	
+		into #t
+		from shop.[Order] o 
+		inner join am.[account] a on a.Void = o.Void
+		where 
+    			1 = 1 
+    		and a.void like '%' + isnull(@needle, '') + '%'
+    		and 1 =
+    		(
+    			case 
+    				when @status is null or @status = '0'	then 1	-- all
+    				when @status = o.StatusId				then 1	-- single
+    				else 0									-- reject
+    			end
+    		)
+		order by o.Created desc;
+
+	declare @end int = @start + @pageSize
+
+	if @start > 0
+		set @end = @end - 1
+
+    SELECT 
+		id, void 
+	FROM #t 
+	WHERE p between @start AND (@end);
+
+	SELECT @all = count(*) from #t;
+END
 GO

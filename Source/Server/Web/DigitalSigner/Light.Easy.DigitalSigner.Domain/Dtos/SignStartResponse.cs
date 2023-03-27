@@ -1,11 +1,13 @@
 ﻿namespace Light.Easy.DigitalSigner.Domain.Dtos
 {
+    using System;
+
     public class SignStartResponse
     {
-        public string Ref { get; set; }
+        public Guid CorrelationId { get; set; }
+        public string OrderId { get; set; }
         public string ExternalOrderId { get; set; }
-        public object QrCode { get; set; }
-
+        public string QrCode { get; set; }
         public int Status { get; set; }
     }
 }

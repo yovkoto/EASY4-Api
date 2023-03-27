@@ -11,7 +11,7 @@
         {
             builder.ToTable(nameof(Account), AmDbContext.DefaultSchema).HasKey(x => x.Id);
 
-            builder.Property(x => x.Void).HasMaxLength(16);
+            builder.Property(x => x.Id).HasMaxLength(16);
 
             builder.Property(x => x.Vpkn).HasMaxLength(16);
 
