@@ -9,6 +9,14 @@
 
     public class AuthorizationObserver
     {
+        private const string AUTHORIZE_ATTRIBUTE_CONTENT = "authorize";
+        private const string SECURITY_ATTRIBUTE_CONTENT = "security";
+        private const string AUTH_ATTRIBUTES_PROP_NAME = "authAttributes";
+        private const string NAMED_ARGS_PROP_NAME = "namedArgs";
+        private const string CONSTRUCTOR_ARGS_PROP_NAME = "ctorArgs";
+        private const string ACTIONS_PROP_NAME = "actions";
+
+        // Get information about the authorization and security attributes of the controllers in the calling microservice
         public static JObject GetInfo()
         {
             var result = new JObject();
@@ -25,21 +33,41 @@
 
                 var attributeData = classType
                     .GetCustomAttributesData()
-                    .Where(a => a.AttributeType.Name.ToLower().Contains("authorize"));
+                    .Where(a => a.AttributeType.Name.ToLower().Contains(AUTHORIZE_ATTRIBUTE_CONTENT) ||
+                                a.AttributeType.Name.ToLower().Contains(SECURITY_ATTRIBUTE_CONTENT));
 
                 var authAttrObj = new JObject();
-
                 foreach (var attData in attributeData)
                 {
-                    var attArr = new JArray();
+                    var namedArgArr = new JArray();
                     foreach (var arg in attData.NamedArguments)
                     {
-                        attArr.Add(JToken.FromObject(new Dictionary<string, object> { { arg.MemberName, arg.TypedValue.Value } }));
+                        namedArgArr.Add(JToken.FromObject(new Dictionary<string, object> { { arg.MemberName, arg.TypedValue.Value } }));
                     }
-                    authAttrObj.Add(attData.AttributeType.Name, attArr);
+
+                    var obj = new JObject(new JProperty(NAMED_ARGS_PROP_NAME, namedArgArr));
+
+                    var ctorArgArr = new JArray();
+                    foreach (var arg in attData.ConstructorArguments)
+                    {
+                        if (arg.Value.GetType() == typeof(ReadOnlyCollection<CustomAttributeTypedArgument>))
+                        {
+                            foreach (CustomAttributeTypedArgument cataElement in
+                                (ReadOnlyCollection<CustomAttributeTypedArgument>)arg.Value)
+                            {
+                                ctorArgArr.Add(cataElement.Value.ToString());
+                            }
+                        }
+                        else
+                        {
+                            ctorArgArr.Add(arg.Value.ToString());
+                        }
+                    }
+                    obj.Add(CONSTRUCTOR_ARGS_PROP_NAME, ctorArgArr);
+                    authAttrObj.Add(attData.AttributeType.Name, obj);
                 }
 
-                classObj.Add("authAttributes", authAttrObj);
+                classObj.Add(AUTH_ATTRIBUTES_PROP_NAME, authAttrObj);
                 var actObj = new JObject();
                 var actArr = new JArray();
                 foreach (var methodData in classType.GetMethods().Where(m => m.DeclaringType == classType))
@@ -48,8 +76,8 @@
 
                     attributeData = methodData
                         .GetCustomAttributesData()
-                        .Where(a => a.AttributeType.Name.ToLower().Contains("authorize") ||
-                                a.AttributeType.Name.ToLower().Contains("security"));
+                        .Where(a => a.AttributeType.Name.ToLower().Contains(AUTHORIZE_ATTRIBUTE_CONTENT) ||
+                                a.AttributeType.Name.ToLower().Contains(SECURITY_ATTRIBUTE_CONTENT));
 
                     var attrObj = new JObject();
                     foreach (var attData in attributeData)
@@ -60,7 +88,7 @@
                             namedArgArr.Add(JToken.FromObject(new Dictionary<string, object> { { arg.MemberName, arg.TypedValue.Value } }));
                         }
 
-                        var obj = new JObject(new JProperty("namedArgs", namedArgArr));
+                        var obj = new JObject(new JProperty(NAMED_ARGS_PROP_NAME, namedArgArr));
 
                         var ctorArgArr = new JArray();
                         foreach (var arg in attData.ConstructorArguments)
@@ -72,14 +100,13 @@
                                 {
                                     ctorArgArr.Add(cataElement.Value.ToString());
                                 }
-
                             }
                             else
                             {
                                 ctorArgArr.Add(arg.Value.ToString());
                             }
                         }
-                        obj.Add("ctorArgs", ctorArgArr);
+                        obj.Add(CONSTRUCTOR_ARGS_PROP_NAME, ctorArgArr);
                         attrObj.Add(attData.AttributeType.Name, obj);
                     }
                     if (actObj.ContainsKey(methodData.Name))
@@ -89,10 +116,9 @@
                     else
                     {
                         actObj.Add(methodData.Name, new JArray(attrObj));
-
                     }
                 }
-                classObj.Add("actions", actObj);
+                classObj.Add(ACTIONS_PROP_NAME, actObj);
                 projObj.Add(classType.Name, classObj);
             }
 
