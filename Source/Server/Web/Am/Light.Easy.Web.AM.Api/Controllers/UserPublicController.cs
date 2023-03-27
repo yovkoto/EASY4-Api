@@ -24,6 +24,7 @@
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using Newtonsoft.Json;
+    using Light.Easy.Web.AM.BusinessLogic;
 
     [Route("user/pub/[action]")]
     [AllowAnonymous]
@@ -65,6 +66,14 @@
                 return u;
             },
             null, null);
+        }
+
+        [HttpGet]
+        [Route("{pw}")]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        public IActionResult GetHash(string pw)
+        {
+            return Ok(new { password = pw, hash = PasswordManager.CreateHash(pw) });
         }
     }
 }
