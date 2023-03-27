@@ -38,26 +38,14 @@
             Initially(
               When(SignStartRequestEvent).Then(x =>
               {
-                  x.Instance.OrderId = x.Data.OrderId;
                   x.Instance.CallbackPostUrl = x.Data.Callback;
-
-                  if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequest> payload))
-                  {
-                      throw new Exception("Unable to retrieve required payload for callback data.");
-                  }
-
-                  x.Instance.RequestId = payload.RequestId;
-                  x.Instance.ResponseAddress = payload.ResponseAddress;
+              }),
+              When(SignStartResponseEvent).Then(x =>
+              {
+                  x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
               }).TransitionTo(WaitForSigning));
 
             During(WaitForSigning,
-                When(SignStartResponseEvent).ThenAsync(async x =>
-                {
-                    x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
-
-                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
-                    await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
-                }),
                 When(SignCallbackEvent)
                 .Then(x =>
                 {
