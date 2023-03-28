@@ -183,6 +183,26 @@ begin
 	inner join [easy4prod].[easy4_prod].[type].[UserPositionType] pp on pp.id = p.l_id ;
 end;
 
+/*
+	check user filter
+*/
+select 
+	u.username		,
+	ft.name			,
+	ft.id			,
+	f.filtervalue
+from am.[user] u
+inner join am.useraccountfilter f on f.userid = u.id
+inner join type.[accountfiltertype] ft on ft.id = f.AccountFilterTypeId
+;
+
+declare @i int 
+exec am.sp_accountfilter 'sm', null, null, null, 0, 100000, @i out
+print @i
+
+declare @i int 
+exec am.sp_userFilter 'sm', null,  null, null, null, 0, 10, @i out
+print @i
 
 /*****************************************************************************
 ** Desc: This proz will filter users according to given ctiteria
@@ -197,41 +217,61 @@ end;
 **  2   2023-01-23  sm      dynamic sort
 **  3   2023-01-25  sm      pagination fixed 10/11
 **  3   2023-01-26  sm      fix ordering
+**  4   2023-03-28  sm      fitler with user
 *******************************************************************************/
 ALTER PROCEDURE [am].[sp_userFilter]
-	@user		varchar(100),
-	@needle		varchar(100),
-	@status		int			,
-	@type		int			,
-	@sort		varchar(max),
-    @start		int = 0		,
-    @pageSize	int = 10	,
+	@user		varchar(100)	,
+	@needle		varchar(100)	,
+	@status		int				,
+	@type		int				,
+	@sort		varchar(max)	,
+    @start		int = 0			,
+    @pageSize	int = 10		,
 	@all		int = 0 output
 AS
 BEGIN
-		DECLARE @sql varchar(max);
 		/*
-			debug
-
-			declare @i int 
-			exec am.sp_userFilter null, 0, 0, 'username desc', 0, 10, @i out 
-			print @i
+		declare		@user		varchar(100) = 'mpl',
+					@needle		varchar(100) = null,
+					@status		int			 = null,
+					@type		int			 = null,
+					@sort		varchar(max) = '',
+					@start		int = 0		,
+					@pageSize	int = 100000	,
+					@all		int = 0		;
 		*/
-		--;WITH t as 
-		declare @t table (p int, id uniqueidentifier, username varchar(255), statuscode varchar(5));
-		--select -1 as p, newid() as id, '' as username, '' as statuscode into #t;
 
-		--select * from #t;
+		DECLARE @sql	varchar(max)		,
+				@uid	uniqueidentifier	,
+				@ut		int					, -- user type
+				@up		int					, -- position
+				@fv		varchar(100)		, -- filter value
+				@i		int			;
+
+		select 
+			@uid= id			,
+			@ut	= typeId		,
+			@up	= positionId	
+		from am.[user] u 
+		where username = @user;
+
+		declare @t table (p int, id uniqueidentifier, void varchar(16), typeid int, username varchar(255), statuscode varchar(5));
+		declare @f table (id varchar(16), void1 varchar(16), void2 varchar(16));
+
+		insert into @f
+		exec am.sp_accountfilter @user, null, null, null, 0, 100000, @i out;
 
         set @sql = 'select 
 			ROW_NUMBER() over(order by getdate()) as p ,
 			u.id		,
+			u.void		,
+			u.typeid	,
 			u.username	,
 			a.StatusCode
 		from am.[user] u
 		inner join type.UserStatusType			ust on ust.id = u.statusid
 		inner join type.UserPositionType		upt	on upt.id = u.positionid
-		left outer join am.account				a	on a.void = u.void
+		left outer join am.account				a	on a.id	  = u.void
 		left outer join am.[user]				man on man.id = u.ManagerId
 		where 
     			1 = 1 
@@ -240,17 +280,39 @@ BEGIN
 			' + (case when isnull(@type, 0) > 0 then ' AND u.typeid = ' + convert(varchar, @type) else '' end ) + '
 			' + (case when isnull(@sort, '') <> '' then ' order by ' + @sort else '' end);
 
-	--print '[' + convert(varchar, @start) + '][' + convert(varchar, @pageSize) + ']' 
-	--print @sql
+	if @ut = 1 -- delaer 
+		begin 
+			print 'dealer do nothing'
+		end
+	else
+		begin 	
+			insert @t exec(@sql);
 
-	insert @t exec(@sql);
-
+			if @ut = 2 -- vf
+				begin
+					delete t
+					from @t t
+					left outer join @f f on f.id = t.void 
+					left outer join 
+					(
+						select 
+							u.username 
+						from am.useraccountfilter f
+						inner join am.[user] u on u.id = f.userid
+						where filtervalue in (select filtervalue from am.useraccountfilter where accountfiltertypeid = 3 and userid = @uid )
+					) as af on af.username = t.username
+					where 
+							1 = 1 
+						and ( f.id is null and af.username is null)
+				end
+		end
+		
 	delete from @t where p < 0;
 
 	SELECT @all = count(*) from @t;
 
     SELECT 
-		id, username, statusCode
+		id, username, statusCode, typeid
 	FROM @t 
 	WHERE p between @start AND (@start + (@pageSize - (case when @start = 0 then 0 else 1 end) ));
 END

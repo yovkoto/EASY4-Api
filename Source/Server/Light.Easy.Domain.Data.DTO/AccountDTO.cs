@@ -40,7 +40,7 @@
 
     }
 
-    public class AccountDTO : BaseModelContext<int>, IContainsError
+    public class AccountDTO : BaseModelContext<string>, IContainsError
     {
         [Range(1, 3, ErrorMessage = "The value of the Level field must be 1, 2 or 3")]
         public int Level { get; set; }
