@@ -104,6 +104,8 @@
 
     public class UserDTO : BaseModelSessionContext<Guid>, IContainsError
     {
+        public DateTime? Birthdate { get; set; }
+
         public string Username { get; set; }
 
         [Required]

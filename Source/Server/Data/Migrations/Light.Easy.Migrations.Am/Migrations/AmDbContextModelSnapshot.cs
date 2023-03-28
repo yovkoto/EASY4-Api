@@ -436,7 +436,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("396b4775-338e-4cd5-b639-90fe685cf27c"),
+                            Id = new Guid("55da0bc5-d002-41eb-b1a1-6e7759d10714"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -559,6 +559,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("Birthdate")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
