@@ -35,7 +35,9 @@
 
     public class ProfilePatchDTO
     {
-        public DateTime Birthday { get; set; }
+        public int SaluttionId { get; set; }
+
+        public DateTime? Birthdate { get; set; }
 
         public string Username { get; set; }
 

@@ -22,12 +22,18 @@
 
                 if (p != null)
                 {
-                    string sValue = d.Value == null ? null : d.Value.ToString().Trim();
-
                     if (p.PropertyType == typeof(Int32) || p.PropertyType == typeof(string))
                     {
+                        string sValue = d.Value == null ? null : d.Value.ToString().Trim();
+
                         p.SetValue(target,
                                 d.Value == null ? null : Convert.ChangeType(sValue, p.PropertyType),
+                                null);
+                    }
+                    else if (p.PropertyType == typeof(System.DateTime) || p.PropertyType == typeof(DateTime?))
+                    {
+                        p.SetValue(target,
+                                d.Value == null ? null : d.Value,
                                 null);
                     }
                 }
