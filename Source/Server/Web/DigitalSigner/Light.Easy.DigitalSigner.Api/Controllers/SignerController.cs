@@ -37,7 +37,7 @@
         [HttpGet("[action]")]
         public async Task<IActionResult> OnFinal(string orderId, string @ref)
         {
-            await this.bus.Publish<ISignCallbackMessage>(new { ExternalOderId = orderId, Ref = @ref });
+            await this.bus.Publish<ISignCallbackMessage>(new { Ref = @ref });
             return this.Ok();
         }
     }

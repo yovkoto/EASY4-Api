@@ -4,7 +4,6 @@
 
     public interface ISignCallbackMessage
     {
-        string ExternalOderId { get; set; }
         string Ref { get; set; }
     }
 }

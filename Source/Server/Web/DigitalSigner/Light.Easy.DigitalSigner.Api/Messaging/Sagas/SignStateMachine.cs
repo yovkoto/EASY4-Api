@@ -59,11 +59,7 @@
                     await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 }),
                 When(SignCallbackEvent)
-                .Then(x =>
-                {
-                    Console.WriteLine("Sign callback event");
-                })
-                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { ExternalOderId = x.Data.ExternalOderId })
+                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { ExternalOderId = x.Instance.ExternalOrderId })
                 .TransitionTo(Signed));
 
             During(Signed,

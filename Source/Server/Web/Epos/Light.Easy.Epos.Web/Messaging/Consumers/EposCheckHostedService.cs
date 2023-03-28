@@ -73,7 +73,7 @@
             while (options.CurrentValue.IsMasterNode)
             {
                 watch.Restart();
-                this.logger.LogDebug($"Make check to epos"); // to much logging
+                this.logger.LogDebug($"Make check to epos");
                 using (var scope = this.services.CreateScope())
                 {
                     IEposClientService eposClientService = scope.ServiceProvider.GetRequiredService<IEposClientService>();
@@ -92,14 +92,12 @@
                         {
                             logger.LogWarning("Failed to check for epos response: {Exception}", ex);
                             await Task.Delay(2_000); // to complete the logging
-                            throw; // will crash the pod making it in restart state
                         }
                     }
                     catch (Exception ex)
                     {
                         logger.LogWarning("Failed to check for epos response: {Exception}", ex);
                         await Task.Delay(2_000); // to complete the logging
-                        throw;
                     }
 
                     if (res != null && res.Xml != null && res.Xml.Length > 0)

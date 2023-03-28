@@ -181,8 +181,9 @@
                 steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.ok;
                 var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
                 string amURLAdd = baseURLAM.Url + "account/add";
+                easy3ProvisResponse.Data.Id = Int32.Parse(easy3ProvisResponse.Data.Void);
                 var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
-                if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Void != null)
+                if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
                 {
                     steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
 
