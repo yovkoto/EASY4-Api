@@ -17,4 +17,9 @@
     {
         public string Description { get; set; }
     }
+
+    public class ListBaseDescFlag<T> : ListBaseDesc<T>
+    {
+        public int Flag { get; set; }
+    }
 }

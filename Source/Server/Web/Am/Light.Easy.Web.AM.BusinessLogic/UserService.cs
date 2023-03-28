@@ -931,12 +931,11 @@
 
         public async Task<IEnumerable<ListBase<string>>> GetRoles() => (await this.mainRepository.GetTypes<Role>()).Select(x => x.ToListBase()).ToList();
 
-        public async Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleType type)
+        public async Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleRight right)
         {
             var all = await this.mainRepository.GetTypes<Role>();
 
-            if (type == ERoleType.am)
-                all = all.Where(x => x.IsAm).ToList();
+            all = all.Where(x => (right & x.Rights) == right).ToList();
 
             return all.Select(x => x.ToListAm()).ToList();
         }

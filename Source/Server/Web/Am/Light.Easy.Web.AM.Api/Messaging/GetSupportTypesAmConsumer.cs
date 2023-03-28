@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Api.Messaging
 {
     using GreenPipes;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
@@ -30,6 +31,7 @@
             base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
         }
     }
+
     public class GetSupportTypesAmConsumer : IConsumer<GetTypesRequest>
     {
         private readonly IAccountService accountService;
@@ -52,7 +54,7 @@
             var resPosType = await this.userService.GetPositions();
             var resUserStat = await this.userService.GetStatuses();
             var resUserType = await this.userService.GetUserTypes();
-            var resUMRoles = await this.userService.GetRoles(ERoleType.am);
+            var resRoles = await this.userService.GetRoles(ERoleRight.visible);
             // }
             //  catch (Exception e)
             //  {
@@ -71,7 +73,7 @@
                     UserPositionType = resPosType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserStatusType = resUserStat.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserType = resUserType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
-                    UserManagerRoles = resUMRoles.Select(x => new Easy.Domain.Shared.Models.ListBaseDesc<Guid>() { Id = x.Id, Name = x.Name, Description = x.Description })
+                    Roles = resRoles.Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<Guid>() { Id = x.Id, Name = x.Name, Description = x.Description })
                 }
             });
         }

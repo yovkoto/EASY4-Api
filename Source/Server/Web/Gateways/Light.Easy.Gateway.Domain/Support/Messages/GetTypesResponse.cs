@@ -25,7 +25,7 @@
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> UserType { get; set; } // from user service
         public IEnumerable<Easy.Domain.Shared.Models.ListBase<int>> PropertyType { get; set; } // from epm service
 
-        public IEnumerable<Easy.Domain.Shared.Models.ListBaseDesc<Guid>> UserManagerRoles { get; set; } // from AM service
+        public IEnumerable<Easy.Domain.Shared.Models.ListBaseDescFlag<Guid>> Roles { get; set; } // from AM service
     }
 
     public interface IGetSupportTypesResponse

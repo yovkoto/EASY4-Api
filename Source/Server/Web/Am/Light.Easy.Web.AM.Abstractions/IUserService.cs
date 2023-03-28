@@ -54,19 +54,12 @@
         Task<IEnumerable<ListBase<int>>> GetUserTypes();
         Task<IEnumerable<ListBase<int>>> GetSalutations();
         Task<IEnumerable<ListBase<string>>> GetRoles();
-        Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleType type);
+        Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleRight right);
         Task<IEnumerable<ListBase<string>>> GetRegions();
         Task<IEnumerable<ListBase<int>>> GetOrderStatuses();
         Task<IEnumerable<T>> GetCast<T>() where T : class;
         Task RemoveByUsername(string username);
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
         Task<UserDTO> ApplyProperties(PropertyMapperModel model);
-    }
-
-    public enum ERoleType
-    { 
-        undefined = 0,
-        am = 1,
-        bo = 2
     }
 }

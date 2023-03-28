@@ -436,7 +436,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("55da0bc5-d002-41eb-b1a1-6e7759d10714"),
+                            Id = new Guid("97818c9f-f911-4790-b641-ad5c52050967"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
@@ -466,9 +466,6 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsAm")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsSelectable")
                         .HasColumnType("bit");
 
@@ -480,6 +477,9 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoleRights")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
