@@ -41,6 +41,7 @@
             var entity = MappingProfile.MapperInstance.Map<Account>(model);
 
             await this.mainRepository.Add(entity);
+
             return MappingProfile.MapperInstance.Map<AccountDTO>(entity);
         }
 
@@ -89,6 +90,29 @@
             }
 
             return MappingProfile.MapperInstance.Map<AccountDTO>(account);
+        }
+
+        public async Task<List<AccountAddressDTO>> GetParents(string @void)
+        {
+            List<AccountAddressDTO> res = new List<AccountAddressDTO>();
+
+            var a = await this.GetByKey(@void);
+
+            if (a.Level > (int)Easy.Domain.Common.Enums.EAccountLevel.L1)
+            {
+                var par = await this.GetByKey(a.ParentId);
+
+                res.Add(MappingProfile.MapperInstance.Map<AccountDTO, AccountAddressDTO>(par));
+
+                if (par.AccountLevel == Easy.Domain.Common.Enums.EAccountLevel.L2)
+                {
+                    par = await this.GetByKey(par.ParentId);
+
+                    res.Add(MappingProfile.MapperInstance.Map<AccountDTO, AccountAddressDTO>(par));
+                }
+            }
+
+            return res;
         }
 
         public async Task Remove(AccountDTO model)

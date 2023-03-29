@@ -42,13 +42,21 @@
 
         [HttpGet("~/[controller]/{void}")]
         [AuthorizeRoles(Roles.E3User)]
-        public async Task<IActionResult> Get(string @void)
+        public async Task<IActionResult> Get(string @void, [FromQuery] string options = null)
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>
             {
                 this.logger.LogInformation($"Try get account: {@void}");
 
-                return await this.accountService.GetByKey(@void);
+                var a = await this.accountService.GetByKey(@void);
+
+                // dummy param 
+                if (options != null)
+                {
+                    a.Parents = await this.accountService.GetParents(@void);
+                }
+
+                return a;
             },
             null, null);
         }
@@ -159,7 +167,6 @@
             },
             null, null);
         }
-
 
         [HttpGet]
         [Authorize(Roles = Roles.PortalAdministrator)]

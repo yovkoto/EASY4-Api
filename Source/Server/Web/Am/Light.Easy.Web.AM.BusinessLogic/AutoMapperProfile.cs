@@ -73,6 +73,8 @@
                     Nr = s.Nr
                 }));
 
+            this.CreateMap<AccountDTO, AccountAddressDTO>();
+
             // Used for easily cloning User objects
             this.CreateMap<User, User>();
 

@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Domain.Data.DTO
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 
     public class AccountFitLevel : AccountFit
@@ -28,23 +30,14 @@
 
     public class AccountFilterResult : AccountDTO
     {
-        public string KamName { get; set; }
-
-        public string VbName { get; set; }
-
-        public string VlName { get; set; }
-
         public string VoidL1 { get; set; }
 
         public string VoidL2 { get; set; }
 
     }
 
-    public class AccountDTO : BaseModelContext<string>, IContainsError
+    public class AccountDTO : AccountBaseDTO
     {
-        [Range(1, 3, ErrorMessage = "The value of the Level field must be 1, 2 or 3")]
-        public int Level { get; set; }
-
         public string ParentId { get; set; }
 
         [StringLength(8, MinimumLength = 8, ErrorMessage = "The Void field must be exactly 8 characters long")]
@@ -114,6 +107,8 @@
 
         public AccountEposDTO Epos { get; set; }
 
+        // 2023-03-28 sm - added for bo.structure
+        public IEnumerable<AccountAddressDTO> Parents { get; set; }
     }
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
@@ -173,6 +168,24 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
+    }
+
+    public class AccountAddressDTO : AccountBaseDTO
+    {
+        public Address Address { get; set; }
+    }
+
+    public class AccountBaseDTO : BaseModelContext<string>, IContainsError
+    {
+        [Range(1, 3, ErrorMessage = "The value of the Level field must be 1, 2 or 3")]
+        public int Level { get; set; }
+
+        public EAccountLevel AccountLevel
+        {
+            get { return (EAccountLevel)this.Level;}
+
+            set { this.Level = (int)value; }
+        }
     }
 
     public class AccountNDC

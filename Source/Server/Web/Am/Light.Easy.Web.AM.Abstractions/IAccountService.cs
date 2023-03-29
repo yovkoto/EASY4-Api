@@ -20,6 +20,8 @@ namespace Light.Easy.Web.Am.Abstractions
 
         Task<DealerDTO> GetDealer(string key);
 
+        Task<List<AccountAddressDTO>> GetParents(string @void);
+
         Task<int> GetAccountLevel(string targetVoid);
 
         IQueryable<Account> FilterByLevel(int level);
