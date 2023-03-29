@@ -27,9 +27,10 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             var modelToSend = new
             {
                 Ref = signStartRequest.OrderId,
-                Product = 0,
+                Product = 19, // was 0
                 Add = 132, // if 4194304 -> not working
                 signStartRequest.Email,
+                getDeepLink = true,
                 // Mobile = "+491711234567",
                 // RedirectURL = new
                 // {
