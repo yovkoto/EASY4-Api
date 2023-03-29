@@ -27,9 +27,9 @@
         {
             InstanceState(x => x.CurrentState, WaitForSigning, Signed);
 
-            Event(() => SignStartRequestEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId).SelectId(x => NewId.NextGuid()));
+            Event(() => SignStartRequestEvent, x => x.CorrelateById(c => c.CorrelationId, x => x.Message.CorrelationId));
 
-            Event(() => SignStartResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.OrderId));
+            Event(() => SignStartResponseEvent, x => x.CorrelateById(c => c.CorrelationId, x => x.Message.CorrelationId));
 
             Event(() => SignCallbackEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
 
@@ -38,6 +38,7 @@
             Initially(
               When(SignStartRequestEvent).Then(x =>
               {
+                  x.Instance.CorrelationId = x.Data.CorrelationId;
                   x.Instance.OrderId = x.Data.OrderId;
                   x.Instance.CallbackPostUrl = x.Data.Callback;
 
@@ -45,7 +46,6 @@
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
-
                   x.Instance.RequestId = payload.RequestId;
                   x.Instance.ResponseAddress = payload.ResponseAddress;
               }).TransitionTo(WaitForSigning));
@@ -59,7 +59,7 @@
                     await endpoint.Send<SignStartResponse>(x.Data, r => r.RequestId = x.Instance.RequestId);
                 }),
                 When(SignCallbackEvent)
-                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { ExternalOderId = x.Instance.ExternalOrderId })
+                .Publish<SignState, ISignCallbackMessage, DownloadSignedPdfRequest>(x => new DownloadSignedPdfRequest() { CorrelationId = x.Instance.CorrelationId, ExternalOderId = x.Instance.ExternalOrderId })
                 .TransitionTo(Signed));
 
             During(Signed,

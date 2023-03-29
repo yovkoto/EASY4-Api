@@ -17,7 +17,7 @@
         public async Task Consume(ConsumeContext<DownloadSignedPdfRequest> context)
         {
             string base64PdfSigned = await this.signerService.DownloadSignedBase64Pdf(context.Message.ExternalOderId);
-            await context.Publish<DownloadSignedPdfResponse>(new { Base64PdfSigned = base64PdfSigned, Ref = context.Message.Ref });
+            await context.Publish<DownloadSignedPdfResponse>(new { context.Message.CorrelationId, Base64PdfSigned = base64PdfSigned, context.Message.Ref });
         }
     }
 }

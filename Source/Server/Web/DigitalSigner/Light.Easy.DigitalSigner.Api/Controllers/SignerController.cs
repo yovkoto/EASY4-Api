@@ -25,6 +25,7 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(SignStartRequest request)
         {
+            request.CorrelationId = NewId.NextGuid();
             var client = this.bus.CreateRequestClient<SignStartRequest>();
             using (var req = client.Create(request))
             {
