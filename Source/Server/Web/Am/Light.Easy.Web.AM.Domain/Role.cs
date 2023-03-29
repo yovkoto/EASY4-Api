@@ -38,14 +38,15 @@
             };
         }
 
-        public ListBaseDesc<Guid> ToListAm()
+        public ListBaseDescFlag<Guid> ToListAm()
         {
             return new ListBaseDescFlag<Guid>()
             {
                 Id = this.Id,
                 Name = this.Name,
-                Description= this.Description,
-                IsSelectable = this.IsSelectable
+                Description = this.Description,
+                IsSelectable = this.IsSelectable,
+                Flag = this.RoleRights
             };
         }
 

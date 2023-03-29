@@ -95,7 +95,7 @@
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl)]
         public async Task<IActionResult> Am(string id)
         {
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>

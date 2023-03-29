@@ -54,7 +54,7 @@
         Task<IEnumerable<ListBase<int>>> GetUserTypes();
         Task<IEnumerable<ListBase<int>>> GetSalutations();
         Task<IEnumerable<ListBase<string>>> GetRoles();
-        Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleRight right);
+        Task<IEnumerable<ListBaseDescFlag<Guid>>> GetRoles(ERoleRight right);
         Task<IEnumerable<ListBase<string>>> GetRegions();
         Task<IEnumerable<ListBase<int>>> GetOrderStatuses();
         Task<IEnumerable<T>> GetCast<T>() where T : class;

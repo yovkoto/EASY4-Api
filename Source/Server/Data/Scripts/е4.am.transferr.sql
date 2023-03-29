@@ -129,7 +129,7 @@ begin
 		statusid, typeid, controllerid, changed, created,
 		issuperuser, lastlogindate, positionid,
 		void,
-		firstname, surname
+		firstname, surname, salutationId
 	)
 	select 
 		u.id, u.username, u.password, u.email, u.mobile,
@@ -139,13 +139,23 @@ begin
 			when len(u.username) > 8 then SUBSTRING(u.username, 1, 8)
 			else null
 		end,
-		firstname, surname
+		firstname, surname,
+		case when isnull(u.salutation_id, 1) = 2 then 2 else 1 end
 	from otelo_sso..[user] u
 	where 
 		1 = 1 
 		and u.last_login_Date > '2022-01-01'
 		and not email like 'Gelö%'
 	;
+
+	/*
+		update sal
+	*/
+	update uu set 
+		uu.salutationid = (case when isnull(u.salutation_id, 1) = 2 then 2 else 1 end)
+	from [easy4prod].[easy4_prod].am.[user] uu
+	inner join otelo_sso..[user] u on u.username = uu.username collate database_default 
+	where not u.email like 'Gelö%'
 
 	insert into [easy4prod].[easy4_prod].am.[role]
 	(
@@ -194,14 +204,17 @@ select
 from am.[user] u
 inner join am.useraccountfilter f on f.userid = u.id
 inner join type.[accountfiltertype] ft on ft.id = f.AccountFilterTypeId
+where 
+	1 = 1 
+	and u.username = 'smvb'
 ;
 
 declare @i int 
-exec am.sp_accountfilter 'sm', null, null, null, 0, 100000, @i out
+exec am.sp_accountfilter 'smvb', null, null, null, 0, 100000, @i out
 print @i
 
 declare @i int 
-exec am.sp_userFilter 'sm', null,  null, null, null, 0, 10, @i out
+exec am.sp_userFilter 'smvb', null,  null, null, null, 0, 10, @i out
 print @i
 
 /*****************************************************************************
@@ -258,6 +271,7 @@ BEGIN
 		declare @t table (p int, id uniqueidentifier, void varchar(16), typeid int, username varchar(255), statuscode varchar(5));
 		declare @f table (id varchar(16), void1 varchar(16), void2 varchar(16));
 
+		print 'f'
 		insert into @f
 		exec am.sp_accountfilter @user, null, null, null, 0, 100000, @i out;
 
@@ -304,6 +318,18 @@ BEGIN
 					where 
 							1 = 1 
 						and ( f.id is null and af.username is null)
+
+					-- restore index after deletinon
+					update t set 
+						t.p = tt.p
+					from @t t 
+					inner join 
+					(
+						select 
+							username,
+							row_number() over (order by p asc) as p
+						from @t
+					) as tt on tt.username = t.username;
 				end
 		end
 		

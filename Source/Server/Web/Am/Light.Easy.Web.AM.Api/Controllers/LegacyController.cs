@@ -13,6 +13,7 @@
     using Microsoft.Extensions.Logging;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using System.Linq;
 
     [Route("[controller]/[action]")]
     public class LegacyController : EasyBaseController
@@ -43,7 +44,13 @@
 
                 res.Salutations = await this.userService.GetSalutations();
 
-                res.Roles = await this.userService.GetRoles();
+                res.Roles = (await this.userService.GetRoles(ERoleRight.editable)).Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<string>()
+                {
+                    Id = x.Name,
+                    Flag = x.Flag,
+                    Name = x.Description,
+                    Description = x.Description
+                });
 
                 res.Statuses = await this.userService.GetStatuses();
 
@@ -67,7 +74,13 @@
 
                 res.Salutations = await this.userService.GetSalutations();
 
-                res.Roles = await this.userService.GetRoles();
+                res.Roles = (await this.userService.GetRoles(ERoleRight.editable)).Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<string>()
+                {
+                    Id = x.Name,
+                    Flag = x.Flag,
+                    Name = x.Description,
+                    Description = x.Description
+                });
 
                 res.Statuses = await this.userService.GetStatuses();
 

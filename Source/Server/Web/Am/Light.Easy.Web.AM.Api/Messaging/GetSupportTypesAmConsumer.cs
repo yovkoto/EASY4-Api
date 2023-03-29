@@ -73,7 +73,7 @@
                     UserPositionType = resPosType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserStatusType = resUserStat.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
                     UserType = resUserType.Select(x => new Easy.Domain.Shared.Models.ListBase<int>() { Id = x.Id, Name = x.Name }),
-                    Roles = resRoles.Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<Guid>() { Id = x.Id, Name = x.Name, Description = x.Description })
+                    Roles = resRoles.Select(x => new Easy.Domain.Shared.Models.ListBaseDescFlag<Guid>() { Id = x.Id, Name = x.Name, Description = x.Description, Flag = x.Flag })
                 }
             });
         }

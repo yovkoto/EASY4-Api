@@ -931,7 +931,7 @@
 
         public async Task<IEnumerable<ListBase<string>>> GetRoles() => (await this.mainRepository.GetTypes<Role>()).Select(x => x.ToListBase()).ToList();
 
-        public async Task<IEnumerable<ListBaseDesc<Guid>>> GetRoles(ERoleRight right)
+        public async Task<IEnumerable<ListBaseDescFlag<Guid>>> GetRoles(ERoleRight right)
         {
             var all = await this.mainRepository.GetTypes<Role>();
 
