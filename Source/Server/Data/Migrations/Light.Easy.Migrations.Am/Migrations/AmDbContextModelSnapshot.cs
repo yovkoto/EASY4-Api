@@ -339,8 +339,8 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("DigitalSignAllowed")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("FraudCounter")
-                        .HasColumnType("bit");
+                    b.Property<int>("FraudCounter")
+                        .HasColumnType("int");
 
                     b.Property<bool>("FreeTextCMallowed")
                         .HasColumnType("bit");
@@ -436,7 +436,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("97818c9f-f911-4790-b641-ad5c52050967"),
+                            Id = new Guid("8d0bf897-1cda-44f9-8b0c-06be6c58c411"),
                             Key = "cm",
                             Name = "ContractManager"
                         });

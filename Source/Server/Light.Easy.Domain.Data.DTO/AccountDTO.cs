@@ -162,7 +162,7 @@
         /// <summary>
         /// 2022-01-17 vg -> will block dealers from trying to log more than 100 customers, if value is 0 then no blocking is applyed 
         /// </summary>
-        public bool FraudCounter { get; set; }
+        public int FraudCounter { get; set; }
 
         /// <summary>
         /// 2022-01-17 vg -> if true we will check if PAPI address from availability check is a buv address, we will mark the brand in yellow
