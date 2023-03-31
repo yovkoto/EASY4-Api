@@ -54,7 +54,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 },
                 eSignPDF = new[] {
                     new {
-                        Data = signStartRequest.Pdf,
+                        Data = await signStartRequest.Pdf.Value,
                         Filename = "test.pdf",
                         // SignaturePosX = 35,
                         // SignaturePosY = 40,

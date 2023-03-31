@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.DigitalSigner.Domain.Dtos
 {
+    using MassTransit;
     using System;
 
     public class SignStartRequest
@@ -11,7 +12,7 @@
         public string Firstname { get; set; }
         public string Surname { get; set; }
         public string Username { get; set; }
-        public string Pdf { get; set; } // base64 pdf as string the pdf for signing
+        public MessageData<string> Pdf { get; set; } // base64 pdf as string the pdf for signing
         public string Callback { get; set; } // to return there the signed base64 pdf as Ok(new { SignedPdf = "asdada.."  });
     }
 }
