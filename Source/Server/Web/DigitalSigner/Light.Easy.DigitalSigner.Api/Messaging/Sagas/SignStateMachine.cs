@@ -42,7 +42,7 @@
                   x.Instance.OrderId = x.Data.OrderId;
                   x.Instance.CallbackPostUrl = x.Data.Callback;
 
-                  if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequest> payload))
+                  if (!x.TryGetPayload(out SagaConsumeContext<SignState, SignStartRequestMessage> payload))
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
                   }
@@ -82,7 +82,7 @@
         public State WaitForSigning { get; private set; }
         public State Signed { get; private set; }
 
-        public Event<SignStartRequest> SignStartRequestEvent { get; private set; }
+        public Event<SignStartRequestMessage> SignStartRequestEvent { get; private set; }
         public Event<SignStartResponse> SignStartResponseEvent { get; private set; }
         public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
         public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }

@@ -2,10 +2,11 @@
 {
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
+    using Light.Easy.DigitalSigner.Domain.Messages;
     using MassTransit;
     using System.Threading.Tasks;
 
-    public class SignStartRequestConsumer : IConsumer<SignStartRequest>
+    public class SignStartRequestConsumer : IConsumer<SignStartRequestMessage>
     {
         private readonly ISignerService signerService;
         private readonly IQrCodeGeneratorService qrCodeService;
@@ -16,7 +17,7 @@
             this.qrCodeService = qrCodeService;
         }
 
-        public async Task Consume(ConsumeContext<SignStartRequest> context)
+        public async Task Consume(ConsumeContext<SignStartRequestMessage> context)
         {
             var response = await this.signerService.SendSignRequest(context.Message);
             await context.Publish(new SignStartResponse()
