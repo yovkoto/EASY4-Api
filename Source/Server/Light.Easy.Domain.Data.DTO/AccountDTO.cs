@@ -133,6 +133,9 @@
 
         public bool NbaAllowed { get; set; }
 
+        /// <summary>
+        /// if true one can sign a document digitally in frontend
+        /// </summary>
         public bool DigitalSignAllowed { get; set; }
 
         public bool VfVvlHardware { get; set; }
