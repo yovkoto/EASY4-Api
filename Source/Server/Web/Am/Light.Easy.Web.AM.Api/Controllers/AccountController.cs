@@ -69,16 +69,22 @@
             return Ok(accounts);
         }
 
+        /// <summary>
+        /// 2023-03-30 sm - used in bo.viewusers in account, e3.ui list dealer users
+        /// </summary>
+        /// <param name="void"></param>
+        /// <returns></returns>
+        /// <exception cref="EasyException"></exception>
         [HttpGet]
         [Route("~/[controller]/{void}/users")]
-        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager, Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl)]
         public async Task<IActionResult> GetUsers(string @void)
         {
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
             {
                 var easyUser = EasyPrincipal.FromContext(HttpContext);
 
-                if (@void != easyUser.VoId && !easyUser.IsInRole(Roles.PortalAdministrator))
+                if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
                 return new EasyList<UserDTO>
@@ -157,7 +163,7 @@
         }
 
         [HttpPatch]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
         [Route("~/[controller]/{void}/status/{status}")]
         public async Task<IActionResult> Status(string @void, string status)
         {

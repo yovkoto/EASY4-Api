@@ -13,10 +13,13 @@
     using Light.Easy.Domain.Common;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
+    using Light.Easy.Domain.Common.Configuration;
 
     [ApiController]
     [Route("[controller]")]
-    [Authorize(Policy = Policies.SmsSender)]
+    //[Authorize(Policy = Policies.SmsSender)]
+    //2023-03-31 sm -> security deactivated
+    [AllowAnonymous]
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;
@@ -35,6 +38,7 @@
         [HttpPost("[action]")]
         public IActionResult Send([FromBody] OperationContextTyped<Bridges> context)
         {
+            return null;
             context.Principal = EasyPrincipal.FromContext(HttpContext);
             var resp = this.bridgeService.Send(context.Unwrap());
             if (resp.Count() == 1)
@@ -48,6 +52,7 @@
         }
 
         [HttpPost("[action]")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Sms(Sms message)
         {
             var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
@@ -76,6 +81,7 @@
         }
 
         [HttpPost("[action]")]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Email(Email message)
         {
             OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
@@ -101,9 +107,10 @@
         }
 
         [HttpPost("[action]")]
-        [ApiExplorerSettings(IgnoreApi = true)] // hide the action - not visible for multiple parallel smes
+        [ApiExplorerSettings(IgnoreApi = true)]
         public async Task<IActionResult> SendAsyncParallel([FromBody] OperationContextTyped<Bridges> context)
         {
+            return null;
             context.Principal = EasyPrincipal.FromContext(HttpContext);
             var resp = await this.bridgeService.SendAsyncParallel(context.Unwrap());
             return Ok(resp);

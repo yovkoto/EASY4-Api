@@ -102,6 +102,15 @@
             };
         }
 
+        public bool InAnyRole(string[] roles)
+        {
+            foreach (var r in roles)
+                if (this.IsInRole(r))
+                    return true;
+
+            return false;
+        }
+
         public static EasyPrincipal FromContext(HttpContext context)
         {
             if (context.Request.Headers.ContainsKey(Security.Token))
