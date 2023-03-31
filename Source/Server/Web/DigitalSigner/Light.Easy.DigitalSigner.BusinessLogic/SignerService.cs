@@ -6,6 +6,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
 
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
+    using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Microsoft.Extensions.Options;
     using System;
@@ -22,7 +23,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             this.options = options.Value;
             this.httpClient = new HttpClient();
         }
-        public async Task<SignStartResponse> SendSignRequest(SignStartRequest signStartRequest)
+        public async Task<SignStartResponse> SendSignRequest(SignStartRequestMessage signStartRequest)
         {
             var modelToSend = new
             {
@@ -54,7 +55,7 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 },
                 eSignPDF = new[] {
                     new {
-                        Data = signStartRequest.Pdf,
+                        Data = await signStartRequest.Pdf.Value,
                         Filename = "test.pdf",
                         // SignaturePosX = 35,
                         // SignaturePosY = 40,
