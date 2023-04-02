@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Controllers
 {
     using Light.Easy.DigitalSigner.Domain.Dtos;
+    using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
@@ -26,8 +27,8 @@
         public async Task<IActionResult> Initiate(SignStartRequest request)
         {
             request.CorrelationId = NewId.NextGuid();
-            var client = this.bus.CreateRequestClient<SignStartRequest>();
-            using (var req = client.Create(request))
+            var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
+            using (var req = client.Create(new { request.CorrelationId, request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback }))
             {
                 var response = await req.GetResponse<SignStartResponse>();
                 return this.Ok(response.Message);
