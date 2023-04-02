@@ -154,6 +154,7 @@ kubectl create secret generic easy4-test-secrets
 k exec -it easy4-sso-0 -- bash -c "tail -f ./log/simplesamlphp_2023-01-17.log"
 
 
+k exec -it easy4-sso-0 -- bash -c "cat log/simplesamlphp_2023-03-31.log"
 
 
 #run rabbit in docker
@@ -171,7 +172,7 @@ k apply -f {full path to easy4-sso-config-INT.yaml}
 k delete po easy4-sso-0
 
 
-
+kubectl config use-context k8s-test
 kubectl config use-context k8s-prod
 kubectl config get-contexts
 
@@ -255,6 +256,7 @@ dotnet --info or php -v etc
 cat /build2/Data/appsettings.Overrides.json
 
 
+RUN apt-get update && apt-get install -y libgdiplus
 
 
 #2022-03-19 - docker not starting 

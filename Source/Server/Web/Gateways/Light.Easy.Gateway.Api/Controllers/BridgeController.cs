@@ -17,9 +17,9 @@
 
     [ApiController]
     [Route("[controller]")]
-    //[Authorize(Policy = Policies.SmsSender)]
+    [Authorize(Policy = Policies.SmsSender)]
     //2023-03-31 sm -> security deactivated
-    [AllowAnonymous]
+    //[AllowAnonymous]
     public class BridgeController : ControllerBase
     {
         private readonly IBridgeService bridgeService;
@@ -52,7 +52,7 @@
         }
 
         [HttpPost("[action]")]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Sms(Sms message)
         {
             var client = this.bus.CreateRequestClient<IBridgeSmsRequest>();
@@ -81,7 +81,7 @@
         }
 
         [HttpPost("[action]")]
-        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
+        //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Email(Email message)
         {
             OperationContextTyped<Bridges> context = new OperationContextTyped<Bridges>()
