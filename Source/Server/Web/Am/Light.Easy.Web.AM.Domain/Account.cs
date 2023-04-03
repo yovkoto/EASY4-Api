@@ -58,6 +58,11 @@ namespace Light.Easy.Web.Am.Domain
 
         public int AccountTypeId { get; set; }
 
+        /// <summary>
+        /// in e3: account_since
+        /// </summary>
+        public DateTime? RegistrationDate { get; set; }
+
         public virtual AccountType AccountType { get; set; }
 
         public virtual AccountRegionType RegionType { get; set; }

@@ -25,11 +25,25 @@
         {
             if (this.Sort != null && this.Sort.Count() > 0)
             {
-                return string.Join(Defaults.DefaultSqlSeparator, this.Sort.Select(x=>x.ToString()).ToArray());
+                return string.Join(Defaults.DefaultSqlSeparator, this.Sort.Select(x => x.ToString()).ToArray());
             }
 
             return null;
         }
+    }
+
+    public class QueryCriteriaPagination : FilterCriteriaPagination
+    {
+        public IEnumerable<Query> Query { get; set; }
+    }
+
+    public class Query
+    {
+        public string Field { get; set; }
+
+        public object Value { get; set; }
+
+        public EQueryOperator Operator { get; set; }
     }
 
     public class Pagination

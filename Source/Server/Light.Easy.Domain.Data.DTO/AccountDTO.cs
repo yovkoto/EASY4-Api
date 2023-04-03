@@ -79,6 +79,8 @@
 
         public bool BookUnity { get; set; }
 
+        public DateTime? RegistrationDate { get; set; }
+
         /// <summary>
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>

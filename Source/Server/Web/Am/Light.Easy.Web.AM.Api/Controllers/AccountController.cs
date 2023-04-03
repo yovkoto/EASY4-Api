@@ -162,6 +162,11 @@
             null, null);
         }
 
+        public async Task<IActionResult> Query(QueryCriteriaPagination model)
+        {
+            return null;
+        }
+
         [HttpPatch]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
         [Route("~/[controller]/{void}/status/{status}")]
