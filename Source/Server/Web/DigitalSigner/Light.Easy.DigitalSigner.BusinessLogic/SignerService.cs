@@ -8,6 +8,8 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Error;
     using Microsoft.Extensions.Options;
     using System;
     using System.Net.Http;
@@ -80,8 +82,10 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
                 return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
             }
-
-            return null;
+            else
+            {
+                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed);
+            }
         }
 
         public async Task<string> DownloadSignedBase64Pdf(string externalOrderId)
@@ -101,9 +105,15 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                 {
                     return responseJson.PDFs[0].Base64Data;
                 }
+                else
+                {
+                    throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
+                }
             }
-
-            return null;
+            else
+            {
+                throw new EasyException(Constants.ErrorCodes.PdfSigner.DownloadCallPdfForSigningFailed);
+            }
         }
     }
 }
