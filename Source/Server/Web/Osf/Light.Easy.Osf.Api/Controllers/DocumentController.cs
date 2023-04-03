@@ -131,11 +131,20 @@
                     cs.FixedNet.OrderNumber = order.OrderNumber;
                 }
             }
-            //var context = JsonConvert.DeserializeObject<ContractSummaryModel>(csEntity.Request);
+
+            /*
+             * 2023-04-03 sm -> we confirm only the orders that are part of the request, e.g. DSL customer books VF and in entity are both stored 
+             */
+            var process = JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context);
+            process.model.Orders = process.model.Orders
+                .Where(x => model.Orders.Select(y => y.OrderId).ToList()
+                .Contains(x.Id))
+                .ToList();
+
             var ligResp = await (this.ligService as LigService).SendRequestToLig(res.communicationConfiguration,
                 res.communicationOrder,
                 res.cs,
-                JsonConvert.DeserializeObject<OperationContextTyped<CsProcess>>(csEntity.Context),
+                process,
                 model);
 
             csEntity.ArchivedContractSummaryId = ligResp.ContractId;

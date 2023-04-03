@@ -104,7 +104,8 @@
                     Type = Common.Enums.EJournalType.exception,
                     Container = ContainerContext.Current.Configuration.AppKey,
                     Code = error.Detail.Code,
-                    Text = ex.ToDetailedString()
+                    Text = ex.ToDetailedString(),
+                    //Url = HttpContext
                 };
 
                 ContainerContext.Current.LogJournal(item);
