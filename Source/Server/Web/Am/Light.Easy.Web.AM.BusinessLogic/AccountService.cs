@@ -207,6 +207,7 @@
             .Query(principal, model)
             .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
 
+
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
 
@@ -250,6 +251,20 @@
             await this.mainRepository.Update(a);
 
             return MappingProfile.MapperInstance.Map<AccountDTO>(a);
+        }
+
+        public async Task<AccountPropertiesDTO> ApplyPropertiesProperties(PropertyMapperModel model)
+        {
+            var a = await this.mainRepository.GetProperties(model.Id.ToString());
+
+            if(a == null)
+                throw new EasyException(ErrorCodes.Container.Am.AccountDetailsNotFound);
+
+            a.ApplyPropertyModel(model);
+
+            await this.propertiesRepository.Update(a);
+
+            return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(a);
         }
 
         public async Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties)

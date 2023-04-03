@@ -192,6 +192,7 @@
                     public static string AccessTokenNotFound = "7x0900034-404";
                     public static string UserSubstitutionNotFound = "7x0900035-404";
                     public static string EVAlogMailFailed = "7x0900036-500";
+                    public static string AccountDetailsNotFound = "7x0900037-404";
                 }
             }
 

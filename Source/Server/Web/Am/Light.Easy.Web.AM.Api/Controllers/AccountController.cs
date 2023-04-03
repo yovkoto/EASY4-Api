@@ -220,7 +220,6 @@
             null, null);
         }
 
-
         [HttpPatch]
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/{void}/properties")]
