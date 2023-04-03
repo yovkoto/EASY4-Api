@@ -35,6 +35,16 @@
     public class QueryCriteriaPagination : FilterCriteriaPagination
     {
         public IEnumerable<Query> Query { get; set; }
+
+        public string GetQuery()
+        {
+            if (this.Query != null && this.Query.Count() > 0)
+            {
+                return string.Join(Defaults.DefaultSqlSeparator, this.Query.Select(x => x.ToString()).ToArray());
+            }
+
+            return null;
+        }
     }
 
     public class Query
@@ -44,6 +54,12 @@
         public object Value { get; set; }
 
         public EQueryOperator Operator { get; set; }
+
+        public override string ToString()
+        {
+            // v0
+            return $"{this.Field} = {this.Value}";
+        }
     }
 
     public class Pagination

@@ -20,6 +20,7 @@
     using Microsoft.Extensions.Logging;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Collections.Generic;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -162,9 +163,24 @@
             null, null);
         }
 
-        public async Task<IActionResult> Query(QueryCriteriaPagination model)
+        public async Task<IActionResult> Query(AccountQueryCriteria model)
         {
-            return null;
+            return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
+            {
+                model = new AccountQueryCriteria()
+                {
+                    Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
+                    Query = new List<Query>() {
+                        new Query()
+                        {
+                            Field = "TanAuthExCustomer", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.TrueInt
+                        }
+                    }
+                };
+
+                return await this.accountService.Query(this.User, model);
+            },
+            null, null);
         }
 
         [HttpPatch]

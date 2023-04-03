@@ -28,6 +28,8 @@ namespace Light.Easy.Web.Am.Abstractions
 
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
 
+        Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
+
         Task<AccountStatusDTO> PatchStatus(string id, string status);
 
         Task<AccountPropertiesDTO> GetProperties(string id);

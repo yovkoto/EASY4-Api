@@ -9,6 +9,8 @@
         undefined = 0,
         equal = 1,
         notequal = 2,
-        like = 4
+        like = 4,
+        greaterThen = 8,
+        lowerThen = 16
     }
 }
