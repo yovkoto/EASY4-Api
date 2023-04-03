@@ -239,6 +239,12 @@
                 public static string AddFailed = "2x0000007";
             }
 
+            public static class PdfSigner
+            {
+                public static string InitialCallToRegisterPdfForSigningFailed = "9x0000001-400";
+                public static string DownloadCallPdfForSigningFailed = "9x0000002-400";
+            }
+
             public static class Shop
             {
                 public static string KeyNotProvided = "8x0000001-400";
