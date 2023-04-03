@@ -36,22 +36,6 @@
         }
 
         [HttpPost("[action]")]
-        public IActionResult Send([FromBody] OperationContextTyped<Bridges> context)
-        {
-            return null;
-            context.Principal = EasyPrincipal.FromContext(HttpContext);
-            var resp = this.bridgeService.Send(context.Unwrap());
-            if (resp.Count() == 1)
-            {
-                if (resp.First().Error)
-                {
-                    return StatusCode(resp.First().Status, resp.First());
-                }
-            }
-            return Ok(resp);
-        }
-
-        [HttpPost("[action]")]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Sms(Sms message)
         {
