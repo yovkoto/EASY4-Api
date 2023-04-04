@@ -33,7 +33,6 @@
         public string VoidL1 { get; set; }
 
         public string VoidL2 { get; set; }
-
     }
 
     public class AccountDTO : AccountBaseDTO
@@ -65,19 +64,19 @@
 
         public float? Longitude { get; set; }
 
-        public bool BookVodafone { get; set; }
+        //public bool BookVodafone { get; set; }
 
-        public bool BookOtelo { get; set; }
+        //public bool BookOtelo { get; set; }
 
-        public bool BookCable { get; set; }
+        //public bool BookCable { get; set; }
 
-        public bool BookDsl { get; set; }
+        //public bool BookDsl { get; set; }
 
-        public bool BookTivano { get; set; }
+        //public bool BookTivano { get; set; }
 
-        public bool BookCallya { get; set; }
+        //public bool BookCallya { get; set; }
 
-        public bool BookUnity { get; set; }
+        //public bool BookUnity { get; set; }
 
         public DateTime? RegistrationDate { get; set; }
 

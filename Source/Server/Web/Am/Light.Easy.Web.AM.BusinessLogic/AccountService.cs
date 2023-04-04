@@ -317,13 +317,32 @@
         {
             var ids = model.TempSet.Select(x => x.Id).ToList();
 
-            model.Data = await this.mainRepository.Query()
+            var d = await this.mainRepository.Query()
                 .AsNoTracking()
                 .Include(u => u.StatusType)
                 .Include(u => u.RegionType)
+                .Include(u => u.Properties)
                 .Where(x => ids.Contains(x.Id))
-                .Select(x => MappingProfile.MapperInstance.Map<Account, AccountFilterResult>(x))
                 .ToListAsync();
+
+            model.Data = d.Select(x => MappingProfile.MapperInstance
+                .Map<Account, AccountFilterResult>(x));
+
+            var temp = model.Data.ToList();
+
+            temp
+                .ForEach(x =>
+                {
+                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+
+                    if (a != null)
+                    {
+                        ((AccountFilterResult)x).VoidL1 = a.VoidL1;
+                        ((AccountFilterResult)x).VoidL2 = a.VoidL2;
+                    }
+                });
+
+            model.Data = temp;
 
             return model;
         }

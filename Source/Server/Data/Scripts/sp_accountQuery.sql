@@ -22,6 +22,8 @@ select
 		AND TanAuthExCustomer = 1
 	order by a.id
 
+update am.AccountProperties set TanAuthExCustomer  = 1, TanAuthDateSet = DateAdd(d, ROUND(DateDiff(d, '2020-01-01', '2023-12-31') * RAND(CHECKSUM(NEWID())), 0), DATEADD(second,CHECKSUM(NEWID()) % 48000, '2020-01-01')) where id in 
+(select top 500 id from am.account order by newid());
 update am.AccountProperties set TanAuthExCustomer  = 1 where id = '99999999';
 
 /*****************************************************************************
