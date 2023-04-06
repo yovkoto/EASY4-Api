@@ -41,6 +41,10 @@
     using Microsoft.AspNetCore.Mvc;
     using System.Net.Http;
     using Microsoft.AspNetCore.Authorization;
+    using MongoDB.Bson.Serialization.Serializers;
+    using MongoDB.Bson.Serialization;
+    using MongoDB.Bson;
+    using Light.Easy.Domain.DataAccess;
 
     public class EasyStartupBase
     {
@@ -410,6 +414,9 @@
                     asb.ConfigureEndpoints(context);
                 });
             }
+
+            BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+
 
             if (bus == null)
             {

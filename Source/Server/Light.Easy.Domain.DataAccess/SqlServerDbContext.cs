@@ -1,7 +1,11 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
     using Microsoft.EntityFrameworkCore;
+    using MongoDB.Driver;
     using System;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
@@ -13,5 +17,40 @@
                                maxRetryDelay: TimeSpan.FromSeconds(30),
                                errorNumbersToAdd: null).MigrationsAssembly(this.MigrationsAssembly));
         }
+
+        public override int SaveChanges() => base.SaveChanges();
+        public override int SaveChanges(bool acceptAllChangesOnSuccess) => base.SaveChanges(acceptAllChangesOnSuccess);
+        public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
+            var mongoDb = client.GetDatabase("local");
+            var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
+            var mongoEntities = this.ChangeTracker.Entries()
+                .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
+                .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
+                .ToArray();
+
+            foreach (var mongoEntity in mongoEntities)
+            {
+                var entityName = mongoEntity.Entity.GetType().Name;
+                if (!collectionNames.Contains(entityName))
+                {
+                    await mongoDb.CreateCollectionAsync(entityName);
+                }
+                var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
+                await collection.InsertOneAsync(mongoEntity);
+            }
+
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
     }
+
+    public class MongoLogEntity
+    {
+        public string State { get; set; }
+
+        public object Entity { get; set; }
+    }
+
 }
