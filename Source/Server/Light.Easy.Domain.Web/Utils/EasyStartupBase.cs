@@ -214,6 +214,7 @@
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
+            BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {
@@ -414,9 +415,6 @@
                     asb.ConfigureEndpoints(context);
                 });
             }
-
-            BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
-
 
             if (bus == null)
             {
