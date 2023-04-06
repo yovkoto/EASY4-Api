@@ -203,37 +203,10 @@
             .Filter(principal, model)
             .ContinueWith(x => this.PrepareFilterData(x.Result).Result);
 
-        /// <summary>
-        /// will append the important data filed to the result of the fast procedure
-        /// </summary>
-        /// <param name="model"></param>
-        /// <returns></returns>
-        async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
-        {
-            var ids = model.TempSet.Select(x => x.Id).ToList();
+        public async Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model) => await this.mainRepository
+            .Query(principal, model)
+            .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
 
-            model.Accounts = await this.mainRepository.Query()
-                .AsNoTracking()
-                .Include(u => u.StatusType)
-                .Include(u => u.RegionType)
-                .Where(x => ids.Contains(x.Id))
-                .Select(x => MappingProfile.MapperInstance.Map<Account, AccountFilterResult>(x))
-                .ToListAsync();
-
-            model.Accounts.ToList()
-                .ForEach(x =>
-                {
-                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
-
-                    if (a != null)
-                    {
-                        x.VoidL1 = a.VoidL1;
-                        x.VoidL2 = a.VoidL2;
-                    }
-                });
-
-            return model;
-        }
 
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
@@ -280,10 +253,98 @@
             return MappingProfile.MapperInstance.Map<AccountDTO>(a);
         }
 
+        public async Task<AccountPropertiesDTO> ApplyPropertiesProperties(PropertyMapperModel model)
+        {
+            var a = await this.mainRepository.GetProperties(model.Id.ToString());
+
+            if(a == null)
+                throw new EasyException(ErrorCodes.Container.Am.AccountDetailsNotFound);
+
+            a.ApplyPropertyModel(model);
+
+            await this.propertiesRepository.Update(a);
+
+            return MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(a);
+        }
+
         public async Task<AccountPropertiesDTO> PutProperties(string id, AccountPropertiesDTO properties)
             => MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.propertiesRepository.Add(MappingProfile.MapperInstance.Map<AccountProperties>(properties)));
+
         public List<AccountBookingPackageType> GetAccountBookingPackageTypes() => this.dbContext.AccountBookingPackageType.ToList();
+
         public List<AccountFilterType> GetAccountFilterTypes() => this.dbContext.AccountFilterType.ToList();
+
         public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
+
+        /// <summary>
+        /// will append the important data filed to the result of the fast procedure
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        async Task<AccountFilterResponse> PrepareFilterData(AccountFilterResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            model.Accounts = await this.mainRepository.Query()
+                .AsNoTracking()
+                .Include(u => u.StatusType)
+                .Include(u => u.RegionType)
+                .Where(x => ids.Contains(x.Id))
+                .Select(x => MappingProfile.MapperInstance.Map<Account, AccountFilterResult>(x))
+                .ToListAsync();
+
+            model.Accounts.ToList()
+                .ForEach(x =>
+                {
+                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+
+                    if (a != null)
+                    {
+                        x.VoidL1 = a.VoidL1;
+                        x.VoidL2 = a.VoidL2;
+                    }
+                });
+
+            return model;
+        }
+
+        /// <summary>
+        /// will append the important data filed to the result of the fast procedure
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        async Task<AccountQueryResponse> PrepareQueryMtanAuthData(AccountQueryResponse model)
+        {
+            var ids = model.TempSet.Select(x => x.Id).ToList();
+
+            var d = await this.mainRepository.Query()
+                .AsNoTracking()
+                .Include(u => u.StatusType)
+                .Include(u => u.RegionType)
+                .Include(u => u.Properties)
+                .Where(x => ids.Contains(x.Id))
+                .ToListAsync();
+
+            model.Data = d.Select(x => MappingProfile.MapperInstance
+                .Map<Account, AccountFilterResult>(x));
+
+            var temp = model.Data.ToList();
+
+            temp
+                .ForEach(x =>
+                {
+                    var a = model.TempSet.Where(x => x.Id == x.Id).FirstOrDefault();
+
+                    if (a != null)
+                    {
+                        ((AccountFilterResult)x).VoidL1 = a.VoidL1;
+                        ((AccountFilterResult)x).VoidL2 = a.VoidL2;
+                    }
+                });
+
+            model.Data = temp;
+
+            return model;
+        }
     }
 }

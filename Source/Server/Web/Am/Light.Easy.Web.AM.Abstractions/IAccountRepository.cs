@@ -17,5 +17,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountProperties> GetProperties(string key);
 
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
+
+        Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
     }
 }

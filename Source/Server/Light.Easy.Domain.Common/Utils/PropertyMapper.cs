@@ -36,6 +36,12 @@
                                 d.Value == null ? null : d.Value,
                                 null);
                     }
+                    else if (p.PropertyType == typeof(System.Boolean))
+                    {
+                        p.SetValue(target,
+                                d.Value == null ? null : d.Value,
+                                null);
+                    }
                 }
             }
         }

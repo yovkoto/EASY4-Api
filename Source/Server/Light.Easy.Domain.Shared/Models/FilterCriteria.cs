@@ -25,10 +25,40 @@
         {
             if (this.Sort != null && this.Sort.Count() > 0)
             {
-                return string.Join(Defaults.DefaultSqlSeparator, this.Sort.Select(x=>x.ToString()).ToArray());
+                return string.Join(Defaults.DefaultSqlSeparator, this.Sort.Select(x => x.ToString()).ToArray());
             }
 
             return null;
+        }
+    }
+
+    public class QueryCriteriaPagination : FilterCriteriaPagination
+    {
+        public IEnumerable<Query> Query { get; set; }
+
+        public string GetQuery()
+        {
+            if (this.Query != null && this.Query.Count() > 0)
+            {
+                return string.Join(Defaults.DefaultSqlSeparator, this.Query.Select(x => x.ToString()).ToArray());
+            }
+
+            return null;
+        }
+    }
+
+    public class Query
+    {
+        public string Field { get; set; }
+
+        public object Value { get; set; }
+
+        public EQueryOperator Operator { get; set; }
+
+        public override string ToString()
+        {
+            // v0
+            return $"{this.Field} = {this.Value}";
         }
     }
 

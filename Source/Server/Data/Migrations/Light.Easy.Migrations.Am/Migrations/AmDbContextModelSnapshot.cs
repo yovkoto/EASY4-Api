@@ -158,6 +158,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<string>("RegionId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<DateTime?>("RegistrationDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("RmsId")
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
@@ -436,7 +439,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("8d0bf897-1cda-44f9-8b0c-06be6c58c411"),
+                            Id = new Guid("a0b1e76d-a093-4fc8-bc16-00b988c14d9b"),
                             Key = "cm",
                             Name = "ContractManager"
                         });

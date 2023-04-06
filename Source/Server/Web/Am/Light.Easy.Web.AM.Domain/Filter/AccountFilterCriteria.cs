@@ -23,11 +23,23 @@
         }
     }
 
+    public class AccountQueryCriteria : QueryCriteriaPagination
+    {
+    }
+
     public class AccountFilterResponse : FilterResponse
     {
         [JsonIgnore]
         public IList<AccountFitLevel> TempSet { get; set; }
 
         public IEnumerable<AccountFilterResult> Accounts { get; set; }
+    }
+
+    public class AccountQueryResponse : FilterResponse
+    {
+        [JsonIgnore]
+        public IList<AccountFitLevel> TempSet { get; set; }
+
+        public IEnumerable<object> Data { get; set; }
     }
 }

@@ -56,6 +56,34 @@
             return res;
         }
 
+        public async Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model)
+        {
+            var sort = model.GetSort();
+            var query = model.GetQuery();
+
+            List<SqlParameter> par = new List<SqlParameter>()
+            {
+                new SqlParameter("@user", SqlDbType.VarChar) { Value = principal.Identity.Name },
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort},
+                new SqlParameter("@query", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(query) ? (object) DBNull.Value : query},
+                new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
+                new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
+                new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
+            };
+
+            AccountQueryResponse res = new AccountQueryResponse()
+            {
+                Paging = model.Paging
+            };
+
+            res.TempSet = await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_accountQuery @user, @sort, @query, @start, @pageSize, @all output", par.ToArray());
+
+            res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
+
+            return res;
+        }
+
+
         public async Task<Account> GetByVoid(string @void) => await ((AmDbContext)this.dbContext).Account
                 .Where(x => x.Id == @void)
                 .FirstOrDefaultAsync();

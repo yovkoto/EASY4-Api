@@ -42,7 +42,7 @@ begin
 
 	insert into [easy4prod].[easy4_prod].am.account
 	(
-		Id, AccountTypeId,
+		RegistrationDate, Id, AccountTypeId,
 		StatusCode, Name, zip, city, 
 		street, nr, nre, changed, created, 
 		fnvoid, latitude, longitude, parentid, rmsid, 
@@ -51,7 +51,7 @@ begin
 		controllerid, kamcontrollerid, kamname, vlname, vbname
 	)
 	select 
-		a.internal_id, isnull(a.dealer_type, 0),
+		a.account_since, a.internal_id, isnull(a.dealer_type, 0),
 
 		case when a.status_code = 1 then 'AK' when a.status_code = 2 then 'OZ' when a.status_code = 3 then 'MZ' else 'ERR' end,
 		a.name,

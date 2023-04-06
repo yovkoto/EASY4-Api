@@ -28,6 +28,8 @@ namespace Light.Easy.Web.Am.Abstractions
 
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
 
+        Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
+
         Task<AccountStatusDTO> PatchStatus(string id, string status);
 
         Task<AccountPropertiesDTO> GetProperties(string id);
@@ -40,6 +42,7 @@ namespace Light.Easy.Web.Am.Abstractions
         List<AccountFilterType> GetAccountFilterTypes();
         List<AccountRegionType> GetAccountRegionTypes();
         Task<AccountDTO> ApplyProperties(PropertyMapperModel model);
+        Task<AccountPropertiesDTO> ApplyPropertiesProperties(PropertyMapperModel model);
         Task<AccountEposDTO> PatchEpos(AccountEposDTO epos);
         Task<AccountEposDTO> PutEpos(AccountEposDTO epos);
 

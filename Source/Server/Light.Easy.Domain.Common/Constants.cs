@@ -192,6 +192,7 @@
                     public static string AccessTokenNotFound = "7x0900034-404";
                     public static string UserSubstitutionNotFound = "7x0900035-404";
                     public static string EVAlogMailFailed = "7x0900036-500";
+                    public static string AccountDetailsNotFound = "7x0900037-404";
                 }
             }
 
@@ -237,6 +238,12 @@
                 public static string NotFound = "2x0000005";
                 public static string DataMissmatch = "2x0000006";
                 public static string AddFailed = "2x0000007";
+            }
+
+            public static class PdfSigner
+            {
+                public static string InitialCallToRegisterPdfForSigningFailed = "9x0000001-400";
+                public static string DownloadCallPdfForSigningFailed = "9x0000002-400";
             }
 
             public static class Shop
