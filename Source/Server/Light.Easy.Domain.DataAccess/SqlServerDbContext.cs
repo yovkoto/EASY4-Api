@@ -18,9 +18,23 @@
                                errorNumbersToAdd: null).MigrationsAssembly(this.MigrationsAssembly));
         }
 
-        public override int SaveChanges() => base.SaveChanges();
-        public override int SaveChanges(bool acceptAllChangesOnSuccess) => base.SaveChanges(acceptAllChangesOnSuccess);
+        public override int SaveChanges()
+        {
+            this.LogInfoToMongo().GetAwaiter().GetResult();
+            return base.SaveChanges();
+        }
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            this.LogInfoToMongo().GetAwaiter().GetResult();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            await this.LogInfoToMongo();
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        private async Task LogInfoToMongo()
         {
             var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
             var mongoDb = client.GetDatabase("local");
@@ -41,8 +55,6 @@
                 var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
                 await collection.InsertOneAsync(mongoEntity);
             }
-
-            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
     }
 
