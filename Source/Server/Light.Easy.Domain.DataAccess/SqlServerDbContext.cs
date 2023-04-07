@@ -7,15 +7,17 @@
     using System.Threading;
     using System.Threading.Tasks;
 
+
+
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(this.ConnectionString, sqlOptions => sqlOptions
-                           .EnableRetryOnFailure(
-                               maxRetryCount: 10,
-                               maxRetryDelay: TimeSpan.FromSeconds(30),
-                               errorNumbersToAdd: null).MigrationsAssembly(this.MigrationsAssembly));
+            .EnableRetryOnFailure(
+            maxRetryCount: 10,
+            maxRetryDelay: TimeSpan.FromSeconds(30),
+            errorNumbersToAdd: null).MigrationsAssembly(this.MigrationsAssembly));
         }
 
         public override int SaveChanges()
@@ -36,24 +38,30 @@
 
         private async Task LogInfoToMongo()
         {
-            var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
-            var mongoDb = client.GetDatabase("local");
-            var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
-
-            var mongoEntities = this.ChangeTracker.Entries()
+            try
+            {
+                var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
+                var mongoDb = client.GetDatabase("local");
+                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+                var mongoEntities = this.ChangeTracker.Entries()
                 .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
                 .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
                 .ToArray();
 
-            foreach (var mongoEntity in mongoEntities)
-            {
-                var entityName = mongoEntity.Entity.GetType().Name;
-                if (!collectionNames.Contains(entityName))
+                foreach (var mongoEntity in mongoEntities)
                 {
-                    await mongoDb.CreateCollectionAsync(entityName);
+                    var entityName = mongoEntity.Entity.GetType().Name;
+                    if (!collectionNames.Contains(entityName))
+                    {
+                        await mongoDb.CreateCollectionAsync(entityName);
+                    }
+                    var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
+                    await collection.InsertOneAsync(mongoEntity);
                 }
-                var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
-                await collection.InsertOneAsync(mongoEntity);
+            }
+            catch (Exception e)
+            {
+                // some type of log v.g.
             }
         }
     }
@@ -61,8 +69,6 @@
     public class MongoLogEntity
     {
         public string State { get; set; }
-
         public object Entity { get; set; }
     }
-
 }
