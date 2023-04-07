@@ -9,21 +9,19 @@
     {
         public static string DefaultSchema = "epm";
         private readonly string connectionString;
+        private readonly string connectionStringMongoDb;
 
         public EpmDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(EpmDbContext).Name);
+            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Epm";
 
-        public override string ConnectionString
-        {
-            get
-            {
-                return this.connectionString;
-            }
-        }
+        public override string ConnectionString => this.connectionString;
+
+        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<Brand> Brand { get; set; }
         public DbSet<Hardware> Hardware { get; set; }

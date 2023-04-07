@@ -7,8 +7,6 @@
     using System.Threading;
     using System.Threading.Tasks;
 
-
-
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -25,11 +23,13 @@
             this.LogInfoToMongo().GetAwaiter().GetResult();
             return base.SaveChanges();
         }
+
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
             this.LogInfoToMongo().GetAwaiter().GetResult();
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
+
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
             await this.LogInfoToMongo();
@@ -40,8 +40,9 @@
         {
             try
             {
-                var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
-                var mongoDb = client.GetDatabase("local");
+                MongoUrl url = new MongoUrl(ConnectionStringMongoDb);
+                var client = new MongoClient(url);
+                var mongoDb = client.GetDatabase(url.DatabaseName);
                 var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
                 var mongoEntities = this.ChangeTracker.Entries()
                 .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
