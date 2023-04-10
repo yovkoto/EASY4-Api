@@ -378,7 +378,7 @@
 
         [HttpPost]
         [Route("~/[controller]/{username}/[action]")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Hl, Roles.Positions.Bo)]
         public async Task<IActionResult> Reset(string username, [FromBody] UserResetDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
@@ -394,6 +394,7 @@
             },
             null, null);
         }
+
         [HttpPost]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]
