@@ -1,9 +1,13 @@
-/****** Object:  StoredProcedure [am].[sp_accountFilter]    Script Date: 06/02/2023 12:48:22 ******/
+/****** Object:  StoredProcedure [shop].[sp_orderFilter]    Script Date: 10/04/2023 15:03:40 ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
+
+declare @a int;
+exec [shop].[sp_orderFilter] 'smbo', null, null, 1, 10, @a out 
+print @a;
 
 /*****************************************************************************
 ** Desc: This proz will filter orders according to given ctiteria
@@ -16,8 +20,9 @@ GO
 ** --   ----------	-------	------------------------------------
 **  1   2023-02-08  sm      v1
 *******************************************************************************/
-CREATE PROCEDURE [shop].[sp_orderFilter]
-	@needle		varchar(100),
+ALTER PROCEDURE [shop].[sp_orderFilter]
+	@user		varchar(100)			,
+	@needle		varchar(100)			,
 	@status		varchar(2)		= null	,
     @start		int				= 0		,
     @pageSize	int				= 10	,
@@ -32,15 +37,16 @@ BEGIN
 		--;WITH t as 
 
         select 
-			ROW_NUMBER() over(order by a.void) as p ,
-			a.void	,
-			o.id	
+			ROW_NUMBER() over(order by a.id) as p ,
+			a.id	as void	,
+			o.id			
 		into #t
 		from shop.[Order] o 
-		inner join am.[account] a on a.Void = o.Void
+		inner join am.[account]			a	on	a.id = o.Void
+		
 		where 
     			1 = 1 
-    		and a.void like '%' + isnull(@needle, '') + '%'
+    		and a.id like '%' + isnull(@needle, '') + '%'
     		and 1 =
     		(
     			case 
@@ -51,10 +57,17 @@ BEGIN
     		)
 		order by o.Created desc;
 
+	declare @end int = @start + @pageSize
+
+	if @start > 0
+		set @end = @end - 1
+
     SELECT 
-		id, void 
-	FROM #t 
-	WHERE p between @start AND (@start + @pageSize);
+		t.id, t.void , cast(sum(isnull(op.amount, 0)) as int) as productsCount
+	FROM #t as t 
+	inner join shop.OrderProduct	op	on	op.orderid = t.id
+	WHERE p between @start AND (@end)
+	GROUP BY t.id, t.void;
 
 	SELECT @all = count(*) from #t;
 END

@@ -52,7 +52,7 @@
         }
 
         [HttpGet("{id}")]
-        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.ProductOrder, Roles.ShopManager, Roles.PortalAdministrator, Roles.Positions.Hl, Roles.Positions.Bo)]
         public async Task<IActionResult> GetOrder(int id)
         {
             return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>
@@ -105,8 +105,7 @@
         }
 
         [HttpPost("filter")]
-        [Authorize]
-        [AuthorizeRoles(Roles.Hotline, Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.Positions.Hl, Roles.PortalAdministrator, Roles.Positions.Bo)]
         public async Task<IActionResult> FilterOrders(OrderFilterCriteria model)
         {
             return await EasyWrapper<OrderFilterResponse>.RunAutoAsync<OrderFilterResponse, object>(async () =>
@@ -117,7 +116,7 @@
         }
 
         [HttpPatch("{id}/status")]
-        [AuthorizeRoles(Roles.BackOffice, Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.Positions.Hl, Roles.Positions.Bo, Roles.PortalAdministrator)]
         public async Task<IActionResult> ChangeOrderStatus(int id, [FromBody] ChangeOrderStatusRequest model)
         {
             return await EasyWrapper<ShopOrderDTO>.RunAutoAsync<ShopOrderDTO, object>(async () =>

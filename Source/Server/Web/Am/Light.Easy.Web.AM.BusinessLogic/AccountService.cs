@@ -80,8 +80,8 @@
             var account = await this.mainRepository.Query()
                   .Where(x => all.Contains(x.Id))
                   .Include(x => x.RegionType)
-                  .Include(x => x.Properties)
                   .Include(x => x.Epos)
+                  .Include(x => x.Properties)
                   .FirstOrDefaultAsync();
 
             if (account == null)
