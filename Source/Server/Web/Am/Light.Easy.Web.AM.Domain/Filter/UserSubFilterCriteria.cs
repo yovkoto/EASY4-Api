@@ -6,9 +6,6 @@
 
     public class UserSubFilterCriteria : FilterCriteriaPagination
     {
-        public string Source { get; set; }
-
-        public string Target { get; set; }
     }
 
     public class UserSubFilterResponse : FilterResponse

@@ -12,6 +12,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Security.Principal;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
@@ -43,17 +44,16 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
-        public async Task<UserSubFilterResponse> Filter(UserSubFilterCriteria model)
+        public async Task<UserSubFilterResponse> Filter(IPrincipal principal, UserSubFilterCriteria model)
         {
-            model.Source ??= string.Empty;
-            model.Target ??= string.Empty;
-
             var entities = await this.mainRepository
                 .Query()
                 .AsNoTracking()
                 .Include(e => e.Source)
                 .Include(e => e.Target)
-                .Where(e => e.Source.Username.Contains(model.Source) && e.Target.Username.Contains(model.Target))
+                .Where(x => x.Source.Username == principal.Identity.Name || x.Target.Username == principal.Identity.Name)
+                .Where(e => e.Source.Username.Contains(model.Needle) || e.Target.Username.Contains(model.Needle))
+                .OrderByDescending(x => x.From)
                 .ToListAsync();
 
             var userSubs = MappingProfile.MapperInstance.Map<IEnumerable<UserSubstitutionDTO>>(entities);
@@ -64,6 +64,7 @@
             };
 
             res.Paging.All = userSubs.Count();
+
             res.UserSubstitutions = userSubs;
 
             return res;
