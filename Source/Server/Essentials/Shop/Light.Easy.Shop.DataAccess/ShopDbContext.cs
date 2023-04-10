@@ -8,12 +8,14 @@
     public class ShopDbContext : SqlServerDbContext
     {
         private readonly string connectionString;
+        private readonly string connectionStringMongoDb;
 
         public static string DefaultSchema { get; set; } = "shop";
 
         public ShopDbContext(IConfiguration configuration) : base()
         {
             this.connectionString = configuration.GetConnectionString(typeof(ShopDbContext).Name);
+            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
 #if DEBUG
             if (this.connectionString == null)
             {
@@ -24,13 +26,9 @@
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Shop";
 
-        public override string ConnectionString
-        {
-            get
-            {
-                return this.connectionString;
-            }
-        }
+        public override string ConnectionString => this.connectionString;
+
+        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

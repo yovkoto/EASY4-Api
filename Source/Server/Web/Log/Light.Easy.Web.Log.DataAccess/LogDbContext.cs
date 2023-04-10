@@ -8,23 +8,21 @@
     public class LogDbContext : SqlServerDbContext
     {
         private readonly string connectionString;
+        private readonly string connectionStringMongoDb;
 
         public static readonly string ContextKey = "log";
 
         public LogDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(LogDbContext).Name);
+            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Log";
 
-        public override string ConnectionString
-        {
-            get
-            {
-                return this.connectionString;
-            }
-        }
+        public override string ConnectionString => this.connectionString;
+
+        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<LogWebRequest> WebRequests { get; set; }
 
