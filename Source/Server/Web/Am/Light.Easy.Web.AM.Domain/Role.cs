@@ -44,7 +44,7 @@
             {
                 Id = this.Id,
                 Name = this.Name,
-                Description = this.Description,
+                Description = this.Label,
                 IsSelectable = this.IsSelectable,
                 Flag = this.RoleRights
             };
