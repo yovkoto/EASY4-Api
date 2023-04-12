@@ -11,6 +11,7 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Gateway.Api.Messaging.Sagas;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
     using Light.Easy.Shop.DataAccess;
@@ -19,6 +20,7 @@
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using MongoDB.Bson.Serialization;
     using System;
 
     public class Startup : EasyStartupBase
@@ -38,6 +40,7 @@
             this.ConfigureServicesBase(services);
 
             services
+                .AddSingleton<BsonClassMap<ValidateAddressesState>, ValidateAddressesStateClassMap>()
                 .AddSqlServerDb<BookingDbContext, BookingDbContext>()
                 .AddSqlServerDb<ShopDbContext, ShopDbContext>()
                 .AddScoped<IBookingRepository, BookingRepository>()

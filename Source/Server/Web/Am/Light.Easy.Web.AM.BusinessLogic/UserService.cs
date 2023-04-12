@@ -105,15 +105,19 @@
                 }
             }
 
-            if(model.Roles == null || model.Roles.Count() == 0)
-                throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
+            if (model.Roles == null || model.Roles.Count() == 0)
+            {
+                // 2023-04-10 sm => vf user can have position only
+                if(model.TypeId != (int)EUserType.vodafone)
+                    throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
+            }
 
             var user = await this.mainRepository.Add(userEntity);
 
             await this.membershipRepository.AddRolesToUser(user.Id, model.Roles);
 
             if(model.AutoActivate == true)
-                await this.ActivateSendMail(user.Username, EUserStatus.active);
+                await this.ActivateSendMail(user.Username, EUserStatus.@new);
 
             return MappingProfile.MapperInstance.Map<UserDTO>(user);
         }

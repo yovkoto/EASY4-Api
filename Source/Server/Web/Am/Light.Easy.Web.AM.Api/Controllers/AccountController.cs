@@ -78,7 +78,7 @@
         /// <exception cref="EasyException"></exception>
         [HttpGet]
         [Route("~/[controller]/{void}/users")]
-        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl)]
+        [AuthorizeRoles(Roles.UserManager, Roles.ShopManager, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> GetUsers(string @void)
         {
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
@@ -153,7 +153,7 @@
         }
 
         [HttpPost]
-        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(AccountFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
@@ -184,7 +184,7 @@
         }
 
         [HttpPatch]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo, Roles.Positions.Hl)]
         [Route("~/[controller]/{void}/status/{status}")]
         public async Task<IActionResult> Status(string @void, string status)
         {

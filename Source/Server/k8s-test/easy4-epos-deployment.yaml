@@ -74,7 +74,7 @@ spec:
             rm vodafone.user.p12;
             certutil -d /var/lib/ipsec/nss -A -t "C,," -n FFMCSPEIPSEC10.ipsec.arcor-ip.de -i cacerts/ffmcspeipsec10.pem;
             ipsec pluto --config /etc/ipsec.conf;
-            /etc/init.d/xl2tpd start;
+            service xl2tpd start;
             export EposSettings__ClientMacAddress=$(tr '[:lower:]' '[:upper:]' < /sys/class/net/eth0/address | tr ':' '-');
             cd /build2;
             sleep 3;

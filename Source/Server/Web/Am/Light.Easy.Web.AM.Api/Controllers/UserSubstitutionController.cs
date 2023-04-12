@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
@@ -12,7 +15,7 @@
     using System;
     using System.Threading.Tasks;
 
-    [Authorize]
+    [Authorize(Policy = Policies.Authenticated)]
     [Route("user/substitution/[action]")]
     public class UserSubstitutionController : EasyBaseController
     {
@@ -27,11 +30,12 @@
         }
 
         [HttpPost]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
         public async Task<IActionResult> Filter(UserSubFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
             {
-                return await this.userSubstitutionService.Filter(model);
+                return await this.userSubstitutionService.Filter(EasyPrincipal.FromContext(HttpContext), model);
             },
             null, null);
         }

@@ -39,12 +39,11 @@
     using Microsoft.AspNetCore.HttpOverrides;
     using System.IdentityModel.Tokens.Jwt;
     using Microsoft.AspNetCore.Mvc;
-    using System.Net.Http;
     using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Web.Utils.NameFormatters;
+    using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Serializers;
     using MongoDB.Bson.Serialization;
-    using MongoDB.Bson;
-    using Light.Easy.Domain.DataAccess;
 
     public class EasyStartupBase
     {
@@ -91,7 +90,7 @@
             services.AddAuthentication(opt =>
             {
                 opt.DefaultScheme = "SSO_OR_HARDCODED";
-                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED"; 
+                opt.DefaultChallengeScheme = "SSO_OR_HARDCODED";
             })
            .AddJwtBearer("SSO", options =>
             {
@@ -168,10 +167,9 @@
                         .AddAuthenticationSchemes("SSO_OR_HARDCODED")
                         .Build();
 
-                    // TODO don`t hardcode the client id (aud) => but take it via appsettings.json
                     options.AddPolicy(Policies.SmsSender, policy => policy.Requirements.Add(new AuthPolicies.SmsSenderRequirement(this.configuration.GetSection("Easy:Auth:SmsSenderAllowedClients").Get<string[]>(), new string[] { Roles.Bridge.SmsSender })));
                     options.AddPolicy(Policies.Authenticated, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.E3User));
-                    options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Hotline, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
+                    options.AddPolicy(Policies.ActivateDeactivate, policy => policy.RequireRole(Roles.PortalAdministrator, Roles.Positions.Bo, Roles.Positions.Hl, Roles.ShopManager, Roles.UserManager, Roles.Positions.Vb, Roles.Positions.Vl));
 
                     // options.DefaultPolicy = options.GetPolicy(Policies.Authenticated);
                     // options.FallbackPolicy = options.GetPolicy(Policies.Authenticated); // kp commented as it restricts all endpoints like /swagger/*.js and etc.
@@ -231,23 +229,6 @@
                 {
                     Log.Logger.Information($"Configure bus for: {ContainerContext.Current.Configuration.AppKey}");
 
-                    //if (consumers != null)
-                    //{
-                    //    consumers.ForEach(c => mt.AddConsumer(c));
-                    //}
-
-                    //if (stateMachines != null)
-                    //{
-                    //    stateMachines.ForEach(c => mt.AddSagaStateMachine(c));
-                    //}
-
-                    //if (definitions != null)
-                    //{
-                    //    definitions.ForEach(d => mt.AddConsumer(d.consumer, d.definition));
-                    //}
-
-                    // mt.SetInMemorySagaRepositoryProvider();
-
                     if (ContainerContext.Current.Configuration.Global.Bus.Repository == null || ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Redis)
                     {
                         mt.SetRedisSagaRepositoryProvider(configurator =>
@@ -255,13 +236,6 @@
                             configurator.ConcurrencyMode = MassTransit.RedisIntegration.ConcurrencyMode.Pessimistic;
                             configurator.Expiry = new TimeSpan(24, 0, 0);
                             configurator.DatabaseConfiguration(ContainerContext.Current.Configuration.Global.Cache.Connection.Url);
-
-                            // Below code is not working and when used with saga state machines messages are not acked...
-                            //configurator.ConnectionFactory((svc) =>
-                            //{
-                            //    var s = svc.GetRequiredService<StackExchange.Redis.ConnectionMultiplexer>();
-                            //    return s;
-                            //});
                         });
                     }
                     else if (ContainerContext.Current.Configuration.Global.Bus.Repository.Type == EBusRepositoryType.Mongo)
@@ -269,6 +243,10 @@
                         mt.SetMongoDbSagaRepositoryProvider(r =>
                         {
                             r.Connection = ContainerContext.Current.Configuration.Global.Bus.Repository.Url;
+                            r.CollectionNameFormatter(opt =>
+                            {
+                                return new LightMongoCollectionNameFormatter();
+                            });
                         });
                     }
 

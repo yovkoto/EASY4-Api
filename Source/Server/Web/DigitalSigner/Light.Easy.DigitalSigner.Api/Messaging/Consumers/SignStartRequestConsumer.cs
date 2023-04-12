@@ -28,7 +28,6 @@
                 var response = await this.signerService.SendSignRequest(context.Message);
                 await context.Publish(new SignStartResponse()
                 {
-                    CorrelationId = context.Message.CorrelationId,
                     OrderId = context.Message.OrderId,
                     ExternalOrderId = response.ExternalOrderId,
                     QrCode = this.qrCodeService.GetQrCodeBase64(response.ExternalOrderId),

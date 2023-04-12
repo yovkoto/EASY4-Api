@@ -7,7 +7,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Options;
-    using System;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -26,9 +25,8 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate(SignStartRequest request)
         {
-            request.CorrelationId = NewId.NextGuid();
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
-            using (var req = client.Create(new { request.CorrelationId, request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback }))
+            using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback }))
             {
                 var response = await req.GetResponse<SignStartResponse>();
                 return this.Ok(response.Message);

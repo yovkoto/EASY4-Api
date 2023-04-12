@@ -86,12 +86,13 @@
                 if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
                 {
                     this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
-                    
+
                     throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
                 }
 
-                if(!model.AutoActivate.HasValue)
-                    model.AutoActivate = true;
+                // 2023-04-09 sm - disabled
+                //if(!model.AutoActivate.HasValue)
+                //    model.AutoActivate = true;
 
                 var userDto = await this.userService.Add(model);
 
@@ -246,7 +247,7 @@
 
         [HttpPost]
         //[Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Hotline, Roles.Positions.Hl)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> Filter(UserFilterCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
@@ -377,7 +378,7 @@
 
         [HttpPost]
         [Route("~/[controller]/{username}/[action]")]
-        [Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Hl, Roles.Positions.Bo)]
         public async Task<IActionResult> Reset(string username, [FromBody] UserResetDTO model)
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
@@ -393,6 +394,7 @@
             },
             null, null);
         }
+
         [HttpPost]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         [AllowAnonymous]

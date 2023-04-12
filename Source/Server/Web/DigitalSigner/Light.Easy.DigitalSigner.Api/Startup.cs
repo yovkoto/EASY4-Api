@@ -1,5 +1,6 @@
 namespace Light.Easy.DigitalSigner.Api
 {
+    using Light.Easy.DigitalSigner.Api.Messaging.Sagas;
     using Light.Easy.DigitalSigner.BusinessLogic;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Settings;
@@ -8,6 +9,7 @@ namespace Light.Easy.DigitalSigner.Api
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
+    using MongoDB.Bson.Serialization;
 
     public class Startup : EasyStartupBase
     {
@@ -22,6 +24,7 @@ namespace Light.Easy.DigitalSigner.Api
             services.Configure<DigitalSignerSettings>(this.configuration.GetSection(nameof(DigitalSignerSettings)));
 
             services
+                .AddSingleton<BsonClassMap<SignState>, SignStateClassMap>()
                 .AddScoped<IQrCodeGeneratorService, QrCodeGeneratorService>()
                 .AddScoped<ISignerService, SignerService>();
         }

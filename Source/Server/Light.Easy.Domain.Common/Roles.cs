@@ -4,8 +4,8 @@
 
     public static class Roles
     {
-        public const string Hotline = "Hotline";
-        public const string BackOffice = "Backoffice";
+        //public const string Hotline = "Hotline";
+        //public const string BackOffice = "Backoffice";
         //public const string ShopAdministrator = "ShopAdministrator";
         public const string PortalAdministrator = "PortalAdministrator";
         public const string ShopManager = "XTND_ShopManager";
@@ -35,10 +35,10 @@
 
         public static class Positions
         {
-            public const string Hl = Roles.Hotline;
+            public const string Hl = "Hotline";
             public const string Hal = "Hauptabteilungsleiter";
             public const string Kam = "KeyAccountManager";
-            public const string Bo = Roles.BackOffice;
+            public const string Bo = "Backoffice";
             public const string Vl = "Vertriebsleiter";
             public const string Vb = "Vertriebsbeauftragter";
             public const string Nl = "Niederlassungsleiter";

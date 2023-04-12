@@ -7,22 +7,21 @@
     public class OsfDbContext : SqlServerDbContext
     {
         public static string DefaultSchema = "osf";
+
         private readonly string connectionString;
+        private readonly string connectionStringMongoDb;
 
         public OsfDbContext(IConfiguration configuration)
         {
             this.connectionString = configuration.GetConnectionString(typeof(OsfDbContext).Name);
+            this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
         public override string MigrationsAssembly => "Light.Easy.Migrations.Osf";
 
-        public override string ConnectionString
-        {
-            get
-            {
-                return this.connectionString;
-            }
-        }
+        public override string ConnectionString => this.connectionString;
+
+        public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
 
         public DbSet<Osf.Domain.Entities.ContractSummary> ContractSummaries { get; set; }
 

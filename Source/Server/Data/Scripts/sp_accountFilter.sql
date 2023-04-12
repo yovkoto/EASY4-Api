@@ -1,4 +1,4 @@
-/****** Object:  StoredProcedure [am].[sp_accountFilter]    Script Date: 21/02/2023 19:25:21 ******/
+/****** Object:  StoredProcedure [am].[sp_accountFilter]    Script Date: 10/04/2023 15:24:19 ******/
 SET ANSI_NULLS ON
 GO
 
@@ -17,10 +17,11 @@ GO
 **  1   2023-01-17  sm      v1
 **  2   2023-02-05  sm      hierarchy added
 **  3   2023-02-21  sm      user account filter
+**  4   2023-03-27  sm      account.id switched
 *******************************************************************************/
 ALTER PROCEDURE [am].[sp_accountFilter]
-	@user		varchar(100),
-	@needle		varchar(100),
+	@user		varchar(100)			,
+	@needle		varchar(100)			,
 	@status		varchar(2)		= null	,
 	@region		varchar(100)	= null	,	
     @start		int				= 0		,
@@ -30,12 +31,12 @@ AS
 BEGIN
 		/*
 			declare @i int 
-			exec am.sp_accountfilter 'sm', '99', null, null, 0, 10, @i out
+			exec am.sp_accountfilter 'sm--hl', '99', null, null, 0, 10, @i out
 			print @i
 		*/
 		--;WITH t as 
 
-		declare @t table (id int);
+		declare @t table (id varchar(16));
 
 		-- append by admin
 		insert into @t(id)
@@ -74,23 +75,34 @@ BEGIN
 			and f.AccountFilterTypeId = 3
 			and u.Username = @user;
 
+		-- append by user substitution
+		insert into @t(id)
+		select a.id
+			from am.Account a
+			inner join am.UserAccountFilter f on f.FilterValue = a.ControllerId
+			inner join am.[User] u on u.id = f.userid
+			inner join am.UserSubstitution s on s.TargetId = u.Id 
+		where
+			1 = 1
+			and f.AccountFilterTypeId = 1
+			and getdate() >= s.[From] and getdate() <= s.[To]
+		
         select 
-			ROW_NUMBER() over(order by a.void) as p ,
-			a.void	,
-			a.id	,
-			h.voidl1,
+			ROW_NUMBER() over(order by a.id) as p	,
+			a.id									,
+			h.voidl1								,
 			h.voidl2
 		into #t
 		from am.[account] a
-		inner join @t						t	on t.id = a.Id
-		inner join type.AccountStatusType	ast on ast.id = a.statusCode
-		inner join type.AccountRegionType	art	on art.id = a.regionId
-		inner join am.VAccountHierarchy		h	on h.void = a.void
-		left outer join am.account			a2	on a2.void= a.parentId
-		left outer join am.account			a1	on a1.void= a2.parentId
+		inner join @t						t	on t.id		= a.Id
+		inner join type.AccountStatusType	ast on ast.id	= a.statusCode
+		inner join type.AccountRegionType	art	on art.id	= a.regionId
+		inner join am.VAccountHierarchy		h	on h.id		= a.id
+		left outer join am.account			a2	on a2.id	= a.parentId
+		left outer join am.account			a1	on a1.id	= a2.parentId
 		where 
     			1 = 1 
-    		and a.void like '%' + isnull(@needle, '') + '%'
+    		and a.id like '%' + isnull(@needle, '') + '%'
     		and 1 =
     		(
     			case 
@@ -107,10 +119,10 @@ BEGIN
     				else 0									-- reject
     			end
     		)
-		order by void;
+		order by a.id;
 
     SELECT 
-		id, void, voidl1, voidl2
+		id, voidl1, voidl2
 	FROM #t 
 	WHERE p between @start AND (@start + @pageSize);
 
@@ -119,14 +131,3 @@ END
 GO
 
 
-select  af.name, u.Username, f.FilterValue
-from am.UserAccountFilter f 
-inner join am.[user] u on u.id = f.UserId
-inner join type.AccountFilterType af on af.Id = f.AccountFilterTypeId
-where u.Username = 'sm'
-
-insert into am.UserAccountFilter(UserId, AccountFilterTypeId, FilterValue) values('00000000-0000-0000-0000-000000000001', 4, 0);
-
-select * from am.[user] where Username = 'sm';
-
-select * from am.Account
