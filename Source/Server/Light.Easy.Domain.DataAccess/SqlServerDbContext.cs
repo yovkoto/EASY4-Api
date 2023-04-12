@@ -39,14 +39,9 @@
 
         private async Task LogInfoToMongo()
         {
-            MongoUrl url = new MongoUrl("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
+            MongoUrl url = new MongoUrl(ConnectionStringMongoDb);
             var client = new MongoClient(url);
             var mongoDb = client.GetDatabase(url.DatabaseName);
-            var serverIsLive = mongoDb.RunCommandAsync((Command<BsonDocument>)"{ping:1}").Wait(1000);
-            if (!serverIsLive)
-            {
-                return;
-            }
 
             var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
             var mongoEntities = this.ChangeTracker.Entries()
