@@ -33,7 +33,7 @@
 
             Event(() => SignCallbackEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
 
-            Event(() => DownloadSignedPdfResponseEvent, x => x.CorrelateBy(c => c.OrderId, x => x.Message.Ref));
+            Event(() => DownloadSignedPdfResponseEvent, x => x.CorrelateById(x => x.Message.CorrelationId));
 
             Initially(
               When(SignStartRequestEvent).Then(x =>
