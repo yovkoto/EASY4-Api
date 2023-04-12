@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
     using Microsoft.EntityFrameworkCore;
+    using MongoDB.Bson;
     using MongoDB.Driver;
     using System;
     using System.Linq;
@@ -38,37 +39,36 @@
 
         private async Task LogInfoToMongo()
         {
-            try
+            var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
+            var mongoDb = client.GetDatabase("local");
+            var serverIsLive = mongoDb.RunCommandAsync((Command<BsonDocument>)"{ping:1}").Wait(1000);
+            if (!serverIsLive)
             {
-                var client = new MongoClient("mongodb://local:1234@localhost:27017/easy4_test?authSource=admin");
-                var mongoDb = client.GetDatabase("local");
-                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
-                var mongoEntities = this.ChangeTracker.Entries()
+                return;
+            }
+
+            var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+            var mongoEntities = this.ChangeTracker.Entries()
                 .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
                 .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
                 .ToArray();
 
-                foreach (var mongoEntity in mongoEntities)
-                {
-                    var entityName = mongoEntity.Entity.GetType().Name;
-                    if (!collectionNames.Contains(entityName))
-                    {
-                        await mongoDb.CreateCollectionAsync(entityName);
-                    }
-                    var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
-                    await collection.InsertOneAsync(mongoEntity);
-                }
-            }
-            catch (Exception e)
+            foreach (var mongoEntity in mongoEntities)
             {
-                // some type of log v.g.
+                var entityName = mongoEntity.Entity.GetType().Name;
+                if (!collectionNames.Contains(entityName))
+                {
+                    await mongoDb.CreateCollectionAsync(entityName);
+                }
+                var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
+                await collection.InsertOneAsync(mongoEntity);
             }
         }
     }
+}
 
-    public class MongoLogEntity
-    {
-        public string State { get; set; }
-        public object Entity { get; set; }
-    }
+public class MongoLogEntity
+{
+    public string State { get; set; }
+    public object Entity { get; set; }
 }
