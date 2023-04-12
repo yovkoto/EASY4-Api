@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
     using Automatonymous;
-    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
@@ -34,16 +33,20 @@
             InstanceState(x => x.CurrentState, PendingResponses, ResponsesRecieved);
 
             Event(() => ValidateAddressesRequest, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
-            Event(() => ValidateAddressResponse);
+
+            Event(() => ValidateAddressResponse, x =>
+            {
+                x.OnMissingInstance(m => m.Fault());
+                x.CorrelateById(c => c.Message.CorrelationId);
+            });
 
             Initially(
-              When(ValidateAddressesRequest).Then(x =>
+              When(ValidateAddressesRequest)
+              .Then(x =>
               {
                   x.Instance.AddressResponses = new SortedList<int, AddressResponse>(x.Data.Addresses.Count);
                   x.Instance.AddressesCount = x.Data.Addresses.Count;
-              })
-              .Then(x =>
-              {
+
                   if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, ValidateAddressesRequest> payload))
                   {
                       throw new Exception("Unable to retrieve required payload for callback data.");
@@ -51,9 +54,7 @@
 
                   x.Instance.RequestId = payload.RequestId;
                   x.Instance.ResponseAddress = payload.ResponseAddress;
-              })
-              .ThenAsync(async x =>
-              {
+
                   for (int i = 0; i < x.Data.Addresses.Count; i++)
                   {
                       ISendEndpoint endpoint = null;
@@ -62,15 +63,15 @@
 
                       if (a.Brand == BrandKeys.Otelo || x.Data.ApiKey == EApiKeyType.magma)
                       {
-                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-otelo"));
+                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-otelo")).GetAwaiter().GetResult();
                       }
                       else if (x.Data.ApiKey == EApiKeyType.tivano || x.Data.ApiKey == EApiKeyType.papi)
                       {
-                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-cable"));
+                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-cable")).GetAwaiter().GetResult();
                       }
                       else if (x.Data.ApiKey == EApiKeyType.google)
                       {
-                          endpoint = await x.GetSendEndpoint(new Uri("queue:validate-address-google"));
+                          endpoint = x.GetSendEndpoint(new Uri("queue:validate-address-google")).GetAwaiter().GetResult();
                       }
                       else
                       {
@@ -79,27 +80,26 @@
 
                       if (endpoint != null)
                       {
-                          await endpoint.Send<ValidateAddressRequest>(new
+                          endpoint.Send<ValidateAddressRequest>(new
                           {
                               x.Instance.CorrelationId,
                               Index = i,
                               Address = a,
 
-                              Firstname = x.Data.Firstname,
-                              Surname = x.Data.Surname,
-                              AcademicTitle = x.Data.AcademicTitle,
-                              BirthDate = x.Data.BirthDate,
-                              Gender = x.Data.Gender,
+                              x.Data.Firstname,
+                              x.Data.Surname,
+                              x.Data.AcademicTitle,
+                              x.Data.BirthDate,
+                              x.Data.Gender,
 
-                              Market = x.Data.Market,
-                              RetailerId = x.Data.RetailerId,
-                              TariffIdentifier = x.Data.TariffIdentifier,
-                              Type = x.Data.Type
-                          });
+                              x.Data.Market,
+                              x.Data.RetailerId,
+                              x.Data.TariffIdentifier,
+                              x.Data.Type
+                          }).GetAwaiter().GetResult();
                       }
                   }
-              })
-              .TransitionTo(PendingResponses));
+              }).TransitionTo(PendingResponses));
 
             During(PendingResponses,
                 When(ValidateAddressResponse)
