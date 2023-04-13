@@ -90,14 +90,14 @@ begin
 
 	insert into [easy4prod].[easy4_prod].am.AccountProperties
 	(
-		id, created,
+		id, created, bookManualDate,
 
 		bookvodafone, bookotelo, bookcable, bookdsl, booktivano, 
 		bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware,
 		DigitalSignAllowed
 	)
 	select 
-		a.internal_id, getdate(),
+		a.internal_id, getdate(), booking_manual_date,
 		isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
 		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0),
 		isnull(a.ds_allowed,0)

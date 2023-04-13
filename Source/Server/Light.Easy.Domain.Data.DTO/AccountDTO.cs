@@ -114,6 +114,9 @@
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
     {
+        // 2023-04-12 sm - added 
+        public DateTime? BookManualDate { get; set; }
+
         public bool BookVodafone { get; set; }
 
         public bool BookOtelo { get; set; }

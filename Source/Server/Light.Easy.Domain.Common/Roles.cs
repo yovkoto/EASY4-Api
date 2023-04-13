@@ -33,6 +33,11 @@
             public const string SmsSender = "SmsSender";
         }
 
+        public static class VB
+        {
+            public const string BA = "VBTool_BrandAdministration";
+        }
+
         public static class Positions
         {
             public const string Hl = "Hotline";

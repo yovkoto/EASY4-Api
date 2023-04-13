@@ -27,7 +27,9 @@
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            this.LogInfoToMongo().GetAwaiter().GetResult();
+            // 2023-04-12 sm - disabled
+            // this.LogInfoToMongo().GetAwaiter().GetResult();
+
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 

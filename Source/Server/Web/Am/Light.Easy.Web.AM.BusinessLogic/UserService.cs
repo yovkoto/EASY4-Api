@@ -651,6 +651,12 @@
                 roleEntity = await this.roleRepository
                         .Query()
                         .FirstOrDefaultAsync(r => r.Name == role);
+
+                if (roleEntity == null)
+                {
+                    // 2023-04-12 sm -> maybe positions so continue without exception
+                    return;
+                }
             }
 
             var alreadyAssignedToRole = user.Memberships.Any(m => m.RoleId == roleEntity.Id);
