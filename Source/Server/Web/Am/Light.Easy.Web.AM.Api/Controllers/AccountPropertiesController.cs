@@ -42,9 +42,8 @@
         }
 
         [HttpPatch]
-        //[Authorize(Roles = Roles.PortalAdministrator)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.BO.FM)]
         [Route("~/account/{id}/properties/tanauth/{value}")]
-        [Security(SecurityRuleIp.Rules.AllPartner, ESecurityType.valdiateIp)]
         public async Task<IActionResult> TanAuth(string id, string value)
         {
             return await EasyWrapper<AccountPropertiesDTO>.RunAutoAsync<AccountPropertiesDTO, object>(async () =>

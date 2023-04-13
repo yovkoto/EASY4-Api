@@ -38,6 +38,11 @@
             public const string BA = "VBTool_BrandAdministration";
         }
 
+        public static class BO
+        {
+            public const string FM = "FraudMgmt";
+        }
+
         public static class Positions
         {
             public const string Hl = "Hotline";

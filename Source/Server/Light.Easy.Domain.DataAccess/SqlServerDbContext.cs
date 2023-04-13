@@ -34,7 +34,9 @@
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
-            await this.LogInfoToMongo();
+            // 2023-04-12 sm - disabled
+            // await this.LogInfoToMongo();
+
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
 
@@ -43,13 +45,17 @@
             try
             {
                 MongoUrl url = new MongoUrl(ConnectionStringMongoDb);
+
                 var client = new MongoClient(url);
+
                 var mongoDb = client.GetDatabase(url.DatabaseName);
+
                 var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
+
                 var mongoEntities = this.ChangeTracker.Entries()
-                .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
-                .ToArray();
+                    .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
+                    .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
+                    .ToArray();
 
                 foreach (var mongoEntity in mongoEntities)
                 {
