@@ -7,6 +7,17 @@
         public static class Profile
         {
             public static string Base = $"{EasyClaimTypes.Base}/profile";
+
+            public static class STS
+            {
+                public static string Base = $"{Profile.Base}/sts";
+
+                public static string SlidingSessionLifetime = $"{STS.Base}/sliding-session-lifetime";
+
+                public static string RemainingPasswordLifetime = $"{STS.Base}/remaining-password-lifetime";
+
+                public static string UserType = $"{STS.Base}/user-type";
+            }
         }
 
         public static class Dealer

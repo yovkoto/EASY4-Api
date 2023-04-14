@@ -83,7 +83,9 @@
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
+                var currentUser = EasyPrincipal.FromContext(HttpContext);
+
+                if (currentUser.IsDealer && !this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
                 {
                     this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
 

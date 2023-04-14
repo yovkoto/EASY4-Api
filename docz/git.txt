@@ -342,18 +342,17 @@ k delete po -l app=easy4-otelo # restart pods with label otelo -> the pod to tak
 
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++
-cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api�
-dotnet build -c Release # build source code�
+cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api
+dotnet build -c Release ### build source code
 
-k config use-context k8s-prod�
+k config use-context k8s-prod
 docker login lightdsprod.azurecr.io # <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS��
 (lightdsprod/gNPRCnf=QaG918tb1E0jExtCfQb1FpFA)
 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest .
-### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
-docker push lightdsprod.azurecr.io/easy4-am:latest # upload to docker container registry�
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . ### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
+docker push lightdsprod.azurecr.io/easy4-am:latest ### upload to docker container registry�
 
-k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record # notify kubernetes to use our new uploaded image�
+k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record ### notify kubernetes to use our new uploaded image�
 k delete po -l app=easy4-am # restart pods with label am-> the pod to take change
 
 k logs -f easy4-am-0
