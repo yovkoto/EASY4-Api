@@ -346,7 +346,7 @@ cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api
 dotnet build -c Release ### build source code
 
 k config use-context k8s-prod
-docker login lightdsprod.azurecr.io # <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS��
+docker login lightdsprod.azurecr.io ### <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS��
 (lightdsprod/gNPRCnf=QaG918tb1E0jExtCfQb1FpFA)
 
 docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . ### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container

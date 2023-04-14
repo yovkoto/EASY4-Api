@@ -21,13 +21,19 @@ use otelo_arvato;
 	8 - split model field
 	16 - transfer
 	32 - mailing
+
+	select * into _a_account from [easy4prod].[easy4_prod].am.[account];
+	select * into _a_accountproperties from [easy4prod].[easy4_prod].am.[accountproperties];
+	select * into _a_accounteposconfig from [easy4prod].[easy4_prod].am.[accounteposconfig];
 */
-declare @step	int = 0;
+declare @step	int = 63;
 
 declare @li		int = 0 -- last import
 ;
 
 select @li = max(import_id) from otelo_arvato..ssis_accounts_additional_structure;
+
+print 'Last import: ' + convert(varchar, @li);
 
 print 'preapre ssis account'
 if @step & 1 = 1
@@ -40,6 +46,7 @@ begin
 	select distinct sales_force_id 
 	from otelo_raw..fn_get_ssis_accounts();
 end;
+
 
 print 'copy from azure'
 if @step & 2 = 2
@@ -110,7 +117,7 @@ begin
 		e_city,e_street,e_nr
 	)
 	select 
-		a.void, 0,
+		a.id, 0,
 
 		0, a.name, a.city, a.zip, a.street,
 		a.kamname, a.vbname, a.vlname, a.level, a.rmsid,
@@ -124,9 +131,10 @@ begin
 		case when ae.id is null then 1 else 0 end , ae.cc, ae.ndc, ae.sn, ae.zip,
 		ae.city, ae.street, ae.nr
 	from [easy4prod].[easy4_prod].am.[account] as a
-	left outer join [easy4prod].[easy4_prod].am.[accountproperties] as ap on ap.id = a.void
-	left outer join [easy4prod].[easy4_prod].am.[accounteposconfig] as ae on ae.id = a.void
+	left outer join [easy4prod].[easy4_prod].am.[accountproperties] as ap on ap.id = a.id
+	left outer join [easy4prod].[easy4_prod].am.[accounteposconfig] as ae on ae.id = a.id
 end;
+
 
 print 'remove non ssis'
 if @step & 4 = 4 
@@ -136,6 +144,7 @@ begin
 	left outer join _w on _w.void = _a.void
 	where _w.void is null;
 end;
+
 
 print 'split model field'
 if @step & 8 = 8 
@@ -177,6 +186,7 @@ begin
 		and ISJSON(a.model) = 1;
 end;
 
+
 print 'reset locals'
 if @step = 0
 begin
@@ -185,6 +195,7 @@ begin
 		p_src = 0,
 		e_src = 0;
 end;
+
 
 print 'append new ones'
 insert into _a(void, v_src)
@@ -226,6 +237,7 @@ where
 		or	_a.a_sftype		<> aa.SF_TYPE_ID
 		or	_a.a_region		<> aa.NL_DESC -- nl_desc contains region name
 		or	_a.a_rmsid		<> aaa.RMS_ID
+		or	_a.a_status		<> aa.STATUS_CODE
 	)
 
 print '->apply properties data'
@@ -287,6 +299,7 @@ where
 	and _a.e_zip is null 
 	and _m.zip is null ;
 
+
 print 'start transfer'
 if @step & 16 = 16 
 begin
@@ -295,7 +308,9 @@ begin
 	(
 		created			,
 		changed			,
-		void			,
+		id				,
+		statusCode		,
+
 		name			,
 		street			,
 		zip				,
@@ -321,6 +336,8 @@ begin
 		getdate()			,
 		getdate()			,
 		a.internal_id		,
+		aa.STATUS_CODE		,
+
 		a.name				,
 		a.Address			,
 		a.zip				,
@@ -386,7 +403,7 @@ begin
 		isnull(a.nba_allowed,0)						,
 		isnull(a.vvl_vf_hardware,0)					,
 		a.fraud_counter								,
-		a.buv_limit									,
+		isnull(a.buv_limit, 0)						,
 		a.FreeText_CM_allowed						,
 		a.tan_auth_exCustomer
 	from _a 
@@ -434,6 +451,7 @@ begin
 
 	print '-> main changed'
 	update t set 
+		t.statusCode		= aa.status_code		,
 		t.changed			= getdate()				,
 		t.name				= a.name				,
 		t.street			= a.address				,
@@ -443,7 +461,7 @@ begin
 		t.level				= a.group12				,
 		t.rmsid				= aaa.rms_id			,
 		t.fnvoid			= a.fnvoid				,
-		t.vpkn				= a.vokn				,
+		t.vpkn				= a.vpkn				,
 		t.unitysalesid		= a.unity_sales_id		,
 		t.sfform			= b.SF_FORM_ID			,
 		t.sftype			= b.SF_TYPE_ID			,
@@ -455,15 +473,15 @@ begin
 		t.vlname			= a.VLName				,
 		t.regionid			= aa.NL_DESC
 	from [easy4prod].[easy4_prod].am.[account] t 
-	inner join _a															on	_a.void				=	t.void
+	inner join _a															on	_a.void				=	t.id
 	inner join otelo_raw..accounts										a	on	a.internal_id		=	_a.void
 	inner join otelo_temp..ssis_accounts2								aa	on	aa.SALES_FORCE_ID	=	_a.void
 	inner join otelo_raw..v_account_booking								b	on	b.internal_id		=	_a.void
-	left outer join	otelo_arvato..ssis_accounts_additional_structure	aaa	on	aaa.SALES_FORCE_ID	= a.internal_id and aaa.import_id = @li
+	left outer join	otelo_arvato..ssis_accounts_additional_structure	aaa	on	aaa.SALES_FORCE_ID	= a.internal_id and aaa.import_id = 50742--@li
 	where 
 			1 = 1
 		and _a.a_src = 2;
-
+		
 	print '-> epos changed'
 	update t set 
 		t.cc			= _m.cc		, 
@@ -482,20 +500,20 @@ begin
 
 	print '-> props changed'
 	update t set 
-		t.changed			= getdate()							,
-		t.bookvodafone		= a.book_vf							,
-		t.bookotelo			= a.book_otelo						,
-		t.bookcable			= a.book_kabel						,
-		t.bookdsl			= a.book_dsl						,
-		t.booktivano		= a.book_tivano						,
-		t.bookunity			= a.book_unity						,
-		t.bookcallya		= a.book_callya						,
-		t.bookbusiness		= a.book_business_soho_customers	,
-		t.nbaallowed		= a.nba_allowed						,
-		t.vfvvlhardware		= a.vvl_vf_hardware					,
-		t.fraudcounter		= a.fraud_counter					,
-		t.buvlimit			= a.buv_limit						,
-		t.freetextcmallowed	= a.FreeText_CM_allowed				,
+		t.changed			= getdate()									,
+		t.bookvodafone		= isnull(a.book_vf, 0)						,
+		t.bookotelo			= isnull(a.book_otelo, 0)					,
+		t.bookcable			= isnull(a.book_kabel, 0)					,
+		t.bookdsl			= isnull(a.book_dsl, 0)						,
+		t.booktivano		= isnull(a.book_tivano, 0)					,
+		t.bookunity			= isnull(a.book_unity, 0)					,
+		t.bookcallya		= isnull(a.book_callya, 0)					,
+		t.bookbusiness		= isnull(a.book_business_soho_customers, 0)	,
+		t.nbaallowed		= a.nba_allowed								,
+		t.vfvvlhardware		= a.vvl_vf_hardware							,
+		t.fraudcounter		= a.fraud_counter							,
+		t.buvlimit			= isnull(a.buv_limit,0)						,
+		t.freetextcmallowed	= a.FreeText_CM_allowed						,
 		t.tanauthexcustomer	= a.tan_auth_exCustomer	
 	from [easy4prod].[easy4_prod].am.[accountproperties] t 
 	inner join _a								on  _a.void				=	t.id
@@ -599,75 +617,8 @@ begin
 	end   
 end;
 
-/*
-select top 5 
-	_a.void, _a.e_src,
-	_a.p_bookbus,
-	_a.p_bookvfo,
-	_a.p_bookcab,
-	_a.p_bookcya,
-	_a.p_bookdsl,
-	_a.p_booknba,
-	_a.p_bookote,
-
-	a.book_business_soho_customers,
-	a.book_vf,
-	a.book_kabel,
-	a.book_callya,
-	a.book_dsl,
-	a.nba_allowed,
-	a.book_otelo
-	--_a.e_cc, _a.e_ndc, _a.e_sn, _a.e_city, _a.e_zip, _a.e_street, _a.e_nr ,
-	--_m.cc, _m.ndc, _m.sn, _m.city, _m.zip, _m.street, _m.nr
-from _a 
-inner join		otelo_Raw..accounts									a	on	a.internal_id		= _a.void 
-where 
-		1 = 1 
-	and _a.p_src > 0;
-
-select 
-	void, v_src, a_src, p_src, e_src
-from _a
-where 
-		1 = 1 
-	and 
-	(
-			_a.v_src <> 0
-		or	_a.a_src <> 0
-		or	_a.p_src <> 0
-		or	_a.e_src <> 0
-	);
 
 
-select * from otelo_raw..accounts;
-select * from _a where void = '99999999';
-select * from [easy4prod].[easy4_prod].am.[account] where void = '99999999';
-select * from [easy4prod].[easy4_prod].am.[accounteposconfig] where id = '99999999';
-select * from [easy4prod].[easy4_prod].am.[accountproperties] where id = '99999999';
-update [easy4prod].[easy4_prod].am.[accounteposconfig] set ndc = '171' where id = '10019999';
-update [easy4prod].[easy4_prod].am.[accountproperties] set bookotelo = 0 where id = '99999999';
-*/
-
-exec otelo_sso..gp_add_user_to_role '99999999-021', 'XTND_ShopManager'
-
-select top 100 *
-from otelo_portaldataneu..sys_log_middleware_daily
-where brand = 'kabel' 
-and username = '99999999-021'
-order by l_changed desc;
 
 
-select * from otelo_Raw..activation_draft order by l_changed desc
 
-alter table otelo_raw..activation_draft add employee nvarchar(100);
-alter table otelo_raw..activation_draft add username nvarchar(20);
-
-update d set 
-	d.employee = u.firstname + ' ' + u.surname,
-	d.username = u.username
-from otelo_raw..activation_draft d 
-inner join otelo_raw..client c on c.sys_id = d.l_changed_by
-inner join otelo_sso..[user] u on u.username = c.clUserName collate database_default 
-
-alter table otelo_raw..activation_draft add constraint 
-create index idx_activation_Draft_process on otelo_raw..activation_draft(process_id);

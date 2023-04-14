@@ -368,6 +368,102 @@ GO
 
 
 /*****************************************************************************
+** Desc: This proz will assig nthe given roles ';' to the user
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-04-14  sm      v1
+*******************************************************************************/
+create proc am.sp_addUserToRole 
+	@user	varchar(max),
+	@roles  varchar(max)
+as 
+begin 
+	insert into am.membership(userid, roleid)
+	select 
+		u.id,
+		r.id
+	from dbo.fn_split(@roles, ';') as f
+	inner join am.[role] r on r.name = f.part
+	inner join am.[user] u on u.username = @user
+	where 
+			1 = 1 
+		and not r.id in (select roleid from am.membership where userid = u.id);
+end;
+GO
+
+/*****************************************************************************
+** Desc: This proz will remove the given roles ';' from user
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-04-14  sm      v1
+*******************************************************************************/
+create proc am.sp_removeUserFromRole 
+	@user	varchar(max),
+	@roles  varchar(max)
+as 
+begin 
+
+	delete m
+	from am.membership m
+	inner join am.[role] r on r.id = m.roleid
+	inner join am.[user] u on u.id = m.userid
+	inner join dbo.fn_split(@roles, ';') as f on f.part = r.name 
+	where 
+			1 = 1 
+		and u.username = @user;
+end;
+go
+
+CREATE FUNCTION [dbo].[fn_split]
+(
+    @sString nvarchar(MAX),
+    @cDelimiter nchar(1)
+)
+RETURNS @tParts TABLE ( part nvarchar(2048) )
+AS
+BEGIN
+    if @sString is null return
+    declare     @iStart int,
+                @iPos int
+    if substring( @sString, 1, 1 ) = @cDelimiter 
+    begin
+        set     @iStart = 2
+        insert into @tParts
+        values( null )
+    end
+    else 
+        set     @iStart = 1
+    while 1=1
+    begin
+        set     @iPos = charindex( @cDelimiter, @sString, @iStart )
+        if @iPos = 0
+                set     @iPos = len( @sString )+1
+        if @iPos - @iStart > 0                  
+                insert into @tParts
+                values  ( substring( @sString, @iStart, @iPos-@iStart ))
+        else
+                insert into @tParts
+                values( null )
+        set     @iStart = @iPos+1
+        if @iStart > len( @sString ) 
+                break
+    end
+    RETURN
+
+END
+GO
+
+/*****************************************************************************
 ** Desc: This proz will query accounts according to given ctiteria
 ** Auth: sm
 ** Date: 2023-04-03
