@@ -9,6 +9,11 @@
     using System.Net.Http;
     using System.Text;
 
+    public interface IExpiredSign
+    {
+        Guid CorrelationId { get; }
+    }
+
     public class SignState : SagaStateMachineInstance, ISagaVersion
     {
         public int Version { get; set; }
@@ -18,6 +23,7 @@
         public string CallbackPostUrl { get; set; }
         public Uri ResponseAddress { get; set; }
         public Guid? RequestId { get; set; }
+        public Guid? ExpireTokenId { get; set; }
         public string ExternalOrderId { get; internal set; }
     }
 
@@ -26,6 +32,12 @@
         public SignStateMachine()
         {
             InstanceState(x => x.CurrentState, WaitForSigning, Signed);
+
+            Schedule(() => SignCompletionTimeout, instance => instance.ExpireTokenId, s =>
+            {
+                s.Delay = TimeSpan.FromHours(1);
+                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
+            });
 
             Event(() => SignStartRequestEvent, x => x.CorrelateById(c => c.Message.CorrelationId).SelectId(c => NewId.NextGuid()));
 
@@ -50,7 +62,9 @@
               }).TransitionTo(WaitForSigning));
 
             During(WaitForSigning,
-                When(SignStartResponseEvent).ThenAsync(async x =>
+                When(SignStartResponseEvent)
+                .Schedule(SignCompletionTimeout, context => context.Init<IExpiredSign>(new { CorrelationId = context.CorrelationId }))
+                .ThenAsync(async x =>
                 {
                     x.Instance.ExternalOrderId = x.Data.ExternalOrderId;
 
@@ -75,6 +89,10 @@
                 })
                 .Finalize());
 
+            DuringAny(
+                When(SignCompletionTimeout.Received)
+                .Finalize());
+
             SetCompletedWhenFinalized();
         }
 
@@ -85,5 +103,7 @@
         public Event<SignStartResponse> SignStartResponseEvent { get; private set; }
         public Event<ISignCallbackMessage> SignCallbackEvent { get; private set; }
         public Event<DownloadSignedPdfResponse> DownloadSignedPdfResponseEvent { get; private set; }
+
+        public Schedule<SignState, IExpiredSign> SignCompletionTimeout { get; private set; }
     }
 }
