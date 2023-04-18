@@ -204,6 +204,7 @@
         //public int PositionId { get; set; }
         public short? NewsletterId { get; set; }
         public int TypeId { get; set; }
+        public bool? AutoActivate { get; set; }
         public IEnumerable<RoleRequest> Roles { get; set; }
     }
 
