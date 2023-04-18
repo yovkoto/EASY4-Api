@@ -49,6 +49,7 @@
         public static readonly string NULL = "{null}";
 
         public static readonly int TrueInt = 1;
+
         public static readonly int FalseInt = 0;
     }
 }

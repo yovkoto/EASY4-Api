@@ -105,12 +105,13 @@
                 }
             }
 
-            if (model.Roles == null || model.Roles.Count() == 0)
-            {
-                // 2023-04-10 sm => vf user can have position only
-                if(model.TypeId != (int)EUserType.vodafone)
-                    throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
-            }
+            //v.g. skipped since 20230418
+            //if (model.Roles == null || model.Roles.Count() == 0)
+            //{
+            //    // 2023-04-10 sm => vf user can have position only
+            //    if(model.TypeId != (int)EUserType.vodafone)
+            //        throw new EasyException(ErrorCodes.Container.Am.RolesNotSet);
+            //}
 
             var user = await this.mainRepository.Add(userEntity);
 

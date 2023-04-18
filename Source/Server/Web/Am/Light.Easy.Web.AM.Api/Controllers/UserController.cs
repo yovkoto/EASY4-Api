@@ -83,7 +83,9 @@
         {
             return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
             {
-                if (!this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
+                var currentUser = EasyPrincipal.FromContext(HttpContext);
+
+                if (currentUser.IsDealer && !this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), model.Void))
                 {
                     this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {model.Void}");
 
@@ -435,7 +437,7 @@
 
         // 2023-03-30 sm - used in BO.userlist.edit
         [HttpPatch]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo)]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Nl, Roles.Positions.Bo, Roles.Positions.Hl)]
         [Route("~/[controller]/{username}/[action]")]
         public async Task<IActionResult> Update([FromBody] UserPatchDTO model)
         {

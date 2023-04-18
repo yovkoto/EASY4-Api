@@ -90,14 +90,14 @@ begin
 
 	insert into [easy4prod].[easy4_prod].am.AccountProperties
 	(
-		id, created, bookManualDate,
+		id, created, bookManualDate, fraudCounter,
 
 		bookvodafone, bookotelo, bookcable, bookdsl, booktivano, 
 		bookcallya, bookbusiness, bookmanualdate, nbaallowed, vfvvlhardware,
 		DigitalSignAllowed
 	)
 	select 
-		a.internal_id, getdate(), booking_manual_date,
+		a.internal_id, getdate(), booking_manual_date, fraud_counter,
 		isnull(a.book_vf,0), isnull(a.book_otelo,0), isnull(a.book_kabel,0), isnull(a.book_dsl,0), isnull(a.book_tivano,0), 
 		isnull(a.book_callya,0), isnull(a.book_business_soho_customers,0), null, isnull(a.nba_allowed,0), isnull(a.vvl_vf_hardware,0),
 		isnull(a.ds_allowed,0)
@@ -106,6 +106,16 @@ begin
 			1 = 1
 		and a.internal_id in (select id from [easy4prod].[easy4_prod].am.account)
 	;
+	
+	/*
+		fix mtan validation
+	*/
+	update p set 
+		p.TanAuthDateSet	=	a.tan_auth_date_set,
+		p.TanAuthExCustomer =	a.tan_auth_exCustomer
+	from [easy4prod].[easy4_prod].am.AccountProperties p
+	inner join otelo_Raw..accounts a on a.internal_id = p.id
+	where not a.tan_auth_date_set is null 
 
 	insert into [easy4prod].[easy4_prod].am.AccountEposConfig(id, cc, ndc, sn, zip, city, street, nr, nre)
 	select 
@@ -123,8 +133,10 @@ begin
 	and a.internal_id in (select id from [easy4prod].[easy4_prod].am.Account)
 	; 
 	
+	--delete from [easy4prod].[easy4_prod].am.[user];
 	insert into [easy4prod].[easy4_prod].am.[user]
 	(
+		birthdate,
 		Id, username, password, email, mobile,
 		statusid, typeid, controllerid, changed, created,
 		issuperuser, lastlogindate, positionid,
@@ -132,6 +144,7 @@ begin
 		firstname, surname, salutationId
 	)
 	select 
+		u.birthday,
 		u.id, u.username, u.password, u.email, u.mobile,
 		u.user_status_id, u.user_type_id, u.controller_id, null, '2022-01-01',
 		0, u.last_login_date, u.position_id,
@@ -148,6 +161,7 @@ begin
 		and not email like 'Gelö%'
 	;
 
+
 	/*
 		update sal
 	*/
@@ -157,13 +171,16 @@ begin
 	inner join otelo_sso..[user] u on u.username = uu.username collate database_default 
 	where not u.email like 'Gelö%'
 
+
+	select * from [easy4prod].[easy4_prod].am.[role];
+	select * from [easy4int].[easy4_test].am.[role];
+
 	insert into [easy4prod].[easy4_prod].am.[role]
 	(
-		Id, Name, Description, IsSelectable, IsVisible, Label
+		Id, Name, Description, IsSelectable, IsVisible, Label, RoleRights
 	)
-	select 
-		Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label 
-	from otelo_sso..role
+	select Id, Name, [Description], IsSelectable, IsVisible, Label, RoleRights  from [easy4int].[easy4_test].am.[role]
+	--select Id, Name, [Description], Is_Selectable, Is_Visible, ui_Label  from otelo_sso..role
 	;
 
 	insert into [easy4prod].[easy4_prod].am.[membership]
@@ -175,11 +192,14 @@ begin
 	from otelo_sso..[user] u 
 	inner join otelo_sso..[user_membership] m on m.user_id = u.id
 	where 
-		u.username collate database_default  in (select username from [easy4prod].[easy4_prod].am.[user])
+			1 = 1
+		and u.username collate database_default  in (select username from [easy4prod].[easy4_prod].am.[user])
+		and m.role_id in (select id from [easy4prod].[easy4_prod].am.[role])
 	;
 
 end;
 
+select * from am.usertan order 
 
 /*
 	update position names if necessarry
@@ -206,16 +226,18 @@ inner join am.useraccountfilter f on f.userid = u.id
 inner join type.[accountfiltertype] ft on ft.id = f.AccountFilterTypeId
 where 
 	1 = 1 
-	and u.username = 'smvb'
+	and u.username = 'fklh'
 ;
 
+
 declare @i int 
-exec am.sp_accountfilter 'smvb', null, null, null, 0, 100000, @i out
+exec am.sp_accountfilter 'fklh', null, null, null, 0, 100000, @i out
 print @i
 
 declare @i int 
-exec am.sp_userFilter 'smvb', null,  null, null, null, 0, 10, @i out
+exec am.sp_userFilter 'fklh', null,  null, null, null, 0, 10, @i out
 print @i
+
 
 /*****************************************************************************
 ** Desc: This proz will filter users according to given ctiteria
@@ -232,7 +254,7 @@ print @i
 **  3   2023-01-26  sm      fix ordering
 **  4   2023-03-28  sm      fitler with user
 *******************************************************************************/
-ALTER PROCEDURE [am].[sp_userFilter]
+CREATE PROCEDURE [am].[sp_userFilter]
 	@user		varchar(100)	,
 	@needle		varchar(100)	,
 	@status		int				,
@@ -343,6 +365,177 @@ BEGIN
 	WHERE p between @start AND (@start + (@pageSize - (case when @start = 0 then 0 else 1 end) ));
 END
 GO
+
+
+/*****************************************************************************
+** Desc: This proz will assig nthe given roles ';' to the user
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-04-14  sm      v1
+*******************************************************************************/
+create proc am.sp_addUserToRole 
+	@user	varchar(max),
+	@roles  varchar(max)
+as 
+begin 
+	insert into am.membership(userid, roleid)
+	select 
+		u.id,
+		r.id
+	from dbo.fn_split(@roles, ';') as f
+	inner join am.[role] r on r.name = f.part
+	inner join am.[user] u on u.username = @user
+	where 
+			1 = 1 
+		and not r.id in (select roleid from am.membership where userid = u.id);
+end;
+GO
+
+/*****************************************************************************
+** Desc: This proz will remove the given roles ';' from user
+** Auth: sm
+** Date: 2023-01-16
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-04-14  sm      v1
+*******************************************************************************/
+create proc am.sp_removeUserFromRole 
+	@user	varchar(max),
+	@roles  varchar(max)
+as 
+begin 
+
+	delete m
+	from am.membership m
+	inner join am.[role] r on r.id = m.roleid
+	inner join am.[user] u on u.id = m.userid
+	inner join dbo.fn_split(@roles, ';') as f on f.part = r.name 
+	where 
+			1 = 1 
+		and u.username = @user;
+end;
+go
+
+CREATE FUNCTION [dbo].[fn_split]
+(
+    @sString nvarchar(MAX),
+    @cDelimiter nchar(1)
+)
+RETURNS @tParts TABLE ( part nvarchar(2048) )
+AS
+BEGIN
+    if @sString is null return
+    declare     @iStart int,
+                @iPos int
+    if substring( @sString, 1, 1 ) = @cDelimiter 
+    begin
+        set     @iStart = 2
+        insert into @tParts
+        values( null )
+    end
+    else 
+        set     @iStart = 1
+    while 1=1
+    begin
+        set     @iPos = charindex( @cDelimiter, @sString, @iStart )
+        if @iPos = 0
+                set     @iPos = len( @sString )+1
+        if @iPos - @iStart > 0                  
+                insert into @tParts
+                values  ( substring( @sString, @iStart, @iPos-@iStart ))
+        else
+                insert into @tParts
+                values( null )
+        set     @iStart = @iPos+1
+        if @iStart > len( @sString ) 
+                break
+    end
+    RETURN
+
+END
+GO
+
+/*****************************************************************************
+** Desc: This proz will query accounts according to given ctiteria
+** Auth: sm
+** Date: 2023-04-03
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-04-03  sm      v1
+*******************************************************************************/
+CREATE PROCEDURE [am].[sp_accountQuery]
+	@user		varchar(100)			,
+	@sort		varchar(100)			,
+	@query		varchar(max)			,
+    @start		int				= 0		,
+    @pageSize	int				= 10	,
+	@all		int				= 0 output
+AS
+BEGIN
+		/*
+			declare @i int 
+			exec am.sp_accountQuery 'sm', null, 'TanAuthExCustomer = 1', 0, 111110, @i out
+			print @i
+		*/
+		--;WITH t as 
+
+	DECLARE @sql	varchar(max)		,
+			@uid	uniqueidentifier	,
+			@ut		int					, -- user type
+			@up		int					, -- position
+			@fv		varchar(100)		, -- filter value
+			@i		int			;
+
+	select 
+		@uid= id			,
+		@ut	= typeId		,
+		@up	= positionId	
+	from am.[user] u 
+	where username = @user;
+
+	declare @t table (p int, id varchar(16), voidl1 varchar(16), voidl2 varchar(16));
+
+    set @sql = 'select 
+		ROW_NUMBER() over(order by a.id) as p	,
+		a.id									,
+		h.voidl1								,
+		h.voidl2
+	from am.[account] a
+	inner join am.AccountProperties		pp	on pp.id	= a.id 
+	inner join type.AccountStatusType	ast on ast.id	= a.statusCode
+	inner join type.AccountRegionType	art	on art.id	= a.regionId
+	inner join am.VAccountHierarchy		h	on h.id		= a.id
+	left outer join am.account			a2	on a2.id	= a.parentId
+	left outer join am.account			a1	on a1.id	= a2.parentId
+	where 
+    		1 = 1 
+		AND ' + @query + '
+	order by a.id';
+
+	print @sql
+
+	insert @t exec(@sql);
+
+    SELECT 
+		id, voidl1, voidl2
+	FROM @t 
+	WHERE p between @start AND (@start + @pageSize);
+
+	SELECT @all = count(*) from @t;
+END
+GO
+
 
 if 1 = 0 
 begin

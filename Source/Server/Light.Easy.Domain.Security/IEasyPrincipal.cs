@@ -11,6 +11,8 @@
     using System.Text;
     using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Enums;
 
     public class EasyPrincipal : ClaimsPrincipal, IPrincipal
     {
@@ -235,6 +237,23 @@
             get
             {
                 return this.GetClaimValue(EasyClaimTypes.Dealer.Vpkn);
+            }
+        }
+
+        public bool IsDealer
+        {
+            get
+            {
+                var c = this.Claims.Where(x => x.Type == EasyClaimTypes.Profile.STS.UserType).FirstOrDefault();
+
+                if (c != null && c.Value != null && c.Value.IsNumeric())
+                {
+                    var i = int.Parse(c.Value);
+
+                    return i == (int)EUserType.dealer;
+                }
+
+                return false;
             }
         }
     }

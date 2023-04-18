@@ -70,7 +70,7 @@
                     string amURLGet = baseURL.Url + "account/" + item.vodafoneId;
                     var respAM = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new DealerFromProvisRequest(amURLGet, token, true)));
 
-                    if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Void != null)) //goto step AddShopManager
+                    if (respAM != null && respAM.Error == null && (respAM.Data != null && respAM.Data.Id != null)) //goto step AddShopManager
                     {
                         await this.AccountExistAddShopManager(item.vodafoneId, token, item, log.steps);
                     }
@@ -100,19 +100,20 @@
 
         private void FetchDealersEVA()
         {
-            //keep this is original eva
-            //var urlEVA = ContainerContext.Current.Configuration
-            //        .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
-            var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
+            // var urlEVA = "https://api3.tradelight.net/r/api/account/getfakeevadata";
             //does not work with our net helper
             // var resp = this.brandApiService.Run<EVAGetOteloSubscriptionsResponse, DataRaw>(this.PrepareRequest(new EVAGetOteloSubscriptionsRequest(urlEVA)));
 
-            //this is fake will call a demo endpoint in easy3 with fake eva data 
-            HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlEVA);
+            var urlEVA = ContainerContext.Current.Configuration
+                    .Local.Interfaces.Where(x => x.Id == InterfaceKeys.EVAEndpoint).First();
+
+            DateTime yesterday = DateTime.Today.AddDays(-1);
+            var urlOneDayBefore = urlEVA.Url.Replace("@date", yesterday.ToString("yyyy-MM-dd"));
+    
+            HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlOneDayBefore);
             objRequest.Method = "GET";
             objRequest.Headers = new WebHeaderCollection();
             objRequest.Headers.Add("Authorization", "Bearer eyJhbGciOiJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGRzaWctbW9yZSNobWFjLXNoYTI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoic3lzIiwiaHR0cDovL3NjaGVtYXMub3RlbG8uZGUvY2xhaW1zL3Byb2ZpbGUvdm8vcmV0YWlsZXJOYW1lIjoibGlnaHRkcyIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3ZvaWQiOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL3Zwa24iOiI5OTk5OTk5OSIsImh0dHA6Ly9zY2hlbWFzLm90ZWxvLmRlL2NsYWltcy9wcm9maWxlL3ZvL2Zudm9pZCI6Ijk5OTk5OTk5IiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiUG9ydGFsQWRtaW5pc3RyYXRvciJ9.sY6ioMuD6DolvtS7HJubtTcSYLY-odPlUT6tW2fQo0s");
-
 
             HttpWebResponse objResponse = (HttpWebResponse)objRequest.GetResponse();
             string result = "";
@@ -126,10 +127,6 @@
             }
 
             var voidsData = JsonConvert.DeserializeObject<DataRaw>(result);
-            //var filter = voidsData.data.Find(x => x.vodafoneId == "80021477");
-            //filter.mail = "vladislavg@lightds.de";
-            // voidsData.data = new List<Data>() { filter };
-
             this.evaData = voidsData;
         }
         private async Task AccountExistAddShopManager(string voId, string token, Data item, Dictionary<string, int> steps)
@@ -341,8 +338,8 @@
         public UserDTO PrepareUser(Data item)
         {
             UserDTO newUser = new UserDTO();
-            // newUser.Email = item.mail;
-            newUser.Email = "vladislavg@lightds.de";
+            newUser.Email = item.mail;
+            //newUser.Email = "vladislavg@lightds.de";
             newUser.Firstname = item.contact_forename;
             newUser.Surname = item.contact_lastname;
             newUser.StatusId = (int)EUserStatus.@new;
@@ -358,6 +355,7 @@
             newUser.IsSuperuser = false;
             newUser.ControllerId = null;
             newUser.IsSuperuser = false;
+            newUser.AutoActivate = true;
 
             return newUser;
         }

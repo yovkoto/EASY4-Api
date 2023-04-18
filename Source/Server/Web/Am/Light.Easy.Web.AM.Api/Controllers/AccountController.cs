@@ -42,7 +42,7 @@
         }
 
         [HttpGet("~/[controller]/{void}")]
-        [AuthorizeRoles(Roles.E3User)]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator)]
         public async Task<IActionResult> Get(string @void, [FromQuery] string options = null)
         {
             return await EasyWrapper<AccountDTO>.RunAutoAsync<AccountDTO, object>(async () =>

@@ -1,16 +1,38 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
     using Automatonymous;
+    using GreenPipes;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging.Messages;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Gateway.Domain.Address;
     using Light.Easy.Gateway.Domain.Address.Messages;
     using MassTransit;
+    using MassTransit.Definition;
     using MassTransit.Saga;
     using System;
     using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
+
+    public interface IExpiredValidate
+    {
+        Guid CorrelationId { get; }
+    }
+
+    public sealed class ValidateAddressesStateSagaDefinition : SagaDefinition<ValidateAddressesState>
+    {
+        private const int ConcurrencyLimit = 20; // this can go up, depending upon the database capacity
+        public ValidateAddressesStateSagaDefinition()
+        {
+        }
+        protected override void ConfigureSaga(IReceiveEndpointConfigurator endpointConfigurator, ISagaConfigurator<ValidateAddressesState> sagaConfigurator)
+        {
+            endpointConfigurator.UseMessageRetry(r => r.Interval(5, 1000));
+            endpointConfigurator.UseInMemoryOutbox();
+            var partition = endpointConfigurator.CreatePartitioner(ConcurrencyLimit);
+            sagaConfigurator.Message<IValidateAddressResponse>(x => x.UsePartitioner(partition, m => m.Message.Index));
+        }
+    }
 
     public class ValidateAddressesState : SagaStateMachineInstance, ISagaVersion
     {
@@ -22,8 +44,11 @@
 
         public Guid? RequestId { get; set; }
 
+        public Guid? ExpireTokenId { get; set; }
+
+
         public int AddressesCount { get; set; }
-        public SortedList<int, AddressResponse> AddressResponses { get; set; }
+        public SortedList<string, AddressResponse> AddressResponses { get; set; }
     }
 
     public class ValidateAddressesStateMachine : MassTransitStateMachine<ValidateAddressesState>
@@ -40,11 +65,18 @@
                 x.CorrelateById(c => c.Message.CorrelationId);
             });
 
+            Schedule(() => ValidateTimeout, instance => instance.ExpireTokenId, s =>
+            {
+                s.Delay = TimeSpan.FromMinutes(15);
+                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
+            });
+
             Initially(
               When(ValidateAddressesRequest)
+              .Schedule(ValidateTimeout, context => context.Init<IExpiredValidate>(new { CorrelationId = context.CorrelationId }))
               .Then(x =>
               {
-                  x.Instance.AddressResponses = new SortedList<int, AddressResponse>(x.Data.Addresses.Count);
+                  x.Instance.AddressResponses = new SortedList<string, AddressResponse>(x.Data.Addresses.Count);
                   x.Instance.AddressesCount = x.Data.Addresses.Count;
 
                   if (!x.TryGetPayload(out SagaConsumeContext<ValidateAddressesState, ValidateAddressesRequest> payload))
@@ -105,7 +137,7 @@
                 When(ValidateAddressResponse)
                 .Then(x =>
                 {
-                    x.Instance.AddressResponses.Add(x.Data.Index, x.Data.Address);
+                    x.Instance.AddressResponses.Add(x.Data.Index.ToString(), x.Data.Address);
                 })
                 .If(x => x.Instance.AddressesCount == x.Instance.AddressResponses.Count, v => v.TransitionTo(ResponsesRecieved)));
 
@@ -120,6 +152,10 @@
                 })
                 .Finalize());
 
+            DuringAny(
+                When(ValidateTimeout.Received)
+                .Finalize());
+
             SetCompletedWhenFinalized();
         }
 
@@ -128,5 +164,7 @@
 
         public Event<ValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
         public Event<IValidateAddressResponse> ValidateAddressResponse { get; private set; }
+
+        public Schedule<ValidateAddressesState, IExpiredValidate> ValidateTimeout { get; private set; }
     }
 }

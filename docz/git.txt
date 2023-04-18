@@ -172,6 +172,9 @@ k apply -f {full path to easy4-sso-config-INT.yaml}
 k delete po easy4-sso-0
 
 
+k scale statefulset easy4-am --replicas=3
+
+
 kubectl config use-context k8s-test
 kubectl config use-context k8s-prod
 kubectl config get-contexts
@@ -240,6 +243,8 @@ az aks get-credentials --name k8s-prod -g easy4ProdResourceGroup --subscription 
 
 kubectl config set-context k8s-test --namespace=easy4
 kubectl config set-context k8s-prod --namespace=easy4
+
+k exec -it easy4-sso-0 -- bash -c "cat log/simplesamlphp_2023-04-13.log"
 
 ------------
 
@@ -337,18 +342,17 @@ k delete po -l app=easy4-otelo # restart pods with label otelo -> the pod to tak
 
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++
-cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api�
-dotnet build -c Release # build source code�
+cd D:\AzureDevOps\Easy4\Api\Source\Server\Web\Am\Light.Easy.Web.AM.Api
+dotnet build -c Release ### build source code
 
-k config use-context k8s-prod�
-docker login lightdsprod.azurecr.io # <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS��
+k config use-context k8s-prod
+docker login lightdsprod.azurecr.io ### <== TUK TREA SE ZEMAT OT PORTAL.AZURE.COM -> CONTAINER REGISTRYES -> PROD -> AUTH KEYS��
 (lightdsprod/gNPRCnf=QaG918tb1E0jExtCfQb1FpFA)
 
-docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest .
-### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
-docker push lightdsprod.azurecr.io/easy4-am:latest # upload to docker container registry�
+docker build --build-arg BuildPathSuffix=./bin/Release/netcoreapp3.1 -t lightdsprod.azurecr.io/easy4-am:latest . ### docker build -t lightdsprod.azurecr.io/easy4-am:latest . # build docker image / container
+docker push lightdsprod.azurecr.io/easy4-am:latest ### upload to docker container registry�
 
-k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record # notify kubernetes to use our new uploaded image�
+k set image statefulset/easy4-am easy4-am=lightdsprod.azurecr.io/easy4-am:latest --record ### notify kubernetes to use our new uploaded image�
 k delete po -l app=easy4-am # restart pods with label am-> the pod to take change
 
 k logs -f easy4-am-0
