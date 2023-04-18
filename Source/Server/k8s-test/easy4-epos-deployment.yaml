@@ -119,6 +119,11 @@ spec:
               readOnly: true
 
             - name: static-data
+              mountPath: /etc/init.d/xl2tpd
+              subPath: epos/vpn-data/xl2tpd
+              readOnly: true
+
+            - name: static-data
               mountPath: /etc/xl2tpd/xl2tpd.conf
               subPath: epos/vpn-data/xl2tpd.conf
               readOnly: true
