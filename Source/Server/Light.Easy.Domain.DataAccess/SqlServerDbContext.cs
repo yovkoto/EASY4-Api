@@ -58,22 +58,27 @@
                     .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
                     .ToArray();
 
-            foreach (var mongoEntity in mongoEntities)
-            {
-                var entityName = mongoEntity.Entity.GetType().Name;
-                if (!collectionNames.Contains(entityName))
+                foreach (var mongoEntity in mongoEntities)
                 {
-                    await mongoDb.CreateCollectionAsync(entityName);
+                    var entityName = mongoEntity.Entity.GetType().Name;
+                    if (!collectionNames.Contains(entityName))
+                    {
+                        await mongoDb.CreateCollectionAsync(entityName);
+                    }
+                    var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
+                    await collection.InsertOneAsync(mongoEntity);
                 }
-                var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
-                await collection.InsertOneAsync(mongoEntity);
+            }
+            catch
+            {
+
             }
         }
     }
-}
 
-public class MongoLogEntity
-{
-    public string State { get; set; }
-    public object Entity { get; set; }
+    public class MongoLogEntity
+    {
+        public string State { get; set; }
+        public object Entity { get; set; }
+    }
 }
