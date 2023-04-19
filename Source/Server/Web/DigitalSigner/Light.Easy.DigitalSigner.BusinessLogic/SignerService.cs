@@ -74,17 +74,27 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
             }
 
             var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(modelToSend), Encoding.UTF8, "application/json");
-            HttpResponseMessage response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
-
-            if (response.IsSuccessStatusCode)
+            HttpResponseMessage response = null;
+            try
             {
+                response = await this.httpClient.PutAsync($"{this.options.ExternalSignerUrl}/putOrder", content);
+                response.EnsureSuccessStatusCode();
                 string jsonResponseStr = await response.Content.ReadAsStringAsync();
                 var responseJson = System.Text.Json.JsonSerializer.Deserialize<Domain.Dtos.IdNow.SignStartResponse>(jsonResponseStr);
                 return new SignStartResponse() { ExternalOrderId = responseJson.OrderID };
             }
-            else
+            catch (Exception ex)
             {
-                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed);
+                string errorString = ex.ToString() + Environment.NewLine;
+
+                if (response != null)
+                {
+                    errorString += $"{(int)response.StatusCode} {response.ReasonPhrase}{Environment.NewLine}";
+                    string respContent = await response.Content?.ReadAsStringAsync();
+                    errorString += $"{respContent}{Environment.NewLine}";
+                }
+
+                throw new EasyException(Constants.ErrorCodes.PdfSigner.InitialCallToRegisterPdfForSigningFailed, errorString);
             }
         }
 

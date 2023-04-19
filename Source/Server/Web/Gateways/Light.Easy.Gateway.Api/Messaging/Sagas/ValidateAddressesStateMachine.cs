@@ -14,6 +14,11 @@
     using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
+    public interface IExpiredValidate
+    {
+        Guid CorrelationId { get; }
+    }
+
     public sealed class ValidateAddressesStateSagaDefinition : SagaDefinition<ValidateAddressesState>
     {
         private const int ConcurrencyLimit = 20; // this can go up, depending upon the database capacity
@@ -39,6 +44,9 @@
 
         public Guid? RequestId { get; set; }
 
+        public Guid? ExpireTokenId { get; set; }
+
+
         public int AddressesCount { get; set; }
         public SortedList<string, AddressResponse> AddressResponses { get; set; }
     }
@@ -57,8 +65,15 @@
                 x.CorrelateById(c => c.Message.CorrelationId);
             });
 
+            Schedule(() => ValidateTimeout, instance => instance.ExpireTokenId, s =>
+            {
+                s.Delay = TimeSpan.FromMinutes(15);
+                s.Received = r => r.CorrelateById(context => context.Message.CorrelationId);
+            });
+
             Initially(
               When(ValidateAddressesRequest)
+              .Schedule(ValidateTimeout, context => context.Init<IExpiredValidate>(new { CorrelationId = context.CorrelationId }))
               .Then(x =>
               {
                   x.Instance.AddressResponses = new SortedList<string, AddressResponse>(x.Data.Addresses.Count);
@@ -137,6 +152,10 @@
                 })
                 .Finalize());
 
+            DuringAny(
+                When(ValidateTimeout.Received)
+                .Finalize());
+
             SetCompletedWhenFinalized();
         }
 
@@ -145,5 +164,7 @@
 
         public Event<ValidateAddressesRequest> ValidateAddressesRequest { get; private set; }
         public Event<IValidateAddressResponse> ValidateAddressResponse { get; private set; }
+
+        public Schedule<ValidateAddressesState, IExpiredValidate> ValidateTimeout { get; private set; }
     }
 }
