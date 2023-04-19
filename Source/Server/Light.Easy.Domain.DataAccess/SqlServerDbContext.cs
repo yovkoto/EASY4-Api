@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
+    using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.EntityFrameworkCore;
     using MongoDB.Driver;
     using System;
@@ -26,16 +27,14 @@
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            // 2023-04-12 sm - disabled
-            // this.LogInfoToMongo().GetAwaiter().GetResult();
+            this.LogInfoToMongo().GetAwaiter().GetResult();
 
             return base.SaveChanges(acceptAllChangesOnSuccess);
         }
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
-            // 2023-04-12 sm - disabled
-            // await this.LogInfoToMongo();
+            await this.LogInfoToMongo();
 
             return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
         }
@@ -59,12 +58,20 @@
 
                 foreach (var mongoEntity in mongoEntities)
                 {
+                    if (!(mongoEntity is ILogHistory))
+                    {
+                        continue;
+                    }
+
                     var entityName = mongoEntity.Entity.GetType().Name;
+
                     if (!collectionNames.Contains(entityName))
                     {
                         await mongoDb.CreateCollectionAsync(entityName);
                     }
+
                     var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
+
                     await collection.InsertOneAsync(mongoEntity);
                 }
             }

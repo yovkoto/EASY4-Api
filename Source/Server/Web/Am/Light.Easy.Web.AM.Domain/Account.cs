@@ -1,11 +1,12 @@
 ﻿using Light.Easy.Domain.Data.Base;
+using Light.Easy.Domain.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Light.Easy.Web.Am.Domain
 {
-    public class Account : BaseEntityAddressChangedCreated<string>
+    public class Account : BaseEntityAddressChangedCreated<string>, ILogHistory
     {
         public int Level { get; set; }
 

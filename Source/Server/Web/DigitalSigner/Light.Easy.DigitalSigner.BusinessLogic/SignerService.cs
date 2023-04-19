@@ -9,7 +9,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using Microsoft.Extensions.Options;
     using System;
     using System.Net.Http;
@@ -59,11 +61,9 @@ namespace Light.Easy.DigitalSigner.BusinessLogic
                     new {
                         Data = await signStartRequest.Pdf.Value,
                         Filename = "test.pdf",
-                        // SignaturePosX = 35,
-                        // SignaturePosY = 40,
-                        Stamping = new [] {
-                            new { Tag = "$#Customer#$" }
-                        }
+                        //// SignaturePosX = 35,
+                        //// SignaturePosY = 40,
+                        Stamping = new [] {new { Tag = "$#Customer#$" }}
                     }
                 }
             };

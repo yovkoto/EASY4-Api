@@ -11,7 +11,8 @@ use otelo_arvato;
 ** PR   Date          Author    Description 
 ** --   -----------   -------   ------------------------------------
 ** 1    2023-03-22    sm        v1 
-** 2    2022-03-24    sm        rmsid added
+** 2    2023-03-24    sm        rmsid added
+** 3    2023-04-14    sm        new fields added
 ******************************************************************************************/
 
 /*
@@ -224,20 +225,20 @@ where
 	and _a.v_src			<> 1 -- new one are not compared
 	and 
 	(
-			_a.a_name		<> a.name
-		or	_a.a_city		<> a.City
-		or	_a.a_zip		<> a.ZIP
-		or	_a.a_street		<> a.Address
-		or	_a.a_ctrl		<> aa.CONTROLLER_ID
-		or	_a.a_kamctrl	<> aa.KA_CONTROLLER_ID
-		or	_a.a_fnvoid		<> a.fnvoid
-		or	_a.a_vpkn		<> a.vpkn
-		or	_a.a_unityid	<> a.unity_sales_id
-		or	_a.a_sfform		<> aa.SF_FORM_ID
-		or	_a.a_sftype		<> aa.SF_TYPE_ID
-		or	_a.a_region		<> aa.NL_DESC -- nl_desc contains region name
-		or	_a.a_rmsid		<> aaa.RMS_ID
-		or	_a.a_status		<> aa.STATUS_CODE
+			isnull(_a.a_name, '')		<> isnull(a.name, '')	
+		or	isnull(_a.a_city, '')		<> isnull(a.City, '')	
+		or	isnull(_a.a_zip, '')		<> isnull(a.ZIP, '')	
+		or	isnull(_a.a_street, '')		<> isnull(a.Address, '')	
+		or	isnull(_a.a_ctrl, '')		<> isnull(aa.CONTROLLER_ID, '')	
+		or	isnull(_a.a_kamctrl, '')	<> isnull(aa.KA_CONTROLLER_ID, '')	
+		or	isnull(_a.a_fnvoid, '')		<> isnull(a.fnvoid, '')
+		or	isnull(_a.a_vpkn, '')		<> isnull(a.vpkn, '')
+		or	isnull(_a.a_unityid, '') 	<> isnull(a.unity_sales_id, '')
+		or	isnull(_a.a_sfform, '')		<> isnull(aa.SF_FORM_ID, '')
+		or	isnull(_a.a_sftype, '')		<> isnull(aa.SF_TYPE_ID, '')
+		or	isnull(_a.a_region, '')		<> isnull(aa.NL_DESC, '') -- nl_desc contains region name
+		or	isnull(_a.a_rmsid, '')		<> isnull(aaa.RMS_ID, '')
+		or	isnull(_a.a_status, '')		<> isnull(aa.STATUS_CODE, '')
 	)
 
 print '->apply properties data'
@@ -253,14 +254,17 @@ where
 	and _a.v_src			<> 1 -- new one are not compared
 	and 
 	(
-			_a.p_bookvfo	<> a.book_vf
-		or	_a.p_bookote	<> a.book_otelo
-		or	_a.p_bookdsl	<> a.book_dsl
-		or	_a.p_bookcab	<> a.book_kabel
-		or	_a.p_bookcya	<> a.book_callya
-		or	_a.p_bookvvv	<> a.vvl_vf_hardware
-		or	_a.p_booknba	<> a.nba_allowed
-		or	_a.p_bookbus	<> a.book_business_soho_customers
+			_a.p_bookvfo				<> a.book_vf
+		or	_a.p_bookote				<> a.book_otelo
+		or	_a.p_bookdsl				<> a.book_dsl
+		or	_a.p_bookcab				<> a.book_kabel
+		or	_a.p_bookcya				<> a.book_callya
+		or	_a.p_bookvvv				<> a.vvl_vf_hardware
+		or	_a.p_booknba				<> a.nba_allowed
+		or	_a.p_bookbus				<> a.book_business_soho_customers
+		or	isnull(_a.a_vpkn, '')		<> isnull(a.vpkn, '')
+		or	isnull(_a.a_fnvoid, '')		<> isnull(a.fnvoid, '')
+		or	isnull(_a.a_unityid, '')	<> isnull(a.unity_sales_id, '')
 	)
 
 print '->apply epos data'
@@ -481,7 +485,7 @@ begin
 	where 
 			1 = 1
 		and _a.a_src = 2;
-		
+
 	print '-> epos changed'
 	update t set 
 		t.cc			= _m.cc		, 
@@ -595,7 +599,7 @@ begin
 					</table>
 			</div>'
 
-	--set @emails = 'stefan.michev@lightds.de'
+	set @emails = 'stefan.michev@lightds.de'
 
 	declare gdm cursor local for
 	select part from otelo_Raw.dbo.fn_split(@emails , ';')
@@ -618,7 +622,57 @@ begin
 end;
 
 
+update [easy4prod].[easy4_prod].am.accountproperties set digitalsignallowed = 1 where id = '99999999';
+
+update aa set 
+	aa.parentid = (case 
+		when aa.level = 2 then void_l1
+		when aa.level = 3 then void_l2
+	end)
+from [easy4prod].[easy4_prod].am.[account] aa
+inner join otelo_raw..accounts a on a.internal_id = aa.id
+inner join otelo_raw..v_account_hierarchy as h on h.internal_id = a.internal_id
+where 
+		1 = 1 
+	and aa.level > 1
+	and aa.parentid is null;
+
+/*
+	fxes
+*/
+print 'add missing eposconfig'
+insert into am.accounteposconfig(id)
+select a.id
+from am.account a 
+left outer join am.accounteposconfig c on c.id = a.id
+where c.id is null;
+
+print 'missing parents'
+update aa set 
+	aa.parentid = (case 
+		when aa.level = 2 then void_l1
+		when aa.level = 3 then void_l2
+	end)
+from [easy4prod].[easy4_prod].am.[account] aa
+inner join otelo_raw..accounts a on a.internal_id = aa.id
+inner join otelo_raw..v_account_hierarchy as h on h.internal_id = a.internal_id
+where 
+		1 = 1 
+	and aa.level > 1
+	and aa.parentid is null;
 
 
 
+select * from otelo_raw..accounts with (nolock) where internal_id = '70856963'
 
+ 
+
+select * from otelo_arvato..ssis_accounts_additional_structure where SALES_FORCE_ID= '70856963' order by import_id desc
+
+ 
+
+SELECT * FROM [easy4prod].[easy4_prod].[am].[Account] as a with (nolock)
+inner join [easy4prod].[easy4_prod].am.AccountProperties as ap with (nolock) on ap.Id = a.id
+where ap.Id = '70856963'
+
+ 

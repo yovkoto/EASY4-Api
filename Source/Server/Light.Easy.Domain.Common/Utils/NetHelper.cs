@@ -86,10 +86,18 @@
                     if (net.Data != null)
                     {
                         if (net.Data is string)
+                        {
                             sw.Write(net.Data);
+
+                            request.ContentLength = net.Data.ToString().Length;
+                        }
                         else
                         {
-                            sw.Write(JsonConvert.SerializeObject(net.Data));
+                            var d = JsonConvert.SerializeObject(net.Data);
+
+                            sw.Write(d);
+
+                            request.ContentLength = d.Length;
                         }
                     }
 

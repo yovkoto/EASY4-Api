@@ -1,12 +1,9 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Domain.Shared.Interfaces;
 
-    public class AccountProperties : AccountPropertiesDTO
+    public class AccountProperties : AccountPropertiesDTO, ILogHistory
     {
         public virtual Account Account { get; set; }
     }
