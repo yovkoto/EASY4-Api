@@ -12,12 +12,17 @@
 
         public Task Invoke(HttpContext context)
         {
-            LogContext.PushProperty("Username", context.User?.Identity?.Name);
-            if (context.Request != null && context.Request.Headers.ContainsKey("X-Forwarded-For"))
+            try
             {
-                string val = context.Request.Headers["X-Forwarded-For"].ToString();
-                LogContext.PushProperty("X-Forwarded-For", val);
+                LogContext.PushProperty("Username", context.User?.Identity?.Name);
+
+                if (context.Request != null && context.Request.Headers.ContainsKey("X-Forwarded-For"))
+                {
+                    string val = context.Request.Headers["X-Forwarded-For"].ToString();
+                    LogContext.PushProperty("X-Forwarded-For", val);
+                }
             }
+            catch { }
 
             return _next(context);
         }

@@ -421,8 +421,8 @@
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
             });
 
+            app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
             app.UseExceptionMiddleware();
-            // app.UseMiddleware<HandleUnauthMiddleware>();
 
             app.UseRouting();
 
