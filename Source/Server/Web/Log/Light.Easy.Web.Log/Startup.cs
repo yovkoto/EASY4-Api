@@ -9,6 +9,10 @@ namespace Light.Trustlight.Web.Log
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.Log.BusinessLogic.Profiles;
+    using Light.Easy.Web.Log.Hubs;
+    using Light.Easy.Web.Log.BusinessLogic;
+    using System;
+    using Microsoft.AspNetCore.SignalR;
 
     public class Startup : EasyStartupBase
     {
@@ -19,6 +23,11 @@ namespace Light.Trustlight.Web.Log
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
+
+            app.UseEndpoints(builder =>
+            {
+                builder.MapHub<MonitoringHub>("/hubs/monitoring").RequireCors("CorsPolicy");
+            });
         }
 
         public void ConfigureServices(IServiceCollection services)
@@ -30,7 +39,20 @@ namespace Light.Trustlight.Web.Log
                 .AddScoped<ILogWebRequestRepository, LogWebRequestRepository>()
                 .AddScoped<ILogJournalService, LogJournalRepository>()
                 .AddScoped<IBusMessageRepository, BusMessageRepository>()
-                .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>();
+                .AddScoped<ISendMessageLogRepository, SendMessageLogRepository>()
+                .AddScoped<IMonitoringRepository, MonitoringRepository>()
+                .AddScoped<IMonitoringService, MonitoringService>();
+
+            services.AddSignalR();
+
+            services.AddCors(options => options.AddPolicy("CorsPolicy",
+        builder =>
+        {
+            builder.AllowAnyHeader()
+                   .AllowAnyMethod()
+                   .SetIsOriginAllowed((host) => true)
+                   .AllowCredentials();
+        }));
         }
     }
 }

@@ -3,6 +3,7 @@
     using AutoMapper;
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Models;
 
     public class AutoMapperProfile : Profile
     {
@@ -11,6 +12,8 @@
             this.CreateMap<JournalBusRequest, LogJournal>();
 
             this.CreateMap<LogJournal, JournalBusRequest>();
+
+            this.CreateMap<MonitoringModel, MonitoringEntity>();
         }
     }
 }

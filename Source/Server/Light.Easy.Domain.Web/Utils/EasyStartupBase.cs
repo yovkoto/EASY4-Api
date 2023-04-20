@@ -422,7 +422,6 @@
             });
 
             app.UseExceptionMiddleware();
-            // app.UseMiddleware<HandleUnauthMiddleware>();
 
             app.UseRouting();
 
@@ -430,6 +429,8 @@
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
+
+            app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {

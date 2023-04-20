@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Log.Migrations
             modelBuilder
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.1");
+                .HasAnnotation("ProductVersion", "5.0.10");
 
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.BusMessageEntity", b =>
                 {
@@ -132,6 +132,41 @@ namespace Light.Easy.Migrations.Log.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("WebRequest", "log");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.Log.Domain.MonitoringEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(127)
+                        .HasColumnType("nvarchar(127)");
+
+                    b.Property<string>("Container")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Username")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Monitoring", "log");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Log.Domain.SendMessageLogEntity", b =>
