@@ -410,6 +410,11 @@
                 await this.membershipRepository.AddRolesToUser(u.Id, model.Roles);
             }
 
+            if (model.StatusId == (int)EUserStatus.@new)
+            {
+                await this.ActivateSendMail(model.Username, EUserStatus.@new);
+            }
+            
             return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
         }
 
