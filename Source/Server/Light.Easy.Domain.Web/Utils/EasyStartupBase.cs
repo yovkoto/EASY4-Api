@@ -421,7 +421,6 @@
                 ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
             });
 
-            app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
             app.UseExceptionMiddleware();
 
             app.UseRouting();
@@ -430,6 +429,8 @@
 
             app.UseAuthentication(); // 1 order is important
             app.UseAuthorization();  // 2 order is important
+
+            app.UseMiddleware<Middlewares.EnrichSerilogMiddleware>();
 
             if (env.IsDevelopment() || env.IsEnvironment("Test"))
             {
