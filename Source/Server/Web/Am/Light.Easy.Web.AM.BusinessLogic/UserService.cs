@@ -165,7 +165,7 @@
             return MappingProfile.MapperInstance.Map<UserDTO>(a);
         }
 
-        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model, 
+        public async Task<UserLoginDTO> ChangePassword(UserChangePasswordRequest model,
             User entity = null,
             bool detailsNeeded = true)
         {
@@ -414,7 +414,7 @@
             {
                 await this.ActivateSendMail(model.Username, EUserStatus.@new);
             }
-            
+
             return MappingProfile.MapperInstance.Map<User, UserDTO>(u);
         }
 
@@ -550,6 +550,10 @@
 
             return res;
         }
+
+        public async Task<SessionDTO> LoginComplete(Guid sessionId) => await this.sessionService.Complete(sessionId);
+
+        public async Task<SessionDTO> Logout(Guid sessionId) => await this.sessionService.Finish(sessionId);
 
         public async Task AppendDealer(IHasDealer target)
         {

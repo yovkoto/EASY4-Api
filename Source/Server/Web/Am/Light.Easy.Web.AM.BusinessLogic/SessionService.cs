@@ -46,6 +46,28 @@
 
         public async void Clear() => await this.mainRepository.Clear();
 
+        public async Task<SessionDTO> Complete(Guid id)
+        {
+            var s = await this.GetByKeyAsSession(id);
+
+            s.LoginCompleted = DateTime.Now;
+
+            await this.Update(s);
+
+            return MappingProfile.MapperInstance.Map<Session, SessionDTO>(s);
+        }
+
+        public async Task<SessionDTO> Finish(Guid id)
+        {
+            var s = await this.GetByKeyAsSession(id);
+
+            s.LogoutDate = DateTime.Now;
+
+            await this.Update(s);
+
+            return MappingProfile.MapperInstance.Map<Session, SessionDTO>(s);
+        }
+
         public async Task<bool> Exists(Guid id) =>
             await this.mainRepository.Query().AsNoTracking().AnyAsync(x => x.Id == id);
 

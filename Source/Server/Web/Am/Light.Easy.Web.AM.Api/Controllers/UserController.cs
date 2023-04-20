@@ -326,6 +326,22 @@
             null, null);
         }
 
+        [AllowAnonymous]
+        [HttpPost]
+        [Route("~/[controller]/{sessionId}/[action]")]
+        public async Task<IActionResult> Logout(Guid sessionId)
+        {
+            //return await EasyWrapper<SessionDTO>.RunAutoAsync<SessionDTO, object>(async () =>
+            //{
+                this.logger.LogInformation($"Logout: {sessionId} ");
+
+                await this.userService.Logout(sessionId);
+
+            return NoContent();
+            //},
+            //null, null);
+        }
+
         [HttpPost("~/[controller]/{voidx}/[action]")]
         [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
@@ -503,6 +519,12 @@
                 {
                     // in this case we return the userStatusDTO
                     await this.userService.ActivateSendMail(model.Username, EUserStatus.resetPassword);
+                }
+
+                if (tan.TypeId == (int)EUserStatus.active)
+                {
+                    if(model.SessionId.HasValue)
+                        await this.userService.LoginComplete(model.SessionId.Value);
                 }
 
                 return tan;

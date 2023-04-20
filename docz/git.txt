@@ -188,6 +188,7 @@ kubectl get po
 
 # delete pod
 kubectl delete po/easy4-osf-0 po/easy4-osf-1
+k delete pod --grace-period=0 --force --namespace easy4 easy4-sso-0
 
 # restart pod 
 kubectl delete pod easy4-epm-0
@@ -362,6 +363,7 @@ k logs -f easy4-am-0
 
 git gc --prune=now
 k delete po easy4-sso-0
+k exec svc/easy4-sso -- bash -c "ls log"
 k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
 
 
@@ -369,8 +371,8 @@ k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
 // The directory of the file needs to be the ones in ur PC where the file was donwloaded or saved manually
 
 [1:49 PM] Krastan Petrov
-k config use-context k8s-test�
-k apply -f C:\Users\vladislavg\Downloads\easy4-sso-config-INT.yaml�
+k config use-context k8s-test 
+k apply -f C:\Users\vladislavg\Downloads\easy4-sso-config-INT.yaml
 k delete po easy4-sso-0
 
 [1:52 PM] Krastan Petrov

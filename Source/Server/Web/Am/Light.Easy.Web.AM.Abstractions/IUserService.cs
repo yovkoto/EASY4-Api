@@ -19,6 +19,8 @@
     {
         Task AppendDealer(IHasDealer target);
         Task<UserLoginDTO> Login(UserLoginRequest model);
+        Task<SessionDTO> LoginComplete(Guid sessionId);
+        Task<SessionDTO> Logout(Guid sessionId);
         Task<User> GetByUsername(string username);
         Task<IEnumerable<UserDTO>> GetByType(int typeId);
         Task<IEnumerable<UserDTO>> GetByVoid(string @void);
