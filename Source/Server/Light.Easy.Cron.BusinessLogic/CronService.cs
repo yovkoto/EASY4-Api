@@ -315,7 +315,7 @@
                                 new Email
                                         {
                                            Properties = new Dictionary<string, string>() {{ "raw", html }},
-                                           Target = "vladislavg@lightds.de",
+                                           Target = "vf.support@lightds.de",
                                            Template = TemplateNames.Raw
                                         }
                             }
