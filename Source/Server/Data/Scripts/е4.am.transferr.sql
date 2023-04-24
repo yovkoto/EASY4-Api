@@ -852,14 +852,15 @@ GO
 
 /*****************************************************************************
 ** Desc: This proz will filter orders according to given ctiteria
-** Auth: sm
-** Date: 2023-02-08
+** Auth: gp
+** Date: 2023-02-01
 ******************************************************************************
 ** Change History
 ******************************************************************************
 ** PR   Date	    Author	Description	
 ** --   ----------	-------	------------------------------------
-**  1   2023-02-08  sm      v1
+**  1   2023-02-01  gp      v1
+**  2   2023-04-24  sm      user filter
 *******************************************************************************/
 CREATE PROCEDURE [shop].[sp_orderFilter]
 	@user		varchar(100)			,
@@ -872,10 +873,21 @@ AS
 BEGIN
 		/*
 			declare @i int 
-			exec shop.sp_orderFilter '99', null, 0, 10, @i out
+			exec am.sp_accountfilter 'NTU', '', null, null, 0, 1000000, @i out;
+			print @i
+
+			declare @i int 
+			exec shop.sp_orderFilter1 'NTU', '', null, 0, 100000, @i out
 			print @i
 		*/
 		--;WITH t as 
+		declare @i int;
+
+		declare @t table (p int, id uniqueidentifier, void varchar(16), typeid int, username varchar(255), statuscode varchar(5));
+		declare @f table (id varchar(16), void1 varchar(16), void2 varchar(16));
+
+		insert into @f
+		exec am.sp_accountfilter @user, '', null, null, 0, 1000000, @i out;
 
         select 
 			ROW_NUMBER() over(order by a.id) as p ,
@@ -884,7 +896,7 @@ BEGIN
 		into #t
 		from shop.[Order] o 
 		inner join am.[account]			a	on	a.id = o.Void
-		
+		inner join @f					f	on	f.id = o.Void
 		where 
     			1 = 1 
     		and a.id like '%' + isnull(@needle, '') + '%'
@@ -913,7 +925,6 @@ BEGIN
 	SELECT @all = count(*) from #t;
 END
 GO
-
 
 /*
 	tables
