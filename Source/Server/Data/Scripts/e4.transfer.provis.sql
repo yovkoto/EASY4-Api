@@ -641,10 +641,10 @@ where
 	fxes
 */
 print 'add missing eposconfig'
-insert into am.accounteposconfig(id)
+insert into [easy4prod].[easy4_prod].am.accounteposconfig(id)
 select a.id
-from am.account a 
-left outer join am.accounteposconfig c on c.id = a.id
+from [easy4prod].[easy4_prod].am.account a 
+left outer join [easy4prod].[easy4_prod].am.accounteposconfig c on c.id = a.id
 where c.id is null;
 
 print 'missing parents'
