@@ -97,7 +97,8 @@
 
                             sw.Write(d);
 
-                            request.ContentLength = d.Length;
+                            // 2023-04-26 sm -> fix not needed kills umlauts
+                            //request.ContentLength = d.Length;
                         }
                     }
 
