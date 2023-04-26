@@ -439,7 +439,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("a0b1e76d-a093-4fc8-bc16-00b988c14d9b"),
+                            Id = new Guid("c78b2551-d281-445f-bb02-5071327d8cd9"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
