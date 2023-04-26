@@ -151,9 +151,14 @@
                 .Where(o => ids.Contains(o.Id))
                 .ToListAsync();
 
-            model.Orders = MappingProfile.MapperInstance.Map<List<ShopOrderDTO>>(orders);
+            var sortedOrders = ids
+                              .Select(id => orders.SingleOrDefault(o => o.Id == id))
+                              .Where(o => o != null)
+                              .ToList();
 
-            model.Orders.ForEach(x=>x.ProductsCount = model.TempSet.First(y => y.Id == x.Id).ProductsCount);
+            model.Orders = MappingProfile.MapperInstance.Map<List<ShopOrderDTO>>(sortedOrders);
+
+            model.Orders.ForEach(x => x.ProductsCount = model.TempSet.First(y => y.Id == x.Id).ProductsCount);
 
             return model;
         }

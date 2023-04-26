@@ -32,6 +32,7 @@
                 new SqlParameter("@status", SqlDbType.Int) { Value = model.StatusId },
                 new SqlParameter("@start", SqlDbType.Int) { Value = model.Paging.Start },
                 new SqlParameter("@pageSize", SqlDbType.Int) { Value = model.Paging.PageSize },
+                new SqlParameter("@sort", SqlDbType.VarChar) { Value = string.IsNullOrEmpty(sort) ? (object) DBNull.Value : sort },
                 new SqlParameter("@all", SqlDbType.Int) { Direction = ParameterDirection.Output }
             };
 
@@ -40,8 +41,7 @@
                 Paging = model.Paging
             };
 
-            res.TempSet = await this.dbContext.SqlQueryAsync<OrderFit>("exec shop.sp_orderFilter @user, @needle, @status, @start, @pageSize, @all output", par.ToArray());
-
+            res.TempSet = await this.dbContext.SqlQueryAsync<OrderFit>("exec shop.sp_orderFilter @user, @needle, @status, @start, @pageSize, @sort, @all output", par.ToArray());  
             res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 
             return res;
