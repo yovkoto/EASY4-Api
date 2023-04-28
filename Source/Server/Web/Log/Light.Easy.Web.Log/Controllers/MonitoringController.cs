@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.Domain.Filter;
     using Light.Easy.Web.Log.Domain.Models;
     using Light.Easy.Web.Log.Hubs;
     using Microsoft.AspNetCore.Authorization;
@@ -33,6 +36,17 @@
                 await this.hubContext.Clients.All.MonitoringEntityLogged(model);
                 return new VoidResponseDTO();
             }, null, null);
+        }
+
+        [HttpPost("[action]")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Logs(MonitoringLogsFilterCriteria model)
+        {
+            return await EasyWrapper<FilterResponse>.RunAutoAsync<FilterResponse, object>(async () =>
+            {
+                return await this.monitoringService.GetLogs(model);
+            },
+            null, null);
         }
     }
 }
