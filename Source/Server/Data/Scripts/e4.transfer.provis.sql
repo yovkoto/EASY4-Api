@@ -641,10 +641,10 @@ where
 	fxes
 */
 print 'add missing eposconfig'
-insert into am.accounteposconfig(id)
+insert into [easy4prod].[easy4_prod].am.accounteposconfig(id)
 select a.id
-from am.account a 
-left outer join am.accounteposconfig c on c.id = a.id
+from [easy4prod].[easy4_prod].am.account a 
+left outer join [easy4prod].[easy4_prod].am.accounteposconfig c on c.id = a.id
 where c.id is null;
 
 print 'missing parents'
@@ -661,6 +661,9 @@ where
 	and aa.level > 1
 	and aa.parentid is null;
 
+
+create index idx_sys_log_middleware_brand on otelo_portaldataneu..sys_log_middleware_daily(brand);
+create index idx_sys_log_middleware_epos  on otelo_portaldataneu..sys_log_middleware_daily(epos_request);
 
 
 select * from otelo_raw..accounts with (nolock) where internal_id = '70856963'
