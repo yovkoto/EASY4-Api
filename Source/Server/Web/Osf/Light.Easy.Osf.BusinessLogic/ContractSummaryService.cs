@@ -657,6 +657,11 @@
         {
             var csHardware = this.InitializeHardware(container);
 
+            if (container.GetContainerType() == EOsfContainerType.Cable && product.Hardware.Count == 0)
+            {//v.g. 20230502 the case was tv-connect-kv9 this product has no HW in general and can be booked without it
+               return csHardware = null;
+            }
+
             if ((container.GetContainerType() == EOsfContainerType.Mobile
                 && order.ActivationType == EActivationType.vvlMitVfHardware)
                 || (container.GetContainerType() == EOsfContainerType.Mobile && order.ActivationType == EActivationType.actDefault && order.Articles != null && order.Articles.Count > 0))
