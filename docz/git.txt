@@ -163,6 +163,11 @@ docker run -it --rm --name=rabbit -p 15672:15672 -p 5672:5672 --hostname=rabbit 
 #run redis in docker
 docker run -it --rm --name=redis -p 6379:6379 --hostname=redis redis:latest
 
+#run kali
+docker pull docker.io/kalilinux/kali-rolling
+docker run --tty --interactive kalilinux/kali-rolling
+apt update && apt -y install kali-linux-headless
+
 #run mongo 
 $ docker run --name easy-mongo -d mongo:latest
 

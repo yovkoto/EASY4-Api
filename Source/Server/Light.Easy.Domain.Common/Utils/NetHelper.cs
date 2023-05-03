@@ -89,7 +89,8 @@
                         {
                             sw.Write(net.Data);
 
-                            request.ContentLength = net.Data.ToString().Length;
+                            // 2023-04-27 sm -> fix not needed kills umlauts
+                            //request.ContentLength = net.Data.ToString().Length;
                         }
                         else
                         {
