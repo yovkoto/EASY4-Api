@@ -914,6 +914,8 @@
                 || process.HasActivationTypeOnly(EActivationType.partnerCardPortation)
                 || process.HasActivationTypeOnly(EActivationType.partnerCard)
                 || process.HasActivationTypeOnly(EActivationType.multiSimBooking)
+                || process.HasActivationTypeOnly(EActivationType.dcChangePartnerCard)
+                || process.HasSmartTechOneNumberExCustomer()
                 || process.NeedsCustomerId)
             {
                 return true;

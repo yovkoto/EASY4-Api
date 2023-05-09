@@ -40,7 +40,7 @@
             {
                 Paging = model.Paging
             };
-
+      
             res.TempSet = await this.dbContext.SqlQueryAsync<OrderFit>("exec shop.sp_orderFilter @user, @needle, @status, @start, @pageSize, @sort, @all output", par.ToArray());  
             res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 

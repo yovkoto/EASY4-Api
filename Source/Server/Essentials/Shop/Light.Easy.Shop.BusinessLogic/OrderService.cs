@@ -160,6 +160,13 @@
 
             model.Orders.ForEach(x => x.ProductsCount = model.TempSet.First(y => y.Id == x.Id).ProductsCount);
 
+            model.Orders.ForEach(x =>
+            {
+                var found = model.TempSet.First(y => y.Id == x.Id);
+                x.ProductsCount = found.ProductsCount;
+                x.RegionId = found.RegionId;
+            });
+
             return model;
         }
 

@@ -24,5 +24,7 @@
         public Address Address { get; set; }
 
         public IEnumerable<ShopProductDTO> Products { get; set; }
+
+        public string RegionId { get; set; }
     }
 }
