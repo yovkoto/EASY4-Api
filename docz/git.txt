@@ -412,3 +412,16 @@ git reset --hard HEAD
 This will remove all local untracked files, so only git tracked files remain:
 
 git clean -fdx
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\ingress-deployment.yaml
+
+ 
+
+ 
+
+k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh
+pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh" deleted
+PS C:\Users\krastanp> k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5
+pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5" deleted
