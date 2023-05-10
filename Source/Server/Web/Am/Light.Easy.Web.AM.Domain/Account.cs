@@ -76,4 +76,13 @@ namespace Light.Easy.Web.Am.Domain
 
         public virtual ICollection<AccessIp> AccessIps { get; set; }
     }
+
+    public enum EAccountLevel
+    {
+        level0 = 0,
+        level1 = 1,
+        level2 = 2,
+        level3 = 3,
+        max = 3
+    }
 }

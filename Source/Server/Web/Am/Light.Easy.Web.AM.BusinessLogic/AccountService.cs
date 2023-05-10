@@ -207,7 +207,6 @@
             .Query(principal, model)
             .ContinueWith(x => this.PrepareQueryMtanAuthData(x.Result).Result);
 
-
         public async Task<AccountPropertiesDTO> GetProperties(string id) =>
             MappingProfile.MapperInstance.Map<AccountPropertiesDTO>(await this.mainRepository.GetProperties(id));
 
@@ -346,5 +345,11 @@
 
             return model;
         }
+
+        public async Task<IEnumerable<AccountDTO>> GetChildren(string id) => MappingProfile.MapperInstance.Map<List<AccountDTO>>(await this.mainRepository.Query()
+                .Where(x => x.ParentId == id)
+                .ToListAsync());
+
+        public async Task<IEnumerable<AccountFitLevel>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
     }
 }

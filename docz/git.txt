@@ -377,7 +377,7 @@ k exec -it easy4-sso-0 -- bash -c "tail -f log/simplesamlphp_2023-03-07.log"
 
 [1:49 PM] Krastan Petrov
 k config use-context k8s-test 
-k apply -f C:\Users\vladislavg\Downloads\easy4-sso-config-INT.yaml
+k apply -f D:\prj\vf\easy3\sso.yaml\easy4-sso-config-INT.yaml
 k delete po easy4-sso-0
 
 [1:52 PM] Krastan Petrov
@@ -393,3 +393,22 @@ k exec -it easy4-gateway-0 -- bash
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k create secret generic static-data --from-literal=azurestorageaccountname=f68b565df87e74d3899eefb --from-literal=azurestorageaccountkey=YCooxVdtFLsp/AihyjFbjuWgeA67GpoEysx0ajVtdjR7WDoo1XOL2zncq7DTRksGtYLGKh5OHTnx4IvtfBaKsw==
+
+
+//
+
+#This will unstage all files you might have staged with git add:
+git reset
+
+#This will revert all local uncommitted changes (should be executed in repo root):
+git checkout .
+
+You can also revert uncommitted changes only to particular file or directory:
+
+git checkout [some_dir|file.txt]
+Yet another way to revert all uncommitted changes (longer to type, but works from any subdirectory):
+
+git reset --hard HEAD
+This will remove all local untracked files, so only git tracked files remain:
+
+git clean -fdx

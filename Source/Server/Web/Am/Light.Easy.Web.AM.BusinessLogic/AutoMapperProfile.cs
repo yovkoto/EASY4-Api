@@ -39,6 +39,8 @@
 
             this.CreateMap<Account, AccountStatusDTO>();
 
+            this.CreateMap<Account, AccountFitLevel>();
+
             this.CreateMap<AccountEposConfig, AccountEposDTO>()
                 .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
                 {

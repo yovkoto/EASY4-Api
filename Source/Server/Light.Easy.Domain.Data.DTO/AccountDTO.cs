@@ -14,6 +14,11 @@
         public string VoidL1 { get; set; }
 
         public string VoidL2 { get; set; }
+
+        /// <summary>
+        /// 2023-05-09 sm - added for GetStructure
+        /// </summary>
+        public int Level { get; set; }
     }
 
     public class AccountFit
