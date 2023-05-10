@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
+    using Light.Easy.Domain.Common.Utils.Mongo;
     using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.EntityFrameworkCore;
-    using MongoDB.Bson;
-    using MongoDB.Driver;
     using System;
     using System.Linq;
+    using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
 
@@ -22,70 +22,45 @@
 
         public override int SaveChanges()
         {
-            this.LogInfoToMongo().GetAwaiter().GetResult();
-            return base.SaveChanges();
+            var entities = this.GetEntities();
+            var result = base.SaveChanges();
+            this.LogInfoToMongo(entities).GetAwaiter().GetResult();
+            return result;
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)
         {
-            this.LogInfoToMongo().GetAwaiter().GetResult();
-
-            return base.SaveChanges(acceptAllChangesOnSuccess);
+            var entities = this.GetEntities();
+            var result = base.SaveChanges(acceptAllChangesOnSuccess);
+            this.LogInfoToMongo(entities).GetAwaiter().GetResult();
+            return result;
         }
 
         public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
         {
-            await this.LogInfoToMongo();
-
-            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            var entities = this.GetEntities();
+            var result = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            await this.LogInfoToMongo(entities);
+            return result;
         }
 
-        private async Task LogInfoToMongo()
+        private MongoLogEntityWrapper[] GetEntities()
         {
-            try
-            {
-                MongoUrl url = new MongoUrl(ConnectionStringMongoDb);
-
-                var client = new MongoClient(url);
-
-                var mongoDb = client.GetDatabase(url.DatabaseName);
-
-                var collectionNames = (await mongoDb.ListCollectionNamesAsync()).ToList();
-
-                var mongoEntities = this.ChangeTracker.Entries()
+            return this.ChangeTracker.Entries()
                     .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                    .Select(t => new MongoLogEntity() { State = t.State.ToString(), Entity = t.Entity })
+                    .Where(t => t.Entity is ILogHistory)
+                    .Select(t => new MongoLogEntityWrapper
+                    {
+                        EntityName = t.Entity.GetType().Name,
+                        Entity = new MongoLogEntity() { State = t.State.ToString(), EntityData = JsonSerializer.Serialize(t.Entity) },
+                    })
                     .ToArray();
-
-                foreach (var mongoEntity in mongoEntities)
-                {
-                    if (!(mongoEntity is ILogHistory))
-                    {
-                        continue;
-                    }
-
-                    var entityName = mongoEntity.Entity.GetType().Name;
-
-                    if (!collectionNames.Contains(entityName))
-                    {
-                        await mongoDb.CreateCollectionAsync(entityName);
-                    }
-
-                    var collection = mongoDb.GetCollection<MongoLogEntity>(entityName);
-
-                    await collection.InsertOneAsync(mongoEntity);
-                }
-            }
-            catch
-            {
-
-            }
         }
-    }
 
-    public class MongoLogEntity
-    {
-        public string State { get; set; }
-        public object Entity { get; set; }
+        private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
+        {
+            IMongoService mongoService = new MongoService();
+            await mongoService.Log(ConnectionStringMongoDb, mongoEntities);
+        }
     }
 }

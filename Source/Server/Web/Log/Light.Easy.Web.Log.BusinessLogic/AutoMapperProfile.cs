@@ -14,6 +14,8 @@
             this.CreateMap<LogJournal, JournalBusRequest>();
 
             this.CreateMap<MonitoringModel, MonitoringEntity>();
+
+            this.CreateMap<MonitoringEntity, MonitoringModel>();
         }
     }
 }

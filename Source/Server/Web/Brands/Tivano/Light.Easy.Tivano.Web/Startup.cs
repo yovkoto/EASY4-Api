@@ -27,9 +27,11 @@ namespace Light.Easy.Tivano.Web
         {
             this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
 
-            services.AddScoped<ITivanoService, TivanoBrandService>();
+            services.AddScoped<IBrandContainerService, TivanoBrandService>();
+            //services.AddScoped<ITivanoService, TivanoBrandService>();
             services.AddScoped<IBrandApiService, BrandApiService>();
             services.AddScoped<IStoreWebService, StoreWebService>();
+
         }
     }
 }
