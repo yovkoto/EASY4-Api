@@ -23,6 +23,15 @@ data:
   ssl-stapling: "true"
   enable-ocsp: "true"
   add-headers: "easy4/custom-headers"
+  server-snippet: |
+    allow 127.0.0.1; # localhost
+    allow 83.169.48.84; # e3 INT backend + e3 INT ui + e3 INT bo
+    allow 78.90.78.7; # Kyci Home
+    allow 94.236.138.168; # Vladi Home
+    allow 78.154.13.51; # Office Bulgaria Skobelev
+    allow 10.244.0.0/16; # Pods CIDR
+    deny all;
+
   http-snippets: |
     ssl_stapling on;
     ssl_stapling_verify on;
