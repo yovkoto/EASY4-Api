@@ -96,6 +96,9 @@ spec:
         if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
           set $allowed_ip 1;
         }
+        if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
+          set $allowed_ip 1;
+        }
         if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
           set $allowed_ip 1;
         }
