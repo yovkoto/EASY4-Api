@@ -90,7 +90,7 @@ spec:
         if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
           set $allowed_ip 1;
         }
-        if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
+        if ($remote_addr = 78.94.231.177) { # Office DE
           set $allowed_ip 1;
         }
         if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
