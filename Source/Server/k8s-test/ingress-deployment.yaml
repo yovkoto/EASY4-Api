@@ -53,6 +53,10 @@ spec:
   metadata:
     annotations:
       nginx.ingress.kubernetes.io/server-snippet: |
+        if ($scheme = http) {
+          return 403;
+        }
+
         set $allowed "false";
         set $allowed_ip 0;
 
