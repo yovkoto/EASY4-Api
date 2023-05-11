@@ -8,6 +8,13 @@
         public static string DefaultDateFormatIso = "yyyy-MM-dd";
 
         /// <summary>
+        /// yyyyMMdd
+        /// </summary>
+        public const string DateTimePlain = "yyyyMMdd";
+
+        public const string ShittyIso8601 = "yyyyMMddTHHmmss";
+
+        /// <summary>
         /// yyyy-MM-ddTHH:mm:ss
         /// </summary>
         public static string DefaultDateTimeFormatIso = "yyyy-MM-ddTHH:mm:ss";

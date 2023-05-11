@@ -63,6 +63,12 @@
                 public static string EntityNotFound = "0x0000006-404";
 
                 public static string InvalidUsername = "0x0000007-500";
+                public static string NotImplemented = "0x0000008-400";
+            }
+
+            public static class User
+            {
+                public static string InvalidFile = "17x0000008-400";
             }
 
             public static class Brand

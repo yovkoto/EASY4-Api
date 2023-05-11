@@ -36,5 +36,21 @@
                     .OfType<TAttribute>()
                     .FirstOrDefault();
         }
+
+        public static TAttribute GetAttribute<TAttribute>(PropertyInfo property)
+            where TAttribute : Attribute
+        {
+            object[] attrs = property.GetCustomAttributes(true);
+            foreach (object attr in attrs)
+            {
+                TAttribute x = attr as TAttribute;
+                if (x != null)
+                {
+                    return x;
+                }
+            }
+
+            return null;
+        }
     }
 }

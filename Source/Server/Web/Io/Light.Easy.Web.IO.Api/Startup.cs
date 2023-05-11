@@ -8,6 +8,8 @@ namespace Light.Easy.Web.IO.Api
     using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.IO.DataAccess;
+    using Light.Easy.Web.IO.Abstractions;
+    using Light.Easy.Web.IO.BusinessLogic;
 
     public class Startup : EasyStartupBase
     {
@@ -25,7 +27,8 @@ namespace Light.Easy.Web.IO.Api
             this.ConfigureServicesBase(services);
 
             services
-                .AddSqlServerDb<IoDbContext, IoDbContext>();
+                .AddSqlServerDb<IoDbContext, IoDbContext>()
+                .AddScoped<ITemoService, TemoService>();
         }
     }
 }

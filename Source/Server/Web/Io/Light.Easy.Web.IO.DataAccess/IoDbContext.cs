@@ -17,6 +17,13 @@
             this.connectionStringMongoDb = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
         }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(IoDbContext).Assembly);
+
+            modelBuilder.HasDefaultSchema(IoDbContext.DefaultSchema);
+        }
+
         public override string MigrationsAssembly => "Light.Easy.Migrations.Io";
 
         public override string ConnectionString => this.connectionString;

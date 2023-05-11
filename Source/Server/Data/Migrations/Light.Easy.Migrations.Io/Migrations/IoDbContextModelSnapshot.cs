@@ -26,9 +26,6 @@ namespace Light.Easy.Migrations.Io.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<int>("ActiveStatus")
-                        .HasColumnType("int");
-
                     b.Property<string>("ActivityNo")
                         .HasMaxLength(36)
                         .HasColumnType("nvarchar(36)");
@@ -40,6 +37,14 @@ namespace Light.Easy.Migrations.Io.Migrations
                     b.Property<string>("AgencyShortName")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("AoMTransactionID")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
+
+                    b.Property<string>("BPID")
+                        .HasMaxLength(36)
+                        .HasColumnType("nvarchar(36)");
 
                     b.Property<string>("CallingList")
                         .HasMaxLength(64)
@@ -55,6 +60,9 @@ namespace Light.Easy.Migrations.Io.Migrations
                     b.Property<string>("CellCode")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Command")
                         .HasMaxLength(10)
@@ -82,9 +90,6 @@ namespace Light.Easy.Migrations.Io.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("nvarchar(32)");
 
-                    b.Property<string>("Key")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("LastName")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
@@ -97,12 +102,13 @@ namespace Light.Easy.Migrations.Io.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<string>("NameTitle")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("OccurenceNo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Salutation")
                         .HasMaxLength(30)
