@@ -22,6 +22,7 @@
     <ProjectReference Include="..\Light.Easy.Migrations.Am\Light.Easy.Migrations.Am.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Booking\Light.Easy.Migrations.Booking.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Epm\Light.Easy.Migrations.Epm.csproj" />
+    <ProjectReference Include="..\Light.Easy.Migrations.Io\Light.Easy.Migrations.Io.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Osf\Light.Easy.Migrations.Osf.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Log\Light.Easy.Migrations.Log.csproj" />
     <ProjectReference Include="..\Light.Easy.Migrations.Shop\Light.Easy.Migrations.Shop.csproj" />

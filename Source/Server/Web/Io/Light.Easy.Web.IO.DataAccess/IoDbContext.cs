@@ -1,12 +1,9 @@
 ﻿namespace Light.Easy.Web.IO.DataAccess
 {
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Web.IO.Domain.Temo;
+    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using System.Threading.Tasks;
 
     public class IoDbContext : SqlServerDbContext
     {
@@ -25,5 +22,7 @@
         public override string ConnectionString => this.connectionString;
 
         public override string ConnectionStringMongoDb => this.connectionStringMongoDb;
+
+        public DbSet<UctDialer> UctDialer { get; set; }
     }
 }

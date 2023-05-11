@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Utils.Mongo;
     using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.EntityFrameworkCore;
+    using Newtonsoft.Json;
     using System;
     using System.Linq;
     using System.Text.Json;
@@ -52,7 +53,7 @@
                     .Select(t => new MongoLogEntityWrapper
                     {
                         EntityName = t.Entity.GetType().Name,
-                        Entity = new MongoLogEntity() { State = t.State.ToString(), EntityData = JsonSerializer.Serialize(t.Entity) },
+                        Entity = new MongoLogEntity() { State = t.State.ToString(), EntityData = JsonConvert.SerializeObject(t.Entity) },
                     })
                     .ToArray();
         }
