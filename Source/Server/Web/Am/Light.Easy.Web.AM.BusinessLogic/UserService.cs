@@ -73,8 +73,9 @@
             if (model.TypeId == (int)EUserType.vodafone)
             {
                 // vf needs a controller id 
-                if (string.IsNullOrEmpty(model.ControllerId))
-                    throw new EasyException(ErrorCodes.Container.Am.ControllerIdMissing);
+                //v.g. 20230511 we have decided we will allow null ui and be
+                //if (string.IsNullOrEmpty(model.ControllerId))
+                //    throw new EasyException(ErrorCodes.Container.Am.ControllerIdMissing);
 
                 // vf needs manager id
                 if (!model.ManagerId.HasValue)
