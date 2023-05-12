@@ -63,6 +63,11 @@ spec:
         if ($host = easy4-sso.tradelight.net) {
           set $allowed "true";
         }
+
+        if ($host = base.tradelight.net) {
+          set $allowed "true";
+        }
+        
         
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;
@@ -80,6 +85,9 @@ spec:
           set $allowed_ip 1;
         }
         if ($remote_addr = 87.79.209.211) { # Maximilian Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 37.201.154.248) { # Asma Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.94.231.177) { # Aymen Home
