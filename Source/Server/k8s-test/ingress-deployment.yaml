@@ -90,7 +90,7 @@ spec:
         if ($remote_addr = 37.201.154.248) { # Asma Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 78.94.231.177) { # Aymen Home
+        if ($remote_addr = 88.152.11.85) { # Aymen Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.34.224.71) { # StefanP Home
