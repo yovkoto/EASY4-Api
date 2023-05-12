@@ -20,6 +20,8 @@
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using static Light.Easy.Domain.Common.Constants;
 
+    [ApiController]
+    [AllowAnonymous]
     [Route("[controller]/[action]")]
     public class TemoController : EasyBaseController
     {
@@ -37,7 +39,6 @@
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
@@ -73,11 +74,21 @@
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
+#if DEBUG
+        [AllowAnonymous]
+#else
+        [Authorize(Policy = Policies.SmsSender)]
+#endif
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.E3User)]
         public async Task<IActionResult> UctDialer(string id) => Ok(await temoService.Find(id));
 
         [HttpGet]
         [Route("~/[controller]/uctdialer/list")]
+#if DEBUG
+        [AllowAnonymous]
+#else
+        [Authorize(Policy = Policies.SmsSender)]
+#endif
         public async Task<IActionResult> UctDialerCsv()
         {
             var client = this.bus.CreateRequestClient<IBlobListRequest>();
