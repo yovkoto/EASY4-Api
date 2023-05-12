@@ -24,6 +24,30 @@
             this.logger = logger;
         }
 
+        public async Task<IEnumerable<BlobResponseWithTags>> List(string containerName)
+        {
+            var blobService = this.CreateBlobServiceClient();
+
+            List<BlobResponseWithTags> blobs = new List<BlobResponseWithTags>();
+
+            try
+            {
+                BlobContainerClient containerClient = blobService.GetBlobContainerClient(containerName);
+
+                await foreach (BlobItem x in containerClient.GetBlobsAsync())
+                {
+                    blobs.Add(new BlobResponseWithTags()
+                    {
+                        Name = x.Name,
+                        Tags = x.Tags
+                    });
+                }
+            }
+            finally { }
+
+            return blobs;
+        }
+
         public async Task<IEnumerable<BlobResponseWithTags>> Search(string pattern, string containerName)
         {
             var blobService = this.CreateBlobServiceClient();

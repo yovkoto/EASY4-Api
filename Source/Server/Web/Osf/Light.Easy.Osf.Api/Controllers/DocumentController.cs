@@ -16,16 +16,12 @@
     using Light.Easy.ContractSummary.Domain;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Domain.Common;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
     using MassTransit;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Microsoft.Extensions.Logging;
     using System.IO;
-    using System.Collections;
     using System.Linq;
-    using System.Collections.Generic;
     using Microsoft.AspNetCore.Authorization;
 
     [AllowAnonymous]

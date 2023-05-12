@@ -351,6 +351,8 @@
             public static string ApplicationPdf = "application/pdf";
 
             public static string ApplicationXML = "application/xml";
+
+            public static string ApplicationCsv = "application/csv";
         }
 
         public static class HttpHeaders

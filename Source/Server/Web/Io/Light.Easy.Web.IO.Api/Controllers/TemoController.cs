@@ -1,29 +1,39 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.IO.Abstractions;
+    using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
     using System.Threading.Tasks;
+    using static Light.Easy.Core.Storage.Azure.Domain.Constants;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]
     public class TemoController : EasyBaseController
     {
         private readonly ILogger<TemoController> logger;
         private readonly ITemoService temoService;
+        private readonly IBus bus;
 
         public TemoController(ILogger<TemoController> logger,
-            ITemoService temoService) : base()
+            ITemoService temoService,
+            IBus bus) : base()
         {
             this.logger = logger;
             this.temoService = temoService;
+            this.bus = bus;
         }
 
         [HttpPost]
@@ -31,12 +41,83 @@
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Import([FromForm] IFormFile file)
         {
-            return Ok(temoService.ImportUctDialer(this.GetFileContent(file)));
+            var content = this.GetFileContent(file);
+
+            await temoService.ImportUctDialer(content);
+
+            await this.Upload(content, file.FileName);
+
+            return Ok();
+        }
+
+        async Task<string> Upload(string data, string name)
+        {
+            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
+
+            using var request = client.Create(new
+            {
+                ContainerName = Core.Storage.Azure.Domain.Constants.BlobContainerNames.CsvTemoUctDialer,
+                BlobName = name,
+                ContentType = HttpContentType.ApplicationCsv,
+                Data = System.Text.Encoding.ASCII.GetBytes(data),
+                Tags = new Dictionary<string, string>() {
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Name , "csv-uctdialer" },
+                        { Light.Easy.Core.Storage.Azure.Domain.Constants.BlobTags.Date , DateTime.Now.ToString(Defaults.DefaultDateTimeFormatIso) }
+                    }
+            });
+
+            var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
+            return response.Message.Id;
         }
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.E3User)]
         public async Task<IActionResult> UctDialer(string id) => Ok(await temoService.Find(id));
+
+        [HttpGet]
+        [Route("~/[controller]/uctdialer/list")]
+        public async Task<IActionResult> UctDialerCsv()
+        {
+            var client = this.bus.CreateRequestClient<IBlobListRequest>();
+
+            using var request = client.Create(new
+            {
+                ContainerName = BlobContainerNames.CsvTemoUctDialer
+            });
+
+            var res = await request.GetResponse<IBlobList>();
+
+            return Ok(res.Message.Data.Select(x=>x.Name).ToList());
+        }
+
+        [HttpGet]
+        [Route("~/[controller]/uctdialer/download/{id}")]
+        public async Task<IActionResult> UctDialerDownload(string id)
+        {
+            try
+            {
+                var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+
+                using var request = client.Create(new
+                {
+                    ContainerName = BlobContainerNames.CsvTemoUctDialer,
+                    BlobName = id
+                });
+
+                var responseDld = await request.GetResponse<IBlobFileDownloadResponse>();
+
+                var mem = new MemoryStream(await responseDld.Message.Data.Value);
+
+                return new FileStreamResult(mem, responseDld.Message.ContentType);
+            }
+            catch (Exception e)
+            {
+                this.logger.LogError($"Failed to download: {id}");
+            }
+
+            return NotFound();
+        }
     }
 }
