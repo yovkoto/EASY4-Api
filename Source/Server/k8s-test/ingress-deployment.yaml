@@ -71,6 +71,10 @@ spec:
           set $allowed "true";
         }
 
+        if ($host = easy4-io.tradelight.net) {
+          set $allowed "true";
+        }
+
         if ($host = base.tradelight.net) {
           set $allowed "true";
         }
