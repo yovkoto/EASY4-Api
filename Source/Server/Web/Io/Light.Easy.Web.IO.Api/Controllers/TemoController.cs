@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Web.IO.Api.Controllers
 {
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.IO.Abstractions;
     using Microsoft.AspNetCore.Authorization;
@@ -34,6 +36,7 @@
 
         [HttpGet]
         [Route("~/[controller]/[action]/{id}")]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Temo.Dealer, Roles.E3User)]
         public async Task<IActionResult> UctDialer(string id) => Ok(await temoService.Find(id));
     }
 }
