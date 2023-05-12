@@ -54,6 +54,13 @@ spec:
     annotations:
       nginx.ingress.kubernetes.io/server-snippet: |
         if ($scheme = http) {
+          return 496;
+        }
+
+        error_page 496 = @http_connection_close;
+
+        location @http_connection_close {
+          add_header Connection close;
           return 403;
         }
 
