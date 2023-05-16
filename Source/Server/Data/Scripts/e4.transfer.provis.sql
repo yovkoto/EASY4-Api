@@ -1,5 +1,13 @@
 use otelo_arvato;
 
+exec gp_e4_transfer_provis
+
+select * from [easy4prod].[easy4_prod].am.[account] where id = '80211073'
+
+select * from otelo_Raw..v_account_booking where internal_id = '80211073';
+
+select * from [easy4prod].[easy4_prod].am.accountproperties where id = '80211073'
+
 /******************************************************************************************
 ** Name: gp_e4_transfer_provis
 ** Desc: Will transfer provis changes to azure db
@@ -13,8 +21,9 @@ use otelo_arvato;
 ** 1    2023-03-22    sm        v1 
 ** 2    2023-03-24    sm        rmsid added
 ** 3    2023-04-14    sm        new fields added
+** 4    2023-05-16    sm        missing acc.props
 ******************************************************************************************/
-create proc gp_e4_transfer_provis 
+alter proc gp_e4_transfer_provis 
 as 
 begin
 
@@ -633,6 +642,13 @@ begin
 	select a.id
 	from [easy4prod].[easy4_prod].am.account a 
 	left outer join [easy4prod].[easy4_prod].am.accounteposconfig c on c.id = a.id
+	where c.id is null;
+
+	print 'add missing acc.props'
+	insert into [easy4prod].[easy4_prod].am.accountproperties(id)
+	select a.id
+	from [easy4prod].[easy4_prod].am.account a 
+	left outer join [easy4prod].[easy4_prod].am.accountproperties c on c.id = a.id
 	where c.id is null;
 
 	print 'missing parents'

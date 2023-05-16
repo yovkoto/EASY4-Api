@@ -21,6 +21,6 @@ namespace Light.Easy.Web.Am.Abstractions
 
         Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
 
-        Task<IEnumerable<AccountFitLevel>> GetStructure(string id);
+        Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
     }
 }

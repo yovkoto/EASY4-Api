@@ -350,6 +350,6 @@
                 .Where(x => x.ParentId == id)
                 .ToListAsync());
 
-        public async Task<IEnumerable<AccountFitLevel>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
+        public async Task<IEnumerable<AccountFitStructure>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
     }
 }
