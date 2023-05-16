@@ -94,6 +94,7 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
+            
             var csEntity = await contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
 
             if (csEntity == null)
@@ -108,8 +109,7 @@
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
             res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
-
-            //res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = 
+          
             
             Domain.DocumentModels.cs cs = res.cs;
 
