@@ -23,6 +23,7 @@
     using System.IO;
     using System.Linq;
     using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common.Enums;
 
     [AllowAnonymous]
     public class DocumentController : ApiController
@@ -93,6 +94,7 @@
         [HttpPost("[action]")]
         public async Task<ActionResult<ConfirmSummaryResponseModel>> Confirm(OperationContextTyped<ConfirmSummaryRequestModel> req)
         {
+            
             var csEntity = await contractSummaryRepository.GetByKey(req.model.ContractSummaryId);
 
             if (csEntity == null)
@@ -107,6 +109,7 @@
 
             res.communicationConfiguration.archiv = true; // confirm the CS request we send earlyear
             res.communicationConfiguration.kommunikationDurchfuehren = false; // TODO WE SET THIS CAUSE WE DONT WANT CALLBACK IN COFIRMATION (ARHIVATION) BUT NOT WORKING
+          
             
             Domain.DocumentModels.cs cs = res.cs;
 
@@ -125,6 +128,31 @@
                 else if (order.BrandId == BrandKeys.Dsl)
                 {
                     cs.FixedNet.OrderNumber = order.OrderNumber;
+                }
+            }
+
+            if (model.Orders.Count == 1)
+            {
+                EActivationType activationType;
+                var compare = Enum.TryParse(model.Orders[0].activationType, out activationType);
+                if (model.Orders[0].BrandId == BrandKeys.Vodafone && compare)
+                {
+                    if (activationType == EActivationType.actDefault || activationType == EActivationType.portDefault || activationType == EActivationType.creditDebitChange)
+                    {
+                        res.communicationOrder.MasterData.DispatchInfo.Receiver.Kundennummer = model.Orders[0].OrderNumber;
+                    }
+                }
+            }
+            else if (model.Orders.Count > 1 && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern != null && res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer != null)
+            {
+                var indexOrder = model.Orders.FindIndex(x => x.BrandId == BrandKeys.Vodafone);
+                var indexMultiVF = res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer
+                    .Select((obj, index) => new { Object = obj, Index = index })
+                    .FirstOrDefault(x => x.Object.art == EContractSummaryCustomerType.BAN.ToString());
+
+                if (indexOrder != -1 && indexMultiVF != null)
+                {
+                    res.communicationOrder.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer[indexMultiVF.Index].Value = model.Orders[indexOrder].OrderNumber;
                 }
             }
 
