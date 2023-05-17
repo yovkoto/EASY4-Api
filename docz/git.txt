@@ -415,7 +415,7 @@ git clean -fdx
 
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-k apply -f D:\AzureDevOps\Easy4\Api\Source\Server\k8s-test\ingress-deployment.yaml
+k apply -f D:\prj\vf\easy4\Api\Source\Server\k8s-test\ingress-deployment.yaml
 
  
 

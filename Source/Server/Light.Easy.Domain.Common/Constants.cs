@@ -118,6 +118,7 @@
                     public static string OsfConditionalMapMissingSource = "7x0600028-500";
 
                     public static string OsfSourceNotFoundInPCAT = "7x0600029-500";
+                    public static string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
                 }
 
                 public static class Tivano
