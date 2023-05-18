@@ -170,7 +170,7 @@
             process = await this.bookingService.Auto(process);
         }
 
-        public async Task<OrderDTO> ConfirmAsync()
+        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
             return null;
         }

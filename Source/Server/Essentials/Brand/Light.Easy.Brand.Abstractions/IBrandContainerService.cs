@@ -10,5 +10,9 @@
         Task<BrandDTO> GetPortfolioAsync(OperationContext context);
 
         Task<ProcessDTO> GetCustomerAsync(OperationContext context);
+
+        Task<OrderDTO> InitiateAsync(OperationContext context);
+
+        Task<ContractDTO> ConfirmAsync(OperationContext context);
     }
 }
