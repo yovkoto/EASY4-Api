@@ -19,7 +19,7 @@
     using static Light.Easy.Cable.Domain.Model.OrderBase;
     using static Light.Easy.Domain.Common.Constants;
 
-    public class KabelOrderHelper
+    public class CableOrderHelper
     {
         private static ApiPortfolio CablePortfolio;
 

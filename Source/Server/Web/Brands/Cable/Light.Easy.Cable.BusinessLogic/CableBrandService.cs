@@ -34,7 +34,6 @@
         readonly IBookingService bookingService;
         private readonly IBus bus;
         readonly ICache cache;
-        readonly IMessageDataRepository messageDataRepository;
         readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
 
@@ -267,15 +266,15 @@
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
-            var orderBase = KabelOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
+            var orderBase = CableOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
 
-            var availabilityResponse = KabelOrderHelper.SyncAvailability(process, this);
+            var availabilityResponse = CableOrderHelper.SyncAvailability(process, this);
 
-            KabelOrderHelper.PrepareOrderSelectionPortfolio(orderBase, process, availabilityResponse);
+            CableOrderHelper.PrepareOrderSelectionPortfolio(orderBase, process, availabilityResponse);
 
-            KabelOrderHelper.ApplyDeliveryInfo(orderBase, process);
+            CableOrderHelper.ApplyDeliveryInfo(orderBase, process);
 
-            KabelOrderHelper.ApplyConsents(orderBase, process);
+            CableOrderHelper.ApplyConsents(orderBase, process);
 
             return orderBase;
         }

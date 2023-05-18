@@ -11,9 +11,12 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Cable.BusinessLogic;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Common;
 
     [ApiController]
     [Route("[controller]")]
+    [Authorize(Policy = Policies.Authenticated)]
     public class BookingController : Controller
     {
         private readonly ICableService brandService;

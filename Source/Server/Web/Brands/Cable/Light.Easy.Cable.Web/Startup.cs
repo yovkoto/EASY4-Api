@@ -6,7 +6,6 @@
     using Light.Easy.Domain.Web;
     using Light.Easy.Store.Web;
     using Light.Easy.Cable.BusinessLogic;
-    using Light.Easy.Cable.BusinessLogic.Profiles;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -29,28 +28,26 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
+            this.ConfigureServicesBase(services);
+
             services.AddScoped<IPortfolioService, PortfolioService>()
+                .AddScoped<ICableService, CableBrandService>()
+                .AddScoped<IBrandContainerService, CableBrandService>()
+                .AddScoped<IBrandApiService, BrandApiService>()
+                .AddScoped<IStoreWebService, StoreWebService>()
+                .AddScoped<CableCache, CableCache>()
+                .AddScoped<IBookingService, BookingService>()
+                .AddScoped<IBookingRepository, BookingRepository>()
+                .AddScoped<IOrderRepository, OrderRepository>()
+                .AddScoped<IContractRepository, ContractRepository>()
+                .AddScoped<IOptionRepository, OptionRepository>()
+                .AddScoped<ICustomerRepository, CustomerRepository>()
+                .AddScoped<IBookingRepository, BookingRepository>()
+                .AddScoped<IOrderRepository, OrderRepository>()
+                .AddScoped<IMnpRepository, MnpRepository>()
+                .AddScoped<IPaymentRepository, PaymentRepository>()
 
-            .AddScoped<ICableService, CableBrandService>()
-            .AddScoped<IBrandContainerService, CableBrandService>()
-
-            .AddScoped<IBrandApiService, BrandApiService>()
-            .AddScoped<IStoreWebService, StoreWebService>()
-
-            .AddScoped<CableCache, CableCache>()
-
-            .AddSqlServerDb<BookingDbContext, BookingDbContext>()
-            .AddScoped<IBookingRepository, BookingRepository>()
-            .AddScoped<IOrderRepository, OrderRepository>()
-            .AddScoped<IMnpRepository, MnpRepository>()
-            .AddScoped<IPaymentRepository, PaymentRepository>()
-
-            .AddScoped<IBookingService, BookingService>()
-            .AddScoped<IBookingRepository, BookingRepository>()
-            .AddScoped<IOrderRepository, OrderRepository>()
-            .AddScoped<IContractRepository, ContractRepository>()
-            .AddScoped<IOptionRepository, OptionRepository>()
-            .AddScoped<ICustomerRepository, CustomerRepository>();
+                .AddSqlServerDb<BookingDbContext, BookingDbContext>();
         }
     }
 }
