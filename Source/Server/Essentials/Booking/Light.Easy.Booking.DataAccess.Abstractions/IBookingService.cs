@@ -33,7 +33,9 @@
         Task<OrderDTO> CreateOrUpdateOrderAsync(OrderDTO order);
 
         public IEnumerable<ActivationType> GetActivationTypes();
+
         public IEnumerable<BusinessCase> GetBysinessCaseTypes();
+
         public IEnumerable<PortationType> GetPortationTypes();
     }
 }

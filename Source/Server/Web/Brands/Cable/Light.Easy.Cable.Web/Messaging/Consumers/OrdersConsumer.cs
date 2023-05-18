@@ -31,6 +31,7 @@
         public async Task Consume(ConsumeContext<IOrdersRequest> context)
         {
             var contextPrincipal = EasyPrincipal.FromToken(context.Message.OperationContext.Data.Authorization);
+            /*
             try
             {
                 var orderBase = new OrderBase()
@@ -46,7 +47,7 @@
                     Id = System.Guid.NewGuid()//every requst with own guid
                 };
 
-                var res = this.cableService.GetOrdersId(oContextOrederBase);
+                var res = this.cableService.CreateOrder(oContextOrederBase);
                 if (res.Error?.ApiError != null)
                 {
                     throw new Exception($"{res.Error.ApiError.Detail.Text};{res.Error.ApiError.Status}");
@@ -95,6 +96,7 @@
                         $"error{context.Message.CorrelationId}{ex.Message}/{ex}");
                 throw;
             }
+            */
         }
     }
 }

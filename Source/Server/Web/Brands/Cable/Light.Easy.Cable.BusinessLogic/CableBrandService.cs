@@ -101,10 +101,11 @@
             return adr.Data;
         }
 
-        public OrderResponse GetOrdersId(OperationContext context)
+        public IApiResponse<OrderResponse> CreateOrder(OperationContext context)
         {
             var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
-            return orders.Data;
+
+            return orders;
         }
 
         public IApiResponse<OrderResponse> GetDocuments(OperationContext context)
@@ -224,7 +225,6 @@
                     EJournalType.exception,
                     $"error{context.Id}{ex.Message}/{ex}");
 
-                // will create an EBE 
                 throw ex;
             }
 
@@ -233,7 +233,53 @@
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            return null;
+            ProcessDTO process = context.Model as ProcessDTO;
+
+            ContractDTO result = new ContractDTO();
+
+            this.ValidateProcess(process, context.Principal);
+
+            process = await this.bookingService.Auto(process);
+
+            try
+            {
+                var order = this.PrepareOrder(process, context.Principal);
+
+                var ctx = new OperationContext()
+                {
+                    ParentId = context.Id,
+                    Model = order,
+                    Principal = context.Principal,
+                    Id = System.Guid.NewGuid()
+                };
+
+                var res = this.CreateOrder(ctx);
+
+                if (res.Ok)
+                {
+                    if (!String.IsNullOrEmpty(res.Data.orders.cable.id))
+                    {
+                        result = await this.bookingService.AddContractToOrderAsync(process.Current, (c) =>
+                        {
+                            c.ContractId = res.Data.orders.cable.id;
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
+
+                await this.PublishJournalAsync(context.Id,
+                    context.Principal,
+                    ERequestState.failed,
+                    EJournalType.exception,
+                    $"error{context.Id}{ex.Message}/{ex}");
+
+                throw ex;
+            }
+
+            return result;
         }
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
