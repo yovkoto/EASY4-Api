@@ -12,6 +12,7 @@
     public class BillingAddress
     {
         public NameSalutation name { get; set; }
+
         public Address address { get; set; }
     }
 

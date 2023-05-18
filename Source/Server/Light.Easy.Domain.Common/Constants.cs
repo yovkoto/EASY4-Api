@@ -7,7 +7,9 @@
         public static class SalutationDe
         {
             public static string Mr = "Herr";
+
             public static string Mrs = "Frau";
+
             public static string Firma = "Firma";
         }
 
@@ -21,11 +23,6 @@
         public static class Units
         {
             public static string CurrencyUnit => "€";
-        }
-
-        public static class Format
-        {
-            public static string DateISO => "yyyy-MM-dd";
         }
 
         public static class Security
@@ -279,6 +276,10 @@
             public const string Password = "password";
 
             public const string Void = "void";
+
+            public const string User = "user";
+
+            public const string No = "no";
         }
 
         public static class BrandKeys
@@ -404,6 +405,7 @@
         public static class ApplicationTypes
         {
             public static string ContractManager = "ContractManager";
+
             public static Dictionary<string, string> Keys = new Dictionary<string, string>
             {
                 { ContractManager, "cm" },

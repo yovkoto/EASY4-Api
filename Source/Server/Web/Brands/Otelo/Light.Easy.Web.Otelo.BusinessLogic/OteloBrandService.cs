@@ -37,8 +37,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         // readonly IContractCancellationService cancellationService;
         private readonly IPortfolioService portfolioService;
+
         private readonly Abstractions.ICustomerService customerService;
+
         private readonly ILegacyService legacyService;
+
         private readonly ILogger<OteloBrandService> logger;
 
         public OteloBrandService(IBrandApiService brandApiService,

@@ -83,7 +83,7 @@
                             Nr = res.serviceAddresses[i].HouseNumber,
                             Nre = res.serviceAddresses[i].HouseNumberExtra,
                             District = res.serviceAddresses[i].District,
-                            AddressId = res.serviceAddresses[i].addressId,
+                            AddressId = res.serviceAddresses[i].AddressId,
                         });
                     }
 
@@ -102,7 +102,7 @@
                         Nr = res.serviceAddresses[0].HouseNumber,
                         Nre = res.serviceAddresses[0].HouseNumberExtra,
                         District = res.serviceAddresses[0].District,
-                        AddressId = res.serviceAddresses[0].addressId,
+                        AddressId = res.serviceAddresses[0].AddressId,
                     };
 
                     var addrReq = context.Message.Address;

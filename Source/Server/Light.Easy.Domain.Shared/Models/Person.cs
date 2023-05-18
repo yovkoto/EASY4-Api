@@ -14,8 +14,8 @@
         public DateTime? Birthday { get; set; }
     }
 
-    public class PersonAddress 
-    { 
+    public class PersonAddress
+    {
         public Person Person { get; set; }
 
         public Address Address { get; set; }

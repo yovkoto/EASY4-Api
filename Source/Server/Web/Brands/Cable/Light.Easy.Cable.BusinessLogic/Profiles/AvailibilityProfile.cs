@@ -9,8 +9,8 @@
         public AvailabilityProfile()
         {
             this.CreateMap<Address, AvailabilityProduct>()
-                .ForMember(src => src.Id, dest => dest.MapFrom(d => d.addressId))
-                .ForMember(src => src.Name, dest => dest.MapFrom(d => d.region));
+                .ForMember(src => src.Id, dest => dest.MapFrom(d => d.AddressId))
+                .ForMember(src => src.Name, dest => dest.MapFrom(d => d.Region));
 
             this.CreateMap<ServiceAddresses, AvailabilityBrand>().ForMember(src => src.Products, dest => dest.MapFrom(d => d.serviceAddresses));
         }

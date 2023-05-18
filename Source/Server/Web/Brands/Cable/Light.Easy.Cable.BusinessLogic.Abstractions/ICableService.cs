@@ -22,9 +22,9 @@
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
         DocumentDTO ContractSummary(OperationContext context);
         Task PublishJournalAsync(Guid contextId,
-          EasyPrincipal principal,
-          ERequestState status,
-          EJournalType type,
-          string text);
+            EasyPrincipal principal,
+            ERequestState status,
+            EJournalType type,
+            string text);
     }
 }

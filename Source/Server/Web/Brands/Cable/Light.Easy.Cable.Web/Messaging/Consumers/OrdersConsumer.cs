@@ -52,8 +52,8 @@
                     throw new Exception($"{res.Error.ApiError.Detail.Text};{res.Error.ApiError.Status}");
                 }
 
-                var contractSummaryOrderBase = orderBase.order.agreements?.contractSummary?.contractSummaryId;
-                var addressIdOrderBase = orderBase.order.cable?.Private?.customer?.addressId;
+                var contractSummaryOrderBase = orderBase.order.Agreements?.ContractSummary?.ContractSummaryId;
+                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.addressId;
 
                 var contextModel = context.Message.OperationContext.Unwrap().Model;
                 ProcessDTO process = contextModel as ProcessDTO;

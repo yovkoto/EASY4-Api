@@ -21,6 +21,7 @@
     public class KabelOrderHelper
     {
         private static ApiPortfolio CablePortfolio;
+
         public static void ApplyConsents(OrderBase order, ProcessDTO process)
         {
             if (process.Customer != null)
@@ -29,12 +30,12 @@
                 {
                     if (process.Customer.Consent.Advertising)
                     {
-                        order.marketingPermissions.granted.Add("advertisement");
+                        order.marketingPermissions.Granted.Add("advertisement");
                     }
 
                     if (process.Customer.Consent.ShareData)
                     {
-                        order.marketingPermissions.granted.Add("dataExchange");
+                        order.marketingPermissions.Granted.Add("dataExchange");
                     }
                 }
             }
@@ -46,7 +47,7 @@
             {
                 order = new OrderBase.Order()
                 {
-                    cable = new OrderBase.Cable()
+                    Cable = new OrderBase.Cable()
                     {
                         vendorIdentification = new OrderBase.VendorIdentification()
                         {
@@ -55,90 +56,94 @@
                         },
                         Private = new OrderBase.Private()
                         {
-                            customer = new OrderBase.Customer()
+                            Customer = new OrderBase.Customer()
                             {
                                 addressId = process.Customer.Address.AddressId,
                                 person = new OrderBase.Person()
                                 {
-                                    name = new OrderBase.Name()
+                                    Name = new OrderBase.Name()
                                     {
                                         salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
                                         firstName = process.Customer.Firstname,
                                         lastName = process.Customer.Surname
                                     },
-                                    email = process.Customer.Email,
-                                    birthday = process.Customer.Birthday?.ToString(Format.DateISO),
-                                    phoneNumbers = new OrderBase.PhoneNumbers()
+                                    Email = process.Customer.Email,
+                                    Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso),
+                                    PhoneNumbers = new OrderBase.PhoneNumbers()
                                     {
-                                        callBackTime = process.Customer.Delivery.callbackTime == String.Empty || process.Customer.Delivery.callbackTime == "0:0" ? "No Time for Call" : process.Customer.Delivery.callbackTime
+                                        CallBackTime = process.Customer.Delivery.CallbackTime == String.Empty || process.Customer.Delivery.CallbackTime == "0:0" ? "No Time for Call" : process.Customer.Delivery.CallbackTime
                                     }
                                 },
                                 billing = new OrderBase.Billing()
                                 {
-                                    billingAddress = new OrderBase.BillingAddress()
+                                    BillingAddress = new OrderBase.BillingAddress()
                                     {
-                                        name = new OrderBase.Name()
+                                        Name = new OrderBase.Name()
                                         {
                                             salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
                                             firstName = process.Customer.Firstname,
                                             lastName = process.Customer.Surname
                                         },
-                                        address = new OrderBase.Address()
-                                        {
-                                            zipcode = process.Customer.Address.Zip,
-                                            city = process.Customer.Address.City,
-                                            street = process.Customer.Address.Street,
-                                            houseNumber = process.Customer.Address.Nr,
-                                            houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
-                                            district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
-                                        }
+                                        Address = Domain.Model.Address.FromBase(process.Customer.Address),
+                                        // 2023-05-18 sm
+                                        //new OrderBase.Address()
+                                        //{
+                                        //    Zipcode = process.Customer.Address.Zip,
+                                        //    City = process.Customer.Address.City,
+                                        //    Street = process.Customer.Address.Street,
+                                        //    HouseNumber = process.Customer.Address.Nr,
+                                        //    HouseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
+                                        //    District = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
+                                        //}
                                     },
-                                    accountHolder = new OrderBase.AccountHolder()
+                                    AccountHolder = new OrderBase.AccountHolder()
                                     {
-                                        name = new OrderBase.Name()
+                                        Name = new OrderBase.Name()
                                         {
                                             salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
                                             firstName = process.Customer.Firstname,
                                             lastName = process.Customer.Surname
                                         },
-                                        address = new OrderBase.Address()
-                                        {
-                                            zipcode = process.Customer.Address.Zip,
-                                            city = process.Customer.Address.City,
-                                            street = process.Customer.Address.Street,
-                                            houseNumber = process.Customer.Address.Nr,
-                                            houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
-                                            district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
-                                        },
-                                        email = process.Customer.Email
+                                        Address = Domain.Model.Address.FromBase(process.Customer.Address),
+                                        // 2023-05-18 sm
+                                        //new OrderBase.Address()
+                                        //{
+                                        //    Zipcode = process.Customer.Address.Zip,
+                                        //    City = process.Customer.Address.City,
+                                        //    Street = process.Customer.Address.Street,
+                                        //    HouseNumber = process.Customer.Address.Nr,
+                                        //    HouseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
+                                        //    District = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
+                                        //},
+                                        Email = process.Customer.Email
                                     },
-                                    payment = new OrderBase.Payment()
+                                    Payment = new OrderBase.Payment()
                                     {
-                                        iban = process.Customer.Payment.iban,
-                                        mandateType = Enum.GetName(typeof(Easy.Domain.Common.Enums.EBillMediumType), Easy.Domain.Common.Enums.EBillMediumType.PAPER)
+                                        Iban = process.Customer.Payment.iban,
+                                        MandateType = Enum.GetName(typeof(Easy.Domain.Common.Enums.EBillMediumType), Easy.Domain.Common.Enums.EBillMediumType.PAPER)
                                     }
                                 },
                                 delivery = new OrderBase.Delivery()
                                 {
-                                    deliveryDate = process.Customer.Delivery.deliveryDate?.ToString(Format.DateISO)
+                                    DeliveryDate = process.Customer.Delivery.DeliveryDate?.ToString(Defaults.DefaultDateFormatIso)
                                 }
                             },
-                            selection = new OrderBase.Selection()
+                            Selection = new OrderBase.Selection()
                             {
-                                portfolio = new List<OrderBase.Portfolio>() { }
+                                Portfolio = new List<OrderBase.Portfolio>() { }
                             }
                         }
                     },
-                    agreements = new OrderBase.Agreements()
+                    Agreements = new OrderBase.Agreements()
                     {
-                        readAgb = true,
-                        contractSummary = null
+                        ReadAgb = true,
+                        ContractSummary = null
                     }
                 },
                 marketingPermissions = new OrderBase.MarketingPermissions()
                 {
-                    version = 4,
-                    granted = new List<string>()
+                    Version = 4,
+                    Granted = new List<string>()
                 }
             };
 
@@ -147,29 +152,29 @@
 
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
-            if (process.Customer.Delivery.tel.type == ETelType.mobile)
-                order.order.cable.Private.customer.person.phoneNumbers.mobilePhoneNumber =
+            if (process.Customer.Delivery.Tel.type == ETelType.mobile)
+                order.order.Cable.Private.Customer.person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
-                        areaCode = process.Customer.Delivery.tel.prefix.CheckLeadingZero(),
-                        extension = process.Customer.Delivery.tel.number
+                        AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
+                        Extension = process.Customer.Delivery.Tel.number
                     };
             else
-                order.order.cable.Private.customer.person.phoneNumbers.privatePhoneNumber =
+                order.order.Cable.Private.Customer.person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
-                        areaCode = process.Customer.Delivery.tel.prefix.CheckLeadingZero(),
-                        extension = process.Customer.Delivery.tel.number
+                        AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
+                        Extension = process.Customer.Delivery.Tel.number
                     };
 
-            order.order.cable.Private.customer.delivery.deliveryAddress = new OrderBase.DeliveryAddress()
+            order.order.Cable.Private.Customer.delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
             {
-                name = process.Customer.DeliveryType == EActionAddressType.differentAddress ?
+                Name = process.Customer.DeliveryType == EActionAddressType.differentAddress ?
                 new Name()
                 {
-                    salutation = process.Customer.Delivery.person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
-                    firstName = process.Customer.Delivery.person.Firstname,
-                    lastName = process.Customer.Delivery.person.Surname
+                    salutation = process.Customer.Delivery.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
+                    firstName = process.Customer.Delivery.Person.Firstname,
+                    lastName = process.Customer.Delivery.Person.Surname
                 } :
                  new Name()
                  {
@@ -178,25 +183,26 @@
                      lastName = process.Customer.Surname
                  }
                 ,
-                postalAddress = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ?
-                    new PostalAddress()
-                    {
-                        zipcode = process.Customer.Delivery.address.Zip,
-                        city = process.Customer.Delivery.address.City,
-                        street = process.Customer.Delivery.address.Street,
-                        houseNumber = process.Customer.Delivery.address.Nr,
-                        houseNumberExtra = string.IsNullOrEmpty(process.Customer.Delivery.address.Nre) ? null : process.Customer.Delivery.address.Nre,
-                        district = String.IsNullOrEmpty(process.Customer.Delivery.address.District) ? Defaults.NA : process.Customer.Delivery.address.District
-                    }
-                    : new PostalAddress()
-                    {
-                        zipcode = process.Customer.Address.Zip,
-                        city = process.Customer.Address.City,
-                        street = process.Customer.Address.Street,
-                        houseNumber = process.Customer.Address.Nr,
-                        houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
-                        district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
-                    }
+                PostalAddress = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Customer.Delivery.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
+                    // 2023-05-18 sm
+                    //new Domain.Model.Address()
+                    //{
+                    //    zipcode = process.Customer.Delivery.Address.Zip,
+                    //    city = process.Customer.Delivery.Address.City,
+                    //    street = process.Customer.Delivery.Address.Street,
+                    //    houseNumber = process.Customer.Delivery.Address.Nr,
+                    //    houseNumberExtra = string.IsNullOrEmpty(process.Customer.Delivery.Address.Nre) ? null : process.Customer.Delivery.Address.Nre,
+                    //    district = String.IsNullOrEmpty(process.Customer.Delivery.Address.District) ? Defaults.NA : process.Customer.Delivery.Address.District
+                    //}
+                    //: new Domain.Model.Address()
+                    //{
+                    //    zipcode = process.Customer.Address.Zip,
+                    //    city = process.Customer.Address.City,
+                    //    street = process.Customer.Address.Street,
+                    //    houseNumber = process.Customer.Address.Nr,
+                    //    houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
+                    //    district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
+                    //}
             };
         }
 
@@ -225,28 +231,35 @@
 
             foreach (var p in prods)
             {
-                order.order.cable.Private.selection.portfolio.Add(
+                order.order.Cable.Private.Selection.Portfolio.Add(
                         new Light.Easy.Cable.Domain.Model.OrderBase.Portfolio()
                         {
-                            metaname = p.productId,
-                            selected = "user",
-                            available = true,
-                            prices = availability.products.Where(x => x.productId == p.productId).First().prices
+                            Metaname = p.productId,
+                            Selected = Constants.Properties.User,
+                            Available = true,
+                            Prices = availability.products.Where(x => x.productId == p.productId).First().prices
                         });
             }
 
             ApplyElements(order, process, availability);
         }
+
         public static AvailabilityResponse CheckAvailabilityPut(ProcessDTO process, ICableService cableService, OperationContextTyped<ProcessDTO> contextTyped)
         {
             var portfolio = cableService.GetPortfolio(new OperationContext());
+
             CablePortfolio = portfolio;
+
             var pprod = GetProducts(process.Orders[0].Selection, portfolio); // in kabel always 1 order
+
             var answerAvailability = new AvailabilityResponse();
+
             Reset(pprod);
+
             foreach (var pp in pprod)
             {
-                pp.selected = "user";
+                pp.selected = Constants.Properties.User;
+
                 ApplySelection(pp.elements, process.Orders[0].Selection, null);
             }
 
@@ -263,7 +276,7 @@
                     }
                 }
             };
-         
+
             var req = new AvailabilityPutRequest(process.Customer.Address.AddressId, JsonConvert.SerializeObject(model));
             req.Operation = oc;
             oc.Model = req;
@@ -290,10 +303,6 @@
 
                 answerAvailability.products.ForEach(x =>
                 {
-                    if(x.productId == "kip-100")
-                    {
-                        var test = 1;
-                    }
                     var portfolioProduct = portfolio.portfolio.cable.Where(p => p.id == x.productId).First();
 
                     ApplyTypes(portfolioProduct, x.elements);
@@ -305,6 +314,7 @@
         public static void ApplyElements(OrderBase order, ProcessDTO process, AvailabilityResponse availability)
         {
             var sel = process.Orders[0].Selection;
+
             var pp = GetProducts(sel, CablePortfolio);
 
             Reset(pp);
@@ -313,16 +323,17 @@
             {
                 var avp = availability.products.Where(x => x.productId == p.id).First();
 
-                order.order.cable.Private.selection.portfolio.First(x => x.metaname == p.id).elements = p.elements;
+                order.order.Cable.Private.Selection.Portfolio.First(x => x.Metaname == p.id).Elements = p.elements;
 
                 var selTree = sel.Children.Where(x => x.Id == p.id).First();
 
                 List<string> services = new List<string>();
+
                 Tree.GetAllPaths(services, null, selTree.Children, 0);
 
                 if (process.Orders[0].ActivationType == EActivationType.portDefault)
                 {
-                    ApplyPortation(process, services, order.order.cable.Private.selection, false);
+                    ApplyPortation(process, services, order.order.Cable.Private.Selection, false);
                 }
                 else
                 {
@@ -331,7 +342,7 @@
 
                 foreach (var svc in services)
                 {
-                    SelectElement(order.order.cable.Private.selection.portfolio, avp, svc.Split('/').ToList());
+                    SelectElement(order.order.Cable.Private.Selection.Portfolio, avp, svc.Split('/').ToList());
                 }
             }
         }
@@ -339,26 +350,29 @@
         public static List<PortfolioProduct> GetProducts(Tree model, ApiPortfolio portfolio)
         {
             var ids = model.Children.Select(x => x.Id).ToList();
+
             var pp = portfolio.portfolio.cable.Where(x => ids.Contains(x.id))
                 .Select(x => x)
                 .ToList();
 
             return pp;
         }
+
         static void Reset(List<PortfolioProduct> products)
         {
             foreach (var p in products)
                 ResetElements(p.elements);
         }
+
         static void ResetElements(List<Light.Easy.Cable.Domain.Model.OrderBase.Element> elements)
         {
             foreach (var e in elements)
             {
-                e.selected = "no";
+                e.Selected = Constants.Properties.No;
 
-                if (e.elements != null && e.elements.Count > 0)
+                if (e.Elements != null && e.Elements.Count > 0)
                 {
-                    ResetElements(e.elements);
+                    ResetElements(e.Elements);
                 }
             }
         }
@@ -374,19 +388,19 @@
                 if (path != null)
                     np = path.Clone();
 
-                np.Add(e.metaname);
+                np.Add(e.Metaname);
 
                 var t = Tree.FindPath(model.Children[0], np);
 
                 if (t != null)
                 {
-                    e.selected = "user";
+                    e.Selected = Constants.Properties.User;
 
-                    if (e.elements != null)
+                    if (e.Elements != null)
                     {
-                        foreach (var c in e.elements)
+                        foreach (var c in e.Elements)
                         {
-                            ApplySelection(e.elements, model, np);
+                            ApplySelection(e.Elements, model, np);
                         }
                     }
                 }
@@ -394,7 +408,7 @@
         }
 
         static void SelectElement(List<Light.Easy.Cable.Domain.Model.OrderBase.Portfolio> options,
-            Light.Easy.Cable.Domain.Model.Element productAvailability,
+            Domain.Model.Element productAvailability,
             List<string> path)
         {
 
@@ -403,7 +417,7 @@
 
             for (int i = 0; i < path.Count; i++)
             {
-                var e = el.Where(x => x.metaname == path[i]).FirstOrDefault();
+                var e = el.Where(x => x.Metaname == path[i]).FirstOrDefault();
 
                 if (e != null)
                 {
@@ -413,16 +427,17 @@
                     }
                     else
                     {
-                        el = e.elements;
+                        el = e.Elements;
                     }
                 }
             }
 
             //the first is the selected product itself
-            var op = options.Where(x => x.metaname == productAvailability.productId).First().elements;
+            var op = options.Where(x => x.Metaname == productAvailability.productId).First().Elements;
+
             for (int i = 0; i < path.Count; i++)
             {
-                var o = op.Where(x => x.metaname == path[i]).FirstOrDefault();
+                var o = op.Where(x => x.Metaname == path[i]).FirstOrDefault();
 
                 // wegen rufnummerneuvergab in TV - solve it somehow smarter
                 if (o == null)
@@ -432,12 +447,12 @@
                 {
                     if (i == path.Count - 1)
                     {
-                        o.prices = element.prices.Cast<OrderBase.Price>().ToList();
-                        o.selected = "user";
+                        o.Prices = element.Prices.Cast<OrderBase.Price>().ToList();
+                        o.Selected = Constants.Properties.User;
                     }
                     else
                     {
-                        op = o.elements.Cast<OrderBase.Element>().ToList();
+                        op = o.Elements.Cast<OrderBase.Element>().ToList();
                     }
                 }
             }
@@ -451,24 +466,24 @@
                 if (parent.GetType() == typeof(PortfolioProduct))
                 {
                     var pp = parent as PortfolioProduct;
-                    el = pp.elements.Where(x => x.metaname == e.metaname).FirstOrDefault();
+                    el = pp.elements.Where(x => x.Metaname == e.Metaname).FirstOrDefault();
                 }
                 else
                 {
                     var ee = parent as OrderBase.Element;
-                    el = ee.elements.Where(x => x.metaname == e.metaname).FirstOrDefault();
+                    el = ee.Elements.Where(x => x.Metaname == e.Metaname).FirstOrDefault();
                 }
 
                 if (el != null)
                 {
-                    e.type = el.GetelementType();
-                    e.properties = el.properties;
+                    e.Type = el.GetelementType();
+                    e.Properties = el.Properties;
 
                 }
 
-                if (e.elements != null)
+                if (e.Elements != null)
                 {
-                    ApplyTypes(e, e.elements);
+                    ApplyTypes(e, e.Elements);
                 }
             }
         }
@@ -485,10 +500,11 @@
                 elementsForBooking.Add("rufnummernneuvergabe");
         }
 
-       static void ApplyPortation(
+        static void ApplyPortation(
             ProcessDTO proc,
             List<string> elementsForBooking,
-            Light.Easy.Cable.Domain.Model.OrderBase.Selection selection, bool unityProduct)
+            OrderBase.Selection selection,
+            bool unityProduct)
         {
             elementsForBooking.Remove("rufnummernneuvergabe");
             elementsForBooking.Remove("rufnummernmitnahme-1");
@@ -514,9 +530,9 @@
 
             if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || (proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG")) && unityProduct)
             {
-                selection.numberPorting = new NumberPorting()
+                selection.NumberPorting = new NumberPorting()
                 {
-                    handDataInLater = new HandDataInLater()
+                    HandDataInLater = new HandDataInLater()
                     {
                         endOfTermMode = new EndOfTermMode()
                         {
@@ -527,37 +543,38 @@
             }
             else
             {
-                selection.numberPorting = new NumberPorting()
+                selection.NumberPorting = new NumberPorting()
                 {
-                    portingInformation = new PortingInformation()
+                    PortingInformation = new PortingInformation()
                     {
                         cancelCarrierContract = true,
                         endOfTermMode = new EndOfTermMode()
                         {
                             endTerm = ((ECablePortationType)order.Mnp.PortingType).ToString(),
-                            endDate = ((int)order.Mnp.PortingType) == ((int)ECablePortationType.EndDate) ? order.Mnp.PortingDate?.ToString(Format.DateISO) : null
+
+                            endDate = ((int)order.Mnp.PortingType) == ((int)ECablePortationType.EndDate) ? order.Mnp.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
                         },
                         carrierIdentification = new CarrierIdentification()
                     }
                 };
 
-                selection.numberPorting.portingInformation.portingNumbers = new PortingNumbers()
+                selection.NumberPorting.PortingInformation.portingNumbers = new PortingNumbers()
                 {
                     phoneNumbers = new PhoneNumber()
                     {
-                        areaCode = proc.Customer.Delivery.tel.prefix.CheckLeadingZero(),
+                        areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
                         extensions = new List<string>()
                     }
                 };
 
                 if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
                 {
-                    selection.numberPorting.handDataInLater = new HandDataInLater()
+                    selection.NumberPorting.HandDataInLater = new HandDataInLater()
                     {
                         carrier = proc.Orders[0].Mnp.Provider
                     };
 
-                    selection.numberPorting.cancelContractWithoutPorting = new CancelContractWithoutPorting()
+                    selection.NumberPorting.CancelContractWithoutPorting = new CancelContractWithoutPorting()
                     {
                         carrierIdentification = new CarrierIdentification() { },
                         endOfTermMode = new EndOfTermMode()
@@ -575,8 +592,9 @@
                     {
                         var sa = m.Split('-');
 
-                        selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode = sa[0].CheckLeadingZero();
-                        selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.Add(sa[1]);
+                        selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.areaCode = sa[0].CheckLeadingZero();
+
+                        selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.extensions.Add(sa[1]);
                     }
                 }
 
@@ -587,22 +605,22 @@
                         carrierCustomerId = proc.Orders[0].Mnp.CustomerNumber,
                         identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = proc.Customer.Delivery.tel.prefix.CheckLeadingZero(), //sa[0],
-                            extension = proc.Customer.Delivery.tel.number //sa[1]
+                            areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
+                            extension = proc.Customer.Delivery.Tel.number
                         }
                     };
 
                     if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
-                        selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.vodafone = cid;
+                        selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.vodafone = cid;
                     else
                     {
                         cid.identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
-                            extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
+                            areaCode = selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
+                            extension = selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.extensions.First()
                         };
 
-                        selection.numberPorting.portingInformation.carrierIdentification.vodafone = cid;
+                        selection.NumberPorting.PortingInformation.carrierIdentification.vodafone = cid;
                     }
                 }
                 else
@@ -612,45 +630,46 @@
                         carrier = proc.Orders[0].Mnp.Provider,
                         identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = proc.Customer.Delivery.tel.prefix.CheckLeadingZero(), //sa[0],
-                            extension = proc.Customer.Delivery.tel.number //sa[1]
+                            areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
+                            extension = proc.Customer.Delivery.Tel.number
                         }
                     };
 
                     if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
-                        selection.numberPorting.cancelContractWithoutPorting.carrierIdentification.other = cid;
+                        selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.other = cid;
                     else
                     {
                         cid.identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
-                            extension = selection.numberPorting.portingInformation.portingNumbers.phoneNumbers.extensions.First()
+                            areaCode = selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.areaCode.CheckLeadingZero(),
+                            extension = selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.extensions.First()
                         };
 
-                        selection.numberPorting.portingInformation.carrierIdentification.other = cid;
+                        selection.NumberPorting.PortingInformation.carrierIdentification.other = cid;
                     }
                 }
 
                 if (proc.Customer.DeviantOwner == EActionDeviantOwnerType.knownOwner)
                 {
-                    selection.numberPorting.portingInformation.subscriber = new PortingSubscriber()
+                    selection.NumberPorting.PortingInformation.subscriber = new PortingSubscriber()
                     {
-                        alternativeSubscriber = new Subscriber()
+                        AlternativeSubscriber = new Subscriber()
                         {
-                            name = new Name()
+                            Name = new Name()
                             {
-                                salutation = proc.Orders[0].Mnp.AccessOwner.person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                firstName = proc.Orders[0].Mnp.AccessOwner.person.Firstname,
-                                lastName = proc.Orders[0].Mnp.AccessOwner.person.Surname
+                                salutation = proc.Orders[0].Mnp.AccessOwner.Person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                firstName = proc.Orders[0].Mnp.AccessOwner.Person.Firstname,
+                                lastName = proc.Orders[0].Mnp.AccessOwner.Person.Surname
                             },
-                            address = new PostalAddress()
-                            {
-                                zipcode = proc.Orders[0].Mnp.AccessOwner.address.Zip,
-                                city = proc.Orders[0].Mnp.AccessOwner.address.City,
-                                street = proc.Orders[0].Mnp.AccessOwner.address.Street,
-                                houseNumber = proc.Orders[0].Mnp.AccessOwner.address.Nr,
-                                houseNumberExtra = String.IsNullOrEmpty(proc.Orders[0].Mnp.AccessOwner.address.Nre) ? null : proc.Orders[0].Mnp.AccessOwner.address.Nre
-                            }
+                            Address = Domain.Model.Address.FromBase(proc.Orders[0].Mnp.AccessOwner.Address)
+                            //new PostalAddress()
+                            //{
+                            //    zipcode = proc.Orders[0].Mnp.AccessOwner.Address.Zip,
+                            //    city = proc.Orders[0].Mnp.AccessOwner.Address.City,
+                            //    street = proc.Orders[0].Mnp.AccessOwner.Address.Street,
+                            //    houseNumber = proc.Orders[0].Mnp.AccessOwner.Address.Nr,
+                            //    houseNumberExtra = String.IsNullOrEmpty(proc.Orders[0].Mnp.AccessOwner.Address.Nre) ? null : proc.Orders[0].Mnp.AccessOwner.Address.Nre
+                            //}
                         }
                     };
                 }

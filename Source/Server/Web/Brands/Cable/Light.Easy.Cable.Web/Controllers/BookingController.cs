@@ -9,6 +9,8 @@
     using System.Threading.Tasks;
     using Light.Easy.Cable.Web.Messaging.Messages;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Cable.BusinessLogic;
 
     [ApiController]
     [Route("[controller]")]
@@ -28,6 +30,17 @@
         [HttpPost("[action]")]
         public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
         {
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+
+                return await ((CableBrandService)this.brandService).InitiateAsync(context.Unwrap());
+            },
+            context,
+            null);
+
             context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
 
             var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
@@ -39,10 +52,12 @@
             });
 
             var response = await request.GetResponse<IOrderStartResponseMessage>();
+
             if (response == null)
             {
                 return BadRequest(); // Here is one return type
             }
+
             if (response.Message?.Error != null)
             {
                 var errorArr = response.Message.Error.Split(";");

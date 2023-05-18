@@ -23,11 +23,15 @@
     public class SendOrderDocumentsConsumer : IConsumer<ISendOrderDocumentsRequest>
     {
         private readonly IMessageDataRepository messageDataRepository;
+
         private readonly ICableService cableService;
+
         private readonly IBus bus;
+
         private readonly ILogger logger;
 
         private readonly IBookingService bookingService;
+
         public SendOrderDocumentsConsumer(IMessageDataRepository messageDataRepository,
             ICableService cableService,
             IBus bus, ILogger<SendOrderDocumentsConsumer> logger,
@@ -46,16 +50,14 @@
 
             try
             {
-                //old logic
-                //var orderBase = new OrderBase()
-                //{
-                //    order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
-                //};
-
                 var orderBase = KabelOrderHelper.PrepareOrderRawFromProcessDTO(context.Message.Context.model, contextPrincipal);
+
                 var availabilityResponse = KabelOrderHelper.CheckAvailabilityPut(context.Message.Context.model, this.cableService, context.Message.Context);
+
                 KabelOrderHelper.PrepareOrderSelectionPortfolio(orderBase, context.Message.Context.model, availabilityResponse);
+
                 KabelOrderHelper.ApplyDeliveryInfo(orderBase, context.Message.Context.model);
+
                 KabelOrderHelper.ApplyConsents(orderBase, context.Message.Context.model);
 
                 var test = JsonConvert.SerializeObject(orderBase);
@@ -76,22 +78,29 @@
                 }
 
                 var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
+
                 List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
 
-                var addressIdOrderBase = orderBase.order.cable?.Private?.customer?.addressId;
+                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.addressId;
 
                 var contextModel = context.Message.Context.Unwrap().Model;
+
                 ProcessDTO process = contextModel as ProcessDTO;
+
                 process.Id = context.Message.CorrelationId;
+
                 this.ValidateProcess(process, contextPrincipal);
+
                 process = await this.bookingService.Auto(process);
+
                 OrderDTO currentOrder = process.Orders[0];
+
                 var fileNames = string.Empty;
 
-                foreach (var file in req.orderDocuments.cable)
+                foreach (var file in req.OrderDocuments.Cable)
                 {
-                    byte[] bytes = Convert.FromBase64String(file.data);
-                    string fileName = $"{context.Message.Context.Id}_{file.filename}";
+                    byte[] bytes = Convert.FromBase64String(file.Data);
+                    string fileName = $"{context.Message.Context.Id}_{file.Filename}";
                     fileNames += fileName;
                     await bus.Publish<IBlobFileUploadRequest>(new
                     {
@@ -115,7 +124,7 @@
                         {
                             Name = sendOrderDocuments.FileName,
                             Type = EDocumentType.contract | EDocumentType.contractsummary,
-                            Content = file.data,
+                            Content = file.Data,
                             ContentType = "application/pdf"
                         },
                         username = contextPrincipal.Username
