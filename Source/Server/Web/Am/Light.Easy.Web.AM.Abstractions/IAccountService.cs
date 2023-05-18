@@ -50,5 +50,6 @@ namespace Light.Easy.Web.Am.Abstractions
 
         Task<IEnumerable<AccountFitLevel>> GetStructure(string id);
 
+        Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId);
     }
 }

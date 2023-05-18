@@ -256,7 +256,7 @@
         {
             var a = await this.mainRepository.GetProperties(model.Id.ToString());
 
-            if(a == null)
+            if (a == null)
                 throw new EasyException(ErrorCodes.Container.Am.AccountDetailsNotFound);
 
             a.ApplyPropertyModel(model);
@@ -271,7 +271,7 @@
 
         public List<AccountBookingPackageType> GetAccountBookingPackageTypes() => this.dbContext.AccountBookingPackageType.ToList();
 
-        public List<AccountFilterType> GetAccountFilterTypes() => this.dbContext.AccountFilterType.ToList();
+        public List<AccountFilterType> GetAccountFilterTypes() => this.dbContext.AccountFilterType.Include(x => x.UserAccountFilter).ToList();
 
         public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
 
@@ -351,5 +351,14 @@
                 .ToListAsync());
 
         public async Task<IEnumerable<AccountFitLevel>> GetStructure(string id) => await this.mainRepository.GetStructure(id);
+        public async Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId)
+        {
+            var accounts = await this.mainRepository
+                .Query()
+                .Where(a => a.ControllerId == controllerId)
+                .ToListAsync();
+
+            return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountDTO>>(accounts);
+        }
     }
 }

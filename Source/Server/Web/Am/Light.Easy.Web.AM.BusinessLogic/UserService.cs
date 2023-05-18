@@ -974,5 +974,19 @@
         public async Task<IEnumerable<ListBase<int>>> GetOrderStatuses() => (await this.mainRepository.GetTypes<OrderStatusType>()).Select(x => x.ToListBase()).ToList();
 
         public async Task<IEnumerable<T>> GetCast<T>() where T : class => MappingProfile.MapperInstance.Map<IEnumerable<User>, IEnumerable<T>>(await this.mainRepository.Get());
+
+        public async Task<Guid> GetIdByUsername(string username)
+        {
+            var user = await this.mainRepository
+                .Query()
+                .FirstOrDefaultAsync(u => u.Username == username);
+
+            if (user == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.UserNotFound, "User was not found");
+            }
+
+            return user.Id;
+        }
     }
 }
