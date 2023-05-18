@@ -41,50 +41,50 @@
             context,
             null);
 
-            context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
+            //context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
 
-            var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
+            //var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
 
-            using var request = client.Create(new
-            {
-                CorrelationId = context.Id,
-                OperationContext = context
-            });
+            //using var request = client.Create(new
+            //{
+            //    CorrelationId = context.Id,
+            //    OperationContext = context
+            //});
 
-            var response = await request.GetResponse<IOrderStartResponseMessage>();
+            //var response = await request.GetResponse<IOrderStartResponseMessage>();
 
-            if (response == null)
-            {
-                return BadRequest(); // Here is one return type
-            }
+            //if (response == null)
+            //{
+            //    return BadRequest(); // Here is one return type
+            //}
 
-            if (response.Message?.Error != null)
-            {
-                var errorArr = response.Message.Error.Split(";");
+            //if (response.Message?.Error != null)
+            //{
+            //    var errorArr = response.Message.Error.Split(";");
 
-                if (errorArr.Length > 1)
-                {
-                    return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
-                }
+            //    if (errorArr.Length > 1)
+            //    {
+            //        return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
+            //    }
 
-                return StatusCode(500, errorArr[0]);// problem with database errorArr[0]
-            }
+            //    return StatusCode(500, errorArr[0]);// problem with database errorArr[0]
+            //}
 
-            var Pdfs = new List<byte[]>();
+            //var Pdfs = new List<byte[]>();
 
-            var PdfFileNames = new List<string>();
+            //var PdfFileNames = new List<string>();
 
-            for (int i = 0; i < response.Message.Items.Length; i++)
-            {
-                Pdfs.Add(await response.Message.Items[i].Pdf.Value);
-                PdfFileNames.Add(response.Message.Items[i].FileName);
-            }
+            //for (int i = 0; i < response.Message.Items.Length; i++)
+            //{
+            //    Pdfs.Add(await response.Message.Items[i].Pdf.Value);
+            //    PdfFileNames.Add(response.Message.Items[i].FileName);
+            //}
 
-            return Ok(new
-            {
-                Pdfs,
-                PdfFileNames
-            });
+            //return Ok(new
+            //{
+            //    Pdfs,
+            //    PdfFileNames
+            //});
         }
 
         [HttpPost("[action]")]

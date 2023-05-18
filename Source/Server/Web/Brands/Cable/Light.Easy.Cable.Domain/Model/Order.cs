@@ -255,6 +255,7 @@ namespace Light.Easy.Cable.Domain.Model
                 }
             }
         }
+
         public enum EElementType
         {
             undefined = 0,
@@ -376,7 +377,7 @@ namespace Light.Easy.Cable.Domain.Model
     }
 
 
-    public class Cable
+    public class Document
     {
         public string Filename { get; set; }
 
@@ -390,7 +391,7 @@ namespace Light.Easy.Cable.Domain.Model
 
     public class OrderDocuments
     {
-        public List<Cable> Cable { get; set; }
+        public List<Document> Cable { get; set; }
     }
 }
 

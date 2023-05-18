@@ -17,7 +17,7 @@
         /// <summary>
         /// Contains base64 data
         /// </summary>
-        public string content { get; set; }
+        public string Content { get; set; }
 
         public string ContentType { get; set; }
     }

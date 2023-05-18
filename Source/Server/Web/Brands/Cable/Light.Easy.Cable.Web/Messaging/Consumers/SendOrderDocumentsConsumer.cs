@@ -48,6 +48,7 @@
         {
             var contextPrincipal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization);
 
+            /*
             try
             {
                 var orderBase = KabelOrderHelper.PrepareOrderRawFromProcessDTO(context.Message.Context.model, contextPrincipal);
@@ -102,6 +103,7 @@
                     byte[] bytes = Convert.FromBase64String(file.Data);
                     string fileName = $"{context.Message.Context.Id}_{file.Filename}";
                     fileNames += fileName;
+
                     await bus.Publish<IBlobFileUploadRequest>(new
                     {
                         ContainerName = BlobContainers.Contracts,
@@ -115,6 +117,7 @@
                         Pdf = await this.messageDataRepository.PutBytes(bytes),
                         FileName = $"{fileName}"
                     };
+
                     sendBack.Add(sendOrderDocuments);
 
                     currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
@@ -131,22 +134,19 @@
                     });
                 }
 
-                //take info for logs only from original request-Support Data- not from previos saga instanse info
-                await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
-                    contextPrincipal, ERequestState.done, EJournalType.bookingPrint,
-                    $"ActivationType:{currentOrder.ActivationType}" +
-                    $"/FileNames:{fileNames}" +
-                    $"/AddressId:{addressIdOrderBase ?? string.Empty}");
                 await context.RespondAsync<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
             }
             catch (Exception ex)
             {
                 this.logger.LogError($"Problem with init Order:{context.Message.CorrelationId}{ex.Message}/{ex}");
+
                 await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
                    contextPrincipal, ERequestState.failed, EJournalType.exception,
                        $"error{context.Message.CorrelationId}{ex.Message}/{ex}");
+
                 throw;
             }
+            */
         }
 
         private void ValidateProcess(ProcessDTO process,

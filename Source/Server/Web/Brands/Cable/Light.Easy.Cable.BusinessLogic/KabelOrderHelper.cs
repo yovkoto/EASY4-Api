@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Cable.BusinessLogic.Profiles
+﻿namespace Light.Easy.Cable.BusinessLogic
 {
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
@@ -8,6 +8,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
@@ -61,12 +62,7 @@
                                 AddressId = process.Customer.Address.AddressId,
                                 Person = new OrderBase.Person()
                                 {
-                                    Name = new OrderBase.Name()
-                                    {
-                                        Salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                        FirstName = process.Customer.Firstname,
-                                        LastName = process.Customer.Surname
-                                    },
+                                    Name = OrderBase.Name.FromPerson(process.Customer),
                                     Email = process.Customer.Email,
                                     Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso),
                                     PhoneNumbers = new OrderBase.PhoneNumbers()
@@ -78,23 +74,13 @@
                                 {
                                     BillingAddress = new OrderBase.BillingAddress()
                                     {
-                                        Name = new OrderBase.Name()
-                                        {
-                                            Salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                            FirstName = process.Customer.Firstname,
-                                            LastName = process.Customer.Surname
-                                        },
+                                        Name = OrderBase.Name.FromPerson(process.Customer),
                                         Address = Domain.Model.Address.FromBase(process.Customer.Address)
                                     },
                                     AccountHolder = new OrderBase.AccountHolder()
                                     {
-                                        Name = new OrderBase.Name()
-                                        {
-                                            Salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                            FirstName = process.Customer.Firstname,
-                                            LastName = process.Customer.Surname
-                                        },
-                                        Address = Domain.Model.Address.FromBase(process.Customer.Address)
+                                        Name = OrderBase.Name.FromPerson(process.Customer),
+                                        Address = Domain.Model.Address.FromBase(process.Customer.Address),
                                         Email = process.Customer.Email
                                     },
                                     Payment = new OrderBase.Payment()
@@ -164,25 +150,6 @@
                  }
                 ,
                 PostalAddress = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Customer.Delivery.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
-                    // 2023-05-18 sm
-                    //new Domain.Model.Address()
-                    //{
-                    //    zipcode = process.Customer.Delivery.Address.Zip,
-                    //    city = process.Customer.Delivery.Address.City,
-                    //    street = process.Customer.Delivery.Address.Street,
-                    //    houseNumber = process.Customer.Delivery.Address.Nr,
-                    //    houseNumberExtra = string.IsNullOrEmpty(process.Customer.Delivery.Address.Nre) ? null : process.Customer.Delivery.Address.Nre,
-                    //    district = String.IsNullOrEmpty(process.Customer.Delivery.Address.District) ? Defaults.NA : process.Customer.Delivery.Address.District
-                    //}
-                    //: new Domain.Model.Address()
-                    //{
-                    //    zipcode = process.Customer.Address.Zip,
-                    //    city = process.Customer.Address.City,
-                    //    street = process.Customer.Address.Street,
-                    //    houseNumber = process.Customer.Address.Nr,
-                    //    houseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
-                    //    district = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
-                    //}
             };
         }
 
@@ -203,10 +170,10 @@
             //        unitySalesID = int.Parse(this.appContext.user.UnitySalesId);
             //    }
             //});
-
+            
             if (prods == null)
             {
-                throw new TrustlightException(Light.Easy.Domain.Common.Constants.ErrorCodes.Container.Cable.ServiceAddressProductMissing, "Tarif nicht buchbar");
+                throw new EasyException(Light.Easy.Domain.Common.Constants.ErrorCodes.Container.Cable.ServiceAddressProductMissing);
             }
 
             foreach (var p in prods)
@@ -224,13 +191,13 @@
             ApplyElements(order, process, availability);
         }
 
-        public static AvailabilityResponse CheckAvailabilityPut(ProcessDTO process, ICableService cableService, OperationContextTyped<ProcessDTO> contextTyped)
+        public static AvailabilityResponse SyncAvailability(ProcessDTO process, ICableService cableService)
         {
             var portfolio = cableService.GetPortfolio(new OperationContext());
 
             CablePortfolio = portfolio;
 
-            var pprod = GetProducts(process.Orders[0].Selection, portfolio); // in kabel always 1 order
+            var pprod = GetProducts(process.Current.Selection, portfolio);
 
             var answerAvailability = new AvailabilityResponse();
 
@@ -240,7 +207,7 @@
             {
                 pp.selected = Constants.Properties.User;
 
-                ApplySelection(pp.elements, process.Orders[0].Selection, null);
+                ApplySelection(pp.elements, process.Current.Selection, null);
             }
 
             OperationContext oc = new OperationContext();
@@ -258,7 +225,9 @@
             };
 
             var req = new AvailabilityPutRequest(process.Customer.Address.AddressId, JsonConvert.SerializeObject(model));
+
             req.Operation = oc;
+
             oc.Model = req;
 
             var res = cableService.PutAvailability(oc);

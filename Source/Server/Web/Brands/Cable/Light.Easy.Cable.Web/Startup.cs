@@ -29,9 +29,6 @@
 
         public void ConfigureServices(IServiceCollection services)
         {
-            this.ConfigureServicesBase(services, profileAssemblyMarkerTypes: typeof(OrderProfile));
-
-            //services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddScoped<IPortfolioService, PortfolioService>()
 
             .AddScoped<ICableService, CableBrandService>()

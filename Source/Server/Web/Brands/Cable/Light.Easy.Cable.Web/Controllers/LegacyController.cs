@@ -93,6 +93,7 @@
             return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
             {
                 var data = await this.GetBodyAsync();
+
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
                     c.Model = new AvailabilityPutRequest(addressId)
