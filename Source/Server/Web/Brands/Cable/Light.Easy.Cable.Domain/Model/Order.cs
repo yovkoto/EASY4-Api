@@ -1,7 +1,10 @@
 ﻿using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Shared.Models;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Cable.Domain.Model
 {
@@ -21,11 +24,21 @@ namespace Light.Easy.Cable.Domain.Model
 
         public class Name
         {
-            public string salutation { get; set; }
+            public string Salutation { get; set; }
 
-            public string firstName { get; set; }
+            public string FirstName { get; set; }
 
-            public string lastName { get; set; }
+            public string LastName { get; set; }
+
+            public static Name FromPerson(IPerson person)
+            {
+                return new Name()
+                {
+                    Salutation = person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                    FirstName = person.Firstname,
+                    LastName = person.Surname
+                };
+            }
         }
 
         public class MobilePhoneNumber
@@ -54,23 +67,6 @@ namespace Light.Easy.Cable.Domain.Model
 
             public PhoneNumbers PhoneNumbers { get; set; }
         }
-
-        // 2023-05-17 sm -> we have 1000 addresses
-        //public class Address
-        //{
-        //    public string Zipcode { get; set; }
-
-        //    public string City { get; set; }
-
-        //    public string District { get; set; }
-
-        //    public string Street { get; set; }
-
-        //    public string HouseNumber { get; set; }
-
-        //    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-        //    public string HouseNumberExtra { get; set; }
-        //}
 
         public class BillingAddress
         {
@@ -101,58 +97,46 @@ namespace Light.Easy.Cable.Domain.Model
             public Payment Payment { get; set; }
         }
 
-        //public class PostalAddress
-        //{
-        //    public string zipcode { get; set; }
-        //    public string city { get; set; }
-        //    public string district { get; set; }
-        //    public string street { get; set; }
-        //    public string houseNumber { get; set; }
-        //    public string houseNumberExtra { get; set; }
-        //}
-
         public class DeliveryAddress
         {
             public Name Name { get; set; }
+
             public Address PostalAddress { get; set; }
         }
 
         public class Delivery
         {
             public string DeliveryDate { get; set; }
+
             public DeliveryAddress DeliveryAddress { get; set; }
         }
 
         public class Customer
         {
-            public string addressId { get; set; }
-            public Person person { get; set; }
-            public Billing billing { get; set; }
-            public Delivery delivery { get; set; }
+            public string AddressId { get; set; }
+
+            public Person Person { get; set; }
+
+            public Billing Billing { get; set; }
+
+            public Delivery Delivery { get; set; }
         }
 
         public class Price
         {
-            public double amount { get; set; }
-            public string billingFrequency { get; set; }
+            public double Amount { get; set; }
+
+            public string BillingFrequency { get; set; }
+
 
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-            public int periodStart { get; set; } = 0;
+            public int PeriodStart { get; set; } = 0;
 
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-            public int periodEnd { get; set; } = 0;
+            public int PeriodEnd { get; set; } = 0;
         }
 
-        public class NAMETM
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class SHEETTM
+        public class PropertyItem
         {
             public string name { get; set; }
             public string displayName { get; set; }
@@ -164,28 +148,28 @@ namespace Light.Easy.Cable.Domain.Model
         public class Properties
         {
             [JsonProperty("NAME_TM")]
-            public NAMETM NAME_TM { get; set; }
+            public PropertyItem NameTM { get; set; }
 
             [JsonProperty("SHEET_TM")]
-            public SHEETTM SHEET_TM { get; set; }
+            public PropertyItem SheetTM { get; set; }
 
             [JsonProperty("BUNDLE_ELEMENT")]
-            public BUNDLEELEMENT BUNDLE_ELEMENT { get; set; }
+            public PropertyItem BundleElement { get; set; }
 
             [JsonProperty("SEGMENT")]
-            public SEGMENT SEGMENT { get; set; }
+            public PropertyItem Segment { get; set; }
 
             [JsonProperty("CALLING_COSTS_GERMAN_MOBILE")]
-            public CALLINGCOSTSGERMANMOBILE CALLING_COSTS_GERMAN_MOBILE { get; set; }
+            public PropertyItem CallingCosts { get; set; }
 
             [JsonProperty("REQUIRES")]
-            public REQUIRES REQUIRES { get; set; }
+            public PropertyItem Requires { get; set; }
 
             [JsonProperty("SPEED_UPSTREAM")]
-            public SPEEDUPSTREAM SPEED_UPSTREAM { get; set; }
+            public PropertyItem SpeedUpstram { get; set; }
 
             [JsonProperty("MINIMUM_CONTRACT_DURATION")]
-            public MINIMUMCONTRACTDURATION MINIMUM_CONTRACT_DURATION { get; set; }
+            public PropertyItem MinimumContractDuration { get; set; }
         }
 
         public class Element
@@ -283,60 +267,6 @@ namespace Light.Easy.Cable.Domain.Model
             undefined = 0,
             MONTHLY = 1,
             ONCE = 2
-        }
-
-        public class SEGMENT
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class MINIMUMCONTRACTDURATION
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class CALLINGCOSTSGERMANMOBILE
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class BUNDLEELEMENT
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class REQUIRES
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class SPEEDUPSTREAM
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public int value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
         }
 
         public class Portfolio

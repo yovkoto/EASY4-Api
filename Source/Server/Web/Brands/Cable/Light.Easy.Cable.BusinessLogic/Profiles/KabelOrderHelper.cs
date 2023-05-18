@@ -58,14 +58,14 @@
                         {
                             Customer = new OrderBase.Customer()
                             {
-                                addressId = process.Customer.Address.AddressId,
-                                person = new OrderBase.Person()
+                                AddressId = process.Customer.Address.AddressId,
+                                Person = new OrderBase.Person()
                                 {
                                     Name = new OrderBase.Name()
                                     {
-                                        salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                        firstName = process.Customer.Firstname,
-                                        lastName = process.Customer.Surname
+                                        Salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                        FirstName = process.Customer.Firstname,
+                                        LastName = process.Customer.Surname
                                     },
                                     Email = process.Customer.Email,
                                     Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso),
@@ -74,47 +74,27 @@
                                         CallBackTime = process.Customer.Delivery.CallbackTime == String.Empty || process.Customer.Delivery.CallbackTime == "0:0" ? "No Time for Call" : process.Customer.Delivery.CallbackTime
                                     }
                                 },
-                                billing = new OrderBase.Billing()
+                                Billing = new OrderBase.Billing()
                                 {
                                     BillingAddress = new OrderBase.BillingAddress()
                                     {
                                         Name = new OrderBase.Name()
                                         {
-                                            salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                            firstName = process.Customer.Firstname,
-                                            lastName = process.Customer.Surname
+                                            Salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                            FirstName = process.Customer.Firstname,
+                                            LastName = process.Customer.Surname
                                         },
-                                        Address = Domain.Model.Address.FromBase(process.Customer.Address),
-                                        // 2023-05-18 sm
-                                        //new OrderBase.Address()
-                                        //{
-                                        //    Zipcode = process.Customer.Address.Zip,
-                                        //    City = process.Customer.Address.City,
-                                        //    Street = process.Customer.Address.Street,
-                                        //    HouseNumber = process.Customer.Address.Nr,
-                                        //    HouseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
-                                        //    District = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
-                                        //}
+                                        Address = Domain.Model.Address.FromBase(process.Customer.Address)
                                     },
                                     AccountHolder = new OrderBase.AccountHolder()
                                     {
                                         Name = new OrderBase.Name()
                                         {
-                                            salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                            firstName = process.Customer.Firstname,
-                                            lastName = process.Customer.Surname
+                                            Salutation = process.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                            FirstName = process.Customer.Firstname,
+                                            LastName = process.Customer.Surname
                                         },
-                                        Address = Domain.Model.Address.FromBase(process.Customer.Address),
-                                        // 2023-05-18 sm
-                                        //new OrderBase.Address()
-                                        //{
-                                        //    Zipcode = process.Customer.Address.Zip,
-                                        //    City = process.Customer.Address.City,
-                                        //    Street = process.Customer.Address.Street,
-                                        //    HouseNumber = process.Customer.Address.Nr,
-                                        //    HouseNumberExtra = string.IsNullOrEmpty(process.Customer.Address.Nre) ? null : process.Customer.Address.Nre,
-                                        //    District = string.IsNullOrEmpty(process.Customer.Address.District) ? Defaults.NA : process.Customer.Address.District
-                                        //},
+                                        Address = Domain.Model.Address.FromBase(process.Customer.Address)
                                         Email = process.Customer.Email
                                     },
                                     Payment = new OrderBase.Payment()
@@ -123,7 +103,7 @@
                                         MandateType = Enum.GetName(typeof(Easy.Domain.Common.Enums.EBillMediumType), Easy.Domain.Common.Enums.EBillMediumType.PAPER)
                                     }
                                 },
-                                delivery = new OrderBase.Delivery()
+                                Delivery = new OrderBase.Delivery()
                                 {
                                     DeliveryDate = process.Customer.Delivery.DeliveryDate?.ToString(Defaults.DefaultDateFormatIso)
                                 }
@@ -153,34 +133,34 @@
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
             if (process.Customer.Delivery.Tel.type == ETelType.mobile)
-                order.order.Cable.Private.Customer.person.PhoneNumbers.MobilePhoneNumber =
+                order.order.Cable.Private.Customer.Person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
                         Extension = process.Customer.Delivery.Tel.number
                     };
             else
-                order.order.Cable.Private.Customer.person.PhoneNumbers.PrivatePhoneNumber =
+                order.order.Cable.Private.Customer.Person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
                         AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
                         Extension = process.Customer.Delivery.Tel.number
                     };
 
-            order.order.Cable.Private.Customer.delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
+            order.order.Cable.Private.Customer.Delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
             {
                 Name = process.Customer.DeliveryType == EActionAddressType.differentAddress ?
                 new Name()
                 {
-                    salutation = process.Customer.Delivery.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
-                    firstName = process.Customer.Delivery.Person.Firstname,
-                    lastName = process.Customer.Delivery.Person.Surname
+                    Salutation = process.Customer.Delivery.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
+                    FirstName = process.Customer.Delivery.Person.Firstname,
+                    LastName = process.Customer.Delivery.Person.Surname
                 } :
                  new Name()
                  {
-                     salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
-                     firstName = process.Customer.Firstname,
-                     lastName = process.Customer.Surname
+                     Salutation = process.Customer.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
+                     FirstName = process.Customer.Firstname,
+                     LastName = process.Customer.Surname
                  }
                 ,
                 PostalAddress = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Customer.Delivery.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
@@ -657,9 +637,9 @@
                         {
                             Name = new Name()
                             {
-                                salutation = proc.Orders[0].Mnp.AccessOwner.Person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                firstName = proc.Orders[0].Mnp.AccessOwner.Person.Firstname,
-                                lastName = proc.Orders[0].Mnp.AccessOwner.Person.Surname
+                                Salutation = proc.Orders[0].Mnp.AccessOwner.Person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                FirstName = proc.Orders[0].Mnp.AccessOwner.Person.Firstname,
+                                LastName = proc.Orders[0].Mnp.AccessOwner.Person.Surname
                             },
                             Address = Domain.Model.Address.FromBase(proc.Orders[0].Mnp.AccessOwner.Address)
                             //new PostalAddress()

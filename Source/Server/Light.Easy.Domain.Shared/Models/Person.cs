@@ -3,7 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using System;
 
-    public class Person
+    public class Person : IPerson
     {
         public ESalutation Salutation { get; set; }
 
@@ -12,6 +12,17 @@
         public string Surname { get; set; }
 
         public DateTime? Birthday { get; set; }
+    }
+
+    public interface IPerson
+    {
+        ESalutation Salutation { get; set; }
+
+        string Firstname { get; set; }
+
+        string Surname { get; set; }
+
+        DateTime? Birthday { get; set; }
     }
 
     public class PersonAddress

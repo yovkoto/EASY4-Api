@@ -53,7 +53,7 @@
                 }
 
                 var contractSummaryOrderBase = orderBase.order.Agreements?.ContractSummary?.ContractSummaryId;
-                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.addressId;
+                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.AddressId;
 
                 var contextModel = context.Message.OperationContext.Unwrap().Model;
                 ProcessDTO process = contextModel as ProcessDTO;

@@ -81,7 +81,7 @@
 
                 List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
 
-                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.addressId;
+                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.AddressId;
 
                 var contextModel = context.Message.Context.Unwrap().Model;
 
