@@ -307,7 +307,9 @@ namespace Light.Easy.Osf.BusinessLogic
             foreach (var o in product.Options)
             {
                 var pcat = await this.pcatService.GetProductAsync(o.OsfKey);
-                if (pcat != null)
+                //https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
+                var epm = this.containerCache.Options.Select(x => x.OsfKey).Contains(o.OsfKey);
+                if (pcat != null && epm)
                 {
                     options.Add(o);
                 }
