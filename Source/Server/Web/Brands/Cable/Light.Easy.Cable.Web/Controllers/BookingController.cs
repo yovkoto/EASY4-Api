@@ -13,6 +13,7 @@
     using Light.Easy.Cable.BusinessLogic;
     using Microsoft.AspNetCore.Authorization;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
 
     [ApiController]
     [Route("[controller]")]
@@ -39,59 +40,29 @@
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
 
-                return await ((CableBrandService)this.brandService).InitiateAsync(context.Unwrap());
+                return await this.brandService.InitiateAsync(context.Unwrap());
             },
             context,
             null);
-
-            //context.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
-
-            //var client = this.bus.CreateRequestClient<IOrderStartRequestMessage>();
-
-            //using var request = client.Create(new
-            //{
-            //    CorrelationId = context.Id,
-            //    OperationContext = context
-            //});
-
-            //var response = await request.GetResponse<IOrderStartResponseMessage>();
-
-            //if (response == null)
-            //{
-            //    return BadRequest(); // Here is one return type
-            //}
-
-            //if (response.Message?.Error != null)
-            //{
-            //    var errorArr = response.Message.Error.Split(";");
-
-            //    if (errorArr.Length > 1)
-            //    {
-            //        return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
-            //    }
-
-            //    return StatusCode(500, errorArr[0]);// problem with database errorArr[0]
-            //}
-
-            //var Pdfs = new List<byte[]>();
-
-            //var PdfFileNames = new List<string>();
-
-            //for (int i = 0; i < response.Message.Items.Length; i++)
-            //{
-            //    Pdfs.Add(await response.Message.Items[i].Pdf.Value);
-            //    PdfFileNames.Add(response.Message.Items[i].FileName);
-            //}
-
-            //return Ok(new
-            //{
-            //    Pdfs,
-            //    PdfFileNames
-            //});
         }
 
         [HttpPost("[action]")]
-        public async Task<ActionResult> Confirm([FromBody] OperationContextTyped<ProcessDTO> model)
+        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
+        {
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                this.logger.LogInformation($"confirm by: {context.Principal.Identity.Name}");
+
+                return await this.brandService.ConfirmAsync(context.Unwrap());
+            },
+            context,
+            null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<ActionResult> ConfirmSvetla([FromBody] OperationContextTyped<ProcessDTO> model)
         {
             model.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
             var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();

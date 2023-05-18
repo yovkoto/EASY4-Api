@@ -232,7 +232,7 @@
                         {
                             Kundennummer = "0000000000", // work on this easy3 after activation get the customernumber etc
                             KundennummerArt = LigService.AssignCorrectKundennummerArt(order),
-                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains("UME") ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), 
+                            Kundenklasse = order.Selection.Children[0].BusinessUnitId.Contains(Easy.Domain.Common.Constants.Brands.UnityMediaKey) ? nameof(EKundenklasse.UMC) : nameof(EKundenklasse.KDR), 
                            // Kundenklasse = GetCustomerTypeCS(process.Customer),
                             Sprache = DispatchInfoTypeReceiverSprache.ger,
                             EmailAddress = process.Customer.Email,
@@ -880,31 +880,6 @@
                 // if null leave it empty
                 kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = process.GetCustomerId() ?? kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer;
             }
-
-            /*
-            switch (process.eEasy3LogicalBusinessCasesForCS)
-            {
-                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.vodafoneBookService:
-                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithCurrentTariff:
-                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.contractExtensionWithNewTariff:
-                    if (process.Customer.CustomerId == null)
-                        throw new EasyException(ErrorCodes.Container.Osf.OsfMissingCustomerId);
-
-                    kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.Kundennummer = process.Customer.CustomerId;
-                    break;
-                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases:
-                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases:
-                    break;
-                case Easy.Domain.Common.Enums.EEasy3LogicalBusinessCasesForCS.crosseling:
-                    List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all = 
-                        new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);
-
-                    var parent = all.Where(x => x.art == CustomerMapper.FindCustomerType(BrandKeys.Vodafone)).First();
-
-                    parent.Value = process.Customer.CustomerId;
-                    break;
-            }
-            */
         }
 
         bool NeedsCustomerId(CsProcess process)

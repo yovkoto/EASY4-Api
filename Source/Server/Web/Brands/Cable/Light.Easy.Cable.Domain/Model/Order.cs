@@ -16,10 +16,10 @@ namespace Light.Easy.Cable.Domain.Model
         // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
         public class VendorIdentification
         {
-            public string vendorVpkn { get; set; }
+            public string VendorVpkn { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public int? salesId { get; set; }
+            public int? SalesId { get; set; }
         }
 
         public class Name

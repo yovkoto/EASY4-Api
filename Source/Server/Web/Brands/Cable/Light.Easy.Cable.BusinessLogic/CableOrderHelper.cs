@@ -52,8 +52,8 @@
                     {
                         vendorIdentification = new OrderBase.VendorIdentification()
                         {
-                            vendorVpkn = principal.VPKN,
-                            salesId = null //based on unity product fix this!!!!
+                            VendorVpkn = principal.VPKN,
+                            SalesId = null
                         },
                         Private = new OrderBase.Private()
                         {
@@ -153,9 +153,11 @@
             };
         }
 
-        public static void PrepareOrderSelectionPortfolio(OrderBase order, ProcessDTO process, AvailabilityResponse availability)
+        public static void PrepareOrderSelectionPortfolio(OrderBase order,
+            ProcessDTO process,
+            AvailabilityResponse availability)
         {
-            var sel = process.Orders[0].Selection; // in kabel always one order
+            var sel = process.Current.Selection; // in kabel always one order
 
             var prods = availability.products.Where(x => sel.Children.Select(y => y.Id).Contains(x.productId)).ToList();
 
@@ -170,7 +172,7 @@
             //        unitySalesID = int.Parse(this.appContext.user.UnitySalesId);
             //    }
             //});
-            
+
             if (prods == null)
             {
                 throw new EasyException(Light.Easy.Domain.Common.Constants.ErrorCodes.Container.Cable.ServiceAddressProductMissing);
@@ -217,9 +219,9 @@
                 AddressId = process.Customer.Address.AddressId,
                 selection = new ApiPortfolio()
                 {
-                    portfolio = new Domain.Model.Portfolio()
+                    Portfolio = new Domain.Model.Portfolio()
                     {
-                        cable = pprod
+                        Cable = pprod
                     }
                 }
             };
@@ -237,7 +239,7 @@
             {
                 var availabilityPutResponse = JsonConvert.DeserializeObject<AvailabilityPutResponse>(res.Raw);
 
-                answerAvailability.products = availabilityPutResponse.selection.portfolio.cable
+                answerAvailability.products = availabilityPutResponse.Selection.Portfolio.Cable
                           .Select(x => new Light.Easy.Cable.Domain.Model.Element()
                           {
                               productId = x.id,
@@ -252,7 +254,7 @@
 
                 answerAvailability.products.ForEach(x =>
                 {
-                    var portfolioProduct = portfolio.portfolio.cable.Where(p => p.id == x.productId).First();
+                    var portfolioProduct = portfolio.Portfolio.Cable.Where(p => p.id == x.productId).First();
 
                     ApplyTypes(portfolioProduct, x.elements);
                 });
@@ -300,7 +302,7 @@
         {
             var ids = model.Children.Select(x => x.Id).ToList();
 
-            var pp = portfolio.portfolio.cable.Where(x => ids.Contains(x.id))
+            var pp = portfolio.Portfolio.Cable.Where(x => ids.Contains(x.id))
                 .Select(x => x)
                 .ToList();
 

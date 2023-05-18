@@ -240,6 +240,14 @@
             }
         }
 
+        public string UnitySalesId
+        {
+            get
+            {
+                return this.GetClaimValue(EasyClaimTypes.Dealer.UnitySalesId);
+            }
+        }
+
         public bool IsDealer
         {
             get

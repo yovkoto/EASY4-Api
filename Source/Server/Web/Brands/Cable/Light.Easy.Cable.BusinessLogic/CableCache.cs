@@ -69,7 +69,7 @@
 
             if (res.Ok)
             {
-                this._data.Portfolio = res.Data;
+                this._data.ApiPortfolio = res.Data;
             }
 
             var mnp = await this.brandApiService
@@ -89,6 +89,6 @@
     {
         public ApiMnpC MnpProviders { get; set; }
 
-        public ApiPortfolio Portfolio { get; set; }
+        public ApiPortfolio ApiPortfolio { get; set; }
     }
 }

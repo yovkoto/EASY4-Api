@@ -134,6 +134,10 @@
                     ///in the old easy3 system is -> "Ex100010";
                     /// </summary>
                     public static string ServiceAddressProductMissing = "7x0400004-400";
+
+                    public static string UnitySalesIdMissingOrWrong = "7x0400005-500";
+
+                    public static string CacheError = "7x0400006-500";
                 }
 
                 public static class Otelo
@@ -302,6 +306,11 @@
                     };
                 }
             }
+        }
+
+        public static class Brands
+        {
+            public const string UnityMediaKey = "UME";
         }
 
         public static class BlobContainers

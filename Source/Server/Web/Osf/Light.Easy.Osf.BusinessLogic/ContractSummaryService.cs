@@ -835,7 +835,6 @@
                         || order.ActivationType == EActivationType.partnerCardPortation
                         || order.ActivationType == EActivationType.multiSimBooking)
                         this.ApplyFee(container.GetContainerType(), order, csOrder, csProduct.Key, m);
-                    //if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases)
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Discount
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption

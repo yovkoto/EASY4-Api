@@ -32,7 +32,7 @@
 
     public class PortfolioRoot : ICacheable
     {
-        public Portfolio portfolio { get; set; }
+        public Portfolio Portfolio { get; set; }
 
         public string Key
         {
@@ -45,55 +45,23 @@
 
     public class Portfolio
     {
-        public List<PortfolioProduct> cable { get; set; }
+        public List<PortfolioProduct> Cable { get; set; }
 
-        public List<PortfolioProduct> dsl { get; set; }
+        public List<PortfolioProduct> Dsl { get; set; }
     }
 
     public class Selection
     {
-        public List<Element> portfolio { get; set; }
+        public List<Element> Portfolio { get; set; }
     }
 
     public class ApiPortfolio : BaseModelContext<string>, IContainsError
     {
-        public Portfolio portfolio { get; set; }
+        public Portfolio Portfolio { get; set; }
     }
 
     public class AvailabilityPutResponse
     {
-        public ApiPortfolio selection { get; set; }
-    }
-
-    public class EmptyArrayOrDictionaryConverter : Newtonsoft.Json.JsonConverter
-    {
-        public override bool CanConvert(Type objectType)
-        {
-            return objectType.IsAssignableFrom(typeof(Dictionary<string, object>));
-        }
-
-        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
-        {
-            JToken token = JToken.Load(reader);
-            if (token.Type == JTokenType.Object)
-            {
-                return token.ToObject(objectType);
-            }
-            else if (token.Type == JTokenType.Array)
-            {
-                if (!token.HasValues)
-                {
-                    // create empty dictionary
-                    return Activator.CreateInstance(objectType);
-                }
-            }
-
-            throw new JsonSerializationException("Object or empty array expected");
-        }
-
-        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
-        {
-            serializer.Serialize(writer, value);
-        }
+        public ApiPortfolio Selection { get; set; }
     }
 }

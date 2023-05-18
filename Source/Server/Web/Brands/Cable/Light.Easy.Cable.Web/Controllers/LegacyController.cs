@@ -39,7 +39,7 @@
             {
                 return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
             }
-            return Ok(res.portfolio.cable);
+            return Ok(res.Portfolio.Cable);
         }
 
         [HttpGet("[action]")] ///legacy/serviceaddresses/{processIdGuid}

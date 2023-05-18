@@ -26,6 +26,8 @@
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
+    using System.Linq;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class CableBrandService : ICableService
     {
@@ -36,6 +38,7 @@
         readonly ICache cache;
         readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
+        private readonly CableCache brandCache;
 
         public CableBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
@@ -51,6 +54,7 @@
             this.cache = cache;
             this.logger = logger;
             this.journalService = new JournalBusService(this.bus);
+            this.brandCache = new CableCache(this.brandApiService, this.cache);
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -209,43 +213,6 @@
                 var response = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
 
                 await this.SaveDocuments(result, context.Principal, response.OrderDocuments);
-                //foreach (var file in req.OrderDocuments.Cable)
-                //{
-                //    byte[] bytes = Convert.FromBase64String(file.Data);
-
-                //    string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{file.Filename}";
-
-                //    fileNames += fileName;
-
-                //    await bus.Publish<IBlobFileUploadRequest>(new
-                //    {
-                //        ContainerName = BlobContainers.Contracts,
-                //        BlobName = fileName,
-                //        ContentType = "application/pdf",
-                //        Data = bytes
-                //    });
-
-                //    var sendOrderDocuments = new SendOrderDocumentsResponseItem()
-                //    {
-                //        Pdf = await this.messageDataRepository.PutBytes(bytes),
-                //        FileName = $"{fileName}"
-                //    };
-
-                //    sendBack.Add(sendOrderDocuments);
-
-                //    currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
-                //    {
-                //        orderId = currentOrder.Id,
-                //        document = new Easy.Domain.Shared.Models.Document
-                //        {
-                //            Name = sendOrderDocuments.FileName,
-                //            Type = EDocumentType.contract | EDocumentType.contractsummary,
-                //            Content = file.Data,
-                //            ContentType = "application/pdf"
-                //        },
-                //        username = context.Principal.Username
-                //    });
-                //}
             }
             catch (Exception ex)
             {
@@ -264,9 +231,16 @@
             return result;
         }
 
+        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
+        {
+            return null;
+        }
+
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
             var orderBase = CableOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
+
+            this.ApplyUnity(process, orderBase, principal);
 
             var availabilityResponse = CableOrderHelper.SyncAvailability(process, this);
 
@@ -277,6 +251,24 @@
             CableOrderHelper.ApplyConsents(orderBase, process);
 
             return orderBase;
+        }
+
+        void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
+        {
+            var j = process.Current.ProductList
+                .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.productCode, (p, a) => new { P = p, A = a })
+                .Where(x => x.A.businessUnitId == Easy.Domain.Common.Constants.Brands.UnityMediaKey)
+                .Count();
+
+            if (j > 0)
+            {
+                if (principal.UnitySalesId.IsNumeric())
+                {
+                    throw new EasyException(ErrorCodes.Container.Cable.UnitySalesIdMissingOrWrong);
+                }
+
+                orderBase.order.Cable.vendorIdentification.SalesId = int.Parse(principal.UnitySalesId);
+            }
         }
 
         async Task SaveDocuments(OrderDTO target,
@@ -317,11 +309,6 @@
                     Content = file.Data
                 });
             }
-        }
-
-        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
-        {
-            return null;
         }
 
         private void ValidateProcess(ProcessDTO process,
