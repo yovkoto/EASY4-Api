@@ -31,14 +31,14 @@
         public async Task AddProperties(AccountProperties properties) => await ((AmDbContext)this.dbContext).AccountProperties
                 .AddAsync(properties);
 
-        public async Task<IEnumerable<AccountFitLevel>> GetStructure(string id)
+        public async Task<IEnumerable<AccountFitStructure>> GetStructure(string id)
         {
             List<SqlParameter> par = new List<SqlParameter>()
             {
                 new SqlParameter("@id", SqlDbType.VarChar) { Value = id }
             };
 
-            return await this.dbContext.SqlQueryAsync<AccountFitLevel>("exec am.sp_getAccountStructure @id", par.ToArray());
+            return await this.dbContext.SqlQueryAsync<AccountFitStructure>("exec am.sp_getAccountStructure @id", par.ToArray());
         }
 
         public async Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model)

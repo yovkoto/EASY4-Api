@@ -14,5 +14,7 @@
         public string BrandId { get; set; }
 
         public string OrderNumber { get; set; }
+
+        public string activationType { get; set; }
     }
 }
