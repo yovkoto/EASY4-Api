@@ -46,9 +46,9 @@
 
         async Task Init()
         {
-            var data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
+            this._data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
 
-            if (data == null)
+            if (this._data == null)
             {
                 await this.Load();
             }

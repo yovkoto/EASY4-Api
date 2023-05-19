@@ -42,6 +42,20 @@
             }
         }
 
+        /// <summary>
+        /// Will initiate the contractSummary for the order with hardcoded TRUE and the process.id as id
+        /// </summary>
+        /// <param name="order"></param>
+        /// <param name="process"></param>
+        public static void AppllyContractSummary(OrderBase order, ProcessDTO process)
+        {
+            order.contractSummary = new ContractSummary()
+            {
+                ReadContractSummary = true,
+                ContractSummaryId = process.Id.ToString()
+            };
+        }
+
         public static OrderBase PrepareOrderRawFromProcessDTO(ProcessDTO process, EasyPrincipal principal)
         {
             var orderBase = new OrderBase()

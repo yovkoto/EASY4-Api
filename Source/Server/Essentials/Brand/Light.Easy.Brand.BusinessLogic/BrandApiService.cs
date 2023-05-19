@@ -174,10 +174,11 @@
             var response = new T();
 
             bool go = false;
+
             if (go)
             {
-                result.StatusCode = System.Net.HttpStatusCode.NoContent;
-                result.Raw = "";
+                result.StatusCode = System.Net.HttpStatusCode.OK;
+                result.Raw = "{\"orders\":{\"cable\":{\"id\":\"171627281\"}}}"; ;
             }
 
             try

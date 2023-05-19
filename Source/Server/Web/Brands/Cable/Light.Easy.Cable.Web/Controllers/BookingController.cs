@@ -47,9 +47,9 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
+        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessDTO>>(async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 

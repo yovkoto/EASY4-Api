@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Domain.Shared.Utils;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,8 @@ namespace Light.Easy.Cable.Domain.Model
     {
         public Order order { get; set; }
         public MarketingPermissions marketingPermissions { get; set; }
+
+        public ContractSummary contractSummary { get; set; }
 
         // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
         public class VendorIdentification
@@ -323,12 +326,6 @@ namespace Light.Easy.Cable.Domain.Model
         {
             public VendorIdentification vendorIdentification { get; set; }
             public Private Private { get; set; }
-        }
-
-        public class ContractSummary
-        {
-            public string ContractSummaryId { get; set; }
-            public bool ReadContractSummary { get; set; }
         }
 
         public class PortingSubscriber

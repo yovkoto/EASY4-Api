@@ -245,6 +245,8 @@
             {
                 var order = this.PrepareOrder(process, context.Principal);
 
+                CableOrderHelper.AppllyContractSummary(order, process);
+
                 var ctx = new OperationContext()
                 {
                     ParentId = context.Id,

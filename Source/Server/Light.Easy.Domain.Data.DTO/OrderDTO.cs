@@ -119,8 +119,9 @@
         {
             get
             {
-                foreach (var c in this.Selection.Children)
-                    yield return c.Id;
+                if(this.Selection != null)
+                    foreach (var c in this.Selection.Children)
+                        yield return c.Id;
             }
         }
     }
