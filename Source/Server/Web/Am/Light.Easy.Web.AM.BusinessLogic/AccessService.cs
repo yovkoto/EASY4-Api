@@ -1,15 +1,12 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
-    using AutoMapper.Internal;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.EntityFrameworkCore;
     using MongoDB.Driver.Linq;
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -63,22 +60,27 @@
                 throw new EasyException(ErrorCodes.Container.Am.AppTypeDoesNotMatchIp, "Application type does not match the one in ip");
             }
 
-
-            List<AccountDTO> accounts = new List<AccountDTO>();
             var filteredValues = this.accountService
                 .GetAccountFilterTypes()
                 .SelectMany(x => x.UserAccountFilter)
                 .Where(x => x.UserId == userId)
                 .Select(x => x.FilterValue);
 
+            var accountExists = false;
+
             foreach (var value in filteredValues)
             {
-                accounts.AddRange(await this.accountService.GetByControllerId(value));
+                accountExists = await this.accountService.Exists(accessIp.AccountId.ToString(), value);
+
+                if (accountExists)
+                {
+                    break;
+                }
             }
 
-            if (!accounts.Select(a => a.Id).ToList().Contains(accessIp.AccountId.ToString()))
+            if (!accountExists)
             {
-                throw new EasyException(ErrorCodes.Container.Am.ApplicationTypeDoesNotMatchIp, "Application type does not match the one in ip");
+                throw new EasyException(ErrorCodes.Container.Am.AppTypeDoesNotMatchIp, "Application type does not match the one in ip");
             }
 
             return await this.accountService.GetStructure(user.VoId);

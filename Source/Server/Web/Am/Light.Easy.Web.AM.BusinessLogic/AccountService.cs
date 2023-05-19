@@ -360,5 +360,12 @@
 
             return MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<AccountDTO>>(accounts);
         }
+
+        public async Task<bool> Exists(string accountId, string controllerId)
+        {
+            return await this.mainRepository
+                .Query()
+                .AnyAsync(a => a.Id == accountId && a.ControllerId == controllerId);
+        }
     }
 }
