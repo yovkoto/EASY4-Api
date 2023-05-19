@@ -144,6 +144,7 @@
                     public static string OteloInvalidMarket = "7x0300001-400";
                     public static string OteloInvalidIdentDate = "7x0300002-400";
                     public static string OteloValidateAddressFailed = "7x0300003-400";
+                    public static string OteloAddressBlacklisted = "7x0300004-400";
                 }
 
                 public static class Epm
