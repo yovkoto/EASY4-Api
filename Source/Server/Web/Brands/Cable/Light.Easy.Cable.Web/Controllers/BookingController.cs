@@ -60,29 +60,5 @@
             context,
             null);
         }
-
-        [HttpPost("[action]")]
-        public async Task<ActionResult> ConfirmSvetla([FromBody] OperationContextTyped<ProcessDTO> model)
-        {
-            model.Data = new OperationData() { Authorization = Request.Headers["Authorization"] };
-            var client = this.bus.CreateRequestClient<IOrdersRequestMessage>();
-            using var request = client.Create(new
-            {
-                CorrelationId = model.Id,
-                OperationContext = model
-            });
-
-            var response = await request.GetResponse<IOrdersResponseMessage>();
-            if (response == null)
-            {
-                return BadRequest(); // Here is one return type
-            }
-            if (response.Message.Error != null)
-            {
-                var errorArr = response.Message.Error.Split(";");
-                return StatusCode(int.Parse(errorArr[1]), errorArr[0]);
-            }
-            return Ok(response.Message);
-        }
     }
 }

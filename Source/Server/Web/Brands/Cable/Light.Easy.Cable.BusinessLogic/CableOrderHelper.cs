@@ -21,8 +21,6 @@
 
     public class CableOrderHelper
     {
-        private static ApiPortfolio CablePortfolio;
-
         public static void ApplyConsents(OrderBase order, ProcessDTO process)
         {
             if (process.Customer != null)
@@ -169,23 +167,12 @@
 
         public static void PrepareOrderSelectionPortfolio(OrderBase order,
             ProcessDTO process,
-            AvailabilityResponse availability)
+            AvailabilityResponse availability,
+            ApiPortfolio portfolio)
         {
             var sel = process.Current.Selection; // in kabel always one order
 
             var prods = availability.products.Where(x => sel.Children.Select(y => y.Id).Contains(x.productId)).ToList();
-
-            //unity part fix later
-            //bool unityProduct = false;
-            //int? unitySalesID = null;
-            //prods.ForEach(x =>
-            //{
-            //    if (x.businessUnitId.Contains("UME"))
-            //    {
-            //        unityProduct = true;
-            //        unitySalesID = int.Parse(this.appContext.user.UnitySalesId);
-            //    }
-            //});
 
             if (prods == null)
             {
@@ -204,15 +191,13 @@
                         });
             }
 
-            ApplyElements(order, process, availability);
+            ApplyElements(order, process, availability, portfolio);
         }
 
-        public static AvailabilityResponse SyncAvailability(ProcessDTO process, ICableService cableService)
+        public static AvailabilityResponse SyncAvailability(ProcessDTO process, 
+            ICableService cableService,
+            ApiPortfolio portfolio)
         {
-            var portfolio = cableService.GetPortfolio(new OperationContext());
-
-            CablePortfolio = portfolio;
-
             var pprod = GetProducts(process.Current.Selection, portfolio);
 
             var answerAvailability = new AvailabilityResponse();
@@ -276,11 +261,14 @@
             return answerAvailability;
         }
 
-        public static void ApplyElements(OrderBase order, ProcessDTO process, AvailabilityResponse availability)
+        public static void ApplyElements(OrderBase order,
+            ProcessDTO process, 
+            AvailabilityResponse availability,
+            ApiPortfolio portfolio)
         {
             var sel = process.Orders[0].Selection;
 
-            var pp = GetProducts(sel, CablePortfolio);
+            var pp = GetProducts(sel, portfolio);
 
             Reset(pp);
 

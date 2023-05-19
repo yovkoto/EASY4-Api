@@ -290,9 +290,9 @@
 
             this.ApplyUnity(process, orderBase, principal);
 
-            var availabilityResponse = CableOrderHelper.SyncAvailability(process, this);
+            var availabilityResponse = CableOrderHelper.SyncAvailability(process, this, this.brandCache.Data.ApiPortfolio);
 
-            CableOrderHelper.PrepareOrderSelectionPortfolio(orderBase, process, availabilityResponse);
+            CableOrderHelper.PrepareOrderSelectionPortfolio(orderBase, process, availabilityResponse, this.brandCache.Data.ApiPortfolio);
 
             CableOrderHelper.ApplyDeliveryInfo(orderBase, process);
 
