@@ -52,7 +52,9 @@ namespace Light.Easy.Web.AM.Api
                 .AddScoped<IAccessIpRepository, AccessIpRepository>()
                 .AddScoped<IAccessIpService, AccessIpService>()
                 .AddScoped<IUserSubstitutionRepository, UserSubstitutionRepository>()
-                .AddScoped<IUserSubstitutionService, UserSubstitutionService>();
+                .AddScoped<IUserSubstitutionService, UserSubstitutionService>()
+                .AddScoped<IAccessService, AccessService>()
+                .AddScoped<IApplicationTypeRepository, ApplicationTypeRepository>();
         }
     }
 }

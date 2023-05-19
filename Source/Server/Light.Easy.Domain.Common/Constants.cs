@@ -145,6 +145,7 @@
                     public static string OteloInvalidMarket = "7x0300001-400";
                     public static string OteloInvalidIdentDate = "7x0300002-400";
                     public static string OteloValidateAddressFailed = "7x0300003-400";
+                    public static string OteloAddressBlacklisted = "7x0300004-400";
                 }
 
                 public static class Epm
@@ -201,6 +202,12 @@
                     public static string UserSubstitutionNotFound = "7x0900035-404";
                     public static string EVAlogMailFailed = "7x0900036-500";
                     public static string AccountDetailsNotFound = "7x0900037-404";
+                    public static string AccessTokenNotProvidedInRequest = "7x0900038-400";
+                    public static string AccessTokenIsNotValid = "7x0900039-400";
+                    public static string ApplicationTypeNotFound = "7x0900040-404";
+                    public static string FilterValueNotFound = "7x0900041-404";
+                    public static string UserDoesNotMatchIp = "7x0900042-400";
+                    public static string AppTypeDoesNotMatchIp = "7x0900043-400";
                 }
             }
 

@@ -47,6 +47,7 @@
             var entities = await this.mainRepository.Get();
             return MappingProfile.MapperInstance.Map<IEnumerable<AccessTokenDTO>>(entities);
         }
+
         public async Task<AccessTokenDTO> GetByKey(params object[] keyValues)
         {
             if (keyValues == null || keyValues.Length == 0)
@@ -90,6 +91,15 @@
 
             await this.mainRepository.Remove(token);
         }
+
+        public async Task<bool> TokenIsValid(Guid userId, string token, string applicationKey)
+        {
+            return await this.mainRepository
+                .Query()
+                .Include(t => t.Application)
+                .AnyAsync(t => t.UserId == userId && t.Token == token && t.Application.Key == applicationKey);
+        }
+
         public async Task Update(AccessTokenDTO entity)
         {
             var originalToken = await this.mainRepository

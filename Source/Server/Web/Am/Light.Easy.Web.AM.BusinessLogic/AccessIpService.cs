@@ -41,10 +41,25 @@
         }
 
         public async void Clear() => await this.mainRepository.Clear();
+
         public async Task<IEnumerable<AccessIpDTO>> Get()
         {
             var entities = await this.mainRepository.Get();
             return MappingProfile.MapperInstance.Map<IEnumerable<AccessIpDTO>>(entities);
+        }
+
+        public async Task<AccessIpDTO> GetByIp(string ip)
+        {
+            var result = await this.mainRepository
+                .Query()
+                .FirstOrDefaultAsync(x => x.Ip.Contains(ip));
+
+            if (result == null)
+            {
+                throw new EasyException(ErrorCodes.Container.Am.IpNotFound, "Ip was not found");
+            }
+
+            return MappingProfile.MapperInstance.Map<AccessIpDTO>(result);
         }
 
         public async Task<AccessIpDTO> GetByKey(params object[] keyValues)
@@ -79,6 +94,7 @@
             var accessIp = MappingProfile.MapperInstance.Map<AccessIp>(entity);
             await this.mainRepository.Remove(accessIp);
         }
+
         public async Task RemoveByKey(params object[] keyValues)
         {
             var ip = await this.mainRepository.GetByKey(keyValues);
