@@ -89,7 +89,7 @@ spec:
         if ($remote_addr = 83.169.48.67) { # Int proxy
           set $allowed_ip 1;
         }
-        if ($remote_addr = 94.236.138.168) { # Vladi Home
+        if ($remote_addr = 94.236.138.175) { # Vladi Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.90.78.7) { # Kyci Home
