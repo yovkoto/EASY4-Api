@@ -59,11 +59,11 @@
                     Password = data.Customer.Password,
                     Address = new Model.Base.Address()
                     {
-                        Nr = data.Customer.Address.Nr,
+                        Nr = data.Customer.Address.Nr + (!string.IsNullOrEmpty(data.Customer.Address.Nre) ? (" " + data.Customer.Address.Nre) : ""),
                         Street = data.Customer.Address.Street,
                         Zip = data.Customer.Address.Zip,
-                        City = data.Customer.Address.City,
-                        Supplement = string.IsNullOrEmpty(data.Customer.Address.Nre) ? null : data.Customer.Address.Nre
+                        City = data.Customer.Address.City
+                        // Supplement = string.IsNullOrEmpty(data.Customer.Address.Nre) ? null : data.Customer.Address.Nre                   
                     }
                 },
                 Payment = new Model.Base.Payment()
