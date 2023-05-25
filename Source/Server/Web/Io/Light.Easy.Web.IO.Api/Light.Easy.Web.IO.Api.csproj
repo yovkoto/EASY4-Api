@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Core\Storage\Light.Easy.Core.Storage.Azure.Domain\Light.Easy.Core.Storage.Azure.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.IO.Abstractions\Light.Easy.Web.IO.Abstractions.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.IO.BusinessLogic\Light.Easy.Web.IO.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Light.Easy.Web.IO.DataAccess\Light.Easy.Web.IO.DataAccess.csproj" />
+  </ItemGroup>
+
+
+</Project>

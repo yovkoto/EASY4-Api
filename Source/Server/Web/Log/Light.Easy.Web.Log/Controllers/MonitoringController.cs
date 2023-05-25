@@ -1,9 +1,13 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain.Filter;
     using Light.Easy.Web.Log.Domain.Models;
@@ -15,9 +19,11 @@
 
     [Route("[controller]")]
     [ApiController]
-    public class MonitoringController : ControllerBase
+    [AllowAnonymous]
+    public class MonitoringController : EasyBaseController
     {
         private readonly IHubContext<MonitoringHub, IMonitoringHub> hubContext;
+
         private readonly IMonitoringService monitoringService;
 
         public MonitoringController(IHubContext<MonitoringHub, IMonitoringHub> hubContext, IMonitoringService monitoringService)
@@ -27,7 +33,7 @@
         }
 
         [HttpPost("[action]")]
-        [AllowAnonymous]
+        [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
         public async Task<IActionResult> Log(MonitoringModel model)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
@@ -39,7 +45,7 @@
         }
 
         [HttpPost("[action]")]
-        [AllowAnonymous]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Logs(MonitoringLogsFilterCriteria model)
         {
             return await EasyWrapper<FilterResponse>.RunAutoAsync<FilterResponse, object>(async () =>

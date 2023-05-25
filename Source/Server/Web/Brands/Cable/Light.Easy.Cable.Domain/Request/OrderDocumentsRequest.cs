@@ -12,7 +12,7 @@
             this.Model = context.Model;
             this.Operation = context;
             this.Method = HttpMethod.Post;
-            this.Url = $"/orderdocuments?vendorVpkn={model.order.cable.vendorIdentification.vendorVpkn}";
+            this.Url = $"/orderdocuments?vendorVpkn={model.order.Cable.vendorIdentification.VendorVpkn}";
         }
     }
 }

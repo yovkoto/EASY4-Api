@@ -31,6 +31,8 @@
             public static string FnVoid = $"{Dealer.Base}/fnvoid";
 
             public static string Vpkn = $"{Dealer.Base}/vpkn";
+
+            public static string UnitySalesId = $"{Dealer.Base}/unitySalesId";
         }
     }
 

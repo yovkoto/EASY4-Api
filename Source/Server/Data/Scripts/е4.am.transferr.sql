@@ -554,6 +554,53 @@ begin
 end
 go
 
+/*****************************************************************************
+** Desc: Will return the structure level-void for the given account
+** Auth: sm
+** Date: 2023-05-09
+******************************************************************************
+** Change History
+******************************************************************************
+** PR   Date	    Author	Description	
+** --   ----------	-------	------------------------------------
+**  1   2023-05-09  sm      v1
+*******************************************************************************/
+create proc am.sp_getAccountStructure
+	@id varchar(8)
+as
+begin
+	declare @t  table(id varchar(8), voidl1 varchar(8), voidl2 varchar(8), [level] int);
+	--declare @id varchar(8) = '50857007'; --'80700000';
+
+	insert into @t(id, [level], voidl1, voidl2)
+	select 
+		a.id, a.level, v.voidl1, v.voidl2
+	from am.account a 
+	inner join am.VAccountHierarchy v on v.id = a.id
+	where a.id = @id;
+
+	insert into @t(id, [level], voidl1, voidl2)
+	select 
+		a.id, a.level, v.voidl1, v.voidl2
+	from @t t 
+	inner join @t tt on tt.id = t.id 
+	inner join am.account a on a.parentid = t.id and a.level = 2
+	inner join am.VAccountHierarchy v on v.id = a.id
+	where 1 = 1 ;
+
+	insert into @t(id, [level], voidl1, voidl2)
+	select 
+		a.id, a.level, v.voidl1, v.voidl2
+	from @t t 
+	inner join am.account a on a.parentid = t.id and a.level = 3
+	inner join am.VAccountHierarchy v on v.id = a.id
+	where 
+			1 = 1 
+		and t.level = 2;
+
+	select * from @t
+end
+go
 
 /*****************************************************************************
 ** Desc: Represents the account hierarchy

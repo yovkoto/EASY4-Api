@@ -212,7 +212,7 @@
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
-            BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+            BsonSerializer.RegisterSerializer(new ObjectSerializer(type => ObjectSerializer.AllAllowedTypes(type)));
 
             if (this.env.IsDevelopment() || this.env.IsEnvironment("Test"))
             {

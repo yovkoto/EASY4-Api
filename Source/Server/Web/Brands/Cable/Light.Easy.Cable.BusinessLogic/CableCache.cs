@@ -46,9 +46,9 @@
 
         async Task Init()
         {
-            var data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
+            this._data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
 
-            if (data == null)
+            if (this._data == null)
             {
                 await this.Load();
             }
@@ -69,7 +69,7 @@
 
             if (res.Ok)
             {
-                this._data.Portfolio = res.Data;
+                this._data.ApiPortfolio = res.Data;
             }
 
             var mnp = await this.brandApiService
@@ -89,6 +89,6 @@
     {
         public ApiMnpC MnpProviders { get; set; }
 
-        public ApiPortfolio Portfolio { get; set; }
+        public ApiPortfolio ApiPortfolio { get; set; }
     }
 }

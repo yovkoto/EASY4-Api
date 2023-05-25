@@ -176,6 +176,13 @@
             if (easy3ProvisResponse.Error == null && easy3ProvisResponse.Data.Void != null)
             {
                 steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.ok;
+
+                if (easy3ProvisResponse.Data.Properties == null)
+                {
+                    easy3ProvisResponse.Data.Properties = new AccountPropertiesDTO();
+                    easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
+                }
+
                 var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
                 string amURLAdd = baseURLAM.Url + "account/add";
                 easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;

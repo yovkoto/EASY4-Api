@@ -12,19 +12,27 @@
     public interface ICableService : IBrandContainerService
     {
         ServiceAddresses GetAddress(OperationContextTyped<Easy.Domain.Shared.Models.Address> context);
+
         Task<OrderStateResponseRaw> GetOrderState(OperationContext context);
+
         ApiPortfolio GetPortfolio(OperationContext context);
+
         LegacyResult GetAvailability(OperationContext context);
 
         LegacyResult PutAvailability(OperationContext context);
+
         Task<MarketablityResponseRaw> GetMarketability(OperationContext context);
-        OrderResponse GetOrdersId(OperationContext context);
+
+        IApiResponse<OrderResponse> CreateOrder(OperationContext context);
+
         IApiResponse<OrderResponse> GetDocuments(OperationContext context);
+
         DocumentDTO ContractSummary(OperationContext context);
+
         Task PublishJournalAsync(Guid contextId,
-          EasyPrincipal principal,
-          ERequestState status,
-          EJournalType type,
-          string text);
+            EasyPrincipal principal,
+            ERequestState status,
+            EJournalType type,
+            string text);
     }
 }

@@ -1,7 +1,11 @@
 ﻿using Light.Easy.Domain.Common;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Domain.Shared.Utils;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Cable.Domain.Model
 {
@@ -10,133 +14,132 @@ namespace Light.Easy.Cable.Domain.Model
         public Order order { get; set; }
         public MarketingPermissions marketingPermissions { get; set; }
 
+        public ContractSummary contractSummary { get; set; }
+
         // Root myDeserializedClass = JsonConvert.DeserializeObject<Root>(myJsonResponse); 
         public class VendorIdentification
         {
-            public string vendorVpkn { get; set; }
+            public string VendorVpkn { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public int? salesId { get; set; }
+            public int? SalesId { get; set; }
         }
 
         public class Name
         {
-            public string salutation { get; set; }
-            public string firstName { get; set; }
-            public string lastName { get; set; }
+            public string Salutation { get; set; }
+
+            public string FirstName { get; set; }
+
+            public string LastName { get; set; }
+
+            public static Name FromPerson(IPerson person)
+            {
+                return new Name()
+                {
+                    Salutation = person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                    FirstName = person.Firstname,
+                    LastName = person.Surname
+                };
+            }
         }
 
         public class MobilePhoneNumber
         {
-            public string areaCode { get; set; }
-            public string extension { get; set; }
+            public string AreaCode { get; set; }
+
+            public string Extension { get; set; }
         }
 
         public class PhoneNumbers
         {
-            public MobilePhoneNumber privatePhoneNumber { get; set; } = null;
-            public MobilePhoneNumber mobilePhoneNumber { get; set; }
-            public string callBackTime { get; set; }
+            public MobilePhoneNumber PrivatePhoneNumber { get; set; } = null;
+
+            public MobilePhoneNumber MobilePhoneNumber { get; set; }
+
+            public string CallBackTime { get; set; }
         }
 
         public class Person
         {
-            public Name name { get; set; }
-            public string email { get; set; }
-            public string birthday { get; set; }
-            public PhoneNumbers phoneNumbers { get; set; }
-        }
+            public Name Name { get; set; }
 
-        public class Address
-        {
-            public string zipcode { get; set; }
-            public string city { get; set; }
-            public string district { get; set; }
-            public string street { get; set; }
-            public string houseNumber { get; set; }
-            [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public string houseNumberExtra { get; set; }
+            public string Email { get; set; }
+
+            public string Birthday { get; set; }
+
+            public PhoneNumbers PhoneNumbers { get; set; }
         }
 
         public class BillingAddress
         {
-            public Name name { get; set; }
-            public Address address { get; set; }
+            public Name Name { get; set; }
+
+            public Address Address { get; set; }
         }
 
         public class AccountHolder
         {
-            public Name name { get; set; }
-            public Address address { get; set; }
-            public string email { get; set; }
+            public Name Name { get; set; }
+            public Address Address { get; set; }
+            public string Email { get; set; }
         }
 
         public class Payment
         {
-            public string iban { get; set; }
-            public string mandateType { get; set; }
+            public string Iban { get; set; }
+            public string MandateType { get; set; }
         }
 
         public class Billing
         {
-            public BillingAddress billingAddress { get; set; }
-            public AccountHolder accountHolder { get; set; }
-            public Payment payment { get; set; }
-        }
+            public BillingAddress BillingAddress { get; set; }
 
-        public class PostalAddress
-        {
-            public string zipcode { get; set; }
-            public string city { get; set; }
-            public string district { get; set; }
-            public string street { get; set; }
-            public string houseNumber { get; set; }
+            public AccountHolder AccountHolder { get; set; }
 
-            public string houseNumberExtra { get; set; }
+            public Payment Payment { get; set; }
         }
 
         public class DeliveryAddress
         {
-            public Name name { get; set; }
-            public PostalAddress postalAddress { get; set; }
+            public Name Name { get; set; }
+
+            public Address PostalAddress { get; set; }
         }
 
         public class Delivery
         {
-            public string deliveryDate { get; set; }
-            public DeliveryAddress deliveryAddress { get; set; }
+            public string DeliveryDate { get; set; }
+
+            public DeliveryAddress DeliveryAddress { get; set; }
         }
 
         public class Customer
         {
-            public string addressId { get; set; }
-            public Person person { get; set; }
-            public Billing billing { get; set; }
-            public Delivery delivery { get; set; }
+            public string AddressId { get; set; }
+
+            public Person Person { get; set; }
+
+            public Billing Billing { get; set; }
+
+            public Delivery Delivery { get; set; }
         }
 
         public class Price
         {
-            public double amount { get; set; }
-            public string billingFrequency { get; set; }
+            public double Amount { get; set; }
+
+            public string BillingFrequency { get; set; }
+
 
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-            public int periodStart { get; set; } = 0;
+            public int PeriodStart { get; set; } = 0;
 
             [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
-            public int periodEnd { get; set; } = 0;
+            public int PeriodEnd { get; set; } = 0;
         }
 
-        public class NAMETM
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class SHEETTM
+        public class PropertyItem
         {
             public string name { get; set; }
             public string displayName { get; set; }
@@ -148,28 +151,28 @@ namespace Light.Easy.Cable.Domain.Model
         public class Properties
         {
             [JsonProperty("NAME_TM")]
-            public NAMETM NAME_TM { get; set; }
+            public PropertyItem NameTM { get; set; }
 
             [JsonProperty("SHEET_TM")]
-            public SHEETTM SHEET_TM { get; set; }
+            public PropertyItem SheetTM { get; set; }
 
             [JsonProperty("BUNDLE_ELEMENT")]
-            public BUNDLEELEMENT BUNDLE_ELEMENT { get; set; }
+            public PropertyItem BundleElement { get; set; }
 
             [JsonProperty("SEGMENT")]
-            public SEGMENT SEGMENT { get; set; }
+            public PropertyItem Segment { get; set; }
 
             [JsonProperty("CALLING_COSTS_GERMAN_MOBILE")]
-            public CALLINGCOSTSGERMANMOBILE CALLING_COSTS_GERMAN_MOBILE { get; set; }
+            public PropertyItem CallingCosts { get; set; }
 
             [JsonProperty("REQUIRES")]
-            public REQUIRES REQUIRES { get; set; }
+            public PropertyItem Requires { get; set; }
 
             [JsonProperty("SPEED_UPSTREAM")]
-            public SPEEDUPSTREAM SPEED_UPSTREAM { get; set; }
+            public PropertyItem SpeedUpstram { get; set; }
 
             [JsonProperty("MINIMUM_CONTRACT_DURATION")]
-            public MINIMUMCONTRACTDURATION MINIMUM_CONTRACT_DURATION { get; set; }
+            public PropertyItem MinimumContractDuration { get; set; }
         }
 
         public class Element
@@ -181,36 +184,46 @@ namespace Light.Easy.Cable.Domain.Model
                 return p == null ? Defaults.NA : p.value.ToString();
             }
 
-            public string type { get; set; } = null;
-            public string metaname { get; set; }
-            public string selected { get; set; }
-            public bool available { get; set; }
-            public List<object> excludes { get; set; }
-            public bool isAllowedByPreconditions { get; set; }
-            public object productCode { get; set; } = null;
-            public bool mandatory { get; set; }
-            public List<Price> prices { get; set; }
-            public List<Element> elements { get; set; }
+            public string Type { get; set; } = null;
+
+            public string Metaname { get; set; }
+
+            public string Selected { get; set; }
+
+            public bool Available { get; set; }
+
+            public List<object> Excludes { get; set; }
+
+            public bool IsAllowedByPreconditions { get; set; }
+
+            public object ProductCode { get; set; } = null;
+
+            public bool Mandatory { get; set; }
+
+            public List<Price> Prices { get; set; }
+
+            public List<Element> Elements { get; set; }
+
             private Dictionary<string, PortfolioProperty> _properties { get; set; } = new Dictionary<string, PortfolioProperty>();
 
             [JsonProperty(PropertyName = "properties")]
             [JsonConverter(typeof(EmptyArrayOrDictionaryConverter))]
-            public Dictionary<string, PortfolioProperty> properties
+            public Dictionary<string, PortfolioProperty> Properties
             {
                 get { return this._properties; }
                 set
                 {
                     this._properties = value;
-                    this.type = GetelementType();
+                    this.Type = GetelementType();
                 }
             }
             public PortfolioProperty GetProperty(string key)
             {
-                var p = this.properties.Where(x => x.Key == key).FirstOrDefault();
+                var p = this.Properties.Where(x => x.Key == key).FirstOrDefault();
                 return p.Value;
             }
-            //public List<object> properties { get; set; }
-            public string name
+
+            public string Name
             {
                 get
                 {
@@ -245,6 +258,7 @@ namespace Light.Easy.Cable.Domain.Model
                 }
             }
         }
+
         public enum EElementType
         {
             undefined = 0,
@@ -259,108 +273,53 @@ namespace Light.Easy.Cable.Domain.Model
             ONCE = 2
         }
 
-        public class SEGMENT
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class MINIMUMCONTRACTDURATION
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class CALLINGCOSTSGERMANMOBILE
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class BUNDLEELEMENT
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class REQUIRES
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public string value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
-        public class SPEEDUPSTREAM
-        {
-            public string name { get; set; }
-            public string displayName { get; set; }
-            public int value { get; set; }
-            public string displayValue { get; set; }
-            public string type { get; set; }
-        }
-
         public class Portfolio
         {
-            public object type { get; set; }
-            public string metaname { get; set; }
-            public string selected { get; set; }
-            public bool available { get; set; }
-            public object excludes { get; set; }
-            public bool isAllowedByPreconditions { get; set; }
-            public object productCode { get; set; }
-            public List<Price> prices { get; set; }
-            public List<Element> elements { get; set; }
-            public Properties properties { get; set; }
-            public string name { get; set; }
+            public object Type { get; set; }
+            public string Metaname { get; set; }
+            public string Selected { get; set; }
+            public bool Available { get; set; }
+            public object Excludes { get; set; }
+            public bool IsAllowedByPreconditions { get; set; }
+            public object ProductCode { get; set; }
+            public List<Price> Prices { get; set; }
+            public List<Element> Elements { get; set; }
+            public Properties Properties { get; set; }
+            public string Name { get; set; }
         }
 
         public class Selection
         {
-            public List<Portfolio> portfolio { get; set; }
+            public List<Portfolio> Portfolio { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public NumberPorting numberPorting { get; set; }
+            public NumberPorting NumberPorting { get; set; }
         }
 
         public class Private
         {
-            public Customer customer { get; set; }
-            public Selection selection { get; set; }
+            public Customer Customer { get; set; }
+
+            public Selection Selection { get; set; }
         }
 
         public class NumberPorting
         {
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public HandDataInLater handDataInLater { get; set; }
+            public HandDataInLater HandDataInLater { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public PortingInformation portingInformation { get; set; }
+            public PortingInformation PortingInformation { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public CancelContractWithoutPorting cancelContractWithoutPorting { get; set; }
+            public CancelContractWithoutPorting CancelContractWithoutPorting { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public CancelCarrierContract cancelCarrierContract { get; set; }
+            public CancelCarrierContract CancelCarrierContract { get; set; }
 
-            //[JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            //public CarrierIdentification carrierIdentification { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public PortingSubscriber subscriber { get; set; }
+            public PortingSubscriber Subscriber { get; set; }
         }
 
         public class Cable
@@ -368,68 +327,68 @@ namespace Light.Easy.Cable.Domain.Model
             public VendorIdentification vendorIdentification { get; set; }
             public Private Private { get; set; }
         }
-        public class ContractSummary
-        {
-            public string contractSummaryId { get; set; }
-            public bool readContractSummary { get; set; }
-        }
 
         public class PortingSubscriber
         {
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public Subscriber additionalSubscriber { get; set; }
+            public Subscriber AdditionalSubscriber { get; set; }
 
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public Subscriber alternativeSubscriber { get; set; }
+            public Subscriber AlternativeSubscriber { get; set; }
         }
 
         public class Subscriber
         {
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public Name name { get; set; }
+            public Name Name { get; set; }
+
             [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
-            public PostalAddress address { get; set; }
+            public Address Address { get; set; }
         }
 
         public class Agreements
         {
-            public bool readAgb { get; set; }
-            public ContractSummary contractSummary { get; set; }
+            public bool ReadAgb { get; set; }
+            public ContractSummary ContractSummary { get; set; }
         }
 
 
         public class Order
         {
-            public Cable cable { get; set; }
-            public Agreements agreements { get; set; }
+            public Cable Cable { get; set; }
+
+            public Agreements Agreements { get; set; }
         }
 
         public class Root
         {
-            public Order order { get; set; }
+            public Order Order { get; set; }
         }
 
         public class MarketingPermissions
         {
-            public int version { get; set; }
-            public List<string> granted { get; set; }
+            public int Version { get; set; }
+
+            public List<string> Granted { get; set; }
         }
     }
 
 
-    public class Cable
+    public class Document
     {
-        public string filename { get; set; }
-        public string data { get; set; }
+        public string Filename { get; set; }
+
+        public string Data { get; set; }
     }
 
     public class OrderDocumentsBase
     {
-        public OrderDocuments orderDocuments { get; set; }
-        public class OrderDocuments
-        {
-            public List<Cable> cable { get; set; }
-        }
+        public OrderDocuments OrderDocuments { get; set; }
+    }
+
+    public class OrderDocuments
+    {
+        public List<Document> Cable { get; set; }
     }
 }
 

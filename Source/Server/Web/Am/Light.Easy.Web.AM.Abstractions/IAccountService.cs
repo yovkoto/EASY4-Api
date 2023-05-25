@@ -46,5 +46,12 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountEposDTO> PatchEpos(AccountEposDTO epos);
         Task<AccountEposDTO> PutEpos(AccountEposDTO epos);
 
+        Task<IEnumerable<AccountDTO>> GetChildren(string id);
+
+        Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
+
+        Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId);
+
+        Task<bool> Exists(string accountId, string controllerId);
     }
 }

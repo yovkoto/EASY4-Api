@@ -192,6 +192,9 @@
 
         void ApplyCableTv(ref CsProcess process)
         {
+            // 2023-05-17 sm + fk -> disabled because of https://lightds.atlassian.net/jira/software/projects/EO/boards/31?selectedIssue=EO-2676
+            return;
+
             foreach (var o in process.Orders)
             {
                 if (o.BrandId == BrandKeys.Cable)
@@ -693,6 +696,9 @@
                     });
                 }
 
+                if (csProduct.MinimumRuntime == null)
+                    throw new EasyException(ErrorCodes.Container.Osf.OsfMinRunitimeMissingInPCAT);
+
                 await csHardware.ApplyPcat(indexProduct, csOrder, product.Hardware[0], this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
             }
             else
@@ -829,7 +835,6 @@
                         || order.ActivationType == EActivationType.partnerCardPortation
                         || order.ActivationType == EActivationType.multiSimBooking)
                         this.ApplyFee(container.GetContainerType(), order, csOrder, csProduct.Key, m);
-                    //if (csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.newActivationRelatedCases || csEXistingCustomerLogicalType == EEasy3LogicalBusinessCasesForCS.partnerCardRelatedCases)
                 }
                 else if (m.ContractSummaryType == EOsfContractSummaryType.Discount
                     || m.ContractSummaryType == EOsfContractSummaryType.DiscountAsOption

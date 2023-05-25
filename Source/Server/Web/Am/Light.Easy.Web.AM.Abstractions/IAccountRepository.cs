@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.DataAccess.Abstractions;
+﻿using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.DataAccess.Abstractions;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
@@ -19,5 +20,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountFilterResponse> Filter(IPrincipal principal, AccountFilterCriteria model);
 
         Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
+
+        Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
     }
 }

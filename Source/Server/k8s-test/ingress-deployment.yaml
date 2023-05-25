@@ -22,7 +22,7 @@ data:
   ssl-session-tickets: "false"
   ssl-stapling: "true"
   enable-ocsp: "true"
-  add-headers: "easy4/custom-headers"
+  add-headers: "easy4/custom-headers"   
   http-snippets: |
     ssl_stapling on;
     ssl_stapling_verify on;
@@ -52,6 +52,93 @@ spec:
   kind: Ingress
   metadata:
     annotations:
+      nginx.ingress.kubernetes.io/server-snippet: |
+        if ($scheme = http) {
+          return 496;
+        }
+
+        error_page 496 = @http_connection_close;
+
+        location @http_connection_close {
+          add_header Connection close;
+          return 403;
+        }
+
+        set $allowed "false";
+        set $allowed_ip 0;
+
+        if ($host = easy4-sso.tradelight.net) {
+          set $allowed "true";
+        }
+
+        if ($host = easy4-io.tradelight.net) {
+          set $allowed "true";
+        }
+
+        if ($host = base.tradelight.net) {
+          set $allowed "true";
+        }
+        
+        
+        if ($remote_addr = 127.0.0.1) { # localhost
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 83.169.48.67) { # Int proxy
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 94.236.138.175) { # Vladi Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 78.90.78.7) { # Kyci Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 37.201.152.83) { # Tilman Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 87.79.209.211) { # Maximilian Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 37.201.154.248) { # Asma Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 89.1.217.3) { # Fredrik Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr ~* "^95\.223\.") { # Aymen Home*
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 78.34.224.71) { # StefanP Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 89.25.63.203) { # Office Bibeto Razsad
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 78.94.231.177) { # Office DE
+          set $allowed_ip 1;
+        }
+        if ($remote_addr ~* "^10\.244\.") { # Pods CIDR
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 139.7.0.185) { # ligers that we need allow for callback contract summary pdf
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 139.7.147.93) { # Its the PROD (maybe Test also) ligers that we need allow for callback contract summary pdf
+          set $allowed_ip 1;
+        }
+        
+        if ($allowed_ip = 1) {
+          set $allowed "true";
+        }
+
+        if ($allowed != "true") {
+          return 403;
+        }
       nginx.ingress.kubernetes.io/rewrite-target: /
       kubernetes.io/ingress.class: "nginx"
     name: load
@@ -201,6 +288,17 @@ spec:
                 port:
                   name: web
 
+      - host: easy4-io.tradelight.net
+        http:
+          paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: easy4-io
+                port:
+                  name: web
+
       - host: easy4-sign.tradelight.net
         http:
           paths:
@@ -238,6 +336,7 @@ spec:
             - base.tradelight.net
             - easy4-ui.tradelight.net
             - easy4-am.tradelight.net
+            - easy4-io.tradelight.net
             - easy4-sign.tradelight.net
             # - easy4-maps.tradelight.net
             # - easy4-tivano.tradelight.net

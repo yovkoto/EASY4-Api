@@ -8,6 +8,11 @@
         Ok = 0,
         Warning = 1,
         Error = 2,
+        Info = 4,
+        /// <summary>
+        /// will be set if the text contains a json object
+        /// </summary>
+        Json = 8
     }
 
     public enum EMonitoringType
@@ -33,7 +38,9 @@
 
         [MaxLength(127)]
         public string Code { get; set; }
+
         public string Text { get; set; }
+
         public DateTime? Created { get; set; }
     }
 }

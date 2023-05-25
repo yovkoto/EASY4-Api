@@ -275,5 +275,12 @@
             },
             null, null);
         }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> Test(string id)
+        {
+            return Ok(await this.accountService.GetStructure(id));
+        }
     }
 }

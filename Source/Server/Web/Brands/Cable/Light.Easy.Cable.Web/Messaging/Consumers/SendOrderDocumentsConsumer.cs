@@ -23,11 +23,15 @@
     public class SendOrderDocumentsConsumer : IConsumer<ISendOrderDocumentsRequest>
     {
         private readonly IMessageDataRepository messageDataRepository;
+
         private readonly ICableService cableService;
+
         private readonly IBus bus;
+
         private readonly ILogger logger;
 
         private readonly IBookingService bookingService;
+
         public SendOrderDocumentsConsumer(IMessageDataRepository messageDataRepository,
             ICableService cableService,
             IBus bus, ILogger<SendOrderDocumentsConsumer> logger,
@@ -44,18 +48,17 @@
         {
             var contextPrincipal = EasyPrincipal.FromToken(context.Message.Context.Data.Authorization);
 
+            /*
             try
             {
-                //old logic
-                //var orderBase = new OrderBase()
-                //{
-                //    order = JsonConvert.DeserializeObject<OrderBase.Order>((context.Message.Context.model).Orders[0].SupportData.ToString())
-                //};
-
                 var orderBase = KabelOrderHelper.PrepareOrderRawFromProcessDTO(context.Message.Context.model, contextPrincipal);
+
                 var availabilityResponse = KabelOrderHelper.CheckAvailabilityPut(context.Message.Context.model, this.cableService, context.Message.Context);
+
                 KabelOrderHelper.PrepareOrderSelectionPortfolio(orderBase, context.Message.Context.model, availabilityResponse);
+
                 KabelOrderHelper.ApplyDeliveryInfo(orderBase, context.Message.Context.model);
+
                 KabelOrderHelper.ApplyConsents(orderBase, context.Message.Context.model);
 
                 var test = JsonConvert.SerializeObject(orderBase);
@@ -76,23 +79,31 @@
                 }
 
                 var req = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
+
                 List<SendOrderDocumentsResponseItem> sendBack = new List<SendOrderDocumentsResponseItem>();
 
-                var addressIdOrderBase = orderBase.order.cable?.Private?.customer?.addressId;
+                var addressIdOrderBase = orderBase.order.Cable?.Private?.Customer?.AddressId;
 
                 var contextModel = context.Message.Context.Unwrap().Model;
+
                 ProcessDTO process = contextModel as ProcessDTO;
+
                 process.Id = context.Message.CorrelationId;
+
                 this.ValidateProcess(process, contextPrincipal);
+
                 process = await this.bookingService.Auto(process);
+
                 OrderDTO currentOrder = process.Orders[0];
+
                 var fileNames = string.Empty;
 
-                foreach (var file in req.orderDocuments.cable)
+                foreach (var file in req.OrderDocuments.Cable)
                 {
-                    byte[] bytes = Convert.FromBase64String(file.data);
-                    string fileName = $"{context.Message.Context.Id}_{file.filename}";
+                    byte[] bytes = Convert.FromBase64String(file.Data);
+                    string fileName = $"{context.Message.Context.Id}_{file.Filename}";
                     fileNames += fileName;
+
                     await bus.Publish<IBlobFileUploadRequest>(new
                     {
                         ContainerName = BlobContainers.Contracts,
@@ -106,6 +117,7 @@
                         Pdf = await this.messageDataRepository.PutBytes(bytes),
                         FileName = $"{fileName}"
                     };
+
                     sendBack.Add(sendOrderDocuments);
 
                     currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
@@ -115,29 +127,26 @@
                         {
                             Name = sendOrderDocuments.FileName,
                             Type = EDocumentType.contract | EDocumentType.contractsummary,
-                            Content = file.data,
+                            Content = file.Data,
                             ContentType = "application/pdf"
                         },
                         username = contextPrincipal.Username
                     });
                 }
 
-                //take info for logs only from original request-Support Data- not from previos saga instanse info
-                await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
-                    contextPrincipal, ERequestState.done, EJournalType.bookingPrint,
-                    $"ActivationType:{currentOrder.ActivationType}" +
-                    $"/FileNames:{fileNames}" +
-                    $"/AddressId:{addressIdOrderBase ?? string.Empty}");
                 await context.RespondAsync<ISendOrderDocumentsResponse>(new { Items = sendBack, context.Message.CorrelationId });
             }
             catch (Exception ex)
             {
                 this.logger.LogError($"Problem with init Order:{context.Message.CorrelationId}{ex.Message}/{ex}");
+
                 await this.cableService.PublishJournalAsync(context.Message.CorrelationId,
                    contextPrincipal, ERequestState.failed, EJournalType.exception,
                        $"error{context.Message.CorrelationId}{ex.Message}/{ex}");
+
                 throw;
             }
+            */
         }
 
         private void ValidateProcess(ProcessDTO process,

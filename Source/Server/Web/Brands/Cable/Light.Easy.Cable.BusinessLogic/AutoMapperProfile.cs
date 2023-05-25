@@ -12,6 +12,8 @@
         public AutoMapperProfile()
         {
             this.CreateMap<Address, AddressResponse>();
+
+            this.CreateMap<Easy.Domain.Shared.Models.Address, Light.Easy.Cable.Domain.Model.Address>();
         }
     }
 }

@@ -39,7 +39,7 @@
             {
                 return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
             }
-            return Ok(res.portfolio.cable);
+            return Ok(res.Portfolio.Cable);
         }
 
         [HttpGet("[action]")] ///legacy/serviceaddresses/{processIdGuid}
@@ -93,6 +93,7 @@
             return await EasyWrapper<LegacyResult>.RunAutoAsync<LegacyResult, OperationContext>(async () =>
             {
                 var data = await this.GetBodyAsync();
+
                 OperationContext oc = OperationContext.CreateInstanceFromHttp(HttpContext, c =>
                 {
                     c.Model = new AvailabilityPutRequest(addressId)
@@ -109,26 +110,11 @@
         [HttpPost("[action]")] ///legacy/marketability
         public async Task<IActionResult> Marketability(OperationContextTyped<MarketabilityRequestContext> context)
         {
-            //var res = this.cableService.GetMarketability(new OperationContext()
-            //{
-            //    Model = model
-            //});
-
-            //if (res == null)
-            //{
-            //    return BadRequest(); 
-            //}
-            //if (res.Error?.ApiError != null)
-            //{
-            //    return StatusCode((int)res.Error.HttpStatus, res.Error.ApiError);
-            //}
-            //return Ok(res);
-
             return await EasyWrapper<MarketablityResponseRaw>.RunAutoAsync<MarketablityResponseRaw, object>(async () =>
             {
                 return await (this.cableService).GetMarketability(context.Unwrap(HttpContext));
             },
-           null, null);
+            null, null);
         }
 
         [HttpPost("[action]")]
@@ -138,7 +124,7 @@
             {
                 return await (this.cableService).GetOrderState(context.Unwrap(HttpContext));
             },
-           null, null);
+            null, null);
         }
     }
 }

@@ -7,7 +7,9 @@
         public static class SalutationDe
         {
             public static string Mr = "Herr";
+
             public static string Mrs = "Frau";
+
             public static string Firma = "Firma";
         }
 
@@ -21,11 +23,6 @@
         public static class Units
         {
             public static string CurrencyUnit => "€";
-        }
-
-        public static class Format
-        {
-            public static string DateISO => "yyyy-MM-dd";
         }
 
         public static class Security
@@ -63,6 +60,12 @@
                 public static string EntityNotFound = "0x0000006-404";
 
                 public static string InvalidUsername = "0x0000007-500";
+                public static string NotImplemented = "0x0000008-400";
+            }
+
+            public static class User
+            {
+                public static string InvalidFile = "17x0000008-400";
             }
 
             public static class Brand
@@ -112,6 +115,7 @@
                     public static string OsfConditionalMapMissingSource = "7x0600028-500";
 
                     public static string OsfSourceNotFoundInPCAT = "7x0600029-500";
+                    public static string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
                 }
 
                 public static class Tivano
@@ -130,6 +134,10 @@
                     ///in the old easy3 system is -> "Ex100010";
                     /// </summary>
                     public static string ServiceAddressProductMissing = "7x0400004-400";
+
+                    public static string UnitySalesIdMissingOrWrong = "7x0400005-500";
+
+                    public static string CacheError = "7x0400006-500";
                 }
 
                 public static class Otelo
@@ -137,6 +145,7 @@
                     public static string OteloInvalidMarket = "7x0300001-400";
                     public static string OteloInvalidIdentDate = "7x0300002-400";
                     public static string OteloValidateAddressFailed = "7x0300003-400";
+                    public static string OteloAddressBlacklisted = "7x0300004-400";
                 }
 
                 public static class Epm
@@ -193,6 +202,12 @@
                     public static string UserSubstitutionNotFound = "7x0900035-404";
                     public static string EVAlogMailFailed = "7x0900036-500";
                     public static string AccountDetailsNotFound = "7x0900037-404";
+                    public static string AccessTokenNotProvidedInRequest = "7x0900038-400";
+                    public static string AccessTokenIsNotValid = "7x0900039-400";
+                    public static string ApplicationTypeNotFound = "7x0900040-404";
+                    public static string FilterValueNotFound = "7x0900041-404";
+                    public static string UserDoesNotMatchIp = "7x0900042-400";
+                    public static string AppTypeDoesNotMatchIp = "7x0900043-400";
                 }
             }
 
@@ -254,6 +269,13 @@
                 public static string VoidNotProvided = "8x0000004-404";
             }
 
+            public static class Mongo
+            {
+                public static string ServerUnavailable = "10x0000001-500";
+                public static string CollectionNotFound = "10x0000002-404";
+                public static string EntityNotFound = "10x0000003-404";
+            }
+
         }
 
         public static class Properties
@@ -265,6 +287,10 @@
             public const string Password = "password";
 
             public const string Void = "void";
+
+            public const string User = "user";
+
+            public const string No = "no";
         }
 
         public static class BrandKeys
@@ -287,6 +313,11 @@
                     };
                 }
             }
+        }
+
+        public static class Brands
+        {
+            public const string UnityMediaKey = "UME";
         }
 
         public static class BlobContainers
@@ -338,6 +369,8 @@
             public static string ApplicationPdf = "application/pdf";
 
             public static string ApplicationXML = "application/xml";
+
+            public static string ApplicationCsv = "application/csv";
         }
 
         public static class HttpHeaders
@@ -388,6 +421,7 @@
         public static class ApplicationTypes
         {
             public static string ContractManager = "ContractManager";
+
             public static Dictionary<string, string> Keys = new Dictionary<string, string>
             {
                 { ContractManager, "cm" },

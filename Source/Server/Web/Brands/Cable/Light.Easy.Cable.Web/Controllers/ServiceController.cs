@@ -22,7 +22,7 @@
         {
             return await EasyWrapper<ApiPortfolio>.RunAuto<ApiPortfolio, object>(() =>
             {
-                return this.brandCache.Data.Portfolio;
+                return this.brandCache.Data.ApiPortfolio;
             },
             null, null);
         }

@@ -17,25 +17,44 @@
     using MassTransit;
     using Light.Easy.Domain.Messaging.Services;
     using Newtonsoft.Json;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Cable.BusinessLogic.Profiles;
+    using Microsoft.Extensions.Logging;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using MassTransit.MessageData;
+    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Common;
+    using System.Linq;
+    using Light.Easy.Domain.Common.Extensions;
 
     public class CableBrandService : ICableService
     {
         readonly IBrandApiService brandApiService;
         readonly IStoreWebService storeWebService;
+        readonly IBookingService bookingService;
         private readonly IBus bus;
         readonly ICache cache;
+        readonly ILogger<CableBrandService> logger;
         private readonly JournalBusService journalService;
+        private readonly CableCache brandCache;
 
         public CableBrandService(IBrandApiService brandApiService,
             IStoreWebService storeWebService,
             IBus bus,
-            ICache cache)
+            IBookingService bookingService,
+            ICache cache,
+            ILogger<CableBrandService> logger)
         {
             this.brandApiService = brandApiService;
             this.storeWebService = storeWebService;
+            this.bookingService = bookingService;
             this.bus = bus;
             this.cache = cache;
+            this.logger = logger;
             this.journalService = new JournalBusService(this.bus);
+            this.brandCache = new CableCache(this.brandApiService, this.cache);
         }
 
         public async Task<BrandDTO> GetPortfolioAsync(OperationContext context)
@@ -71,6 +90,7 @@
         public LegacyResult PutAvailability(OperationContext context)
         {
             var prod = this.brandApiService.Run<LegacyResponse, LegacyResult>(this.PrepareRequest(context.Model as AvailabilityPutRequest));
+
             return prod.Data;
         }
 
@@ -81,16 +101,18 @@
             return adr.Data;
         }
 
-        public OrderResponse GetOrdersId(OperationContext context)
+        public IApiResponse<OrderResponse> CreateOrder(OperationContext context)
         {
             var orders = this.brandApiService.Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderRequest(context)));
-            return orders.Data;
+
+            return orders;
         }
 
         public IApiResponse<OrderResponse> GetDocuments(OperationContext context)
         {
             var documents = this.brandApiService
                 .Run<OrderResponseModel, OrderResponse>(this.PrepareRequest(new OrderDocumentsRequest(context)));
+
             return documents;
         }
 
@@ -119,6 +141,7 @@
         }
 
         public Task<ProcessDTO> GetCustomerAsync(OperationContext context) => throw new NotSupportedException(); // We dont have get customer for cable
+
         public Task PublishJournalAsync(Guid contextId,
           EasyPrincipal principal,
           ERequestState status,
@@ -154,6 +177,202 @@
             var state = this.brandApiService.Run<OrderStateResponse, OrderStateResponseRaw>(this.PrepareRequest(new OrderStateRequest(context)));
      
             return await Task.FromResult(state.Data);
+        }
+
+        public async Task<OrderDTO> InitiateAsync(OperationContext context)
+        {
+            ProcessDTO process = context.Model as ProcessDTO;
+
+            OrderDTO result = new OrderDTO()
+            {
+                Id = process.Current.Id
+            };
+
+            this.ValidateProcess(process, context.Principal);
+
+            process = await this.bookingService.Auto(process);
+
+            try
+            {
+                var order = this.PrepareOrder(process, context.Principal);
+
+                var ctxOrederBase = new OperationContext()
+                {
+                    ParentId = context.Id,
+                    Model = order,
+                    Principal = context.Principal,
+                    Id = System.Guid.NewGuid()
+                };
+
+                var res = this.GetDocuments(ctxOrederBase);
+
+                if (!res.Ok)
+                {
+                    throw new Exception($"{res.Error.Detail.Text};{res.Error.Status}");
+                }
+
+                var response = JsonConvert.DeserializeObject<OrderDocumentsBase>(res.Result.Raw);
+
+                await this.SaveDocuments(result, context.Principal, response.OrderDocuments);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
+
+                await this.PublishJournalAsync(context.Id,
+                    context.Principal,
+                    ERequestState.failed,
+                    EJournalType.exception,
+                    $"error{context.Id}{ex.Message}/{ex}");
+
+                throw ex;
+            }
+
+            return result;
+        }
+
+        public async Task<ContractDTO> ConfirmAsync(OperationContext context)
+        {
+            ProcessDTO process = context.Model as ProcessDTO;
+
+            ContractDTO result = new ContractDTO();
+
+            this.ValidateProcess(process, context.Principal);
+
+            process = await this.bookingService.Auto(process);
+
+            try
+            {
+                var order = this.PrepareOrder(process, context.Principal);
+
+                CableOrderHelper.AppllyContractSummary(order, process);
+
+                var ctx = new OperationContext()
+                {
+                    ParentId = context.Id,
+                    Model = order,
+                    Principal = context.Principal,
+                    Id = System.Guid.NewGuid()
+                };
+
+                var res = this.CreateOrder(ctx);
+
+                if (res.Ok)
+                {
+                    if (!String.IsNullOrEmpty(res.Data.orders.cable.id))
+                    {
+                        result = await this.bookingService.AddContractToOrderAsync(process.Current, (c) =>
+                        {
+                            c.ContractId = res.Data.orders.cable.id;
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError($"Problem with init Order:{context.Id}{ex.Message}/{ex}");
+
+                await this.PublishJournalAsync(context.Id,
+                    context.Principal,
+                    ERequestState.failed,
+                    EJournalType.exception,
+                    $"error{context.Id}{ex.Message}/{ex}");
+
+                throw ex;
+            }
+
+            return result;
+        }
+
+        OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
+        {
+            var orderBase = CableOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
+
+            this.ApplyUnity(process, orderBase, principal);
+
+            var availabilityResponse = CableOrderHelper.SyncAvailability(process, this, this.brandCache.Data.ApiPortfolio);
+
+            CableOrderHelper.PrepareOrderSelectionPortfolio(orderBase, process, availabilityResponse, this.brandCache.Data.ApiPortfolio);
+
+            CableOrderHelper.ApplyDeliveryInfo(orderBase, process);
+
+            CableOrderHelper.ApplyConsents(orderBase, process);
+
+            return orderBase;
+        }
+
+        void ApplyUnity(ProcessDTO process, OrderBase orderBase, EasyPrincipal principal)
+        {
+            var j = process.Current.ProductList
+                .Join(this.brandCache.Data.ApiPortfolio.Portfolio.Cable, p => p, a => a.productCode, (p, a) => new { P = p, A = a })
+                .Where(x => x.A.businessUnitId == Easy.Domain.Common.Constants.Brands.UnityMediaKey)
+                .Count();
+
+            if (j > 0)
+            {
+                if (principal.UnitySalesId.IsNumeric())
+                {
+                    throw new EasyException(ErrorCodes.Container.Cable.UnitySalesIdMissingOrWrong);
+                }
+
+                orderBase.order.Cable.vendorIdentification.SalesId = int.Parse(principal.UnitySalesId);
+            }
+        }
+
+        async Task SaveDocuments(OrderDTO target,
+            EasyPrincipal principal,
+            OrderDocuments documents)
+        {
+            if (target.Documents == null)
+                target.Documents = new System.Collections.Generic.List<DocumentDTO>();
+
+            foreach (var file in documents.Cable)
+            {
+                string fileName = $"{DateTime.Now.ToString(Defaults.UniqueDateTime)}_{file.Filename}";
+
+                await bus.Publish<IBlobFileUploadRequest>(new
+                {
+                    ContainerName = BlobContainers.Contracts,
+                    BlobName = fileName,
+                    ContentType = "application/pdf",
+                    Data = Convert.FromBase64String(file.Data)
+                });
+
+                await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
+                {
+                    orderId = target.Id,
+                    document = new Easy.Domain.Shared.Models.Document
+                    {
+                        Name = file.Filename,
+                        Type = EDocumentType.contract | EDocumentType.contractsummary,
+                        Content = file.Data,
+                        ContentType = "application/pdf"
+                    },
+                    username = principal.Username
+                });
+
+                target.Documents.Add(new DocumentDTO()
+                {
+                    Name = file.Filename,
+                    Content = file.Data
+                });
+            }
+        }
+
+        private void ValidateProcess(ProcessDTO process,
+            EasyPrincipal user)
+        {
+            process.Created = DateTime.Now;
+            process.Creator = user.Identity.Name;
+
+            if (process.Orders != null)
+            {
+                process.Orders.ForEach(x =>
+                {
+                    x.Created = DateTime.Now;
+                    x.Creator = user.Identity.Name;
+                });
+            }
         }
     }
 }

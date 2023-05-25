@@ -7,6 +7,7 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.BusinessLogic;
+    using Light.Easy.Domain.Common.Utils.Mongo;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
@@ -65,7 +66,8 @@
                 .AddScoped<IOrderProductRepository, OrderProductRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
-                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>();
+                .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
+                .AddSingleton<IMongoService, MongoService>();
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

@@ -158,14 +158,14 @@
                     },
                     Delivery = new OrderDelivery()
                     {
-                        deliveryDate = new System.DateTime(2021, 2, 21),
-                        person = new Person()
+                        DeliveryDate = new System.DateTime(2021, 2, 21),
+                        Person = new Person()
                         {
                             Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
                             Firstname = "Jon",
                             Surname = "Bon Jovi"
                         },
-                        address = new Address()
+                        Address = new Address()
                         {
                             Zip = "38448",
                             City = "Wolfsburg",

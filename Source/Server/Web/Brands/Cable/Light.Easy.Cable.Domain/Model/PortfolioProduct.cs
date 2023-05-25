@@ -3,6 +3,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Utils;
     using Newtonsoft.Json;
 
     public class PortfolioProduct

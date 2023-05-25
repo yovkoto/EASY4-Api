@@ -29,7 +29,8 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Test() {
+        public async Task<IActionResult> Test()
+        {
             await ((OteloBrandService)this.brandService).Test(null);
 
             return Ok();

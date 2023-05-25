@@ -20,7 +20,23 @@
 
         public CustomerDTO Customer { get; set; }
 
+        /// <summary>
+        /// needed to differentiate which order is being processed in the current scope, in case of multiple orders delivered
+        /// </summary>
+        public Guid? ProcessOrder { get; set; }
+
         public bool IsCrossSelling { get; set; }
+
+        public OrderDTO Current
+        {
+            get
+            {
+                if (this.ProcessOrder.HasValue)
+                    return this.Orders.Where(x => x.Id == this.ProcessOrder.Value).FirstOrDefault();
+
+                return null;
+            }
+        }
 
         public CustomerLogin GetLogin() => new CustomerLogin()
         {
