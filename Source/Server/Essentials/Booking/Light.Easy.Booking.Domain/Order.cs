@@ -37,6 +37,8 @@
 
         public virtual ICollection<OrderConfig> Configs { get; set; }
 
+        public virtual ICollection<OrderArticle> Articles { get; set; }
+
         public virtual ICollection<Document> Documents { get; set; }
 
         public EActivationType ActivationType
