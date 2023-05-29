@@ -62,5 +62,9 @@
 
         // maybe we will have 
         public Task<BrandDTO> GetPortfolioAsync(OperationContext context) => throw new NotImplementedException();
+
+        Task<OrderDTO> IBrandContainerService.InitiateAsync(OperationContext context) => throw new NotImplementedException();
+
+        public Task<ContractDTO> ConfirmAsync(OperationContext context) => throw new NotImplementedException();
     }
 }

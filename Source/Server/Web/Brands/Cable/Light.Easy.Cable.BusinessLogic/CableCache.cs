@@ -48,7 +48,7 @@
         {
             this._data = await this.cache.GetObjectAsync<CableBrandCacheDTO>(this.Key);
 
-            if (this._data == null)
+            if (this._data == null || this._data.ApiPortfolio == null)
             {
                 await this.Load();
             }

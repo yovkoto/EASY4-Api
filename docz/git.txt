@@ -387,6 +387,9 @@ k get configmaps
 k get configmap/easy4-sso-config -o yaml > D:\prj\vf\easy3\sso.yaml\easy4-sso-config-prod.yaml
 
 
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# delete all instances
+k delete po -lapp=easy4-sso --grace-period=0 --force
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k exec -it easy4-gateway-0 -- bash
@@ -425,3 +428,17 @@ k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh" deleted
 PS C:\Users\krastanp> k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5" deleted
+
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#edit directly
+
+k exec -it easy4-sso-0 -- bash
+
+apt update
+
+[17:44] Krastan Petrov
+
+apt install nano

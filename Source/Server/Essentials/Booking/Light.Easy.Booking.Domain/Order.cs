@@ -35,6 +35,8 @@
 
         public virtual ICollection<Step> Steps { get; set; }
 
+        public virtual ICollection<OrderConfig> Configs { get; set; }
+
         public virtual ICollection<Document> Documents { get; set; }
 
         public EActivationType ActivationType
