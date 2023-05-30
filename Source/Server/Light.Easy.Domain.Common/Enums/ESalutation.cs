@@ -4,6 +4,7 @@
     {
         undefined = 0,
         male = 1,
-        female = 2
+        female = 2,
+        firma = 3
     }
 }
