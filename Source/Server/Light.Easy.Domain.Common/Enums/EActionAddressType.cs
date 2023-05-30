@@ -5,6 +5,7 @@
         undefined = 0,
         sameAddress = 1,
         differentAddress = 2,
-        pickUp = 3
+        pickUp = 3,
+        businessAddress = 4
     }
 }
