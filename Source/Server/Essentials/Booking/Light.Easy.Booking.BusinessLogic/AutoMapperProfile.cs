@@ -87,10 +87,10 @@
                 .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
                 .ForMember(t => t.Id, s => s.Ignore());
 
-            this.CreateMap<MnpDTO, Mnp>()
+            this.CreateMap<OrderConfigDTO, OrderConfig>()
                 .AfterMap((s, d) =>
                 {
-                    if (s.DifferentCustomer)
+                    if (s.DifferentCustomer == true)
                     {
                         d.Firstname = s.Customer.Firstname;
                         d.Surname = s.Customer.Surname;

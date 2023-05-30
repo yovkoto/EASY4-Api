@@ -23,7 +23,7 @@
 
         public int BusinessCaseId { get; set; }
 
-        public virtual Mnp Mnp { get; set; }
+        //public virtual Mnp Mnp { get; set; }
 
         public virtual InstallationSite InstallationSite { get; set; }
 
