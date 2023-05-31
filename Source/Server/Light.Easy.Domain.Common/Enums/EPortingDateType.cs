@@ -5,8 +5,8 @@
         undefined, AS_SOON_AS_POSSIBLE, CONTRACT_END
     }
 
-    public enum EPortingNumberAmount
-    { 
+    public enum EPortingNumberType
+    {
         undefined, single, multiple, later, portWithNewProvider
     }
 

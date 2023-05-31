@@ -53,8 +53,6 @@
 
         public List<string> ServicesRemoveList { get; set; }
 
-        public OrderConfigDTO Config { get; set; }
-
         public ECreditDebitType CreditDebitType { get; set; }
 
         public DateTime ActivationDate { get; set; }
@@ -76,7 +74,7 @@
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
-        public MnpDTO Mnp { get; set; }
+        public OrderConfigDTO Config { get; set; }
 
         public List<DocumentDTO> Documents { get; set; }
 

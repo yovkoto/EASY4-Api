@@ -465,12 +465,12 @@
             elementsForBooking.Remove("rufnummernmitnahme-f");
             var order = proc.Orders[0];
 
-            if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.single)
+            if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.single)
             {
                 if (!elementsForBooking.Contains("rufnummernmitnahme-1"))
                     elementsForBooking.Add("rufnummernmitnahme-1");
             }
-            else if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.multiple)
+            else if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.multiple)
             {
                 if (!elementsForBooking.Contains("rufnummernmitnahme-x"))
                     elementsForBooking.Add("rufnummernmitnahme-x");
@@ -481,7 +481,7 @@
                     elementsForBooking.Add("rufnummernmitnahme-f");
             }
 
-            if ((proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later || (proc.Orders[0].Mnp.Provider == "DEU.VFDE" || proc.Orders[0].Mnp.Provider == "DEU.DTAG")) && unityProduct)
+            if ((proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later || (proc.Orders[0].Config.Provider == "DEU.VFDE" || proc.Orders[0].Config.Provider == "DEU.DTAG")) && unityProduct)
             {
                 selection.NumberPorting = new NumberPorting()
                 {
@@ -503,9 +503,9 @@
                         cancelCarrierContract = true,
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ((ECablePortationType)order.Mnp.PortingType).ToString(),
+                            endTerm = ((ECablePortationType)order.Config.PortingType).ToString(),
 
-                            endDate = ((int)order.Mnp.PortingType) == ((int)ECablePortationType.EndDate) ? order.Mnp.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
+                            endDate = ((int)order.Config.PortingType) == ((int)ECablePortationType.EndDate) ? order.Config.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
                         },
                         carrierIdentification = new CarrierIdentification()
                     }
@@ -520,11 +520,11 @@
                     }
                 };
 
-                if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+                if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later)
                 {
                     selection.NumberPorting.HandDataInLater = new HandDataInLater()
                     {
-                        carrier = proc.Orders[0].Mnp.Provider
+                        carrier = proc.Orders[0].Config.Provider
                     };
 
                     selection.NumberPorting.CancelContractWithoutPorting = new CancelContractWithoutPorting()
@@ -532,8 +532,8 @@
                         carrierIdentification = new CarrierIdentification() { },
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ((ECablePortationType)order.Mnp.PortingType).ToString(),
-                            endDate = ((int)order.Mnp.PortingType) == ((int)ECablePortationType.EndDate) ? order.Mnp.PortingType.ToString(Defaults.DefaultDateFormatIso) : null
+                            endTerm = ((ECablePortationType)order.Config.PortingType).ToString(),
+                            endDate = ((int)order.Config.PortingType) == ((int)ECablePortationType.EndDate) ? order.Config.PortingType.ToString(Defaults.DefaultDateFormatIso) : null
                         }
                     };
                 }
@@ -551,11 +551,11 @@
                     }
                 }
 
-                if (proc.Orders[0].Mnp.Provider == "DEU.VFDE")
+                if (proc.Orders[0].Config.Provider == "DEU.VFDE")
                 {
                     var cid = new CarrierIdentificationData()
                     {
-                        carrierCustomerId = proc.Orders[0].Mnp.CustomerNumber,
+                        carrierCustomerId = proc.Orders[0].Config.CustomerId,
                         identificationPhoneNumber = new PhoneNumber()
                         {
                             areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
@@ -563,7 +563,7 @@
                         }
                     };
 
-                    if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+                    if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later)
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.vodafone = cid;
                     else
                     {
@@ -580,7 +580,7 @@
                 {
                     var cid = new CarrierIdentificationData()
                     {
-                        carrier = proc.Orders[0].Mnp.Provider,
+                        carrier = proc.Orders[0].Config.Provider,
                         identificationPhoneNumber = new PhoneNumber()
                         {
                             areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
@@ -588,7 +588,7 @@
                         }
                     };
 
-                    if (proc.Orders[0].Mnp.PortingAmount == EPortingNumberAmount.later)
+                    if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later)
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.other = cid;
                     else
                     {
@@ -610,11 +610,11 @@
                         {
                             Name = new Name()
                             {
-                                Salutation = proc.Orders[0].Mnp.AccessOwner.Person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                FirstName = proc.Orders[0].Mnp.AccessOwner.Person.Firstname,
-                                LastName = proc.Orders[0].Mnp.AccessOwner.Person.Surname
+                                Salutation = proc.Orders[0].Config.AccessOwner.Person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                FirstName = proc.Orders[0].Config.AccessOwner.Person.Firstname,
+                                LastName = proc.Orders[0].Config.AccessOwner.Person.Surname
                             },
-                            Address = Domain.Model.Address.FromBase(proc.Orders[0].Mnp.AccessOwner.Address)
+                            Address = Domain.Model.Address.FromBase(proc.Orders[0].Config.AccessOwner.Address)
                             //new PostalAddress()
                             //{
                             //    zipcode = proc.Orders[0].Mnp.AccessOwner.Address.Zip,

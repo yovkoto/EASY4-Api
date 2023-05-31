@@ -73,7 +73,7 @@
             Type = Light.Easy.Domain.Common.Enums.ECustomerLoginType.password
         };
 
-        public static MnpDTO BelatedMnp => new MnpDTO() { 
+        public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
             Customer = new CustomerDTO() { 
                 Firstname = "CNE",
                 Surname = "Vodafone",
@@ -292,17 +292,14 @@
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            Mnp = new MnpDTO()
+            Config = new OrderConfigDTO()
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
                 DifferentCustomer = false,
                 Customer = CustomerBntInt,
-                PortingType = Light.Easy.Domain.Common.Enums.EPortingDateType.AS_SOON_AS_POSSIBLE 
-            },
-            Config = new OrderConfigDTO()
-            {
-                Msisdn = "491775000488"
+                Msisdn = "491775000488",
+                PortingType = Light.Easy.Domain.Common.Enums.EPortationType.asap
             },
             Customer = CustomerBntInt,
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,

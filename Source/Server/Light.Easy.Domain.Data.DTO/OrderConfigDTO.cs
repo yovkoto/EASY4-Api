@@ -5,6 +5,7 @@ namespace Light.Easy.Domain.Data.DTO
 {
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Models.DTO.Booking;
+    using Newtonsoft.Json;
     using System;
 
     public class OrderConfigDTO : BaseEntity<Guid>
@@ -20,9 +21,17 @@ namespace Light.Easy.Domain.Data.DTO
         public Tel TequiredCallNumber { get; set; }
 
         public Guid OrderId { get; set; }
+
         public string Sim { get; set; }
 
         public int? TypeId { get; set; }
+
+        public int? PortingTypeId { get; set; }
+
+        /// <summary>
+        /// used for cabel - single, multiple, later 
+        /// </summary>
+        public int? PortingNumberTypeId { get; set; }
 
         public string CustomerId { get; set; }
 
@@ -30,9 +39,19 @@ namespace Light.Easy.Domain.Data.DTO
 
         public string Provider { get; set; }
 
+        public bool? PortingConsent { get; set; }
+
         public bool? DifferentCustomer { get; set; }
 
         public bool? BusinessCustomer { get; set; }
+
+        public string PortingNumber { get; set; }
+
+        public string Firstname { get; set; }
+
+        public string Surname { get; set; }
+
+        public DateTime? Birthday { get; set; }
 
         public int? SalutationId { get; set; }
 
@@ -43,5 +62,16 @@ namespace Light.Easy.Domain.Data.DTO
         public DateTime? ContractEndDate { get; set; }
 
         public DateTime? CancellationDate { get; set; }
+
+        /// <summary>
+        /// only for kabel dsl
+        /// </summary>
+        public OrderDelivery AccessOwner { get; set; }
+
+        [JsonIgnore]
+        public EPortationType PortingType { get { return (EPortationType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
+
+        [JsonIgnore]
+        public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
     }
 }

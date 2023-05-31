@@ -21,7 +21,7 @@
         private readonly IContractRepository contractRepository;
         private readonly ICustomerRepository customerRepository;
         private readonly IOptionRepository optionRepository;
-        private readonly IMnpRepository mnpRepository;
+        private readonly IOrderConfigRepository orderConfigRepository;
         private readonly IPaymentRepository paymentRepository;
         private readonly IMapper mapper;
         private readonly BookingDbContext bookingDbContext;
@@ -32,7 +32,7 @@
             IContractRepository contractRepository,
             ICustomerRepository customerRepository,
             IOptionRepository optionRepository,
-            IMnpRepository mnpRepository,
+            IOrderConfigRepository mnpRepository,
             IPaymentRepository paymentRepository, BookingDbContext bookingDbContext)
         {
             this.bookingReposiotry = bookingReposiotry;
@@ -40,7 +40,7 @@
             this.contractRepository = contractRepository;
             this.customerRepository = customerRepository;
             this.optionRepository = optionRepository;
-            this.mnpRepository = mnpRepository;
+            this.orderConfigRepository = mnpRepository;
             this.paymentRepository = paymentRepository;
 
             this.mapper = mapper;
@@ -87,21 +87,24 @@
                 //so when we try in the booking repository to add the process in the mnp table it breaks because there is already a record with such Id
                 // the bottom case breaks because we ask for the 0 order which MIGHT not be otelo mnp order , in our case it was vf actdefault
                 //and since easy does not allow multiple porting we can just search for the correct one
-                if (existing.Orders != null && existing.Orders.Count > 0 && process.Orders.Count > 0 && process.Orders[0].Mnp != null)
+
+                /* 2023-05-31 sm
+                if (existing.Orders != null && existing.Orders.Count > 0 && process.Orders.Count > 0 && process.Orders[0].Config != null)
                 {
                     if (existing.Orders.Count == 1)
                     {
-                        process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(0).Mnp.Id;
+                        process.Orders.ElementAt(0).Config.Id = existing.Orders.ElementAt(0).Config.Id;
                     }
                     else
                     {
                         var index = existing.Orders.ToList().FindIndex(x => x.Mnp != null);
                         if (index >= 0)
                         {
-                            process.Orders.ElementAt(0).Mnp.Id = existing.Orders.ElementAt(index).Mnp.Id;
-                        }                       
-                    }                   
+                            process.Orders.ElementAt(0).Config.Id = existing.Orders.ElementAt(index).Mnp.Id;
+                        }
+                    }
                 }
+                */
 
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
@@ -122,16 +125,18 @@
                 {
                     await this.paymentRepository.Update(existing.Customer.Payment);
                 }
-           
+
+                /* 2023-05-31 sm
                 existing.Orders.ToList().ForEach(x =>
                 {
                     if (x.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
                     || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
                     || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.partnerCardPortation)
                     {
-                        this.mnpRepository.Update(x.Mnp);
+                        this.orderConfigRepository.Update(x.Mnp);
                     }
                 });
+                */
             }
 
             return process;
@@ -225,7 +230,7 @@
             var p = await this.bookingReposiotry.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Orders)
-                    .ThenInclude(x => x.Mnp)
+                    .ThenInclude(x => x.Configs)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)

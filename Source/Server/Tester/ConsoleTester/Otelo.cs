@@ -225,7 +225,7 @@
             };
 
             var o = DemoData.DemoOrder.OteloOrderBelated;
-            o.Mnp = DemoData.DemoOrder.BelatedMnp;
+            o.Config = DemoData.DemoOrder.BelatedMnp;
 
             context.Model = o;
 

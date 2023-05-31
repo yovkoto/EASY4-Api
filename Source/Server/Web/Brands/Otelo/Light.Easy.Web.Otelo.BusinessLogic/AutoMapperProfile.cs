@@ -37,8 +37,8 @@
             this.CreateMap<ProductDTO, BookableTariff>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => int.Parse(d.Id)));
 
-            this.CreateMap<MnpDTO, Booking.Domain.Mnp>()
-                .ForMember(t => t.Type, s => s.MapFrom(d => (EPortationType)d.PortingType))
+            this.CreateMap<OrderConfigDTO, Booking.Domain.OrderConfig>()
+                .ForMember(t => t.PortingType, s => s.MapFrom(d => (EPortationType)d.PortingTypeId))
                 .ForMember(t => t.Id, s => s.Ignore());
 
             this.CreateMap<ProductDTO, BookedTariff>()

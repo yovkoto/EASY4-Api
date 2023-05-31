@@ -82,7 +82,7 @@
                 Consent = new Model.Consent.OrderingConsent()
                 {
                     Advertising = data.Customer.Consent.Advertising,
-                    ContractTermsAccepted = true, //data.customer.consent.contractTerms,
+                    ContractTermsAccepted = true,
                     PassData = data.Customer.Consent.ShareData
                 },
                 OrderContext = new ProductOrderContext()
@@ -95,7 +95,7 @@
                 },
                 Bill = new Model.Billing.Bill()
                 {
-                    Type = (EBillType)((int)data.Customer.Evn.EvnType), // Domain.Model.Billing.EBillType.COMPLETE,
+                    Type = (EBillType)((int)data.Customer.Evn.EvnType), 
                     SubscriptionType = EBillSubscriptionType.MONTHLY
                 }
             };
@@ -105,16 +105,16 @@
             {
                 order.Mnp = new Model.Mnp.Portation()
                 {
-                    PortingDateType = data.Mnp.PortingType,
+                    PortingDateType = (EPortingDateType)(int)data.Config.PortingType,
                     Msisdn = data.Config.Msisdn,
-                    Network = data.Mnp.Network,
-                    Provider = data.Mnp.Provider,
-                    PortingConsent = data.Mnp.PortingConsent,
-                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Mnp.Customer.Firstname : data.Customer.Firstname,
-                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Mnp.Customer.Surname : data.Customer.Surname,
+                    Network = data.Config.Network,
+                    Provider = data.Config.Provider,
+                    PortingConsent = data.Config.PortingConsent ?? false,
+                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.Customer.Firstname : data.Customer.Firstname,
+                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.Customer.Surname : data.Customer.Surname,
                     BirthDate =
                     data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                    ? data.Mnp.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    ? data.Config.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                     : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
@@ -123,15 +123,15 @@
                     /*
                         2021-11-19 sm for belatedPorting maybe the customer will wish a new number, if not remains the same
                      */
-                    if (!string.IsNullOrEmpty(data.Mnp.PortingNumber))
-                        order.Mnp.Msisdn = data.Mnp.PortingNumber;
+                    if (!string.IsNullOrEmpty(data.Config.PortingNumber))
+                        order.Mnp.Msisdn = data.Config.PortingNumber;
                 }
 
-                if (data.Mnp.DifferentCustomer)
+                if (data.Config.DifferentCustomer == true)
                 {
-                    order.Mnp.Firstname = data.Mnp.Customer.Firstname;
-                    order.Mnp.Surname = data.Mnp.Customer.Surname;
-                    order.Mnp.BirthDate = data.Mnp.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
+                    order.Mnp.Firstname = data.Config.Customer.Firstname;
+                    order.Mnp.Surname = data.Config.Customer.Surname;
+                    order.Mnp.BirthDate = data.Config.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
                 }
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)

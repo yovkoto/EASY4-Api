@@ -133,10 +133,10 @@
 
             this.CreateMap<Option, OptionDTO>();
 
-            this.CreateMap<Mnp, MnpDTO>()
+            this.CreateMap<OrderConfig, OrderConfigDTO>()
                 .AfterMap((s, d) =>
                 {
-                    if (s.DifferentCustomer)
+                    if (s.DifferentCustomer == true)
                     {
                         d.Customer = new CustomerDTO()
                         {
