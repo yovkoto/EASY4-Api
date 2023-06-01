@@ -22,7 +22,7 @@ namespace Light.Easy.EposParser.Web
         {
             this.ConfigureServicesBase(services);
 
-            services.Configure<ParserSettings>(.configuration.GetSection(nameof(ParserSettings)));
+            services.Configure<ParserSettings>(this.configuration.GetSection(nameof(ParserSettings)));
         }
     }
 }
