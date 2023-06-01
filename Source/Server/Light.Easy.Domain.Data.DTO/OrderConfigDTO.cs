@@ -24,8 +24,14 @@ namespace Light.Easy.Domain.Data.DTO
 
         public string Sim { get; set; }
 
+        /// <summary>
+        /// configuration type 
+        /// </summary>
         public int? TypeId { get; set; }
 
+        /// <summary>
+        /// asap, contractEnd etc
+        /// </summary>
         public int? PortingTypeId { get; set; }
 
         /// <summary>
