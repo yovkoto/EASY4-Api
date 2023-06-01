@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.EposParser.Web.Messaging.Messages
+﻿namespace Light.Easy.Epos.Domain.Messaging
 {
     using MassTransit;
     using System;

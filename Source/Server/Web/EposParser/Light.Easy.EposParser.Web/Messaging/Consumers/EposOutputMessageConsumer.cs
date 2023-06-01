@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.EposParser.Web.Messaging.Consumers
 {
+    using Light.Easy.Epos.Domain.Messaging;
     using Light.Easy.EposParser.Domain.Configuration;
-    using Light.Easy.EposParser.Web.Messaging.Messages;
     //using Light.Trustlight.Api.Brand.Parser2.Configuration;
     //using Light.Trustlight.Api.Brand.Parser2.Interfaces;
     using MassTransit;
@@ -40,18 +40,19 @@
             this.logger = logger;
         }
 
-        public Task Consume(ConsumeContext<IEposOutputMessage> context)
+        public async Task Consume(ConsumeContext<IEposOutputMessage> context)
         {
             //Interlocked.Increment(ref EposOutputMessageConsumer.ParserThreadId);
 
             //Thread.CurrentThread.Name = "Worker" + EposOutputMessageConsumer.ParserThreadId;
             this.logger.LogTrace($"Recieved EposOutputMessage: FileName: {context.Message.FileName}, Error: {context.Message.HasError}, IsPdf: {context.Message.IsPdf}, OrderId: {context.Message.OrderId}");
 
+            this.logger.LogTrace($"Xml: {System.Text.Encoding.UTF8.GetString(await context.Message.Xml.Value)}");
             //archive.Run(context.Message);
 
             //Interlocked.Decrement(ref Program.ParserThreadId);
 
-            return Task.CompletedTask;
+            //return Task.CompletedTask;
         }
     }
 }

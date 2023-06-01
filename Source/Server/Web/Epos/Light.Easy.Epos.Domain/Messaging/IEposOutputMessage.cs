@@ -4,7 +4,6 @@
     using MassTransit;
     using MassTransit.Topology;
 
-    [EntityName("epos-parser")]
     public interface IEposOutputMessage
     {
         bool IsPdf { get; set; }
