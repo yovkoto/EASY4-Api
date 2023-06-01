@@ -7,21 +7,21 @@
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
     using Microsoft.Extensions.Logging;
-    using System.Threading;
+    using Microsoft.Extensions.Options;
     using System.Threading.Tasks;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposOutputMessageConsumer>
     {
-        public EposOutputMessageConsumerDefinition(ParserSettings options, ILogger<EposOutputMessageConsumerDefinition> logger)
+        public EposOutputMessageConsumerDefinition(IOptionsMonitor<ParserSettings> options, ILogger<EposOutputMessageConsumerDefinition> logger)
         {
             // override the default endpoint name, for whatever reason
             EndpointName = "epos-parser-queue";
 
-            logger.LogWarning("Workers:" + options.Workers);
+            logger.LogWarning("Workers:" + options.CurrentValue.Workers);
 
             // limit the number of messages consumed concurrently
             // this applies to the consumer only, not the endpoint; needs to be > 0
-            ConcurrentMessageLimit = options.Workers;
+            ConcurrentMessageLimit = options.CurrentValue.Workers;
         }
 
         protected override void ConfigureConsumer(IReceiveEndpointConfigurator endpointConfigurator, IConsumerConfigurator<EposOutputMessageConsumer> consumerConfigurator) => base.ConfigureConsumer(endpointConfigurator, consumerConfigurator);
