@@ -9,10 +9,6 @@
   
     <Folder Include="Controllers\" />
   
-    <Folder Include="Messaging\Consumers\" />
-  
-    <Folder Include="Messaging\Messages\" />
-  
     <Folder Include="Messaging\Sagas\" />
   </ItemGroup>
 

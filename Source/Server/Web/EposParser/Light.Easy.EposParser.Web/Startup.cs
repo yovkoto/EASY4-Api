@@ -1,6 +1,7 @@
 namespace Light.Easy.EposParser.Web
 {
     using Light.Easy.Domain.Web;
+    using Light.Easy.EposParser.Domain.Configuration;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
@@ -20,6 +21,8 @@ namespace Light.Easy.EposParser.Web
         public void ConfigureServices(IServiceCollection services)
         {
             this.ConfigureServicesBase(services);
+
+            services.Configure<ParserSettings>(this.configuration.GetSection(nameof(ParserSettings)));
         }
     }
 }
