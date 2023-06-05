@@ -16,13 +16,14 @@ namespace Light.Easy.Domain.Data.DTO
 
         public string ActivationCode { get; set; }
 
+        public string Sim { get; set; }
+
         public ERequiredHomeNumber RequiredCallNumberOnOrOff { get; set; }
 
         public Tel TequiredCallNumber { get; set; }
 
         public Guid OrderId { get; set; }
 
-        public string Sim { get; set; }
 
         /// <summary>
         /// configuration type 
@@ -53,15 +54,7 @@ namespace Light.Easy.Domain.Data.DTO
 
         public string PortingNumber { get; set; }
 
-        public string Firstname { get; set; }
-
-        public string Surname { get; set; }
-
-        public DateTime? Birthday { get; set; }
-
-        public int? SalutationId { get; set; }
-
-        public CustomerDTO Customer { get; set; }
+        public Person Customer { get; set; }
 
         public DateTime? PortingDate { get; set; }
 
@@ -75,9 +68,9 @@ namespace Light.Easy.Domain.Data.DTO
         public OrderDelivery AccessOwner { get; set; }
 
         [JsonIgnore]
-        public EPortationType PortingType { get { return (EPortationType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
+        public EPortationType PortingType { get { return (EPortationType)(this.PortingTypeId ?? 0); } set { this.PortingTypeId = (int)value; } }
 
         [JsonIgnore]
-        public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
+        public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)(this.PortingNumberTypeId ?? 0); } set { this.PortingNumberTypeId = (int)value; } }
     }
 }
