@@ -72,5 +72,8 @@
         public EActionDeviantOwnerType? DeviantOwner { get; set; }
 
         public EActionAddressType DeliveryType { get; set; }
+
+        public bool? withRemarks { get; set; }
+        public string remarksText { get; set; }
     }
 }

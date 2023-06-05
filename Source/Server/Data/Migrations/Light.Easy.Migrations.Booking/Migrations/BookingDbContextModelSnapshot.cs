@@ -17,7 +17,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
             modelBuilder
                 .UseIdentityColumns()
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
-                .HasAnnotation("ProductVersion", "5.0.1");
+                .HasAnnotation("ProductVersion", "5.0.10");
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.ActivationType", b =>
                 {
@@ -536,6 +536,61 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("Order", "booking");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderArticle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("ArticleId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderArticle", "booking");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Imei")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Msisdn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Sim")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderConfig", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Payment", b =>
                 {
                     b.Property<int>("Id")
@@ -814,6 +869,28 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasForeignKey("ProcessId");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderArticle", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
+                        .WithMany("Articles")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
+                        .WithMany("Configs")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Payment", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
@@ -877,6 +954,10 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Order", b =>
                 {
+                    b.Navigation("Articles");
+
+                    b.Navigation("Configs");
+
                     b.Navigation("Contract");
 
                     b.Navigation("DeliverySite");

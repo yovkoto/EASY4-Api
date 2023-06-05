@@ -116,7 +116,7 @@ spec:
         if ($remote_addr ~* "^95\.223\.") { # Aymen Home*
           set $allowed_ip 1;
         }
-        if ($remote_addr = 78.34.224.71) { # StefanP Home
+        if ($remote_addr = 84.44.188.52) { # StefanP Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev

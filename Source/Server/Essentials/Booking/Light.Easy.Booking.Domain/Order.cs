@@ -23,7 +23,7 @@
 
         public int BusinessCaseId { get; set; }
 
-        public virtual Mnp Mnp { get; set; }
+        //public virtual Mnp Mnp { get; set; }
 
         public virtual InstallationSite InstallationSite { get; set; }
 
@@ -34,6 +34,10 @@
         public virtual ICollection<Product> Products { get; set; }
 
         public virtual ICollection<Step> Steps { get; set; }
+
+        public virtual ICollection<OrderConfig> Configs { get; set; }
+
+        public virtual ICollection<OrderArticle> Articles { get; set; }
 
         public virtual ICollection<Document> Documents { get; set; }
 

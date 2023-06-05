@@ -12,6 +12,5 @@
         public DateTime? CancellationDate { get; set; }
 
         public DateTime? ContractEndDate { get; set; }
-
     }
 }
