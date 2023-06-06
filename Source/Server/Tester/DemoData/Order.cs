@@ -299,7 +299,7 @@
                 DifferentCustomer = false,
                 Customer = CustomerBntInt,
                 Msisdn = "491775000488",
-                PortingType = Light.Easy.Domain.Common.Enums.EPortationType.asap
+                //PortingType = Light.Easy.Domain.Common.Enums.EPortationType.asap
             },
             Customer = CustomerBntInt,
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,

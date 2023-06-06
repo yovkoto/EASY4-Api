@@ -7,6 +7,7 @@ namespace Light.Easy.Domain.Data.DTO
     using Light.Easy.Models.DTO.Booking;
     using Newtonsoft.Json;
     using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class OrderConfigDTO : BaseEntity<Guid>
     {
@@ -18,10 +19,6 @@ namespace Light.Easy.Domain.Data.DTO
 
         public string Sim { get; set; }
 
-        public ERequiredHomeNumber RequiredCallNumberOnOrOff { get; set; }
-
-        public Tel TequiredCallNumber { get; set; }
-
         public Guid OrderId { get; set; }
 
 
@@ -29,16 +26,6 @@ namespace Light.Easy.Domain.Data.DTO
         /// configuration type 
         /// </summary>
         public int? TypeId { get; set; }
-
-        /// <summary>
-        /// asap, contractEnd etc
-        /// </summary>
-        public int? PortingTypeId { get; set; }
-
-        /// <summary>
-        /// used for cabel - single, multiple, later 
-        /// </summary>
-        public int? PortingNumberTypeId { get; set; }
 
         public string CustomerId { get; set; }
 
@@ -54,23 +41,25 @@ namespace Light.Easy.Domain.Data.DTO
 
         public string PortingNumber { get; set; }
 
-        public Person Customer { get; set; }
-
         public DateTime? PortingDate { get; set; }
 
         public DateTime? ContractEndDate { get; set; }
 
         public DateTime? CancellationDate { get; set; }
 
+        [NotMapped]
+        public ERequiredHomeNumber RequiredCallNumberOnOrOff { get; set; }
+
         /// <summary>
         /// only for kabel dsl
         /// </summary>
+        [NotMapped]
         public OrderDelivery AccessOwner { get; set; }
 
-        [JsonIgnore]
-        public EPortationType PortingType { get { return (EPortationType)(this.PortingTypeId ?? 0); } set { this.PortingTypeId = (int)value; } }
+        [NotMapped]
+        public Person Customer { get; set; }
 
-        [JsonIgnore]
-        public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)(this.PortingNumberTypeId ?? 0); } set { this.PortingNumberTypeId = (int)value; } }
+        [NotMapped]
+        public Tel TequiredCallNumber { get; set; }
     }
 }

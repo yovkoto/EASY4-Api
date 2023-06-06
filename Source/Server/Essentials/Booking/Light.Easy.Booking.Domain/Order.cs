@@ -23,7 +23,15 @@
 
         public int BusinessCaseId { get; set; }
 
-        //public virtual Mnp Mnp { get; set; }
+        /// <summary>
+        /// asap, contractEnd etc
+        /// </summary>
+        public int? PortationTypeId { get; set; }
+
+        /// <summary>
+        /// used for cabel - single, multiple, later 
+        /// </summary>
+        public int? PortationNumberTypeId { get; set; }
 
         public virtual InstallationSite InstallationSite { get; set; }
 

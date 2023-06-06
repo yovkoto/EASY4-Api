@@ -43,7 +43,7 @@
 
         public DbSet<DeliverySite> DeliverySite { get; set; }
 
-        public DbSet<OrderConfig> OrderConfig { get; set; }
+        //public DbSet<OrderConfig> OrderConfig { get; set; }
 
         public DbSet<Customer> Customer { get; set; }
 

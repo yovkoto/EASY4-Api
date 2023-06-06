@@ -18,6 +18,8 @@
                 .ForMember(t => t.Msisdn, s => s.MapFrom(d => d.Config.Msisdn))
                 .ForMember(t => t.Imei, s => s.MapFrom(d => d.Config.Imei))
                 .ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
+                .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))
+                .ForMember(t => t.PortationNumberTypeId, s => s.MapFrom(d => d.PortingNumberType))
                 .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
                 {
                     return (ICollection<Product>)x.Products;

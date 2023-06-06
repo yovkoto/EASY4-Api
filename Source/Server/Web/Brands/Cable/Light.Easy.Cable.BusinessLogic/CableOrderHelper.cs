@@ -284,13 +284,9 @@
 
                 Tree.GetAllPaths(services, null, selTree.Children, 0);
 
-                if (process.Orders[0].ActivationType == EActivationType.portDefault)
+                if (process.Current.ActivationType == EActivationType.portDefault)
                 {
                     ApplyPortation(process, services, order.order.Cable.Private.Selection, false);
-                }
-                else
-                {
-                    ApplyActivation(services);
                 }
 
                 foreach (var svc in services)
@@ -441,17 +437,6 @@
             }
         }
 
-        static void ApplyActivation(
-          List<string> elementsForBooking)
-        {
-            elementsForBooking.Remove("rufnummernneuvergabe");
-            elementsForBooking.Remove("rufnummernmitnahme-1");
-            elementsForBooking.Remove("rufnummernmitnahme-x");
-            elementsForBooking.Remove("rufnummernmitnahme-f");
-
-            if (!elementsForBooking.Contains("rufnummernneuvergabe"))
-                elementsForBooking.Add("rufnummernneuvergabe");
-        }
 
         static void ApplyPortation(
             ProcessDTO proc,
@@ -459,29 +444,9 @@
             OrderBase.Selection selection,
             bool unityProduct)
         {
-            elementsForBooking.Remove("rufnummernneuvergabe");
-            elementsForBooking.Remove("rufnummernmitnahme-1");
-            elementsForBooking.Remove("rufnummernmitnahme-x");
-            elementsForBooking.Remove("rufnummernmitnahme-f");
             var order = proc.Orders[0];
 
-            if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.single)
-            {
-                if (!elementsForBooking.Contains("rufnummernmitnahme-1"))
-                    elementsForBooking.Add("rufnummernmitnahme-1");
-            }
-            else if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.multiple)
-            {
-                if (!elementsForBooking.Contains("rufnummernmitnahme-x"))
-                    elementsForBooking.Add("rufnummernmitnahme-x");
-            }
-            else
-            {
-                if (!elementsForBooking.Contains("rufnummernmitnahme-f"))
-                    elementsForBooking.Add("rufnummernmitnahme-f");
-            }
-
-            if ((proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later || (proc.Orders[0].Config.Provider == "DEU.VFDE" || proc.Orders[0].Config.Provider == "DEU.DTAG")) && unityProduct)
+            if ((proc.Current.PortingNumberType == EPortingNumberType.later || (proc.Orders[0].Config.Provider == "DEU.VFDE" || proc.Orders[0].Config.Provider == "DEU.DTAG")) && unityProduct)
             {
                 selection.NumberPorting = new NumberPorting()
                 {
@@ -489,7 +454,7 @@
                     {
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ((ECablePortationType)2).ToString()
+                            endTerm = ECablePortationType.HandInLater.ToString()
                         }
                     }
                 };
@@ -503,9 +468,9 @@
                         cancelCarrierContract = true,
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ((ECablePortationType)order.Config.PortingType).ToString(),
+                            endTerm = ((EPortingType)order.PortingType).ToString(),
 
-                            endDate = ((int)order.Config.PortingType) == ((int)ECablePortationType.EndDate) ? order.Config.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
+                            endDate = ((int)order.PortingType) == ((int)ECablePortationType.EndDate) ? order.Config.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
                         },
                         carrierIdentification = new CarrierIdentification()
                     }
@@ -520,7 +485,7 @@
                     }
                 };
 
-                if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later)
+                if (proc.Current.PortingNumberType == EPortingNumberType.later)
                 {
                     selection.NumberPorting.HandDataInLater = new HandDataInLater()
                     {
@@ -532,8 +497,8 @@
                         carrierIdentification = new CarrierIdentification() { },
                         endOfTermMode = new EndOfTermMode()
                         {
-                            endTerm = ((ECablePortationType)order.Config.PortingType).ToString(),
-                            endDate = ((int)order.Config.PortingType) == ((int)ECablePortationType.EndDate) ? order.Config.PortingType.ToString(Defaults.DefaultDateFormatIso) : null
+                            endTerm = ((ECablePortationType)order.PortingType).ToString(),
+                            endDate = ((int)order.PortingType) == ((int)ECablePortationType.EndDate) ? order.PortationDate.ToString(Defaults.DefaultDateFormatIso) : null
                         }
                     };
                 }
@@ -563,7 +528,7 @@
                         }
                     };
 
-                    if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later)
+                    if (proc.Current.PortingNumberType == EPortingNumberType.later)
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.vodafone = cid;
                     else
                     {
@@ -588,7 +553,7 @@
                         }
                     };
 
-                    if (proc.Orders[0].Config.PortingNumberType == EPortingNumberType.later)
+                    if (proc.Current.PortingNumberType == EPortingNumberType.later)
                         selection.NumberPorting.CancelContractWithoutPorting.carrierIdentification.other = cid;
                     else
                     {

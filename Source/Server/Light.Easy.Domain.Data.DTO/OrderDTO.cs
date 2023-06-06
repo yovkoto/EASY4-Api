@@ -59,11 +59,13 @@
 
         public DateTime PortationDate { get; set; }
 
-        public EPortationType PortationType { get; set; }
+        public EPortingType? PortingType { get; set; }
 
-        public EActionAddressType DeliveryType { get; set; }
+        public EPortingNumberType? PortingNumberType { get; set; }
 
-        public EActionAddressType InstType { get; set; }
+        public EActionAddressType? DeliveryType { get; set; }
+
+        public EActionAddressType? InstType { get; set; }
 
         public CustomerDTO Customer { get; set; }
 
