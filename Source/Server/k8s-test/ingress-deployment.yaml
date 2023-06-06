@@ -89,9 +89,14 @@ spec:
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;
         }
+        
         if ($remote_addr = 83.169.48.84) { # e3 INT backend + e3 INT ui + e3 INT bo
           set $allowed_ip 1;
         }
+        if ($remote_addr = 83.169.48.94) { # e3 INT backend new ip + e3 INT ui new ip  + e3 INT bo new ip 
+          set $allowed_ip 1;
+        }
+
         if ($remote_addr = 83.169.48.67) { # Int proxy
           set $allowed_ip 1;
         }
