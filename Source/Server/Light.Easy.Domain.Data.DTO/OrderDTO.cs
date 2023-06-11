@@ -76,7 +76,7 @@
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
-        public OrderConfigDTO Config { get; set; }
+        public List<OrderConfigDTO> Config { get; set; }
 
         public List<DocumentDTO> Documents { get; set; }
 

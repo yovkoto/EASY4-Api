@@ -444,9 +444,11 @@
             OrderBase.Selection selection,
             bool unityProduct)
         {
-            var order = proc.Orders[0];
+            var order = proc.Current;
 
-            if ((proc.Current.PortingNumberType == EPortingNumberType.later || (proc.Orders[0].Config.Provider == "DEU.VFDE" || proc.Orders[0].Config.Provider == "DEU.DTAG")) && unityProduct)
+            var cfg = order.Config.First();
+
+            if ((proc.Current.PortingNumberType == EPortingNumberType.later || (cfg.Provider == "DEU.VFDE" || cfg.Provider == "DEU.DTAG")) && unityProduct)
             {
                 selection.NumberPorting = new NumberPorting()
                 {
@@ -470,7 +472,7 @@
                         {
                             endTerm = ((EPortingType)order.PortingType).ToString(),
 
-                            endDate = ((int)order.PortingType) == ((int)ECablePortationType.EndDate) ? order.Config.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
+                            endDate = ((int)order.PortingType) == ((int)ECablePortationType.EndDate) ? cfg.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
                         },
                         carrierIdentification = new CarrierIdentification()
                     }
@@ -489,7 +491,7 @@
                 {
                     selection.NumberPorting.HandDataInLater = new HandDataInLater()
                     {
-                        carrier = proc.Orders[0].Config.Provider
+                        carrier = cfg.Provider
                     };
 
                     selection.NumberPorting.CancelContractWithoutPorting = new CancelContractWithoutPorting()
@@ -504,11 +506,9 @@
                 }
                 else
                 {
-                    var msisdns = order.Config.Msisdn.Split(Defaults.DefaultListSeparator[0]);
-
-                    foreach (var m in msisdns)
+                    foreach (var c in order.Config)
                     {
-                        var sa = m.Split('-');
+                        var sa = c.Msisdn.Split('-');
 
                         selection.NumberPorting.PortingInformation.portingNumbers.phoneNumbers.areaCode = sa[0].CheckLeadingZero();
 
@@ -516,11 +516,11 @@
                     }
                 }
 
-                if (proc.Orders[0].Config.Provider == "DEU.VFDE")
+                if (cfg.Provider == "DEU.VFDE")
                 {
                     var cid = new CarrierIdentificationData()
                     {
-                        carrierCustomerId = proc.Orders[0].Config.CustomerId,
+                        carrierCustomerId = cfg.CustomerId,
                         identificationPhoneNumber = new PhoneNumber()
                         {
                             areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
@@ -545,7 +545,7 @@
                 {
                     var cid = new CarrierIdentificationData()
                     {
-                        carrier = proc.Orders[0].Config.Provider,
+                        carrier = cfg.Provider,
                         identificationPhoneNumber = new PhoneNumber()
                         {
                             areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
@@ -575,11 +575,11 @@
                         {
                             Name = new Name()
                             {
-                                Salutation = proc.Orders[0].Config.AccessOwner.Person.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                FirstName = proc.Orders[0].Config.AccessOwner.Person.Firstname,
-                                LastName = proc.Orders[0].Config.AccessOwner.Person.Surname
+                                Salutation = cfg.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                FirstName = cfg.Customer.Firstname,
+                                LastName = cfg.Customer.Surname
                             },
-                            Address = Domain.Model.Address.FromBase(proc.Orders[0].Config.AccessOwner.Address)
+                            Address = Domain.Model.Address.FromBase(cfg.Customer.Address)
                             //new PostalAddress()
                             //{
                             //    zipcode = proc.Orders[0].Mnp.AccessOwner.Address.Zip,

@@ -74,7 +74,7 @@
         };
 
         public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
-            Customer = new CustomerDTO() { 
+            Customer = new PersonAddressTel() { 
                 Firstname = "CNE",
                 Surname = "Vodafone",
                 Birthday = new DateTime(1980,12,21)
@@ -243,11 +243,11 @@
         
         public static OrderDTO OteloOrderPrepaidBnt => new OrderDTO()
         {
-            Config = new OrderConfigDTO()
+            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
                 Msisdn = "4915110000367",
                 ActivationCode = "1111",
-            },
+            } },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
@@ -266,11 +266,11 @@
 
         public static OrderDTO OteloOrderBnt => new OrderDTO() {
             Id = Guid.NewGuid(),
-            Config = new OrderConfigDTO()
+            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
                 Msisdn = "491620041035", //"491620041382",
                 ActivationCode = "1111",
-            },
+            } },
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.actDefault,
             ActivationDate = DateTime.Now,
             Created = DateTime.Now,
@@ -292,15 +292,14 @@
 
         public static OrderDTO OteloOrderBntMnp => new OrderDTO()
         {
-            Config = new OrderConfigDTO()
+            Config = new List<OrderConfigDTO> { new OrderConfigDTO()
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
                 DifferentCustomer = false,
-                Customer = CustomerBntInt,
+                //Customer = CustomerBntInt,
                 Msisdn = "491775000488",
-                //PortingType = Light.Easy.Domain.Common.Enums.EPortationType.asap
-            },
+            } },
             Customer = CustomerBntInt,
             ActivationType = Light.Easy.Domain.Common.Enums.EActivationType.portDefault,
             ActivationDate = DateTime.Now,

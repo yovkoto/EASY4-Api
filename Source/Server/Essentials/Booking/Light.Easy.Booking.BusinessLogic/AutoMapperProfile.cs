@@ -15,9 +15,9 @@
             this.CreateMap<ProcessDTO, Process>();
 
             this.CreateMap<OrderDTO, Order>()
-                .ForMember(t => t.Msisdn, s => s.MapFrom(d => d.Config.Msisdn))
-                .ForMember(t => t.Imei, s => s.MapFrom(d => d.Config.Imei))
-                .ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
+                //.ForMember(t => t.Msisdn, s => s.MapFrom(d => d.Config.Msisdn))
+                //.ForMember(t => t.Imei, s => s.MapFrom(d => d.Config.Imei))
+                //.ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))
                 .ForMember(t => t.PortationNumberTypeId, s => s.MapFrom(d => d.PortingNumberType))
                 .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
@@ -25,28 +25,10 @@
                     return (ICollection<Product>)x.Products;
                 }));
 
-            //.BeforeMap((s, d) =>
-            //{
-            //    d.config = new OrderConfigDTO();
-            //})
-            //.ForMember(t => t.config.msisdn, s => s.MapFrom(d => d.msisdn))
-            //.ForMember(t => t.config.imei, s => s.MapFrom(d => d.imei))
-            //.ForMember(t => t.config.activationCode, s => s.MapFrom(d => d.activationCode));
-            /*
-            .BeforeMap((s, d) =>
-            {
-                s.products = d.products;
-            });
-            */
-            /*
-            .ForMember(t => t.products, s =>
-            {
-                s.Ignore();
-                s.UseDestinationValue();
-            });
-            */
 
-            //this.CreateMap<CustomerDTO, Customer>();
+            this.CreateMap<OrderConfigDTO, OrderConfig>();
+            this.CreateMap<OrderConfig, OrderConfigDTO>();
+
             this.CreateMap<Customer, CustomerDTO>()
               .ForMember(
                   dest => dest.Address,
@@ -106,22 +88,20 @@
             // reverse
             this.CreateMap<Process, ProcessDTO>();
 
-            this.CreateMap<Order, OrderDTO>()
-                .AfterMap((s, t) =>
-                {
-                    t.Config = new OrderConfigDTO()
-                    {
-                        Msisdn = s.Msisdn
-                    };
-                });
+            //this.CreateMap<Order, OrderDTO>()
+            //    .AfterMap((s, t) =>
+            //    {
+            //        t.Config = new OrderConfigDTO()
+            //        {
+            //            Msisdn = s.Msisdn
+            //        };
+            //    });
 
             this.CreateMap<CustomerDTO, Customer>()
                .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
                .ForMember(dest => dest.Nr, opt => opt.MapFrom(src => src.Address.Nr))
                .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address.Zip))
                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
-
-            //this.CreateMap<Customer, CustomerDTO>();
 
             this.CreateMap<Contract, ContractDTO>();
 
@@ -140,7 +120,7 @@
                 {
                     if (s.DifferentCustomer == true)
                     {
-                        d.Customer = new CustomerDTO()
+                        d.Customer = new Easy.Domain.Shared.Models.PersonAddressTel()
                         {
                             Firstname = s.Firstname,
                             Surname = s.Surname,

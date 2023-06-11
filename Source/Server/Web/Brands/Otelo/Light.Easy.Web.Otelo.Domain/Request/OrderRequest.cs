@@ -106,15 +106,15 @@
                 order.Mnp = new Model.Mnp.Portation()
                 {
                     PortingDateType = (EPortingDateType)(int)data.PortingType,
-                    Msisdn = data.Config.Msisdn,
-                    Network = data.Config.Network,
-                    Provider = data.Config.Provider,
-                    PortingConsent = data.Config.PortingConsent ?? false,
-                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.Customer.Firstname : data.Customer.Firstname,
-                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.Customer.Surname : data.Customer.Surname,
+                    Msisdn = data.Config.First().Msisdn,
+                    Network = data.Config.First().Network,
+                    Provider = data.Config.First().Provider,
+                    PortingConsent = data.Config.First().PortingConsent ?? false,
+                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.First().Customer.Firstname : data.Customer.Firstname,
+                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.First().Customer.Surname : data.Customer.Surname,
                     BirthDate =
                     data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                    ? data.Config.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    ? data.Config.First().Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                     : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
@@ -123,15 +123,15 @@
                     /*
                         2021-11-19 sm for belatedPorting maybe the customer will wish a new number, if not remains the same
                      */
-                    if (!string.IsNullOrEmpty(data.Config.PortingNumber))
-                        order.Mnp.Msisdn = data.Config.PortingNumber;
+                    if (!string.IsNullOrEmpty(data.Config.First().PortingNumber))
+                        order.Mnp.Msisdn = data.Config.First().PortingNumber;
                 }
 
-                if (data.Config.DifferentCustomer == true)
+                if (data.Config.First().DifferentCustomer == true)
                 {
-                    order.Mnp.Firstname = data.Config.Customer.Firstname;
-                    order.Mnp.Surname = data.Config.Customer.Surname;
-                    order.Mnp.BirthDate = data.Config.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
+                    order.Mnp.Firstname = data.Config.First().Customer.Firstname;
+                    order.Mnp.Surname = data.Config.First().Customer.Surname;
+                    order.Mnp.BirthDate = data.Config.First().Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
                 }
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
@@ -246,7 +246,7 @@
                     target.HardwareInfo = new Model.Store.Hardware()
                     {
                         HardwareClassName = tree.Children[0].Children[0].Id,
-                        Imei = order.Config.Imei
+                        Imei = order.Config.First().Imei
                     };
             }
 

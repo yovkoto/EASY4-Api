@@ -50,14 +50,13 @@ namespace Light.Easy.Domain.Data.DTO
         [NotMapped]
         public ERequiredHomeNumber RequiredCallNumberOnOrOff { get; set; }
 
+
         /// <summary>
-        /// only for kabel dsl
+        /// cable.port - accessOwner
+        /// otherwiese - the different customer
         /// </summary>
         [NotMapped]
-        public OrderDelivery AccessOwner { get; set; }
-
-        [NotMapped]
-        public Person Customer { get; set; }
+        public PersonAddressTel Customer { get; set; }
 
         [NotMapped]
         public Tel TequiredCallNumber { get; set; }

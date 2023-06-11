@@ -266,7 +266,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             OrderConfirm confirm = new OrderConfirm()
             {
                 ContractSummaryConfirmed = model.contractSummaryConfirmed,
-                Msisdn = order.Config.Msisdn,
+                Msisdn = order.Config.First().Msisdn,
                 ProcessId = order.Contract.RemoteProcessId,
                 ActivationType = order.ActivationType
             };
@@ -295,7 +295,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
                 order.Contract = await this.bookingService.ConfirmContractAsync(order.Contract);
 
-                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.Msisdn}");
+                await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingConfirm, $"BNT {order.Config.First().Msisdn}");
             }
             else
             {
@@ -338,7 +338,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 processId = resultInitiate.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    Username = model.Config.Msisdn
+                    Username = model.Config.First().Msisdn
                 }
             };
 
@@ -400,12 +400,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             await this.bookingService.AddContractToOrderAsync(currentOrder, (Action<Booking.Domain.Contract>)((c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
-                c.Msisdn = model.Config.Msisdn;
+                c.Msisdn = model.Config.First().Msisdn;
             }));
 
             currentOrder.Products = null;
 
-            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.First().Msisdn}");
 
             return currentOrder;
         }
@@ -437,7 +437,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 || data.ActivationType == EActivationType.bookService
                 || data.ActivationType == EActivationType.removeService)
             {
-                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.Msisdn }));
+                Task<AuthToken> t = this.tokenRepository.Get(operation.Clone(new Light.Easy.Domain.Shared.Models.CustomerLogin() { Username = data.Config.First().Msisdn }));
                 t.Wait();
                 token = t.Result;
             }

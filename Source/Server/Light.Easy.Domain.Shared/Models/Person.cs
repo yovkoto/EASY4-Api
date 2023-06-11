@@ -27,6 +27,11 @@
         DateTime? Birthday { get; set; }
     }
 
+    public class PersonAddressTel : Person
+    {
+        public Address Address { get; set; }
+    }
+
     public class PersonAddress
     {
         public Person Person { get; set; }

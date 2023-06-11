@@ -13,11 +13,11 @@
 
         public string BrandId { get; set; }
 
-        public string Msisdn { get; set; }
+        //public string Msisdn { get; set; }
 
-        public string Imei { get; set; }
+        //public string Imei { get; set; }
 
-        public string ActivationCode { get; set; }
+        //public string ActivationCode { get; set; }
 
         public int ActivationTypeId { get; set; }
 
