@@ -143,6 +143,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Scripts", "Scripts", "{2CCF84AA-868F-4A88-9162-E06FE89E8909}"
 	ProjectSection(SolutionItems) = preProject
 		Data\Scripts\create.sql = Data\Scripts\create.sql
+		e4.booking.sql = e4.booking.sql
 		Data\Scripts\e4.transfer.Brand.sql = Data\Scripts\e4.transfer.Brand.sql
 		Data\Scripts\e4.transfer.Structures.sql = Data\Scripts\e4.transfer.Structures.sql
 		transferUserFilterAccount.sql = transferUserFilterAccount.sql
@@ -317,9 +318,9 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.IO.DataAcces
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.IO.Domain", "Web\Io\Light.Easy.Web.IO.Domain\Light.Easy.Web.IO.Domain.csproj", "{E25C485E-06C4-4BA1-A9CB-CBA141468BB9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Web.IO.Api", "Web\Io\Light.Easy.Web.IO.Api\Light.Easy.Web.IO.Api.csproj", "{7E82B588-F15C-4D97-A7DC-31FC8118B9E7}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Web.IO.Api", "Web\Io\Light.Easy.Web.IO.Api\Light.Easy.Web.IO.Api.csproj", "{7E82B588-F15C-4D97-A7DC-31FC8118B9E7}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Light.Easy.Migrations.Io", "Data\Migrations\Light.Easy.Migrations.Io\Light.Easy.Migrations.Io.csproj", "{5DB685D3-F730-4E0D-B2B3-BBB7A8046340}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Light.Easy.Migrations.Io", "Data\Migrations\Light.Easy.Migrations.Io\Light.Easy.Migrations.Io.csproj", "{5DB685D3-F730-4E0D-B2B3-BBB7A8046340}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

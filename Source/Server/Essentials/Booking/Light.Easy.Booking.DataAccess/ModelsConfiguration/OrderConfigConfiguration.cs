@@ -10,7 +10,7 @@
         {
             builder.ToTable(nameof(OrderConfig), BookingDbContext.DefaultSchema);
 
-            builder.HasKey(x => x.Id);
+            builder.HasKey(x => new { x.Id, x.OrderId } );
 
             builder.Property(x => x.Id)
                    .ValueGeneratedOnAdd();

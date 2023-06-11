@@ -458,9 +458,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ActivationCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime?>("ActivationDate")
                         .HasColumnType("datetime2");
 
@@ -478,12 +475,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Imei")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Msisdn")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("PortationNumberTypeId")
                         .HasColumnType("int");
@@ -523,8 +514,12 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ActivationCode")
@@ -560,9 +555,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Network")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<Guid>("OrderId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<bool?>("PortingConsent")
                         .HasColumnType("bit");
 
@@ -587,7 +579,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int?>("TypeId")
                         .HasColumnType("int");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id", "OrderId");
 
                     b.HasIndex("OrderId");
 

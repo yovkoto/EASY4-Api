@@ -9,7 +9,7 @@ namespace Light.Easy.Domain.Data.DTO
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
 
-    public class OrderConfigDTO : BaseEntity<Guid>
+    public class OrderConfigDTO : BaseEntity<int>
     {
         public string Msisdn { get; set; }
 

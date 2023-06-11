@@ -22,8 +22,6 @@
         [Route("[action]")]
         public async Task<ProcessDTO> Synchronise(ProcessDTO process)
         {
-            var s = await this.GetBodyAsync();
-            var p = JsonConvert.DeserializeObject<ProcessDTO>(s);
             return await this.bookingService.Auto(process);
         }
     }
