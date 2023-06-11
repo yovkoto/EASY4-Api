@@ -7,6 +7,11 @@
     {
         public string OptionId { get; set; }
 
+        /// <summary>
+        /// will contain the parent of a cable sub element
+        /// </summary>
+        public string ParentId { get; set; }
+
         public int PromotionType { get; set; }
 
         public string PromotionContext { get; set; }

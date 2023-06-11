@@ -432,6 +432,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("OptionId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ParentId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("ProductId")
                         .HasColumnType("int");
 
@@ -515,9 +518,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
             modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
                 {
                     b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .UseIdentityColumn();
+                        .HasColumnType("int");
 
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
@@ -867,7 +868,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
             modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
-                        .WithMany("Configs")
+                        .WithMany("Config")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -940,7 +941,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                 {
                     b.Navigation("Articles");
 
-                    b.Navigation("Configs");
+                    b.Navigation("Config");
 
                     b.Navigation("Contract");
 

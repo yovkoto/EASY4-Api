@@ -43,7 +43,7 @@
 
         public virtual ICollection<Step> Steps { get; set; }
 
-        public virtual ICollection<OrderConfig> Configs { get; set; }
+        public virtual ICollection<OrderConfig> Config { get; set; }
 
         public virtual ICollection<OrderArticle> Articles { get; set; }
 

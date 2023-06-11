@@ -13,6 +13,7 @@
     using System.Collections.Generic;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Booking.DataAccess;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class BookingService : IBookingService
     {
@@ -160,6 +161,27 @@
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
                 return;
 
+            void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
+            {
+                foreach (var option in source)
+                {
+                    var targetOption = target.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
+
+                    // not found so add
+                    if (targetOption == null)
+                        target.Options.Add(new Option()
+                        {
+                            OptionId = option.Id,
+                            ParentId = parent
+                        });
+
+                    if (option.Children != null && option.Children.Count > 0)
+                    {
+                        addOptions(target, option.Children, option.Id);
+                    }
+                }
+            }
+
             foreach (var order in source.Orders)
             {
                 var oo = target.Orders.First(x => x.Id == order.Id);
@@ -210,17 +232,8 @@
                             }
                     }
 
-                    foreach (var option in product.Children[0].Children)
-                    {
-                        var targetOption = targetProduct.Options.Where(x => x.OptionId == option.Id).FirstOrDefault();
-
-                        // not found so add
-                        if (targetOption == null)
-                            targetProduct.Options.Add(new Option()
-                            {
-                                OptionId = option.Id
-                            });
-                    }
+                    // for cable all eements are childs of the main product, otherwiese product->hardware->options
+                    addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
                 }
             }
         }
@@ -230,7 +243,7 @@
             var p = await this.bookingReposiotry.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Orders)
-                    .ThenInclude(x => x.Configs)
+                    .ThenInclude(x => x.Config)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)

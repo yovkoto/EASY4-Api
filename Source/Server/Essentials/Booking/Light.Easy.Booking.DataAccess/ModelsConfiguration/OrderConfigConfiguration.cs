@@ -12,11 +12,8 @@
 
             builder.HasKey(x => new { x.Id, x.OrderId } );
 
-            builder.Property(x => x.Id)
-                   .ValueGeneratedOnAdd();
-
             builder.HasOne(x => x.Order)
-                   .WithMany(x => x.Configs)
+                   .WithMany(x => x.Config)
                    .HasForeignKey(x => x.OrderId);
         }
     }
