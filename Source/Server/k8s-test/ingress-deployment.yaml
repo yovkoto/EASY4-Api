@@ -85,7 +85,6 @@ spec:
           set $allowed "true";
         }
         
-        
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;
         }
@@ -95,6 +94,10 @@ spec:
         if ($remote_addr = 83.169.48.67) { # Int proxy
           set $allowed_ip 1;
         }
+        if ($remote_addr = 45.60.74.64) { # WAF
+          set $allowed_ip 1;
+        }
+        
         if ($remote_addr = 94.236.138.175) { # Vladi Home
           set $allowed_ip 1;
         }
