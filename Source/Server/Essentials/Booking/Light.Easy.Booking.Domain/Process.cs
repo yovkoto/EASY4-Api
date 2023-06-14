@@ -1,8 +1,10 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
+    using System.Reflection;
 
     public class Process : BaseEntityCreatedChanged<Guid>
     {

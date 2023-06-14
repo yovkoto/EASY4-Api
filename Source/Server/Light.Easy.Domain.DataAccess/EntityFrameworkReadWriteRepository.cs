@@ -76,6 +76,12 @@
             await dbContext.SaveChangesAsync();
         }
 
+        public virtual void Modified(object entity)
+        {
+            var dbContext = this.GetDbContext();
+            dbContext.Attach(entity).State = EntityState.Modified;
+        }
+
         public async Task Update(TEntity originalEntity, TEntity newEntity, Type modelType)
         {
             var dbContext = this.GetDbContext();

@@ -16,7 +16,7 @@
     {
         public string CatId { get; set; }
 
-        //public int orderId { get; set; }
+        public Guid OrderId { get; set; }
 
         public virtual Order Order { get; set; }
 

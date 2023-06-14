@@ -32,6 +32,8 @@
         Task Update(TEntity entity);
         Task Update(TEntity originalEntity, TEntity newEntity, Type modelType);
 
+        void Modified(object entity);
+
         void ClearChangeTracker();
 
         /// <summary>

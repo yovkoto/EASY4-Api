@@ -4,15 +4,60 @@
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Models.DTO.Booking;
     using System.Collections.Generic;
     using System.Linq;
+
+    public class OrderResolver : IValueResolver<ProcessDTO, Process, ICollection<Order>>
+    {
+        public ICollection<Order> Resolve(ProcessDTO source, Process destination, ICollection<Order> destMember, ResolutionContext context)
+        {
+            List<Order> res = new List<Order>();
+
+            if (destMember != null)
+            {
+                foreach (var o in destMember)
+                {
+                    if (o.CanUpdate)
+                    {
+                        var oo = source.Orders.Where(x => x.Id == o.Id).FirstOrDefault();
+
+                        if (oo != null)
+                        {
+                            // preserve the products
+                            //oo.Products = o.Products;
+
+                            res.Add(MappingProfile.MapperInstance.Map<OrderDTO, Order>(oo, o));
+                        }
+                    }
+                }
+
+                foreach (var o in destMember)
+                {
+                    var oo = source.Orders.Where(x => x.Id == x.Id).FirstOrDefault();
+
+                    if (oo == null && o.CanUpdate)
+                    {
+                        o.Dirty |= EDirty.deleted;
+                    }
+                }
+            }
+            else
+            {
+                res = MappingProfile.MapperInstance.Map<List<Order>>(source.Orders);
+            }
+
+            return (ICollection<Order>)res;
+        }
+    }
 
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
         {
-            this.CreateMap<ProcessDTO, Process>();
+            this.CreateMap<ProcessDTO, Process>()
+                .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>());
 
             this.CreateMap<OrderDTO, Order>()
                 //.ForMember(t => t.Msisdn, s => s.MapFrom(d => d.Config.Msisdn))
@@ -20,10 +65,13 @@
                 //.ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))
                 .ForMember(t => t.PortationNumberTypeId, s => s.MapFrom(d => d.PortingNumberType))
+                .ForMember(t => t.Products, s => s.Ignore());
+                /*
                 .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
                 {
                     return (ICollection<Product>)x.Products;
                 }));
+                */
 
 
             this.CreateMap<OrderConfigDTO, OrderConfig>();
@@ -46,8 +94,7 @@
 
             this.CreateMap<ProductDTO, Product>()
                 .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.Hardware == null || d.Hardware.Count == 0 ? null : d.Hardware[0].Id))
-                .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id))
-                .ForMember(t => t.Id, s => s.Ignore());
+                .ForMember(t => t.ProductId, s => s.MapFrom(d => d.Id));
 
             this.CreateMap<ProductDTO, BookableProduct>()
                 .ForMember(t => t.HardwareId, s => s.MapFrom(d => d.Hardware == null || d.Hardware.Count == 0 ? null : d.Hardware[0].Id))

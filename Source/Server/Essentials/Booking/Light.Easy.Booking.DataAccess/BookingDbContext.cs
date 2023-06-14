@@ -4,6 +4,7 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.EntityFrameworkCore;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class BookingDbContext : SqlServerDbContext
     {
@@ -74,6 +75,16 @@
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(BookingDbContext).Assembly);
+        }
+
+        public virtual void Modify(object entity, EntityState targetState = EntityState.Modified)
+        {
+            var e = entity as IDirty;
+
+            if (e.Dirty != Easy.Domain.Common.Enums.EDirty.undefined)
+                return;
+
+            this.Attach(entity).State = targetState;
         }
     }
 }

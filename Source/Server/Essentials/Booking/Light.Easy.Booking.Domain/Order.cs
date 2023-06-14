@@ -1,9 +1,11 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class Order : BaseEntityCreatedChanged<Guid>
     {
@@ -59,6 +61,21 @@
         {
             get { return (EBusinessCase)this.BusinessCaseId; }
             set { this.BusinessCaseId = (int)value; }
+        }
+
+        [NotMapped]
+        public bool CanUpdate
+        {
+            get
+            {
+                if (this.Contract != null)
+                {
+                    if (this.Contract.Created.HasValue)
+                        return false;
+                }
+
+                return true;
+            }
         }
     }
 }

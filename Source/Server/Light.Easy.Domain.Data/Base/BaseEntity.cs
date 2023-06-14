@@ -1,20 +1,26 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class EntityShemas
     {
         public const string TypeSchema = "type";
     }
 
-    public class BaseEntity<T>
+    public class BaseEntity<T> : IDirty
     {
         [JsonProperty("id")]
         //[Column(Order = 0)]
         public T Id { get; set; }
+
+        [NotMapped]
+        [JsonIgnore]
+        public EDirty Dirty { get; set; }
     }
 
     public class EntityCreated

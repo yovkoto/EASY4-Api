@@ -12,5 +12,10 @@
         public BookingRepository(BookingDbContext dbContext) : base() => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
+
+        public void RemoveProduct(Product product)
+        {
+            ((BookingDbContext)this.dbContext).Product.Remove(product);
+        }
     }
 }

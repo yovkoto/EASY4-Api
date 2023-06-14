@@ -14,6 +14,8 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Booking.DataAccess;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Reflection;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public class BookingService : IBookingService
     {
@@ -52,6 +54,8 @@
         {
             var existing = await this.GetProcess(process.Id);
 
+            var postDelete = new List<object>();
+
             if (existing == null)
             {
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
@@ -76,9 +80,9 @@
             }
             else
             {
-                this.Preserve(process, existing);
+                //this.Preserve(process, existing);
 
-                bool hasOrders = existing.Orders != null && existing.Orders.Count > 0;
+                //bool hasOrders = existing.Orders != null && existing.Orders.Count > 0;
 
                 // ToDo: check why - losing mnp Id
                 // ToDo: check why type gets lost too
@@ -109,23 +113,36 @@
 
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
-                this.bookingReposiotry.ClearChangeTracker();
+                postDelete = this.ApplySelection(process, existing);
 
-                this.ApplySelection(process, existing);
+                //this.bookingReposiotry.ClearChangeTracker();
 
                 // ToDo: check why
                 // 2021-10-13 sm added just for bookService, because the Map/Update does not add the incomming order to DB
-                if (!hasOrders
-                    && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
-                    await this.orderRepository.Add(existing.Orders.ElementAt(0));
+                //if (!hasOrders
+                //    && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
+                //    await this.orderRepository.Add(existing.Orders.ElementAt(0));
+
+                this.PrepareProcessWithChilds(existing);
 
                 await this.bookingReposiotry.Update(existing);
-                await this.customerRepository.Update(existing.Customer);
 
-                if (existing.Customer.Payment != null)
+                if (postDelete.Count > 0)
                 {
-                    await this.paymentRepository.Update(existing.Customer.Payment);
+                    foreach(var o in postDelete)
+                        this.bookingDbContext.Remove(o);
+
+                    await this.bookingDbContext.SaveChangesAsync();
                 }
+                //await this.customerRepository.Update(existing.Customer);
+
+                //foreach (var o in existing.Orders)
+                //    await this.orderRepository.Update(o);
+
+                //if (existing.Customer.Payment != null)
+                //{
+                //    await this.paymentRepository.Update(existing.Customer.Payment);
+                //}
 
                 /* 2023-05-31 sm
                 existing.Orders.ToList().ForEach(x =>
@@ -138,9 +155,57 @@
                     }
                 });
                 */
+
+                //await this.bookingReposiotry.Update(existing);
             }
 
             return process;
+        }
+
+        bool Work(string prop, object o)
+        {
+            //if ("Products".Split(';').Contains(prop))
+            //    return false;
+
+            bookingDbContext.Modify(o);
+
+            return true;
+        }
+
+        public void PrepareProcessWithChilds(object source)
+        {
+            if (source == null)
+                return;
+
+            PropertyInfo[] properties = source.GetType().GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
+                {
+                    var v = property.GetValue(source) as IEnumerable<IDirty>;
+
+                    if(v != null)
+                        foreach (var i in v)
+                        {
+                            if (i == null)
+                                continue;
+
+                            if(Work(property.Name, i))
+                                this.PrepareProcessWithChilds(i);
+                        }
+                    //System.Diagnostics.Trace.WriteLine("prop" + property.Name);
+                }
+                else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
+                {
+                    var i = property.GetValue(source) as IDirty;
+
+                    if (i != null)
+                    {
+                        Work(property.Name, i);
+                    }
+                }
+            }
         }
 
         private void Preserve(ProcessDTO process, Process existing)
@@ -156,10 +221,12 @@
             }
         }
 
-        private void ApplySelection(ProcessDTO source, Process target)
+        private List<object> ApplySelection(ProcessDTO source, Process target)
         {
+            List<object> forRemoval = new List<object>();
+
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
-                return;
+                return null;
 
             void addOptions(Product target, List<Easy.Domain.Shared.Models.Tree> source, string parent = null)
             {
@@ -171,6 +238,7 @@
                     if (targetOption == null)
                         target.Options.Add(new Option()
                         {
+                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
                             OptionId = option.Id,
                             ParentId = parent
                         });
@@ -195,7 +263,11 @@
                         var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
 
                         if (stillOrdered == null)
+                        {
                             oo.Products.Remove(p);
+
+                            forRemoval.Add(p);
+                        }
                     }
 
                 foreach (var product in order.Selection.Children)
@@ -210,7 +282,9 @@
                     {
                         targetProduct = new Product()
                         {
+                            Dirty = Easy.Domain.Common.Enums.EDirty.inserted,
                             ProductId = product.Id,
+                            //OrderId = oo.Id,
                             HardwareId = product.Children[0].Id,
                             Options = new List<Option>()
                         };
@@ -235,7 +309,11 @@
                     // for cable all eements are childs of the main product, otherwiese product->hardware->options
                     addOptions(targetProduct, order.BrandId == BrandKeys.Cable ? product.Children : product.Children[0].Children);
                 }
+
+                //this.orderRepository.Update(oo);
             }
+
+            return forRemoval;
         }
 
         private async Task<Process> GetProcess(Guid id)
