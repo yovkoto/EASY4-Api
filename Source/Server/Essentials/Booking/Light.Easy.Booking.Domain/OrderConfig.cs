@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Attributes;
     using System;
     using System.Collections.Generic;
     using System.Text.Json.Serialization;
@@ -19,6 +20,7 @@
 
         public int? SalutationId { get; set; }
 
+        [Parent]
         public virtual Order Order { get; set; }
     }
 }

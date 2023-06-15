@@ -16,6 +16,8 @@
     using static Light.Easy.Domain.Common.Constants;
     using System.Reflection;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Shared.Attributes;
 
     public class BookingService : IBookingService
     {
@@ -166,7 +168,7 @@
         {
             //if ("Products".Split(';').Contains(prop))
             //    return false;
-
+            System.Diagnostics.Trace.WriteLine("work:" + o.GetType());
             bookingDbContext.Modify(o);
 
             return true;
@@ -200,9 +202,11 @@
                 {
                     var i = property.GetValue(source) as IDirty;
 
-                    if (i != null)
+                    // is not marked as parent to prevent nested calls
+                    if (i != null && AttributeHelper.GetAttribute<ParentAttribute>(property) == null)
                     {
-                        Work(property.Name, i);
+                        if (Work(property.Name, i))
+                            this.PrepareProcessWithChilds(i);
                     }
                 }
             }

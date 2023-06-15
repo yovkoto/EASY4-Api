@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
     using System;
 
     public class Option : BaseEntity<int>
@@ -24,10 +25,13 @@
 
         public DateTime? BookingDate { get; set; }
 
+        [Parent]
         public virtual Product Product { get; set; }
 
+        [Parent]
         public virtual BookedProduct BookedProduct { get; set; }
 
+        [Parent]
         public virtual BookableProduct BookableProduct { get; set; }
     }
 }

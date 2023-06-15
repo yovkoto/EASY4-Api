@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
     using System;
     using System.Collections.Generic;
 
@@ -18,6 +19,7 @@
 
         //public Guid OrderId { get; set; }
 
+        [Parent]
         public virtual Order Order { get; set; }
 
         public virtual ICollection<Option> Options { get; set; }
