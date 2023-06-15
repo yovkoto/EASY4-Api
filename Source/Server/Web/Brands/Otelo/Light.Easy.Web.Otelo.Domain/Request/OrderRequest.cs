@@ -110,11 +110,11 @@
                     Network = data.Config.First().Network,
                     Provider = data.Config.First().Provider,
                     PortingConsent = data.Config.First().PortingConsent ?? false,
-                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.First().Customer.Firstname : data.Customer.Firstname,
-                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Config.First().Customer.Surname : data.Customer.Surname,
+                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Firstname : data.Customer.Firstname,
+                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Surname : data.Customer.Surname,
                     BirthDate =
                     data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                    ? data.Config.First().Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    ? data.MnpCustomer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                     : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
@@ -127,11 +127,11 @@
                         order.Mnp.Msisdn = data.Config.First().PortingNumber;
                 }
 
-                if (data.Config.First().DifferentCustomer == true)
+                if (data.DifferentCustomer == true)
                 {
-                    order.Mnp.Firstname = data.Config.First().Customer.Firstname;
-                    order.Mnp.Surname = data.Config.First().Customer.Surname;
-                    order.Mnp.BirthDate = data.Config.First().Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
+                    order.Mnp.Firstname = data.MnpCustomer.Firstname;
+                    order.Mnp.Surname = data.MnpCustomer.Surname;
+                    order.Mnp.BirthDate = data.MnpCustomer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
                 }
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)

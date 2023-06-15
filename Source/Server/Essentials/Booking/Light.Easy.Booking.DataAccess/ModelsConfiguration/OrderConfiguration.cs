@@ -19,6 +19,14 @@
                    .WithOne(x => x.Order)
                    .HasForeignKey<Contract>(x => x.OrderId);
 
+            builder.HasOne(x => x.MnpCustomer)
+                   .WithOne()
+                   .HasForeignKey<Order>(x => x.MnpCustomerId);
+
+            builder.HasOne(x => x.AccessOwner)
+                   .WithOne()
+                   .HasForeignKey<Order>(x => x.AccessOwnerId);
+
             builder.HasMany(x => x.Documents);
 
             builder.HasMany(x => x.Steps);

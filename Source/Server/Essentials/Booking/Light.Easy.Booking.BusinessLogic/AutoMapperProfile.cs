@@ -118,7 +118,8 @@
                 .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
                 .ForMember(t => t.Id, s => s.Ignore());
 
-            this.CreateMap<OrderConfigDTO, OrderConfig>()
+            this.CreateMap<OrderConfigDTO, OrderConfig>();
+            /*
                 .AfterMap((s, d) =>
                 {
                     if (s.DifferentCustomer == true)
@@ -129,6 +130,7 @@
                         d.Birthday = s.Customer.Birthday;
                     }
                 });
+            */
 
             this.CreateMap<Light.Easy.Domain.Shared.Models.PaymentDTO, Domain.Payment>();
 
@@ -162,7 +164,8 @@
 
             this.CreateMap<Option, OptionDTO>();
 
-            this.CreateMap<OrderConfig, OrderConfigDTO>()
+            this.CreateMap<OrderConfig, OrderConfigDTO>();
+            /*
                 .AfterMap((s, d) =>
                 {
                     if (s.DifferentCustomer == true)
@@ -176,6 +179,7 @@
                         };
                     }
                 });
+            */
 
             this.CreateMap<HardwareContract, HardwareContractDTO>()
                 .ForMember(t => t.StatusKey, s => s.MapFrom(d => System.Enum.Parse(typeof(EHardwareContractStatus), d.StatusKey)));

@@ -35,6 +35,16 @@
         /// </summary>
         public int? PortationNumberTypeId { get; set; }
 
+        //public bool? DifferentCustomer { get; set; }
+
+        public int? MnpCustomerId { get; set; }
+
+        public int? AccessOwnerId { get; set; }
+
+        public virtual Customer MnpCustomer { get; set; }
+
+        public virtual Customer AccessOwner { get; set; }
+
         public virtual InstallationSite InstallationSite { get; set; }
 
         public virtual DeliverySite DeliverySite { get; set; }

@@ -258,9 +258,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProcessId")
-                        .IsUnique();
-
                     b.ToTable("Customer", "booking");
                 });
 
@@ -461,6 +458,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("AccessOwnerId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ActivationDate")
                         .HasColumnType("datetime2");
 
@@ -479,6 +479,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("MnpCustomerId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("PortationNumberTypeId")
                         .HasColumnType("int");
 
@@ -489,6 +492,14 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccessOwnerId")
+                        .IsUnique()
+                        .HasFilter("[AccessOwnerId] IS NOT NULL");
+
+                    b.HasIndex("MnpCustomerId")
+                        .IsUnique()
+                        .HasFilter("[MnpCustomerId] IS NOT NULL");
 
                     b.HasIndex("ProcessId");
 
@@ -540,9 +551,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<string>("CustomerId")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool?>("DifferentCustomer")
-                        .HasColumnType("bit");
 
                     b.Property<string>("Firstname")
                         .HasColumnType("nvarchar(max)");
@@ -647,10 +655,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("OperationId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasFilter("[CustomerId] IS NOT NULL");
 
                     b.ToTable("Process", "booking");
                 });
@@ -762,17 +777,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Contract");
                 });
 
-            modelBuilder.Entity("Light.Easy.Booking.Domain.Customer", b =>
-                {
-                    b.HasOne("Light.Easy.Booking.Domain.Process", "Process")
-                        .WithOne("Customer")
-                        .HasForeignKey("Light.Easy.Booking.Domain.Customer", "ProcessId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Process");
-                });
-
             modelBuilder.Entity("Light.Easy.Booking.Domain.DeliverySite", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
@@ -849,9 +853,21 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Order", b =>
                 {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "AccessOwner")
+                        .WithOne()
+                        .HasForeignKey("Light.Easy.Booking.Domain.Order", "AccessOwnerId");
+
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "MnpCustomer")
+                        .WithOne()
+                        .HasForeignKey("Light.Easy.Booking.Domain.Order", "MnpCustomerId");
+
                     b.HasOne("Light.Easy.Booking.Domain.Process", null)
                         .WithMany("Orders")
                         .HasForeignKey("ProcessId");
+
+                    b.Navigation("AccessOwner");
+
+                    b.Navigation("MnpCustomer");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.OrderArticle", b =>
@@ -883,6 +899,15 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasForeignKey("Light.Easy.Booking.Domain.Payment", "CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Process", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne()
+                        .HasForeignKey("Light.Easy.Booking.Domain.Process", "CustomerId");
 
                     b.Navigation("Customer");
                 });
@@ -958,8 +983,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Process", b =>
                 {
-                    b.Navigation("Customer");
-
                     b.Navigation("Orders");
                 });
 

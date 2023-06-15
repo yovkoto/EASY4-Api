@@ -575,11 +575,11 @@
                         {
                             Name = new Name()
                             {
-                                Salutation = cfg.Customer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
-                                FirstName = cfg.Customer.Firstname,
-                                LastName = cfg.Customer.Surname
+                                Salutation = order.MnpCustomer.Salutation == ESalutation.male ? SalutationDe.Mr : SalutationDe.Mrs,
+                                FirstName = order.MnpCustomer.Firstname,
+                                LastName = order.MnpCustomer.Surname
                             },
-                            Address = Domain.Model.Address.FromBase(cfg.Customer.Address)
+                            Address = Domain.Model.Address.FromBase(order.MnpCustomer.Address)
                             //new PostalAddress()
                             //{
                             //    zipcode = proc.Orders[0].Mnp.AccessOwner.Address.Zip,

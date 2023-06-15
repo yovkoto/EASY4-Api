@@ -13,7 +13,7 @@
 
         public DateTime? Birthday { get; set; }
 
-        public Tel tel { get; set; }
+        public Tel Tel { get; set; }
     }
 
     public interface IPerson

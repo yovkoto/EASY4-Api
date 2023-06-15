@@ -35,8 +35,6 @@ namespace Light.Easy.Domain.Data.DTO
 
         public bool? PortingConsent { get; set; }
 
-        public bool? DifferentCustomer { get; set; }
-
         public bool? BusinessCustomer { get; set; }
 
         public string PortingNumber { get; set; }
@@ -50,15 +48,7 @@ namespace Light.Easy.Domain.Data.DTO
         [NotMapped]
         public ERequiredHomeNumber RequiredCallNumberOnOrOff { get; set; }
 
-
-        /// <summary>
-        /// cable.port - accessOwner
-        /// otherwiese - the different customer
-        /// </summary>
         [NotMapped]
-        public PersonAddressTel Customer { get; set; }
-
-        [NotMapped]
-        public Tel TequiredCallNumber { get; set; }
+        public Tel RequiredCallNumber { get; set; }
     }
 }

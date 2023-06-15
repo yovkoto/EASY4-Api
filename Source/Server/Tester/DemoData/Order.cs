@@ -74,14 +74,14 @@
         };
 
         public static OrderConfigDTO BelatedMnp => new OrderConfigDTO() { 
-            Customer = new PersonAddressTel() { 
-                Firstname = "CNE",
-                Surname = "Vodafone",
-                Birthday = new DateTime(1980,12,21)
-            },
-            Provider = "D1",
-            Network = "CELL_Cellway",
-            PortingConsent = true
+            //Customer = new PersonAddressTel() { 
+            //    Firstname = "CNE",
+            //    Surname = "Vodafone",
+            //    Birthday = new DateTime(1980,12,21)
+            //},
+            //Provider = "D1",
+            //Network = "CELL_Cellway",
+            //PortingConsent = true
         };
 
         public static CustomerDTO CustomerExisting => new CustomerDTO()
@@ -296,7 +296,7 @@
             {
                 Provider = "ALPH_Alphatel",
                 Network = "O2",
-                DifferentCustomer = false,
+                //DifferentCustomer = false,
                 //Customer = CustomerBntInt,
                 Msisdn = "491775000488",
             } },

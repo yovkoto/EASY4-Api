@@ -254,6 +254,10 @@
             {
                 var oo = target.Orders.First(x => x.Id == order.Id);
 
+                // dont touch allready booked
+                if (!oo.CanUpdate)
+                    continue;
+
                 // remove products whcih are no more part of the order
                 if (oo.Products != null && oo.Products.Count > 0)
                     for (int i = oo.Products.Count - 1; i >= 0; i--)
@@ -262,7 +266,8 @@
 
                         var stillOrdered = order.Selection.Children.Where(x => x.Id == p.ProductId).FirstOrDefault();
 
-                        if (stillOrdered == null)
+                        // allways remove the complete product with options etc. since its difficult to maintain the tree structure
+                        if (true) //stillOrdered == null)
                         {
                             oo.Products.Remove(p);
 
