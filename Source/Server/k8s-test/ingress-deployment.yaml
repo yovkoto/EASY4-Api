@@ -122,6 +122,9 @@ spec:
         if ($remote_addr ~* "^95\.223\.") { # Aymen Home*
           set $allowed_ip 1;
         }
+        if ($remote_addr = 95.222.116.43) { # Nils Home
+          set $allowed_ip 1;
+        }
         if ($remote_addr = 84.44.188.52) { # StefanP Home
           set $allowed_ip 1;
         }
