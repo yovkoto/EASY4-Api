@@ -261,8 +261,7 @@
         }
 
         [HttpPost("~/[controller]/v2/filter")]
-        //[AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
-        [AllowAnonymous]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> FilterV2(UserFilterCriteria model)
         {
             return await EasyWrapper<EasyList<LinqUserFilterModel>>.RunAutoAsync<EasyList<LinqUserFilterModel>, object>(async () =>

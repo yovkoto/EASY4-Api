@@ -71,8 +71,8 @@
             return user.Entity;
         }
 
-       public IQueryable<User> FilterTargetsByNeedle(string needle)
-       {
+        public IQueryable<User> FilterTargetsByNeedle(string needle)
+        {
             return this.Query()
                         .Where(u => u.Status == EUserStatus.active &&
                             u.PwChangedDate > DateTime.Now - TimeSpan.FromDays(30) &&
@@ -104,7 +104,7 @@
 
             res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @user, @needle, @status, @type, @sort, @start, @pageSize, @all output", par.ToArray());
 
-            res.Paging.All = int.Parse(par.Where(x=>x.Direction == ParameterDirection.Output).First().Value.ToString());
+            res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 
             return res;
         }
@@ -116,45 +116,47 @@
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
             var user = await dbContext.User.FirstOrDefaultAsync(u => u.Username == principal.Identity.Name);
-            var f = await this.accountRepository.LinqFilter(principal, new AccountFilterCriteria
-            {
-                Needle = null,
-                StatusId = null,
-                RegionId = null,
-                Paging = new Pagination { Start = 1, PageSize = 100_000 }
-            });
-
-            var sql1 = dbContext.User
-                .Where(u => u.Username.Contains(model.Needle ?? ""));
-
-            var sql = dbContext.User
-                .Join(dbContext.UserStatusType,
-                    user => user.StatusId,
-                    status => status.Id,
-                    (user, status) => new { User = user })
-                .Join(dbContext.UserPositionType,
-                    res => res.User.PositionId,
-                    pos => pos.Id,
-                    (res, pos) => new { User = res.User })
-                .GroupJoin(dbContext.Account,
-                    res => res.User.Void,
-                    acc => acc.Id,
-                    (res, accs) => new { Id = res.User.Id, Void = res.User.Void, StatusId = res.User.StatusId, TypeId = res.User.TypeId, Username = res.User.Username, accs = accs })
-                .SelectMany(
-                    res => res.accs.DefaultIfEmpty(),
-                    (res, acc) => new { Id = res.Id, Void = res.Void, StatusId = res.StatusId, TypeId = res.TypeId, Username = res.Username, StatusCode = acc.StatusCode })
-                .Where(res =>
-                    res.Username.Contains(model.Needle ?? "")
-                    && res.StatusId == model.StatusId
-                    && res.TypeId == model.TypeId);
 
             var typeId = user != null ? user.TypeId : 0;
-            switch (typeId)
+
+            IQueryable<LinqUserFilterModelExtended> sql = null;
+
+            if (typeId != 1)
             {
-                case 2:
+                sql = dbContext.User
+                    .Join(dbContext.UserStatusType,
+                        user => user.StatusId,
+                        status => status.Id,
+                        (user, status) => new { User = user })
+                    .Join(dbContext.UserPositionType,
+                        res => res.User.PositionId,
+                        pos => pos.Id,
+                        (res, pos) => new { User = res.User })
+                    .GroupJoin(dbContext.Account,
+                        res => res.User.Void,
+                        acc => acc.Id,
+                        (res, accs) => new { Id = res.User.Id, Void = res.User.Void, StatusId = res.User.StatusId, TypeId = res.User.TypeId, Username = res.User.Username, accs = accs })
+                    .SelectMany(
+                        res => res.accs.DefaultIfEmpty(),
+                        (res, acc) => new LinqUserFilterModelExtended { Id = res.Id, Void = res.Void, StatusId = res.StatusId, TypeId = res.TypeId, Username = res.Username, StatusCode = acc.StatusCode })
+                    .Where(res =>
+                        res.Username.Contains(model.Needle ?? "")
+                        && (model.StatusId == default || model.StatusId == model.StatusId)
+                        && (model.TypeId == default || model.TypeId == model.TypeId));
+
+                if (typeId == 2)
+                {
+                    var f = await this.accountRepository.LinqFilter(principal, new AccountFilterCriteria
+                    {
+                        Needle = null,
+                        StatusId = null,
+                        RegionId = null,
+                        Paging = new Pagination { Start = 1, PageSize = 100_000 }
+                    });
+
                     // vf
                     var toRemove = sql
-                        .GroupJoin(@f,
+                        .GroupJoin(f,
                             res => res.Void,
                             acc => acc.Id,
                             (res, accs) => new { t = res, accs = accs })
@@ -178,13 +180,13 @@
                         .Select(x => x.Res.t);
 
                     sql = sql.Except(toRemove);
-                    break;
-
-                default:
-                    // Dealer does nothing
-                    break;
+                }
             }
 
+            if (sql == null)
+            {
+                return new List<LinqUserFilterModel>();
+            }
 
             var final = await sql
                 .OrderBy(x => model.GetSort() ?? "")
@@ -193,7 +195,6 @@
                 .Select(x => new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId })
                 .ToListAsync();
 
-            var count = final.Count;
             return final;
         }
     }
