@@ -56,6 +56,8 @@
 
         public DbSet<UserAccountFilter> UserAccountFilter { get; set; }
 
+        public DbSet<AccountStatusType> AccountStatusType { get; set; }
+
         public DbSet<AccountRegionType> AccountRegionType { get; set; }
 
         public DbSet<UserPasswordHistory> UserPasswordHistory { get; set; }

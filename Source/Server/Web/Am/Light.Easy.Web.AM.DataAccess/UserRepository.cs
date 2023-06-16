@@ -16,12 +16,20 @@
     using Microsoft.Data.SqlClient;
     using System.Data;
     using System.Security.Principal;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.Domain.Filter;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
         private readonly DbContext dbContext;
+        private readonly IAccountRepository accountRepository;
 
-        public UserRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public UserRepository(AmDbContext dbContext, IAccountRepository accountRepository) : base()
+        {
+            this.dbContext = dbContext;
+            this.accountRepository = accountRepository;
+        }
 
         protected override DbContext GetDbContext() => this.dbContext;
 
@@ -102,5 +110,91 @@
         }
 
         public async Task<IEnumerable<T>> GetTypes<T>() where T : class => await this.dbContext.Set<T>().ToListAsync();
+
+        public async Task<IEnumerable<LinqUserFilterModel>> LinqFilter(IPrincipal principal, UserFilterCriteria model)
+        {
+            AmDbContext dbContext = this.dbContext as AmDbContext;
+
+            var user = await dbContext.User.FirstOrDefaultAsync(u => u.Username == principal.Identity.Name);
+            var f = await this.accountRepository.LinqFilter(principal, new AccountFilterCriteria
+            {
+                Needle = null,
+                StatusId = null,
+                RegionId = null,
+                Paging = new Pagination { Start = 1, PageSize = 100_000 }
+            });
+
+            var sql1 = dbContext.User
+                .Where(u => u.Username.Contains(model.Needle ?? ""));
+
+            var sql = dbContext.User
+                .Join(dbContext.UserStatusType,
+                    user => user.StatusId,
+                    status => status.Id,
+                    (user, status) => new { User = user })
+                .Join(dbContext.UserPositionType,
+                    res => res.User.PositionId,
+                    pos => pos.Id,
+                    (res, pos) => new { User = res.User })
+                .GroupJoin(dbContext.Account,
+                    res => res.User.Void,
+                    acc => acc.Id,
+                    (res, accs) => new { Id = res.User.Id, Void = res.User.Void, StatusId = res.User.StatusId, TypeId = res.User.TypeId, Username = res.User.Username, accs = accs })
+                .SelectMany(
+                    res => res.accs.DefaultIfEmpty(),
+                    (res, acc) => new { Id = res.Id, Void = res.Void, StatusId = res.StatusId, TypeId = res.TypeId, Username = res.Username, StatusCode = acc.StatusCode })
+                .Where(res =>
+                    res.Username.Contains(model.Needle ?? "")
+                    && res.StatusId == model.StatusId
+                    && res.TypeId == model.TypeId);
+
+            var typeId = user != null ? user.TypeId : 0;
+            switch (typeId)
+            {
+                case 2:
+                    // vf
+                    var toRemove = sql
+                        .GroupJoin(@f,
+                            res => res.Void,
+                            acc => acc.Id,
+                            (res, accs) => new { t = res, accs = accs })
+                        .SelectMany(
+                            res => res.accs.DefaultIfEmpty(),
+                            (res, acc) => new { t = res.t, f = acc })
+                        .GroupJoin(dbContext.UserAccountFilter
+                            .Join(dbContext.User,
+                                accF => accF.UserId,
+                                u => u.Id,
+                                (accF, u) => new { Username = u.Username, UserId = u.Id, FilterTypeId = accF.AccountFilterTypeId })
+                            .Where(f =>
+                                f.FilterTypeId == 3 && f.UserId == user.Id),
+                            res => res.t.Username,
+                            accF => accF.Username,
+                            (res, accFs) => new { Res = res, AccFs = accFs })
+                        .SelectMany(
+                            res => res.AccFs.DefaultIfEmpty(),
+                            (res, accF) => new { Res = res.Res, AccF = accF })
+                        .Where(x => x.Res.f.Id == null && x.AccF.Username == null)
+                        .Select(x => x.Res.t);
+
+                    sql = sql.Except(toRemove);
+                    break;
+
+                default:
+                    // Dealer does nothing
+                    break;
+            }
+
+
+            var final = await sql
+                .OrderBy(x => model.GetSort() ?? "")
+                .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                .Take(model.Paging.PageSize)
+                .Select(x => new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId })
+                .ToListAsync();
+
+            var count = final.Count;
+            return final;
+        }
     }
 }

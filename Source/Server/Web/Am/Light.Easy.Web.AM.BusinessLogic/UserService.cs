@@ -988,5 +988,8 @@
 
             return user.Id;
         }
+
+        public async Task<IEnumerable<LinqUserFilterModel>> LinqFilter(IPrincipal principal, UserFilterCriteria model)
+            => await this.mainRepository.LinqFilter(principal, model);
     }
 }
