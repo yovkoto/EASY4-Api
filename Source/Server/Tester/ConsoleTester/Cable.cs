@@ -97,10 +97,10 @@
                     Birthday = new System.DateTime(1977, 2, 19),
                     MobilePhone = new Tel()
                     {
-                        type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
-                        prefix = "0173",
-                        number = "8520029",
-                        callBackTime = "11:11"
+                        Type = Light.Easy.Domain.Common.Enums.ETelType.mobile,
+                        Prefix = "0173",
+                        Number = "8520029",
+                        CallBackTime = "11:11"
                     },
                     Address = new Address()
                     {

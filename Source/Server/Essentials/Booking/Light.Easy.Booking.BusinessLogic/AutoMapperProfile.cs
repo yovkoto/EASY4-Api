@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using System.Collections.Generic;
     using System.Linq;
@@ -152,9 +153,20 @@
                .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address.Zip))
                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
 
+            this.CreateMap<PersonAddressTel, Customer>()
+                .ForMember(d => d.Street, o => o.MapFrom(s => s.Address == null ? null : s.Address.Street))
+                .ForMember(d => d.City, o => o.MapFrom(s => s.Address == null ? null : s.Address.City))
+                .ForMember(d => d.Zip, o => o.MapFrom(s => s.Address == null ? null : s.Address.Zip))
+                .ForMember(d => d.Nr, o => o.MapFrom(s => s.Address == null ? null : s.Address.Nr))
+                .ForMember(d => d.Tel, o => o.MapFrom(s => s.Tel == null ? null : s.Tel.ToString()));
+
+            this.CreateMap<Customer, PersonAddressTel>()
+                .ForMember(d => d.Address, o => o.MapFrom(s => s.GetAddress()))
+                .ForMember(d => d.Tel, o => o.MapFrom(s => Tel.GetTel(s.Tel)));
+
             this.CreateMap<Contract, ContractDTO>();
 
-            this.CreateMap<Document, DocumentDTO>();
+            this.CreateMap<Domain.Document, DocumentDTO>();
 
             this.CreateMap<Product, ProductDTO>();
 

@@ -253,6 +253,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Surname")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Tel")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Zip")
                         .HasColumnType("nvarchar(max)");
 

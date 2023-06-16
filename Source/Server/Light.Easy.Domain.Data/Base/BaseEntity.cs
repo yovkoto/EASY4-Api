@@ -124,6 +124,18 @@
         public string Nr { get; set; }
 
         public string Nre { get; set; }
+
+        public Address GetAddress()
+        {
+            return new Address()
+            {
+                Zip = this.Zip,
+                City = this.City,
+                Street = this.Street,
+                Nr = this.Nr,
+                Nre = this.Nre
+            };
+        }
     }
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress

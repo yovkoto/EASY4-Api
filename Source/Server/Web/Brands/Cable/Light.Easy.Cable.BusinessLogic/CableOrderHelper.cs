@@ -130,19 +130,19 @@
 
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
-            if (process.Customer.Delivery.Tel.type == ETelType.mobile)
+            if (process.Customer.Delivery.Tel.Type == ETelType.mobile)
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
-                        AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
-                        Extension = process.Customer.Delivery.Tel.number
+                        AreaCode = process.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
+                        Extension = process.Customer.Delivery.Tel.Number
                     };
             else
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
-                        AreaCode = process.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
-                        Extension = process.Customer.Delivery.Tel.number
+                        AreaCode = process.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
+                        Extension = process.Customer.Delivery.Tel.Number
                     };
 
             order.order.Cable.Private.Customer.Delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
@@ -482,7 +482,7 @@
                 {
                     phoneNumbers = new PhoneNumber()
                     {
-                        areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
+                        areaCode = proc.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
                         extensions = new List<string>()
                     }
                 };
@@ -523,8 +523,8 @@
                         carrierCustomerId = cfg.CustomerId,
                         identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
-                            extension = proc.Customer.Delivery.Tel.number
+                            areaCode = proc.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
+                            extension = proc.Customer.Delivery.Tel.Number
                         }
                     };
 
@@ -548,8 +548,8 @@
                         carrier = cfg.Provider,
                         identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = proc.Customer.Delivery.Tel.prefix.CheckLeadingZero(),
-                            extension = proc.Customer.Delivery.Tel.number
+                            areaCode = proc.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
+                            extension = proc.Customer.Delivery.Tel.Number
                         }
                     };
 

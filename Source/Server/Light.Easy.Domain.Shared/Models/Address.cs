@@ -8,7 +8,7 @@
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
 
-    public class Address : BaseModel<string>, IHasBrand
+    public class Address : BaseModel<string>, IHasBrand, IHasAddress
     {
         [Required]
         public string Street { get; set; }

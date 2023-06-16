@@ -64,8 +64,8 @@
             activationOrderPrintRequest.Customer.Salutation = process.Customer.Salutation == Easy.Domain.Common.Enums.ESalutation.male ? Defaults.Male : Defaults.Female;
             activationOrderPrintRequest.Customer.Email = process.Customer.Email;
             activationOrderPrintRequest.Customer.ContactPhone = new ContactPhone();
-            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0" + process.Customer.MobilePhone.prefix; //fix this
-            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.number;
+            activationOrderPrintRequest.Customer.ContactPhone.AreaCode = "0" + process.Customer.MobilePhone.Prefix; //fix this
+            activationOrderPrintRequest.Customer.ContactPhone.Number = process.Customer.MobilePhone.Number;
             activationOrderPrintRequest.Customer.Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso);
             activationOrderPrintRequest.Customer.Keyword = process.Customer.Password;
             activationOrderPrintRequest.Installation = new Installation();

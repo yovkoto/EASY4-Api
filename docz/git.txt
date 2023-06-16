@@ -446,3 +446,8 @@ apt install nano
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # force restart sso
 k delete po easy4-sso-0 --force --grace-period=0
+
+
+
+MSBuild Light.Trustlight.Web.Api.csproj /t:Clean /p:Configuration=Release;
+msbuild /t:Build /p:Configuration=Release

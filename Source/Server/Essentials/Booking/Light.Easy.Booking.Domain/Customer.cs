@@ -16,7 +16,7 @@
 
         public string Password { get; set; }
 
-        //public virtual Process Process { get; set; }
+        public string Tel { get; set; }
 
         public virtual Payment Payment { get; set; }
 
