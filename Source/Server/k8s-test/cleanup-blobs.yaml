@@ -7,6 +7,14 @@ data:
     #!/bin/bash
     apt update && apt install curl -y
 
+    # Manual install Azure CLI dependancy as its not found anymore libssl1.1
+    curl -s http://security.debian.org/debian-security/pool/updates/main/o/openssl/libssl1.1_1.1.1n-0+deb10u5_amd64.deb
+    dpkg -i libssl1.1_1.1.1n-0+deb10u5_amd64.deb
+
+    # Manual install Azure CLI dependancy as its not found anymore libffi7_3.3
+    curl -s http://ftp.de.debian.org/debian/pool/main/libf/libffi/libffi7_3.3-6_amd64.deb -o libffi7_3.3-6_amd64.deb
+    dpkg -i libffi7_3.3-6_amd64.deb
+
     # Install Azure CLI
     curl -sL https://aka.ms/InstallAzureCLIDeb | bash
 
