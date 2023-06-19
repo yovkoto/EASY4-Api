@@ -7,8 +7,10 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
+    using System;
     using System.Collections.Generic;
     using System.Linq;
+    
 
     public class OrderResolver : IValueResolver<ProcessDTO, Process, ICollection<Order>>
     {
@@ -57,6 +59,14 @@
     {
         public AutoMapperProfile()
         {
+            Customer PreserveCustomer(PersonAddressTel s, Customer c)
+            {
+                if (s == null)
+                    return c;
+                else 
+                    return MappingProfile.MapperInstance.Map<Customer>(s);
+            }
+
             this.CreateMap<ProcessDTO, Process>()
                 .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>());
 
@@ -66,13 +76,15 @@
                 //.ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))
                 .ForMember(t => t.PortationNumberTypeId, s => s.MapFrom(d => d.PortingNumberType))
-                .ForMember(t => t.Products, s => s.Ignore());
-                /*
-                .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
-                {
-                    return (ICollection<Product>)x.Products;
-                }));
-                */
+                .ForMember(t => t.Products, s => s.Ignore())
+                .ForMember(t => t.MnpCustomer, s => s.MapFrom((s, d, c) => PreserveCustomer(s.MnpCustomer, d.MnpCustomer)))
+                .ForMember(t => t.AccessOwner, s => s.MapFrom((s, d, c) => PreserveCustomer(s.AccessOwner, d.AccessOwner)));
+            /*s.MnpCustomer
+            .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
+            {
+                return (ICollection<Product>)x.Products;
+            }));
+            */
 
 
             this.CreateMap<OrderConfigDTO, OrderConfig>();

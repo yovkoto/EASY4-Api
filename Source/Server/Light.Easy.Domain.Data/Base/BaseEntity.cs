@@ -21,6 +21,25 @@
         [NotMapped]
         [JsonIgnore]
         public EDirty Dirty { get; set; }
+
+        public bool IsNew
+        {
+            get
+            {
+                if(typeof(Int32) == typeof(T))
+                {
+                    return this.Id.ToString() == "0";
+                }
+                else if (typeof(Guid) == typeof(T))
+                {
+                    return this.Id.ToString() == Guid.Empty.ToString();
+                }
+
+                return false;
+            }
+        }
+
+        public object GetId() { return this.Id; }
     }
 
     public class EntityCreated

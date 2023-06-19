@@ -7,6 +7,10 @@
 
     public interface IDirty
     {
-        public EDirty Dirty { get; set; }
+        EDirty Dirty { get; set; }
+
+        bool IsNew { get; }
+
+        object GetId();
     }
 }

@@ -63,7 +63,7 @@
                 var p = MappingProfile.MapperInstance.Map<Process>(process);
                 //var spd = MappingProfile.MapperInstance.Map<Process>(process);
 
-                this.ApplySelection(process, p);
+                this.ApplySelection(postDelete, process, p);
 
                 // 2021-10-12 sm sometines we transfer contract inormation from easy3 e.g. bookService
                 // in this case the contract does not have accurate value for created field so set it
@@ -82,48 +82,15 @@
             }
             else
             {
-                //this.Preserve(process, existing);
-
-                //bool hasOrders = existing.Orders != null && existing.Orders.Count > 0;
-
-                // ToDo: check why - losing mnp Id
-                // ToDo: check why type gets lost too
-                // 2021-11-23 sm preserves the mnp id 
-                // 20220530 v.g. what was the problem -> saving as a draft otelo porting and vf actdefault
-                //upon opening the draft and moving into syncing the process with the db, the mnp block had the same Id
-                //so when we try in the booking repository to add the process in the mnp table it breaks because there is already a record with such Id
-                // the bottom case breaks because we ask for the 0 order which MIGHT not be otelo mnp order , in our case it was vf actdefault
-                //and since easy does not allow multiple porting we can just search for the correct one
-
-                /* 2023-05-31 sm
-                if (existing.Orders != null && existing.Orders.Count > 0 && process.Orders.Count > 0 && process.Orders[0].Config != null)
-                {
-                    if (existing.Orders.Count == 1)
-                    {
-                        process.Orders.ElementAt(0).Config.Id = existing.Orders.ElementAt(0).Config.Id;
-                    }
-                    else
-                    {
-                        var index = existing.Orders.ToList().FindIndex(x => x.Mnp != null);
-                        if (index >= 0)
-                        {
-                            process.Orders.ElementAt(0).Config.Id = existing.Orders.ElementAt(index).Mnp.Id;
-                        }
-                    }
-                }
-                */
+                var newone = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process);
 
                 existing = MappingProfile.MapperInstance.Map<ProcessDTO, Process>(process, existing);
 
-                postDelete = this.ApplySelection(process, existing);
+                // compare backed object before mapping with the one in db
+                this.PrepareDifferences(postDelete, newone, existing);
 
-                //this.bookingReposiotry.ClearChangeTracker();
-
-                // ToDo: check why
-                // 2021-10-13 sm added just for bookService, because the Map/Update does not add the incomming order to DB
-                //if (!hasOrders
-                //    && (process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.bookService) || process.HasActivationType(Easy.Domain.Common.Enums.EActivationType.removeService)))
-                //    await this.orderRepository.Add(existing.Orders.ElementAt(0));
+                // apply selections 
+                postDelete = this.ApplySelection(postDelete, process, existing);
 
                 this.PrepareProcessWithChilds(existing);
 
@@ -136,29 +103,6 @@
 
                     await this.bookingDbContext.SaveChangesAsync();
                 }
-                //await this.customerRepository.Update(existing.Customer);
-
-                //foreach (var o in existing.Orders)
-                //    await this.orderRepository.Update(o);
-
-                //if (existing.Customer.Payment != null)
-                //{
-                //    await this.paymentRepository.Update(existing.Customer.Payment);
-                //}
-
-                /* 2023-05-31 sm
-                existing.Orders.ToList().ForEach(x =>
-                {
-                    if (x.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
-                    || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                    || x.ActivationType == Easy.Domain.Common.Enums.EActivationType.partnerCardPortation)
-                    {
-                        this.orderConfigRepository.Update(x.Mnp);
-                    }
-                });
-                */
-
-                //await this.bookingReposiotry.Update(existing);
             }
 
             return process;
@@ -212,6 +156,66 @@
             }
         }
 
+        public void PrepareDifferences(List<object> forRemoval, object source, object target)
+        {
+            if (source == null || target == null)
+                return;
+
+            PropertyInfo[] properties = target.GetType().GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                // is a parent reference from EF so skip it
+                if (AttributeHelper.GetAttribute<ParentAttribute>(property) != null)
+                    continue;
+
+                if (typeof(IEnumerable<IDirty>).IsAssignableFrom(property.PropertyType))
+                {
+                    var vs = property.GetValue(source) as IEnumerable<IDirty>;
+                    var vt = property.GetValue(target) as IEnumerable<IDirty>;
+
+                    if (vs != null)
+                        foreach (var i in vs)
+                        {
+                            if (i == null)
+                                continue;
+
+                            var j = vt.Where(x => x.GetId().ToString() == i.GetId().ToString()).FirstOrDefault();
+
+                            // has to be in the list
+                            if(j != null)
+                                this.PrepareDifferences(forRemoval, i, j);
+                        }
+                }
+                else if (typeof(IDirty).IsAssignableFrom(property.PropertyType))
+                {
+                    var vs = property.GetValue(source) as IDirty;
+                    var vt = property.GetValue(target) as IDirty;
+
+                    // removed from source 
+                    if (vs == null)
+                    {
+                        if (vt != null)
+                        {
+                            (vt as IDirty).Dirty = Easy.Domain.Common.Enums.EDirty.deleted;
+                            forRemoval.Add(vt);
+                        }
+                    }
+                    else
+                    {
+                        var vtd = (vt as IDirty);
+
+                        if (vtd != null && vtd.IsNew)
+                        {
+                            vtd.Dirty = Easy.Domain.Common.Enums.EDirty.inserted;
+                        }
+                    }
+                    System.Diagnostics.Trace.WriteLine("cur:" + property.Name);
+                    PrepareDifferences(forRemoval, vs, vt);
+                }
+            }
+        }
+
         private void Preserve(ProcessDTO process, Process existing)
         {
             foreach (var o in existing.Orders)
@@ -225,10 +229,8 @@
             }
         }
 
-        private List<object> ApplySelection(ProcessDTO source, Process target)
+        private List<object> ApplySelection(List<object> forRemoval, ProcessDTO source, Process target)
         {
-            List<object> forRemoval = new List<object>();
-
             if (source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.login || source.BusinessCase == Easy.Domain.Common.Enums.EBusinessCase.bookService)
                 return null;
 
@@ -335,6 +337,10 @@
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Contract)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.MnpCustomer)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.AccessOwner)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
