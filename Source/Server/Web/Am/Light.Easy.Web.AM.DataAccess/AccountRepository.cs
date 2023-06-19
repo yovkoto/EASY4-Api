@@ -188,6 +188,7 @@
 
             tResult = tResult.Concat(tBySubtitution);
 
+
             tResult = dbContext.Account
                 .Join(tResult,
                     acc => acc.Id,
@@ -220,7 +221,7 @@
                     && (string.IsNullOrWhiteSpace(model.RegionId) || model.RegionId == res.Account.RegionId))
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
 
-            var vhView = (await dbContext.SqlQueryAsync<LinqAccountFilterModel>("select id, voidl1, voidl2 from am.VAccountHierarchy"));
+            var vhView = await dbContext.SqlQueryAsync<LinqAccountFilterModel>("select id, voidl1, voidl2 from am.VAccountHierarchy");
 
             var final = await tResult
                 .OrderBy(x => x.Id)
