@@ -1,24 +1,22 @@
 ﻿namespace Light.Easy.Web.AM.DataAccess
 {
     using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
+    using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.DataAccess;
-    using Microsoft.Data.SqlClient;
     using System.Data;
+    using System.Linq;
     using System.Security.Principal;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain.Filter;
+    using System.Threading.Tasks;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
@@ -121,7 +119,7 @@
 
             IQueryable<LinqUserFilterModelExtended> sql = null;
 
-            if (typeId != 1)
+            if (typeId != (int)EUserType.dealer)
             {
                 sql = dbContext.User
                     .Join(dbContext.UserStatusType,

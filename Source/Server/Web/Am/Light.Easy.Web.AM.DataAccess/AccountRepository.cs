@@ -1,22 +1,20 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
-    using Light.Easy.Domain.Data;
-    using System.Linq;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
-    using Microsoft.EntityFrameworkCore;
-    using System.Collections.Generic;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
-    using System.Threading.Tasks;
     using Light.Easy.Web.Am.Domain.Filter;
-    using Microsoft.Data.SqlClient;
-    using System.Data;
-    using Light.Easy.Domain.Common;
-    using System;
-    using Light.Easy.Domain.Data.DTO;
-    using System.Security.Principal;
     using Light.Easy.Web.AM.Domain.Filter;
-    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.Data.SqlClient;
+    using Microsoft.EntityFrameworkCore;
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
 
     public class AccountRepository : EntityFrameworkReadWriteRepository<Account, DbContext>, IAccountRepository
     {
@@ -102,7 +100,6 @@
 
         public async Task<IEnumerable<LinqAccountFilterModel>> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
         {
-            //await (this.dbContext as AmDbContext).TestMthUserFilter("99999999", "111", 2, 1, "", 1, 10);
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
             IQueryable<LinqAccountFilterModel> tResult;
@@ -191,8 +188,7 @@
 
             tResult = tResult.Concat(tBySubtitution);
 
-
-            var additionalInsert = dbContext.Account
+            tResult = dbContext.Account
                 .Join(tResult,
                     acc => acc.Id,
                     t => t.Id,
@@ -219,12 +215,10 @@
                 .SelectMany(
                     res => res.A1s.DefaultIfEmpty(),
                     (res, a1) => new { Account = res.Account, A1 = a1, A2 = res.A2 })
-                .Where(res => res.Account.Id.Contains(model.Needle)
+                .Where(res => res.Account.Id.Contains(model.Needle ?? "")
                     && (string.IsNullOrWhiteSpace(model.StatusId) || model.StatusId == "0" || model.StatusId == res.Account.StatusCode)
                     && (string.IsNullOrWhiteSpace(model.RegionId) || model.RegionId == res.Account.RegionId))
                 .Select(res => new LinqAccountFilterModel { Id = res.Account.Id, VoidL1 = null, VoidL2 = null });
-
-            tResult = tResult.Concat(additionalInsert);
 
             var vhView = (await dbContext.SqlQueryAsync<LinqAccountFilterModel>("select id, voidl1, voidl2 from am.VAccountHierarchy"));
 
