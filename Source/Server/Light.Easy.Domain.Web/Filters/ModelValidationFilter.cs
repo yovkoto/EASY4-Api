@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Filters
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,13 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
+            var m = ((Controller)context.Controller).ViewData.Model;
+
+            if (m != null && !(m is IAutoValidate))
+            {
+                return;
+            }
+
             if (!context.ModelState.IsValid)
             {
                 var validationErrorsPlain = context.ModelState.Values
