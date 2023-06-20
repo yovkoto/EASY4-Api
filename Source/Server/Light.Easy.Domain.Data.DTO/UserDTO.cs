@@ -2,9 +2,11 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Attributes;
     using Light.Easy.Domain.Shared.Models;
     using StackExchange.Redis;
     using System;
@@ -26,6 +28,8 @@
 
     public class UserPatchDTO : UserDTO
     {
+        [Required]
+        [ValidatePassword(Policy = PasswordPolicies.User)]
         public new string Password { get; set; }
 
         public new string Void { get; set; }
