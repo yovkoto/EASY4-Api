@@ -10,6 +10,7 @@
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
+    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -367,5 +368,8 @@
                 .Query()
                 .AnyAsync(a => a.Id == accountId && a.ControllerId == controllerId);
         }
+
+        public async Task<IEnumerable<LinqAccountFilterModel>> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
+            => await this.mainRepository.LinqFilter(principal, model);
     }
 }

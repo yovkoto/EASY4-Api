@@ -21,6 +21,8 @@
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using System.Collections.Generic;
+    using Light.Easy.Web.AM.Domain.Filter;
+    using System;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -105,7 +107,7 @@
                 {
                     throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
                 }
-               return await this.accountService.Add(model);
+                return await this.accountService.Add(model);
             },
             null, null);
         }
@@ -159,6 +161,20 @@
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
             {
                 return await this.accountService.Filter(this.User, model);
+            },
+            null, null);
+        }
+
+        [HttpPost("~/[controller]/v2/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> FilterV2(AccountFilterCriteria model)
+        {
+            return await EasyWrapper<EasyList<LinqAccountFilterModel>>.RunAutoAsync<EasyList<LinqAccountFilterModel>, object>(async () =>
+            {
+                return new EasyList<LinqAccountFilterModel>
+                {
+                    Data = await this.accountService.LinqFilter(this.User, model),
+                };
             },
             null, null);
         }
@@ -274,13 +290,6 @@
                 return await this.accountService.PutProperties(@void, model);
             },
             null, null);
-        }
-
-        [HttpGet]
-        [AllowAnonymous]
-        public async Task<IActionResult> Test(string id)
-        {
-            return Ok(await this.accountService.GetStructure(id));
         }
     }
 }
