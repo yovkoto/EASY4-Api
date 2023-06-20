@@ -1,0 +1,10 @@
+﻿namespace Light.Easy.Web.EPM.Domain.Filter
+{
+    using Light.Easy.Domain.Shared.Models.Filter;
+
+    public class LinqProductFilterModel : ILinqFilterResponseModel
+    {
+        public int Id { get; set; }
+        public int BrandId { get; set; }
+    }
+}

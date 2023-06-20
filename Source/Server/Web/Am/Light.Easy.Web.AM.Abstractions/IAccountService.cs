@@ -1,6 +1,7 @@
 ﻿using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Shared.Models.Filter;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.DTO;
 using Light.Easy.Web.Am.Domain.Filter;
@@ -54,7 +55,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId);
 
         Task<bool> Exists(string accountId, string controllerId);
-        Task<IEnumerable<LinqAccountFilterModel>> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
+        Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
 
     }
 }

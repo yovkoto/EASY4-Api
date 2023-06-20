@@ -3,18 +3,16 @@
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Shop.Domain.Enums;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
@@ -989,7 +987,7 @@
             return user.Id;
         }
 
-        public async Task<IEnumerable<LinqUserFilterModel>> LinqFilter(IPrincipal principal, UserFilterCriteria model)
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
             => await this.mainRepository.LinqFilter(principal, model);
     }
 }

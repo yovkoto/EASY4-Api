@@ -1,9 +1,18 @@
 ﻿namespace Light.Easy.Web.EPM.DataAccess
 {
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Light.Easy.Web.EPM.Domain.Filter;
+    using MassTransit;
     using Microsoft.EntityFrameworkCore;
+    using MongoDB.Driver.Linq;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
 
     public class ProductRepository : BaseKeyableActiveRedisReadWriteRepo<Product, string, DbContext>, IProductRepository
     {
@@ -19,5 +28,80 @@
         protected override DbContext GetDbContext() => this.dbContext;
 
         protected override ICache GetCacheContext() => this.cache;
+
+        public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
+        {
+            EpmDbContext dbContext = this.dbContext as EpmDbContext;
+
+            var query = dbContext.Products
+                .Where(p => model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId);
+
+            var all = await query.CountAsync();
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all };
+
+            if (model.Sort == null || !model.Sort.Any())
+            {
+                // No sorting
+                await query
+                     .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                     .Take(model.Paging.PageSize)
+                     .ForEachAsync(x => result.Data.Add(new LinqProductFilterModel { Id = x.Id, BrandId = x.BrandId }));
+            }
+            else
+            {
+                // Sorting
+
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<Product> final = GetOrderedQuery(query, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                    .Take(model.Paging.PageSize)
+                    .ForEachAsync(x => result.Data.Add(new LinqProductFilterModel { Id = x.Id, BrandId = x.BrandId }));
+            }
+            return result;
+        }
+
+        private IOrderedQueryable<Product> GetOrderedQuery(IQueryable<Product> query, Sort sort, bool mainSort = false)
+        {
+            switch (sort.Column.ToLower())
+            {
+                case "brandid":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.BrandId)
+                            : query.OrderBy(x => x.BrandId);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<Product>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.BrandId)
+                            : orderedQuery.ThenBy(x => x.BrandId);
+                    }
+                default:
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Id)
+                            : query.OrderBy(x => x.Id);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<Product>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Id)
+                            : orderedQuery.ThenBy(x => x.Id);
+                    }
+            }
+        }
     }
 }

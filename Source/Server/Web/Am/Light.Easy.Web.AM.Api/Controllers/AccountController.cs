@@ -23,6 +23,7 @@
     using System.Collections.Generic;
     using Light.Easy.Web.AM.Domain.Filter;
     using System;
+    using Light.Easy.Domain.Shared.Models.Filter;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -169,12 +170,9 @@
         [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
         public async Task<IActionResult> FilterV2(AccountFilterCriteria model)
         {
-            return await EasyWrapper<EasyList<LinqAccountFilterModel>>.RunAutoAsync<EasyList<LinqAccountFilterModel>, object>(async () =>
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
             {
-                return new EasyList<LinqAccountFilterModel>
-                {
-                    Data = await this.accountService.LinqFilter(this.User, model),
-                };
+                return await this.accountService.LinqFilter(this.User, model);
             },
             null, null);
         }

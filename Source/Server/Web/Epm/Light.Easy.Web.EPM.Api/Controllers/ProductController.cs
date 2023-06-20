@@ -11,6 +11,11 @@
     using System.Linq;
     using Microsoft.AspNetCore.Authorization;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Web.EPM.Domain.Filter;
+    using Light.Easy.Domain.Shared.Models.Filter;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -68,5 +73,17 @@
 
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Cached(string id) => Ok(await this.productService.GetCached(id));
+
+
+        [HttpPost("~/[controller]/v2/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> FilterV2(ProductFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            {
+                return await this.productService.LinqFilter(model);
+            },
+            null, null);
+        }
     }
 }

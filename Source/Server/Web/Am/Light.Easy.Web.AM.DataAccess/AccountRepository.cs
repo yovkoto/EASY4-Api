@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
@@ -98,7 +99,7 @@
                 .Where(x => x.Id == @void)
                 .FirstOrDefaultAsync();
 
-        public async Task<IEnumerable<LinqAccountFilterModel>> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
         {
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
@@ -223,18 +224,25 @@
 
             var vhView = await dbContext.SqlQueryAsync<LinqAccountFilterModel>("select id, voidl1, voidl2 from am.VAccountHierarchy");
 
+            var all = await tResult.CountAsync();
+
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all };
+
             var final = await tResult
                 .OrderBy(x => x.Id)
                 .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
                 .Take(model.Paging.PageSize)
                 .ToListAsync();
 
-            return final
+            final
                 .Join(vhView,
                     res => res.Id,
                     h => h.Id,
                     (res, h) => new LinqAccountFilterModel { Id = res.Id, VoidL1 = h.VoidL1, VoidL2 = h.VoidL2 })
-                .ToList();
+                .ToList()
+                .ForEach(x => result.Data.Add(x));
+
+            return result;
 
         }
     }

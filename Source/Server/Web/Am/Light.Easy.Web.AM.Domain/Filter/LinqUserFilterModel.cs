@@ -1,8 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Filter
 {
+    using Light.Easy.Domain.Shared.Models.Filter;
     using System;
 
-    public class LinqUserFilterModel
+    public class LinqUserFilterModel : ILinqFilterResponseModel
     {
         public Guid Id { get; set; }
         public string Username { get; set; }
