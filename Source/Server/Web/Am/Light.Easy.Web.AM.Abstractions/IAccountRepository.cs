@@ -3,6 +3,7 @@ using Light.Easy.Domain.DataAccess.Abstractions;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
+using Light.Easy.Web.AM.Domain.Filter;
 using System;
 using System.Collections.Generic;
 using System.Security.Principal;
@@ -22,5 +23,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
 
         Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
+
+        Task<IEnumerable<LinqAccountFilterModel>> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
     }
 }
