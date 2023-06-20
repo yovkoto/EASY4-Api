@@ -6,6 +6,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
@@ -64,6 +65,6 @@
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
         Task<UserDTO> ApplyProperties(PropertyMapperModel model);
         Task<Guid> GetIdByUsername(string username);
-        Task<IEnumerable<LinqUserFilterModel>> LinqFilter(IPrincipal principal, UserFilterCriteria model);
+        Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model);
     }
 }

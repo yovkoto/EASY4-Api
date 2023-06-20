@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
@@ -17,6 +18,7 @@
     using System.Linq;
     using System.Security.Principal;
     using System.Threading.Tasks;
+    using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
@@ -109,7 +111,7 @@
 
         public async Task<IEnumerable<T>> GetTypes<T>() where T : class => await this.dbContext.Set<T>().ToListAsync();
 
-        public async Task<IEnumerable<LinqUserFilterModel>> LinqFilter(IPrincipal principal, UserFilterCriteria model)
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
         {
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
@@ -144,13 +146,13 @@
 
                 if (typeId == 2)
                 {
-                    var f = await this.accountRepository.LinqFilter(principal, new AccountFilterCriteria
+                    var f = (await this.accountRepository.LinqFilter(principal, new AccountFilterCriteria
                     {
                         Needle = null,
                         StatusId = null,
                         RegionId = null,
                         Paging = new Pagination { Start = 1, PageSize = 100_000 }
-                    });
+                    })).Data as IEnumerable<LinqAccountFilterModel>;
 
                     // vf
                     var toRemove = sql
@@ -183,34 +185,44 @@
 
             if (sql == null)
             {
-                return new List<LinqUserFilterModel>();
+                return new LinqFilterResponse
+                {
+                    All = 0,
+                    Data = new List<ILinqFilterResponseModel>()
+                };
             }
+
+            var all = await sql.CountAsync();
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all };
+
 
             if (model.Sort == null || !model.Sort.Any())
             {
                 // No sorting
-                return await sql
+                await sql
                  .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
                  .Take(model.Paging.PageSize)
-                 .Select(x => new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId })
-                 .ToListAsync();
+                 .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
             }
-
-            var sort = model.Sort.First();
-
-            IOrderedQueryable<LinqUserFilterModelExtended> final = GetOrderedQuery(sql, sort, true);
-
-            for (int i = 1; i < model.Sort.Count(); i++)
+            else
             {
-                sort = model.Sort.ElementAt(i);
-                final = GetOrderedQuery(final, sort);
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<LinqUserFilterModelExtended> final = GetOrderedQuery(sql, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                    .Take(model.Paging.PageSize)
+                    .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
             }
 
-            return await final
-                .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
-                .Take(model.Paging.PageSize)
-                .Select(x => new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId })
-                .ToListAsync();
+            return result;
         }
 
         private IOrderedQueryable<LinqUserFilterModelExtended> GetOrderedQuery(IQueryable<LinqUserFilterModelExtended> query, Sort sort, bool mainSort = false)

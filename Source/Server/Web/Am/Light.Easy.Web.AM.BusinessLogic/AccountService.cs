@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
@@ -369,7 +370,7 @@
                 .AnyAsync(a => a.Id == accountId && a.ControllerId == controllerId);
         }
 
-        public async Task<IEnumerable<LinqAccountFilterModel>> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
             => await this.mainRepository.LinqFilter(principal, model);
     }
 }

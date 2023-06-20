@@ -2,7 +2,9 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.EPM.DataAccess;
+    using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -70,5 +72,9 @@
             => this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
 
         public async Task<Product> GetCached(string key) => await this.mainRepository.GetCached(key);
+
+        public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
+            => await this.mainRepository.LinqFilter(model);
+
     }
 }
