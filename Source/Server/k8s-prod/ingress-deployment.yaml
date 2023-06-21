@@ -173,7 +173,6 @@ spec:
               name: temo-web
               port:
                 name: web
-
     - host: sign.vf-easy.de
       http:
         paths:
