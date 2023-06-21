@@ -5,6 +5,7 @@ namespace Light.Easy.Domain.Data.DTO
 {
     using Light.Easy.Domain.Data.Base;
     using Light.Easy.Models.DTO.Booking;
+    using Newtonsoft.Json;
     using System;
 
     public class OrderConfigDTO : BaseEntity<Guid>
@@ -43,5 +44,16 @@ namespace Light.Easy.Domain.Data.DTO
         public DateTime? ContractEndDate { get; set; }
 
         public DateTime? CancellationDate { get; set; }
+
+        /// <summary>
+        /// only for kabel dsl
+        /// </summary>
+        public OrderDelivery AccessOwner { get; set; }
+
+        //[JsonIgnore]
+        //public EPortationType PortingType { get { return (EPortationType)(this.PortingTypeId ?? 0); } set { this.PortingTypeId = (int)value; } }
+
+        //[JsonIgnore]
+        //public EPortingNumberType PortingNumberType { get { return (EPortingNumberType)this.PortingTypeId; } set { this.PortingTypeId = (int)value; } }
     }
 }
