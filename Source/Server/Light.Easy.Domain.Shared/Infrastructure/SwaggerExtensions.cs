@@ -143,7 +143,7 @@
 
                 app.UseSwaggerUI(c =>
                 {
-                    c.SwaggerEndpoint($"/swagger/{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
+                    c.SwaggerEndpoint($"swagger/{settings.Version}/swagger.json", $"{settings.Title} ({System.Environment.MachineName}) - {settings.Version}");
                     c.DefaultModelsExpandDepth(-1);
 
                     if (!hostingEnvironment.IsProduction())
