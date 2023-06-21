@@ -181,7 +181,9 @@
             .AddCors(options => options.AddPolicy(name: MyAllowSpecificOrigins,
                               builder =>
                               {
-                                  builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
+                                  builder.AllowAnyMethod()
+                                  .AllowAnyHeader()
+                                  .SetIsOriginAllowed((origin) => true);
                               })) // TODO from config
             .AddHttpContextAccessor()
             .AddControllers(options =>
