@@ -278,6 +278,11 @@
 
         }
 
+        public static class Mvc
+        {
+            public const string Model = "model";
+        }
+
         public static class Properties
         {
             public const string Msisdn = "msisdn";
