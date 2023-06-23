@@ -37,6 +37,16 @@
             }, null, null);
         }
 
+        [HttpGet("gateway/history/{entity}/{id}")]
+        public async Task<IActionResult> GetAllMongoData(string entity, string id)
+        {
+            return await EasyWrapper<List<MongoLogEntity>>.RunAutoAsync<List<MongoLogEntity>, object>(async () =>
+            {
+                string mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+                return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
+            }, null, null);
+        }
+
         [HttpGet("getaccountprops/{entity}/{voId}")]
         public async Task<IActionResult> GetAccountPropertiesMongoInfo(string entity, string voId)
         {

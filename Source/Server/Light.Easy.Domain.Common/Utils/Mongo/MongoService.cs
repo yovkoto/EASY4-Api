@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Common.Utils.Mongo
 {
     using Light.Easy.Domain.Shared.Error;
+    using MongoDB.Bson;
     using MongoDB.Driver;
-    using Newtonsoft.Json;
     using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
@@ -29,17 +29,14 @@
                 var filter = Builders<MongoLogEntity>.Filter.Eq(e => e.Id, id);
                 result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
             }
-
             catch (EasyException)
             {
                 throw;
             }
-
             catch (Exception)
             {
                 throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
             }
-
             if (result == null)
             {
                 throw new EasyException(ErrorCodes.Mongo.EntityNotFound, "Entity was not found");
@@ -120,6 +117,34 @@
             {
                 return;
             }
+        }
+
+        public async Task<List<MongoLogEntity>> GetEntities(string connectionString, string entity, string id)
+        {
+            List<MongoLogEntity> result = new List<MongoLogEntity>();
+
+            try
+            {
+                IMongoCollection<MongoLogEntity> collection = ConfigMongo(connectionString, entity)
+                    ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+
+                
+                //Need to parse the Entity and get the id and pass it to the endpoint
+                FilterDefinition<MongoLogEntity> filter = Builders<MongoLogEntity>.Filter.Eq(e => e.Id, id);
+                //JObject jsonObject = JObject.Parse(here will be the Entity.id);
+                //string idValue = (string)jsonObject["id"];
+                result = await collection.Find(filter).ToListAsync();
+            }
+            catch (EasyException)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                throw new EasyException(ErrorCodes.Mongo.ServerUnavailable, "Server is unavailable");
+            }
+
+            return result;
         }
     }
 }
