@@ -37,7 +37,7 @@
             }, null, null);
         }
 
-        [HttpGet("gateway/history/{entity}/{id}")]
+        [HttpGet("gateway/{entity}/{id}")]
         public async Task<IActionResult> GetAllMongoData(string entity, string id)
         {
             return await EasyWrapper<List<MongoLogEntity>>.RunAutoAsync<List<MongoLogEntity>, object>(async () =>

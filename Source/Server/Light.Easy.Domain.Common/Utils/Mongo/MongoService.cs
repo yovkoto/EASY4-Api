@@ -81,7 +81,7 @@
         private IMongoCollection<MongoLogEntity> ConfigMongo(string connectionString, string collectionName)
         {
             MongoUrl url = new MongoUrl(connectionString);
-            var client = new MongoClient(url);
+            MongoClient client = new MongoClient(url);
             var mongoDb = client.GetDatabase(url.DatabaseName);
             var collection = mongoDb.GetCollection<MongoLogEntity>(collectionName);
             return collection;
@@ -128,12 +128,16 @@
                 IMongoCollection<MongoLogEntity> collection = ConfigMongo(connectionString, entity)
                     ?? throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
 
-                
-                //Need to parse the Entity and get the id and pass it to the endpoint
-                FilterDefinition<MongoLogEntity> filter = Builders<MongoLogEntity>.Filter.Eq(e => e.Id, id);
-                //JObject jsonObject = JObject.Parse(here will be the Entity.id);
-                //string idValue = (string)jsonObject["id"];
-                result = await collection.Find(filter).ToListAsync();
+                var filter = await collection.Find(Builders<MongoLogEntity>.Filter.Empty).ToListAsync();
+                foreach (MongoLogEntity entityRecord in filter)
+                {
+                    JObject jsonObject = JObject.Parse(entityRecord.EntityData);
+                    string entityRecordid = (string)jsonObject["id"];
+                    string entityRecordId = (string)jsonObject["Id"];
+
+                    if (entityRecordid == id || entityRecordId == id)
+                        result.Add(entityRecord);
+                }
             }
             catch (EasyException)
             {
