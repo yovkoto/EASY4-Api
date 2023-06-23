@@ -16,6 +16,8 @@
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Web.EPM.Domain.Filter;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -45,6 +47,27 @@
             return Ok(r.Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
         }
         //=> Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
+
+        [HttpGet]
+        [Route("[action]/{productKey}")]
+        public async Task<IActionResult> GetProductByKey(string productKey)
+        {
+            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, string>(async () =>
+            {
+                var product = await productService.GetByKey(productKey);
+
+                if (product == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"product {productKey} not found");
+                }
+
+                return MappingProfile.MapperInstance.Map<ProductDTO>(product);
+            },
+            null,
+            null);
+        }
 
         [HttpPost]
         public async Task<IActionResult> Create(ProductDTO model)
