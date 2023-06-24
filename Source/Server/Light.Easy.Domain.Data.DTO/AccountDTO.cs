@@ -185,6 +185,8 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
+        public string Comment { get; set; }
+        public string ChangedByUsername { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO

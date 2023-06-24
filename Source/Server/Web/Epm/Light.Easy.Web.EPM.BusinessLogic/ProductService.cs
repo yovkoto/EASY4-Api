@@ -40,6 +40,15 @@
                 .FirstOrDefaultAsync(x => x.Key == keyValues[0].ToString());
         }
 
+        public async Task<Product> GetById(int id)
+        {
+            return await this.mainRepository.Query()
+                .Include(x => x.Properties)
+                    .ThenInclude(z => z.Property)
+                .Include(x => x.Brand)
+                .FirstOrDefaultAsync(x => x.Id == id);
+        }
+
         public async Task Remove(Product entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)

@@ -14,5 +14,7 @@
         public IEnumerable<PropertyType> GetPropertyTypes();
 
         Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model);
+
+        Task<Product> GetById(int id);
     }
 }
