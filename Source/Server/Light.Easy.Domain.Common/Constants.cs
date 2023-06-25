@@ -4,6 +4,11 @@
 
     public static class Constants
     {
+        public static class Mvc
+        {
+            public static readonly string Model = "model";
+        }
+
         public static class SalutationDe
         {
             public static string Mr = "Herr";

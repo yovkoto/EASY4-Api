@@ -329,7 +329,7 @@
 
         private async Task<Process> GetProcess(Guid id)
         {
-            var p = await this.bookingReposiotry.Query()
+            var q = this.bookingReposiotry.Query()
                 .Where(x => x.Id == id)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Config)
@@ -337,15 +337,14 @@
                     .ThenInclude(x => x.Documents)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Contract)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.MnpCustomer)
-                .Include(x => x.Orders)
-                    .ThenInclude(x => x.AccessOwner)
+                // 2023-06-25 sm -> very very slow
+                //.Include(x => x.Orders)
+                //    .ThenInclude(x => x.MnpCustomer)
+                //.Include(x => x.Orders)
+                //    .ThenInclude(x => x.AccessOwner)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
-                //.Include(x => x.orders)
-                //    .ThenInclude(x => x.steps)
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Contracts)
                         .ThenInclude(x => x.BookableProducts)
@@ -355,9 +354,20 @@
                         .ThenInclude(x => x.BookedProduct)
                             .ThenInclude(x => x.Options)
                 .Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
-                .AsNoTracking()
-                .FirstOrDefaultAsync();
+                    .ThenInclude(x => x.Payment);
+
+            var sql = q.ToQueryString();
+
+            var p = await q.AsNoTracking().FirstOrDefaultAsync();
+
+            foreach (var o in p.Orders)
+            {
+                if (o.MnpCustomerId.HasValue)
+                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId).FirstOrDefaultAsync();
+
+                if (o.AccessOwnerId.HasValue)
+                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId).FirstOrDefaultAsync();
+            }
 
             return p;
         }

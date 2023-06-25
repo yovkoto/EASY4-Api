@@ -60,7 +60,7 @@
     }
 
     public class ProcessConfirmDTO
-    { 
+    {
         public Guid orderId { get; set; }
 
         public bool contractSummaryConfirmed { get; set; }
