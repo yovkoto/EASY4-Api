@@ -16,6 +16,8 @@
     {
         Task<ProcessDTO> Auto(ProcessDTO process);
 
+        Task<ProcessDTO> Initiate(Guid orderId);
+
         Task<ProcessDTO> GetProcessForExistingCustomerAsync(Guid id);
 
         Task<ProcessDTO> GetProcessForNewCustomerAsync(Guid id);

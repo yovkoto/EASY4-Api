@@ -15,6 +15,8 @@
 
         public string BrandId { get; set; }
 
+        public Guid ProcessId { get; set; }
+
         //public string Msisdn { get; set; }
 
         //public string Imei { get; set; }

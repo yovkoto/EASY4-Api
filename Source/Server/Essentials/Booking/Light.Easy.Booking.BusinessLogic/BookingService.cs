@@ -18,6 +18,7 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Attributes;
+    using Light.Easy.Domain.Shared.Error;
 
     public class BookingService : IBookingService
     {
@@ -106,6 +107,31 @@
             }
 
             return process;
+        }
+
+        public async Task<ProcessDTO> Initiate(Guid orderId)
+        {
+            var order = await this.orderRepository.Query().Where(x => x.Id == orderId).FirstOrDefaultAsync();
+
+            if (order == null)
+                throw new EasyException(ErrorCodes.Booking.OrderNotExist);
+
+            var process = await this.GetProcess(order.ProcessId);
+
+            try
+            {
+                var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
+
+                res.ProcessOrder = order.Id;
+
+                return res;
+            }
+            catch (Exception e)
+            {
+                System.Diagnostics.Trace.WriteLine(e);
+            }
+
+            return null;
         }
 
         bool Work(string prop, object o)
@@ -363,10 +389,10 @@
             foreach (var o in p.Orders)
             {
                 if (o.MnpCustomerId.HasValue)
-                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId).FirstOrDefaultAsync();
+                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
 
                 if (o.AccessOwnerId.HasValue)
-                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId).FirstOrDefaultAsync();
+                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
             }
 
             return p;

@@ -2,6 +2,8 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class Tel
     {
@@ -39,15 +41,15 @@
 
             string[] sa = input.Split(Tel.Separator);
 
-            if (sa.Length != 7)
-                throw new System.Exception();
+            if (sa.Length != 4)
+                throw new EasyException(ErrorCodes.Internal.InvalidTel);
 
             return new Tel()
             {
                 Type = (ETelType) int.Parse(sa[0]),
                 Country = string.IsNullOrEmpty(sa[1]) ? null : sa[1],
-                Prefix = string.IsNullOrEmpty(sa[3]) ? null : sa[3],
-                Number = string.IsNullOrEmpty(sa[5]) ? null : sa[5]
+                Prefix = string.IsNullOrEmpty(sa[2]) ? null : sa[2],
+                Number = string.IsNullOrEmpty(sa[3]) ? null : sa[3]
             };
         }
     }

@@ -261,11 +261,11 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         {
             ProcessConfirmDTO model = context.Model as ProcessConfirmDTO;
 
-            OrderDTO order = await this.bookingService.GetOrderAsync(model.orderId);
+            OrderDTO order = await this.bookingService.GetOrderAsync(model.OrderId);
 
             OrderConfirm confirm = new OrderConfirm()
             {
-                ContractSummaryConfirmed = model.contractSummaryConfirmed,
+                ContractSummaryConfirmed = model.ContractSummaryConfirmed,
                 Msisdn = order.Config.First().Msisdn,
                 ProcessId = order.Contract.RemoteProcessId,
                 ActivationType = order.ActivationType

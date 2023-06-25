@@ -14,6 +14,7 @@
     using Microsoft.AspNetCore.Authorization;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
+    using System;
 
     [ApiController]
     [Route("[controller]")]
@@ -39,6 +40,21 @@
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
                 this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+
+                return await this.brandService.InitiateAsync(context.Unwrap());
+            },
+            context,
+            null);
+        }
+
+        [HttpPost("~/[controller]/order/initiate")]
+        public async Task<IActionResult> InitiateOrder([FromBody] OperationContextTyped<ProcessInitiateDTO> context)
+        {
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessInitiateDTO>>(async () =>
+            {
+                context.Principal = EasyPrincipal.FromContext(HttpContext);
+
+                this.logger.LogInformation($"initiate by: {context.Principal.Identity.Name}");
 
                 return await this.brandService.InitiateAsync(context.Unwrap());
             },

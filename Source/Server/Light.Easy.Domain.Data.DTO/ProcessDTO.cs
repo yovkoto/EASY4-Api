@@ -59,10 +59,16 @@
         }
     }
 
-    public class ProcessConfirmDTO
+    public class ProcessConfirmDTO : ProcessInitiateDTO
     {
-        public Guid orderId { get; set; }
+        /// <summary>
+        /// used only for otelo
+        /// </summary>
+        public bool ContractSummaryConfirmed { get; set; }
+    }
 
-        public bool contractSummaryConfirmed { get; set; }
+    public class ProcessInitiateDTO
+    {
+        public Guid OrderId { get; set; }
     }
 }

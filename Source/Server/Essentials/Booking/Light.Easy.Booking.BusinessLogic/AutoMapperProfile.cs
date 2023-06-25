@@ -88,7 +88,6 @@
 
 
             this.CreateMap<OrderConfigDTO, OrderConfig>();
-            this.CreateMap<OrderConfig, OrderConfigDTO>();
 
             this.CreateMap<Customer, CustomerDTO>()
               .ForMember(
@@ -101,7 +100,21 @@
                       Nr = src.Nr,
                       Street = src.Street
                       // District = src.Nre
-                  }));
+                  }))
+              .ForMember(t => t.Tel, s => s.MapFrom(d => Tel.GetTel(d.Tel)));
+
+            this.CreateMap<Customer, PersonAddressTel>()
+              .ForMember(
+                  dest => dest.Address,
+                  opt => opt.MapFrom(
+                  src => new Light.Easy.Domain.Shared.Models.Address
+                  {
+                      City = src.City,
+                      Zip = src.Zip,
+                      Nr = src.Nr,
+                      Street = src.Street
+                  }))
+              .ForMember(t => t.Tel, s => s.MapFrom(d => Tel.GetTel(d.Tel)));
 
             this.CreateMap<ContractDTO, Contract>();
 
@@ -131,24 +144,13 @@
                 .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
                 .ForMember(t => t.Id, s => s.Ignore());
 
-            this.CreateMap<OrderConfigDTO, OrderConfig>();
-            /*
-                .AfterMap((s, d) =>
-                {
-                    if (s.DifferentCustomer == true)
-                    {
-                        d.Firstname = s.Customer.Firstname;
-                        d.Surname = s.Customer.Surname;
-                        d.SalutationId = (int)s.Customer.Salutation;
-                        d.Birthday = s.Customer.Birthday;
-                    }
-                });
-            */
-
             this.CreateMap<Light.Easy.Domain.Shared.Models.PaymentDTO, Domain.Payment>();
+            this.CreateMap<Payment, Light.Easy.Domain.Shared.Models.PaymentDTO>();
 
             // reverse
             this.CreateMap<Process, ProcessDTO>();
+
+            this.CreateMap<Order, OrderDTO>();
 
             //this.CreateMap<Order, OrderDTO>()
             //    .AfterMap((s, t) =>

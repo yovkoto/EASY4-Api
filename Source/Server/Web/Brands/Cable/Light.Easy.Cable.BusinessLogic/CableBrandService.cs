@@ -181,16 +181,14 @@
 
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            ProcessInitiateDTO model = context.Model as ProcessInitiateDTO;
+
+            var process = await this.bookingService.Initiate(model.OrderId);
 
             OrderDTO result = new OrderDTO()
             {
                 Id = process.Current.Id
             };
-
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Auto(process);
 
             try
             {

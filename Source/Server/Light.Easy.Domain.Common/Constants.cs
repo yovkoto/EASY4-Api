@@ -66,6 +66,7 @@
 
                 public static string InvalidUsername = "0x0000007-500";
                 public static string NotImplemented = "0x0000008-400";
+                public static string InvalidTel = "0x0000009-500";
             }
 
             public static class User
@@ -234,6 +235,7 @@
                 public static string OptionMissingEpm = "5x0000004-400";
                 public static string InvalidLigType = "5x0000005-400";
                 public static string InvalidOrderType = "5x0000006-400";
+                public static string OrderNotExist = "5x0000007-404";
             }
 
             public static class Storage
