@@ -62,6 +62,9 @@
 
         public EPortingType? PortingType { get; set; }
 
+        /// <summary>
+        /// for cable - how much number are being ported
+        /// </summary>
         public EPortingNumberType? PortingNumberType { get; set; }
 
         public EActionAddressType? DeliveryType { get; set; }

@@ -229,6 +229,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("CustomerId")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EmailStatus")
                         .HasColumnType("nvarchar(max)");
 

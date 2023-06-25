@@ -105,6 +105,11 @@
                 .ForMember(t => t.MnpCustomer, s => s.MapFrom((s, d, c) => PreserveCustomer(s.MnpCustomer, d.MnpCustomer)))
                 .ForMember(t => t.AccessOwner, s => s.MapFrom((s, d, c) => PreserveCustomer(s.AccessOwner, d.AccessOwner)));
 
+            this.CreateMap<Order, OrderDTO>()
+                .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
+                .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
+
+
             this.CreateMap<OrderConfigDTO, OrderConfig>();
 
             this.CreateMap<Customer, CustomerDTO>()
@@ -168,17 +173,6 @@
 
             // reverse
             this.CreateMap<Process, ProcessDTO>();
-
-            this.CreateMap<Order, OrderDTO>();
-
-            //this.CreateMap<Order, OrderDTO>()
-            //    .AfterMap((s, t) =>
-            //    {
-            //        t.Config = new OrderConfigDTO()
-            //        {
-            //            Msisdn = s.Msisdn
-            //        };
-            //    });
 
             this.CreateMap<CustomerDTO, Customer>()
                .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address != null ? src.Address.City : null))
