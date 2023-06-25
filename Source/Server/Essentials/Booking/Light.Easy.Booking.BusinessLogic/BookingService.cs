@@ -120,6 +120,9 @@
 
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
+            foreach (var o in res.Orders)
+                o.Selection = process.Orders.Single(x => x.Id == o.Id).GetTree();
+
             res.ProcessOrder = order.Id;
 
             return res;
@@ -359,6 +362,8 @@
                 //    .ThenInclude(x => x.MnpCustomer)
                 //.Include(x => x.Orders)
                 //    .ThenInclude(x => x.AccessOwner)
+                .Include(x => x.Orders)
+                    .ThenInclude(x => x.DeliverySite)
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
