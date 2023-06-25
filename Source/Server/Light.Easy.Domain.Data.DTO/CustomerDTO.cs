@@ -41,7 +41,7 @@
 
         public OrderInstallation Inst { get; set; }
 
-        public Domain.Shared.Models.PaymentDTO Payment { get; set; }
+        public PaymentDTO Payment { get; set; }
 
         public Identification Ident { get; set; }
 

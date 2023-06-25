@@ -81,7 +81,7 @@
             activationOrderPrintRequest.Billing.BillingType = nameof(process.Customer.Evn.BillingType);
             activationOrderPrintRequest.Billing.PaymentType = "direct-debit";      //nameof(order.Customer.Payment.type); hmmm??
             activationOrderPrintRequest.Billing.AccountingDetail = "short";
-            activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.iban;
+            activationOrderPrintRequest.Billing.Iban = process.Customer.Payment.Iban;
             activationOrderPrintRequest.Billing.BIC = "PBNKDEFFXXX"; // we dont transfer the bic from easy3 plus bic only to non german ???
             activationOrderPrintRequest.Marketing = new Marketing();
             activationOrderPrintRequest.Marketing.AllowDataUsage = "yes"; ////????????

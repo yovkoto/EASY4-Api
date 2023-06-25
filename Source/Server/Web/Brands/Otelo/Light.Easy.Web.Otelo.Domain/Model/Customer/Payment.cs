@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Model.Customer
 {
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Web.Otelo.Domain.Model.Base;
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
@@ -16,29 +17,29 @@
         [JsonConverter(typeof(StringEnumConverter))]
         public EOteloPaymentType Type { get; set; }
 
-        public Easy.Domain.Shared.Models.PaymentDTO ToDTO()
+        public PaymentDTO ToDTO()
         {
-            Easy.Domain.Shared.Models.PaymentDTO p = new Easy.Domain.Shared.Models.PaymentDTO();
+            PaymentDTO p = new PaymentDTO();
 
             //todo: tbd
-            p.billType = Easy.Domain.Common.Enums.EBillMediumType.PAPER;
+            p.BillType = Easy.Domain.Common.Enums.EBillMediumType.PAPER;
 
             if (this.BankAccount != null)
             {
-                p.type = Easy.Domain.Common.Enums.EPaymentType.bank;
-                p.owner = this.BankAccount.Owner;
-                p.iban = this.BankAccount.Iban;
+                p.Type = Easy.Domain.Common.Enums.EPaymentType.bank;
+                p.Owner = this.BankAccount.Owner;
+                p.Iban = this.BankAccount.Iban;
             }
             else if (this.CreditCard != null)
             {
-                p.type = Easy.Domain.Common.Enums.EPaymentType.creditcard;
-                p.owner = this.CreditCard.Owner;
-                p.provider = this.CreditCard.Provider;
-                p.shortenedNumber = this.CreditCard.ShortenedNumber;
+                p.Type = Easy.Domain.Common.Enums.EPaymentType.creditcard;
+                p.Owner = this.CreditCard.Owner;
+                p.Provider = this.CreditCard.Provider;
+                p.ShortenedNumber = this.CreditCard.ShortenedNumber;
             }
             else
             {
-                p.type = Easy.Domain.Common.Enums.EPaymentType.cash;
+                p.Type = Easy.Domain.Common.Enums.EPaymentType.cash;
             }
 
             return p;

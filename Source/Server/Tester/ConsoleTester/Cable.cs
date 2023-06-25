@@ -11,6 +11,7 @@
     using System;
     using DemoData;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Data.DTO;
 
     public class CableTester : TesterBase
     {
@@ -152,7 +153,7 @@
                         },
                         payment = new PaymentDTO()
                         {
-                            iban = "DE02700100800030876808",
+                            Iban = "DE02700100800030876808",
 
                         }
                     },

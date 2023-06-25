@@ -144,8 +144,8 @@
                 .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
                 .ForMember(t => t.Id, s => s.Ignore());
 
-            this.CreateMap<Light.Easy.Domain.Shared.Models.PaymentDTO, Domain.Payment>();
-            this.CreateMap<Payment, Light.Easy.Domain.Shared.Models.PaymentDTO>();
+            this.CreateMap<PaymentDTO, Domain.Payment>();
+            this.CreateMap<Payment, PaymentDTO>();
 
             // reverse
             this.CreateMap<Process, ProcessDTO>();

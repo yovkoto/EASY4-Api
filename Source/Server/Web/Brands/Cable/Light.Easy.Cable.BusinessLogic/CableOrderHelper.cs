@@ -97,7 +97,7 @@
                                     },
                                     Payment = new OrderBase.Payment()
                                     {
-                                        Iban = process.Customer.Payment.iban,
+                                        Iban = process.Customer.Payment.Iban,
                                         MandateType = Enum.GetName(typeof(Easy.Domain.Common.Enums.EBillMediumType), Easy.Domain.Common.Enums.EBillMediumType.PAPER)
                                     }
                                 },

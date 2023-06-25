@@ -98,11 +98,11 @@
                 ContractTerms = true,
                 ShareData = true
             },
-            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new PaymentDTO()
             {
-                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                iban = "DE02700100800030876808",
-                owner = "Fach Handel"
+                Type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                Iban = "DE02700100800030876808",
+                Owner = "Fach Handel"
             },
             Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
@@ -136,11 +136,11 @@
                 ContractTerms = true,
                 ShareData = true
             },
-            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new PaymentDTO()
             {
-                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                iban = "DE02700100800030876808",
-                owner = "Fach Handel"
+                Type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                Iban = "DE02700100800030876808",
+                Owner = "Fach Handel"
             },
             Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
@@ -165,11 +165,11 @@
                 ContractTerms = true,
                 ShareData = true
             },
-            Payment = new Light.Easy.Domain.Shared.Models.PaymentDTO()
+            Payment = new PaymentDTO()
             {
-                type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
-                iban = "DE02700100800030876808",
-                owner = "CNE Vodafone"
+                Type = Light.Easy.Domain.Common.Enums.EPaymentType.bank,
+                Iban = "DE02700100800030876808",
+                Owner = "CNE Vodafone"
             },
             Ident = new Light.Easy.Domain.Shared.Models.Identification()
             {
