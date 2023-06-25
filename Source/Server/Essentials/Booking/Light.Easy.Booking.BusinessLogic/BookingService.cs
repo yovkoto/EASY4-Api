@@ -118,20 +118,11 @@
 
             var process = await this.GetProcess(order.ProcessId);
 
-            try
-            {
-                var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
+            var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
-                res.ProcessOrder = order.Id;
+            res.ProcessOrder = order.Id;
 
-                return res;
-            }
-            catch (Exception e)
-            {
-                System.Diagnostics.Trace.WriteLine(e);
-            }
-
-            return null;
+            return res;
         }
 
         bool Work(string prop, object o)
@@ -386,13 +377,16 @@
 
             var p = await q.AsNoTracking().FirstOrDefaultAsync();
 
-            foreach (var o in p.Orders)
+            if (p != null)
             {
-                if (o.MnpCustomerId.HasValue)
-                    o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
+                foreach (var o in p.Orders)
+                {
+                    if (o.MnpCustomerId.HasValue)
+                        o.MnpCustomer = await this.customerRepository.Query().Where(x => x.Id == o.MnpCustomerId.Value).FirstOrDefaultAsync();
 
-                if (o.AccessOwnerId.HasValue)
-                    o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
+                    if (o.AccessOwnerId.HasValue)
+                        o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
+                }
             }
 
             return p;

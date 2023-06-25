@@ -117,7 +117,8 @@
             {
                 wrap.data = await runnable.Invoke();
             }
-            catch (Microsoft.EntityFrameworkCore.DbUpdateException dbe) {
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException dbe)
+            {
                 ContainerContext.Current.Logger.Error((Exception)dbe, dbe.Message);
 
                 e = new EasyException(dbe, ErrorCodes.Internal.DatabaseError);

@@ -271,8 +271,14 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("CallbackTime")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeliveryDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");
@@ -284,6 +290,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Street")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tel")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Zip")
@@ -402,6 +411,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Street")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Tel")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Zip")
                         .HasColumnType("nvarchar(max)");
 
@@ -491,7 +503,7 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<int?>("PortationTypeId")
                         .HasColumnType("int");
 
-                    b.Property<Guid?>("ProcessId")
+                    b.Property<Guid>("ProcessId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -866,7 +878,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.HasOne("Light.Easy.Booking.Domain.Process", null)
                         .WithMany("Orders")
-                        .HasForeignKey("ProcessId");
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("AccessOwner");
 

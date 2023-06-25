@@ -284,7 +284,7 @@
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
-            var orderBase = CableOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
+            var orderBase = CableOrderHelper.Prepare(process, principal);
 
             this.ApplyUnity(process, orderBase, principal);
 

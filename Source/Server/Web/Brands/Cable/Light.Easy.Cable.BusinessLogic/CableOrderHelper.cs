@@ -54,7 +54,8 @@
             };
         }
 
-        public static OrderBase PrepareOrderRawFromProcessDTO(ProcessDTO process, EasyPrincipal principal)
+        public static OrderBase Prepare(ProcessDTO process,
+            EasyPrincipal principal)
         {
             var orderBase = new OrderBase()
             {
@@ -79,7 +80,7 @@
                                     Birthday = process.Customer.Birthday?.ToString(Defaults.DefaultDateFormatIso),
                                     PhoneNumbers = new OrderBase.PhoneNumbers()
                                     {
-                                        CallBackTime = process.Customer.Delivery.CallbackTime == String.Empty || process.Customer.Delivery.CallbackTime == "0:0" ? "No Time for Call" : process.Customer.Delivery.CallbackTime
+                                        CallBackTime = process.Current.DeliverySite.CallbackTime == String.Empty || process.Current.DeliverySite.CallbackTime == "0:0" ? "No Time for Call" : process.Current.DeliverySite.CallbackTime
                                     }
                                 },
                                 Billing = new OrderBase.Billing()
@@ -103,7 +104,7 @@
                                 },
                                 Delivery = new OrderBase.Delivery()
                                 {
-                                    DeliveryDate = process.Customer.Delivery.DeliveryDate?.ToString(Defaults.DefaultDateFormatIso)
+                                    DeliveryDate = process.Current.DeliverySite.DeliveryDate?.ToString(Defaults.DefaultDateFormatIso)
                                 }
                             },
                             Selection = new OrderBase.Selection()
@@ -130,19 +131,19 @@
 
         public static void ApplyDeliveryInfo(OrderBase order, ProcessDTO process)
         {
-            if (process.Customer.Delivery.Tel.Type == ETelType.mobile)
+            if (process.Current.DeliverySite.Tel.Type == ETelType.mobile)
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.MobilePhoneNumber =
                     new MobilePhoneNumber()
                     {
-                        AreaCode = process.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
-                        Extension = process.Customer.Delivery.Tel.Number
+                        AreaCode = process.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
+                        Extension = process.Current.DeliverySite.Tel.Number
                     };
             else
                 order.order.Cable.Private.Customer.Person.PhoneNumbers.PrivatePhoneNumber =
                     new MobilePhoneNumber()
                     {
-                        AreaCode = process.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
-                        Extension = process.Customer.Delivery.Tel.Number
+                        AreaCode = process.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
+                        Extension = process.Current.DeliverySite.Tel.Number
                     };
 
             order.order.Cable.Private.Customer.Delivery.DeliveryAddress = new OrderBase.DeliveryAddress()
@@ -150,9 +151,9 @@
                 Name = process.Customer.DeliveryType == EActionAddressType.differentAddress ?
                 new Name()
                 {
-                    Salutation = process.Customer.Delivery.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
-                    FirstName = process.Customer.Delivery.Person.Firstname,
-                    LastName = process.Customer.Delivery.Person.Surname
+                    Salutation = process.Current.DeliverySite.Person.Salutation == ESalutation.male ? Constants.SalutationDe.Mr : Constants.SalutationDe.Mrs,
+                    FirstName = process.Current.DeliverySite.Person.Firstname,
+                    LastName = process.Current.DeliverySite.Person.Surname
                 } :
                  new Name()
                  {
@@ -161,7 +162,7 @@
                      LastName = process.Customer.Surname
                  }
                 ,
-                PostalAddress = process.Orders[0].DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Customer.Delivery.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
+                PostalAddress = process.Current.DeliveryType == EActionAddressType.differentAddress ? Domain.Model.Address.FromBase(process.Current.DeliverySite.Address) : Domain.Model.Address.FromBase(process.Customer.Address)
             };
         }
 
@@ -482,7 +483,7 @@
                 {
                     phoneNumbers = new PhoneNumber()
                     {
-                        areaCode = proc.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
+                        areaCode = proc.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
                         extensions = new List<string>()
                     }
                 };
@@ -523,8 +524,8 @@
                         carrierCustomerId = cfg.CustomerId,
                         identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = proc.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
-                            extension = proc.Customer.Delivery.Tel.Number
+                            areaCode = proc.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
+                            extension = proc.Current.DeliverySite.Tel.Number
                         }
                     };
 
@@ -548,8 +549,8 @@
                         carrier = cfg.Provider,
                         identificationPhoneNumber = new PhoneNumber()
                         {
-                            areaCode = proc.Customer.Delivery.Tel.Prefix.CheckLeadingZero(),
-                            extension = proc.Customer.Delivery.Tel.Number
+                            areaCode = proc.Current.DeliverySite.Tel.Prefix.CheckLeadingZero(),
+                            extension = proc.Current.DeliverySite.Tel.Number
                         }
                     };
 

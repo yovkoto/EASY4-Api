@@ -157,25 +157,25 @@
 
                         }
                     },
-                    Delivery = new OrderDelivery()
-                    {
-                        DeliveryDate = new System.DateTime(2021, 2, 21),
-                        Person = new Person()
-                        {
-                            Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
-                            Firstname = "Jon",
-                            Surname = "Bon Jovi"
-                        },
-                        Address = new Address()
-                        {
-                            Zip = "38448",
-                            City = "Wolfsburg",
-                            Street = "Bartenslebenring",
-                            District = "Tiergartenbreite",
-                            Nr = "11",
-                            Id = "4622098"
-                        }
-                    }
+                    //Delivery = new OrderDelivery()
+                    //{
+                    //    DeliveryDate = new System.DateTime(2021, 2, 21),
+                    //    Person = new Person()
+                    //    {
+                    //        Salutation = Light.Easy.Domain.Common.Enums.ESalutation.male,
+                    //        Firstname = "Jon",
+                    //        Surname = "Bon Jovi"
+                    //    },
+                    //    Address = new Address()
+                    //    {
+                    //        Zip = "38448",
+                    //        City = "Wolfsburg",
+                    //        Street = "Bartenslebenring",
+                    //        District = "Tiergartenbreite",
+                    //        Nr = "11",
+                    //        Id = "4622098"
+                    //    }
+                    //}
                 },
                 SupportData = sum.order
             };

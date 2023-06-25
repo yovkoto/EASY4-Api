@@ -35,11 +35,11 @@
 
         public Evn Evn { get; set; }
 
-        public OrderDelivery Delivery { get; set; }
+        //public OrderDelivery Delivery { get; set; }
 
         public OrderBilling Billing { get; set; }
 
-        public OrderInstallation Inst { get; set; }
+        //public OrderInstallation Inst { get; set; }
 
         public PaymentDTO Payment { get; set; }
 

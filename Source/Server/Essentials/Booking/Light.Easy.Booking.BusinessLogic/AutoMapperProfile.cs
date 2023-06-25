@@ -10,7 +10,7 @@
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OrderResolver : IValueResolver<ProcessDTO, Process, ICollection<Order>>
     {
@@ -30,8 +30,22 @@
                         {
                             // preserve the products
                             //oo.Products = o.Products;
+                            var order = MappingProfile.MapperInstance.Map<OrderDTO, Order>(oo, o);
 
-                            res.Add(MappingProfile.MapperInstance.Map<OrderDTO, Order>(oo, o));
+                            //if (order.BrandId == BrandKeys.Cable)
+                            //{
+                            //    if (source.Customer.Delivery != null)
+                            //    {
+                            //        order.DeliverySite = MappingProfile.MapperInstance.Map<DeliverySite>(source.Customer.Delivery);
+                            //    }
+
+                            //    if (source.Customer.Inst != null)
+                            //    {
+                            //        order.InstallationSite = MappingProfile.MapperInstance.Map<InstallationSite>(source.Customer.Inst);
+                            //    }
+                            //}
+
+                            res.Add(order);
                         }
                     }
                 }
@@ -67,25 +81,29 @@
                     return MappingProfile.MapperInstance.Map<Customer>(s);
             }
 
+            this.CreateMap<OrderInstallation, InstallationSite>();
+            this.CreateMap<InstallationSite, OrderInstallation>();
+
+            this.CreateMap<OrderDelivery, DeliverySite>()
+                .ForMember(t => t.City, s => s.MapFrom(d => d.Address != null ? d.Address.City : null))
+                .ForMember(t => t.Street, s => s.MapFrom(d => d.Address != null ? d.Address.Street : null))
+                .ForMember(t => t.Zip, s => s.MapFrom(d => d.Address != null ? d.Address.Zip : null))
+                .ForMember(t => t.Nr, s => s.MapFrom(d => d.Address != null ? d.Address.Nr : null))
+                .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? d.Tel.ToString() : null));
+
+            this.CreateMap<DeliverySite, OrderDelivery>()
+                .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null))
+                .ForMember(t => t.Address, s => s.MapFrom(d => d.GetAddress()));
+
             this.CreateMap<ProcessDTO, Process>()
                 .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>());
 
             this.CreateMap<OrderDTO, Order>()
-                //.ForMember(t => t.Msisdn, s => s.MapFrom(d => d.Config.Msisdn))
-                //.ForMember(t => t.Imei, s => s.MapFrom(d => d.Config.Imei))
-                //.ForMember(t => t.ActivationCode, s => s.MapFrom(d => d.Config.ActivationCode))
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))
                 .ForMember(t => t.PortationNumberTypeId, s => s.MapFrom(d => d.PortingNumberType))
                 .ForMember(t => t.Products, s => s.Ignore())
                 .ForMember(t => t.MnpCustomer, s => s.MapFrom((s, d, c) => PreserveCustomer(s.MnpCustomer, d.MnpCustomer)))
                 .ForMember(t => t.AccessOwner, s => s.MapFrom((s, d, c) => PreserveCustomer(s.AccessOwner, d.AccessOwner)));
-            /*s.MnpCustomer
-            .ForMember(t => t.Products, s => s.MapFrom<ICollection<Product>>((x, y, z) =>
-            {
-                return (ICollection<Product>)x.Products;
-            }));
-            */
-
 
             this.CreateMap<OrderConfigDTO, OrderConfig>();
 

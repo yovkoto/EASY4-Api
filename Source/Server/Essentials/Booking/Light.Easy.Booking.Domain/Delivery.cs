@@ -8,6 +8,12 @@
     {
         public Guid OrderId { get; set; }
 
+        public DateTime? DeliveryDate { get; set; }
+
+        public string CallbackTime { get; set; }
+
+        public string Tel { get; set; }
+
         [Parent]
         public virtual Order Order { get; set; }
     }
@@ -15,6 +21,8 @@
     public class InstallationSite : BaseEntityAddress<int>
     {
         public Guid OrderId { get; set; }
+
+        public string Tel { get; set; }
 
         [Parent]
         public virtual Order Order { get; set; }

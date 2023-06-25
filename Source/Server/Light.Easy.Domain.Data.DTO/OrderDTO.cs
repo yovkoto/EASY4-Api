@@ -68,6 +68,10 @@
 
         public EActionAddressType? InstType { get; set; }
 
+        public OrderDelivery DeliverySite { get; set; }
+
+        public OrderInstallation InstallationSite { get; set; }
+
         public CustomerDTO Customer { get; set; }
 
         public ContractDTO Contract { get; set; }
