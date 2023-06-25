@@ -129,6 +129,11 @@
 
         public string Surname { get; set; }
 
+        /// <summary>
+        /// used for cable 
+        /// </summary>
+        public string AddressId { get; set; }
+
         public DateTime? Birthday { get; set; }
     }
 

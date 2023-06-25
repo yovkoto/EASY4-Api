@@ -116,7 +116,8 @@
                       City = src.City,
                       Zip = src.Zip,
                       Nr = src.Nr,
-                      Street = src.Street
+                      Street = src.Street,
+                      AddressId = src.AddressId
                       // District = src.Nre
                   }))
               .ForMember(t => t.Tel, s => s.MapFrom(d => Tel.GetTel(d.Tel)));
@@ -180,16 +181,18 @@
             //    });
 
             this.CreateMap<CustomerDTO, Customer>()
-               .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
-               .ForMember(dest => dest.Nr, opt => opt.MapFrom(src => src.Address.Nr))
-               .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address.Zip))
-               .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
+               .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address != null ? src.Address.City : null))
+               .ForMember(dest => dest.Nr, opt => opt.MapFrom(src => src.Address != null ? src.Address.Nr : null))
+               .ForMember(dest => dest.Zip, opt => opt.MapFrom(src => src.Address != null ? src.Address.Zip : null))
+               .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address != null ? src.Address.Street : null))
+               .ForMember(dest => dest.AddressId, opt => opt.MapFrom(src => src.Address != null ? src.Address.AddressId : null));
 
             this.CreateMap<PersonAddressTel, Customer>()
                 .ForMember(d => d.Street, o => o.MapFrom(s => s.Address == null ? null : s.Address.Street))
                 .ForMember(d => d.City, o => o.MapFrom(s => s.Address == null ? null : s.Address.City))
                 .ForMember(d => d.Zip, o => o.MapFrom(s => s.Address == null ? null : s.Address.Zip))
                 .ForMember(d => d.Nr, o => o.MapFrom(s => s.Address == null ? null : s.Address.Nr))
+                .ForMember(d => d.AddressId, o => o.MapFrom(s => s.Address == null ? null : s.Address.AddressId))
                 .ForMember(d => d.Tel, o => o.MapFrom(s => s.Tel == null ? null : s.Tel.ToString()));
 
             this.CreateMap<Customer, PersonAddressTel>()
