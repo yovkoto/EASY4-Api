@@ -83,7 +83,14 @@
         public async Task<Product> GetCached(string key) => await this.mainRepository.GetCached(key);
 
         public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
-            => await this.mainRepository.LinqFilter(model);
+        {
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            return await this.mainRepository.LinqFilter(model);
+        }
 
     }
 }

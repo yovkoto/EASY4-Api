@@ -4,6 +4,9 @@
 
     public class LinqProductFilterModel : ILinqFilterResponseModel
     {
-        public int Id { get; set; }
+        public string Id { get; set; }
+        public string BrandName { get; set; }
+        public int BrandId { get; set; }
+        public string Name { get; set; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
@@ -24,6 +25,7 @@
 
     public class EntityCreatedChanged : EntityCreated
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -44,6 +46,7 @@
 
     public class BaseEntityNameChanged<T> : BaseEntityName<T>
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime Changed { get; set; }
 
         public string ChangedBy { get; set; }
@@ -51,6 +54,7 @@
 
     public class BaseEntityChanged<T> : BaseEntity<T>
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -76,6 +80,7 @@
 
     public class BaseEntityChanged
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -122,6 +127,7 @@
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
 
         public DateTime Created { get; set; }

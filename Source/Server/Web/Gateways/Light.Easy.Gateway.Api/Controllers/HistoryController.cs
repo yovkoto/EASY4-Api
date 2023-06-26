@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
@@ -40,7 +40,7 @@
         [HttpGet("gateway/{entity}/{id}")]
         public async Task<IActionResult> GetAllMongoData(string entity, string id)
         {
-            return await EasyWrapper<List<MongoLogEntity>>.RunAutoAsync<List<MongoLogEntity>, object>(async () =>
+            return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(async () =>
             {
                 string mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 return await this.mongoService.GetEntities(mongoConnectionString, entity, id);

@@ -1,6 +1,7 @@
-﻿namespace Light.Easy.Domain.Common.Utils.Mongo
+﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
     using MongoDB.Bson;
     using MongoDB.Driver;
     using Newtonsoft.Json.Linq;
@@ -119,9 +120,10 @@
             }
         }
 
-        public async Task<List<MongoLogEntity>> GetEntities(string connectionString, string entity, string id)
+        public async Task<EasyList<MongoLogEntity>> GetEntities(string connectionString, string entity, string id)
         {
-            List<MongoLogEntity> result = new List<MongoLogEntity>();
+            EasyList<MongoLogEntity> result = new EasyList<MongoLogEntity>();
+            List<MongoLogEntity> data = new List<MongoLogEntity>();
 
             try
             {
@@ -136,7 +138,9 @@
                     string entityRecordId = (string)jsonObject["Id"];
 
                     if (entityRecordid == id || entityRecordId == id)
-                        result.Add(entityRecord);
+                        data.Add(entityRecord);
+
+                    result.Data = data;
                 }
             }
             catch (EasyException)

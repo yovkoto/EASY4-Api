@@ -200,7 +200,7 @@
             {
                 // No sorting
                 await sql
-                 .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                 .Skip(model.Paging.Start - 1)
                  .Take(model.Paging.PageSize)
                  .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
             }
@@ -217,7 +217,7 @@
                 }
 
                 await final
-                    .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                    .Skip(model.Paging.Start - 1)
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
             }
