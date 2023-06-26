@@ -116,6 +116,8 @@
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] AccountDTO model)
         {
+            model.Properties.ChangedByUsername = this.User.Identity.Name;
+
             await this.accountService.Update(model);
             return Ok();
         }

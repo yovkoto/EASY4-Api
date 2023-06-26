@@ -46,6 +46,94 @@
             return result;
         }
 
+        public async Task<List<JObject>> GetAccountPropertiesMongoByVoid(string connectionString, string collectionName, string voId, bool fullObject)
+        {
+            List<JObject> resultList = new List<JObject>();
+            List<JObject> modifiedRecords = await GetOnlyModifiedRecordsFromMongo(connectionString, collectionName, fullObject);
+
+            if (modifiedRecords != null)
+            {
+                foreach (var item in modifiedRecords)
+                {
+                    if (item.ContainsKey("id") && item["id"].ToString() == voId)
+                    {
+                        resultList.Add(item);
+                    }
+                }
+            }
+
+            return resultList;
+        }
+
+        public async Task<List<JObject>> GetOnlyModifiedRecordsFromMongo(string connectionString, string collectionName, bool fullObject)
+        {
+            var collection = ConfigMongo(connectionString, collectionName);
+
+            if (collection == null)
+            {
+                throw new EasyException(ErrorCodes.Mongo.CollectionNotFound, "Collection was not found");
+            }
+
+            List<JObject> entityDataList = new List<JObject>();
+
+            JObject previousRecord = null;
+            JObject currentRecord = null;
+
+            await Task.Run(() =>
+            {
+                foreach (MongoLogEntity entity in collection.FindSync(FilterDefinition<MongoLogEntity>.Empty).ToList())
+                {
+                    currentRecord = JObject.Parse(entity.EntityData);
+
+                    if (previousRecord != null)
+                    {
+                        JObject result = CompareJObjectProperties(previousRecord, currentRecord,fullObject);
+
+                        if (result != null)
+                        {
+                            entityDataList.Add(result);
+                        }
+                    }
+
+                    previousRecord = currentRecord;
+                }
+            });
+
+            return entityDataList;
+        }
+
+        private JObject CompareJObjectProperties(JObject previousRecord, JObject currentRecord, bool fullObject)
+        {
+            JObject result = new JObject();
+            foreach (var property in currentRecord.Properties())
+            {
+                var propertyName = property.Name;
+                var oldValue = previousRecord.GetValue(propertyName);
+                var newValue = property.Value;
+
+                if (!JToken.DeepEquals(oldValue, newValue))
+                {
+                    result[propertyName] = oldValue;
+
+                    if (previousRecord.ContainsKey("id") || previousRecord.ContainsKey("Id"))
+                    {
+                        result["id"] = previousRecord.GetValue("id");
+                    }
+                }
+            }
+
+            if (!result.HasValues)
+            {
+                result = null;
+            }
+            else if (fullObject)
+            {
+                result = previousRecord;
+            }
+
+            return result;
+        }
+
         public async Task<List<JObject>> GetAccountPropertiesLog<T>(string connectionString, string collectionName, string voId)
         {
             //v.g. 20230622 explanation why it was built like that:
