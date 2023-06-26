@@ -76,7 +76,8 @@
 
 
         [HttpPost("~/[controller]/v2/filter")]
-        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        //[AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        [AllowAnonymous]
         public async Task<IActionResult> FilterV2(ProductFilterCriteria model)
         {
             return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>

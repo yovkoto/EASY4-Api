@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.EPM.DataAccess.Abstractions;
@@ -48,7 +49,7 @@
                 await query
                      .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
                      .Take(model.Paging.PageSize)
-                     .ForEachAsync(x => result.Data.Add(new LinqProductFilterModel { Id = x.Id }));
+                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
             else
             {
@@ -67,7 +68,7 @@
                 await final
                     .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
                     .Take(model.Paging.PageSize)
-                    .ForEachAsync(x => result.Data.Add(new LinqProductFilterModel { Id = x.Id }));
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
             return result;
         }
