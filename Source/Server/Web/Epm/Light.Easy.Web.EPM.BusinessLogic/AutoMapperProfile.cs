@@ -46,9 +46,10 @@
             this.CreateMap<Product, ProductEPM>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
 
-            this.CreateMap<Product, LinqProductFilterModel>();
-                //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-                //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
+            this.CreateMap<Product, LinqProductFilterModel>()
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
+            //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
+            //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
         }
     }
 }

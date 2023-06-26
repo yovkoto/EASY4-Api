@@ -47,7 +47,7 @@
             {
                 // No sorting
                 await query
-                     .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                     .Skip(model.Paging.Start - 1)
                      .Take(model.Paging.PageSize)
                      .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
@@ -66,7 +66,7 @@
                 }
 
                 await final
-                    .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                    .Skip(model.Paging.Start - 1)
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }

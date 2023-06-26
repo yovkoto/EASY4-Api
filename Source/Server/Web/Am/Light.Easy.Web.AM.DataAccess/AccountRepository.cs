@@ -230,7 +230,7 @@
 
             var final = await tResult
                 .OrderBy(x => x.Id)
-                .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                .Skip(model.Paging.Start - 1)
                 .Take(model.Paging.PageSize)
                 .ToListAsync();
 
