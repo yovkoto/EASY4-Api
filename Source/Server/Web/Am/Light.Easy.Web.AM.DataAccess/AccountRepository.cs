@@ -226,6 +226,8 @@
 
             var all = await tResult.CountAsync();
 
+            model.Paging.All = all;
+
             var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all, Paging = model.Paging };
 
             var final = await tResult
