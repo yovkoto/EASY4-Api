@@ -10,6 +10,7 @@
     {
         public int All { get; set; }
         public IList<ILinqFilterResponseModel> Data { get; set; }
+        public Pagination Paging { get; set; }
 
         [JsonIgnore]
         public EasyException Error { get; set; }
