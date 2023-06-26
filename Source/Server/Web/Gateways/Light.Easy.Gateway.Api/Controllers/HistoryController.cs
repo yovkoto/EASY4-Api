@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;

@@ -1,6 +1,6 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.Common.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.ChangeTracking;

@@ -1,4 +1,4 @@
-﻿namespace Light.Easy.Domain.Common.Utils.Mongo
+﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
     using Newtonsoft.Json.Linq;
     using System.Collections.Generic;
