@@ -1,10 +1,12 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.Common.Utils.Mongo;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Shared.Interfaces;
     using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.ChangeTracking;
     using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Text.Json;
     using System.Threading;
@@ -49,13 +51,48 @@
         {
             return this.ChangeTracker.Entries()
                     .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                    .Where(t => t.Entity is ILogHistory)
+                    .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
                     .Select(t => new MongoLogEntityWrapper
                     {
                         EntityName = t.Entity.GetType().Name,
-                        Entity = new MongoLogEntity() { State = t.State.ToString(), EntityData = JsonConvert.SerializeObject(t.Entity) },
+                        Entity = new MongoLogEntity()
+                        {
+                            State = t.State.ToString(),
+                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
+                        }
                     })
                     .ToArray();
+        }
+
+        private object CloneEntityWithModifiedProperties(object entityEntry, PropertyValues originalValues, PropertyValues currentValues)
+        {
+            var entityType = entityEntry.GetType();
+            var result = new Dictionary<string, dynamic>();
+            var properties = entityType.GetProperties();
+
+            foreach (var property in properties)
+            {
+                try
+                {
+                    var originalValue = originalValues[property.Name];
+                    var currentValue = currentValues[property.Name];
+             
+                    if (!Equals(originalValue, currentValue))
+                    {
+                        result.Add(property.Name, currentValue);
+                    }
+                    if (property.Name == "Id") // so we can use it later for a search criteria
+                    {
+                        result.Add(property.Name, currentValue);
+                    }
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+            }
+
+            return result;
         }
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)

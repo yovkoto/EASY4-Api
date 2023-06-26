@@ -101,6 +101,10 @@ spec:
         if ($remote_addr = 45.60.74.64) { # WAF
           set $allowed_ip 1;
         }
+
+        if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan - Empulse VPN
+          set $allowed_ip 1;
+        }
         
         if ($remote_addr = 94.236.138.175) { # Vladi Home
           set $allowed_ip 1;
@@ -123,7 +127,7 @@ spec:
         if ($remote_addr = 89.1.217.3) { # Fredrik Home
           set $allowed_ip 1;
         }
-        if ($remote_addr ~* "^95\.223\.") { # Aymen Home*
+        if ($remote_addr = 109.43.243.31) { # Aymen Home*
           set $allowed_ip 1;
         }
         if ($remote_addr = 95.222.116.43) { # Nils Home
