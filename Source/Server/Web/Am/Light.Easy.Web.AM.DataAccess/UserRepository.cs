@@ -193,6 +193,9 @@
             }
 
             var all = await sql.CountAsync();
+
+            model.Paging.All = all;
+
             var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all, Paging = model.Paging };
 
 
