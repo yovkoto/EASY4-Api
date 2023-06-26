@@ -228,7 +228,7 @@
 
             model.Paging.All = all;
 
-            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all, Paging = model.Paging };
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), Paging = model.Paging };
 
             var final = await tResult
                 .OrderBy(x => x.Id)
