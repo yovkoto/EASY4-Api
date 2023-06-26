@@ -40,7 +40,7 @@
         [HttpGet("gateway/{entity}/{id}")]
         public async Task<IActionResult> GetAllMongoData(string entity, string id)
         {
-            return await EasyWrapper<List<MongoLogEntity>>.RunAutoAsync<List<MongoLogEntity>, object>(async () =>
+            return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(async () =>
             {
                 string mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
