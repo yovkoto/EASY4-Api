@@ -38,6 +38,7 @@
 
             var query = dbContext.Products
                 .Where(p => model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId)
+                .Include(p => p.Brand)
                 .OrderBy(p => p.BrandId);
 
             var all = await query.CountAsync();
