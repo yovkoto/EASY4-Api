@@ -473,7 +473,7 @@
                         {
                             endTerm = ((EPortingType)order.PortingType).ToString(),
 
-                            endDate = ((int)order.PortingType) == ((int)ECablePortationType.EndDate) ? cfg.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
+                            endDate = ((int)order.PortingType) == ((int)EPortingType.EndDate) ? cfg.PortingDate?.ToString(Defaults.DefaultDateFormatIso) : null
                         },
                         carrierIdentification = new CarrierIdentification()
                     }
@@ -501,7 +501,7 @@
                         endOfTermMode = new EndOfTermMode()
                         {
                             endTerm = ((ECablePortationType)order.PortingType).ToString(),
-                            endDate = ((int)order.PortingType) == ((int)ECablePortationType.EndDate) ? order.PortationDate.ToString(Defaults.DefaultDateFormatIso) : null
+                            endDate = ((int)order.PortingType) == ((int)EPortingType.EndDate) ? order.PortationDate.ToString(Defaults.DefaultDateFormatIso) : null
                         }
                     };
                 }
@@ -581,14 +581,6 @@
                                 LastName = order.MnpCustomer.Surname
                             },
                             Address = Domain.Model.Address.FromBase(order.MnpCustomer.Address)
-                            //new PostalAddress()
-                            //{
-                            //    zipcode = proc.Orders[0].Mnp.AccessOwner.Address.Zip,
-                            //    city = proc.Orders[0].Mnp.AccessOwner.Address.City,
-                            //    street = proc.Orders[0].Mnp.AccessOwner.Address.Street,
-                            //    houseNumber = proc.Orders[0].Mnp.AccessOwner.Address.Nr,
-                            //    houseNumberExtra = String.IsNullOrEmpty(proc.Orders[0].Mnp.AccessOwner.Address.Nre) ? null : proc.Orders[0].Mnp.AccessOwner.Address.Nre
-                            //}
                         }
                     };
                 }

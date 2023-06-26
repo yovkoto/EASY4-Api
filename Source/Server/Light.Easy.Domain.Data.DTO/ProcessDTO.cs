@@ -33,6 +33,8 @@
             {
                 if (this.ProcessOrder.HasValue)
                     return this.Orders.Where(x => x.Id == this.ProcessOrder.Value).FirstOrDefault();
+                else if (this.Orders.Count == 1)
+                    return this.Orders[0];
 
                 return null;
             }

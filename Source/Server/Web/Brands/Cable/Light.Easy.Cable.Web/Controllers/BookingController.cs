@@ -15,11 +15,12 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using System;
+    using Light.Easy.Domain.Shared.Controllers;
 
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class BookingController : Controller
+    public class BookingController : ApiController
     {
         private readonly ICableService brandService;
         private readonly ILogger logger;

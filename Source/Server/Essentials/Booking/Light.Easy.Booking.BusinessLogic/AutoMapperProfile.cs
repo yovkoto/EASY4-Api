@@ -168,7 +168,9 @@
                 .ForMember(t => t.PromotionContext, s => s.MapFrom(d => d.Context))
                 .ForMember(t => t.Id, s => s.Ignore());
 
-            this.CreateMap<PaymentDTO, Domain.Payment>();
+            this.CreateMap<PaymentDTO, Domain.Payment>()
+                .ForMember(t => t.Id, s => s.Ignore());
+
             this.CreateMap<Payment, PaymentDTO>();
 
             // reverse

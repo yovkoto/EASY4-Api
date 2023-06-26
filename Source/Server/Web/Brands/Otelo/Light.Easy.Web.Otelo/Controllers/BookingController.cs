@@ -5,6 +5,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Controllers;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.BusinessLogic;
@@ -16,7 +17,7 @@
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class BookingController : Controller
+    public class BookingController : ApiController
     {
         IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;

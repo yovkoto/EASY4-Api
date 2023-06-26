@@ -322,7 +322,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             await this.dealerCache.Init(context.Principal);
 
-            OrderDTO currentOrder = process.Orders[0]; //await this.bookingService.GetOrderAsync(model.id);
+            OrderDTO currentOrder = process.Current; //await this.bookingService.GetOrderAsync(model.id);
 
             currentOrder.Customer = process.Customer;
 
