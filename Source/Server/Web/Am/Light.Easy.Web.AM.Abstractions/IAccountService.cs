@@ -56,6 +56,6 @@ namespace Light.Easy.Web.Am.Abstractions
 
         Task<bool> Exists(string accountId, string controllerId);
         Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
-
+        VAccountBooking GetAccountBookInfo(string voId);
     }
 }

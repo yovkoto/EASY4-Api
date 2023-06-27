@@ -8,6 +8,7 @@
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class AccountFitStructure : AccountFitLevel
     {
@@ -118,6 +119,9 @@
 
         // 2023-03-28 sm - added for bo.structure
         public IEnumerable<AccountAddressDTO> Parents { get; set; }
+
+        [NotMapped]
+        public dynamic VAccountBooking { get; set; }
     }
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError

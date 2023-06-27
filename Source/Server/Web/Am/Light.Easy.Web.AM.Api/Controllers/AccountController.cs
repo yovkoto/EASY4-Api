@@ -60,6 +60,8 @@
                     a.Parents = await this.accountService.GetParents(@void);
                 }
 
+                a.VAccountBooking = this.accountService.GetAccountBookInfo(@void);
+
                 return a;
             },
             null, null);

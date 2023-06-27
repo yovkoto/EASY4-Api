@@ -277,6 +277,12 @@
 
         public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
 
+        public VAccountBooking GetAccountBookInfo(string voId)
+        {
+            var result = this.dbContext.VAccountBooking.Where(x => x.Id == voId).FirstOrDefault();
+            return result;
+        }
+
         /// <summary>
         /// will append the important data filed to the result of the fast procedure
         /// </summary>

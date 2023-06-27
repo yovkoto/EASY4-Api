@@ -6,7 +6,7 @@
 
     public class VAccountBooking
     {
-        public string Void { get; set; }
+        public string Id { get; set; }
 
         public bool BookVodafone { get; set; }
 
