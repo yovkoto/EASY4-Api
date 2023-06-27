@@ -22,7 +22,7 @@
     {
         protected readonly IHttpContextAccessor httpContext;
 
-        string username;
+        string Username;
 
         public EntityFrameworkReadWriteRepository() { }
 
@@ -34,7 +34,7 @@
 
             if (pc != null)
             {
-                this.username = pc.Username;
+                this.Username = pc.Username;
             }
         }
 
@@ -131,7 +131,7 @@
             {
                 (entity as IEntityAuto).Changed = DateTime.Now;
 
-                if(pc != null)
+                if(!string.IsNullOrEmpty(this.Username))
                     (entity as IEntityChangedBy).ChangedBy = this.Username;
             }
 
@@ -140,9 +140,9 @@
                 (entity as IEntityChanged).Changed = DateTime.Now;
             }
 
-            if (pc != null && entity is IEntityChangedBy)
+            if (!string.IsNullOrEmpty(this.Username) && entity is IEntityChangedBy)
             {
-                (entity as IEntityChangedBy).ChangedBy = this.username;
+                (entity as IEntityChangedBy).ChangedBy = this.Username;
             }
         }
 
