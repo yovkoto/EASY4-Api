@@ -58,6 +58,7 @@
                         Entity = new MongoLogEntity()
                         {
                             State = t.State.ToString(),
+                            //EntityData = JsonConvert.SerializeObject(t.Entity)
                             EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
                         }
                     })
@@ -76,12 +77,12 @@
                 {
                     var originalValue = originalValues[property.Name];
                     var currentValue = currentValues[property.Name];
-             
+
                     if (!Equals(originalValue, currentValue))
                     {
                         result.Add(property.Name, currentValue);
                     }
-                    if (property.Name == "Id") // so we can use it later for a search criteria
+                    if (property.Name == "Id" || property.Name == "ChangedByUsername") // so we can use it later for a search criteria
                     {
                         result.Add(property.Name, currentValue);
                     }
