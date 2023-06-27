@@ -11,6 +11,8 @@
     using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
+    using Microsoft.AspNetCore.Http;
+    using Light.Easy.Domain.Common.Interfaces;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
@@ -57,6 +59,9 @@
                         EntityName = t.Entity.GetType().Name,
                         Entity = new MongoLogEntity()
                         {
+                            Timestamp = DateTime.Now,
+                            Key = (t.Entity as IEntity).GetKey(),
+                            Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
                             State = t.State.ToString(),
                             EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
                         }
@@ -76,7 +81,7 @@
                 {
                     var originalValue = originalValues[property.Name];
                     var currentValue = currentValues[property.Name];
-             
+
                     if (!Equals(originalValue, currentValue))
                     {
                         result.Add(property.Name, currentValue);
@@ -98,6 +103,7 @@
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
             IMongoService mongoService = new MongoService();
+
             await mongoService.Log(ConnectionStringMongoDb, mongoEntities);
         }
     }

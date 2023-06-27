@@ -10,6 +10,7 @@
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
     using System;
@@ -25,7 +26,7 @@
         private readonly DbContext dbContext;
         private readonly IAccountRepository accountRepository;
 
-        public UserRepository(AmDbContext dbContext, IAccountRepository accountRepository) : base()
+        public UserRepository(AmDbContext dbContext, IAccountRepository accountRepository, IHttpContextAccessor httpContext) : base(httpContext)
         {
             this.dbContext = dbContext;
             this.accountRepository = accountRepository;

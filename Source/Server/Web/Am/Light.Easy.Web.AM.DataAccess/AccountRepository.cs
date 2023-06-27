@@ -8,6 +8,7 @@
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Filter;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
     using System;
@@ -21,7 +22,10 @@
     {
         private readonly DbContext dbContext;
 
-        public AccountRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public AccountRepository(AmDbContext dbContext, IHttpContextAccessor httpContext) : base(httpContext)
+        {
+            this.dbContext = dbContext;
+        }
 
         protected override DbContext GetDbContext() => this.dbContext;
 
@@ -93,7 +97,6 @@
 
             return res;
         }
-
 
         public async Task<Account> GetByVoid(string @void) => await ((AmDbContext)this.dbContext).Account
                 .Where(x => x.Id == @void)
