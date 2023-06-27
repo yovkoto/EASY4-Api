@@ -63,6 +63,7 @@
                             Key = (t.Entity as IEntity).GetKey(),
                             Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
                             State = t.State.ToString(),
+                            //EntityData = JsonConvert.SerializeObject(t.Entity)
                             EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
                         }
                     })
@@ -86,7 +87,7 @@
                     {
                         result.Add(property.Name, currentValue);
                     }
-                    if (property.Name == "Id") // so we can use it later for a search criteria
+                    if (property.Name == "Id" || property.Name == "ChangedByUsername") // so we can use it later for a search criteria
                     {
                         result.Add(property.Name, currentValue);
                     }

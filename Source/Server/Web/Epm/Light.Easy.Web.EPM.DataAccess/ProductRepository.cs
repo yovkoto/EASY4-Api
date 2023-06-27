@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.EPM.DataAccess.Abstractions;
@@ -37,18 +38,22 @@
 
             var query = dbContext.Products
                 .Where(p => model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId)
+                .Include(p => p.Brand)
                 .OrderBy(p => p.BrandId);
 
             var all = await query.CountAsync();
-            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all };
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), Paging = model.Paging };
 
             if (model.Sort == null || !model.Sort.Any())
             {
                 // No sorting
                 await query
-                     .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                     .Skip(model.Paging.Start - 1)
                      .Take(model.Paging.PageSize)
-                     .ForEachAsync(x => result.Data.Add(new LinqProductFilterModel { Id = x.Id }));
+                     .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
             else
             {
@@ -65,9 +70,9 @@
                 }
 
                 await final
-                    .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                    .Skip(model.Paging.Start - 1)
                     .Take(model.Paging.PageSize)
-                    .ForEachAsync(x => result.Data.Add(new LinqProductFilterModel { Id = x.Id }));
+                    .ForEachAsync(x => result.Data.Add(MappingProfile.MapperInstance.Map<LinqProductFilterModel>(x)));
             }
             return result;
         }

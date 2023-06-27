@@ -229,11 +229,13 @@
 
             var all = await tResult.CountAsync();
 
-            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all };
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), Paging = model.Paging };
 
             var final = await tResult
                 .OrderBy(x => x.Id)
-                .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                .Skip(model.Paging.Start - 1)
                 .Take(model.Paging.PageSize)
                 .ToListAsync();
 

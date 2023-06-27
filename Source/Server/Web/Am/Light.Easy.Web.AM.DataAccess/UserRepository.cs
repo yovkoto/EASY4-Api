@@ -188,20 +188,22 @@
             {
                 return new LinqFilterResponse
                 {
-                    All = 0,
                     Data = new List<ILinqFilterResponseModel>()
                 };
             }
 
             var all = await sql.CountAsync();
-            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), All = all };
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), Paging = model.Paging };
 
 
             if (model.Sort == null || !model.Sort.Any())
             {
                 // No sorting
                 await sql
-                 .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                 .Skip(model.Paging.Start - 1)
                  .Take(model.Paging.PageSize)
                  .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
             }
@@ -218,7 +220,7 @@
                 }
 
                 await final
-                    .Skip((model.Paging.Start - 1) * model.Paging.PageSize)
+                    .Skip(model.Paging.Start - 1)
                     .Take(model.Paging.PageSize)
                     .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
             }

@@ -60,6 +60,8 @@
                     a.Parents = await this.accountService.GetParents(@void);
                 }
 
+                a.VAccountBooking = await this.accountService.GetAccountBookInfo(@void);
+
                 return a;
             },
             null, null);
@@ -116,6 +118,8 @@
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] AccountDTO model)
         {
+            model.Properties.ChangedByUsername = this.User.Identity.Name;
+
             await this.accountService.Update(model);
             return Ok();
         }

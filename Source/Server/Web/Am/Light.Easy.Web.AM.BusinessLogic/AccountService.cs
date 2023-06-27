@@ -277,6 +277,12 @@
 
         public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
 
+        public async Task<VAccountBooking> GetAccountBookInfo(string voId)
+        {
+            var result = await this.dbContext.VAccountBooking.Where(x => x.Id == voId).FirstOrDefaultAsync();
+            return result;
+        }
+
         /// <summary>
         /// will append the important data filed to the result of the fast procedure
         /// </summary>
@@ -371,6 +377,12 @@
         }
 
         public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
-            => await this.mainRepository.LinqFilter(principal, model);
+        {
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+            return await this.mainRepository.LinqFilter(principal, model);
+        }
     }
 }
