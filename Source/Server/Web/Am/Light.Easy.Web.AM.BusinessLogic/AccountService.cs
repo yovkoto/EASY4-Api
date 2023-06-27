@@ -277,9 +277,9 @@
 
         public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
 
-        public VAccountBooking GetAccountBookInfo(string voId)
+        public async Task<VAccountBooking> GetAccountBookInfo(string voId)
         {
-            var result = this.dbContext.VAccountBooking.Where(x => x.Id == voId).FirstOrDefault();
+            var result = await this.dbContext.VAccountBooking.Where(x => x.Id == voId).FirstOrDefaultAsync();
             return result;
         }
 
