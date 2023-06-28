@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
@@ -127,6 +128,7 @@
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
     {
         // 2023-04-12 sm - added 
+        [HistoryCompare(Exclude = true)]
         public DateTime? BookManualDate { get; set; }
 
         public bool BookVodafone { get; set; }

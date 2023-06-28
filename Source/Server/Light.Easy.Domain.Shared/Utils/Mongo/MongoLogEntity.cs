@@ -11,6 +11,16 @@
 
         [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
         public String Id { get; set; }
+
+        [BsonElement("_key"), BsonRepresentation(BsonType.String)]
+        public String Key { get; set; }
+
+        [BsonElement("_username"), BsonRepresentation(BsonType.String)]
+        public String Username { get; set; }
+
+        [BsonElement("_timestamp"), BsonRepresentation(BsonType.DateTime)]
+        public DateTime Timestamp { get; set; }
+
         public string State { get; set; }
 
         public string EntityData { get; set; }

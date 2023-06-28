@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using MongoDB.Bson;
@@ -28,6 +29,7 @@
                 }
 
                 var filter = Builders<MongoLogEntity>.Filter.Eq(e => e.Id, id);
+
                 result = await (await collection.FindAsync(filter)).FirstOrDefaultAsync();
             }
             catch (EasyException)

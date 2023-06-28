@@ -107,6 +107,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ChangedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");
 
@@ -448,7 +451,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("63466f59-2396-48f9-b9af-7da064cac051"),
+                            Id = new Guid("29176f09-0dc8-4731-bac7-0736b232bd06"),
                             Key = "cm",
                             Name = "ContractManager"
                         });
