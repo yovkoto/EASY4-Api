@@ -104,7 +104,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "Fach Handel"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Ident = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -142,7 +142,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "Fach Handel"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Ident = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -171,7 +171,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "CNE Vodafone"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.Identification()
+            Ident = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",

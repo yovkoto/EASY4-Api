@@ -9,6 +9,8 @@
 -- --   --------   -------   ------------------------------------
 -- 1    2023-06-01  sm      v1
 -- 2    2023-06-28  sm      logic for model field, vpkn etc.
+-- 3    2023-06-28  sm      evn + payment added
+-- 4    2023-06-28  sm      identification added
 -- ==========================================================================================
 ALTER proc [booking].[sp_removeProcess] 
 	@id uniqueidentifier
@@ -16,6 +18,9 @@ as
 begin 
 	delete from booking.[option] where productid in (select id from booking.product where orderid in (select id from booking.[order] where processid = @id));
 	delete from booking.document where orderid in (select id from booking.[order] where processid = @id);
+	delete from booking.payment where CustomerId in (select id from booking.[customer] where processid = @id);
+	delete from booking.evn where CustomerId in (select id from booking.[customer] where processid = @id);
+	delete from booking.identification where CustomerId in (select id from booking.[customer] where processid = @id);
 	delete from booking.[contract] where orderid in (select id from booking.[order] where processid = @id);
 	delete from booking.product where orderid in (select id from booking.[order] where processid = @id);
 	delete from booking.OrderConfig where orderid in (select id from booking.[order] where processid = @id);
@@ -25,5 +30,3 @@ begin
 	delete from booking.process where id = @id;
 end;
 GO
-
-

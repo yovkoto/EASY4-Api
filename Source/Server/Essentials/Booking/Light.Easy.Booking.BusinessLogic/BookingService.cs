@@ -376,7 +376,9 @@
                         .ThenInclude(x => x.BookedProduct)
                             .ThenInclude(x => x.Options)
                 .Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment);
+                    .ThenInclude(x => x.Payment)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Evn);
 
             var sql = q.ToQueryString();
 

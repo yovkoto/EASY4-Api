@@ -17,7 +17,8 @@
                    .WithOne(x => x.Evn)
                    .HasForeignKey<Evn>(x => x.CustomerId);
 
-            builder.Ignore(x => x.Type);
+            builder.Ignore(x => x.EvnType);
+            builder.Ignore(x => x.BillingType);
         }
     }
 }

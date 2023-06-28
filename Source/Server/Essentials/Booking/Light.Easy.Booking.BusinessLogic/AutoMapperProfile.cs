@@ -84,6 +84,16 @@
             this.CreateMap<OrderInstallation, InstallationSite>();
             this.CreateMap<InstallationSite, OrderInstallation>();
 
+            this.CreateMap<EvnDTO, Evn>()
+                .ForMember(t => t.CustomerId, s => s.Ignore());
+
+            this.CreateMap<Evn, EvnDTO>();
+
+            this.CreateMap<IdentificationDTO, Identification>()
+                .ForMember(t => t.CustomerId, s => s.Ignore());
+
+            this.CreateMap<Identification, IdentificationDTO>();
+
             this.CreateMap<OrderDelivery, DeliverySite>()
                 .ForMember(t => t.City, s => s.MapFrom(d => d.Address != null ? d.Address.City : null))
                 .ForMember(t => t.Street, s => s.MapFrom(d => d.Address != null ? d.Address.Street : null))

@@ -24,6 +24,8 @@
 
         public virtual Evn Evn { get; set; }
 
+        public virtual Identification Identification { get; set; }
+
         public virtual ICollection<Contract> Contracts { get; set; }
 
         [JsonIgnore]

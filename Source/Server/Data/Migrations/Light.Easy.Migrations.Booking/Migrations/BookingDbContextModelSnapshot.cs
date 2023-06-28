@@ -350,9 +350,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
-                    b.Property<int>("BillingType")
-                        .HasColumnType("int");
-
                     b.Property<int>("BillingTypeId")
                         .HasColumnType("int");
 
@@ -361,12 +358,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<int>("EvnTypeId")
                         .HasColumnType("int");
-
-                    b.Property<string>("Iban")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Owner")
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -426,6 +417,45 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.HasIndex("ProductId");
 
                     b.ToTable("HardwareContract", "booking");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Identification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Authority")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IdentPerson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Medium")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nationality")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("Identification", "booking");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.InstallationSite", b =>
@@ -884,6 +914,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Identification", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne("Identification")
+                        .HasForeignKey("Light.Easy.Booking.Domain.Identification", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.InstallationSite", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
@@ -1027,6 +1068,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Contracts");
 
                     b.Navigation("Evn");
+
+                    b.Navigation("Identification");
 
                     b.Navigation("Payment");
                 });
