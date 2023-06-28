@@ -37,11 +37,13 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IHardwareService, HardwareService>()
                 .AddScoped<IOptionService, OptionService>()
                 .AddScoped<IBrandService, BrandService>()
+                .AddScoped<IPropertyService, PropertyService>()
                 .AddScoped<IOsfRepository, OsfRepository>()
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IHardwareRepository, HardwareRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
-                .AddScoped<IBrandRepository, BrandRepository>();
+                .AddScoped<IBrandRepository, BrandRepository>()
+                .AddScoped<IPropertyRepository, PropertyRepository>();
         }
     }
 }
