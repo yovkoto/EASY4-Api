@@ -316,7 +316,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
             this.ValidateProcess(process, context.Principal);
 
-            process = await this.bookingService.Auto(process);
+            process = await this.bookingService.Initiate(process.Current.Id);
 
             OrderDTO model = (context.Model as ProcessDTO).Orders[0];
 

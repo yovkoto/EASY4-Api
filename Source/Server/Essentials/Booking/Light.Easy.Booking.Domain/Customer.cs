@@ -22,6 +22,8 @@
 
         public virtual Payment Payment { get; set; }
 
+        public virtual Evn Evn { get; set; }
+
         public virtual ICollection<Contract> Contracts { get; set; }
 
         [JsonIgnore]

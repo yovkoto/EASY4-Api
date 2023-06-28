@@ -34,6 +34,8 @@
 
         public DbSet<Payment> Payment { get; set; }
 
+        public DbSet<Evn> Evn { get; set; }
+
         public DbSet<Order> Order { get; set; }
 
         public DbSet<Step> Step { get; set; }

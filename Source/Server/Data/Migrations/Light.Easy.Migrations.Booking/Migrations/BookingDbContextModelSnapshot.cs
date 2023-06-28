@@ -343,6 +343,39 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("Document", "booking");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Evn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("BillingType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BillingTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EvnTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Iban")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Owner")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("Evn", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Hardware", b =>
                 {
                     b.Property<int>("Id")
@@ -818,6 +851,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Evn", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne("Evn")
+                        .HasForeignKey("Light.Easy.Booking.Domain.Evn", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Hardware", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.BookableProduct", "Product")
@@ -981,6 +1025,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
             modelBuilder.Entity("Light.Easy.Booking.Domain.Customer", b =>
                 {
                     b.Navigation("Contracts");
+
+                    b.Navigation("Evn");
 
                     b.Navigation("Payment");
                 });
