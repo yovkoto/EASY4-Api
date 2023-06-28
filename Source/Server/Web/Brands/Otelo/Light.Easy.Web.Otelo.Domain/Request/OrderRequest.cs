@@ -74,10 +74,10 @@
                 },
                 Identification = new Model.Customer.Identification()
                 {
-                    Authority = data.Customer.Ident.Authority,
+                    Authority = data.Customer.Identification.Authority,
                     Medium = Domain.Model.Customer.EIdCardMedium.IDC,
-                    Number = data.Customer.Ident.Number,
-                    Nationality = data.Customer.Ident.Nationality
+                    Number = data.Customer.Identification.Number,
+                    Nationality = data.Customer.Identification.Nationality
                 },
                 Consent = new Model.Consent.OrderingConsent()
                 {
@@ -175,20 +175,20 @@
                 if (!data.IsUpdateContract() && data.ActivationType != EActivationType.portDefault
                     && data.ActivationType != EActivationType.belatedPorting)
                 {
-                    if (!data.Customer.Ident.ValidFrom.HasValue)
+                    if (!data.Customer.Identification.ValidFrom.HasValue)
                     {
                         throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidIdentDate);
                     }
 
                     order.RetailerIdentification = new Model.Customer.Identification()
                     {
-                        Authority = data.Customer.Ident.Authority,
-                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium),
-                        Number = data.Customer.Ident.Number,
-                        Nationality = data.Customer.Ident.Nationality,
-                        ValidFrom = data.Customer.Ident.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
-                        ValidTo = data.Customer.Ident.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
-                        IdentPerson = data.Customer.Ident.IdentPerson,
+                        Authority = data.Customer.Identification.Authority,
+                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Identification.Medium),
+                        Number = data.Customer.Identification.Number,
+                        Nationality = data.Customer.Identification.Nationality,
+                        ValidFrom = data.Customer.Identification.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
+                        ValidTo = data.Customer.Identification.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
+                        IdentPerson = data.Customer.Identification.IdentPerson,
                         //Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }
@@ -203,9 +203,9 @@
 
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
-                        Nationality = data.Customer.Ident.Nationality,
+                        Nationality = data.Customer.Identification.Nationality,
                         Method = Domain.Model.Customer.EIdMethodType.store,
-                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium)
+                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Identification.Medium)
                     };
                     order.RetailerIdentification = null; // we remove this because otelo does not like when we pass both of them (retailer_identif + deffered_ident)
                 }

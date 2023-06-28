@@ -43,12 +43,12 @@
 
         public PaymentDTO Payment { get; set; }
 
-        public IdentificationDTO Ident { get; set; }
+        public IdentificationDTO Identification { get; set; }
 
         /// <summary>
         /// This model will be sent from UI
         /// </summary>
-        public OrderConsent Consent { get; set; }
+        public ConsentDTO Consent { get; set; }
 
         /// <summary>
         /// Willbe filled by backend api and send to UI

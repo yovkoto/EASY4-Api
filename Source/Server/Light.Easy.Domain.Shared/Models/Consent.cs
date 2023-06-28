@@ -9,7 +9,7 @@
     /// <summary>
     /// This class represents what type of advertisment a customer is accepting
     /// </summary>
-    public class OrderConsent
+    public class ConsentDTO
     {
         public bool Advertising { get; set; }
 

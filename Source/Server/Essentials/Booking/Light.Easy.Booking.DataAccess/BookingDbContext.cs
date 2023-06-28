@@ -36,6 +36,8 @@
 
         public DbSet<Identification> Identification { get; set; }
 
+        public DbSet<Consent> Consent { get; set; }
+
         public DbSet<Evn> Evn { get; set; }
 
         public DbSet<Order> Order { get; set; }

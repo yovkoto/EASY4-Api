@@ -378,7 +378,11 @@
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Payment)
                 .Include(x => x.Customer)
-                    .ThenInclude(x => x.Evn);
+                    .ThenInclude(x => x.Evn)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Identification)
+                .Include(x => x.Customer)
+                    .ThenInclude(x => x.Consent);
 
             var sql = q.ToQueryString();
 

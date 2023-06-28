@@ -92,7 +92,7 @@
             Email = "dummy@avarto.de",
             Firstname = "Fach",
             Surname = "Handel",
-            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
@@ -104,7 +104,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "Fach Handel"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
+            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -130,7 +130,7 @@
             Email = "dummy@avarto.de",
             Firstname = "Fach",
             Surname = "Handel",
-            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
@@ -142,7 +142,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "Fach Handel"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
+            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",
@@ -159,7 +159,7 @@
             Email = "dummy@avarto.de",
             Firstname = "CNE",
             Surname = "Vodafone",
-            Consent = new Light.Easy.Domain.Shared.Models.OrderConsent()
+            Consent = new Light.Easy.Domain.Shared.Models.ConsentDTO()
             {
                 Advertising = true,
                 ContractTerms = true,
@@ -171,7 +171,7 @@
                 Iban = "DE02700100800030876808",
                 Owner = "CNE Vodafone"
             },
-            Ident = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
+            Identification = new Light.Easy.Domain.Shared.Models.IdentificationDTO()
             {
                 Authority = "Bonn",
                 Number = "1234567891",

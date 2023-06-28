@@ -141,6 +141,33 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("BusinessCase", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Consent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<bool?>("Advertising")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ContractTerms")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("SahreData")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("Consent", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Contract", b =>
                 {
                     b.Property<int>("Id")
@@ -835,6 +862,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Contract");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Consent", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne("Consent")
+                        .HasForeignKey("Light.Easy.Booking.Domain.Consent", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Contract", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
@@ -1065,6 +1103,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Customer", b =>
                 {
+                    b.Navigation("Consent");
+
                     b.Navigation("Contracts");
 
                     b.Navigation("Evn");
