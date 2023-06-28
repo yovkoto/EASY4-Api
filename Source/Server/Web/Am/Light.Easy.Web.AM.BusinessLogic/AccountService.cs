@@ -376,7 +376,13 @@
         }
 
         public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
-            => await this.mainRepository.LinqFilter(principal, model);
+        {
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+            return await this.mainRepository.LinqFilter(principal, model);
+        }
 
         public async Task<IEnumerable<Dealer>> GetAllDealers()
         {
