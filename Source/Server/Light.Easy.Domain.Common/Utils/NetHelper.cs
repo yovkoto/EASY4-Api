@@ -51,11 +51,11 @@
                 HttpWebRequest request = (HttpWebRequest)WebRequest.Create(net.Url);
 
                 if (net.TrustSsl)
-                    System.Net.ServicePointManager.ServerCertificateValidationCallback =
+                    ServicePointManager.ServerCertificateValidationCallback =
                         ((sender, certificate, chain, sslPolicyErrors) => true);
 
                 if (net.Method == null)
-                    net.Method = System.Net.Http.HttpMethod.Post;
+                    net.Method = HttpMethod.Post;
 
                 request.Method = net.Method.ToString(); // HttpMethod.Post.ToString();
 

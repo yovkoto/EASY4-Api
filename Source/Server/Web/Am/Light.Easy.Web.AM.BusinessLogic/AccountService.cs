@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
@@ -8,10 +9,8 @@
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.DataAccess;
     using Light.Easy.Web.Am.Domain;
-    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
-    using Light.Easy.Web.AM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -377,12 +376,13 @@
         }
 
         public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
+            => await this.mainRepository.LinqFilter(principal, model);
+
+        public async Task<IEnumerable<Dealer>> GetAllDealers()
         {
-            if (model.Paging.Start == 0)
-            {
-                model.Paging.Start = 1;
-            }
-            return await this.mainRepository.LinqFilter(principal, model);
+            IEnumerable<Account> accounts = await this.mainRepository.Get();
+            IEnumerable<Dealer> dealers = MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<Dealer>>(accounts);
+            return dealers;
         }
     }
 }

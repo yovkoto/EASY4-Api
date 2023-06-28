@@ -3,7 +3,6 @@
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using MongoDB.Bson;
     using MongoDB.Driver;
     using Newtonsoft.Json.Linq;
     using System;

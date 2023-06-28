@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -11,9 +10,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.Am.Domain.Filter;
-    using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -21,27 +18,31 @@
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using System.Collections.Generic;
-    using Light.Easy.Web.AM.Domain.Filter;
-    using System;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Cache.Domain;
+    using Light.Easy.Web.Am.DataAccess;
+    using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+    using Light.Easy.Cache.BusinessLogic;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
-
         private readonly IAccountService accountService;
         private readonly IUserService userService;
+        private readonly IDealerCache _dealerCache;
 
         public AccountController(
             ILogger<AccountController> logger,
             IAccountService accountService,
-            IUserService userService) : base()
+            IUserService userService,
+            IDealerCache dealerCache) : base()
         {
             this.logger = logger;
             this.accountService = accountService;
             this.userService = userService;
+            _dealerCache = dealerCache;
         }
 
         [HttpGet("~/[controller]/{void}")]
@@ -188,8 +189,8 @@
                 model = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
-                    Query = new List<Query>() {
-                        new Query()
+                    Query = new List<Easy.Domain.Shared.Models.Query>() {
+                        new Easy.Domain.Shared.Models.Query()
                         {
                             Field = "TanAuthExCustomer", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.TrueInt
                         }
@@ -293,5 +294,15 @@
             },
             null, null);
         }
+
+        [HttpGet]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/get/dealers")]
+        public async Task<IEnumerable<Dealer>> GetAllDealers() => await this.accountService.GetAllDealers();
+
+        [HttpGet]
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/cachedealer/{id}")]
+        public Dealer GetDealer(string id) => this._dealerCache.GetDealer(id);
     }
 }
