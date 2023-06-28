@@ -1,21 +1,26 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.JsonResolvers;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.ChangeTracking;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Linq;
-    using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
-    using Microsoft.AspNetCore.Http;
-    using Light.Easy.Domain.Common.Interfaces;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
+        private IMongoService mongoService = new MongoService();
+        private JsonSerializerSettings jsonSettings = new JsonSerializerSettings
+        {
+            ContractResolver = new MongoLogResolver(),
+        };
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(this.ConnectionString, sqlOptions => sqlOptions
@@ -64,7 +69,7 @@
                             Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
                             State = t.State.ToString(),
                             //EntityData = JsonConvert.SerializeObject(t.Entity)
-                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
+                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, jsonSettings)
                         }
                     })
                     .ToArray();
@@ -103,8 +108,6 @@
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
-            IMongoService mongoService = new MongoService();
-
             await mongoService.Log(ConnectionStringMongoDb, mongoEntities);
         }
     }
