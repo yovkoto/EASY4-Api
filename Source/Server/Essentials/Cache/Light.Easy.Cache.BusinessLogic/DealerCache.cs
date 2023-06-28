@@ -66,5 +66,13 @@
             Dealer dealer = dealers.Result.Where(d => d.Id == id).FirstOrDefault();
             return dealer;
         }
+
+        public async void ResetDealersCache()
+        {
+            if (_cache.GetObject<List<Dealer>>(Key) != null)
+                await _cache.RemoveAsync(Key);
+            List<Dealer> fetchedDealers = FetchDealersFromDataSource();
+            await _cache.SetObjectAsync(Key, fetchedDealers);
+        }
     }
 }

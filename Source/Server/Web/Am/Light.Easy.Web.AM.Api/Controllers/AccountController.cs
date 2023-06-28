@@ -299,10 +299,5 @@
         [Authorize(Roles = Roles.PortalAdministrator)]
         [Route("~/[controller]/get/dealers")]
         public async Task<IEnumerable<Dealer>> GetAllDealers() => await this.accountService.GetAllDealers();
-
-        [HttpGet]
-        [Authorize(Roles = Roles.PortalAdministrator)]
-        [Route("~/[controller]/cachedealer/{id}")]
-        public Dealer GetDealer(string id) => this._dealerCache.GetDealer(id);
     }
 }

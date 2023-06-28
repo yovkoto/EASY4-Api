@@ -3,6 +3,8 @@
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Cron.BusinessLogic.Models;
     using Light.Easy.Domain.Common;
@@ -10,11 +12,7 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Domain.Model;
     using MassTransit;
     using Newtonsoft.Json;
     using System;
@@ -28,6 +26,7 @@
     public class CronService : BaseService, ICronService
     {
         private readonly IBrandApiService brandApiService;
+        private readonly IDealerCache _dealerCache;
         private DataRaw evaData;
         private DateTime executionDate;
         private Guid processId;
@@ -36,11 +35,12 @@
 
         public CronService(
             IBrandApiService brandApiService,
-            IBus bus
-            )
+            IBus bus,
+            IDealerCache dealerCache)
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
+            _dealerCache = dealerCache;
         }
 
 
@@ -109,7 +109,7 @@
 
             DateTime yesterday = DateTime.Today.AddDays(-1);
             var urlOneDayBefore = urlEVA.Url.Replace("@date", yesterday.ToString("yyyy-MM-dd"));
-    
+
             HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlOneDayBefore);
             objRequest.Method = "GET";
             objRequest.Headers = new WebHeaderCollection();
@@ -366,5 +366,7 @@
 
             return newUser;
         }
+
+        public void ResetDealers() => _dealerCache.ResetDealersCache();
     }
 }
