@@ -3,16 +3,13 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data;
-    using Light.Easy.Domain.DataAccess;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.EPM.DataAccess.Abstractions;
     using Light.Easy.Web.EPM.Domain.Filter;
-    using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using MongoDB.Driver.Linq;
-    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
@@ -37,7 +34,8 @@
             EpmDbContext dbContext = this.dbContext as EpmDbContext;
 
             var query = dbContext.Products
-                .Where(p => model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId)
+                .Where(p => p.Name.Contains(model.Needle ?? "")
+                    && (model.BrandId == (int)EBrandType.undefined || p.BrandId == model.BrandId))
                 .Include(p => p.Brand)
                 .OrderBy(p => p.BrandId);
 
