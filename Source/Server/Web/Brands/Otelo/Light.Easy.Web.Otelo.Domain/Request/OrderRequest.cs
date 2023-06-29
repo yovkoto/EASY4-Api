@@ -103,13 +103,15 @@
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
+                var cfg = data.Config.First();
+
                 order.Mnp = new Model.Mnp.Portation()
                 {
                     PortingDateType = (EPortingDateType)(int)data.PortingType,
-                    Msisdn = data.Config.First().Msisdn,
-                    Network = data.Config.First().Network,
-                    Provider = data.Config.First().Provider,
-                    PortingConsent = data.Config.First().PortingConsent ?? false,
+                    Msisdn = cfg.Msisdn,
+                    Network = cfg.Network,
+                    Provider = cfg.Provider,
+                    PortingConsent = cfg.PortingConsent ?? false,
                     Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Firstname : data.Customer.Firstname,
                     Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Surname : data.Customer.Surname,
                     BirthDate =

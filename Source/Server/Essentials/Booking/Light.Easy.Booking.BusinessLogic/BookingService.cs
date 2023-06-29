@@ -121,7 +121,7 @@
             var res = MappingProfile.MapperInstance.Map<ProcessDTO>(process);
 
             foreach (var o in res.Orders)
-                o.Selection = process.Orders.Single(x => x.Id == o.Id).GetTree();
+                o.Selection = process.Orders.Where(x => x.Id == o.Id).First().GetTree();
 
             res.ProcessOrder = order.Id;
 

@@ -1,11 +1,13 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.BusinessLogic;
@@ -38,17 +40,17 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessInitiateDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async() =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessInitiateDTO>>(async() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+                this.logger.LogInformation($"booking by : {context.Principal.Identity.Name}");
 
                 return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
             },
-            context,
+            null,
             null);
         }
 

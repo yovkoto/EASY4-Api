@@ -312,13 +312,9 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <returns></returns>
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            var temp = context.Model as ProcessInitiateDTO;
 
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Initiate(process.Current.Id);
-
-            OrderDTO model = (context.Model as ProcessDTO).Orders[0];
+            var process = await this.bookingService.Initiate(temp.OrderId);
 
             await this.dealerCache.Init(context.Principal);
 
@@ -338,7 +334,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
                 processId = resultInitiate.Data.ProcessId,
                 login = new CustomerLogin()
                 {
-                    Username = model.Config.First().Msisdn
+                    Username = process.Current.Config.First().Msisdn
                 }
             };
 
@@ -350,7 +346,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             }
 
             // append info to document
-            resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{model.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
+            resultDocument.Data.Name = $"{ContainerContext.Current.Configuration.AppKey}-{process.Current.ActivationType}-{context.Principal.Identity.Name}-{DateTime.Now.ToString(Defaults.UniqueDateTime)}.pdf";
             resultDocument.Data.Type = EDocumentType.contract | EDocumentType.contractsummary;
 
             /* !!!!! dont deelte !!!!!!!! */
@@ -379,7 +375,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             {
                 currentOrder = await this.bookingService.AddDocumentToOrderAsync(new AddDocumentToOrder()
                 {
-                    orderId = model.Id,
+                    orderId = process.Current.Id,
                     document = resultDocument.Data,
                     username = context.Principal.Username
                 });
@@ -400,12 +396,12 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
             await this.bookingService.AddContractToOrderAsync(currentOrder, (Action<Booking.Domain.Contract>)((c) =>
             {
                 c.RemoteProcessId = resultInitiate.Data.ProcessId;
-                c.Msisdn = model.Config.First().Msisdn;
+                c.Msisdn = process.Current.Config.First().Msisdn;
             }));
 
             currentOrder.Products = null;
 
-            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{model.Config.First().Msisdn}");
+            await this.PublishJournalAsync(context, ERequestState.done, EJournalType.bookingPrint, $"{currentOrder.ActivationType}/{process.Current.Config.First().Msisdn}");
 
             return currentOrder;
         }
