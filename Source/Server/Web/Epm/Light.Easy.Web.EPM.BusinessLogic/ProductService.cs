@@ -84,11 +84,6 @@
 
         public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
         {
-            if (model.Paging.Start == 0)
-            {
-                model.Paging.Start = 1;
-            }
-
             return await this.mainRepository.LinqFilter(model);
         }
 
