@@ -48,7 +48,7 @@
 
                 this.logger.LogInformation($"booking by : {context.Principal.Identity.Name}");
 
-                return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
+                return await this.brandService.InitiateAsync(context.Unwrap());
             },
             null,
             null);
