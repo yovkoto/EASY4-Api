@@ -23,6 +23,7 @@
     using Light.Easy.Web.Am.DataAccess;
     using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
     using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Web.Am.Domain.Models;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -43,6 +44,16 @@
             this.accountService = accountService;
             this.userService = userService;
             _dealerCache = dealerCache;
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> CheckRms(string id)
+        {
+            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
+            {
+                return await this.accountService.CheckRms(id);
+            },
+            null, null);
         }
 
         [HttpGet("~/[controller]/{void}")]
