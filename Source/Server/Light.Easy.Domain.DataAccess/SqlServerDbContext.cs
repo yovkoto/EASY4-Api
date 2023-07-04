@@ -57,22 +57,22 @@
         private MongoLogEntityWrapper[] GetEntities()
         {
             return this.ChangeTracker.Entries()
-                    .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                    .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
-                    .Select(t => new MongoLogEntityWrapper
-                    {
-                        EntityName = t.Entity.GetType().Name,
-                        Entity = new MongoLogEntity()
-                        {
-                            Timestamp = DateTime.Now,
-                            Key = (t.Entity as IEntity).GetKey(),
-                            Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
-                            State = t.State.ToString(),
-                            //EntityData = JsonConvert.SerializeObject(t.Entity)
-                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity, jsonSettings)
-                        }
-                    })
-                    .ToArray();
+                                .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
+                                .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
+                                .Select(t => new MongoLogEntityWrapper
+                                {
+                                    EntityName = t.Entity.GetType().Name,
+                                    Entity = new MongoLogEntity()
+                                    {
+                                        Timestamp = DateTime.Now,
+                                        Key = (t.Entity as IEntity).GetKey(),
+                                        Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
+                                        State = t.State.ToString(),
+                                            //EntityData = JsonConvert.SerializeObject(t.Entity)
+                                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
+                                    }
+                                })
+                                .ToArray();
         }
 
         private object CloneEntityWithModifiedProperties(object entityEntry, PropertyValues originalValues, PropertyValues currentValues)
