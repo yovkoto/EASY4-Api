@@ -3,9 +3,11 @@
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.sys.defcon.Models;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.SignalR;
     using System.Text;
     using System.Text.Json;
     using System.Threading.Tasks;
@@ -16,10 +18,12 @@
     {
         private const string DefConFileName = "defcon.json";
         private readonly IBus bus;
+        private readonly IHubContext<DefConHub, IDefConHub> hubContext;
 
-        public DefConController(IBus bus)
+        public DefConController(IBus bus, IHubContext<DefConHub, IDefConHub> hubContext)
         {
             this.bus = bus;
+            this.hubContext = hubContext;
         }
 
         [HttpPut]
@@ -43,6 +47,7 @@
 
             var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
 
+            await this.hubContext.Clients.All.DefConEdited();
             return Ok();
         }
     }

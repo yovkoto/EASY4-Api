@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.sys.defcon.Models
 {
-    using System;
     using System.Collections.Generic;
-    using System.Runtime.Serialization;
 
     public class DefCon
     {

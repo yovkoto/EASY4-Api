@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Gateway.Api.sys.defcon.Models
 {
-    using System;
     using System.Collections.Generic;
 
     public class DefConBrand
