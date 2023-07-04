@@ -23,6 +23,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
     using System;
+    using Light.Easy.Gateway.Api.Hubs;
 
     public class Startup : EasyStartupBase
     {
@@ -34,6 +35,11 @@
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
+
+            app.UseEndpoints(builder =>
+            {
+                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("CorsPolicy");
+            });
         }
 
         public void ConfigureServices(IServiceCollection services)
@@ -68,6 +74,8 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IMongoService, MongoService>();
+
+            services.AddSignalR();
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
