@@ -3,7 +3,6 @@
     using System;
     using System.Collections.Generic;
 
-    [Serializable]
     public class DefConBrand
     {
         public string Id { get; set; }

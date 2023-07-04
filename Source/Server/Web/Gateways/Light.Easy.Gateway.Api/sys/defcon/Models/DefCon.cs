@@ -4,7 +4,6 @@
     using System.Collections.Generic;
     using System.Runtime.Serialization;
 
-    [Serializable]
     public class DefCon
     {
         public bool BookingAllowed { get; set; }
