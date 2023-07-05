@@ -259,6 +259,9 @@
             {
                 if (model.Id == null)
                     model.Id = @void;
+
+                model.ChangedByUsername = this.User.Identity.Name;
+
                 return await this.accountService.PatchProperties(@void, model);
             },
             null, null);
