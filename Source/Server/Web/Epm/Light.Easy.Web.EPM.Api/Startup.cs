@@ -43,7 +43,8 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IHardwareRepository, HardwareRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<IBrandRepository, BrandRepository>()
-                .AddScoped<IPropertyRepository, PropertyRepository>();
+                .AddScoped<IPropertyRepository, PropertyRepository>()
+                .AddScoped<IProductPropertyRepository, ProductPropertyRepository>();
         }
     }
 }

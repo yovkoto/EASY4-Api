@@ -12,9 +12,10 @@
     using Newtonsoft.Json.Linq;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Roles;
 
     [Route("[controller]")]
-    [AuthorizeRoles(Roles.PortalAdministrator)]
+    [AuthorizeRoles(Roles.PortalAdministrator, VB.BA)]
 
     public class HistoryController : EasyBaseController
     {

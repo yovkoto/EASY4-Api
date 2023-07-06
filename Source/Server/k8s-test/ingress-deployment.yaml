@@ -102,11 +102,14 @@ spec:
           set $allowed_ip 1;
         }
 
-        if ($remote_addr = 109.90.211.141) { # Zohreh Malekiyan - Empulse VPN
+        if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
           set $allowed_ip 1;
         }
         
-        if ($remote_addr = 94.236.138.175) { # Vladi Home
+        if ($remote_addr = 94.236.215.207) { # Vladi Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 46.10.186.129) { # Angel Home
@@ -115,7 +118,7 @@ spec:
         if ($remote_addr = 78.90.78.7) { # Kyci Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 37.201.152.83) { # Tilman Home
+        if ($remote_addr = 37.201.154.124) { # Tilman Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 87.79.209.211) { # Maximilian Home
@@ -124,7 +127,7 @@ spec:
         if ($remote_addr = 37.201.154.248) { # Asma Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 89.1.217.3) { # Fredrik Home
+        if ($remote_addr = 89.1.219.9) { # Fredrik Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 109.43.243.31) { # Aymen Home*
