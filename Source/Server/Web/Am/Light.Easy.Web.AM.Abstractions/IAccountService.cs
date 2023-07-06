@@ -1,8 +1,10 @@
-﻿using Light.Easy.Domain.Abstractions;
+﻿using Light.Easy.Cache.Domain;
+using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Data.DTO;
+using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Domain.Shared.Models.Filter;
 using Light.Easy.Web.Am.Domain;
-using Light.Easy.Web.Am.Domain.DTO;
 using Light.Easy.Web.Am.Domain.Filter;
 using Light.Easy.Web.Am.Domain.Models;
 using System.Collections.Generic;
@@ -45,13 +47,12 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountPropertiesDTO> ApplyPropertiesProperties(PropertyMapperModel model);
         Task<AccountEposDTO> PatchEpos(AccountEposDTO epos);
         Task<AccountEposDTO> PutEpos(AccountEposDTO epos);
-
         Task<IEnumerable<AccountDTO>> GetChildren(string id);
-
         Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
-
         Task<IEnumerable<AccountDTO>> GetByControllerId(string controllerId);
-
         Task<bool> Exists(string accountId, string controllerId);
+        Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
+        Task<VAccountBooking> GetAccountBookInfo(string voId);
+        Task<IEnumerable<Dealer>> GetAllDealers();
     }
 }

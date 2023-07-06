@@ -25,6 +25,8 @@
     using static Light.Easy.Domain.Common.Constants;
     using Newtonsoft.Json;
     using Light.Easy.Web.AM.BusinessLogic;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Domain.Shared.Models.Filter;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -256,7 +258,18 @@
             {
                 return await this.userService.Filter(this.User, model);
             },
-            null, null);    
+            null, null);
+        }
+
+        [HttpPost("~/[controller]/v2/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> FilterV2(UserFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            {
+                return await this.userService.LinqFilter(this.User, model);
+            },
+            null, null);
         }
 
         [HttpGet("{id}")]

@@ -11,6 +11,13 @@
     using System.Linq;
     using Microsoft.AspNetCore.Authorization;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
+    using Light.Easy.Web.EPM.Domain.Filter;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Domain.Shared.Error;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -41,6 +48,27 @@
         }
         //=> Ok((await base.Get()).Select(x => MappingProfile.MapperInstance.Map<ProductDTO>(x)).ToList());
 
+        [HttpGet]
+        [Route("[action]/{productKey}")]
+        public async Task<IActionResult> GetProductByKey(string productKey)
+        {
+            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, string>(async () =>
+            {
+                var product = await productService.GetByKey(productKey);
+
+                if (product == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"product {productKey} not found");
+                }
+
+                return MappingProfile.MapperInstance.Map<ProductDTO>(product);
+            },
+            null,
+            null);
+        }
+
         [HttpPost]
         public async Task<IActionResult> Create(ProductDTO model)
         {
@@ -68,5 +96,17 @@
 
         [HttpGet("[action]/{id}")]
         public async Task<IActionResult> Cached(string id) => Ok(await this.productService.GetCached(id));
+
+
+        [HttpPost("~/[controller]/v2/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> FilterV2(ProductFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            {
+                return await this.productService.LinqFilter(model);
+            },
+            null, null);
+        }
     }
 }

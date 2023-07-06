@@ -1,24 +1,20 @@
-﻿namespace Light.Easy.Domain.Common.Utils.Mongo
+﻿namespace Light.Easy.Domain.Shared.Models.Filter
 {
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
-    using MongoDB.Bson;
-    using MongoDB.Bson.Serialization.Attributes;
+    using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
 
-    public class MongoLogEntity : IContainsError
+    public class LinqFilterResponse : IContainsError
     {
+        public IList<ILinqFilterResponseModel> Data { get; set; }
+        public Pagination Paging { get; set; }
 
-        [BsonId, BsonElement("_id"), BsonRepresentation(BsonType.ObjectId)]
-        public String Id { get; set; }
-        public string State { get; set; }
-
-        public string EntityData { get; set; }
-
-        [BsonIgnore]
+        [JsonIgnore]
         public EasyException Error { get; set; }
 
-        [BsonIgnore]
+        [JsonIgnore]
         public object Context { get; set; }
 
         public void AppendError(EasyException error)

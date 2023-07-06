@@ -12,6 +12,8 @@
         public string Surname { get; set; }
 
         public DateTime? Birthday { get; set; }
+
+        public Tel tel { get; set; }
     }
 
     public interface IPerson
@@ -32,5 +34,7 @@
         public Address Address { get; set; }
 
         public string Email { get; set; }
+
+        public EActionAddressType businessOrPrivateAddress { get; set; }
     }
 }

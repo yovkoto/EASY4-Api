@@ -3,11 +3,13 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
 
     public class AccountFitStructure : AccountFitLevel
     {
@@ -118,11 +120,15 @@
 
         // 2023-03-28 sm - added for bo.structure
         public IEnumerable<AccountAddressDTO> Parents { get; set; }
+
+        [NotMapped]
+        public dynamic VAccountBooking { get; set; }
     }
 
     public class AccountPropertiesDTO : BaseModelContext<string>, IContainsError
     {
         // 2023-04-12 sm - added 
+        [HistoryCompare(Exclude = true)]
         public DateTime? BookManualDate { get; set; }
 
         public bool BookVodafone { get; set; }
@@ -185,6 +191,8 @@
         /// 2022-01-17 vg -> after a contract activation if true we will give the delaer the possibility to write a remark on the contract
         /// </summary>
         public bool FreeTextCMallowed { get; set; }
+        public string Comment { get; set; }
+        public string ChangedByUsername { get; set; }
     }
 
     public class AccountAddressDTO : AccountBaseDTO

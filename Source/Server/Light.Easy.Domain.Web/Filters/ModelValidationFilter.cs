@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Filters
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,12 @@
     {
         public override void OnActionExecuting(ActionExecutingContext context)
         {
-            return;
+            var m = this.GetModel(context);
+
+            if (m == null || (m != null && !(m is IAutoValidate)))
+            {
+                return;
+            }
 
             if (!context.ModelState.IsValid)
             {
@@ -52,6 +58,18 @@
 
                 context.Result = new BadRequestObjectResult(error);
             }
+        }
+
+        object GetModel(ActionExecutingContext context)
+        {
+            if (context.ActionArguments != null)
+            {
+                if (context.ActionArguments.ContainsKey(Constants.Mvc.Model))
+                {
+                    return context.ActionArguments[Constants.Mvc.Model];
+                }
+            }
+            return null;
         }
     }
 }

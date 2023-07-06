@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
     using System;
@@ -10,11 +11,13 @@
         public const string TypeSchema = "type";
     }
 
-    public class BaseEntity<T>
+    public class BaseEntity<T> : IEntity
     {
         [JsonProperty("id")]
         //[Column(Order = 0)]
         public T Id { get; set; }
+
+        public string GetKey() => this.Id == null ? null : this.Id.ToString();
     }
 
     public class EntityCreated
@@ -22,8 +25,9 @@
         public DateTime Created { get; set; } = DateTime.Now;
     }
 
-    public class EntityCreatedChanged : EntityCreated
+    public class EntityCreatedChanged : EntityCreated, IEntityChanged
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -42,15 +46,17 @@
         }
     }
 
-    public class BaseEntityNameChanged<T> : BaseEntityName<T>
+    public class BaseEntityNameChanged<T> : BaseEntityName<T>, IEntityChanged
     {
-        public DateTime Changed { get; set; }
+        [HistoryCompare(Exclude = true)]
+        public DateTime? Changed { get; set; }
 
         public string ChangedBy { get; set; }
     }
 
-    public class BaseEntityChanged<T> : BaseEntity<T>
+    public class BaseEntityChanged<T> : BaseEntity<T>, IEntityChanged
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -76,6 +82,7 @@
 
     public class BaseEntityChanged
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -122,8 +129,14 @@
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
     {
+        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
 
         public DateTime Created { get; set; }
+    }
+
+    public class BaseEntityAddressChangedByCreated<T> : BaseEntityAddressChangedCreated<T>
+    {
+        public string ChangedBy { get; set; }
     }
 }

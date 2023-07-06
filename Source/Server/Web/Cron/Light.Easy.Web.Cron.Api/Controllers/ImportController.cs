@@ -36,5 +36,12 @@
         {
             return Ok("done");
         }
+
+        [HttpGet("[action]")]
+        public IActionResult Dealers()
+        {
+            service.ResetDealers();
+            return Ok("Reset Dealers Cache");
+        }
     }
 }

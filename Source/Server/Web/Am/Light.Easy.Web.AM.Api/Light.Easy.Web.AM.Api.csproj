@@ -6,6 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj" />
+    <ProjectReference Include="..\..\..\Essentials\Cache\Light.Easy.Cache.Domain\Light.Easy.Cache.Domain.csproj" />
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Web\Light.Easy.Domain.Web.csproj" />
     <ProjectReference Include="..\..\Gateways\Light.Easy.Gateway.Domain\Light.Easy.Gateway.Domain.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.AM.BusinessLogic\Light.Easy.Web.AM.BusinessLogic.csproj" />

@@ -2,7 +2,9 @@
 {
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.EPM.DataAccess;
+    using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
@@ -38,6 +40,15 @@
                 .FirstOrDefaultAsync(x => x.Key == keyValues[0].ToString());
         }
 
+        public async Task<Product> GetById(int id)
+        {
+            return await this.mainRepository.Query()
+                .Include(x => x.Properties)
+                    .ThenInclude(z => z.Property)
+                .Include(x => x.Brand)
+                .FirstOrDefaultAsync(x => x.Id == id);
+        }
+
         public async Task Remove(Product entity) => await this.mainRepository.Remove(entity);
 
         public async Task RemoveByKey(params object[] keyValues)
@@ -66,9 +77,15 @@
 
         public IEnumerable<PropertyType> GetPropertyTypes() => this.dbContext.PropertyType.ToList();
 
-        public IEnumerable<ProductProperty> GetProductProperties(int id) 
+        public IEnumerable<ProductProperty> GetProductProperties(int id)
             => this.dbContext.ProductProperty.Where(x => x.ProductId == id).ToList();
 
         public async Task<Product> GetCached(string key) => await this.mainRepository.GetCached(key);
+
+        public async Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model)
+        {
+            return await this.mainRepository.LinqFilter(model);
+        }
+
     }
 }

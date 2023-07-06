@@ -1,4 +1,5 @@
-﻿using Light.Easy.Domain.Data.DTO.Base;
+﻿using Light.Easy.Cache.BusinessLogic;
+using Light.Easy.Domain.Data.DTO.Base;
 using Light.Easy.Domain.Web;
 using Light.Easy.Domain.Web.Extensions;
 using Light.Easy.Web.Am.Abstractions;
@@ -54,7 +55,8 @@ namespace Light.Easy.Web.AM.Api
                 .AddScoped<IUserSubstitutionRepository, UserSubstitutionRepository>()
                 .AddScoped<IUserSubstitutionService, UserSubstitutionService>()
                 .AddScoped<IAccessService, AccessService>()
-                .AddScoped<IApplicationTypeRepository, ApplicationTypeRepository>();
+                .AddScoped<IApplicationTypeRepository, ApplicationTypeRepository>()
+                .AddScoped<IDealerCache, DealerCache>();
         }
     }
 }

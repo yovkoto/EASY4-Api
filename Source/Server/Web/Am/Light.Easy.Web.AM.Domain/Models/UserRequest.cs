@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Models
 {
+    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Attributes;
@@ -38,7 +39,7 @@
         public string Void { get; set; }
     }
 
-    public class UserChangePasswordRequest : UserLoginRequest
+    public class UserChangePasswordRequest : UserLoginRequest, IAutoValidate
     {
         [Required]
         [ValidatePassword(Policy = PasswordPolicies.User)]

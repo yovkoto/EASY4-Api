@@ -14,12 +14,13 @@
     using Light.Easy.Domain.Common;
     using System;
     using Light.Easy.Domain.Data.DTO;
+    using Microsoft.AspNetCore.Http;
 
     public class AccountPropertiesRepository : EntityFrameworkReadWriteRepository<AccountProperties, DbContext>, IAccountPropertiesRepository
     {
         private readonly DbContext dbContext;
 
-        public AccountPropertiesRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public AccountPropertiesRepository(AmDbContext dbContext, IHttpContextAccessor httpContext) : base(httpContext) => this.dbContext = dbContext;
 
         protected override DbContext GetDbContext() => this.dbContext;
     }

@@ -252,6 +252,9 @@
         public bool BookTivano { get; set; }
 
         public bool BookCallya { get; set; }
+        public bool BookBusiness { get; set; }
+        public bool VfVvlHardware { get; set; }
+        public bool NbaAllowed { get; set; }
     }
 
     public class PwTry
