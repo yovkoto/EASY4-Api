@@ -118,7 +118,7 @@ spec:
         if ($remote_addr = 78.90.78.7) { # Kyci Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 37.201.152.83) { # Tilman Home
+        if ($remote_addr = 37.201.154.124) { # Tilman Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 87.79.209.211) { # Maximilian Home
