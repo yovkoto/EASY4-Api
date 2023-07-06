@@ -6,8 +6,10 @@
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.sys.defcon.Models;
     using MassTransit;
+    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
+    using System.IO;
     using System.Text;
     using System.Text.Json;
     using System.Threading.Tasks;
@@ -24,6 +26,30 @@
         {
             this.bus = bus;
             this.hubContext = hubContext;
+        }
+
+        [HttpGet]
+        //[AllowAnonymous]
+        public async Task<IActionResult> Get()
+        {
+            var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
+
+            using var request = client.Create(new
+            {
+                ContainerName = BlobContainerNames.StaticFiles,
+                BlobName = DefConFileName,
+            });
+
+            var response = await request.GetResponse<IBlobFileDownloadResponse>();
+
+            using var stream = new MemoryStream(await response.Message.Data.Value);
+
+            var defCon = await JsonSerializer.DeserializeAsync<DefCon>(stream, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+            });
+
+            return Ok(defCon);
         }
 
         [HttpPut]
