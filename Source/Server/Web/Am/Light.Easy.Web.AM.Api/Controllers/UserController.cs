@@ -373,9 +373,9 @@
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 model.Username = username;
-                this.logger.LogInformation($"Attempting to update passwrod for user: {model.Username}");
+                this.logger.LogInformation($"Attempting to update password for user: {model.Username}");
                 var u = await this.userService.PatchPassword(model);
-                this.logger.LogInformation($"Successfully update passwrod for  user: {model.Username}");
+                this.logger.LogInformation($"Successfully update password for  user: {model.Username}");
                 var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
                 if (uu.TypeId == (int)EUserType.dealer)
                 {
