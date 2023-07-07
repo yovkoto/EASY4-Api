@@ -18,6 +18,8 @@
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Error;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Collections;
+    using System.Collections.Generic;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -81,9 +83,11 @@
         [HttpPut]
         public async Task<IActionResult> Update(ProductDTO model)
         {
-            await this.productService.Update(MappingProfile.MapperInstance.Map<Product>(model));
-
-            return Ok();
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                await this.productService.Update(MappingProfile.MapperInstance.Map<Product>(model));
+                return new VoidResponseDTO();
+            }, null, null);
         }
 
         [HttpDelete("{id}")]
@@ -107,6 +111,31 @@
                 return await this.productService.LinqFilter(model);
             },
             null, null);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetProductFamilies()
+        {
+            return await EasyWrapper<EasyList<ProductFamilyDTO>>.RunAutoAsync<EasyList<ProductFamilyDTO>, object>(async () =>
+            {
+                var prodFamily = await this.productService.GetProductFamiliesNames();
+
+                var prodFamilyDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductFamily>, IEnumerable<ProductFamilyDTO>>(prodFamily);
+                return new EasyList<ProductFamilyDTO> { Data = prodFamilyDTOs };
+
+            }, null, null);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetProductCategories()
+        {
+            return await EasyWrapper<EasyList<ProductCategoryDTO>>.RunAutoAsync<EasyList<ProductCategoryDTO>, object>(async () =>
+            {
+                var prodCategory = await this.productService.GetProductCategories();
+                var prodCategoryDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductCategory>, IEnumerable<ProductCategoryDTO>>(prodCategory);
+
+                return new EasyList<ProductCategoryDTO> { Data = prodCategoryDTOs };
+            }, null, null);
         }
     }
 }
