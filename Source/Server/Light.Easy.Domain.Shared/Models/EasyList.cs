@@ -11,6 +11,16 @@
 
     public class EasyList<T> : ContainsErrorBase, IEasyList
     {
+        public EasyList()
+        {
+
+        }
+
+        public EasyList(IEnumerable<T> data)
+        {
+            this.Data = data;
+        }
+
         public IEnumerable<T> Data { get; set; }
 
         IEnumerable IEasyList.Data => this.Data;

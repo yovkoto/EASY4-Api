@@ -53,10 +53,7 @@
             return await EasyWrapper<EasyList<AccessTokenDTO>>.RunAutoAsync<EasyList<AccessTokenDTO>, object>(async () =>
             {
                 var tokens = await this.accessTokenService.Get();
-                return new EasyList<AccessTokenDTO>
-                {
-                    Data = tokens,
-                };
+                return new EasyList<AccessTokenDTO>(tokens);
             },
             null, null);
         }
@@ -110,10 +107,7 @@
             return await EasyWrapper<EasyList<AccessIpDTO>>.RunAutoAsync<EasyList<AccessIpDTO>, object>(async () =>
             {
                 var tokens = await this.accessIpService.Get();
-                return new EasyList<AccessIpDTO>
-                {
-                    Data = tokens,
-                };
+                return new EasyList<AccessIpDTO>(tokens);
             },
             null, null);
         }
