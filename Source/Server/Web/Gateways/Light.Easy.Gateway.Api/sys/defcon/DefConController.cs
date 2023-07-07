@@ -2,11 +2,12 @@
 {
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.sys.defcon.Models;
     using MassTransit;
-    using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
     using System.IO;
@@ -29,52 +30,57 @@
         }
 
         [HttpGet]
-        //[AllowAnonymous]
         public async Task<IActionResult> Get()
         {
-            var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
-
-            using var request = client.Create(new
+            return await EasyWrapper<DefCon>.RunAutoAsync<DefCon, object>(async () =>
             {
-                ContainerName = BlobContainerNames.StaticFiles,
-                BlobName = DefConFileName,
-            });
+                var client = this.bus.CreateRequestClient<IBlobFileDownloadRequest>();
 
-            var response = await request.GetResponse<IBlobFileDownloadResponse>();
+                using var request = client.Create(new
+                {
+                    ContainerName = BlobContainerNames.StaticFiles,
+                    BlobName = DefConFileName,
+                });
 
-            using var stream = new MemoryStream(await response.Message.Data.Value);
+                var response = await request.GetResponse<IBlobFileDownloadResponse>();
 
-            var defCon = await JsonSerializer.DeserializeAsync<DefCon>(stream, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-            });
+                using var stream = new MemoryStream(await response.Message.Data.Value);
 
-            return Ok(defCon);
+                var defCon = await JsonSerializer.DeserializeAsync<DefCon>(stream, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                });
+
+                return defCon;
+            }, null, null);
         }
 
         [HttpPut]
         public async Task<IActionResult> Edit(DefCon model)
         {
-            var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
-
-            var defConAsString = JsonSerializer.Serialize(model, new JsonSerializerOptions
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
             {
-                WriteIndented = true,
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            });
+                var client = this.bus.CreateRequestClient<IBlobFileUploadRequest>();
 
-            using var request = client.Create(new
-            {
-                ContainerName = BlobContainerNames.StaticFiles,
-                BlobName = DefConFileName,
-                Data = Encoding.UTF8.GetBytes(defConAsString),
-                ContentType = Constants.HttpContentType.ApplicationJson,
-            });
+                var defConAsString = JsonSerializer.Serialize(model, new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
 
-            var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+                using var request = client.Create(new
+                {
+                    ContainerName = BlobContainerNames.StaticFiles,
+                    BlobName = DefConFileName,
+                    Data = Encoding.UTF8.GetBytes(defConAsString),
+                    ContentType = Constants.HttpContentType.ApplicationJson,
+                });
 
-            await this.hubContext.Clients.All.DefConEdited();
-            return Ok();
+                var response = await request.GetResponse<IBlobFileUploadResponse<string>>();
+
+                await this.hubContext.Clients.All.DefConEdited();
+                return new VoidResponseDTO();
+            }, null, null);
         }
     }
 }
