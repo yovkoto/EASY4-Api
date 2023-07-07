@@ -121,7 +121,7 @@
                 var prodFamily = await this.productService.GetProductFamiliesNames();
 
                 var prodFamilyDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductFamily>, IEnumerable<ProductFamilyDTO>>(prodFamily);
-                return new EasyList<ProductFamilyDTO> { Data = prodFamilyDTOs };
+                return new EasyList<ProductFamilyDTO>(prodFamilyDTOs);
 
             }, null, null);
         }
@@ -134,7 +134,7 @@
                 var prodCategory = await this.productService.GetProductCategories();
                 var prodCategoryDTOs = MappingProfile.MapperInstance.Map<IEnumerable<ProductCategory>, IEnumerable<ProductCategoryDTO>>(prodCategory);
 
-                return new EasyList<ProductCategoryDTO> { Data = prodCategoryDTOs };
+                return new EasyList<ProductCategoryDTO>(prodCategoryDTOs);
             }, null, null);
         }
     }
