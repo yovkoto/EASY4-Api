@@ -590,6 +590,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("DeliveryTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MnpCustomerId")
                         .HasColumnType("int");
 

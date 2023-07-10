@@ -44,6 +44,8 @@
 
         public int? AccessOwnerId { get; set; }
 
+        public int DeliveryTypeId { get; set; }
+
         public virtual Customer MnpCustomer { get; set; }
 
         public virtual Customer AccessOwner { get; set; }
