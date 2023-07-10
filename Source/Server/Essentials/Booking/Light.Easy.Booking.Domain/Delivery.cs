@@ -4,7 +4,7 @@
     using Light.Easy.Domain.Shared.Attributes;
     using System;
 
-    public class DeliverySite : BaseEntityAddress<int>
+    public class DeliverySite : BaseEntityPersonAddress<int>
     {
         public Guid OrderId { get; set; }
 

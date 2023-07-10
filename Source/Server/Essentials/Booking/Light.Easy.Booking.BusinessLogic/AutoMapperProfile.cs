@@ -101,23 +101,34 @@
                 .ForMember(t => t.Street, s => s.MapFrom(d => d.Address != null ? d.Address.Street : null))
                 .ForMember(t => t.Zip, s => s.MapFrom(d => d.Address != null ? d.Address.Zip : null))
                 .ForMember(t => t.Nr, s => s.MapFrom(d => d.Address != null ? d.Address.Nr : null))
-                .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? d.Tel.ToString() : null));
+                .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? d.Tel.ToString() : null))
+                .ForMember(t => t.Firstname, s => s.MapFrom(d => d.Person != null ? d.Person.Firstname : null))
+                .ForMember(t => t.Surname, s => s.MapFrom(d => d.Person != null ? d.Person.Surname : null))
+                .ForMember(t => t.SalutationId, s => s.MapFrom(d => d.Person != null ? d.Person.Salutation : 0));
 
             this.CreateMap<DeliverySite, OrderDelivery>()
                 .ForMember(t => t.Tel, s => s.MapFrom(d => d.Tel != null ? Tel.GetTel(d.Tel) : null))
-                .ForMember(t => t.Address, s => s.MapFrom(d => d.GetAddress()));
+                .ForMember(t => t.Address, s => s.MapFrom(d => d.GetAddress()))
+                .ForMember(t => t.Person, s => s.MapFrom(d => new Person()
+                {
+                    Firstname = d.Firstname,
+                    Surname = d.Surname,
+                    Salutation = (ESalutation)d.SalutationId
+                }));
 
             this.CreateMap<ProcessDTO, Process>()
                 .ForMember(t => t.Orders, s => s.MapFrom<OrderResolver>());
 
             this.CreateMap<OrderDTO, Order>()
                 .ForMember(t => t.PortationTypeId, s => s.MapFrom(d => d.PortingType))
+                .ForMember(t => t.DeliveryTypeId, s => s.MapFrom(d => d.DeliveryType))
                 .ForMember(t => t.PortationNumberTypeId, s => s.MapFrom(d => d.PortingNumberType))
                 .ForMember(t => t.Products, s => s.Ignore())
                 .ForMember(t => t.MnpCustomer, s => s.MapFrom((s, d, c) => PreserveCustomer(s.MnpCustomer, d.MnpCustomer)))
                 .ForMember(t => t.AccessOwner, s => s.MapFrom((s, d, c) => PreserveCustomer(s.AccessOwner, d.AccessOwner)));
 
             this.CreateMap<Order, OrderDTO>()
+                .ForMember(t => t.DeliveryType, s => s.MapFrom(d => (EActionAddressType?)d.DeliveryTypeId))
                 .ForMember(t => t.PortingNumberType, s => s.MapFrom(d => d.PortationNumberTypeId.HasValue ? (EPortingNumberType?)d.PortationNumberTypeId.Value : null))
                 .ForMember(t => t.PortingType, s => s.MapFrom(d => d.PortationTypeId.HasValue ? (EPortingType?)d.PortationTypeId.Value : null));
 

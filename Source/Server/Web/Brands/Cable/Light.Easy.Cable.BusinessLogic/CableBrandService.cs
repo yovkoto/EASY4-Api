@@ -231,13 +231,11 @@
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
 
             ContractDTO result = new ContractDTO();
 
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Auto(process);
+            var process = await this.bookingService.Initiate(model.OrderId);
 
             try
             {

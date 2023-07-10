@@ -304,6 +304,12 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("AddressId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Birthday")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("CallbackTime")
                         .HasColumnType("nvarchar(max)");
 
@@ -312,6 +318,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Property<DateTime?>("DeliveryDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Firstname")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Nr")
                         .HasColumnType("nvarchar(max)");
@@ -322,7 +331,13 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("SalutationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Street")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Surname")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Tel")
