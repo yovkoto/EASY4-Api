@@ -3,6 +3,7 @@
     using AutoMapper;
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Domain;
+    using Light.Easy.Web.Log.Domain.Filter;
     using Light.Easy.Web.Log.Domain.Models;
 
     public class AutoMapperProfile : Profile
@@ -16,6 +17,13 @@
             this.CreateMap<MonitoringModel, MonitoringEntity>();
 
             this.CreateMap<MonitoringEntity, MonitoringModel>();
+
+            this.CreateMap<LogJournal, LinqJournalFilterModel>()
+               .ForMember(t => t.Id, s => s.MapFrom(d => d.Id))
+               .ForMember(t => t.Text, s => s.MapFrom(d => d.Text))
+               .ForMember(t => t.Code, s => s.MapFrom(d => d.Code))
+               .ForMember(t => t.Type, s => s.MapFrom(d => d.Type))
+               .ForMember(t => t.Container, s => s.MapFrom(d => d.Container));
         }
     }
 }
