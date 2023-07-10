@@ -259,7 +259,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            ProcessConfirmDTO model = context.Model as ProcessConfirmDTO;
+            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
 
             OrderDTO order = await this.bookingService.GetOrderAsync(model.OrderId);
 
@@ -312,7 +312,7 @@ namespace Light.Easy.Web.Otelo.BusinessLogic
         /// <returns></returns>
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            var temp = context.Model as ProcessInitiateDTO;
+            var temp = context.Model as OrderInitiateDTO;
 
             var process = await this.bookingService.Initiate(temp.OrderId);
 

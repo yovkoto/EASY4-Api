@@ -33,25 +33,10 @@
             this.bus = bus;
         }
 
-        [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<ProcessDTO> context)
-        {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async () =>
-            {
-                context.Principal = EasyPrincipal.FromContext(HttpContext);
-
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
-
-                return await this.brandService.InitiateAsync(context.Unwrap());
-            },
-            context,
-            null);
-        }
-
         [HttpPost("~/[controller]/order/initiate")]
-        public async Task<IActionResult> InitiateOrder([FromBody] OperationContextTyped<ProcessInitiateDTO> context)
+        public async Task<IActionResult> InitiateOrder([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessInitiateDTO>>(async () =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -64,9 +49,9 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
+        public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 

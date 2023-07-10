@@ -31,7 +31,7 @@
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+                this.logger.LogInformation($"synchronise booking by: {context.Principal.Identity.Name}");
 
                 return await this.bookingService.Auto(context.model);
             },

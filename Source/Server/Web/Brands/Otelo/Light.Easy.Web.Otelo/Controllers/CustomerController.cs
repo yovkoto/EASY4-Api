@@ -90,10 +90,10 @@
         }
 
         [HttpPut("{msisdn}/options")]
-        public async Task<IActionResult> OptionsConfirm(OperationContextTyped<ProcessConfirmDTO> context,
+        public async Task<IActionResult> OptionsConfirm(OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
@@ -120,10 +120,10 @@
         }
 
         [HttpPut("{msisdn}/tariff/confirm")]
-        public async Task<IActionResult> TariffConfirm(OperationContextTyped<ProcessConfirmDTO> context,
+        public async Task<IActionResult> TariffConfirm(OperationContextTyped<OrderConfirmDTO> context,
             string msisdn)
         {
-            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(() =>
+            return await EasyWrapper<ContractDTO>.RunAuto<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 

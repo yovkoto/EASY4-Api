@@ -367,16 +367,17 @@
                 .Include(x => x.Orders)
                     .ThenInclude(x => x.Products)
                         .ThenInclude(x => x.Options)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookableProducts)
-                            .ThenInclude(x => x.Options)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Contracts)
-                        .ThenInclude(x => x.BookedProduct)
-                            .ThenInclude(x => x.Options)
-                .Include(x => x.Customer)
-                    .ThenInclude(x => x.Payment)
+                // 2023-07-10 sm -> moved below
+                //.Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookableProducts)
+                //            .ThenInclude(x => x.Options)
+                //.Include(x => x.Customer)
+                //    .ThenInclude(x => x.Contracts)
+                //        .ThenInclude(x => x.BookedProduct)
+                //            .ThenInclude(x => x.Options)
+                //.Include(x => x.Customer)
+                //    .ThenInclude(x => x.Payment)
                 .Include(x => x.Customer)
                     .ThenInclude(x => x.Evn)
                 .Include(x => x.Customer)
@@ -386,10 +387,28 @@
 
             var sql = q.ToQueryString();
 
-            var p = await q.AsNoTracking().FirstOrDefaultAsync();
+            Process p = null;
 
-            if (p != null)
+            if (q.Count() == 1)
             {
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Payment)
+                        .Load();
+
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookableProducts)
+                            .ThenInclude(x => x.Options)
+                                .Load();
+
+                q.Include(x => x.Customer)
+                    .ThenInclude(x => x.Contracts)
+                        .ThenInclude(x => x.BookedProduct)
+                            .ThenInclude(x => x.Options)
+                                .Load();
+
+                p = await q.FirstOrDefaultAsync();
+
                 foreach (var o in p.Orders)
                 {
                     if (o.MnpCustomerId.HasValue)
@@ -399,6 +418,8 @@
                         o.AccessOwner = await this.customerRepository.Query().Where(x => x.Id == o.AccessOwnerId.Value).FirstOrDefaultAsync();
                 }
             }
+
+            this.bookingReposiotry.ClearChangeTracker();
 
             return p;
         }

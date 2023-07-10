@@ -17,5 +17,11 @@
         {
             ((BookingDbContext)this.dbContext).Product.Remove(product);
         }
+
+        public void Test()
+        {
+            //this.dbContext.ChangeTracker.LazyLoadingEnabled = false;
+            //this.dbContext.ChangeTracker.Clear();
+        }
     }
 }
