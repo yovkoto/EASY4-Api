@@ -32,8 +32,6 @@
                  && p.Text.Contains(model.Needle ?? ""))
                 .OrderBy(p => p.Id);
 
-
-
             var all = await query.CountAsync();
 
             model.Paging.All = all;

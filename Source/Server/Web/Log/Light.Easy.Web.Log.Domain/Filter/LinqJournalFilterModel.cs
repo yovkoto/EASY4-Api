@@ -8,6 +8,8 @@
     public class LinqJournalFilterModel : ILinqFilterResponseModel
     {
         public int Id { get; set; }
+
+        public string OperationId { get; set; }
         public string Container { get; set; }
         public string Username { get; set; }
         public string Text { get; set; }

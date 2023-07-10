@@ -7,7 +7,6 @@
 
     public class JournalFilterCriteria : FilterCriteriaPagination
     {
-        public string Text { get; set; }
         public int Type { get; set; }
         public string Code { get; set; }
         public string Container { get; set; }
