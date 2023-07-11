@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Am.Domain;
@@ -231,7 +232,21 @@
 
             model.Paging.All = all;
 
-            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), Paging = model.Paging };
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination
+                {
+                    All = model.Paging.All,
+                    PageSize = model.Paging.PageSize,
+                    Start = model.Paging.Start
+                }
+            };
+
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
 
             var final = await tResult
                 .OrderBy(x => x.Id)

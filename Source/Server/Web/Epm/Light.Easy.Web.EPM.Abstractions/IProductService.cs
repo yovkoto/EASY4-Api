@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.EPM.Domain.Filter;
     using System.Collections.Generic;
@@ -16,5 +17,9 @@
         Task<LinqFilterResponse> LinqFilter(ProductFilterCriteria model);
 
         Task<Product> GetById(int id);
+
+        Task<IEnumerable<ProductFamily>> GetProductFamiliesNames();
+
+        Task<IEnumerable<ProductCategory>> GetProductCategories();
     }
 }

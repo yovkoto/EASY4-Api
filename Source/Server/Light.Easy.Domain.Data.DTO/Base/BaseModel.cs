@@ -37,7 +37,7 @@
         public Guid? SessionId { get; set; }
     }
 
-    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo
+    public abstract class BaseModel<TKey> : BaseModel, IAuditInfo,IEntity
     {
         [Key]
         public TKey Id { get; set; }
@@ -73,6 +73,8 @@
                 throw new ArgumentException("Object should implement " + typeof(IContainsError).ToString());
             }
         }
+
+        public string GetKey() => this.Id == null ? null : this.Id.ToString();
     }
 }
 

@@ -1,18 +1,16 @@
 namespace Light.Trustlight.Web.Log
 {
     using Light.Easy.Domain.Web;
+    using Light.Easy.Domain.Web.Extensions;
     using Light.Easy.Web.Log.Abstractions;
+    using Light.Easy.Web.Log.BusinessLogic;
+    using Light.Easy.Web.Log.BusinessLogic.Profiles;
     using Light.Easy.Web.Log.DataAccess;
+    using Light.Easy.Web.Log.Hubs;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Web.Log.BusinessLogic.Profiles;
-    using Light.Easy.Web.Log.Hubs;
-    using Light.Easy.Web.Log.BusinessLogic;
-    using System;
-    using Microsoft.AspNetCore.SignalR;
 
     public class Startup : EasyStartupBase
     {

@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
     using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Web.EPM.Abstractions;
     using Light.Easy.Web.EPM.DataAccess;
     using Microsoft.EntityFrameworkCore;
@@ -14,18 +15,22 @@
     public class PropertyService : IPropertyService
     {
         private readonly IPropertyRepository mainRepository;
+        private readonly IProductPropertyRepository productPropRepository;
         private readonly EpmDbContext dbContext;
 
-        public PropertyService(IPropertyRepository mainRepository, EpmDbContext dbContext)
+        public PropertyService(
+            IPropertyRepository mainRepository,
+            EpmDbContext dbContext,
+            IProductPropertyRepository productPropRepository)
         {
             this.dbContext = dbContext;
             this.mainRepository = mainRepository;
+            this.productPropRepository = productPropRepository;
         }
         public async Task<PropertyType> Add(PropertyType entity) => await this.mainRepository.Add(entity);
         public Task<IEnumerable<PropertyType>> AddRange(IEnumerable<PropertyType> entities) => throw new NotImplementedException();
         public void Clear() => throw new NotImplementedException();
         public Task<IEnumerable<PropertyType>> Get() => this.mainRepository.Get();
-
         public async Task<PropertyType> GetByKey(params object[] keyValues)
         => await this.mainRepository.Query()
                 .Where(x => x.Id == (int)keyValues[0])
@@ -53,6 +58,20 @@
             }
 
             await this.mainRepository.Update(existingProp);
+        }
+
+        public async Task UpdatePropertyValue(PropertyDTO entity)
+        {
+            var existingPropValue = await this.dbContext.ProductProperty.FirstOrDefaultAsync(x => x.Id == entity.Id);
+
+            if (existingPropValue == null)
+            {
+                throw new ArgumentNullException("Property value does not exist");
+            }
+
+            existingPropValue.Value = entity.Value;
+
+            await this.productPropRepository.Update(existingPropValue);
         }
     }
 }

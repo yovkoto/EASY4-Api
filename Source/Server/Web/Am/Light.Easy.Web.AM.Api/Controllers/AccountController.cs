@@ -23,6 +23,7 @@
     using Light.Easy.Web.Am.DataAccess;
     using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
     using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Web.Am.Domain.Models;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -43,6 +44,16 @@
             this.accountService = accountService;
             this.userService = userService;
             _dealerCache = dealerCache;
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> CheckRms(string id)
+        {
+            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
+            {
+                return await this.accountService.CheckRms(id);
+            },
+            null, null);
         }
 
         [HttpGet("~/[controller]/{void}")]
@@ -94,10 +105,7 @@
                 if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
-                return new EasyList<UserDTO>
-                {
-                    Data = await this.userService.GetByVoid(@void)
-                };
+                return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
             null, null);
         }
@@ -248,6 +256,9 @@
             {
                 if (model.Id == null)
                     model.Id = @void;
+
+                model.ChangedByUsername = this.User.Identity.Name;
+
                 return await this.accountService.PatchProperties(@void, model);
             },
             null, null);

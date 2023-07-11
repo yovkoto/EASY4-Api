@@ -14,6 +14,8 @@
             public const string ContractSummaryXMLs = "contract-summary-xmls";
 
             public const string CsvTemoUctDialer = "csv-temo-uctdialer";
+
+            public const string StaticFiles = "static";
         }
 
         public static class BlobTags

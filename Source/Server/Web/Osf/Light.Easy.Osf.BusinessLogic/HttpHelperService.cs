@@ -36,26 +36,34 @@
             this.uid = $"{Easy.Domain.Common.Enums.EContainerNames.osf}";
         }
 
-        public async Task<ApiResponse> MakeRequest<T>(IOsfRequestModel model,
+        public async Task<ApiResponse> MakeRequest<T>(
+            IOsfRequestModel model,
             APIsSettings settings,
             string sharedUrl,
             object data,
-            Easy.Domain.Common.Enums.ECashType tokeType)
+            Easy.Domain.Common.Enums.ECashType tokeType,
+            bool appendQueryParametersFromModel = true)
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);
 
             settings.Headers[HttpHeaders.Authorization] = token.ToString();
             settings.Headers[HttpHeaders.CorrelationId] = model.operationId.ToString();
-
-            var res = await NetHelper.RunClientAsync(new NetRequest
+            var req = new NetRequest
             {
                 Method = (data == null ? HttpMethod.Get : HttpMethod.Post),
-                Url = $"{settings.Url}{sharedUrl}{this.GenerateQueryParameters(model)}",
+                Url = settings.Url + sharedUrl,
                 Headers = settings.Headers,
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),
-            }, client);
+            };
+
+            if (appendQueryParametersFromModel)
+            {
+                req.Url += this.GenerateQueryParameters(model);
+            }
+
+            var res = await NetHelper.RunClientAsync(req, client);
 
             var response = Process<T>(res, this.httpContextAccessor);
 

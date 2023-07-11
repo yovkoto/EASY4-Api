@@ -2,8 +2,10 @@
 {
     using Amazon.Auth.AccessControlPolicy;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.EPM.Abstractions;
@@ -30,6 +32,37 @@
             var props = await this.propertyService.Get();
 
             return props.Select(prop => MappingProfile.MapperInstance.Map<PropertyTypeDTO>(prop)).ToList();
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+
+            return await EasyWrapper<PropertyTypeDTO>.RunAutoAsync<PropertyTypeDTO, string>(async () =>
+            {
+                var prop = await this.propertyService.GetByKey(id);
+
+                if (prop == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"property {id} not found");
+                }
+
+                return MappingProfile.MapperInstance.Map<PropertyTypeDTO>(prop);
+            },
+            null,
+            null);
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> Update(PropertyDTO dto)
+        {
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            {
+                await this.propertyService.UpdatePropertyValue(dto);
+                return new VoidResponseDTO();
+            }, null, null);
         }
     }
 }

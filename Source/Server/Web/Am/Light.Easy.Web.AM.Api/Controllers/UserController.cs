@@ -317,10 +317,7 @@
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
             {
                 var users = await this.userService.GetTargets(sessionId, needle);
-                return new EasyList<UserDTO>
-                {
-                    Data = users
-                };
+                return new EasyList<UserDTO>(users);
             },
             null, null);
         }

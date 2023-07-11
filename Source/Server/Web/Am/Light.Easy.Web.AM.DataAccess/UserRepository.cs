@@ -196,8 +196,21 @@
 
             model.Paging.All = all;
 
-            var result = new LinqFilterResponse { Data = new List<ILinqFilterResponseModel>(), Paging = model.Paging };
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination
+                {
+                    All = model.Paging.All,
+                    PageSize = model.Paging.PageSize,
+                    Start = model.Paging.Start
+                }
+            };
 
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
 
             if (model.Sort == null || !model.Sort.Any())
             {

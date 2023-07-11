@@ -989,10 +989,6 @@
 
         public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
         {
-            if (model.Paging.Start == 0)
-            {
-                model.Paging.Start = 1;
-            }
             return await this.mainRepository.LinqFilter(principal, model);
         }
     }

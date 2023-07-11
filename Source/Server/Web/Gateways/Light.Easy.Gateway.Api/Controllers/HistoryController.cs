@@ -1,20 +1,20 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
     using Newtonsoft.Json.Linq;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using static Light.Easy.Domain.Common.Roles;
 
     [Route("[controller]")]
-    [AuthorizeRoles(Roles.PortalAdministrator)]
+    [AuthorizeRoles(Roles.PortalAdministrator, VB.BA)]
 
     public class HistoryController : EasyBaseController
     {
@@ -40,11 +40,11 @@
         [HttpGet("gateway/{entity}/{id}")]
         public async Task<IActionResult> GetAllMongoData(string entity, string id)
         {
-             return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(async () =>
-            {
-                string mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
-                return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
-            }, null, null);
+           return await EasyWrapper<EasyList<MongoLogEntity>>.RunAutoAsync<EasyList<MongoLogEntity>, object>(async () =>
+           {
+               string mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
+               return await this.mongoService.GetEntities(mongoConnectionString, entity, id);
+           }, null, null);
         }
 
         [HttpGet("getaccountprops/{entity}/{voId}")]
@@ -54,10 +54,7 @@
             {
                 var mongoConnectionString = configuration.GetValue<string>("Easy:Global:Bus:Repository:Url");
                 var res = await this.mongoService.GetAccountPropertiesLog<AccountPropertiesDTO>(mongoConnectionString, entity, voId);
-                return new EasyList<JObject>
-                {
-                    Data = res
-                };
+                return new EasyList<JObject>(res);
             }, null, null);
         }
     }
