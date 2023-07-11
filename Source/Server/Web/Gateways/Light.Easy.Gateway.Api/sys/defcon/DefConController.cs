@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.sys.defcon.Models;
@@ -56,6 +57,7 @@
         }
 
         [HttpPut]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Edit(DefCon model)
         {
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
