@@ -1,6 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
     using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
@@ -38,10 +39,9 @@
                 Request = net
             };
 
-            bool go = false;
-            if (go)
-            {
-                return res;
+            if (ContainerContext.Current.Configuration.UseMockups)
+            { 
+                
             }
 
             HttpWebResponse response = null;

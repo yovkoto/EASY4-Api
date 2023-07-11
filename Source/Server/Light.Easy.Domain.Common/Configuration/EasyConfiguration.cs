@@ -27,6 +27,8 @@
 
         public string JwtSecret { get; set; }
 
+        public bool UseMockups { get; set; }
+
         public bool UseBus { get; set; }
 
         public bool Initialized { get; set; }

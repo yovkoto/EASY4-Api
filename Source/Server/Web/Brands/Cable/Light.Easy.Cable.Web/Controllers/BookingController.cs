@@ -16,25 +16,27 @@
     using Light.Easy.Domain.Data.DTO;
     using System;
     using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Brand.Abstractions;
 
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
     public class BookingController : ApiController
     {
-        private readonly ICableService brandService;
+        private readonly IBrandContainerService brandService;
         private readonly ILogger logger;
         private readonly IBus bus;
 
-        public BookingController(ICableService brandService, ILogger<BookingController> logger, IBus bus)
+        public BookingController(IBrandContainerService brandService, 
+            ILogger<BookingController> logger, IBus bus)
         {
             this.brandService = brandService;
             this.logger = logger;
             this.bus = bus;
         }
 
-        [HttpPost("~/[controller]/order/initiate")]
-        public async Task<IActionResult> InitiateOrder([FromBody] OperationContextTyped<OrderInitiateDTO> context)
+        [HttpPost("[action]")]
+        public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {
             return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async () =>
             {

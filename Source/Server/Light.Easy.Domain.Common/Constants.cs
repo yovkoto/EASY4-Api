@@ -425,6 +425,11 @@
             public static string Raw = "Raw";
         }
 
+        public static class Strings
+        {
+            public static string Mock = "mock";
+        }
+
         public static class ApplicationTypes
         {
             public static string ContractManager = "ContractManager";

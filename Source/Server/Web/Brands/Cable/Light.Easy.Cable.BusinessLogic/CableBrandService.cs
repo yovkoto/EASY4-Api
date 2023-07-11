@@ -251,7 +251,7 @@
                     Id = System.Guid.NewGuid()
                 };
 
-                var res = this.CreateOrder(ctx);
+                IApiResponse<OrderResponse> res = this.CreateOrder(ctx);
 
                 if (res.Ok)
                 {
