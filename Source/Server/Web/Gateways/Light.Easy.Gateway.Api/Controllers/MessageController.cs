@@ -21,7 +21,6 @@
         [Route("create/message")]
         public async Task<IActionResult> Create([FromBody] string messagePost)
         {
-            int i = 0;
             Timer timer = new Timer(async (_) =>
             {
                 string currentDate = DateTime.Now.ToString();
@@ -30,10 +29,10 @@
 
             var response = new
             {
-                Status = $"Ok"
+                Status = "Ok"
             };
 
-            return Ok(i.ToString());
+            return Ok(response);
         }
     }
     public class MessagePost

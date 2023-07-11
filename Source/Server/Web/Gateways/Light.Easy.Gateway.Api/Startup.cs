@@ -43,6 +43,8 @@ namespace Light.Easy.Gateway.Api
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapHub<MainHub>("/hubs/chat");
+            });
+
             app.UseEndpoints(builder =>
             {
                 builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("CorsPolicy");
@@ -84,7 +86,6 @@ namespace Light.Easy.Gateway.Api
 
             services.AddSignalR();
 
-<<<<<<< HEAD
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowAllOrigins",
@@ -97,8 +98,6 @@ namespace Light.Easy.Gateway.Api
                     });
             });
 
-=======
->>>>>>> 7f900caeaf87bdf252ec2edb4631f833dce7bf5c
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 
             Console.WriteLine($"999-99 token: {EasyPrincipal.GetToken(EasyPrincipal.ForDemo())}");
