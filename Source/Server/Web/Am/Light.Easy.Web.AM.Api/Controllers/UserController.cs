@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
@@ -10,7 +9,9 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
@@ -19,14 +20,11 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using Newtonsoft.Json;
-    using Light.Easy.Web.AM.BusinessLogic;
-    using Light.Easy.Web.Am.Domain.Filter;
-    using Light.Easy.Domain.Shared.Models.Filter;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -373,9 +371,9 @@
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 model.Username = username;
-                this.logger.LogInformation($"Attempting to update passwrod for user: {model.Username}");
+                this.logger.LogInformation($"Attempting to update password for user: {model.Username}");
                 var u = await this.userService.PatchPassword(model);
-                this.logger.LogInformation($"Successfully update passwrod for  user: {model.Username}");
+                this.logger.LogInformation($"Successfully update password for  user: {model.Username}");
                 var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
                 if (uu.TypeId == (int)EUserType.dealer)
                 {

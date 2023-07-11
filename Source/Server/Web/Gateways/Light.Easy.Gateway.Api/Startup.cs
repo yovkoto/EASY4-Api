@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Gateway.Api
+﻿using Light.Easy.Gateway.Api.Controllers;
+
+namespace Light.Easy.Gateway.Api
 {
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
@@ -35,6 +37,13 @@
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
+
+            app.UseCors("AllowAllOrigins");
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<MainHub>("/hubs/chat");
+            });
 
             app.UseEndpoints(builder =>
             {
@@ -76,6 +85,18 @@
                 .AddSingleton<IMongoService, MongoService>();
 
             services.AddSignalR();
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAllOrigins",
+                    builder =>
+                    {
+                        builder.AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .SetIsOriginAllowed((host) => true)
+                        .AllowCredentials();
+                    });
+            });
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

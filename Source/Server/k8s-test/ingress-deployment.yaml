@@ -112,7 +112,7 @@ spec:
         if ($remote_addr = 94.236.215.207) { # Vladi Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 46.10.186.129) { # Angel Home
+        if ($remote_addr = 77.85.184.195) { # Angel Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.90.78.7) { # Kyci Home
