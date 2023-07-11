@@ -54,12 +54,10 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (string.IsNullOrEmpty(res.CustomerId))
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
 
-                //await this.LoadProducts(brand, res);
+                await this.LoadProducts(brand, res);
 
-                //await this.LoadTariffTips(brand, res);
+                await this.LoadTariffTips(brand, res);
             }
-            // REMOVE AFTER TEST
-            await this.LoadTariffTips(brand, res);
 
             return res;
         }
@@ -186,20 +184,13 @@ namespace Light.Easy.Osf.BusinessLogic
         public async Task<object> LoadTariffTips(string brand, CustomerResultModel model)
         {
             string endPoint = "";
-            bool appendQueryParametersFromModel = false;
 
             GetNBARequestModel modelNBA = new GetNBARequestModel()
             {
                 VOID = "12345678", //VOID
                 mobileBAN = "KS_115531536".Substring(3), //Kundennummer
                 channel = "OSF" // Online or Ofline VOID
-
             };
-
-            //settings.GetNBA.Headers.TryAdd("X-MCCM-CorrelationID", "123e4567-f89v-22d2-a456-426614174002");
-            //settings.GetNBA.Headers.TryAdd("X-Request-Id", "223e4567-e79b-42d3-a456-726614173002");
-            //settings.GetNBA.Headers.TryAdd("X-MCCM-UseCase", "OSF_GetNBA");
-            //settings.GetNBA.Headers.TryAdd("Content-Type", "application/json charset=utf-8");
 
             try
             {
@@ -218,7 +209,6 @@ namespace Light.Easy.Osf.BusinessLogic
             {
                 throw e;
             }
-            return null;
         }
 
         private async Task LoadProducts(string brand, CustomerResultModel model)
