@@ -23,6 +23,12 @@
 
     public class EposContractId
     {
-        public static string Generate(string username, EEposRequestType type) => $"{DateTime.Now.ToString("yyMMddHHmmss")}{username.Replace("-", "")}{((int)type).ToString("D2")}";
+        /// <summary>
+        /// Will generate the unique contractid for the given usernamer and type e.g. whole id with requestCounter on the end ({761221175000}{99999999021}-{02}_{000}) = 30 length
+        /// </summary>
+        /// <param name="username">Username of the executing context</param>
+        /// <param name="type">The type of the request <see cref="EEposRequestType"/></param>
+        /// <returns>String ({761221175000}{99999999021}-{02})</returns>
+        public static string Generate(string username, EEposRequestType type) => $"{DateTime.Now.ToString("yyMMddHHmmss")}{username.Replace("-", "")}-{((int)type).ToString("D2")}";
     }
 }
