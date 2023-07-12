@@ -56,7 +56,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 await this.LoadProducts(brand, res);
 
-                await this.LoadTariffTips(brand, res);
+                //keep for tillmann
+                //await this.LoadTariffTips(brand, res);
             }
 
             return res;
