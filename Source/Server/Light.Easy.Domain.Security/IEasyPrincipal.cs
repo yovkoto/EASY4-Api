@@ -128,7 +128,7 @@
         public static string ToString(IPrincipal principal)
         {
             var user = principal as EasyPrincipal;
-            if(user != null && user.Claims != null)
+            if (user != null && user.Claims != null)
                 return $"{principal.Identity.Name} {string.Join(Defaults.DefaultListSeparator, user.Claims.Where(x=>x.Type == ClaimTypes.Role).Select(x => x.Value))}";
 
             return Defaults.NULL;
