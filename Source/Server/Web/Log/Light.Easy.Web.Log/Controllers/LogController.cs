@@ -2,7 +2,6 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
@@ -14,7 +13,6 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]
@@ -66,7 +64,6 @@
             return await EasyWrapper<EasyList<int>>.RunAutoAsync<EasyList<int>, object>(async () =>
             {
                 var journalTypes = await this.journalService.GetJournalTypes();
-
                 return new EasyList<int>(journalTypes);
 
             }, null, null);
