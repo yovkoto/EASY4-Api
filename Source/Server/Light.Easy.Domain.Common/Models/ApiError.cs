@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Models
 {
-    using System.Collections;
     using System.Collections.Generic;
 
     /*

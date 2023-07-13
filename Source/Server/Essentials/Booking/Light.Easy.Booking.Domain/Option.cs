@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Data.Base;
     using System;
+    using Light.Easy.Domain.Data.Base;
 
     public class Option : BaseEntity<int>
     {

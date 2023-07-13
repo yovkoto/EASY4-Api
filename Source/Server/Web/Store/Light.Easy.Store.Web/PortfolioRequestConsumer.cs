@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Store.Web
 {
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Requests;
-    using Light.Easy.Domain.Common.Context;
     using MassTransit;
-    using System.Threading.Tasks;
     using Microsoft.Extensions.Logging;
 
     public class PortfolioRequestConsumer : RequestConsumerAuto<BrandDTO>, IConsumer<IPortfolioRequest>

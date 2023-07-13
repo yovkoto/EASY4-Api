@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Sagas
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using AutoMapper;
     using Automatonymous;
     using Light.Easy.Cable.Domain.Response;
@@ -10,9 +13,6 @@
     using MassTransit.MessageData;
     using MassTransit.Saga;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
 
     public class OrderState : SagaStateMachineInstance, ISagaVersion
     {

@@ -1,10 +1,10 @@
-﻿using Light.Easy.Domain.Common;
+﻿using System.Collections.Generic;
+using System.Linq;
+using Light.Easy.Domain.Common;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Shared.Models;
 using Light.Easy.Domain.Shared.Utils;
 using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.Linq;
 using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Cable.Domain.Model

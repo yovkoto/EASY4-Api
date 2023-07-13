@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
@@ -9,8 +11,6 @@
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
-    using System;
-    using System.Threading.Tasks;
 
     public class CableCache : ICacheable
     {

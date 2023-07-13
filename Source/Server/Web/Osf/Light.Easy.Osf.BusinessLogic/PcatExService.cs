@@ -1,5 +1,9 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.IO;
+    using System.Text;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using Light.Easy.Osf.Domain.Common.Interfaces;
@@ -9,10 +13,6 @@
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System;
-    using System.IO;
-    using System.Text;
-    using System.Threading.Tasks;
 
     internal class PcatExService : IPcatExService
     {

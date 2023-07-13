@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Epos.BusinessLogic
 {
-    using Ionic.Zip;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain;
-    using Light.Easy.Epos.Domain.Configuration;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Options;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -15,6 +9,12 @@
     using System.Text;
     using System.Threading.Tasks;
     using System.Xml.Linq;
+    using Ionic.Zip;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain;
+    using Light.Easy.Epos.Domain.Configuration;
+    using Microsoft.Extensions.Logging;
+    using Microsoft.Extensions.Options;
 
     public class EposClientService : IEposClientService
     {

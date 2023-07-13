@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data.DTO;
@@ -15,7 +16,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

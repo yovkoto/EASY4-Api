@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Connectivity.Domain.ContractManager;
     using Light.Easy.Domain.Common.Context;
@@ -8,9 +11,6 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

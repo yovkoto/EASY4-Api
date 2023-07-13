@@ -1,11 +1,10 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using System.Collections.Generic;
     using System.Net;
     using System.Net.Http;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
 
     public class MnpStatusCheckRequest : OteloBaseRequest
     {

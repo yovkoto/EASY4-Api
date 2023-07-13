@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Dsl.Web.Messaging
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
 
     public class AvailabilityDslRequestConsumer : IConsumer<IAvailabilityDslRequest>
     {

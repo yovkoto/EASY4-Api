@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic.Abstractions
 {
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Light.Easy.Osf.Domain.AddressModels;
     using System.Threading.Tasks;
+    using Light.Easy.Osf.Domain.AddressModels;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
 
     public interface IAddressService
     {

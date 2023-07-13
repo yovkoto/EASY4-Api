@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using System;
-    using System.Collections.Generic;
     using System.IO;
     using System.Text;
     using System.Xml;

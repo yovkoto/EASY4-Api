@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using Light.Easy.Domain.Data.Base;
     using System;
+    using Light.Easy.Domain.Data.Base;
 
     public class AccessIp : BaseEntity<int>
     {

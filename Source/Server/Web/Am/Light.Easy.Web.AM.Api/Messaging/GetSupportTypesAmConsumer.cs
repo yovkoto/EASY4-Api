@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Api.Messaging
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
     using GreenPipes;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Gateway.Domain.Support.Messages;
@@ -7,10 +10,6 @@
     using Light.Easy.Web.AM.Abstractions;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     public class GetSupportTypesAmConsumerDefinition : MassTransit.Definition.ConsumerDefinition<GetSupportTypesAmConsumer>
     {

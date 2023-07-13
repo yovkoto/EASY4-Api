@@ -1,22 +1,20 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.Domain.DTO;
-    using Light.Easy.Shop.Domain.Enums;
     using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
 
     [Route("[controller]/order")]
     [Authorize(Policy = Policies.Authenticated)]

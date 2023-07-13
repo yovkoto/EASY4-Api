@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Shop.Domain
 {
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Shop.Domain.Enums;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
+    using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Shop.Domain.Enums;
 
     public class Product : BaseEntityName<int>
     {

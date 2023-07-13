@@ -1,10 +1,15 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Cache.Domain;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Cron.BusinessLogic.Models;
     using Light.Easy.Domain.Common;
@@ -15,12 +20,6 @@
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CronService : BaseService, ICronService
@@ -180,8 +179,14 @@
                 if (easy3ProvisResponse.Data.Properties == null)
                 {
                     easy3ProvisResponse.Data.Properties = new AccountPropertiesDTO();
-                    easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
-                }
+                    if (String.IsNullOrEmpty(item.otelo))
+                    {
+                        easy3ProvisResponse.Data.Properties.BookOtelo = false;
+                    }
+                    else
+                    {
+                        easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
+                    }
 
                 var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
                 string amURLAdd = baseURLAM.Url + "account/add";

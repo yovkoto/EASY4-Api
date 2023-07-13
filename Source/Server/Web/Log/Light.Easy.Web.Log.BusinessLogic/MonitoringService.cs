@@ -1,17 +1,14 @@
 ﻿namespace Light.Easy.Web.Log.BusinessLogic
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Log.Abstractions;
     using Light.Easy.Web.Log.Domain;
     using Light.Easy.Web.Log.Domain.Filter;
     using Light.Easy.Web.Log.Domain.Models;
     using Microsoft.EntityFrameworkCore;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
 
     public class MonitoringService : IMonitoringService
     {

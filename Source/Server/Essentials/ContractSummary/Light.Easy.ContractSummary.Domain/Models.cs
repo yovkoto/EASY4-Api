@@ -1,11 +1,11 @@
-﻿using Light.Easy.Domain.Shared.Models;
-using Light.Easy.Models.DTO.Booking;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Light.Easy.Domain.Common.Enums;
-using static Light.Easy.Domain.Common.Constants;
+using Light.Easy.Domain.Shared.Models;
+using Light.Easy.Models.DTO.Booking;
 using Newtonsoft.Json;
+using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.ContractSummary.Domain
 {
