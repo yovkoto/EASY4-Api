@@ -5,16 +5,16 @@
         undefined = 0,
         asap = 1,
         contractEnd = 2,
-        custom = 3,
+        custom = 3, //8,
         date = 4,
 
         /// <summary>
         /// for cable
         /// </summary>
-        AlreadyCanceled,
-        HandInLater,
-        NoTerm,
-        EndDate
+        AlreadyCanceled = 11,
+        HandInLater = 12,
+        NoTerm = 13,
+        EndDate = 14
     }
 
     public enum EPortingNumberType
