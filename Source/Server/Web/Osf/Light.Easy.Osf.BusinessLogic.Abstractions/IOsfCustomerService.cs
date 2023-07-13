@@ -7,5 +7,7 @@ namespace Light.Easy.Osf.BusinessLogic.Abstractions
     public interface IOsfCustomerService
     {
         Task<CustomerResultModel> Load(string brand, OperationContext context);
+
+        Task<object> LoadTariffTips(string brand, CustomerResultModel model);
     }
 }

@@ -1,15 +1,14 @@
 namespace Light.Easy.Web.IO.Api
 {
     using Light.Easy.Domain.Web;
-    using Microsoft.AspNetCore.Builder;
-    using Microsoft.AspNetCore.Hosting;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
-    using Microsoft.Extensions.DependencyInjection;
     using Light.Easy.Domain.Web.Extensions;
-    using Light.Easy.Web.IO.DataAccess;
     using Light.Easy.Web.IO.Abstractions;
     using Light.Easy.Web.IO.BusinessLogic;
+    using Light.Easy.Web.IO.DataAccess;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Hosting;
+    using Microsoft.Extensions.Configuration;
+    using Microsoft.Extensions.DependencyInjection;
 
     public class Startup : EasyStartupBase
     {

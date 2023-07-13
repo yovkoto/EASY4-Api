@@ -105,10 +105,7 @@
                 if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
-                return new EasyList<UserDTO>
-                {
-                    Data = await this.userService.GetByVoid(@void)
-                };
+                return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
             null, null);
         }
@@ -259,6 +256,9 @@
             {
                 if (model.Id == null)
                     model.Id = @void;
+
+                model.ChangedByUsername = this.User.Identity.Name;
+
                 return await this.accountService.PatchProperties(@void, model);
             },
             null, null);

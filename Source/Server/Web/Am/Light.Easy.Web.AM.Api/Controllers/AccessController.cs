@@ -54,10 +54,7 @@
                 }
 
                 var accounts = await this.accessService.GetAccounts(currentUser, accessToken.First(), applicationKey, connectionIp.MapToIPv4().ToString());
-                return new EasyList<AccountFitLevel>
-                {
-                    Data = accounts
-                };
+                return new EasyList<AccountFitLevel>(accounts);
             },
             null, null);
         }

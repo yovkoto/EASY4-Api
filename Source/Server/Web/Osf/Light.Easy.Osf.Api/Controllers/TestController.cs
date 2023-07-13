@@ -21,20 +21,26 @@ namespace Light.Easy.Osf.Api.Controllers
     using Light.Easy.Osf.Domain.BundleModels;
     using Light.Easy.Osf.Domain.PcatEx;
     using Microsoft.Extensions.Configuration;
+    using Light.Easy.Osf.BusinessLogic;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
     {
         private readonly ISessionService sessionService;
         private readonly IConfiguration configuration;
+
+        private readonly IOsfCustomerService customerService;
+
         private Dictionary<Environments, RemoteAuth> auth = new Dictionary<Environments, RemoteAuth>();
 
         private Dictionary<Tuple<Environments, EndPoints>, RemoteApi> api = new Dictionary<Tuple<Environments, EndPoints>, RemoteApi>();
 
-        public TestController(ISessionService sessionService, IConfiguration configuration)
+        public TestController(ISessionService sessionService, IConfiguration configuration, IOsfCustomerService customerService)
         {
+            this.customerService = customerService;
             this.sessionService = sessionService;
             this.configuration = configuration;
+            
 
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
@@ -358,6 +364,14 @@ namespace Light.Easy.Osf.Api.Controllers
         //    var debugView = root.GetDebugView();
         //    return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
         //}
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
+        {
+
+            return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel()));
+
+        }
 
         private ResponseCacheModel GetToken(RemoteAuth env)
         {
