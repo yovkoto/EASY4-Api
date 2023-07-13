@@ -2,12 +2,7 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-<<<<<<< HEAD
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Services.Mapping;
-=======
->>>>>>> ec1d12da262ac914567e276d1a3fdecc1a4217be
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
@@ -19,11 +14,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-<<<<<<< HEAD
-    using System.Collections.Generic;
     using System.Threading.Tasks;
-=======
->>>>>>> ec1d12da262ac914567e276d1a3fdecc1a4217be
 
     [Route("[controller]")]
     [ApiController]
