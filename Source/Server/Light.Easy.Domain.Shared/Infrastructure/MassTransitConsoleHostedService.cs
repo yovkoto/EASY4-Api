@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Infrastructure
 {
-    using MassTransit;
-    using Microsoft.Extensions.Hosting;
     using System.Threading;
     using System.Threading.Tasks;
+    using MassTransit;
+    using Microsoft.Extensions.Hosting;
 
     public class MassTransitConsoleHostedService :
         IHostedService

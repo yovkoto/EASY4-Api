@@ -1,21 +1,21 @@
 ﻿namespace ConsoleTester
 {
-    using DemoData;
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Store.Web;
-    using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Domain.Data.DTO;
-    using MassTransit;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Booking.DataAccess.Abstractions;
     using AutoMapper;
+    using DemoData;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
+    using MassTransit;
     using Microsoft.Extensions.Logging;
 
     public class OteloTester : TesterBase

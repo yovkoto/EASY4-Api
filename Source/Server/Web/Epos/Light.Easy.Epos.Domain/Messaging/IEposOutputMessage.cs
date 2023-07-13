@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Epos.Domain.Messaging
 {
+    using System;
     using MassTransit;
     using MassTransit.Topology;
-    using System;
 
     [EntityName("epos-parser")]
     public interface IEposOutputMessage

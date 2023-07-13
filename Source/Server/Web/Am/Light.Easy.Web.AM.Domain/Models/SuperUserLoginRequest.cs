@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Domain.Models
 {
-    using Newtonsoft.Json;
     using System;
+    using Newtonsoft.Json;
 
     public class SuperUserLoginRequest
     {

@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Epos.Domain.Xml.Extensions
 {
-    using ICSharpCode.SharpZipLib.GZip;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -8,6 +7,7 @@
     using System.Text;
     using System.Xml.Linq;
     using System.Xml.XPath;
+    using ICSharpCode.SharpZipLib.GZip;
 
     public static class XDocumentExtensions
     {

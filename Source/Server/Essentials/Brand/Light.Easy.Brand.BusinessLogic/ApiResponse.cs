@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
     using System.Collections.Generic;
-    using Light.Easy.Domain.Common;
     using System.Linq;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
 
     /// <summary>

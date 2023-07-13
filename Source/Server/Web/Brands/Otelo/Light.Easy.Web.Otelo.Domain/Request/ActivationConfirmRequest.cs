@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using System.Collections.Generic;
     using System.Net;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
 
     public class ActivationConfirmRequest : OteloBaseRequest
     {

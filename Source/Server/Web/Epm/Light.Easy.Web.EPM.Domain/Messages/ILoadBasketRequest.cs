@@ -1,5 +1,5 @@
-﻿using Light.Easy.ContractSummary.Domain;
-using System;
+﻿using System;
+using Light.Easy.ContractSummary.Domain;
 
 namespace Light.Easy.Web.EPM.Domain.Messages
 {

@@ -1,17 +1,17 @@
 ﻿namespace ConsoleTester
 {
-    using Light.Easy.Domain.Shared.Utils;
-    using Newtonsoft.Json;
     using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
     using System.Reflection;
+    using System.Threading.Tasks;
     using AutoMapper;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Domain.Security;
-    using Microsoft.AspNetCore.Authentication.JwtBearer;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Models.DTO.Booking;
+    using Microsoft.AspNetCore.Authentication.JwtBearer;
+    using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Configuration.EasyConfiguration;
+    using static Light.Easy.Domain.Common.Constants;
 
     public abstract class TesterBase
     {

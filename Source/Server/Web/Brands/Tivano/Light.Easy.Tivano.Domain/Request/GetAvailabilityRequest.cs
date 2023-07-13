@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Tivano.Domain.Request
 {
-    using Light.Easy.Brand.BusinessLogic;
-    using Light.Easy.Domain.Security;
     using System.Collections.Generic;
     using System.Net;
+    using Light.Easy.Brand.BusinessLogic;
+    using Light.Easy.Domain.Security;
 
     public class GetAvailabilityRequest : ApiRequest
     {

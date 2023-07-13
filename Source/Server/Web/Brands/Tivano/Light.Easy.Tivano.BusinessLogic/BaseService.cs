@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Tivano.BusinessLogic
 {
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Domain.Common;
     using System;
     using System.Linq;
     using System.Text;
+    using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
     using static Light.Easy.Domain.Common.Constants;
 
     public class BaseService

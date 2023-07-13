@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Messages
 {
-    using Light.Easy.Cable.Domain.Model;
     using System.Collections.Generic;
+    using Light.Easy.Cable.Domain.Model;
 
     public interface IServicesAddressResponse : ICableBaseMessage
     {

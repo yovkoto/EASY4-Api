@@ -1,16 +1,12 @@
 ﻿namespace Light.Easy.Web.Gateway.Messaging.Consumers
 {
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
-    using System.Linq;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Web.AM.Domain.Messages;
-    using System;
-    using Light.Easy.Domain.Common;
 
     public class BridgeEmailConsumer : IConsumer<IBridgeEmailRequest>
     {

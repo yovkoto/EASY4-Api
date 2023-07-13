@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Messaging
 {
-    using Light.Easy.Domain.Common.Enums;
     using System;
+    using Light.Easy.Domain.Common.Enums;
 
     public class JournalBusRequest
     {

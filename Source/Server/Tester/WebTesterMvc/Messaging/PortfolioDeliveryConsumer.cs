@@ -1,9 +1,9 @@
 ﻿namespace WebTesterMvc.Messaging
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Messaging.Delivery;
     using MassTransit;
     using Microsoft.AspNetCore.SignalR;
-    using System.Threading.Tasks;
     using WebTesterMvc.Hubs;
 
     public class PortfolioDeliveryConsumer : IConsumer<IPortfolioDelivery>

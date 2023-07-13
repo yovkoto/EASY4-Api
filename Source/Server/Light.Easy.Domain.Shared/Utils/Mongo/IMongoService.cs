@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using Light.Easy.Domain.Shared.Models;
-    using Newtonsoft.Json.Linq;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Models;
+    using Newtonsoft.Json.Linq;
 
     public interface IMongoService
     {

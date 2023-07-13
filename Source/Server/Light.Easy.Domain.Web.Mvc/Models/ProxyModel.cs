@@ -1,11 +1,9 @@
 ﻿namespace Light.Easy.Domain.Web.Mvc.Models
 {
+    using System.Collections.Generic;
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json.Linq;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
 
     public class ProxyModel
     {

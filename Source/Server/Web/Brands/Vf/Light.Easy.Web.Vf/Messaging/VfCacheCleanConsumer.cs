@@ -1,5 +1,7 @@
 namespace Light.Easy.Web.Vf.Messaging
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
@@ -8,8 +10,6 @@ namespace Light.Easy.Web.Vf.Messaging
     using MassTransit.Definition;
     using MassTransit.RabbitMqTransport;
     using RabbitMQ.Client;
-    using System;
-    using System.Threading.Tasks;
 
     public class VfCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {

@@ -1,5 +1,11 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Data;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.DataAccess;
@@ -12,12 +18,6 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
-    using System.Data;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
 
     public class AccountRepository : EntityFrameworkReadWriteRepository<Account, DbContext>, IAccountRepository
     {

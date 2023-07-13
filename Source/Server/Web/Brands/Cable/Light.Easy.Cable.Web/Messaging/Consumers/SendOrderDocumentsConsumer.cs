@@ -1,24 +1,15 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Web.Messaging.Messages;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using MassTransit;
     using MassTransit.MessageData;
     using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
-    using Microsoft.AspNetCore.Http;
-    using Light.Easy.Cable.BusinessLogic.Profiles;
 
     public class SendOrderDocumentsConsumer : IConsumer<ISendOrderDocumentsRequest>
     {

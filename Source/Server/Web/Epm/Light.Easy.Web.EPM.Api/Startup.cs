@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.EPM.Api
 {
+    using System.Reflection;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
@@ -12,7 +13,6 @@ namespace Light.Easy.Web.EPM.Api
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System.Reflection;
 
     public class Startup : EasyStartupBase
     {

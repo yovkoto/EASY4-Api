@@ -1,15 +1,14 @@
 ﻿namespace Light.Easy.Domain.Web
 {
+    using System;
+    using System.Reflection;
     using Azure.Identity;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Web.Utils.ConfigMap;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.Hosting;
     using Serilog;
     using Serilog.Events;
-    using System;
-    using System.Reflection;
 
     public class ProgramBase
     {

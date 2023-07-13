@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Domain.Support.Messages
 {
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Data.DTO.Base;
     using System;
     using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Data.DTO.Base;
 
     public class GetTypesResponse : BaseModelContext<string>, IContainsError
     {
