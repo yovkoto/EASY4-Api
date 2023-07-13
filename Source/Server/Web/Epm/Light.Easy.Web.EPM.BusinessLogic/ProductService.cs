@@ -29,6 +29,19 @@
 
         public void Clear() => throw new NotSupportedException();
 
+        public async Task<IEnumerable<ProductFamily>> GetProductFamiliesNames()
+        {
+            var families = await this.dbContext.ProductFamily
+                .Select(x => new ProductFamily
+                {
+                    Id = x.Id,
+                    Name = x.Name
+                })
+                .ToListAsync();
+
+            return families;
+        }
+
         public async Task<IEnumerable<Product>> Get() => await this.mainRepository.Get();
 
         public async Task<Product> GetByKey(params object[] keyValues)
@@ -87,5 +100,6 @@
             return await this.mainRepository.LinqFilter(model);
         }
 
+        public async Task<IEnumerable<ProductCategory>> GetProductCategories() => await this.dbContext.ProductCategory.ToListAsync();
     }
 }

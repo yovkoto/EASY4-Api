@@ -35,7 +35,7 @@ kubectl logs -f easy4-epm-0
 az aks install-cli
  
 # Azure login
-az login
+az login	
 
 @ switch subscxription
 az account set --subscription easy4PROD
@@ -431,8 +431,13 @@ pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh" deleted
 PS C:\Users\krastanp> k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5" deleted
 
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git reset --hard HEAD~x
 
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k config use-context k8s-prod
 
+k port-forward svc/mongodb 27017:27017
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #edit directly

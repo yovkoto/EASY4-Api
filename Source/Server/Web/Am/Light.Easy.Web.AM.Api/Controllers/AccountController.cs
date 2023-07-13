@@ -105,10 +105,7 @@
                 if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
-                return new EasyList<UserDTO>
-                {
-                    Data = await this.userService.GetByVoid(@void)
-                };
+                return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
             null, null);
         }

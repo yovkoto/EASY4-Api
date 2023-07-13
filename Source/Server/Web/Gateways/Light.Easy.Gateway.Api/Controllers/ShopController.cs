@@ -43,10 +43,7 @@
             return await EasyWrapper<EasyList<Shop.Domain.DTO.ShopProductDTO>>.RunAutoAsync<EasyList<Shop.Domain.DTO.ShopProductDTO>, object>(async () =>
             {
                 var products = await this.productService.Get();
-                return new EasyList<Shop.Domain.DTO.ShopProductDTO>
-                {
-                    Data = products
-                };
+                return new EasyList<Shop.Domain.DTO.ShopProductDTO>(products);
             },
             null, null);
         }
@@ -70,10 +67,7 @@
             {
                 var orders = await this.orderService.Get();
 
-                return new EasyList<ShopOrderDTO>
-                {
-                    Data = orders
-                };
+                return new EasyList<ShopOrderDTO>(orders);
             },
             null, null);
         }
@@ -85,10 +79,7 @@
             return await EasyWrapper<EasyList<ShopOrderDTO>>.RunAutoAsync<EasyList<ShopOrderDTO>, object>(async () =>
             {
                 var orders = await this.orderService.GetByVoid(_void);
-                return new EasyList<ShopOrderDTO>
-                {
-                    Data = orders
-                };
+                return new EasyList<ShopOrderDTO>(orders);
             },
             null, null);
         }

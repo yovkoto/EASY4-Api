@@ -865,7 +865,12 @@
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
-            if (process.IsCrossSelling)
+            //v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
+            if (process.IsCrossSelling &&
+                kommunikationsAuftrag.MasterData != null
+                 && kommunikationsAuftrag.MasterData.DispatchInfo != null
+                    && kommunikationsAuftrag.MasterData.DispatchInfo.Receiver != null
+                    && kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern != null)
             {
                 List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all =
                     new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);

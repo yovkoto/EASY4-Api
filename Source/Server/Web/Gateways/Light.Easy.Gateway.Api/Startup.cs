@@ -1,4 +1,6 @@
-﻿namespace Light.Easy.Gateway.Api
+﻿using Light.Easy.Gateway.Api.Controllers;
+
+namespace Light.Easy.Gateway.Api
 {
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
@@ -23,6 +25,7 @@
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
     using System;
+    using Light.Easy.Gateway.Api.Hubs;
 
     public class Startup : EasyStartupBase
     {
@@ -34,6 +37,18 @@
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
+
+            app.UseCors("AllowAllOrigins");
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<MainHub>("/hubs/chat");
+            });
+
+            app.UseEndpoints(builder =>
+            {
+                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("CorsPolicy");
+            });
         }
 
         public void ConfigureServices(IServiceCollection services)
@@ -68,6 +83,20 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IMongoService, MongoService>();
+
+            services.AddSignalR();
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAllOrigins",
+                    builder =>
+                    {
+                        builder.AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .SetIsOriginAllowed((host) => true)
+                        .AllowCredentials();
+                    });
+            });
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

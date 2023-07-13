@@ -20,10 +20,13 @@
 
         public bool CanSkipOsf { get { return SkipOsf.HasValue ? SkipOsf.Value : false; } }
 
+        public APIsSettings GetNBA { get; set; }
+
         public override string ToString() => $"Lig: {Lig?.LigUrl}, {Lig?.CallbackUrl}\n" +
             $"Pcat: {PcatExport?.Url}\n" +
             $"InstalledBase: {InstalledBase?.Url}\n" +
-            $"CustomerSearch: {CustomerSearch?.Url}";
+            $"CustomerSearch: {CustomerSearch?.Url}\n" +
+            $"GetNBA:{GetNBA?.Url}";
 
-    }
+        }
 }

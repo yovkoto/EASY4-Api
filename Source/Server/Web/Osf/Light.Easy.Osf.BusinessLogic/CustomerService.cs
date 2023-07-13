@@ -6,6 +6,7 @@ using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Common.Interfaces;
 using Light.Easy.Osf.Domain.Customer;
 using Light.Easy.Osf.Domain.CustomerSearchModels;
+using Light.Easy.Osf.Domain.getNBAModels;
 using Light.Easy.Osf.Domain.InstalledBaseModels;
 using Light.Easy.Osf.Domain.Settings;
 using Microsoft.Extensions.Logging;
@@ -54,6 +55,9 @@ namespace Light.Easy.Osf.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
 
                 await this.LoadProducts(brand, res);
+
+                //keep for tillmann
+                //await this.LoadTariffTips(brand, res);
             }
 
             return res;
@@ -171,6 +175,36 @@ namespace Light.Easy.Osf.BusinessLogic
                 }
 
                 throw e;
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
+
+        public async Task<object> LoadTariffTips(string brand, CustomerResultModel model)
+        {
+            string endPoint = "";
+
+            GetNBARequestModel modelNBA = new GetNBARequestModel()
+            {
+                VOID = "12345678", //VOID
+                mobileBAN = "KS_115531536".Substring(3), //Kundennummer
+                channel = "OSF" // Online or Ofline VOID
+            };
+
+            try
+            {
+
+                var respNBA = await this.httpHelperService.MakeRequest<Stream>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false);
+
+                if (respNBA.Ok)
+                {
+                    return respNBA;
+                }
+
+                return respNBA;
+
             }
             catch (Exception e)
             {
