@@ -1,16 +1,15 @@
 ﻿namespace Light.Easy.Domain.Security
 {
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Common.Context;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.Mvc.Filters;
     using System;
     using System.Linq;
-    using Light.Easy.Domain.Common.Extensions;
-    using static Light.Easy.Domain.Common.Constants;
-    using Microsoft.AspNetCore.HttpOverrides;
-    using Microsoft.AspNetCore.Http;
     using System.Net;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Mvc.Filters;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class SecurityAttribute : TypeFilterAttribute
     {

@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Tivano.Domain.Request
 {
+    using System.Collections.Generic;
+    using System.Net;
+    using System.Xml.Serialization;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Tivano.Domain.XMLrequests;
-    using System.Collections.Generic;
-    using System.Net;
-    using System.Xml.Serialization;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ActivationOrderPrintRequest : ApiRequest

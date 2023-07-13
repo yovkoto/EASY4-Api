@@ -1,8 +1,8 @@
-﻿using Azure.Messaging.ServiceBus;
-using Newtonsoft.Json;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Azure.Messaging.ServiceBus;
+using Newtonsoft.Json;
 
 namespace Light.Easy.Connectivity.BusinessLogic
 {

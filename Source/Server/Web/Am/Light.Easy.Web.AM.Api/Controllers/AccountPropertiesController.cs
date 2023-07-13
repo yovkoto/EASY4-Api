@@ -1,26 +1,18 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain.DTO;
-    using Light.Easy.Web.Am.Domain.Filter;
-    using Light.Easy.Web.Am.Domain.Models;
     using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
-    using System;
 
     [Route("account")]
     [Authorize(Policy = Policies.Authenticated)]

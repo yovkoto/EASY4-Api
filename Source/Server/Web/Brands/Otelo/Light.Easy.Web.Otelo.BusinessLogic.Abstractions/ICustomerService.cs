@@ -1,12 +1,12 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic.Abstractions
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using System;
-    using System.Threading.Tasks;
 
     public interface ICustomerService
     {

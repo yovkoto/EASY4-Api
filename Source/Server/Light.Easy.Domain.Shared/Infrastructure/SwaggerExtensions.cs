@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Web.Extensions
 {
+    using System;
+    using System.Collections.Generic;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
@@ -7,8 +9,6 @@
     using Microsoft.OpenApi.Any;
     using Microsoft.OpenApi.Interfaces;
     using Microsoft.OpenApi.Models;
-    using System;
-    using System.Collections.Generic;
 
     public static class SwaggerExtensions
     {

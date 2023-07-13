@@ -13,5 +13,10 @@
     <ProjectReference Include="..\Light.Easy.Web.IO.Abstractions\Light.Easy.Web.IO.Abstractions.csproj" />
     <ProjectReference Include="..\Light.Easy.Web.IO.DataAccess\Light.Easy.Web.IO.DataAccess.csproj" />
   </ItemGroup>
-
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>

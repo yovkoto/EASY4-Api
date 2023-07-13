@@ -1,8 +1,6 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
-    using System;
     using System.Collections.Generic;
-    using System.Text;
 
     public class GetNBAResponseModel
     {

@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Common.Context
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Serilog;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ContainerContext

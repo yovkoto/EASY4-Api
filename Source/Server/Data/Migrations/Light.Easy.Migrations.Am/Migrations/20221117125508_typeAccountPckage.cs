@@ -1,5 +1,4 @@
-﻿using Light.Easy.Domain.Data.Base;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace Light.Easy.Migrations.Am.Migrations
 {

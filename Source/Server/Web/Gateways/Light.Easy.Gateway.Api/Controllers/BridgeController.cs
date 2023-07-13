@@ -1,19 +1,18 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Security;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using System;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Common;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using Light.Easy.Domain.Common.Configuration;
 
     [ApiController]
     [Route("[controller]")]

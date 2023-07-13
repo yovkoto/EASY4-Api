@@ -1,9 +1,5 @@
 ﻿namespace Light.Easy.Domain.Common.Vodafone
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public static class VirtualService
     {
         public static string GetBase(string input) =>

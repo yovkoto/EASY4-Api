@@ -1,20 +1,19 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
-    using AutoMapper;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Booking.Domain;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Models.DTO.Booking;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
-    using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Data;
+    using AutoMapper;
     using Light.Easy.Booking.DataAccess;
+    using Light.Easy.Booking.DataAccess.Abstractions;
+    using Light.Easy.Booking.Domain;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Models.DTO.Booking;
+    using Microsoft.EntityFrameworkCore;
 
     public class BookingService2 : IBookingService
     {

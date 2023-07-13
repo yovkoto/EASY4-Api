@@ -1,29 +1,27 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.Am.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Shared.Models.Filter;
-    using Light.Easy.Cache.Domain;
-    using Light.Easy.Web.Am.DataAccess;
-    using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
-    using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Web.Am.Domain.Models;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]

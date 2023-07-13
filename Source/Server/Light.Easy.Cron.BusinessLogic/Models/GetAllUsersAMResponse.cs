@@ -1,15 +1,12 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic.Models
 {
+    using System.Collections.Generic;
+    using System.Linq;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
 
     public class GetAllUsersAMResponse : Base, IApiResponse<List<UserDTO>>
     {

@@ -1,5 +1,10 @@
 ﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
@@ -12,11 +17,6 @@
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AccountService : IAccountService

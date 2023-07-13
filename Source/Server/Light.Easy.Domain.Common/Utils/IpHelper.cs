@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Domain.Common.Utils
 {
     using System;
-    using System.Collections.Generic;
     using System.Net;
-    using System.Text;
 
     public static class IpHelper
     {

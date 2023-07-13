@@ -1,4 +1,8 @@
-﻿using Light.Easy.Domain.Common.Utils;
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Error;
 using Light.Easy.Models.DTO.Booking;
@@ -12,10 +16,6 @@ using Light.Easy.Osf.Domain.Settings;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Osf.BusinessLogic

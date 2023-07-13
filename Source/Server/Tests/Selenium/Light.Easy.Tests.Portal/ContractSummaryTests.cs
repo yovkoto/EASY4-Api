@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Tests.Portal
 {
+    using System;
+    using System.Threading;
     using NUnit.Framework;
     using OpenQA.Selenium;
     using OpenQA.Selenium.Support.UI;
-    using System;
-    using System.Threading;
 
     [TestFixture, Order(2)]
     internal class ContractSummaryTests : BaseChromeWebDriverTest

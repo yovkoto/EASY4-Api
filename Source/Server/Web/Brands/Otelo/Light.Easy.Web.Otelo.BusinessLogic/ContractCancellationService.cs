@@ -1,18 +1,18 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
-    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Booking.Domain;
+    using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Abstractions;
-    using MassTransit;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Response;
-    using Light.Easy.Web.Otelo.Domain.Request;
-    using System.Threading.Tasks;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Request;
+    using Light.Easy.Web.Otelo.Domain.Response;
+    using MassTransit;
 
     public class ContractCancellationService : BaseService, IContractCancellationService
     {

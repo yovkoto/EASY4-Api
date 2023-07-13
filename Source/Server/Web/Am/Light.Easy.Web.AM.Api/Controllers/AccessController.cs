@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -11,11 +13,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using Microsoft.Extensions.Primitives;
-    using System;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     [Route("[controller]/[action]")]

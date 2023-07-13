@@ -1,9 +1,9 @@
 ﻿namespace ConsoleTester
 {
+    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using MassTransit;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class StorageTester : TesterBase

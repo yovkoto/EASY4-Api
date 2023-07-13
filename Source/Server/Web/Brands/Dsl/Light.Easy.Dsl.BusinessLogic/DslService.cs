@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic
 {
+    using System.Threading.Tasks;
+    using System.Xml.Linq;
     using AutoMapper;
     using Light.Easy.Domain.Messaging.Responses;
     using Light.Easy.Dsl.BusinessLogic.Abstractions;
     using Light.Easy.Dsl.Domain;
     using Microsoft.Extensions.Options;
-    using System.Threading.Tasks;
-    using System.Xml.Linq;
 
     internal class DslService : IDslService, IAvailabilityService
     {

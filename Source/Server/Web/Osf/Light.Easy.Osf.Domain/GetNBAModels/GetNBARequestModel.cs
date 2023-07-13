@@ -1,13 +1,12 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
-    using System.Text;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
+    using Newtonsoft.Json;
 
     public class GetNBARequestModel : IOsfRequestModel, IValidatableObject
     {

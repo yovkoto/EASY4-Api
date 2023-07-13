@@ -1,16 +1,14 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils.Mongo
 {
-    using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
-    using MongoDB.Driver;
-    using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
+    using MongoDB.Driver;
+    using Newtonsoft.Json.Linq;
     using static Light.Easy.Domain.Common.Constants;
-
 
     public class MongoService : IMongoService
     {

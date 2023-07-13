@@ -1,10 +1,7 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Web.Am.Domain;
     using System;
-    using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Domain.Data.Base;
 
     public class UserPasswordHistory : BaseEntityCreated<int>
     {

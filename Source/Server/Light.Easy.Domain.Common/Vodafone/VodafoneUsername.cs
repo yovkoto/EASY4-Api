@@ -1,9 +1,6 @@
 ﻿namespace Light.Easy.Domain.Common.Vodafone
 {
     using Light.Easy.Domain.Shared.Error;
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
     using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Domain.Common.Extensions;
 

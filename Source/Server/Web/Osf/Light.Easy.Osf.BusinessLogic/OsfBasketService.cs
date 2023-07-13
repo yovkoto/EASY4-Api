@@ -1,4 +1,8 @@
-﻿using Light.Easy.ContractSummary.Domain;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Light.Easy.ContractSummary.Domain;
 using Light.Easy.Domain.Abstractions;
 using Light.Easy.Domain.Common.Enums;
 using Light.Easy.Domain.Common.Interfaces;
@@ -14,10 +18,6 @@ using Light.Easy.Web.EPM.Domain.Messages;
 using MassTransit;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
 
 namespace Light.Easy.Osf.BusinessLogic

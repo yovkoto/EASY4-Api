@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Tools.App
 {
-    using Light.Easy.Tools.App.Base;
-    using Serilog;
     using System;
     using System.Threading.Tasks;
+    using Light.Easy.Tools.App.Base;
+    using Serilog;
 
     class Program
     {

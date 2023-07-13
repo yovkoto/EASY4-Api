@@ -1,9 +1,8 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
+﻿using System;
+using System.Collections.Generic;
+using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.Base;
 using Light.Easy.Domain.Shared.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Light.Easy.Web.Am.Domain
 {
