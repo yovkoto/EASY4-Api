@@ -1,8 +1,11 @@
 ﻿namespace Light.Easy.Web.Log.Controllers
 {
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Messaging;
+    using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
@@ -12,6 +15,7 @@
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
+    using System.Collections.Generic;
     using System.Threading.Tasks;
 
     [Route("[controller]")]
@@ -48,7 +52,7 @@
         }
 
         [HttpPost("journal/[action]")]
-        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> Filter(JournalFilterCriteria model)
         {
             return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
@@ -56,6 +60,18 @@
                 return await this.journalService.LinqFilter(model);
             },
             null, null);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetTypes()
+        {
+            return await EasyWrapper<EasyList<int>>.RunAutoAsync<EasyList<int>, object>(async () =>
+            {
+                var journalTypes = await this.journalService.GetJournalTypes();
+
+                return new EasyList<int>(journalTypes);
+
+            }, null, null);
         }
     }
 }

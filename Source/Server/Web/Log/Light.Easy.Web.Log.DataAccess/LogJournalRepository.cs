@@ -26,11 +26,10 @@
             LogDbContext dbContext = this.dbContext as LogDbContext;
 
             var query = dbContext.LogJournals
-                .Where(p => (string.IsNullOrEmpty(model.Code) || p.Code == model.Code)
-                 && (string.IsNullOrEmpty(model.Container) || p.Container == model.Container)
-                 && (model.Type == (int)EJournalType.undefined || p.Type == model.Type)
-                 && p.Text.Contains(model.Needle ?? ""))
-                .OrderBy(p => p.Id);
+            .Where(p => (model.Type == (int)EJournalType.undefined || p.Type == model.Type)
+                && (p.Text.Contains(model.Needle ?? "") || p.Code.Contains(model.Needle ?? "")))
+            .OrderBy(p => p.Id);
+
 
             var all = await query.CountAsync();
 
@@ -137,6 +136,14 @@
                             : orderedQuery.ThenBy(x => x.Id);
                     }
             }
+        }
+        public async Task<IEnumerable<int>> GetJournalTypes()
+        {
+            LogDbContext dbContext = this.dbContext as LogDbContext;
+            return await dbContext.LogJournals
+                .Select(x => x.Type)
+                .Distinct()
+                .ToListAsync();
         }
     }
 }

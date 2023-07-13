@@ -55,6 +55,46 @@
             null);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreatePropertyValueForProduct(PropertyDTO model)
+        {
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            {
+                var newValue = MappingProfile.MapperInstance.Map<ProductProperty>(model);
+                newValue = await this.propertyService.Add(newValue);
+
+                if (model == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"value {model.Id} not found");
+                }
+                return model;
+            },
+            null,
+            null);
+        }
+
+        [HttpGet("{productId}/{propertyId}")]
+        public async Task<IActionResult> GetProductValue(int productId, int propertyId)
+        {
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            {
+                var prop = await this.propertyService.GetProductPropertyValue(productId, propertyId);
+
+                if (prop == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"value {productId}, {propertyId} not found");
+                }
+
+                return MappingProfile.MapperInstance.Map<PropertyDTO>(prop);
+            },
+            null,
+            null);
+        }
+
         [HttpPut]
         public async Task<IActionResult> Update(PropertyDTO dto)
         {
