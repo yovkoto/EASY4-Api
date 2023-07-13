@@ -9,7 +9,6 @@
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc.Models;
-    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]

@@ -1,5 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
+    using System;
+    using System.IO;
+    using System.Net;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
@@ -9,10 +13,6 @@
     using Light.Easy.Domain.Shared.Models;
     using Microsoft.AspNetCore.Mvc;
     using Newtonsoft.Json;
-    using System;
-    using System.IO;
-    using System.Net;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public enum EStatus

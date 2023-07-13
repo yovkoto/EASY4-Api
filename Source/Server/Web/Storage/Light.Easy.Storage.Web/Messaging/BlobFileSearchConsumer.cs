@@ -1,13 +1,11 @@
 ﻿namespace Light.Easy.Storage.Web.Messaging
 {
-    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
-    using Light.Easy.Core.Storage.Azure.Domain;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using MassTransit;
     using System;
     using System.Linq;
-    using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Core.Storage.Azure.BusinessLogic.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using MassTransit;
     public class BlobFileSearchConsumer : IConsumer<IBlobSearchRequest>
     {
         private readonly IStorageService storageService;

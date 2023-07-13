@@ -1,11 +1,5 @@
 ﻿namespace Light.Easy.Domain.Messaging.Filters
 {
-    using GreenPipes;
-    using Light.Easy.Domain.Common;
-    using MassTransit;
-    using System;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     //public class PublishAuthHeaderFilter<T> : IFilter<PublishContext<T>> where T : class
     //{

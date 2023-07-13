@@ -1,11 +1,11 @@
 ﻿namespace ConsoleTester.Tests
 {
+    using System;
+    using System.Threading.Tasks;
     using Azure.Messaging.ServiceBus;
     using Light.Easy.Domain.Shared.Messaging;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
-    using System;
-    using System.Threading.Tasks;
 
     internal class WebLogTester
     {

@@ -1,14 +1,10 @@
 ﻿namespace Light.Easy.Cable.Domain.Model
 {
+    using System.Collections.Generic;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO.Base;
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
-    using System;
-    using System.Collections.Generic;
-    using System.Text.Json.Serialization;
 
     public class PortfolioProperty
     {

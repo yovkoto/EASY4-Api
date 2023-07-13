@@ -1,24 +1,24 @@
 ﻿namespace Light.Easy.Brand.BusinessLogic
 {
     using System;
+    using System.Collections.Concurrent;
+    using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Web.Log.Domain;
     using MassTransit;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Collections.Concurrent;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Shared.Interfaces;
-    using Light.Easy.Domain.Common.Configuration;
 
     public class BrandApiService : IBrandApiService
     {

@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Sagas
 {
+    using System;
+    using System.Collections.Generic;
     using Automatonymous;
     using GreenPipes;
     using Light.Easy.Domain.Shared.Error;
@@ -10,8 +12,6 @@
     using MassTransit;
     using MassTransit.Definition;
     using MassTransit.Saga;
-    using System;
-    using System.Collections.Generic;
     using static Light.Easy.Domain.Common.Constants;
 
     public interface IExpiredValidate

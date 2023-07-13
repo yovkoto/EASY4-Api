@@ -1,5 +1,10 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.JsonResolvers;
@@ -7,11 +12,6 @@
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.ChangeTracking;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading;
-    using System.Threading.Tasks;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {

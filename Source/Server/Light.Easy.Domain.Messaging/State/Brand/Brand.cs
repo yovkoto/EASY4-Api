@@ -1,8 +1,8 @@
 ﻿namespace Light.Easy.Domain.Messaging.State.Brand
 {
+    using System;
     using Automatonymous;
     using Light.Easy.Domain.Data.DTO;
-    using System;
 
     public class Brand : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {

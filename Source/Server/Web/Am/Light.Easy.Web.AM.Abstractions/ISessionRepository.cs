@@ -2,7 +2,6 @@
 {
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Web.Am.Domain;
-    using System.Threading.Tasks;
 
     public interface ISessionRepository : IReadWriteRepository<Session>
     {

@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.EPM.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using DataAccess.Abstractions;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.EPM.DataAccess;
     using Light.Easy.Web.EPM.Domain.Filter;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     public class ProductService : IProductService
     {

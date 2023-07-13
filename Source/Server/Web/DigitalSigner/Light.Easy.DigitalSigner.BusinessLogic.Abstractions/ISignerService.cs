@@ -1,6 +1,6 @@
-﻿using Light.Easy.DigitalSigner.Domain.Dtos;
+﻿using System.Threading.Tasks;
+using Light.Easy.DigitalSigner.Domain.Dtos;
 using Light.Easy.DigitalSigner.Domain.Messages;
-using System.Threading.Tasks;
 
 namespace Light.Easy.DigitalSigner.BusinessLogic.Abstractions
 {

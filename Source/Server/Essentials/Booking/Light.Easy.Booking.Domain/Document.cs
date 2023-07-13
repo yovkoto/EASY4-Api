@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
+    using System;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.Base;
-    using System;
 
     public class Document : BaseEntityCreated<Guid>, IAccessVoid
     {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.Base;
     using System;
     using System.Collections.Generic;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
 
     public class BookingProductBase : BaseEntity<int>
     {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Booking.Domain
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.Base;
     using System;
     using System.Text.Json.Serialization;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Data.Base;
 
     public class Mnp : BaseEntity<Guid> //BaseEntityCreatedChanged<Guid>
     {

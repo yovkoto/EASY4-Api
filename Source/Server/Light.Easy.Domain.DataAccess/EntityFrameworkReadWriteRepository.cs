@@ -1,15 +1,14 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Reflection;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.DataAccess.Abstractions;
     using Light.Easy.Domain.Security;
     using Microsoft.AspNetCore.Http;
     using Microsoft.EntityFrameworkCore;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Reflection;
-    using System.Threading.Tasks;
 
     /// <summary>
     /// Provides an <see cref="IReadWriteRepository{TEntity}"/> implementation with EntityFramework data access.

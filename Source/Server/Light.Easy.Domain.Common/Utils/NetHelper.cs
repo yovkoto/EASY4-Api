@@ -1,7 +1,5 @@
 ﻿namespace Light.Easy.Domain.Shared.Utils
 {
-    using Light.Easy.Domain.Common;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.IO;
@@ -11,6 +9,8 @@
     using System.Net.Http.Headers;
     using System.Text;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+    using Newtonsoft.Json;
 
     public class NetHelper
     {

@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Booking.BusinessLogic
 {
+    using System.Collections.Generic;
+    using System.Linq;
     using AutoMapper;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Models.DTO.Booking;
-    using System.Collections.Generic;
-    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {

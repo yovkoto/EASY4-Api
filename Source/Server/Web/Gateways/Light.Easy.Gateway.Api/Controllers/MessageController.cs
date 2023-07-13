@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
-    using Light.Easy.Gateway.Api.Hubs;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.AspNetCore.SignalR;
     using System;
     using System.Threading;
     using System.Threading.Tasks;
+    using Light.Easy.Gateway.Api.Hubs;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.SignalR;
 
     [ApiController]
     [Route("[controller]")]

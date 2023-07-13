@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic.Profiles
 {
-    using AutoMapper;
-    using Light.Easy.Domain.Messaging.Responses;
     using System.Collections.Generic;
     using System.Linq;
     using System.Xml.Linq;
     using System.Xml.XPath;
+    using AutoMapper;
+    using Light.Easy.Domain.Messaging.Responses;
 
     public class AvailibilityResolver : IValueResolver<XDocument, AvailabilityBrand, List<AvailabilityProduct>>
     {

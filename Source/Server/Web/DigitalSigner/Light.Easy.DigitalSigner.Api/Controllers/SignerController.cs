@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
@@ -8,7 +9,6 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

@@ -1,11 +1,11 @@
 namespace Light.Easy.Osf.Domain.PCat
 {
-    using Newtonsoft.Json;
-    using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Osf.Domain.Common;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
 
     public partial class AllExportCatalogResponseModel
     {

@@ -1,10 +1,15 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Cache.BusinessLogic;
-    using Light.Easy.Cache.Domain;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Cron.BusinessLogic.Models;
     using Light.Easy.Domain.Common;
@@ -15,12 +20,6 @@
     using Light.Easy.Web.Otelo.BusinessLogic;
     using MassTransit;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CronService : BaseService, ICronService

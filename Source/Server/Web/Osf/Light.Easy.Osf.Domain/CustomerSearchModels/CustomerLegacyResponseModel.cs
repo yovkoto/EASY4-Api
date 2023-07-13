@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Osf.Domain.CustomerSearchModels
 {
-    using Light.Easy.Osf.Domain.Common;
     using System.Collections.Generic;
+    using Light.Easy.Osf.Domain.Common;
 
     public class CustomerLegacyResponseModel
     {

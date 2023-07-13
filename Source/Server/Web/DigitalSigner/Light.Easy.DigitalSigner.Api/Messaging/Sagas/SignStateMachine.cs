@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.DigitalSigner.Api.Messaging.Sagas
 {
+    using System;
+    using System.Net.Http;
+    using System.Text;
     using Automatonymous;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using MassTransit;
     using MassTransit.Saga;
-    using System;
-    using System.Net.Http;
-    using System.Text;
 
     public interface IExpiredSign
     {

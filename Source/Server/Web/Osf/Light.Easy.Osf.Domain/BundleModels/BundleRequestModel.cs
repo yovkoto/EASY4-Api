@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Osf.Domain.BundleModels
 {
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
     using System;
     using System.Runtime.Serialization;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
 
     public class BundleRequestModel : IOsfRequestModel
     {

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Domain.Shared.Error
 {
-    using Light.Easy.Domain.Common.Models;
     using System;
     using System.Net;
     using System.Text;
+    using Light.Easy.Domain.Common.Models;
     using static Light.Easy.Domain.Common.Constants;
 
     public class EasyException : Exception

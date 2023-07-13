@@ -1,19 +1,18 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using System.Linq;
 
     [Route("[controller]/[action]")]
     public class LegacyController : EasyBaseController

@@ -11,7 +11,6 @@
     using System.Linq;
     using System.Xml.Serialization;
     using System.Xml.XPath;
-    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;

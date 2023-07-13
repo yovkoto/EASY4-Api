@@ -2,8 +2,6 @@
 {
     using Microsoft.EntityFrameworkCore;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
-    using Light.Easy.Shop.Domain;
-    using Light.Easy.Shop.DataAccess;
     using static Light.Easy.Shop.Domain.Types;
     using Light.Easy.Domain.Data.Base;
 

@@ -1,5 +1,7 @@
 namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Cache.Redis;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.CacheClean;
@@ -8,8 +10,6 @@ namespace Light.Easy.Cable.Web.Messaging.Consumers
     using MassTransit.Definition;
     using MassTransit.RabbitMqTransport;
     using RabbitMQ.Client;
-    using System;
-    using System.Threading.Tasks;
 
     public class CableCacheCleanConsumer : IConsumer<ICacheCleanRequest>
     {

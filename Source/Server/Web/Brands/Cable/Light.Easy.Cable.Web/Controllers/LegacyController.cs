@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Cable.Web.Controllers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
@@ -10,9 +12,6 @@
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Threading.Tasks;
-
 
     [Route("[controller]")]
     public class LegacyController : EasyBaseController

@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Tivano.BusinessLogic
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -9,8 +11,6 @@
     using Light.Easy.Tivano.Domain.Request;
     using Light.Easy.Tivano.Domain.Response;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Threading.Tasks;
 
     public class TivanoBrandService : BaseService, ITivanoService
     {
