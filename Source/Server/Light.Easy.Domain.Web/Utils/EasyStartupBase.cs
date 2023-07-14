@@ -44,6 +44,7 @@
     using MongoDB.Bson;
     using MongoDB.Bson.Serialization.Serializers;
     using MongoDB.Bson.Serialization;
+    using Microsoft.AspNetCore.Server.Kestrel.Core;
 
     public class EasyStartupBase
     {
@@ -211,6 +212,11 @@
             services.Configure<ApiBehaviorOptions>(opt =>
             {
                 opt.SuppressModelStateInvalidFilter = true;
+            });
+
+            services.Configure<KestrelServerOptions>(options =>
+            {
+                options.Limits.MaxRequestBodySize = long.MaxValue;
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;
