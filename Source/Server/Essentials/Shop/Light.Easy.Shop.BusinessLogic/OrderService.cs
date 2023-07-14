@@ -1,20 +1,18 @@
 ﻿namespace Light.Easy.Shop.BusinessLogic
 {
-    using Light.Easy.Domain.Infrastructure;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.DataAccess;
     using Light.Easy.Shop.Domain;
     using Light.Easy.Shop.Domain.DTO;
-    using Light.Easy.Shop.Domain.Enums;
     using Light.Easy.Shop.Domain.Filter;
     using Light.Easy.Shop.Domain.RequestModels;
     using Microsoft.EntityFrameworkCore;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderService : IOrderService

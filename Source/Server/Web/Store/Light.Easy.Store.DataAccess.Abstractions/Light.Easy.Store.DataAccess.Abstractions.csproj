@@ -12,5 +12,11 @@
     <ProjectReference Include="..\..\..\Light.Easy.Domain.Data\Light.Easy.Domain.Data.csproj" />
     <ProjectReference Include="..\Light.Easy.Store.Domain\Light.Easy.Store.Domain.csproj" />
   </ItemGroup>
-  
+
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>

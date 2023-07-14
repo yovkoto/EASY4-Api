@@ -1,5 +1,8 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
@@ -13,17 +16,14 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     // Actions in this controller are ordered by their HTTP method

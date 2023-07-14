@@ -1,9 +1,7 @@
 ﻿namespace Light.Easy.Cable.Domain.Response
 {
-    using Light.Easy.Domain.Shared.Models;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Domain.Shared.Models;
 
     public class AvailabilityResponse
     {

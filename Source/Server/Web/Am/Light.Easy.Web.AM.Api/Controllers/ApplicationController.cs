@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
@@ -8,7 +9,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
 
     [Authorize]
     [Route("[controller]")]

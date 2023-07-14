@@ -1,14 +1,12 @@
 ﻿namespace Light.Easy.Gateway.Api.Messaging.Consumers
 {
+    using System.Linq;
+    using System.Threading.Tasks;
     using GreenPipes;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     public class GetSupportTypesBookingConsumerDefinition : MassTransit.Definition.ConsumerDefinition<GetSupportTypesBookingConsumer>
     {

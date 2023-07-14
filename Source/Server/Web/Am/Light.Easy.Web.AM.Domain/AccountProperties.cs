@@ -1,6 +1,5 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Interfaces;
 

@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Epos.Web.Controllers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Epos.Domain.Messaging;
@@ -7,8 +9,6 @@
     using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Threading.Tasks;
 
     [Route("[controller]")]
     [ApiController]

@@ -1,25 +1,25 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using System.Xml.Linq;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain;
     using Light.Easy.Epos.Domain.Configuration;
+    using Light.Easy.Epos.Domain.Messaging;
+    using Light.Easy.Epos.Domain.Xml.Extensions;
+    using MassTransit;
+    using Medallion.Threading.Redis;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Hosting;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Threading;
-    using System.Threading.Tasks;
-    using MassTransit;
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Xml.Extensions;
-    using System.Collections.Generic;
-    using System.Xml.Linq;
-    using System.IO;
-    using Microsoft.Extensions.DependencyInjection;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Epos.Domain.Messaging;
-    using Light.Easy.Domain.Abstractions;
-    using Medallion.Threading.Redis;
     using StackExchange.Redis.Extensions.Core.Abstractions;
-    using Light.Easy.Epos.Domain;
 
     public class EposCheckHostedService : IHostedService
     {

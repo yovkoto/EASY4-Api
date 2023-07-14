@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Tests.Portal
 {
+    using System;
     using Light.Easy.Tests.Portal.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Options;
     using NUnit.Framework;
     using OpenQA.Selenium;
     using OpenQA.Selenium.Support.UI;
-    using System;
 
     internal abstract class BaseChromeWebDriverTest
     {

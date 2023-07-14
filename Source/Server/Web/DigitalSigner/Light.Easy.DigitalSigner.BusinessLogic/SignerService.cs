@@ -3,20 +3,17 @@
 [assembly: InternalsVisibleTo("Light.Easy.DigitalSigner.Api")]
 namespace Light.Easy.DigitalSigner.BusinessLogic
 {
-
+    using System;
+    using System.Net.Http;
+    using System.Text;
+    using System.Threading.Tasks;
     using Light.Easy.DigitalSigner.BusinessLogic.Abstractions;
     using Light.Easy.DigitalSigner.Domain.Dtos;
     using Light.Easy.DigitalSigner.Domain.Messages;
     using Light.Easy.DigitalSigner.Domain.Settings;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Utils;
     using Microsoft.Extensions.Options;
-    using System;
-    using System.Net.Http;
-    using System.Text;
-    using System.Threading.Tasks;
 
     internal class SignerService : ISignerService
     {

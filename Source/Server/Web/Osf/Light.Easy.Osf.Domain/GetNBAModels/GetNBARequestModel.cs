@@ -1,16 +1,16 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
-    using Light.Easy.Osf.Domain.Common.Interfaces;
-    using Microsoft.AspNetCore.Mvc.ModelBinding;
-    using Newtonsoft.Json;
     using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.Runtime.Serialization;
-    using System.Text;
+    using Light.Easy.Osf.Domain.Common.Interfaces;
+    using Microsoft.AspNetCore.Mvc.ModelBinding;
+    using Newtonsoft.Json;
 
     public class GetNBARequestModel : IOsfRequestModel, IValidatableObject
     {
+
         [BindNever]
         [IgnoreDataMember]
         public Guid operationId { get; set; } = Guid.NewGuid();
@@ -20,21 +20,6 @@
         public Guid? parentOperationId { get; set; } = null;
 
         public string originator { get; set; } = "easyportal";
-
-        public string mobileBAN { get; set; } //Kundennummer
-
-        public string si { get; set; } = "MobileBAN";
-
-        [JsonProperty("VOID")]
-        public string VOID { get; set; } //VOID without _KS
-
-        public string scClassification { get; set; } = "SK";
-
-        public string containerName { get; set; } = "ACC_PI10_SP2_OSF";
-
-        public string channel { get; set; } // Online or Offline Dealer
-
-        public string direction { get; set; } = "Inbound";
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
@@ -50,6 +35,20 @@
             return result;
         }
 
+        public NBAAccount[] Accounts { get; set; }
 
+        [JsonProperty("VOID")]
+        public string VOID { get; set; }
+        public string SCClassification { get; set; }
+        public string ContainerName { get; set; }
+        public string Channel { get; set; }
+        public string Direction { get; set; }
+
+    }
+
+    public class NBAAccount
+    {
+        public string AccountID { get; set; }
+        public string SI { get; set; }
     }
 }

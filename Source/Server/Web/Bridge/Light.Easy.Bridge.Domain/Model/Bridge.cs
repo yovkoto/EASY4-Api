@@ -1,8 +1,8 @@
-﻿using Light.Easy.Domain.Common.Interfaces;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Light.Easy.Domain.Common.Interfaces;
 using Light.Easy.Domain.Data.DTO.Base;
 using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 
 namespace Light.Easy.Bridge.Domain.Model
 {

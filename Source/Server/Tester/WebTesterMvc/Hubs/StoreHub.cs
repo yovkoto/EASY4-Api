@@ -1,13 +1,13 @@
 ﻿namespace WebTesterMvc.Hubs
 {
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Shared.Utils;
-    using Microsoft.AspNetCore.SignalR;
     using System.Collections.Generic;
     using System.Net.Http;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils;
+    using Microsoft.AspNetCore.SignalR;
 
     public class StoreHub : Hub
     {

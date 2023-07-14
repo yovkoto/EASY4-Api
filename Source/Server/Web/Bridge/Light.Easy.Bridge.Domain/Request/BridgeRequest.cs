@@ -1,15 +1,15 @@
 ﻿namespace Light.Easy.Bridge.Domain.Request
 {
+    using System.Linq;
+    using System.Net.Http;
     using Light.Easy.Bridge.Domain.Model;
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Security;
-    using System.Net.Http;
-    using System.Linq;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Utils;
     using static Light.Easy.Bridge.Domain.Request.BridgeBaseRequst;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Common.Configuration;
-    using Light.Easy.Domain.Shared.Utils;
-    using Light.Easy.Domain.Shared.Error;
 
     public class BridgeRequest : BridgeBaseRequest
     {

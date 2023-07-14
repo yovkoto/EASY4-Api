@@ -1,14 +1,14 @@
 ﻿namespace Light.Easy.Domain.Web.Filters
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Net;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Common.Utils.Password.Policy;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.Mvc.Filters;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Net;
 
     public class ModelValidationFilter : ActionFilterAttribute
     {

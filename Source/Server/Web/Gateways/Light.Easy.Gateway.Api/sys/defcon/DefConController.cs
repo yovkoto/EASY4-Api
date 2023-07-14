@@ -1,5 +1,9 @@
 ﻿namespace Light.Easy.Gateway.Api.sys.defcon
 {
+    using System.IO;
+    using System.Text;
+    using System.Text.Json;
+    using System.Threading.Tasks;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
@@ -11,10 +15,6 @@
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.AspNetCore.SignalR;
-    using System.IO;
-    using System.Text;
-    using System.Text.Json;
-    using System.Threading.Tasks;
     using static Light.Easy.Core.Storage.Azure.Domain.Constants;
 
     [Route("[controller]/[action]")]

@@ -10,7 +10,6 @@ namespace Light.Easy.Tivano.Web
     using Light.Easy.Store.Web;
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Tivano.BusinessLogic;
-    using Light.Easy.Tivano.BusinessLogic.Abstractions;
 
     public class Startup : EasyStartupBase
     {

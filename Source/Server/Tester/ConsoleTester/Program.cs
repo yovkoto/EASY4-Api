@@ -1,25 +1,23 @@
 ﻿namespace ConsoleTester
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
     using Azure.Messaging.ServiceBus;
     using Bibeto.Sql.Bulk;
     using ConsoleTester.Tests;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Web;
     using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Osf.BusinessLogic;
     using Light.Easy.Web.EPM.DataAccess;
+    using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using Microsoft.EntityFrameworkCore;
     using Newtonsoft.Json;
-    using System;
-    using System.Threading.Tasks;
-    using System.Linq;
-    using Light.Easy.Osf.BusinessLogic;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Web.Am.Domain;
 
     public class Program : ProgramBase
     {

@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic.Extensions
 {
-    using Light.Easy.Bridge.Abstractions;
-    using MassTransit;
     using System;
     using System.Collections.Generic;
     using System.Threading.Tasks;
+    using Light.Easy.Bridge.Abstractions;
+    using MassTransit;
 
     public static class IBusExtensions
     {

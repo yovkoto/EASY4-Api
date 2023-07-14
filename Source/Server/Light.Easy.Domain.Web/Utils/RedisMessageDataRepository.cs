@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Domain.Web.Utils
 {
-    using MassTransit.MessageData;
-    using StackExchange.Redis;
     using System;
     using System.IO;
     using System.Text;
     using System.Threading;
     using System.Threading.Tasks;
+    using MassTransit.MessageData;
+    using StackExchange.Redis;
 
     public class RedisMessageDataRepository : IMessageDataRepository
     {

@@ -1,9 +1,10 @@
 ﻿namespace Light.Easy.Cable.Web.Messaging.Consumers
 {
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using GreenPipes;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
     using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Domain.Common.Models;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -11,8 +12,6 @@
     using Light.Easy.Domain.Shared.Models;
     using MassTransit;
     using MassTransit.ConsumeConfigurators;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class ValidateAddressRequestConsumerDefinition : MassTransit.Definition.ConsumerDefinition<ValidateAddressRequestConsumer>
