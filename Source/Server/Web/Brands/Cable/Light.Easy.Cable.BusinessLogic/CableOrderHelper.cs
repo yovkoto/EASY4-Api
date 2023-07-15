@@ -47,7 +47,8 @@
         /// <param name="process"></param>
         public static void AppllyContractSummary(OrderBase order, ProcessDTO process)
         {
-            order.contractSummary = new ContractSummary()
+            order.order.Agreements.ReadAgb = true;
+            order.order.Agreements.ContractSummary = new ContractSummary()
             {
                 ReadContractSummary = true,
                 ContractSummaryId = process.Id.ToString()

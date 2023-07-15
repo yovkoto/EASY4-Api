@@ -263,6 +263,10 @@
                         });
                     }
                 }
+                else
+                {
+                    throw EasyException.FromApi(res.Error);
+                }
             }
             catch (Exception ex)
             {
