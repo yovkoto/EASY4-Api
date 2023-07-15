@@ -1,27 +1,35 @@
 ﻿namespace Light.Easy.Web.AM.DataAccess
 {
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.DataAccess;
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Am.Domain;
-    using Light.Easy.Web.AM.Abstractions;
-    using Light.Easy.Web.AM.Domain.Filter;
-    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
-    using Light.Easy.Domain.DataAccess;
-    using Microsoft.Data.SqlClient;
     using System.Data;
+    using System.Linq;
     using System.Security.Principal;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.DataAccess;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.AM.Domain.Filter;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Data.SqlClient;
+    using Microsoft.EntityFrameworkCore;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
         private readonly DbContext dbContext;
+        private readonly IAccountRepository accountRepository;
 
-        public UserRepository(AmDbContext dbContext) : base() => this.dbContext = dbContext;
+        public UserRepository(AmDbContext dbContext, IAccountRepository accountRepository, IHttpContextAccessor httpContext) : base(httpContext)
+        {
+            this.dbContext = dbContext;
+            this.accountRepository = accountRepository;
+        }
 
         protected override DbContext GetDbContext() => this.dbContext;
 
@@ -63,8 +71,8 @@
             return user.Entity;
         }
 
-       public IQueryable<User> FilterTargetsByNeedle(string needle)
-       {
+        public IQueryable<User> FilterTargetsByNeedle(string needle)
+        {
             return this.Query()
                         .Where(u => u.Status == EUserStatus.active &&
                             u.PwChangedDate > DateTime.Now - TimeSpan.FromDays(30) &&
@@ -96,11 +104,232 @@
 
             res.TempSet = await this.dbContext.SqlQueryAsync<UserFit>("exec am.sp_userFilter @user, @needle, @status, @type, @sort, @start, @pageSize, @all output", par.ToArray());
 
-            res.Paging.All = int.Parse(par.Where(x=>x.Direction == ParameterDirection.Output).First().Value.ToString());
+            res.Paging.All = int.Parse(par.Where(x => x.Direction == ParameterDirection.Output).First().Value.ToString());
 
             return res;
         }
 
         public async Task<IEnumerable<T>> GetTypes<T>() where T : class => await this.dbContext.Set<T>().ToListAsync();
+
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
+        {
+            AmDbContext dbContext = this.dbContext as AmDbContext;
+
+            var user = await dbContext.User.FirstOrDefaultAsync(u => u.Username == principal.Identity.Name);
+
+            var typeId = user != null ? user.TypeId : 0;
+
+            IQueryable<LinqUserFilterModelExtended> sql = null;
+
+            if (typeId != (int)EUserType.dealer)
+            {
+                sql = dbContext.User
+                    .Join(dbContext.UserStatusType,
+                        user => user.StatusId,
+                        status => status.Id,
+                        (user, status) => new { User = user })
+                    .Join(dbContext.UserPositionType,
+                        res => res.User.PositionId,
+                        pos => pos.Id,
+                        (res, pos) => new { User = res.User })
+                    .GroupJoin(dbContext.Account,
+                        res => res.User.Void,
+                        acc => acc.Id,
+                        (res, accs) => new { Id = res.User.Id, Void = res.User.Void, StatusId = res.User.StatusId, TypeId = res.User.TypeId, Username = res.User.Username, accs = accs })
+                    .SelectMany(
+                        res => res.accs.DefaultIfEmpty(),
+                        (res, acc) => new LinqUserFilterModelExtended { Id = res.Id, Void = res.Void, StatusId = res.StatusId, TypeId = res.TypeId, Username = res.Username, StatusCode = acc.StatusCode })
+                    .Where(res =>
+                        res.Username.Contains(model.Needle ?? "")
+                        && (model.StatusId == default || res.StatusId == model.StatusId)
+                        && (model.TypeId == default || res.TypeId == model.TypeId));
+
+                if (typeId == 2)
+                {
+                    var f = (await this.accountRepository.LinqFilter(principal, new AccountFilterCriteria
+                    {
+                        Needle = null,
+                        StatusId = null,
+                        RegionId = null,
+                        Paging = new Pagination { Start = 1, PageSize = 100_000 }
+                    })).Data as IEnumerable<LinqAccountFilterModel>;
+
+                    // vf
+                    var toRemove = sql
+                        .GroupJoin(f,
+                            res => res.Void,
+                            acc => acc.Id,
+                            (res, accs) => new { t = res, accs = accs })
+                        .SelectMany(
+                            res => res.accs.DefaultIfEmpty(),
+                            (res, acc) => new { t = res.t, f = acc })
+                        .GroupJoin(dbContext.UserAccountFilter
+                            .Join(dbContext.User,
+                                accF => accF.UserId,
+                                u => u.Id,
+                                (accF, u) => new { Username = u.Username, UserId = u.Id, FilterTypeId = accF.AccountFilterTypeId })
+                            .Where(f =>
+                                f.FilterTypeId == 3 && f.UserId == user.Id),
+                            res => res.t.Username,
+                            accF => accF.Username,
+                            (res, accFs) => new { Res = res, AccFs = accFs })
+                        .SelectMany(
+                            res => res.AccFs.DefaultIfEmpty(),
+                            (res, accF) => new { Res = res.Res, AccF = accF })
+                        .Where(x => x.Res.f.Id == null && x.AccF.Username == null)
+                        .Select(x => x.Res.t);
+
+                    sql = sql.Except(toRemove);
+                }
+            }
+
+            if (sql == null)
+            {
+                return new LinqFilterResponse
+                {
+                    Data = new List<ILinqFilterResponseModel>()
+                };
+            }
+
+            var all = await sql.CountAsync();
+
+            model.Paging.All = all;
+
+            var result = new LinqFilterResponse
+            {
+                Data = new List<ILinqFilterResponseModel>(),
+                Paging = new Pagination
+                {
+                    All = model.Paging.All,
+                    PageSize = model.Paging.PageSize,
+                    Start = model.Paging.Start
+                }
+            };
+
+            if (model.Paging.Start == 0)
+            {
+                model.Paging.Start = 1;
+            }
+
+            if (model.Sort == null || !model.Sort.Any())
+            {
+                // No sorting
+                await sql
+                 .Skip(model.Paging.Start - 1)
+                 .Take(model.Paging.PageSize)
+                 .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
+            }
+            else
+            {
+                var sort = model.Sort.First();
+
+                IOrderedQueryable<LinqUserFilterModelExtended> final = GetOrderedQuery(sql, sort, true);
+
+                for (int i = 1; i < model.Sort.Count(); i++)
+                {
+                    sort = model.Sort.ElementAt(i);
+                    final = GetOrderedQuery(final, sort);
+                }
+
+                await final
+                    .Skip(model.Paging.Start - 1)
+                    .Take(model.Paging.PageSize)
+                    .ForEachAsync(x => result.Data.Add(new LinqUserFilterModel { Id = x.Id, Username = x.Username, StatusCode = x.StatusCode, TypeId = x.TypeId }));
+            }
+
+            return result;
+        }
+
+        private IOrderedQueryable<LinqUserFilterModelExtended> GetOrderedQuery(IQueryable<LinqUserFilterModelExtended> query, Sort sort, bool mainSort = false)
+        {
+            switch (sort.Column.ToLower())
+            {
+                case "id":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Id)
+                            : query.OrderBy(x => x.Id);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqUserFilterModelExtended>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Id)
+                            : orderedQuery.ThenBy(x => x.Id);
+                    }
+
+                case "void":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Void)
+                            : query.OrderBy(x => x.Void);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqUserFilterModelExtended>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Void)
+                            : orderedQuery.ThenBy(x => x.Void);
+                    }
+                case "statuscode":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.StatusCode)
+                            : query.OrderBy(x => x.StatusCode);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqUserFilterModelExtended>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.StatusCode)
+                            : orderedQuery.ThenBy(x => x.StatusCode);
+                    }
+                case "statusid":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.StatusId)
+                            : query.OrderBy(x => x.StatusId);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqUserFilterModelExtended>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.StatusId)
+                            : orderedQuery.ThenBy(x => x.StatusId);
+                    }
+                case "typeid":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.TypeId)
+                            : query.OrderBy(x => x.TypeId);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqUserFilterModelExtended>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.TypeId)
+                            : orderedQuery.ThenBy(x => x.TypeId);
+                    }
+                default:
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.Username)
+                            : query.OrderBy(x => x.Username);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<LinqUserFilterModelExtended>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.Username)
+                            : orderedQuery.ThenBy(x => x.Username);
+                    }
+            }
+        }
     }
 }

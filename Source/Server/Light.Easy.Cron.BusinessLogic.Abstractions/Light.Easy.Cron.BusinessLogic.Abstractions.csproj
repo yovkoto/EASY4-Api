@@ -5,7 +5,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Essentials\Cache\Light.Easy.Cache.BusinessLogic\Light.Easy.Cache.BusinessLogic.csproj" />
+    <ProjectReference Include="..\Essentials\Cache\Light.Easy.Cache.Domain\Light.Easy.Cache.Domain.csproj" />
     <ProjectReference Include="..\Web\Osf\Light.Easy.Osf.Domain\Light.Easy.Osf.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="StyleCop.Analyzers" Version="1.1.118">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>

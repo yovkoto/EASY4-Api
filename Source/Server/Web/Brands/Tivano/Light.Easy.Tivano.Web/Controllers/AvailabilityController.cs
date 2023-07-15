@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Tivano.Web.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Tivano.BusinessLogic;
     using Light.Easy.Tivano.Domain.Response;
     using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]

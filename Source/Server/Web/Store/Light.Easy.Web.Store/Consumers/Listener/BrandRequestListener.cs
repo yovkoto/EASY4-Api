@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Web.Store.Consumers.Listener
 {
-    using Automatonymous;
-    using Light.Easy.Domain.Data.DTO;
     using System;
     using System.Collections.Generic;
+    using Automatonymous;
+    using Light.Easy.Domain.Data.DTO;
 
     public class BrandRequestListener : SagaStateMachineInstance, MassTransit.Saga.ISagaVersion
     {

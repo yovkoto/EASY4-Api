@@ -1,12 +1,14 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.DataAccess.Abstractions;
-    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Reflection;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.DataAccess.Abstractions;
+    using Light.Easy.Domain.Security;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.EntityFrameworkCore;
 
     /// <summary>
     /// Provides an <see cref="IReadWriteRepository{TEntity}"/> implementation with EntityFramework data access.
@@ -17,6 +19,30 @@
         where TEntity : class
         where TContext : DbContext
     {
+        private readonly IHttpContextAccessor httpContext;
+        private readonly string username;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
+        /// </summary>
+        public EntityFrameworkReadWriteRepository() { }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EntityFrameworkReadWriteRepository{TEntity, TContext}"/> class.
+        /// </summary>
+        /// <param name="httpContext">the current httpContext needed to extract the username.</param>
+        public EntityFrameworkReadWriteRepository(IHttpContextAccessor httpContext)
+        {
+            this.httpContext = httpContext;
+
+            EasyPrincipal pc = EasyPrincipal.FromContext(this.httpContext.HttpContext);
+
+            if (pc != null)
+            {
+                this.username = pc.Username;
+            }
+        }
+
         /// <inheritdoc/>
         public virtual async Task<TEntity> Add(TEntity entity)
         {
@@ -63,6 +89,7 @@
             await dbContext.SaveChangesAsync();
         }
 
+        /// <inheritdoc/>
         public virtual void ClearChangeTracker()
         {
             this.GetDbContext().ChangeTracker.Clear();
@@ -98,9 +125,8 @@
                 {
                     dbContext.Entry(originalEntity).Property(prop.Name).CurrentValue = newValue;
                 }
-
             }
-            //dbContext.Entry<TEntity>(originalEntity).CurrentValues.SetValues(newEntity);
+
             dbContext.Update(originalEntity);
             await dbContext.SaveChangesAsync();
         }

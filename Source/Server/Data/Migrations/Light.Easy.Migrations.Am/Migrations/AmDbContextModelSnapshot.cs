@@ -107,6 +107,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ChangedBy")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");
 
@@ -324,6 +327,9 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.Property<bool>("BookUnity")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("BookVfBusinessBrand")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("BookVodafone")
                         .HasColumnType("bit");
 
@@ -332,6 +338,12 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.Property<DateTime?>("Changed")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ChangedByUsername")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
@@ -439,7 +451,7 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("c78b2551-d281-445f-bb02-5071327d8cd9"),
+                            Id = new Guid("29176f09-0dc8-4731-bac7-0736b232bd06"),
                             Key = "cm",
                             Name = "ContractManager"
                         });

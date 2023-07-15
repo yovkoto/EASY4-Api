@@ -1,35 +1,33 @@
 ﻿namespace Light.Easy.Web.AM.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Common.Utils.Password;
     using Light.Easy.Domain.Common.Vodafone;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Infrastructure;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Shop.Domain.Enums;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
-    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using MassTransit;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Logging;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
     using static Light.Easy.Shop.Domain.Types;
 
@@ -987,6 +985,11 @@
             }
 
             return user.Id;
+        }
+
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model)
+        {
+            return await this.mainRepository.LinqFilter(principal, model);
         }
     }
 }

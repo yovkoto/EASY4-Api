@@ -1,19 +1,17 @@
 ﻿namespace Light.Easy.Domain.Web.Middleware
 {
-    using Light.Easy.Domain.Common.Models;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Shared.Error;
-    using Microsoft.AspNetCore.Builder;
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.Extensions.Logging;
     using System;
     using System.Text.Json;
     using System.Threading.Tasks;
-    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Common.Models;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Messaging;
-    using System.Security.Claims;
-    using Light.Easy.Domain.Common;
+    using Microsoft.AspNetCore.Builder;
+    using Microsoft.AspNetCore.Http;
+    using Microsoft.Extensions.Logging;
 
     public class ExceptionMiddleware
     {

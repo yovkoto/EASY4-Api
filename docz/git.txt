@@ -179,6 +179,8 @@ k delete po easy4-sso-0
 
 k scale statefulset easy4-am --replicas=3
 
+k top pod
+k top nodes
 
 kubectl config use-context k8s-test
 kubectl config use-context k8s-prod
@@ -444,6 +446,7 @@ apt update
 apt install nano
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+<<<<<<< HEAD
 # force restart sso
 k delete po easy4-sso-0 --force --grace-period=0
 
@@ -451,3 +454,34 @@ k delete po easy4-sso-0 --force --grace-period=0
 
 MSBuild Light.Trustlight.Web.Api.csproj /t:Clean /p:Configuration=Release;
 msbuild /t:Build /p:Configuration=Release
+=======
+### list all prots 
+
+ k get svc -o wide --all-namespaces
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k exec -it temo-web-0 -- bash -c "env"
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k exec -it temo-web-0 -- bash
+
+[15:25] Krastan Petrov
+
+curl
+
+curl: try 'curl --help' or 'curl --manual' for more information
+
+ 
+
+apt install curl
+
+ 
+
+apt not found
+
+[15:25] Krastan Petrov
+
+ama si ima curl sa she probvam get request
+>>>>>>> Dev

@@ -11,7 +11,6 @@
     using System.Linq;
     using System.Xml.Serialization;
     using System.Xml.XPath;
-    using Light.Easy.Core.Storage.Azure.Domain;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Messaging.Abstractions;
@@ -865,7 +864,12 @@
             CsProcess process,
             ConfirmSummaryRequestModel confirm = null)
         {
-            if (process.IsCrossSelling)
+            //v.g. this long if was added -> case was -> otelo login, crosseling vf , otelo is never part of CS so the case will never be MultiKundennummern
+            if (process.IsCrossSelling &&
+                kommunikationsAuftrag.MasterData != null
+                 && kommunikationsAuftrag.MasterData.DispatchInfo != null
+                    && kommunikationsAuftrag.MasterData.DispatchInfo.Receiver != null
+                    && kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern != null)
             {
                 List<DispatchInfoTypeReceiverMultiKundennummernKundennummer> all =
                     new List<DispatchInfoTypeReceiverMultiKundennummernKundennummer>(kommunikationsAuftrag.MasterData.DispatchInfo.Receiver.MultiKundennummern.Kundennummer);

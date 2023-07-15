@@ -1,5 +1,7 @@
 ﻿namespace Light.Easy.Domain.Security
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
@@ -8,9 +10,6 @@
     using Light.Easy.Domain.Shared.Utils;
     using Microsoft.AspNetCore.Http;
     using Newtonsoft.Json;
-    using Serilog;
-    using System;
-    using System.Collections.Generic;
 
     public enum EOperationResponse
     {

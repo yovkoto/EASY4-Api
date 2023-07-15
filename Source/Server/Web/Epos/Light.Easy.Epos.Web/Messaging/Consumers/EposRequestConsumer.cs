@@ -1,21 +1,21 @@
 ﻿namespace Light.Easy.Epos.Web.Messaging.Consumers
 {
-    using Light.Easy.Epos.BusinessLogic.Abstractions;
-    using Light.Easy.Epos.Domain.Messaging;
-    using MassTransit;
+    using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Threading.Tasks;
     using System.Xml.Linq;
     using Domain.Xml.Extensions;
-    using System.Collections.Generic;
-    using Light.Easy.Domain.Abstractions;
-    using Microsoft.Extensions.Logging;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using System;
-    using Medallion.Threading.Redis;
-    using StackExchange.Redis.Extensions.Core.Abstractions;
-    using MassTransit.ConsumeConfigurators;
     using GreenPipes;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Epos.BusinessLogic.Abstractions;
+    using Light.Easy.Epos.Domain.Messaging;
+    using MassTransit;
+    using MassTransit.ConsumeConfigurators;
+    using Medallion.Threading.Redis;
+    using Microsoft.Extensions.Logging;
+    using StackExchange.Redis.Extensions.Core.Abstractions;
 
     public class EposOutputMessageConsumerDefinition : MassTransit.Definition.ConsumerDefinition<EposRequestConsumer>
     {

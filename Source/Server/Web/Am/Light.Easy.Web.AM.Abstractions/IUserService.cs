@@ -1,19 +1,20 @@
 ﻿namespace Light.Easy.Web.AM.Abstractions
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Security.Principal;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
-    using System;
-    using System.Collections.Generic;
-    using System.Security.Principal;
-    using System.Threading.Tasks;
 
     public interface IUserService : IReadWriteService<UserDTO>
     {
@@ -64,5 +65,6 @@
         Task<IEnumerable<RoleDTO>> GetUsersSelectableRoles(UserDTO user);
         Task<UserDTO> ApplyProperties(PropertyMapperModel model);
         Task<Guid> GetIdByUsername(string username);
+        Task<LinqFilterResponse> LinqFilter(IPrincipal principal, UserFilterCriteria model);
     }
 }

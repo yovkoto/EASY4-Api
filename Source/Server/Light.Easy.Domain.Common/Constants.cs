@@ -4,11 +4,6 @@
 
     public static class Constants
     {
-        public static class Mvc
-        {
-            public static readonly string Model = "model";
-        }
-
         public static class SalutationDe
         {
             public static string Mr = "Herr";
@@ -283,6 +278,11 @@
                 public static string EntityNotFound = "10x0000003-404";
             }
 
+        }
+
+        public static class Mvc
+        {
+            public const string Model = "model";
         }
 
         public static class Properties

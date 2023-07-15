@@ -1,15 +1,12 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common.Context;
     using Light.Easy.Gateway.Domain.Support.Messages;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Threading.Tasks;
 
     [ApiController]
     [Route("[controller]")]
@@ -44,6 +41,21 @@
             {
                 return data;
             }
+        }
+
+        [HttpGet("brandsCache")]
+        public async Task<GetBrandsCacheResponse> GetBrandsCache()
+        {
+            //read api_brands.json from Redis first
+            //use it in the request
+            var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
+            using var req = client.Create(new GetBrandsCacheRequest
+            {
+            });
+
+            var response = await req.GetResponse<GetBrandsCacheResponse>();
+            await this.cache.SetObjectAsync(this.key, response.Message);
+            return response.Message;
         }
     }
 }

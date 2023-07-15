@@ -1,13 +1,11 @@
-﻿using Light.Easy.Domain.Data.DTO;
+﻿using System.Collections.Generic;
+using System.Security.Principal;
+using System.Threading.Tasks;
+using Light.Easy.Domain.Data.DTO;
 using Light.Easy.Domain.DataAccess.Abstractions;
+using Light.Easy.Domain.Shared.Models.Filter;
 using Light.Easy.Web.Am.Domain;
 using Light.Easy.Web.Am.Domain.Filter;
-using Light.Easy.Web.Am.Domain.Models;
-using System;
-using System.Collections.Generic;
-using System.Security.Principal;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Light.Easy.Web.Am.Abstractions
 {
@@ -22,5 +20,7 @@ namespace Light.Easy.Web.Am.Abstractions
         Task<AccountQueryResponse> Query(IPrincipal principal, AccountQueryCriteria model);
 
         Task<IEnumerable<AccountFitStructure>> GetStructure(string id);
+
+        Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model);
     }
 }

@@ -1,44 +1,57 @@
 ﻿namespace Light.Easy.Web.Am.Api.Controllers
 {
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+    using Light.Easy.Cache.BusinessLogic;
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
-    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.Domain.DTO;
+    using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.Am.Domain.Filter;
     using Light.Easy.Web.Am.Domain.Models;
-    using Light.Easy.Web.AM.Abstractions;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Collections.Generic;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
     public class AccountController : EasyBaseController
     {
         private readonly ILogger<AccountController> logger;
-
         private readonly IAccountService accountService;
         private readonly IUserService userService;
+        private readonly IDealerCache _dealerCache;
 
         public AccountController(
             ILogger<AccountController> logger,
             IAccountService accountService,
-            IUserService userService) : base()
+            IUserService userService,
+            IDealerCache dealerCache) : base()
         {
             this.logger = logger;
             this.accountService = accountService;
             this.userService = userService;
+            _dealerCache = dealerCache;
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> CheckRms(string id)
+        {
+            return await EasyWrapper<AccountRmsResponse>.RunAutoAsync<AccountRmsResponse, object>(async () =>
+            {
+                return await this.accountService.CheckRms(id);
+            },
+            null, null);
         }
 
         [HttpGet("~/[controller]/{void}")]
@@ -56,6 +69,8 @@
                 {
                     a.Parents = await this.accountService.GetParents(@void);
                 }
+
+                a.VAccountBooking = await this.accountService.GetAccountBookInfo(@void);
 
                 return a;
             },
@@ -88,10 +103,7 @@
                 if (@void != easyUser.VoId && easyUser.InAnyRole(new string[] { Roles.UserManager, Roles.ShopManager }))
                     throw new EasyException(ErrorCodes.Security.VoidAccessError);
 
-                return new EasyList<UserDTO>
-                {
-                    Data = await this.userService.GetByVoid(@void)
-                };
+                return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
             null, null);
         }
@@ -105,7 +117,7 @@
                 {
                     throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
                 }
-               return await this.accountService.Add(model);
+                return await this.accountService.Add(model);
             },
             null, null);
         }
@@ -113,6 +125,8 @@
         [HttpPut]
         public async Task<IActionResult> Update([FromBody] AccountDTO model)
         {
+            model.Properties.ChangedByUsername = this.User.Identity.Name;
+
             await this.accountService.Update(model);
             return Ok();
         }
@@ -163,6 +177,17 @@
             null, null);
         }
 
+        [HttpPost("~/[controller]/v2/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> FilterV2(AccountFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            {
+                return await this.accountService.LinqFilter(this.User, model);
+            },
+            null, null);
+        }
+
         public async Task<IActionResult> Query(AccountQueryCriteria model)
         {
             return await EasyWrapper<object>.RunAutoAsync<object, object>(async () =>
@@ -170,8 +195,8 @@
                 model = new AccountQueryCriteria()
                 {
                     Paging = new Pagination() { Start = 0, PageSize = int.MaxValue },
-                    Query = new List<Query>() {
-                        new Query()
+                    Query = new List<Easy.Domain.Shared.Models.Query>() {
+                        new Easy.Domain.Shared.Models.Query()
                         {
                             Field = "TanAuthExCustomer", Operator = Easy.Domain.Common.Enums.EQueryOperator.equal, Value = Defaults.TrueInt
                         }
@@ -229,6 +254,9 @@
             {
                 if (model.Id == null)
                     model.Id = @void;
+
+                model.ChangedByUsername = this.User.Identity.Name;
+
                 return await this.accountService.PatchProperties(@void, model);
             },
             null, null);
@@ -277,10 +305,8 @@
         }
 
         [HttpGet]
-        [AllowAnonymous]
-        public async Task<IActionResult> Test(string id)
-        {
-            return Ok(await this.accountService.GetStructure(id));
-        }
+        [Authorize(Roles = Roles.PortalAdministrator)]
+        [Route("~/[controller]/get/dealers")]
+        public async Task<IEnumerable<Dealer>> GetAllDealers() => await this.accountService.GetAllDealers();
     }
 }

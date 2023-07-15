@@ -1,10 +1,10 @@
 ﻿namespace Light.Easy.Tivano.Domain.Response
 {
+    using System;
+    using System.Collections.Generic;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Error;
-    using System;
-    using System.Collections.Generic;
 
     public class AvailabilityProductsResponse : TivanoBaseResponse, IApiResponse<AvailabilityResponseRaw>, IApiAfterApply
     {

@@ -1,9 +1,22 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Globalization;
+    using System.IO;
+    using System.Linq;
+    using System.Reflection;
+    using System.Text;
+    using System.Threading.Tasks;
+    using System.Xml;
+    using System.Xml.Serialization;
+    using Light.Easy.ContractSummary.Domain;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
+    using Light.Easy.Domain.Common.Extensions;
     using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Common.Utils;
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
@@ -18,25 +31,11 @@
     using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.Settings;
     using LigReference;
+    using MassTransit;
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Options;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Reflection;
-    using System.Text;
-    using System.Threading.Tasks;
-    using System.Xml;
-    using System.Xml.Serialization;
-    using Light.Easy.Domain.Common.Extensions;
-    using Light.Easy.Domain.Common.Utils;
     using static Light.Easy.Domain.Common.Constants;
-    using System.Globalization;
-    using MassTransit;
-    using Light.Easy.ContractSummary.Domain;
-    using Light.Easy.Domain.Shared.Models;
 
     internal class ContractSummaryService : IContractSummaryService
     {
@@ -675,8 +674,16 @@
                 }
 
                 var article = order.Articles.First();
+                var hwKey = "";
 
-                await csHardware.ApplyPcat(indexProduct, csOrder, "S00" + article.Id, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
+                for (int i = 0; i < 8 - article.Id.Length; i++)
+                {
+                    hwKey += "0";
+                }
+
+                hwKey += article.Id;
+
+                await csHardware.ApplyPcat(indexProduct, csOrder, "S" + hwKey, this.pcatService, csProduct.MinimumRuntime.Runtime, null, false, null);
 
                 csHardware.PriceInfo.Type = EPriceType.OneTime;
                 csHardware.PriceInfo.OneTimeTotalIncTax = (decimal.Parse(article.NetoPrice) * (decimal)1.19) / 100;

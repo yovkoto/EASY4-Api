@@ -1,7 +1,5 @@
 namespace WebTester
 {
-    using Light.Easy.Domain.Infrastructure;
-    using MassTransit;
     using Microsoft.AspNetCore.Builder;
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;

@@ -1,22 +1,23 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Configuration;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.EPM.DataAccess.Abstractions;
+    using Light.Easy.Web.EPM.BusinessLogic;
+    using Microsoft.AspNetCore.Authorization;
+    using Microsoft.AspNetCore.Http;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using Light.Easy.Web.EPM.BusinessLogic;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Data;
-    using Microsoft.AspNetCore.Http;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Configuration;
-    using Microsoft.AspNetCore.Authorization;
 
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -38,9 +39,14 @@
         }
 
         [HttpGet("list")]
-        public ActionResult<IEnumerable<BrandDTO>> List()
+        public async Task<ActionResult<IEnumerable<BrandDTO>>> List()
         {
-            return this.Ok((this.brandService.Get()).To<BrandDTO>());
+            var brands = await this.brandService.Get();
+
+            return EasyWrapper<List<BrandDTO>>.RunInner<List<BrandDTO>>(() =>
+            {
+                return brands.Select(brand => brand.To<BrandDTO>()).ToList();
+            }, null);
         }
 
         [HttpGet]
@@ -67,6 +73,32 @@
             return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(async () =>
             {
                 var p = await this.productService.GetByKey(productId);
+
+                if (p == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"product {productId} not found");
+                }
+
+                if (p.Brand.Key != brand)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.BadRequest,
+                        Constants.ErrorCodes.Database.DataMissmatch,
+                        $"wrong brand");
+                }
+
+                return MappingProfile.MapperInstance.Map<ProductDTO>(p);
+            },
+            null, null);
+        }
+
+        [HttpGet("{brand}/getProductById/{productId}")]
+        public async Task<IActionResult> GetProductById(string brand, int productId)
+        {
+            return await EasyWrapper<ProductDTO>.RunAutoAsync<ProductDTO, object>(async () =>
+            {
+                var p = await this.productService.GetById(productId);
 
                 if (p == null)
                 {
@@ -121,6 +153,7 @@
             var p = await this.brandService.Export();
 
            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
+            // to do v.g. save to redis so later it can be used for startApp brand prep
 
             return Ok(p);
         }

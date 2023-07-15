@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Dsl.BusinessLogic.Abstractions
 {
-    using Light.Easy.Domain.Messaging.Responses;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Messaging.Responses;
 
     public interface IAvailabilityService
     {

@@ -1,13 +1,13 @@
 ﻿namespace Light.Easy.Booking.DataAccess.Abstractions
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Booking.Domain;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Models.DTO.Booking;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
 
     /// <summary>
     /// intrface to describe all booking processes

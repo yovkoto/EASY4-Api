@@ -1,17 +1,17 @@
 ﻿namespace Light.Easy.Web.Otelo.Domain.Request
 {
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Web.Otelo.Domain.Model.Booking;
-    using Light.Easy.Domain.Security;
+    using System;
     using System.Linq;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Web.Otelo.Domain.Model.Billing;
+    using Light.Easy.Domain.Security;
     using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Web.Otelo.Domain.Model.Billing;
+    using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using static Light.Easy.Domain.Common.Constants;
-    using System;
 
     public class OrderRequest : OteloBaseRequest
     {

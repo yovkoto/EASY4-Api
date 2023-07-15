@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Domain.Shared.Utils;
@@ -8,7 +9,6 @@
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System.Threading.Tasks;
 
     [Authorize]
     [Route("[controller]")]
@@ -53,10 +53,7 @@
             return await EasyWrapper<EasyList<AccessTokenDTO>>.RunAutoAsync<EasyList<AccessTokenDTO>, object>(async () =>
             {
                 var tokens = await this.accessTokenService.Get();
-                return new EasyList<AccessTokenDTO>
-                {
-                    Data = tokens,
-                };
+                return new EasyList<AccessTokenDTO>(tokens);
             },
             null, null);
         }
@@ -110,10 +107,7 @@
             return await EasyWrapper<EasyList<AccessIpDTO>>.RunAutoAsync<EasyList<AccessIpDTO>, object>(async () =>
             {
                 var tokens = await this.accessIpService.Get();
-                return new EasyList<AccessIpDTO>
-                {
-                    Data = tokens,
-                };
+                return new EasyList<AccessIpDTO>(tokens);
             },
             null, null);
         }

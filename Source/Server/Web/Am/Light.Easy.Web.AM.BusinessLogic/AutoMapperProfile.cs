@@ -1,21 +1,26 @@
 ﻿namespace Light.Easy.Web.EPM.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
     using AutoMapper;
+    using Light.Easy.Cache.Domain;
     using Light.Easy.Domain.Data.Base;
-    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Data.DTO.Vodafone;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.Am.Domain.DTO;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
 
     public class AutoMapperProfile : Profile
     {
         public AutoMapperProfile()
         {
+            this.CreateMap<Account, Dealer>()
+                .ForMember(des => des.AccountTypeId, opt => opt.MapFrom(src => src.AccountTypeId));
+            this.CreateMap<BaseEntity<string>, Dealer>().
+                ForMember(des => des.Id, opt => opt.MapFrom(src => src.Id));
+
             this.CreateMap<VodafoneController, ControllerDTO>();
             this.CreateMap<ControllerDTO, VodafoneController>();
 

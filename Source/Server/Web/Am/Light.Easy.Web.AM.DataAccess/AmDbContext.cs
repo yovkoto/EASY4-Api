@@ -1,12 +1,12 @@
 ﻿namespace Light.Easy.Web.Am.DataAccess
 {
+    using System;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.DataAccess;
     using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Microsoft.EntityFrameworkCore;
     using Microsoft.Extensions.Configuration;
-    using System;
 
     public class AmDbContext : SqlServerDbContext
     {
@@ -55,6 +55,8 @@
         public DbSet<AccountFilterType> AccountFilterType { get; set; }
 
         public DbSet<UserAccountFilter> UserAccountFilter { get; set; }
+
+        public DbSet<AccountStatusType> AccountStatusType { get; set; }
 
         public DbSet<AccountRegionType> AccountRegionType { get; set; }
 

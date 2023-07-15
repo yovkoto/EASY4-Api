@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Migrations.Executor
 {
+    using System.IO;
     using Light.Easy.Shop.DataAccess;
-    using Light.Easy.Web.Am.DataAccess;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
-    using System.IO;
 
     class ShopContextFactory : IDesignTimeDbContextFactory<ShopDbContext>
     {

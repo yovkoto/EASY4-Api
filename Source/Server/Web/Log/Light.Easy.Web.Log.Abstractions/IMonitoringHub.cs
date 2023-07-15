@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Web.Log.Abstractions
 {
-    using Light.Easy.Web.Log.Domain.Models;
     using System.Threading.Tasks;
+    using Light.Easy.Web.Log.Domain.Models;
 
     public interface IMonitoringHub
     {

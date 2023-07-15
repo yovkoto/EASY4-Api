@@ -1,7 +1,6 @@
 ﻿namespace Light.Easy.Booking.DataAccess.ModelsConfiguration
 {
     using Microsoft.EntityFrameworkCore;
-    using Light.Easy.Booking.Domain;
     using Microsoft.EntityFrameworkCore.Metadata.Builders;
     using Process = Domain.Process;
 

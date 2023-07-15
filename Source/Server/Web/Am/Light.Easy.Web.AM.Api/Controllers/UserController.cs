@@ -1,7 +1,9 @@
 ﻿namespace Light.Easy.Web.AM.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Utils;
@@ -10,21 +12,19 @@
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
+    using Light.Easy.Domain.Shared.Models.Filter;
     using Light.Easy.Domain.Shared.Utils;
+    using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
-    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Abstractions;
+    using Light.Easy.Web.Am.Domain.DTO;
     using Light.Easy.Web.AM.Domain.Filter;
     using Light.Easy.Web.AM.Domain.Models;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
-    using System;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
-    using static Light.Easy.Domain.Common.Constants;
     using Newtonsoft.Json;
-    using Light.Easy.Web.AM.BusinessLogic;
+    using static Light.Easy.Domain.Common.Constants;
 
     // Actions in this controller are ordered by their HTTP method
     [Route("[controller]/[action]")]
@@ -236,7 +236,18 @@
             {
                 return await this.userService.Filter(this.User, model);
             },
-            null, null);    
+            null, null);
+        }
+
+        [HttpPost("~/[controller]/v2/filter")]
+        [AuthorizeRoles(Roles.E3User, Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Bo, Roles.Positions.Hl)]
+        public async Task<IActionResult> FilterV2(UserFilterCriteria model)
+        {
+            return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(async () =>
+            {
+                return await this.userService.LinqFilter(this.User, model);
+            },
+            null, null);
         }
 
         [HttpGet("{id}")]
@@ -284,10 +295,7 @@
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(async () =>
             {
                 var users = await this.userService.GetTargets(sessionId, needle);
-                return new EasyList<UserDTO>
-                {
-                    Data = users
-                };
+                return new EasyList<UserDTO>(users);
             },
             null, null);
         }
@@ -343,9 +351,9 @@
             return await EasyWrapper<UserLoginDTO>.RunAutoAsync<UserLoginDTO, object>(async () =>
             {
                 model.Username = username;
-                this.logger.LogInformation($"Attempting to update passwrod for user: {model.Username}");
+                this.logger.LogInformation($"Attempting to update password for user: {model.Username}");
                 var u = await this.userService.PatchPassword(model);
-                this.logger.LogInformation($"Successfully update passwrod for  user: {model.Username}");
+                this.logger.LogInformation($"Successfully update password for  user: {model.Username}");
                 var uu = MappingProfile.MapperInstance.Map<UserLoginDTO>(u);
                 if (uu.TypeId == (int)EUserType.dealer)
                 {

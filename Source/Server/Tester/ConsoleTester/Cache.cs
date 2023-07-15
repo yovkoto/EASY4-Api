@@ -1,8 +1,8 @@
 ﻿namespace ConsoleTester
 {
+    using System.Threading.Tasks;
     using AutoMapper;
     using Light.Easy.Domain.Abstractions;
-    using System.Threading.Tasks;
 
     public class CacheTester : TesterBase
     {

@@ -1,35 +1,34 @@
 namespace Light.Easy.Web.Otelo.BusinessLogic
 {
     using System;
+    using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Messaging.Abstractions;
     using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Context;
     using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Models;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Store.Web;
+    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
     using Light.Easy.Web.Otelo.Domain.Model;
     using Light.Easy.Web.Otelo.Domain.Model.Booking;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
     using Light.Easy.Web.Otelo.Domain.Model.Customer;
+    using Light.Easy.Web.Otelo.Domain.Model.Legacy;
+    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
     using Light.Easy.Web.Otelo.Domain.Request;
     using Light.Easy.Web.Otelo.Domain.Response;
     using MassTransit;
-    using static Light.Easy.Domain.Common.Constants;
-    using System.Linq;
-    using Light.Easy.Domain.Common.Enums;
-    using Light.Easy.Core.Storage.Azure.Domain.Messaging;
-    using Light.Easy.Web.Otelo.BusinessLogic.Abstractions;
-    using Light.Easy.Web.Otelo.Domain.Model.Legacy;
     using Microsoft.Extensions.Logging;
-    using Light.Easy.Web.Otelo.Domain.Model.Mnp;
-    using Light.Easy.Domain.Common.Models;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class OteloBrandService : BaseService, IBrandContainerService
     {

@@ -1,5 +1,6 @@
 namespace Light.Easy.Web.EPM.Api
 {
+    using System.Reflection;
     using Light.Easy.Domain.Data.DTO.Base;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.Extensions;
@@ -12,7 +13,6 @@ namespace Light.Easy.Web.EPM.Api
     using Microsoft.AspNetCore.Hosting;
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
-    using System.Reflection;
 
     public class Startup : EasyStartupBase
     {
@@ -37,11 +37,14 @@ namespace Light.Easy.Web.EPM.Api
                 .AddScoped<IHardwareService, HardwareService>()
                 .AddScoped<IOptionService, OptionService>()
                 .AddScoped<IBrandService, BrandService>()
+                .AddScoped<IPropertyService, PropertyService>()
                 .AddScoped<IOsfRepository, OsfRepository>()
                 .AddScoped<IProductRepository, ProductRepository>()
                 .AddScoped<IHardwareRepository, HardwareRepository>()
                 .AddScoped<IOptionRepository, OptionRepository>()
-                .AddScoped<IBrandRepository, BrandRepository>();
+                .AddScoped<IBrandRepository, BrandRepository>()
+                .AddScoped<IPropertyRepository, PropertyRepository>()
+                .AddScoped<IProductPropertyRepository, ProductPropertyRepository>();
         }
     }
 }

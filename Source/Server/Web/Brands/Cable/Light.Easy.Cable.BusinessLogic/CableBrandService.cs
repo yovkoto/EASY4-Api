@@ -1,33 +1,31 @@
 ﻿namespace Light.Easy.Cable.BusinessLogic
 {
+    using System;
+    using System.Linq;
+    using System.Threading.Tasks;
+    using Light.Easy.Booking.DataAccess.Abstractions;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Cable.BusinessLogic.Abstractions;
-    using Light.Easy.Domain.Abstractions;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Domain.Common.Context;
-    using Light.Easy.Models.DTO.Booking;
-    using Light.Easy.Store.Web;
     using Light.Easy.Cable.Domain.Model;
     using Light.Easy.Cable.Domain.Request;
     using Light.Easy.Cable.Domain.Response;
-    using System.Threading.Tasks;
-    using System;
-    using Light.Easy.Domain.Common.Enums;
-    using MassTransit;
-    using Light.Easy.Domain.Messaging.Services;
-    using Newtonsoft.Json;
-    using Light.Easy.Booking.DataAccess.Abstractions;
-    using Light.Easy.Cable.BusinessLogic.Profiles;
-    using Microsoft.Extensions.Logging;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Messaging.Abstractions;
-    using MassTransit.MessageData;
-    using static Light.Easy.Domain.Common.Constants;
     using Light.Easy.Core.Storage.Azure.Domain.Messaging;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
-    using System.Linq;
+    using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Messaging.Abstractions;
+    using Light.Easy.Domain.Messaging.Services;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Models.DTO.Booking;
+    using Light.Easy.Store.Web;
+    using MassTransit;
+    using Microsoft.Extensions.Logging;
+    using Newtonsoft.Json;
+    using static Light.Easy.Domain.Common.Constants;
 
     public class CableBrandService : ICableService
     {

@@ -1,8 +1,8 @@
 namespace Light.Easy.Web.Otelo.Domain.Model.Store
 {
-    using Newtonsoft.Json;
     using System.Collections.Generic;
     using Light.Easy.Domain.Common.Enums;
+    using Newtonsoft.Json;
 
     public class Product
     {

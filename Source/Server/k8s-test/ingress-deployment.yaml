@@ -81,10 +81,13 @@ spec:
           set $allowed "true";
         }
 
+        if ($host = easy4-ms.tradelight.net) {
+          set $allowed "true";
+        }
+
         if ($host = base.tradelight.net) {
           set $allowed "true";
         }
-        
         
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;
@@ -95,13 +98,27 @@ spec:
         if ($remote_addr = 83.169.48.67) { # Int proxy
           set $allowed_ip 1;
         }
-        if ($remote_addr = 94.236.138.175) { # Vladi Home
+        if ($remote_addr = 45.60.74.64) { # WAF
+          set $allowed_ip 1;
+        }
+
+        if ($remote_addr = 149.172.211.64) { # Zohreh Malekiyan
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 10.212.134.40) { # Zohreh Malekiyan - Empulse VPN
+          set $allowed_ip 1;
+        }
+        
+        if ($remote_addr = 94.236.215.207) { # Vladi Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 77.85.184.195) { # Angel Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.90.78.7) { # Kyci Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 37.201.152.83) { # Tilman Home
+        if ($remote_addr = 37.201.154.124) { # Tilman Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 87.79.209.211) { # Maximilian Home
@@ -110,13 +127,16 @@ spec:
         if ($remote_addr = 37.201.154.248) { # Asma Home
           set $allowed_ip 1;
         }
-        if ($remote_addr = 89.1.217.3) { # Fredrik Home
+        if ($remote_addr = 89.1.219.9) { # Fredrik Home
           set $allowed_ip 1;
         }
-        if ($remote_addr ~* "^95\.223\.") { # Aymen Home*
+        if ($remote_addr = 109.43.243.31) { # Aymen Home*
           set $allowed_ip 1;
         }
-        if ($remote_addr = 78.34.224.71) { # StefanP Home
+        if ($remote_addr = 95.222.116.43) { # Nils Home
+          set $allowed_ip 1;
+        }
+        if ($remote_addr = 84.44.188.52) { # StefanP Home
           set $allowed_ip 1;
         }
         if ($remote_addr = 78.154.13.51) { # Office Bulgaria Skobelev
@@ -145,8 +165,11 @@ spec:
         if ($allowed != "true") {
           return 403;
         }
-      nginx.ingress.kubernetes.io/rewrite-target: /
+      
+      nginx.ingress.kubernetes.io/rewrite-target: /$1
+      nginx.ingress.kubernetes.io/use-regex: "true"
       kubernetes.io/ingress.class: "nginx"
+      
     name: load
   spec:
     rules:
@@ -154,18 +177,91 @@ spec:
       # - host: grafana.tradelight.net
       #   http:
       #     paths:
-      #     - path: /
+      #     - path: /(.*)
       #       pathType: Prefix
       #       backend:
       #         service:
       #           name: prometheus-grafana
       #           port: 
       #             number: 80
-                  
+      - host: easy4-ms.tradelight.net
+        http:
+         paths:
+         - path: "/kibana/(.*)"
+           pathType: Prefix
+           backend:
+             service:
+               name: kibana-logging
+               port: 
+                 number: 5601
+         - path: "/osf/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-osf
+                port:
+                  name: web
+         - path: "/gate/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-gateway
+                port:
+                  name: web
+         - path: "/epos/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-epos
+                port:
+                  name: web
+         - path: "/epm/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-epm
+                port:
+                  name: web
+         - path: "/otelo/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-otelo
+                port:
+                  name: web
+         - path: "/cable/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-cable
+                port:
+                  name: web
+         - path: "/am/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-am
+                port:
+                  name: web
+         - path: "/io/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-io
+                port:
+                  name: web
+         - path: "/sign/(.*)"
+           pathType: Prefix
+           backend:
+              service:
+                name: easy4-digitalsigner
+                port:
+                  name: web
+      
       - host: kibana.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -176,7 +272,7 @@ spec:
       - host: easy4-sso.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -187,7 +283,7 @@ spec:
       - host: osf.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -198,7 +294,7 @@ spec:
       - host: easy4-gate.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -209,7 +305,7 @@ spec:
       - host: easy4-epos.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -220,7 +316,7 @@ spec:
       - host: easy4-epm.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -231,7 +327,7 @@ spec:
       - host: easy4-otelo.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -242,7 +338,7 @@ spec:
       # - host: easy4-tivano.tradelight.net
       #   http:
       #     paths:
-      #     - path: /
+      #     - path: /(.*)
       #       pathType: Prefix
       #       backend:
       #         service:
@@ -253,7 +349,7 @@ spec:
       - host: easy4-cable.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -264,7 +360,7 @@ spec:
       - host: base.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -275,7 +371,7 @@ spec:
       - host: easy4-ui.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -286,7 +382,7 @@ spec:
       - host: easy4-am.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -297,7 +393,7 @@ spec:
       - host: easy4-io.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -308,7 +404,7 @@ spec:
       - host: easy4-sign.tradelight.net
         http:
           paths:
-          - path: /
+          - path: /(.*)
             pathType: Prefix
             backend:
               service:
@@ -319,7 +415,7 @@ spec:
       # - host: easy4-maps.tradelight.net
       #   http:
       #     paths:
-      #     - path: /
+      #     - path: /(.*)
       #       pathType: Prefix
       #       backend:
       #         service:
@@ -331,6 +427,7 @@ spec:
     tls:
         - hosts:
             # - grafana.tradelight.net
+            - easy4-ms.tradelight.net
             - kibana.tradelight.net
             - easy4-sso.tradelight.net
             - osf.tradelight.net

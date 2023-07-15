@@ -1,10 +1,7 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic.Models
 {
-    using Light.Easy.Brand.Abstractions;
-    using Light.Easy.Brand.BusinessLogic;
-    using System;
     using System.Collections.Generic;
-    using System.Text;
+    using Light.Easy.Brand.BusinessLogic;
 
     public class EVAGetOteloSubscriptionsRequest : ApiRequest
     {

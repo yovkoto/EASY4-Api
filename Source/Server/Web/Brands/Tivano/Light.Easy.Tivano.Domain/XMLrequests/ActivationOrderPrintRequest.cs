@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Tivano.Domain.XMLrequests
 {
-    using Light.Easy.Domain.Common;
-    using Light.Easy.Domain.Security;
-    using Light.Easy.Models.DTO.Booking;
     using System;
     using System.Collections.Generic;
     using System.Xml.Serialization;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Models.DTO.Booking;
 
     [Serializable()]
     [XmlRoot(ElementName = "order")]

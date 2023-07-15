@@ -1,7 +1,7 @@
 ﻿namespace Light.Easy.Domain.Shared.Messaging.Messages
 {
-    using Light.Easy.Domain.Shared.Models;
     using System;
+    using Light.Easy.Domain.Shared.Models;
 
     public interface IValidateAddressResponse
     {

@@ -1,10 +1,9 @@
 ﻿namespace Light.Easy.Migrations.Executor
 {
-    using Light.Easy.Web.EPM.DataAccess;
+    using System.IO;
     using Light.Easy.Web.IO.DataAccess;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
-    using System.IO;
 
     class IoContextFactory : IDesignTimeDbContextFactory<IoDbContext>
     {

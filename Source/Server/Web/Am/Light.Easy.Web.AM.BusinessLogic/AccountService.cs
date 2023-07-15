@@ -1,21 +1,22 @@
 ﻿namespace Light.Easy.Web.Am.BusinessLogic
 {
-    using Light.Easy.Domain.Common.Utils;
-    using Light.Easy.Domain.Data.DTO;
-    using Light.Easy.Domain.Services.Mapping;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Web.Am.Abstractions;
-    using Light.Easy.Web.Am.DataAccess;
-    using Light.Easy.Web.Am.Domain;
-    using Light.Easy.Web.Am.Domain.DTO;
-    using Light.Easy.Web.Am.Domain.Filter;
-    using Light.Easy.Web.Am.Domain.Models;
-    using Microsoft.EntityFrameworkCore;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Security.Principal;
     using System.Threading.Tasks;
+    using Light.Easy.Cache.Domain;
+    using Light.Easy.Domain.Common.Utils;
+    using Light.Easy.Domain.Data.DTO;
+    using Light.Easy.Domain.Services.Mapping;
+    using Light.Easy.Domain.Shared.Error;
+    using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Web.Am.Abstractions;
+    using Light.Easy.Web.Am.DataAccess;
+    using Light.Easy.Web.Am.Domain;
+    using Light.Easy.Web.Am.Domain.Filter;
+    using Light.Easy.Web.Am.Domain.Models;
+    using Microsoft.EntityFrameworkCore;
     using static Light.Easy.Domain.Common.Constants;
 
     public class AccountService : IAccountService
@@ -276,6 +277,12 @@
 
         public List<AccountRegionType> GetAccountRegionTypes() => this.dbContext.AccountRegionType.ToList();
 
+        public async Task<VAccountBooking> GetAccountBookInfo(string voId)
+        {
+            var result = await this.dbContext.VAccountBooking.Where(x => x.Id == voId).FirstOrDefaultAsync();
+            return result;
+        }
+
         /// <summary>
         /// will append the important data filed to the result of the fast procedure
         /// </summary>
@@ -367,6 +374,18 @@
             return await this.mainRepository
                 .Query()
                 .AnyAsync(a => a.Id == accountId && a.ControllerId == controllerId);
+        }
+
+        public async Task<LinqFilterResponse> LinqFilter(IPrincipal principal, AccountFilterCriteria model)
+        {
+            return await this.mainRepository.LinqFilter(principal, model);
+        }
+
+        public async Task<IEnumerable<Dealer>> GetAllDealers()
+        {
+            IEnumerable<Account> accounts = await this.mainRepository.Get();
+            IEnumerable<Dealer> dealers = MappingProfile.MapperInstance.Map<IEnumerable<Account>, IEnumerable<Dealer>>(accounts);
+            return dealers;
         }
     }
 }

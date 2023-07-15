@@ -1,23 +1,23 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using System;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Web.Otelo.BusinessLogic;
     using Light.Easy.Web.Otelo.Domain.Model;
-    using Light.Easy.Web.Otelo.Domain.Model.Customer;
-    using Microsoft.AspNetCore.Mvc;
-    using System;
-    using System.Threading.Tasks;
-    using Microsoft.Extensions.Logging;
     using Light.Easy.Web.Otelo.Domain.Model.Consent;
-    using Light.Easy.Domain.Shared.Error;
-    using static Light.Easy.Domain.Common.Constants;
+    using Light.Easy.Web.Otelo.Domain.Model.Customer;
     using Microsoft.AspNetCore.Authorization;
-    using Light.Easy.Domain.Common;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.Extensions.Logging;
+    using static Light.Easy.Domain.Common.Constants;
 
     [Authorize(Policy = Policies.Authenticated)]
     public class PortfolioController : EasyBaseController

@@ -1,9 +1,9 @@
 ﻿namespace Light.Easy.Migrations.Executor
 {
+    using System.IO;
     using Light.Easy.Osf.DataAccess;
     using Microsoft.EntityFrameworkCore.Design;
     using Microsoft.Extensions.Configuration;
-    using System.IO;
 
     class OsfContextFactory : IDesignTimeDbContextFactory<OsfDbContext>
     {

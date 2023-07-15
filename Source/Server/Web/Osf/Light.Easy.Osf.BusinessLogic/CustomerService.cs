@@ -1,21 +1,29 @@
-﻿using Light.Easy.Domain.Common.Utils;
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Light.Easy.Domain.Common.Utils;
 using Light.Easy.Domain.Security;
 using Light.Easy.Domain.Shared.Error;
+using Light.Easy.Domain.Shared.Utils;
 using Light.Easy.Models.DTO.Booking;
 using Light.Easy.Osf.BusinessLogic.Abstractions;
 using Light.Easy.Osf.Domain.Common.Interfaces;
 using Light.Easy.Osf.Domain.Customer;
 using Light.Easy.Osf.Domain.CustomerSearchModels;
+using Light.Easy.Osf.Domain.getNBAModels;
 using Light.Easy.Osf.Domain.InstalledBaseModels;
 using Light.Easy.Osf.Domain.Settings;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
+using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
 
 namespace Light.Easy.Osf.BusinessLogic
 {
@@ -54,6 +62,9 @@ namespace Light.Easy.Osf.BusinessLogic
                     throw new EasyException(ErrorCodes.Container.Osf.OsfCustomerSearchNotFound);
 
                 await this.LoadProducts(brand, res);
+
+                //keep for tillmann
+                //await this.LoadTariffTips(brand, res);
             }
 
             return res;
@@ -171,6 +182,54 @@ namespace Light.Easy.Osf.BusinessLogic
                 }
 
                 throw e;
+            }
+            catch (Exception e)
+            {
+                throw e;
+            }
+        }
+
+        public async Task<object> LoadTariffTips(string brand, CustomerResultModel model)
+        {
+            string endPoint = "";
+
+            GetNBARequestModel modelNBA = new GetNBARequestModel()
+            {
+                Accounts = new NBAAccount[]
+                    {
+                    new NBAAccount
+                    {
+                        AccountID = "115531536",
+                        SI = "MobileBAN"
+                    }
+                },
+                VOID = "12345678",
+                SCClassification = "SK",
+                ContainerName = "ACC_PI10_SP2_OSF",
+                Channel = "OSF",
+                Direction = "Inbound"
+            };
+
+            var serializerSettings = new JsonSerializerSettings
+            {
+                ContractResolver = new DefaultContractResolver
+                {
+                    NamingStrategy = new PreserveCaseNamingStrategy()
+                }
+            };
+
+            try
+            {
+
+                var respNBA = await this.httpHelperService.MakeRequest<Stream>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+
+                if (respNBA.Ok)
+                {
+                    return respNBA;
+                }
+
+                return respNBA;
+
             }
             catch (Exception e)
             {

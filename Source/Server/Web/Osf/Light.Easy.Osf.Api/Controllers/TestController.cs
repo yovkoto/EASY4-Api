@@ -1,40 +1,45 @@
 namespace Light.Easy.Osf.Api.Controllers
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net.Http;
+    using System.Reflection;
+    using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Mvc;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Osf.Domain.SessionModels;
-    using Microsoft.AspNetCore.Mvc;
-    using Newtonsoft.Json;
-    using System.Collections.Generic;
-    using System.Net.Http;
-    using System.Threading.Tasks;
-    using System.Linq;
-    using System;
-    using System.IO;
-    using Newtonsoft.Json.Linq;
-    using Light.Easy.Osf.Domain.Settings;
-    using Light.Easy.Osf.Domain.CustomerSearchModels;
-    using System.Reflection;
-    using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.BundleModels;
+    using Light.Easy.Osf.Domain.CustomerSearchModels;
+    using Light.Easy.Osf.Domain.InstalledBaseModels;
     using Light.Easy.Osf.Domain.PcatEx;
+    using Light.Easy.Osf.Domain.SessionModels;
+    using Light.Easy.Osf.Domain.Settings;
+    using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Configuration;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
 
     [Route("[controller]")]
     public class TestController : EasyBaseController
     {
         private readonly ISessionService sessionService;
         private readonly IConfiguration configuration;
+
+        private readonly IOsfCustomerService customerService;
+
         private Dictionary<Environments, RemoteAuth> auth = new Dictionary<Environments, RemoteAuth>();
 
         private Dictionary<Tuple<Environments, EndPoints>, RemoteApi> api = new Dictionary<Tuple<Environments, EndPoints>, RemoteApi>();
 
-        public TestController(ISessionService sessionService, IConfiguration configuration)
+        public TestController(ISessionService sessionService, IConfiguration configuration, IOsfCustomerService customerService)
         {
+            this.customerService = customerService;
             this.sessionService = sessionService;
             this.configuration = configuration;
+            
 
             var fName = "Ntest.json";
             var path = System.IO.Path.Combine(Environment.CurrentDirectory, $"./Data/{fName}");
@@ -358,6 +363,14 @@ namespace Light.Easy.Osf.Api.Controllers
         //    var debugView = root.GetDebugView();
         //    return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
         //}
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
+        {
+
+            return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel()));
+
+        }
 
         private ResponseCacheModel GetToken(RemoteAuth env)
         {

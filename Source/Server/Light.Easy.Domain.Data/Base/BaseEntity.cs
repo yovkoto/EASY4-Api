@@ -1,11 +1,11 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
-    using System;
-    using System.ComponentModel.DataAnnotations.Schema;
 
     public class EntityShemas
     {
@@ -15,7 +15,6 @@
     public class BaseEntity<T> : IDirty
     {
         [JsonProperty("id")]
-        //[Column(Order = 0)]
         public T Id { get; set; }
 
         [NotMapped]
@@ -26,7 +25,7 @@
         {
             get
             {
-                if(typeof(Int32) == typeof(T))
+                if (typeof(int) == typeof(T))
                 {
                     return this.Id.ToString() == "0";
                 }
@@ -167,5 +166,10 @@
         public DateTime? Changed { get; set; } = DateTime.Now;
 
         public DateTime Created { get; set; }
+    }
+
+    public class BaseEntityAddressChangedByCreated<T> : BaseEntityAddressChangedCreated<T>
+    {
+        public string ChangedBy { get; set; }
     }
 }

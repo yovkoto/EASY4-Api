@@ -1,8 +1,15 @@
 ﻿namespace Light.Easy.Cron.BusinessLogic
 {
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Net;
+    using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.Domain.Model;
+    using Light.Easy.Cache.BusinessLogic;
     using Light.Easy.Cron.BusinessLogic.Abstractions;
     using Light.Easy.Cron.BusinessLogic.Models;
     using Light.Easy.Domain.Common;
@@ -10,24 +17,15 @@
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Shared.Models;
-    using Light.Easy.Osf.BusinessLogic.Abstractions;
-    using Light.Easy.Web.Am.Abstractions;
     using Light.Easy.Web.Otelo.BusinessLogic;
-    using Light.Easy.Web.Otelo.Domain.Model;
     using MassTransit;
     using Newtonsoft.Json;
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
     using static Light.Easy.Domain.Common.Constants;
 
     public class CronService : BaseService, ICronService
     {
         private readonly IBrandApiService brandApiService;
+        private readonly IDealerCache _dealerCache;
         private DataRaw evaData;
         private DateTime executionDate;
         private Guid processId;
@@ -36,11 +34,12 @@
 
         public CronService(
             IBrandApiService brandApiService,
-            IBus bus
-            )
+            IBus bus,
+            IDealerCache dealerCache)
         {
             this.brandApiService = brandApiService;
             this.bus = bus;
+            _dealerCache = dealerCache;
         }
 
 
@@ -109,7 +108,7 @@
 
             DateTime yesterday = DateTime.Today.AddDays(-1);
             var urlOneDayBefore = urlEVA.Url.Replace("@date", yesterday.ToString("yyyy-MM-dd"));
-    
+
             HttpWebRequest objRequest = (HttpWebRequest)WebRequest.Create(urlOneDayBefore);
             objRequest.Method = "GET";
             objRequest.Headers = new WebHeaderCollection();
@@ -180,41 +179,48 @@
                 if (easy3ProvisResponse.Data.Properties == null)
                 {
                     easy3ProvisResponse.Data.Properties = new AccountPropertiesDTO();
-                    easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
-                }
-
-                var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
-                string amURLAdd = baseURLAM.Url + "account/add";
-                easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
-                var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
-                if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
-                {
-                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
-
-                    UserDTO newUser = this.PrepareUser(item);
-                    string amUserAddEndpoint = baseURLAM.Url + "user/Add";
-                    var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
-
-                    if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
+                    if (String.IsNullOrEmpty(item.otelo))
                     {
-                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
+                        easy3ProvisResponse.Data.Properties.BookOtelo = false;
                     }
                     else
                     {
-                        steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
+                        easy3ProvisResponse.Data.Properties.BookOtelo = Convert.ToBoolean(item.otelo);
+                    }
+
+                    var baseURLAM = ContainerContext.Current.Configuration.Local.Interfaces.Where(x => x.Id == InterfaceKeys.AMBase).First();
+                    string amURLAdd = baseURLAM.Url + "account/add";
+                    easy3ProvisResponse.Data.Id = easy3ProvisResponse.Data.Void;
+                    var amResponse = this.brandApiService.Run<DealerFromProvisResponse, AccountDTO>(this.PrepareRequest(new AddAccountRequest(easy3ProvisResponse.Data, amURLAdd, token)));
+                    if (amResponse.Error == null && amResponse.Data != null && amResponse.Data.Id != null)
+                    {
+                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.ok;
+
+                        UserDTO newUser = this.PrepareUser(item);
+                        string amUserAddEndpoint = baseURLAM.Url + "user/Add";
+                        var respUserAdd = this.brandApiService.Run<SaveUserToAMresponse, UserDTO>(this.PrepareRequest(new SaveUserToAMrequest(newUser, amUserAddEndpoint, token)));
+
+                        if (respUserAdd.Error == null && respUserAdd.Data != null && respUserAdd.Data.Username != null)
+                        {
+                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.ok;
+                        }
+                        else
+                        {
+                            steps[DefaultsEVA.AddUser] = (int)EStepStatus.failed;
+                        }
+                    }
+                    else
+                    {
+                        steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
                     }
                 }
                 else
                 {
-                    steps[DefaultsEVA.AddAccount] = (int)EStepStatus.failed;
+                    steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
                 }
+                await Task.Delay(1000);
+                return;
             }
-            else
-            {
-                steps[DefaultsEVA.FetchEasy3Provis] = (int)EStepStatus.failed;
-            }
-            await Task.Delay(1000);
-            return;
         }
 
         private class LogData
@@ -366,5 +372,7 @@
 
             return newUser;
         }
+
+        public void ResetDealers() => _dealerCache.ResetDealersCache();
     }
 }

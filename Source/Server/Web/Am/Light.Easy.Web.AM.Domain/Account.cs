@@ -1,26 +1,22 @@
-﻿using Light.Easy.Domain.Data.Base;
-using Light.Easy.Domain.Shared.Interfaces;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Text;
+using Light.Easy.Domain.Common.Interfaces;
+using Light.Easy.Domain.Data.Base;
+using Light.Easy.Domain.Shared.Interfaces;
 
 namespace Light.Easy.Web.Am.Domain
 {
-    public class Account : BaseEntityAddressChangedCreated<string>, ILogHistory
+    public class Account : BaseEntityAddressChangedByCreated<string>, ILogHistory, IEntityAuto
     {
         public int Level { get; set; }
 
         public string ParentId { get; set; }
-
-        //public string Void { get; set; }
 
         public string Name { get; set; }
 
         public string Email { get; set; }
 
         public string Fon { get; set; }
-
-        //public int StatusId { get; set; }
 
         public string RmsId { get; set; }
 
@@ -43,6 +39,7 @@ namespace Light.Easy.Web.Am.Domain
         /// Both Sf fieldsa are used for the mapping to an AccountBookingPackage
         /// </summary>
         public string SfForm { get; set; }
+
         public string SfType { get; set; }
 
         public string KamName { get; set; }

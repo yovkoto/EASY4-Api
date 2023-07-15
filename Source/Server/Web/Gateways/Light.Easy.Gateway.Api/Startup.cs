@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api
 {
+    using System;
     using Light.Easy.Booking.BusinessLogic;
     using Light.Easy.Booking.DataAccess;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -7,11 +8,12 @@
     using Light.Easy.Brand.BusinessLogic;
     using Light.Easy.Bridge.Abstractions;
     using Light.Easy.Bridge.BusinessLogic;
-    using Light.Easy.Domain.Common.Utils.Mongo;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
     using Light.Easy.Domain.Web;
     using Light.Easy.Domain.Web.AuthPolicies;
     using Light.Easy.Domain.Web.Extensions;
+    using Light.Easy.Gateway.Api.Hubs;
     using Light.Easy.Gateway.Api.Messaging.Sagas;
     using Light.Easy.Shop.Abstractions;
     using Light.Easy.Shop.BusinessLogic;
@@ -22,7 +24,6 @@
     using Microsoft.Extensions.Configuration;
     using Microsoft.Extensions.DependencyInjection;
     using MongoDB.Bson.Serialization;
-    using System;
 
     public class Startup : EasyStartupBase
     {
@@ -34,6 +35,18 @@
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             this.ConfigureBase(app, env);
+
+            app.UseCors("AllowAllOrigins");
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapHub<MainHub>("/hubs/chat");
+            });
+
+            app.UseEndpoints(builder =>
+            {
+                builder.MapHub<DefConHub>("/hubs/defcon").RequireCors("CorsPolicy");
+            });
         }
 
         public void ConfigureServices(IServiceCollection services)
@@ -68,6 +81,20 @@
                 .AddScoped<Shop.Abstractions.IOrderRepository, Shop.DataAccess.OrderRepository>()
                 .AddSingleton<IAuthorizationHandler, SmsSenderAuthorizationHandler>()
                 .AddSingleton<IMongoService, MongoService>();
+
+            services.AddSignalR();
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAllOrigins",
+                    builder =>
+                    {
+                        builder.AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .SetIsOriginAllowed((host) => true)
+                        .AllowCredentials();
+                    });
+            });
 
             Console.WriteLine($"Sys token: {EasyPrincipal.GetToken(EasyPrincipal.GetSystem())}");
 

@@ -1,12 +1,13 @@
 ﻿namespace Light.Easy.Domain.Web.Utils.ConfigMap
 {
-    using Microsoft.Extensions.Primitives;
     using System;
     using System.Collections.Generic;
     using System.IO;
     using System.Security.Cryptography;
     using System.Threading;
+    using Microsoft.Extensions.Primitives;
     using Timer = System.Threading.Timer;
+
     public sealed class ConfigMapFileProviderChangeToken : IChangeToken, IDisposable
     {
         class CallbackRegistration : IDisposable
@@ -56,7 +57,7 @@
         object timerLock = new object();
 
         public ConfigMapFileProviderChangeToken(string rootPath, string filter, int detectChangeIntervalMs = 30_000)
-        {;
+        {
             registeredCallbacks = new List<CallbackRegistration>();
             this.rootPath = rootPath;
             this.filter = filter;
@@ -81,11 +82,11 @@
 
         private void CheckForChanges(object state)
         {
-            var fullPath = Path.Combine(rootPath, filter);
+            string fullPath = Path.Combine(rootPath, filter);
 
-            var newCheckSum = GetFileChecksum(fullPath);
+            string newCheckSum = GetFileChecksum(fullPath);
             var newHasChangesValue = false;
-            if (this.lastChecksum != null && this.lastChecksum != newCheckSum)
+            if (!string.IsNullOrEmpty(this.lastChecksum) && !string.IsNullOrEmpty(newCheckSum) && this.lastChecksum != newCheckSum)
             {
                 // changed
                 NotifyChanges();
@@ -114,12 +115,22 @@
 
         string GetFileChecksum(string filename)
         {
-            using (var md5 = MD5.Create())
+            try
             {
-                using (var stream = File.OpenRead(filename))
+                using (var md5 = MD5.Create())
                 {
-                    return BitConverter.ToString(md5.ComputeHash(stream));
+                    using (var stream = File.OpenRead(filename))
+                    {
+                        return BitConverter.ToString(md5.ComputeHash(stream));
+                    }
                 }
+            }
+            catch
+            {
+                // kp: for some reason we cannot read the appsettings.Ovverides.json so it has exception when opening file
+                // we ignore it as our application can continue to work else it will stop working
+                // we cannot write any log from here as we dont have access to the LogContext at the moment
+                return null;
             }
         }
 

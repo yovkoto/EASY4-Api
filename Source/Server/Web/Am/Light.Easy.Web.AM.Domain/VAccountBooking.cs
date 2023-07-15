@@ -1,12 +1,8 @@
 ﻿namespace Light.Easy.Web.Am.Domain
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Text;
-
     public class VAccountBooking
     {
-        public string Void { get; set; }
+        public string Id { get; set; }
 
         public bool BookVodafone { get; set; }
 

@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Web.Store.Controllers
 {
+    using System.Threading.Tasks;
     using AutoMapper;
     using DemoData;
     using Light.Easy.Booking.DataAccess.Abstractions;
@@ -10,7 +11,6 @@
     using Light.Easy.Domain.Web.Mvc;
     using MassTransit;
     using Microsoft.AspNetCore.Mvc;
-    using System.Threading.Tasks;
 
     public class BookingController : EasyBaseController
     {

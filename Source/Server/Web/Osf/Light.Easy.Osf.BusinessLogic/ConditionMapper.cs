@@ -1,17 +1,15 @@
 ﻿namespace Light.Easy.Osf.BusinessLogic
 {
-    using Light.Easy.Domain.Data;
     using System;
     using System.Collections.Generic;
-    using System.Text;
     using System.Linq;
-    using Light.Easy.Osf.Domain.Common;
-    using Light.Easy.Domain.Common;
     using Light.Easy.ContractSummary.Domain;
+    using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Data;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Osf.BusinessLogic.Abstractions;
     using static Light.Easy.Domain.Common.Constants;
-    using Light.Easy.Domain.Shared.Error;
-    using Light.Easy.Domain.Common.Extensions;
 
     public class ConditionMapper
     {

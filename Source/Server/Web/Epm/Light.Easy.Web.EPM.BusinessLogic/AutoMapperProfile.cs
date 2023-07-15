@@ -4,6 +4,7 @@
     using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Web.EPM.Domain;
+    using Light.Easy.Web.EPM.Domain.Filter;
 
     public class AutoMapperProfile : Profile
     {
@@ -15,8 +16,8 @@
 
             this.CreateMap<Product, ProductDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
-                //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-                //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
+            //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
+            //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
 
             this.CreateMap<Option, OptionDTO>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
@@ -33,8 +34,13 @@
 
 
             this.CreateMap<BrandDTO, Brand>();
+            this.CreateMap<PropertyDTO, ProductProperty>()
+                .ForMember(t => t.ProductId, x => x.MapFrom(d => d.ProductId))
+                .ForMember(t => t.PropertyId, x => x.MapFrom(d => d.PropertyId));
+
             this.CreateMap<ProductDTO, Product>()
-                .ForMember(t => t.ActivationFee, s => s.MapFrom(d => d.ActivationFee.Price));
+                .ForMember(t => t.ActivationFee, s => s.MapFrom(d => d.ActivationFee.Price))
+                .ForMember(x => x.Key, x => x.MapFrom(v => v.Key));
 
             this.CreateMap<OptionDTO, Option>();
             this.CreateMap<HardwareDTO, Hardware>();
@@ -44,8 +50,12 @@
 
             this.CreateMap<Product, ProductEPM>()
                 .ForMember(t => t.Id, s => s.MapFrom(d => d.Key));
-                //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
-                //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
+
+            this.CreateMap<Product, LinqProductFilterModel>()
+                .ForMember(t => t.Id, s => s.MapFrom(d => d.Key))
+                .ForMember(t => t.BrandName, s => s.MapFrom(d => d.Brand.Name));
+            //.ForMember(t => t.CategoryId, s => s.MapFrom(d => d.CategoryId))
+            //.ForPath(t => t.Config.Family, s => s.MapFrom(d => d.Family));
         }
     }
 }

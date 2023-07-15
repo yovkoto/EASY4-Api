@@ -1,17 +1,26 @@
 ﻿namespace Light.Easy.Domain.DataAccess
 {
-    using Light.Easy.Domain.Common.Utils.Mongo;
-    using Light.Easy.Domain.Shared.Interfaces;
-    using Microsoft.EntityFrameworkCore;
-    using Newtonsoft.Json;
     using System;
+    using System.Collections.Generic;
     using System.Linq;
-    using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Common.Interfaces;
+    using Light.Easy.Domain.Shared.Interfaces;
+    using Light.Easy.Domain.Shared.JsonResolvers;
+    using Light.Easy.Domain.Shared.Utils.Mongo;
+    using Microsoft.EntityFrameworkCore;
+    using Microsoft.EntityFrameworkCore.ChangeTracking;
+    using Newtonsoft.Json;
 
     public abstract class SqlServerDbContext : EntityFrameworkContext
     {
+        private IMongoService mongoService = new MongoService();
+        private JsonSerializerSettings jsonSettings = new JsonSerializerSettings
+        {
+            ContractResolver = new MongoLogResolver(),
+        };
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(this.ConnectionString, sqlOptions => sqlOptions
@@ -48,19 +57,57 @@
         private MongoLogEntityWrapper[] GetEntities()
         {
             return this.ChangeTracker.Entries()
-                    .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
-                    .Where(t => t.Entity is ILogHistory)
-                    .Select(t => new MongoLogEntityWrapper
+                                .Where(t => t.State == EntityState.Added || t.State == EntityState.Modified || t.State == EntityState.Deleted)
+                                .Where(t => (t.Entity is ILogHistory || t.Entity is ILogModifiedOnly))
+                                .Select(t => new MongoLogEntityWrapper
+                                {
+                                    EntityName = t.Entity.GetType().Name,
+                                    Entity = new MongoLogEntity()
+                                    {
+                                        Timestamp = DateTime.Now,
+                                        Key = (t.Entity as IEntity).GetKey(),
+                                        Username = ((t.Entity is IEntityChangedBy) ? (t.Entity as IEntityChangedBy).ChangedBy : null),
+                                        State = t.State.ToString(),
+                                            //EntityData = JsonConvert.SerializeObject(t.Entity)
+                                            EntityData = JsonConvert.SerializeObject(t.Entity is ILogModifiedOnly ? CloneEntityWithModifiedProperties(t.Entity, t.OriginalValues, t.CurrentValues) : t.Entity)
+                                    }
+                                })
+                                .ToArray();
+        }
+
+        private object CloneEntityWithModifiedProperties(object entityEntry, PropertyValues originalValues, PropertyValues currentValues)
+        {
+            var entityType = entityEntry.GetType();
+            var result = new Dictionary<string, dynamic>();
+            var properties = entityType.GetProperties();
+
+            foreach (var property in properties)
+            {
+                try
+                {
+                    var originalValue = originalValues[property.Name];
+                    var currentValue = currentValues[property.Name];
+
+                    if (!Equals(originalValue, currentValue))
                     {
-                        EntityName = t.Entity.GetType().Name,
-                        Entity = new MongoLogEntity() { State = t.State.ToString(), EntityData = JsonConvert.SerializeObject(t.Entity) },
-                    })
-                    .ToArray();
+                        result.Add(property.Name, currentValue);
+                    }
+                    if (property.Name == "Id" || property.Name == "ChangedByUsername") // so we can use it later for a search criteria
+                    {
+                        result.Add(property.Name, currentValue);
+                    }
+                }
+                catch (Exception)
+                {
+                    continue;
+                }
+            }
+
+            return result;
         }
 
         private async Task LogInfoToMongo(MongoLogEntityWrapper[] mongoEntities)
         {
-            IMongoService mongoService = new MongoService();
             await mongoService.Log(ConnectionStringMongoDb, mongoEntities);
         }
     }
