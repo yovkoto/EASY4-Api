@@ -88,6 +88,10 @@ spec:
         if ($host = base.tradelight.net) {
           set $allowed "true";
         }
+
+        if ($host = bo3.tradelight.net) {
+          set $allowed "true";
+        }
         
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;
