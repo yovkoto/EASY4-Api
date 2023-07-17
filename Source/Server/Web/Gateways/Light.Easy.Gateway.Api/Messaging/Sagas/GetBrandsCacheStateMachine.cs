@@ -31,8 +31,6 @@
             When(GetBrandsCacheRequest).Then(x =>
             {
                 x.Instance.GetBrandsCacheResponse = new Domain.Support.Messages.GetBrandsCacheResponse();
-                var test = x.Data;
-                
             })
             .Then(x =>
             {
@@ -51,41 +49,44 @@
                 ISendEndpoint endpointDSL = null;
 
                 endpointVF = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-vf"));
-                endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-kabel"));
-                endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
-                endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
+                //endpointKabel = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-kabel"));
+                //endpointOtelo = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-otelo"));
+                //endpointDSL = await x.GetSendEndpoint(new Uri("queue:get-brand-cache-dsl"));
 
                 if (endpointVF != null)
                 {
                     await endpointVF.Send<GetBrandsCacheRequest>(new
                     {
-                        x.Instance.CorrelationId
-                    });
+                        CorrelationId = x.Instance.CorrelationId,
+                        Brand = x.Data.Brands[0],
+                        Void = x.Data.VoId,
+                    })
+                    ;
                 }
 
-                if (endpointKabel != null)
-                {
-                    await endpointKabel.Send<GetBrandsCacheRequest>(new
-                    {
-                        x.Instance.CorrelationId
-                    });
-                }
+                //if (endpointKabel != null)
+                //{
+                //    await endpointKabel.Send<GetBrandsCacheRequest>(new
+                //    {
+                //        x.Instance.CorrelationId
+                //    });
+                //}
 
-                if (endpointOtelo != null)
-                {
-                    await endpointOtelo.Send<GetBrandsCacheRequest>(new
-                    {
-                        x.Instance.CorrelationId
-                    });
-                }
+                //if (endpointOtelo != null)
+                //{
+                //    await endpointOtelo.Send<GetBrandsCacheRequest>(new
+                //    {
+                //        x.Instance.CorrelationId
+                //    });
+                //}
 
-                if (endpointDSL != null)
-                {
-                    await endpointDSL.Send<GetBrandsCacheRequest>(new
-                    {
-                        x.Instance.CorrelationId
-                    });
-                }
+                //if (endpointDSL != null)
+                //{
+                //    await endpointDSL.Send<GetBrandsCacheRequest>(new
+                //    {
+                //        x.Instance.CorrelationId
+                //    });
+                //}
 
             })
             .TransitionTo(PendingResponses));
@@ -94,8 +95,15 @@
                 When(GetBrandsCacheResponse)
                 .Then(x =>
                 {
-                  var test = x.Data.ResponseBrandsCacheFromService;
-                    // here we will receive each brand add the filtered one to the response object(substitude)
+                    var test = x.Data.ResponseBrandsCacheFromService;
+                    if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
+                    {
+                        var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
+                        if (index > -1)
+                        {
+                            x.Instance.GetBrandsCacheResponse.Brands[index] = x.Data.ResponseBrandsCacheFromService.Brand;
+                        }
+                    }
                 }) 
                .If(x => (
                //place here a rule such as if all brands.filtered =true

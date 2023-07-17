@@ -2,8 +2,12 @@
 {
     using System.Threading.Tasks;
     using Light.Easy.Domain.Abstractions;
+    using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Context;
+    using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Error;
     using Light.Easy.Gateway.Domain.Support.Messages;
+    using Light.Easy.Web.EPM.BusinessLogic;
     using MassTransit;
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
@@ -46,11 +50,25 @@
         [HttpGet("brandsCache")]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
-            //read api_brands.json from Redis first
-            //use it in the request
+            //most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
+            var res = await this.cache.GetObjectAsync<EpmCacheDTO>("epm::global");
+
+            var user = EasyPrincipal.FromContext(HttpContext);
+
+            if (res == null)
+            {
+                // throw different error 404 makes no sense
+                throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                                       Constants.ErrorCodes.Database.NotFound,
+                                       "No export brands json in redis");
+            }
+
+
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
             using var req = client.Create(new GetBrandsCacheRequest
             {
+                Brands = res.Brands,
+                VoId = user.VoId, // check if not dealer maybe then just return the raw api_brands from radis, e.g. sm or MBVB will not have additional brands filters
             });
 
             var response = await req.GetResponse<GetBrandsCacheResponse>();
