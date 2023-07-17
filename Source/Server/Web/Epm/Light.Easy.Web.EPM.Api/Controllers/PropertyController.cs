@@ -4,6 +4,7 @@
     using System.Linq;
     using System.Threading.Tasks;
     using Light.Easy.Domain.Common;
+    using Light.Easy.Domain.Data;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Services.Mapping;
     using Light.Easy.Domain.Shared.Error;
@@ -48,6 +49,46 @@
                 }
 
                 return MappingProfile.MapperInstance.Map<PropertyTypeDTO>(prop);
+            },
+            null,
+            null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreatePropertyValueForProduct(PropertyDTO model)
+        {
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            {
+                var newValue = MappingProfile.MapperInstance.Map<ProductProperty>(model);
+                newValue = await this.propertyService.Add(newValue);
+
+                if (model == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"value {model.Id} not found");
+                }
+                return model;
+            },
+            null,
+            null);
+        }
+
+        [HttpGet("{productId}/{propertyId}")]
+        public async Task<IActionResult> GetProductValue(int productId, int propertyId)
+        {
+            return await EasyWrapper<PropertyDTO>.RunAutoAsync<PropertyDTO, string>(async () =>
+            {
+                var prop = await this.propertyService.GetProductPropertyValue(productId, propertyId);
+
+                if (prop == null)
+                {
+                    throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        $"value {productId}, {propertyId} not found");
+                }
+
+                return MappingProfile.MapperInstance.Map<PropertyDTO>(prop);
             },
             null,
             null);

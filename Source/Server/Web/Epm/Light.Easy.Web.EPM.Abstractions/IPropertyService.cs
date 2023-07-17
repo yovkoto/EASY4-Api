@@ -8,5 +8,9 @@
     public interface IPropertyService : IReadWriteService<PropertyType>
     {
         Task UpdatePropertyValue(PropertyDTO entity);
+
+        Task<ProductProperty> GetProductPropertyValue(int productId, int propertyId);
+
+        Task<ProductProperty> Add(ProductProperty model);
     }
 }

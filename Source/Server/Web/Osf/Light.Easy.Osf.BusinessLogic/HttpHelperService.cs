@@ -42,7 +42,9 @@
             string sharedUrl,
             object data,
             Easy.Domain.Common.Enums.ECashType tokeType,
-            bool appendQueryParametersFromModel = true)
+            bool appendQueryParametersFromModel = true,
+            JsonSerializerSettings serializerSettings = null
+            )
         {
             var uid = $"{this.uid}:{tokeType}";
             var token = await this.service.FindSession(uid);
@@ -57,6 +59,11 @@
                 Data = data,
                 ReturnStream = typeof(T) == typeof(Stream),
             };
+
+            if (serializerSettings != null)
+            {
+                req.SerializerSettings = serializerSettings;
+            }
 
             if (appendQueryParametersFromModel)
             {
