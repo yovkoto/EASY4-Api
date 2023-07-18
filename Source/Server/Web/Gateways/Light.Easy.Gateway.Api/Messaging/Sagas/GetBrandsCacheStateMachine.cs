@@ -2,6 +2,7 @@
 {
     using Automatonymous;
     using Light.Easy.Gateway.Domain.Support.Messages;
+    using Light.Easy.Web.EPM.Domain;
     using MassTransit;
     using MassTransit.Saga;
     using System;
@@ -15,7 +16,7 @@
         public int Version { get; set; }
         public int CurrentState { get; set; }
         public Guid? RequestId { get; set; }
-        public Uri ResponseBrandCache { get; set; }
+        public Uri ResponseAddress { get; set; }
         public Domain.Support.Messages.GetBrandsCacheResponse GetBrandsCacheResponse { get; set; }
     }
 
@@ -40,6 +41,7 @@
                 }
 
                 x.Instance.RequestId = payload.RequestId;
+                x.Instance.ResponseAddress = payload.ResponseAddress;
             })
             .ThenAsync(async x =>
             {
@@ -95,14 +97,18 @@
                 When(GetBrandsCacheResponse)
                 .Then(x =>
                 {
-                    var test = x.Data.ResponseBrandsCacheFromService;
+                  
                     if (x.Data.ResponseBrandsCacheFromService.Brand.Filtered)
                     {
-                        var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
-                        if (index > -1)
+                        //var index = x.Instance.GetBrandsCacheResponse.Brands.FindIndex(b => b.Id == x.Data.ResponseBrandsCacheFromService.Brand.Id);
+                        //if (index > -1)
+                        //{
+                        if (x.Instance.GetBrandsCacheResponse.Brands == null)
                         {
-                            x.Instance.GetBrandsCacheResponse.Brands[index] = x.Data.ResponseBrandsCacheFromService.Brand;
+                            x.Instance.GetBrandsCacheResponse.Brands = new List<BrandEPM>();
                         }
+                        x.Instance.GetBrandsCacheResponse.Brands.Add(x.Data.ResponseBrandsCacheFromService.Brand);
+                        //}
                     }
                 }) 
                .If(x => (
@@ -114,7 +120,7 @@
                 When(ResponsesRecieved.Enter).Then(async x =>
                 {
                     // check this endpoint carefully
-                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseBrandCache);
+                    var endpoint = await x.GetSendEndpoint(x.Instance.ResponseAddress);
                     await endpoint.Send<GetBrandsCacheResponse>(
                      x.Instance.GetBrandsCacheResponse
                     , r => r.RequestId = x.Instance.RequestId);
