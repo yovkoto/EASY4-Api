@@ -1,5 +1,6 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers.Public
 {
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Microsoft.AspNetCore.Mvc;
     using System.Collections.Generic;

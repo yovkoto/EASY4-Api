@@ -115,7 +115,7 @@
 
         public static EasyPrincipal FromContext(HttpContext context)
         {
-                if (context!=null && context.Request.Headers.ContainsKey(Security.Token))
+            if (context != null && context.Request.Headers.ContainsKey(Security.Token))
             {
                 return FromToken(context.Request.Headers[Security.Token].ToString());
             }

@@ -22,6 +22,7 @@
     using Microsoft.AspNetCore.Mvc;
     using Microsoft.Extensions.Logging;
     using static Light.Easy.Domain.Common.Constants;
+    using System.Linq;
 
     [Route("[controller]/[action]")]
     [Authorize(Policy = Policies.Authenticated)]
@@ -105,7 +106,7 @@
 
                 return new EasyList<UserDTO>(await this.userService.GetByVoid(@void));
             },
-            null, null);
+                null, null);
         }
 
         [HttpPost]
@@ -120,6 +121,20 @@
                 return await this.accountService.Add(model);
             },
             null, null);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddUsers([FromBody] IEnumerable<AccountDTO> models)
+        {
+            return await EasyWrapper<EasyList<AccountDTO>>.RunAutoAsync<EasyList<AccountDTO>, object>(
+                async () =>
+                {
+                    if (!this.userService.IsAllowedToAddAccounts(EasyPrincipal.FromClaims(this.User)))
+                        throw new EasyException(ErrorCodes.Container.Am.AddAccountForbidden);
+
+                    return new EasyList<AccountDTO>(await this.accountService.AddRange(models));
+                },
+                null, null);
         }
 
         [HttpPut]
