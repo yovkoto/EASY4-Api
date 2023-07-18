@@ -1,8 +1,10 @@
 ﻿namespace Light.Easy.Web.EPM.Api.Controllers
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Threading.Tasks;
+    using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Data;
@@ -27,15 +29,18 @@
 
         private readonly IBrandService brandService;
         private readonly IProductService productService;
+        private readonly ICache cache;
 
         public BrandController(
             IBrandService brandService,
             IProductService productService,
-            ILogger<BrandController> logger) //: base(brandService)
+            ILogger<BrandController> logger,
+            ICache cache) //: base(brandService)
         {
             this.logger = logger;
             this.brandService = brandService;
             this.productService = productService;
+            this.cache = cache;
         }
 
         [HttpGet("list")]
@@ -151,10 +156,7 @@
         public async Task<IActionResult> Export()
         {
             var p = await this.brandService.Export();
-
-           return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
-            // to do v.g. save to redis so later it can be used for startApp brand prep
-
+            return Ok(Newtonsoft.Json.JsonConvert.SerializeObject(p));
             return Ok(p);
         }
     }

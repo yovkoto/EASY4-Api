@@ -10,7 +10,8 @@
 
     public class GetBrandsCacheResponse : BaseModelContext<string>, IContainsError
     {
-        public Task<List<BrandEPM>> brands { get; set; }
+        public List<BrandEPM> Brands { get; set; }
+        public BrandEPM Brand { get; set; }
     }
 
     public interface IGetBrandsCacheResponse
