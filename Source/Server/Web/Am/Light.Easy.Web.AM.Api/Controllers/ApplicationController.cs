@@ -126,7 +126,8 @@
         [HttpDelete("accessip/delete/{id}")]
         public async Task<IActionResult> DeleteAccessIp(int id)
         {
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 await this.accessIpService.RemoveByKey(id);
                 return new VoidResponseDTO();
