@@ -29,7 +29,9 @@
         public async Task<IActionResult> Initiate(SignStartRequest request)
         {
             this.logger.LogInformation($"Signer Initiate called: {request.OrderId}");
+
             var client = this.bus.CreateRequestClient<SignStartRequestMessage>();
+
             using (var req = client.Create(new { request.OrderId, request.Email, request.Gender, request.Firstname, request.Surname, request.Username, request.Pdf, request.Callback }))
             {
                 var response = await req.GetResponse<SignStartResponse>();

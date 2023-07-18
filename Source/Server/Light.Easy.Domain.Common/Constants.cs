@@ -118,6 +118,11 @@
                     public static string OsfMinRunitimeMissingInPCAT = "7x0600030-500";
                 }
 
+                public static class DigitalSign
+                {
+                    public static string MissingTags = "7x1600001-500";
+                }
+
                 public static class Tivano
                 {
                 }
