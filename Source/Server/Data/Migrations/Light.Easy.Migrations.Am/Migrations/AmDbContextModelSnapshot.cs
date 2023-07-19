@@ -19,6 +19,61 @@ namespace Light.Easy.Migrations.Am.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128)
                 .HasAnnotation("ProductVersion", "5.0.10");
 
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRoles", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("PortalAccessRuleId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PortalAccessRuleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("PortalAccessRoles", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRules", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<DateTime?>("Changed")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DateTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("HourFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("HourTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Void")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PortalAccessRules", "am");
+                });
+
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.UserAccountFilter", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -452,7 +507,7 @@ namespace Light.Easy.Migrations.Am.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ApplicationType", "am");
+                    b.ToTable("ApplicationType", "type");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.Am.Domain.Membership", b =>
@@ -846,6 +901,25 @@ namespace Light.Easy.Migrations.Am.Migrations
                     b.HasIndex("PositionId");
 
                     b.ToTable("VodafoneController", "am");
+                });
+
+            modelBuilder.Entity("Light.Easy.Web.AM.Domain.PortalAccessRoles", b =>
+                {
+                    b.HasOne("Light.Easy.Web.AM.Domain.PortalAccessRules", "PortalAccessRule")
+                        .WithMany()
+                        .HasForeignKey("PortalAccessRuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Light.Easy.Web.Am.Domain.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PortalAccessRule");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Light.Easy.Web.AM.Domain.UserAccountFilter", b =>
