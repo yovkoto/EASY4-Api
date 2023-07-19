@@ -30,6 +30,16 @@
         public async Task<PortalAccessRules> Add(PortalAccessRules entity)
             => await this.mainRepository.Add(entity);
 
+        public async Task<IEnumerable<object>> GetRoleNames()
+        {
+            var roleNames = await this.dbContext.Role.Select(r => new
+            {
+                r.Id,
+                r.Name
+            }).ToListAsync();
+            return roleNames;
+        }
+
         public async Task<List<object>> GetWorkingHours()
         {
             AmDbContext dbContext = this.dbContext as AmDbContext;

@@ -28,8 +28,7 @@
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
             var query = dbContext.PortalAccessRules
-                .Where(x => x.Void.Contains(model.Needle ?? string.Empty));
-
+                .Where(x => x.Id.ToString().Contains(model.Needle ?? string.Empty));
 
             var all = await query.CountAsync();
 
@@ -115,6 +114,21 @@
                         return sort.Direction == ESortDirection.desc
                             ? query.OrderByDescending(x => x.DateFrom)
                             : query.OrderBy(x => x.DateFrom);
+                    }
+                    else
+                    {
+                        var orderedQuery = query as IOrderedQueryable<PortalAccessRules>;
+                        return sort.Direction == ESortDirection.desc
+                            ? orderedQuery.ThenByDescending(x => x.DateFrom)
+                            : orderedQuery.ThenBy(x => x.DateFrom);
+                    }
+
+                case "dateTo":
+                    if (mainSort)
+                    {
+                        return sort.Direction == ESortDirection.desc
+                            ? query.OrderByDescending(x => x.DateTo)
+                            : query.OrderBy(x => x.DateTo);
                     }
                     else
                     {

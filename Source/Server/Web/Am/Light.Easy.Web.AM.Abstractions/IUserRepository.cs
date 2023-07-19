@@ -23,6 +23,6 @@
 
         Task<IEnumerable<T>> GetTypes<T>() where T : class;
 
-        Task<bool> IsPortalAccessRulesFollowed(UserLoginRequest user);
+        Task<bool> IsPortalAccessRulesFollowed(User user);
     }
 }

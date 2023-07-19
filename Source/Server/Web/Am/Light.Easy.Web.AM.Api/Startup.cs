@@ -56,6 +56,8 @@ namespace Light.Easy.Web.AM.Api
                 .AddScoped<IUserSubstitutionService, UserSubstitutionService>()
                 .AddScoped<IPortalAccessRulesRepository, PortalAccessRulesRepository>()
                 .AddScoped<IPortalAccessRulesService, PortalAccessRulesService>()
+                .AddScoped<IPortalAccessRoleRepository, PortalAccessRoleRepository>()
+                .AddScoped<IPortalAccessRoleService, PortalAccessRoleService>()
                 .AddScoped<IAccessService, AccessService>()
                 .AddScoped<IApplicationTypeRepository, ApplicationTypeRepository>()
                 .AddScoped<IDealerCache, DealerCache>();

@@ -36,6 +36,11 @@
                .ForMember(d => d.DateTo, s => s.MapFrom(x => x.DateTo))
                .ForMember(d => d.Type, s => s.MapFrom(x => x.Type));
 
+            this.CreateMap<PortalAccessRoles, PortalAccessRolesDTO>();
+            this.CreateMap<PortalAccessRolesDTO, PortalAccessRoles>()
+                .ForMember(d => d.PortalAccessRuleId, s => s.MapFrom(x => x.PortalAccessRuleId))
+                .ForMember(d => d.RoleId, s => s.MapFrom(x => x.RoleId));
+
 
             this.CreateMap<VodafoneController, ControllerDTO>();
             this.CreateMap<ControllerDTO, VodafoneController>();
@@ -48,6 +53,7 @@
 
             this.CreateMap<Role, RoleDTO>();
             this.CreateMap<RoleDTO, Role>();
+
             this.CreateMap<Account, AccountDTO>()
                 .ForMember(d => d.RegionText, o => o.MapFrom(x => x.RegionType == null ? null : x.RegionType.Name))
                 .ForMember(d => d.Address, o => o.MapFrom(s => new Address()
