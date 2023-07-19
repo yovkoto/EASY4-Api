@@ -432,7 +432,9 @@ PS C:\Users\krastanp> k delete po nginx-ingress-ingress-nginx-controller-6ddd876
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5" deleted
 
 
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+git reset --hard HEAD~10
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #edit directly
@@ -446,15 +448,6 @@ apt update
 apt install nano
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-<<<<<<< HEAD
-# force restart sso
-k delete po easy4-sso-0 --force --grace-period=0
-
-
-
-MSBuild Light.Trustlight.Web.Api.csproj /t:Clean /p:Configuration=Release;
-msbuild /t:Build /p:Configuration=Release
-=======
 ### list all prots 
 
  k get svc -o wide --all-namespaces
@@ -484,4 +477,17 @@ apt not found
 [15:25] Krastan Petrov
 
 ama si ima curl sa she probvam get request
->>>>>>> Dev
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git stash list
+git stash save "bla bla"
+git stash pop stash@{X}
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-6kltl > .\Desktop\load1.log
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-qghxm > .\Desktop\load2.log
+

@@ -77,6 +77,7 @@
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);
+            /*
             modelBuilder.Entity<ApplicationType>()
                 .HasData(new ApplicationType
                 {
@@ -84,6 +85,7 @@
                     Name = Constants.ApplicationTypes.ContractManager,
                     Key = Constants.ApplicationTypes.Keys[Constants.ApplicationTypes.ContractManager],
                 });
+            */
 
             modelBuilder.Entity<User>()
                 .HasMany(u => u.UserSubstitutionSources)
