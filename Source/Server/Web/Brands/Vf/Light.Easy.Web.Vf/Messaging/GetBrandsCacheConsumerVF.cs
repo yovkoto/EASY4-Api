@@ -73,12 +73,14 @@
 
                 dataFromExportBrands.Options = filtered;
                 dataFromExportBrands.Filtered = true;
-                await context.RespondAsync<IGetSupportTypesResponse>(new
+                await context.RespondAsync<IGetBrandsCacheResponse>(new
                 {
                     context.Message.CorrelationId,
-                    ResponseTypeFromService = new GetBrandsCacheResponse
+                    RequestId = context.Message.CorrelationId,
+                    ResponseBrandsCacheFromService = new GetBrandsCacheResponse
                     {
                         Brand = dataFromExportBrands,
+                        Brands = new List<BrandEPM>(),
                     },
                 });
             }

@@ -72,7 +72,7 @@
             });
 
             var response = await req.GetResponse<GetBrandsCacheResponse>();
-            await this.cache.SetObjectAsync(this.key, response.Message);
+            //await this.cache.SetObjectAsync(this.key, response.Message);
             return response.Message;
         }
     }
