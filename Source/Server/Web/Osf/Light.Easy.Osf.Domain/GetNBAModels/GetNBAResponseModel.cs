@@ -4,11 +4,7 @@
 
     public class GetNBAResponseModel
     {
-        public IEnumerable<object> tariffTips;
+        public string TariffTips;
     }
 
-    public class TariffTips
-    {
-        public List<string> Tipps { get; set; }
-    }
 }

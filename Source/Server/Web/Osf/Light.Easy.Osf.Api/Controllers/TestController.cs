@@ -368,7 +368,8 @@ namespace Light.Easy.Osf.Api.Controllers
         public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
         {
 
-            return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel()));
+            string contextDealerVoidValue = "99999999";
+            return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel(), contextDealerVoidValue));
 
         }
 

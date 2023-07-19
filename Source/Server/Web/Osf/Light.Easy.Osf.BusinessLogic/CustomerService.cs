@@ -24,6 +24,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using static Light.Easy.Domain.Common.Constants;
 using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
+using Light.Easy.Domain.Common.Extensions;
+using Light.Easy.Cache.BusinessLogic;
 
 namespace Light.Easy.Osf.BusinessLogic
 {
@@ -32,6 +34,8 @@ namespace Light.Easy.Osf.BusinessLogic
         private readonly IHttpHelperService httpHelperService;
         private ILogger<OsfCustomerService> logger;
         private readonly OsfSettings settings;
+        private readonly IDealerCache dealerCache;
+
 
         public OsfCustomerService(ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
@@ -64,7 +68,8 @@ namespace Light.Easy.Osf.BusinessLogic
                 await this.LoadProducts(brand, res);
 
                 //keep for tillmann
-                //await this.LoadTariffTips(brand, res);
+                //if (brand == "vf")
+                //await this.LoadTariffTips(brand, res, context.Principal.VoId);
             }
 
             return res;
@@ -189,9 +194,18 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        public async Task<object> LoadTariffTips(string brand, CustomerResultModel model)
+        public async Task<object> LoadTariffTips(string brand, CustomerResultModel model, string contextDealerVoid)
         {
-            string endPoint = "";
+            string endPoint = string.Empty;
+
+            Cache.Domain.Dealer currentDealer = this.dealerCache.GetDealer(contextDealerVoid);
+
+            var channel = "OSF";
+
+            if (currentDealer.AccountTypeId == 1)
+            {
+                channel = "FH_O_EASY";
+            }
 
             GetNBARequestModel modelNBA = new GetNBARequestModel()
             {
@@ -199,14 +213,14 @@ namespace Light.Easy.Osf.BusinessLogic
                     {
                     new NBAAccount
                     {
-                        AccountID = "115531536",
+                        AccountID = model.CustomerId.Substring(3), 
                         SI = "MobileBAN"
                     }
                 },
-                VOID = "12345678",
+                VOID = currentDealer.Id,
                 SCClassification = "SK",
                 ContainerName = "ACC_PI10_SP2_OSF",
-                Channel = "OSF",
+                Channel = channel,
                 Direction = "Inbound"
             };
 
@@ -220,16 +234,17 @@ namespace Light.Easy.Osf.BusinessLogic
 
             try
             {
-
-                var respNBA = await this.httpHelperService.MakeRequest<Stream>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                var respNBA = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {
-                    return respNBA;
+                    model.TariffTips = respNBA.Raw;
                 }
-
-                return respNBA;
-
+                else
+                {
+                   // Todo when getNBA do not found anything
+                }
+                return model;
             }
             catch (Exception e)
             {
