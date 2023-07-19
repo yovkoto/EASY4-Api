@@ -483,3 +483,10 @@ ama si ima curl sa she probvam get request
 git stash list
 git stash save "bla bla"
 git stash pop stash@{X}
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-6kltl > .\Desktop\load1.log
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-qghxm > .\Desktop\load2.log
