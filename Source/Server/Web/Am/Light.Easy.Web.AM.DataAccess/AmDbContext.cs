@@ -46,6 +46,10 @@
 
         public DbSet<Role> Role { get; set; }
 
+        public DbSet<PortalAccessRules> PortalAccessRules { get; set; }
+
+        public DbSet<PortalAccessRoles> PortalAccessRoles { get; set; }
+
         public DbSet<Membership> Membership { get; set; }
 
         public DbSet<SalutationType> SalutationType { get; set; }

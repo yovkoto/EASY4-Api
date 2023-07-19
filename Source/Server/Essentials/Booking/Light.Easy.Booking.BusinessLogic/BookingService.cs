@@ -409,6 +409,7 @@
 
                 p = await q.FirstOrDefaultAsync();
 
+               
                 foreach (var o in p.Orders)
                 {
                     if (o.MnpCustomerId.HasValue)

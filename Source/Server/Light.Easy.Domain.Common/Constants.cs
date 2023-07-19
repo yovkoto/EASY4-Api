@@ -209,6 +209,8 @@
                     public static string FilterValueNotFound = "7x0900041-404";
                     public static string UserDoesNotMatchIp = "7x0900042-400";
                     public static string AppTypeDoesNotMatchIp = "7x0900043-400";
+                    public static string PortalNotInWorkingHours = "7x0900044-403";
+                    public static string RuleIdNotFound = "7x0900045-404";
                 }
             }
 
@@ -345,6 +347,7 @@
             public static string Store => "store";
             public static string Booking => "booking";
             public static string EPM => "epm";
+            public static string AM => "am";
             public static string OSF => "osf";
             public static string Gateway => "gateway";
             public static string Log => "log";

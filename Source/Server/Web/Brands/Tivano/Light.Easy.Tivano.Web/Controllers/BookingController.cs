@@ -20,7 +20,7 @@
 
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Initiate([FromBody] OperationContextTyped<OrderInitiateDTO> context)
         {           
             context.Principal = EasyPrincipal.FromContext(HttpContext);
             //this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
