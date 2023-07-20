@@ -21,7 +21,7 @@ namespace Light.Easy.Osf.Domain.Customer
 
         public string BrandId { get; set; }
 
-        public string TariffTips { get; set; }
+        public GetNBAResponseModel TariffTips { get; set; }
 
         [JsonIgnore]
         public List<ProductInventory> ProductInventory { get; set; }

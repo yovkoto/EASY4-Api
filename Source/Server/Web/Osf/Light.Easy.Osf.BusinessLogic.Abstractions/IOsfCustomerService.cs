@@ -8,7 +8,5 @@ namespace Light.Easy.Osf.BusinessLogic.Abstractions
     {
         Task<CustomerResultModel> Load(string brand, OperationContext context);
 
-        Task<object> LoadTariffTips(string brand, CustomerResultModel model, string contextDealerVoid);
-
     }
 }

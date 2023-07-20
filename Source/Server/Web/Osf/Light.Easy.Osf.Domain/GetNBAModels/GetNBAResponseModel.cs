@@ -1,10 +1,77 @@
 ﻿namespace Light.Easy.Osf.Domain.getNBAModels
 {
+    using Light.Easy.Domain.Common.Models;
     using System.Collections.Generic;
 
     public class GetNBAResponseModel
     {
-        public string TariffTips;
+        public string Status { get; set; }
+
+        public string Message { get; set; }
+
+        public List<RankedResult> RankedResults { get; set; }
+
+        public ApiError ErrorMessage { get; set; }
+
     }
 
+    public class RankedResult
+    {
+        public string Group { get; set; }
+
+        public string Issue { get; set; }
+
+        public string InteractionID { get; set; }
+
+        public OriginAccount OriginAccounts { get; set; }
+
+        public float Priority { get; set; }   
+
+        public string Channel { get; set; }
+
+        public string Label { get; set; }
+
+        public string CustomerID { get; set; }
+
+        public string Direction { get; set; }
+
+        public string Name { get; set; }
+
+        public string Type { get; set; }
+
+        public string NBAOfferID { get; set; }
+
+        public string CampaignID { get; set; }
+
+        public List<Package> Packages { get; set; }
+
+        public int CommissionPoints { get; set; }  
+
+        public string ChannelRemarks { get; set; }
+
+
+    }
+
+    public class OriginAccount
+    {
+        public string AccountID { get; set; }
+
+        public string SubscriptionID { get; set; }
+
+        public string SI { get; set; }
+
+    }
+
+    public class Package
+    {
+        public Account Account { get; set; }
+
+        public string ProcessContext { get; set; }
+    }
+
+    public class Account
+    {
+        public string AccountID { get; set; }
+        public string SI { get; set; }
+    }
 }
