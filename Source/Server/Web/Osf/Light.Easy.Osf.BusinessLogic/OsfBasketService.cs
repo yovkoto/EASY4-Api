@@ -179,7 +179,10 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (product == null)
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
 
-                await this.Filter(product);
+                //var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
+                
+
+                await this.Filter(product, o);
 
                 // after all remove services which are makret as toremove in UI
                 if (o.Id != Guid.Empty && o.ServicesRemoveList != null && o.ServicesRemoveList.Where(x=>!string.IsNullOrEmpty(x)).ToList().Count > 0)
@@ -296,7 +299,7 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        async Task Filter(ProductDTO product)
+        async Task Filter(ProductDTO product, CsOrder order)
         {
             List<OptionDTO> options = new List<OptionDTO>();
 
@@ -309,8 +312,27 @@ namespace Light.Easy.Osf.BusinessLogic
                 var pcat = await this.pcatService.GetProductAsync(o.OsfKey);
                 //https://lightds.atlassian.net/browse/EO-2699  v.g. 20230518
                 var epm = this.containerCache.Options.Select(x => x.OsfKey).Contains(o.OsfKey);
+
+                // the logic is for vvltw
+                //if (order.Id == Guid.Empty && vvlOrder != null)
+                //{
+                //    var epmHWserCombo = this.containerCache.OptionMaps.Where(x => x.ProductKey == vvlOrder.Selection.Children[0].Id
+                //    && x.HardwareKey == vvlOrder.Selection.Children[0].Children[0].Id
+                //    && x.OptionOsfKey == o.OsfKey).FirstOrDefault();
+                //};
+
                 if (pcat != null && epm)
                 {
+                    options.Add(o);
+                }
+                else if (pcat != null && (o.OsfKey == "KVFAIO2MRK" || o.OsfKey == "KSOHOV15_1"))
+                {
+                    //v.g. 20230719 explanation why they are hardcoded in case SM is angry
+                    // in general the upper limit to the book services from INSTB is based on the 2699
+                    // only for these 2 services we want to skip this rule 
+                    //at the same time the is no record in azure options table with this osfkey KVFAIO2MRK
+                    // more information regrading this topic  from freddy
+                    //https://lightds.atlassian.net/browse/EO-2897
                     options.Add(o);
                 }
             }
