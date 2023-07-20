@@ -26,6 +26,8 @@ using static Light.Easy.Domain.Common.Constants;
 using static Light.Easy.Osf.Domain.getNBAModels.GetNBARequestModel;
 using Light.Easy.Domain.Common.Extensions;
 using Light.Easy.Cache.BusinessLogic;
+using Light.Easy.Domain.Common.Enums;
+using Light.Easy.Domain.Common.Context;
 
 namespace Light.Easy.Osf.BusinessLogic
 {
@@ -39,11 +41,12 @@ namespace Light.Easy.Osf.BusinessLogic
 
         public OsfCustomerService(ILogger<OsfCustomerService> logger,
             IHttpHelperService httpHelperService,
-            IOptionsMonitor<OsfSettings> settings)
+            IOptionsMonitor<OsfSettings> settings, IDealerCache dealerCache)
         {
             this.httpHelperService = httpHelperService;
             this.logger = logger;
             this.settings = settings.CurrentValue ?? throw new ArgumentNullException(nameof(settings));
+            this.dealerCache = dealerCache;
         }
 
         public async Task<CustomerResultModel> Load(string brand, OperationContext context)
@@ -59,6 +62,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
+            await this.LoadTariffTips(brand, res, context.Principal.VoId);
+
             // 2022-12-01 sm - canntoskip OR canskipp but loadcustomer has returned success
             if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
@@ -68,8 +73,10 @@ namespace Light.Easy.Osf.BusinessLogic
                 await this.LoadProducts(brand, res);
 
                 //keep for tillmann
-                //if (brand == "vf")
-                //await this.LoadTariffTips(brand, res, context.Principal.VoId);
+                if (brand == BrandKeys.Vodafone)
+                {
+                    await this.LoadTariffTips(brand, res, context.Principal.VoId);
+                }
             }
 
             return res;
@@ -202,10 +209,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var channel = "OSF";
 
-            if (currentDealer.AccountTypeId == 1)
-            {
-                channel = "FH_O_EASY";
-            }
+            //if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+            //{
+                channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_O_EASY" : "FH_S_EASY";
+           // }
 
             GetNBARequestModel modelNBA = new GetNBARequestModel()
             {
@@ -214,12 +221,12 @@ namespace Light.Easy.Osf.BusinessLogic
                     new NBAAccount
                     {
                         AccountID = model.CustomerId.Substring(3), 
-                        SI = "MobileBAN"
-                    }
+                        SI = settings.SI,
+                    },
                 },
                 VOID = currentDealer.Id,
-                SCClassification = "SK",
-                ContainerName = "ACC_PI10_SP2_OSF",
+                SCClassification = settings.SCCassification,
+                ContainerName = settings.ContainerName,
                 Channel = channel,
                 Direction = "Inbound"
             };
