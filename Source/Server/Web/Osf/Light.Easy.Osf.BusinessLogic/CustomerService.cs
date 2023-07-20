@@ -62,6 +62,8 @@ namespace Light.Easy.Osf.BusinessLogic
 
             CustomerResultModel res = await this.LoadCustomer(brand, customer);
 
+           
+
             // 2022-12-01 sm - canntoskip OR canskipp but loadcustomer has returned success
             if (!this.settings.CanSkipOsf || (this.settings.CanSkipOsf && !string.IsNullOrEmpty(res.CustomerId)))
             {
@@ -70,10 +72,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 await this.LoadProducts(brand, res);
 
-                // keep for tillmann
+                //keep for tillmann
                 //if (brand == BrandKeys.Vodafone)
                 //{
-                //    await this.LoadNBA(brand, res, context.Principal.VoId);
+                //    await this.LoadTariffTips(brand, res, context.Principal.VoId);
                 //}
             }
 
@@ -199,7 +201,7 @@ namespace Light.Easy.Osf.BusinessLogic
             }
         }
 
-        private async Task<object> LoadNBA(string brand, CustomerResultModel model, string contextDealerVoid)
+        public async Task<object> LoadTariffTips(string brand, CustomerResultModel model, string contextDealerVoid)
         {
             string endPoint = string.Empty;
 
@@ -207,10 +209,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var channel = "OSF";
 
-            if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
-            {
-                channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            }
+            //if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+            //{
+                channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_O_EASY" : "FH_S_EASY";
+           // }
 
             GetNBARequestModel modelNBA = new GetNBARequestModel()
             {
@@ -219,7 +221,7 @@ namespace Light.Easy.Osf.BusinessLogic
                     new NBAAccount
                     {
                         AccountID = model.CustomerId.Substring(3), 
-                        SI = "MobileBAN",
+                        SI = settings.SI,
                     },
                 },
                 VOID = currentDealer.Id,
@@ -239,18 +241,15 @@ namespace Light.Easy.Osf.BusinessLogic
 
             try
             {
-                var respNBA = await this.httpHelperService.MakeRequest<GetNBAResponseModel>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
+                var respNBA = await this.httpHelperService.MakeRequest<CustomerResponseModel>(modelNBA, settings.GetNBA, endPoint, modelNBA, default(Easy.Domain.Common.Enums.ECashType), false, serializerSettings);
 
                 if (respNBA.Ok)
                 {
-
-                    GetNBAResponseModel respModel = JsonConvert.DeserializeObject<GetNBAResponseModel>(respNBA.Data.ToString());
-                    model.TariffTips = respModel;
+                    model.TariffTips = respNBA.Raw;
                 }
                 else
                 {
-                    // Todo when getNBA do not found anything
-                    model.TariffTips.ErrorMessage = respNBA.Error;
+                   // Todo when getNBA do not found anything
                 }
                 return model;
             }
