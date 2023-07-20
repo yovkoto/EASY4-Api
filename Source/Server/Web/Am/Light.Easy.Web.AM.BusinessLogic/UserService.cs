@@ -487,7 +487,7 @@
         {
             var user = await this.GetByUsername(model.Username);
 
-            if (this.mainRepository.IsPortalAccessRulesFollowed(model).Result == false)
+            if (this.mainRepository.IsPortalAccessRulesFollowed(user).Result == false)
             {
                 throw new EasyException(ErrorCodes.Container.Am.PortalNotInWorkingHours);
             }

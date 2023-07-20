@@ -13,6 +13,7 @@
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Domain.Web.Attributes;
     using Light.Easy.Domain.Web.Mvc;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Abstractions;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
@@ -25,11 +26,13 @@
     [Authorize(Policy = Policies.Authenticated)]
     public class PortalController : EasyBaseController
     {
-        private readonly IPortalAccessRulesService portalService;
+        private readonly IPortalAccessRulesService portalRuleService;
+        private readonly IPortalAccessRoleService portalRoleService;
 
-        public PortalController(IPortalAccessRulesService portalService)
+        public PortalController(IPortalAccessRulesService portalRuleService, IPortalAccessRoleService portalRoleService)
         {
-            this.portalService = portalService;
+            this.portalRuleService = portalRuleService;
+            this.portalRoleService = portalRoleService;
         }
 
         [HttpGet("[action]")]
@@ -38,10 +41,47 @@
             return await EasyWrapper<EasyList<object>>.RunAutoAsync<EasyList<object>, object>(
                 async () =>
             {
-                var workingHours = await this.portalService.GetWorkingHours();
+                var workingHours = await this.portalRuleService.GetWorkingHours();
 
                 return new EasyList<object>(workingHours);
             },
+                null,
+                null);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<ActionResult<IEnumerable<PortalAccessRulesDTO>>> GetAll()
+        {
+            var props = await this.portalRuleService.Get();
+
+            if (props == null)
+            {
+                throw new EasyException(System.Net.HttpStatusCode.NotFound,
+                        Constants.ErrorCodes.Database.NotFound,
+                        "portal access rules not found");
+            }
+
+            return props.Select(prop => MappingProfile.MapperInstance.Map<PortalAccessRulesDTO>(prop)).ToList();
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetRelations()
+        {
+            return await EasyWrapper<EasyList<PortalAccessRolesDTO>>.RunAutoAsync<EasyList<PortalAccessRolesDTO>, string>(
+                async () =>
+                {
+                    var relations = await this.portalRoleService.Get();
+                    if (relations == null)
+                    {
+                        throw new EasyException(
+                            System.Net.HttpStatusCode.NotFound,
+                            Constants.ErrorCodes.Database.NotFound,
+                            $"Portal relations not found");
+                    }
+
+                    var relationsDTO = MappingProfile.MapperInstance.Map<IEnumerable<PortalAccessRolesDTO>>(relations);
+                    return new EasyList<PortalAccessRolesDTO>(relationsDTO);
+                },
                 null,
                 null);
         }
@@ -52,9 +92,45 @@
             return await EasyWrapper<EasyList<object>>.RunAutoAsync<EasyList<object>, object>(
                 async () =>
                 {
-                    var workingHours = await this.portalService.GetWorkingDays();
+                    var workingHours = await this.portalRuleService.GetWorkingDays();
 
                     return new EasyList<object>(workingHours);
+                },
+                null,
+                null);
+        }
+
+        [HttpGet("[action]")]
+        public async Task<IActionResult> GetRoles()
+        {
+            return await EasyWrapper<EasyList<object>>.RunAutoAsync<EasyList<object>, string>(
+                async () =>
+                {
+                    var roleNames = await this.portalRuleService.GetRoleNames();
+                    return new EasyList<object>(roleNames);
+                },
+                null,
+                null);
+        }
+
+        [HttpPost("[action]")]
+        public async Task<IActionResult> CreateRelations(PortalAccessRolesDTO entity)
+        {
+            return await EasyWrapper<PortalAccessRolesDTO>.RunAutoAsync<PortalAccessRolesDTO, string>(
+                async () =>
+                {
+                    if (entity == null)
+                    {
+                        throw new EasyException(
+                            System.Net.HttpStatusCode.Forbidden,
+                            Constants.ErrorCodes.Database.AddFailed,
+                            $"Portal add failed");
+                    }
+
+                    var prop = MappingProfile.MapperInstance.Map<PortalAccessRoles>(entity);
+                    await this.portalRoleService.Add(prop);
+
+                    return entity;
                 },
                 null,
                 null);
@@ -66,7 +142,7 @@
             return await EasyWrapper<PortalAccessRulesDTO>.RunAutoAsync<PortalAccessRulesDTO, string>(
                 async () =>
             {
-                var prop = await this.portalService.GetByKey(id);
+                var prop = await this.portalRuleService.GetByKey(id);
 
                 if (prop == null)
                 {
@@ -81,37 +157,22 @@
                 null);
         }
 
-        [HttpGet("[action]")]
-        public async Task<ActionResult<IEnumerable<PortalAccessRulesDTO>>> GetAll()
-        {
-            var props = await this.portalService.Get();
-
-            if (props == null)
-            {
-                throw new EasyException(System.Net.HttpStatusCode.NotFound,
-                        Constants.ErrorCodes.Database.NotFound,
-                        "portal access rules not found");
-            }
-
-            return props.Select(prop => MappingProfile.MapperInstance.Map<PortalAccessRulesDTO>(prop)).ToList();
-        }
-
         [HttpPost("[action]")]
         public async Task<IActionResult> Create(PortalAccessRulesDTO model)
         {
             return await EasyWrapper<PortalAccessRulesDTO>.RunAutoAsync<PortalAccessRulesDTO, string>(
                 async () =>
             {
-                var newValue = MappingProfile.MapperInstance.Map<PortalAccessRules>(model);
-                newValue = await this.portalService.Add(newValue);
-
                 if (model == null)
                 {
                     throw new EasyException(
                         System.Net.HttpStatusCode.NotFound,
-                        Constants.ErrorCodes.Database.NotFound,
-                        $"value {model.Id} not found");
+                        Constants.ErrorCodes.Database.AddFailed,
+                        $"Adding rules failed");
                 }
+
+                var newValue = MappingProfile.MapperInstance.Map<PortalAccessRules>(model);
+                newValue = await this.portalRuleService.Add(newValue);
 
                 return model;
             },
@@ -125,7 +186,7 @@
             return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
                async () =>
                {
-                   await this.portalService.Remove(model);
+                   await this.portalRuleService.Remove(model);
 
                    return new VoidResponseDTO();
                },
@@ -140,7 +201,7 @@
             return await EasyWrapper<LinqFilterResponse>.RunAutoAsync<LinqFilterResponse, object>(
                 async () =>
             {
-                return await this.portalService.LinqFilter(model);
+                return await this.portalRuleService.LinqFilter(model);
             },
                 null,
                 null);

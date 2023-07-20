@@ -3,6 +3,7 @@
     using Light.Easy.Domain.Abstractions;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Shared.Models.Filter;
+    using Light.Easy.Web.Am.Domain;
     using Light.Easy.Web.AM.Domain;
     using Light.Easy.Web.AM.Domain.Filter;
     using System.Collections.Generic;
@@ -19,5 +20,7 @@
         Task Remove(PortalAccessRulesDTO entity);
 
         Task<LinqFilterResponse> LinqFilter(PortalFilterCriteria model);
+
+        Task<IEnumerable<object>> GetRoleNames();
     }
 }

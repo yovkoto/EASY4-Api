@@ -20,6 +20,7 @@
     using Microsoft.Data.SqlClient;
     using Microsoft.EntityFrameworkCore;
     using Light.Easy.Web.AM.Domain.Models;
+    using Light.Easy.Domain.Data.DTO;
 
     public class UserRepository : EntityFrameworkReadWriteRepository<User, DbContext>, IUserRepository
     {
@@ -47,13 +48,17 @@
             await this.dbContext.SaveChangesAsync();
         }
 
-        public async Task<bool> IsPortalAccessRulesFollowed(UserLoginRequest user)
+        public async Task<bool> IsPortalAccessRulesFollowed(User user)
         {
             AmDbContext dbContext = this.dbContext as AmDbContext;
 
             var rule = await dbContext.PortalAccessRules
-            .OrderByDescending(r => r.Id)
-            .FirstOrDefaultAsync();
+                .OrderByDescending(r => r.Id)
+                .FirstOrDefaultAsync();
+
+            var portalRoles = await dbContext.PortalAccessRoles
+                .Where(x => x.PortalAccessRuleId == rule.Id)
+                .ToListAsync();
 
             var currentHour = DateTime.Now.Hour;
             var currentDayOfWeek = DateTime.Now.DayOfWeek;
@@ -65,24 +70,21 @@
                 && currentHour <= rule.HourTo.Value.Hour)
             {
                 rule.Type = Domain.Enums.AccessTypeEnum.Allow;
-
                 return true;
             }
             else
             {
-                if (user.Username.Contains("99999999") || rule.Void != null)
+                if (user.Username.Contains("99999999") || rule.Void != null || user.Memberships
+                    .Any(membership => portalRoles.Any(pr => pr.RoleId == membership.RoleId)))
                 {
                     rule.Type = Domain.Enums.AccessTypeEnum.Allow;
-
                     return true;
                 }
                 else
                 {
                     rule.Type = Domain.Enums.AccessTypeEnum.Block;
-
                     return false;
                 }
-
             }
         }
 
