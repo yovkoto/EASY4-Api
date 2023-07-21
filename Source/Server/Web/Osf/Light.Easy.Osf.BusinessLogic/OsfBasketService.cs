@@ -179,6 +179,7 @@ namespace Light.Easy.Osf.BusinessLogic
                 if (product == null)
                     throw new EasyException(ErrorCodes.Container.Osf.OsfBasketProductNull);
 
+                //v.g. 20230721 if on depl day the HW logic for sogo and GK fails we can make isVVLThere = null and in the filter method nothing new will be done
                 var isVVLThere = model.Orders.Where(x => x.ActivationType == EActivationType.updateContract && x.BrandId == BrandKeys.Vodafone).FirstOrDefault();
 
                 await this.Filter(product, o, model.Orders.Count == 2 ? isVVLThere : null);
@@ -351,27 +352,26 @@ namespace Light.Easy.Osf.BusinessLogic
                     //https://lightds.atlassian.net/browse/EO-2897
                     options.Add(o);
 
-                    if (o.OsfKey == "KVFAIO2MRK")
+
+                    var epmGKrabat = this.containerCache.OptionMaps.Where(x => x.ProductKey == vvlOrder.Selection.Children[0].Id
+                           && x.HardwareKey == vvlOrder.Selection.Children[0].Children[0].Id
+                           && x.OptionKey.StartsWith(o.OsfKey == "KVFAIO2MRK" ? "VFAIO2MRK" : "SOHOV15_1")).FirstOrDefault();
+
+                    if (epmGKrabat != null)
                     {
-                        var epmGKrabat = this.containerCache.OptionMaps.Where(x => x.ProductKey == vvlOrder.Selection.Children[0].Id
-                               && x.HardwareKey == vvlOrder.Selection.Children[0].Children[0].Id
-                               && x.OptionKey.StartsWith("VFAIO2MRK")).FirstOrDefault();
-
-                        if (epmGKrabat != null)
+                        var epmOption = this.containerCache.Options.Where(x => x.OsfKey == epmGKrabat.OptionOsfKey).FirstOrDefault();
+                        if (epmOption != null)
                         {
-                            var epmOption = this.containerCache.Options.Where(x => x.OsfKey == epmGKrabat.OptionOsfKey).FirstOrDefault();
-                            if (epmOption != null)
+                            if (epmOption.OsfKey.Contains('!'))
                             {
-                                if (epmOption.OsfKey.Contains('!'))
-                                {
-                                    var splitted = epmOption.OsfKey.Split('!');
-                                    epmOption.OsfKey = splitted[0];
-                                }
-
-                                options.Add(epmOption);
+                                var splitted = epmOption.OsfKey.Split('!');
+                                epmOption.OsfKey = splitted[0];
                             }
+
+                            options.Add(epmOption);
                         }
                     }
+
                 }
             }
 
