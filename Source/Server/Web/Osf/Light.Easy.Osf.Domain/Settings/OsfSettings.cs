@@ -20,6 +20,10 @@
 
         public bool CanSkipOsf { get { return SkipOsf.HasValue ? SkipOsf.Value : false; } }
 
+        public string SI { get; set; }
+        public string SCCassification { get; set; }
+        public string ContainerName { get; set; }
+
         public APIsSettings GetNBA { get; set; }
 
         public override string ToString() => $"Lig: {Lig?.LigUrl}, {Lig?.CallbackUrl}\n" +
