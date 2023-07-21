@@ -47,7 +47,7 @@
             }
         }
 
-        [HttpGet("brandsCache")]
+        [HttpGet("brands")]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
             //most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
