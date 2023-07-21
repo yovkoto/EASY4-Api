@@ -71,10 +71,10 @@ namespace Light.Easy.Osf.BusinessLogic
                 await this.LoadProducts(brand, res);
 
                 // keep for tillmann
-                //if (brand == BrandKeys.Vodafone)
-                //{
-                //    await this.LoadNBA(brand, res, context.Principal.VoId);
-                //}
+                if (brand == BrandKeys.Vodafone)
+                {
+                    await this.LoadNBA(brand, res, context.Principal.VoId);
+                }
             }
 
             return res;
@@ -207,10 +207,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
             var channel = "OSF";
 
-            if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
+           if (ContainerContext.Current.Configuration.Mode == Easy.Domain.Common.Configuration.EMode.prod)
             {
                 channel = currentDealer.AccountTypeId == (int)EDealerType.Fachhanedler ? "FH_S_EASY" : "FH_O_EASY";
-            }
+           }
 
             GetNBARequestModel modelNBA = new GetNBARequestModel()
             {
