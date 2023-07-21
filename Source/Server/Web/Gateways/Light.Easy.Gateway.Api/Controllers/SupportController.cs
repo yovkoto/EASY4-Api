@@ -41,7 +41,7 @@
             }
         }
 
-        [HttpGet("brandsCache")]
+        [HttpGet("brands")]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
             //read api_brands.json from Redis first
