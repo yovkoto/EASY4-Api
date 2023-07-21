@@ -24,7 +24,10 @@
         /// when the service will be preselected in the UI but can be manually removed by the user (dsl only for now) , keep in EPOS keep in CS
         /// </summary>
         preselectedNotMandatory = 7,
-        multisimBookingAlwaysAdd = 9
+        multisimBookingAlwaysAdd = 9,
+        /// <summary>
+        /// for otelo - if promo has this flag it will be added to contract.bookable services for existing customer
+        /// </summary>
+        promotionAsOption = 32
     }
 }
-    

@@ -9,7 +9,7 @@ namespace Light.Easy.Web.Otelo.Domain.Model
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    [DebuggerDisplay("ID {id} for {context} with tariff {DebuggerInfo}")]
+    [DebuggerDisplay("ID {Id} for {context} with tariff {DebuggerInfo}")]
     public class Promotion
     {
         [JsonProperty("promotion_id")]
