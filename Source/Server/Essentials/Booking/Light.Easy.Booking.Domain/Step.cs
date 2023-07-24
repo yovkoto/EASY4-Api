@@ -2,6 +2,7 @@
 {
     using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Data.Base;
+    using Light.Easy.Domain.Shared.Attributes;
 
     public class Step : BaseEntityChanged<int>
     {
@@ -11,6 +12,7 @@
 
         //public int orderId { get; set; }
 
+        [Parent]
         public virtual Order Order { get; set; }
 
         public ERequestState Status

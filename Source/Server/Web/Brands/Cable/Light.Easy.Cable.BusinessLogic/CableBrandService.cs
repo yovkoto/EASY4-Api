@@ -179,16 +179,14 @@
 
         public async Task<OrderDTO> InitiateAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            OrderInitiateDTO model = context.Model as OrderInitiateDTO;
+
+            var process = await this.bookingService.Initiate(model.OrderId);
 
             OrderDTO result = new OrderDTO()
             {
                 Id = process.Current.Id
             };
-
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Auto(process);
 
             try
             {
@@ -231,13 +229,11 @@
 
         public async Task<ContractDTO> ConfirmAsync(OperationContext context)
         {
-            ProcessDTO process = context.Model as ProcessDTO;
+            OrderConfirmDTO model = context.Model as OrderConfirmDTO;
 
             ContractDTO result = new ContractDTO();
 
-            this.ValidateProcess(process, context.Principal);
-
-            process = await this.bookingService.Auto(process);
+            var process = await this.bookingService.Initiate(model.OrderId);
 
             try
             {
@@ -253,7 +249,7 @@
                     Id = System.Guid.NewGuid()
                 };
 
-                var res = this.CreateOrder(ctx);
+                IApiResponse<OrderResponse> res = this.CreateOrder(ctx);
 
                 if (res.Ok)
                 {
@@ -264,6 +260,10 @@
                             c.ContractId = res.Data.orders.cable.id;
                         });
                     }
+                }
+                else
+                {
+                    throw EasyException.FromApi(res.Error);
                 }
             }
             catch (Exception ex)
@@ -284,7 +284,7 @@
 
         OrderBase PrepareOrder(ProcessDTO process, EasyPrincipal principal)
         {
-            var orderBase = CableOrderHelper.PrepareOrderRawFromProcessDTO(process, principal);
+            var orderBase = CableOrderHelper.Prepare(process, principal);
 
             this.ApplyUnity(process, orderBase, principal);
 

@@ -7,6 +7,6 @@
     public enum EDealerType
     {
         Fachhanedler = 1,
-        Online = 2,
+        Online = 2
     }
 }

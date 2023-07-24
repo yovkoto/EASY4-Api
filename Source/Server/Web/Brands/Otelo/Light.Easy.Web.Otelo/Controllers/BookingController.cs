@@ -1,10 +1,13 @@
 ﻿namespace Light.Easy.Web.Otelo.Controllers
 {
+    using System;
     using System.Threading.Tasks;
     using Light.Easy.Brand.Abstractions;
     using Light.Easy.Domain.Common;
     using Light.Easy.Domain.Data.DTO;
     using Light.Easy.Domain.Security;
+    using Light.Easy.Domain.Shared.Controllers;
+    using Light.Easy.Domain.Shared.Models.Base;
     using Light.Easy.Domain.Shared.Utils;
     using Light.Easy.Models.DTO.Booking;
     using Light.Easy.Web.Otelo.BusinessLogic;
@@ -16,7 +19,7 @@
     [ApiController]
     [Route("[controller]")]
     [Authorize(Policy = Policies.Authenticated)]
-    public class BookingController : Controller
+    public class BookingController : ApiController
     {
         IBrandContainerService brandService;
         private readonly ILogger<BookingController> logger;
@@ -37,17 +40,17 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Initiate(OperationContextTyped<ProcessDTO> context)
+        public async Task<IActionResult> Initiate(OperationContextTyped<OrderInitiateDTO> context)
         {
-            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<ProcessDTO>>(async() =>
+            return await EasyWrapper<OrderDTO>.RunAutoAsync<OrderDTO, OperationContextTyped<OrderInitiateDTO>>(async() =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 
-                this.logger.LogInformation($"booking by: {context.Principal.Identity.Name}");
+                this.logger.LogInformation($"booking by : {context.Principal.Identity.Name}");
 
-                return await ((OteloBrandService)this.brandService).InitiateAsync(context.Unwrap());
+                return await this.brandService.InitiateAsync(context.Unwrap());
             },
-            context,
+            null,
             null);
         }
 
@@ -68,9 +71,9 @@
         }
 
         [HttpPost("[action]")]
-        public async Task<IActionResult> Confirm(OperationContextTyped<ProcessConfirmDTO> context)
+        public async Task<IActionResult> Confirm(OperationContextTyped<OrderConfirmDTO> context)
         {
-            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<ProcessConfirmDTO>>(async () =>
+            return await EasyWrapper<ContractDTO>.RunAutoAsync<ContractDTO, OperationContextTyped<OrderConfirmDTO>>(async () =>
             {
                 context.Principal = EasyPrincipal.FromContext(HttpContext);
 

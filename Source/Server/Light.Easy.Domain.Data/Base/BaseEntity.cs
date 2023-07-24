@@ -1,23 +1,44 @@
 ﻿namespace Light.Easy.Domain.Data.Base
 {
+    using System;
+    using System.ComponentModel.DataAnnotations.Schema;
+    using Light.Easy.Domain.Common.Enums;
     using Light.Easy.Domain.Common.Interfaces;
-    using Light.Easy.Domain.Shared.Interfaces;
     using Light.Easy.Domain.Shared.Models;
     using Newtonsoft.Json;
-    using System;
 
     public class EntityShemas
     {
         public const string TypeSchema = "type";
     }
 
-    public class BaseEntity<T> : IEntity
+    public class BaseEntity<T> : IDirty
     {
         [JsonProperty("id")]
-        //[Column(Order = 0)]
         public T Id { get; set; }
 
-        public string GetKey() => this.Id == null ? null : this.Id.ToString();
+        [NotMapped]
+        [JsonIgnore]
+        public EDirty Dirty { get; set; }
+
+        public bool IsNew
+        {
+            get
+            {
+                if (typeof(int) == typeof(T))
+                {
+                    return this.Id.ToString() == "0";
+                }
+                else if (typeof(Guid) == typeof(T))
+                {
+                    return this.Id.ToString() == Guid.Empty.ToString();
+                }
+
+                return false;
+            }
+        }
+
+        public object GetId() { return this.Id; }
     }
 
     public class EntityCreated
@@ -25,9 +46,8 @@
         public DateTime Created { get; set; } = DateTime.Now;
     }
 
-    public class EntityCreatedChanged : EntityCreated, IEntityChanged
+    public class EntityCreatedChanged : EntityCreated
     {
-        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -46,17 +66,15 @@
         }
     }
 
-    public class BaseEntityNameChanged<T> : BaseEntityName<T>, IEntityChanged
+    public class BaseEntityNameChanged<T> : BaseEntityName<T>
     {
-        [HistoryCompare(Exclude = true)]
-        public DateTime? Changed { get; set; }
+        public DateTime Changed { get; set; }
 
         public string ChangedBy { get; set; }
     }
 
-    public class BaseEntityChanged<T> : BaseEntity<T>, IEntityChanged
+    public class BaseEntityChanged<T> : BaseEntity<T>
     {
-        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -82,7 +100,6 @@
 
     public class BaseEntityChanged
     {
-        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
     }
 
@@ -111,6 +128,11 @@
 
         public string Surname { get; set; }
 
+        /// <summary>
+        /// used for cable 
+        /// </summary>
+        public string AddressId { get; set; }
+
         public DateTime? Birthday { get; set; }
     }
 
@@ -125,11 +147,22 @@
         public string Nr { get; set; }
 
         public string Nre { get; set; }
+
+        public Address GetAddress()
+        {
+            return new Address()
+            {
+                Zip = this.Zip,
+                City = this.City,
+                Street = this.Street,
+                Nr = this.Nr,
+                Nre = this.Nre
+            };
+        }
     }
 
     public class BaseEntityAddressChangedCreated<T> : BaseEntityAddress<T>, IHasAddress
     {
-        [HistoryCompare(Exclude = true)]
         public DateTime? Changed { get; set; } = DateTime.Now;
 
         public DateTime Created { get; set; }

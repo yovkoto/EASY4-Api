@@ -33,6 +33,8 @@
             {
                 if (this.ProcessOrder.HasValue)
                     return this.Orders.Where(x => x.Id == this.ProcessOrder.Value).FirstOrDefault();
+                else if (this.Orders.Count == 1)
+                    return this.Orders[0];
 
                 return null;
             }
@@ -59,10 +61,16 @@
         }
     }
 
-    public class ProcessConfirmDTO
-    { 
-        public Guid orderId { get; set; }
+    public class OrderConfirmDTO : OrderInitiateDTO
+    {
+        /// <summary>
+        /// used only for otelo
+        /// </summary>
+        public bool ContractSummaryConfirmed { get; set; }
+    }
 
-        public bool contractSummaryConfirmed { get; set; }
+    public class OrderInitiateDTO
+    {
+        public Guid OrderId { get; set; }
     }
 }

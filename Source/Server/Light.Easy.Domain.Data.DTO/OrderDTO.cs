@@ -10,6 +10,7 @@
     using Newtonsoft.Json.Linq;
     using System;
     using System.Collections.Generic;
+    using System.ComponentModel.DataAnnotations.Schema;
     using static Light.Easy.Domain.Common.Constants;
 
     public class OrderDTO : BaseModelContext<Guid>, IContainsError
@@ -53,19 +54,26 @@
 
         public List<string> ServicesRemoveList { get; set; }
 
-        public OrderConfigDTO Config { get; set; }
-
         public ECreditDebitType CreditDebitType { get; set; }
 
         public DateTime ActivationDate { get; set; }
 
         public DateTime PortationDate { get; set; }
 
-        public EPortationType PortationType { get; set; }
+        public EPortingType? PortingType { get; set; }
 
-        public EActionAddressType DeliveryType { get; set; }
+        /// <summary>
+        /// for cable - how much number are being ported
+        /// </summary>
+        public EPortingNumberType? PortingNumberType { get; set; }
 
-        public EActionAddressType InstType { get; set; }
+        public EActionAddressType? DeliveryType { get; set; }
+
+        public EActionAddressType? InstType { get; set; }
+
+        public OrderDelivery DeliverySite { get; set; }
+
+        public OrderInstallation InstallationSite { get; set; }
 
         public CustomerDTO Customer { get; set; }
 
@@ -76,7 +84,7 @@
         /// <summary>
         /// Mnp moved from customer to Order since one customer cann book more the one MNP at the same time
         /// </summary>
-        public MnpDTO Mnp { get; set; }
+        public List<OrderConfigDTO> Config { get; set; }
 
         public List<DocumentDTO> Documents { get; set; }
 
@@ -124,6 +132,14 @@
                         yield return c.Id;
             }
         }
+
+        public bool? DifferentCustomer { get; set; }
+
+        [NotMapped]
+        public PersonAddressTel MnpCustomer { get; set; }
+
+        [NotMapped]
+        public PersonAddressTel AccessOwner { get; set; }
     }
 
     public class SimCardDTO

@@ -490,3 +490,18 @@ git stash pop stash@{X}
 k logs nginx-ingress-ingress-nginx-controller-74475f8688-6kltl > .\Desktop\load1.log
 
 k logs nginx-ingress-ingress-nginx-controller-74475f8688-qghxm > .\Desktop\load2.log
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+access temo-int-db
+
+1. k port-forward pod/temo-postgres-0 5432:5432
+
+2. dbeaver on localhost
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+#get secrets from kubernetes
+
+ kubectl get secret temo-secrets -o json

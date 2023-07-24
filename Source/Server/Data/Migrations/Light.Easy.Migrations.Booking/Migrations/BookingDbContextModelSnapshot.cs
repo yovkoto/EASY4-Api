@@ -141,6 +141,33 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("BusinessCase", "type");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Consent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<bool?>("Advertising")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ContractTerms")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("SahreData")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("Consent", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Contract", b =>
                 {
                     b.Property<int>("Id")
@@ -217,6 +244,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("AddressId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("Birthday")
                         .HasColumnType("datetime2");
 
@@ -224,6 +254,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CustomerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmailStatus")
@@ -253,13 +286,13 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Surname")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Tel")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Zip")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ProcessId")
-                        .IsUnique();
 
                     b.ToTable("Customer", "booking");
                 });
@@ -271,7 +304,22 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("int")
                         .UseIdentityColumn();
 
+                    b.Property<string>("AddressId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Birthday")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CallbackTime")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeliveryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Firstname")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Nr")
@@ -283,7 +331,16 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("SalutationId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Street")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Surname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Tel")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Zip")
@@ -326,6 +383,30 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("Document", "booking");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Evn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<int>("BillingTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EvnTypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("Evn", "booking");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Hardware", b =>
@@ -380,6 +461,45 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.ToTable("HardwareContract", "booking");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Identification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .UseIdentityColumn();
+
+                    b.Property<string>("Authority")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IdentPerson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Medium")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nationality")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ValidFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ValidTo")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique();
+
+                    b.ToTable("Identification", "booking");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.InstallationSite", b =>
                 {
                     b.Property<int>("Id")
@@ -402,6 +522,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Street")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Tel")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Zip")
                         .HasColumnType("nvarchar(max)");
 
@@ -411,47 +534,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .IsUnique();
 
                     b.ToTable("InstallationSite", "booking");
-                });
-
-            modelBuilder.Entity("Light.Easy.Booking.Domain.Mnp", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime?>("Birthday")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("DifferentCustomer")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Firstname")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Network")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("OrderId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Provider")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("SalutationId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Surname")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TypeId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrderId")
-                        .IsUnique();
-
-                    b.ToTable("Mnp", "booking");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Option", b =>
@@ -471,6 +553,9 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("OptionId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ParentId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ProductId")
@@ -499,8 +584,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("ActivationCode")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("AccessOwnerId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("ActivationDate")
                         .HasColumnType("datetime2");
@@ -520,16 +605,30 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Imei")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("DeliveryTypeId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("Msisdn")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("MnpCustomerId")
+                        .HasColumnType("int");
 
-                    b.Property<Guid?>("ProcessId")
+                    b.Property<int?>("PortationNumberTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PortationTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ProcessId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AccessOwnerId")
+                        .IsUnique()
+                        .HasFilter("[AccessOwnerId] IS NOT NULL");
+
+                    b.HasIndex("MnpCustomerId")
+                        .IsUnique()
+                        .HasFilter("[MnpCustomerId] IS NOT NULL");
 
                     b.HasIndex("ProcessId");
 
@@ -554,6 +653,75 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderArticle", "booking");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActivationCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("Birthday")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("BusinessCustomer")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("CancellationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ContractEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Firstname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Imei")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Msisdn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Network")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("PortingConsent")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("PortingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PortingNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Provider")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SalutationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sim")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Surname")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id", "OrderId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderConfig", "booking");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Payment", b =>
@@ -616,10 +784,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Property<string>("Creator")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("OperationId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasFilter("[CustomerId] IS NOT NULL");
 
                     b.ToTable("Process", "booking");
                 });
@@ -705,6 +880,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Contract");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Consent", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne("Consent")
+                        .HasForeignKey("Light.Easy.Booking.Domain.Consent", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.Contract", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
@@ -731,17 +917,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Contract");
                 });
 
-            modelBuilder.Entity("Light.Easy.Booking.Domain.Customer", b =>
-                {
-                    b.HasOne("Light.Easy.Booking.Domain.Process", "Process")
-                        .WithOne("Customer")
-                        .HasForeignKey("Light.Easy.Booking.Domain.Customer", "ProcessId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Process");
-                });
-
             modelBuilder.Entity("Light.Easy.Booking.Domain.DeliverySite", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
@@ -760,6 +935,17 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasForeignKey("OrderId");
 
                     b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Evn", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne("Evn")
+                        .HasForeignKey("Light.Easy.Booking.Domain.Evn", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Hardware", b =>
@@ -784,22 +970,22 @@ namespace Light.Easy.Migrations.Booking.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Identification", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne("Identification")
+                        .HasForeignKey("Light.Easy.Booking.Domain.Identification", "CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("Light.Easy.Booking.Domain.InstallationSite", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
                         .WithOne("InstallationSite")
                         .HasForeignKey("Light.Easy.Booking.Domain.InstallationSite", "OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Order");
-                });
-
-            modelBuilder.Entity("Light.Easy.Booking.Domain.Mnp", b =>
-                {
-                    b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
-                        .WithOne("Mnp")
-                        .HasForeignKey("Light.Easy.Booking.Domain.Mnp", "OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -829,15 +1015,40 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Order", b =>
                 {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "AccessOwner")
+                        .WithOne()
+                        .HasForeignKey("Light.Easy.Booking.Domain.Order", "AccessOwnerId");
+
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "MnpCustomer")
+                        .WithOne()
+                        .HasForeignKey("Light.Easy.Booking.Domain.Order", "MnpCustomerId");
+
                     b.HasOne("Light.Easy.Booking.Domain.Process", null)
                         .WithMany("Orders")
-                        .HasForeignKey("ProcessId");
+                        .HasForeignKey("ProcessId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AccessOwner");
+
+                    b.Navigation("MnpCustomer");
                 });
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.OrderArticle", b =>
                 {
                     b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
                         .WithMany("Articles")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.OrderConfig", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Order", "Order")
+                        .WithMany("Config")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -852,6 +1063,15 @@ namespace Light.Easy.Migrations.Booking.Migrations
                         .HasForeignKey("Light.Easy.Booking.Domain.Payment", "CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Customer");
+                });
+
+            modelBuilder.Entity("Light.Easy.Booking.Domain.Process", b =>
+                {
+                    b.HasOne("Light.Easy.Booking.Domain.Customer", "Customer")
+                        .WithOne()
+                        .HasForeignKey("Light.Easy.Booking.Domain.Process", "CustomerId");
 
                     b.Navigation("Customer");
                 });
@@ -901,7 +1121,13 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Customer", b =>
                 {
+                    b.Navigation("Consent");
+
                     b.Navigation("Contracts");
+
+                    b.Navigation("Evn");
+
+                    b.Navigation("Identification");
 
                     b.Navigation("Payment");
                 });
@@ -909,6 +1135,8 @@ namespace Light.Easy.Migrations.Booking.Migrations
             modelBuilder.Entity("Light.Easy.Booking.Domain.Order", b =>
                 {
                     b.Navigation("Articles");
+
+                    b.Navigation("Config");
 
                     b.Navigation("Contract");
 
@@ -918,8 +1146,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
                     b.Navigation("InstallationSite");
 
-                    b.Navigation("Mnp");
-
                     b.Navigation("Products");
 
                     b.Navigation("Steps");
@@ -927,8 +1153,6 @@ namespace Light.Easy.Migrations.Booking.Migrations
 
             modelBuilder.Entity("Light.Easy.Booking.Domain.Process", b =>
                 {
-                    b.Navigation("Customer");
-
                     b.Navigation("Orders");
                 });
 

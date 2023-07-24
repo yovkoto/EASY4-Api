@@ -63,6 +63,7 @@
             var token = await this.mainRepository
                 .Query()
                 .Include(t => t.User)
+                .Include(i => i.Account)
                 .Include(t => t.Application)
                 .FirstOrDefaultAsync(t => keys.Contains(t.Id));
 
