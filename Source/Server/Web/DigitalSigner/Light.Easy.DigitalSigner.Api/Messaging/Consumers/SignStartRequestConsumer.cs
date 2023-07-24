@@ -31,7 +31,7 @@
                     OrderId = context.Message.OrderId,
                     ExternalOrderId = response.ExternalOrderId,
                     QrCode = this.qrCodeService.GetQrCodeBase64(response.ExternalOrderId),
-                    Status = 0
+                    Status = 0,
                 });
             }
             catch (Exception ex)

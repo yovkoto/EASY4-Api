@@ -92,6 +92,10 @@ spec:
         if ($host = bo3.tradelight.net) {
           set $allowed "true";
         }
+
+        if ($remote_addr = 212.211.191.99) { # digitalsigner external callbacks
+          set $allowed_ip 1;
+        }
         
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;

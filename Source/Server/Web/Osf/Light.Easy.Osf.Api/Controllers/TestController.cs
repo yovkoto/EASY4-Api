@@ -364,13 +364,14 @@ namespace Light.Easy.Osf.Api.Controllers
         //    return debugView; // new JsonResult(this.configuration.AsEnumerable().ToList());
         //}
 
-        [HttpPost("[action]")]
-        public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
-        {
+        //[HttpPost("[action]")]
+        //public async Task<IActionResult> nba([FromQuery] CheckModel model, [FromBody] dynamic postModel)
+        //{
 
-            return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel()));
+        //    string contextDealerVoidValue = "99999999";
+        //    return Ok(await this.customerService.LoadTariffTips("vf", new Domain.Customer.CustomerResultModel(), contextDealerVoidValue));
 
-        }
+        //}
 
         private ResponseCacheModel GetToken(RemoteAuth env)
         {

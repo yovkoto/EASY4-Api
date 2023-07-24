@@ -422,9 +422,9 @@ git clean -fdx
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k apply -f D:\prj\vf\easy4\Api\Source\Server\k8s-test\ingress-deployment.yaml
 
- 
+ï¿½
 
- 
+ï¿½
 
 k delete po nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh
 pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-2c4gh" deleted
@@ -436,7 +436,10 @@ git reset --hard HEAD~x
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 k config use-context k8s-prod
-
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git reset --hard HEAD~N # no going back !!! ur changes will vanish like a cigarete smoke!
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k config use-context k8s-prod
 k port-forward svc/mongodb 27017:27017
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -480,3 +483,16 @@ apt not found
 [15:25] Krastan Petrov
 
 ama si ima curl sa she probvam get request
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+git stash list
+git stash save "bla bla"
+git stash pop stash@{X}
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-6kltl > .\Desktop\load1.log
+
+k logs nginx-ingress-ingress-nginx-controller-74475f8688-qghxm > .\Desktop\load2.log

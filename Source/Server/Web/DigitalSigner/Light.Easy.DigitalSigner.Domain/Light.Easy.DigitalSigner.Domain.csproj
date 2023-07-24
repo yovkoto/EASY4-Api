@@ -11,4 +11,8 @@
       </PackageReference>
     <PackageReference Include="MassTransit.AspNetCore" Version="7.1.8" />
   </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Light.Easy.Domain.Common\Light.Easy.Domain.Common.csproj" />
+  </ItemGroup>
 </Project>
