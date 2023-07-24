@@ -39,6 +39,17 @@
             }
         }
 
+        public static void ApplyVendor(OrderBase order, 
+            EasyPrincipal principal,
+            bool isUnityMedia)
+        {
+            order.order.Cable.vendorIdentification = new VendorIdentification()
+            {
+                VendorVpkn = principal.VPKN,
+                SalesId = isUnityMedia ? (int?)int.Parse(principal.UnitySalesId) : null
+            };
+        }
+
         /// <summary>
         /// Will initiate the contractSummary for the order with hardcoded TRUE and the process.id as id
         /// </summary>
@@ -63,11 +74,6 @@
                 {
                     Cable = new OrderBase.Cable()
                     {
-                        vendorIdentification = new OrderBase.VendorIdentification()
-                        {
-                            VendorVpkn = principal.VPKN,
-                            SalesId = null
-                        },
                         Private = new OrderBase.Private()
                         {
                             Customer = new OrderBase.Customer()
@@ -171,7 +177,7 @@
             AvailabilityResponse availability,
             ApiPortfolio portfolio)
         {
-            var sel = process.Current.Selection; // in kabel always one order
+            var sel = process.Current.Selection;
 
             var prods = availability.products.Where(x => sel.Children.Select(y => y.Id).Contains(x.productId)).ToList();
 
@@ -307,6 +313,16 @@
 
             return pp;
         }
+
+        /// <summary>
+        /// Will check if there is at least one unity product in the basket.
+        /// </summary>
+        /// <param name="model">Selected products in the UI</param>
+        /// <param name="availability">Result from the availability check with curtrent basket. </param>
+        /// <returns>true if one of the selected products in the basket has the unity flag in the businessUnitId. </returns>
+        public static bool HasUnity(Tree model, AvailabilityResponse availability) => availability.products.Where(x => model.Children.Select(x => x.Id).ToList().Contains(x.metaname))
+                .Where(x => !string.IsNullOrEmpty(x.businessUnitId) && x.businessUnitId.StartsWith(Brands.UnityMediaKey))
+                .Count() > 0;
 
         static void Reset(List<PortfolioProduct> products)
         {

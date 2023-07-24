@@ -289,6 +289,8 @@
 
             CableOrderHelper.ApplyConsents(orderBase, process);
 
+            CableOrderHelper.ApplyVendor(orderBase, principal, CableOrderHelper.HasUnity(process.Current.Selection, availabilityResponse));
+
             return orderBase;
         }
 
