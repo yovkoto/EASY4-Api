@@ -68,21 +68,21 @@
                 },
                 Payment = new Model.Base.Payment()
                 {
-                    Type = data.Customer.Payment.type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.PrePayment,
-                    Iban = data.Customer.Payment.iban,
-                    Owner = data.Customer.Payment.owner
+                    Type = data.Customer.Payment.Type == Easy.Domain.Common.Enums.EPaymentType.bank ? Domain.Model.Base.EOteloPaymentType.BankAccount : Domain.Model.Base.EOteloPaymentType.PrePayment,
+                    Iban = data.Customer.Payment.Iban,
+                    Owner = data.Customer.Payment.Owner
                 },
                 Identification = new Model.Customer.Identification()
                 {
-                    Authority = data.Customer.Ident.Authority,
+                    Authority = data.Customer.Identification.Authority,
                     Medium = Domain.Model.Customer.EIdCardMedium.IDC,
-                    Number = data.Customer.Ident.Number,
-                    Nationality = data.Customer.Ident.Nationality
+                    Number = data.Customer.Identification.Number,
+                    Nationality = data.Customer.Identification.Nationality
                 },
                 Consent = new Model.Consent.OrderingConsent()
                 {
                     Advertising = data.Customer.Consent.Advertising,
-                    ContractTermsAccepted = true, //data.customer.consent.contractTerms,
+                    ContractTermsAccepted = true,
                     PassData = data.Customer.Consent.ShareData
                 },
                 OrderContext = new ProductOrderContext()
@@ -95,7 +95,7 @@
                 },
                 Bill = new Model.Billing.Bill()
                 {
-                    Type = (EBillType)((int)data.Customer.Evn.EvnType), // Domain.Model.Billing.EBillType.COMPLETE,
+                    Type = (EBillType)((int)data.Customer.Evn.EvnType), 
                     SubscriptionType = EBillSubscriptionType.MONTHLY
                 }
             };
@@ -103,18 +103,20 @@
             if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.portDefault
                 || data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
             {
+                var cfg = data.Config.First();
+
                 order.Mnp = new Model.Mnp.Portation()
                 {
-                    PortingDateType = data.Mnp.PortingType,
-                    Msisdn = data.Config.Msisdn,
-                    Network = data.Mnp.Network,
-                    Provider = data.Mnp.Provider,
-                    PortingConsent = data.Mnp.PortingConsent,
-                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Mnp.Customer.Firstname : data.Customer.Firstname,
-                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.Mnp.Customer.Surname : data.Customer.Surname,
+                    PortingDateType = (EPortingDateType)(int)data.PortingType,
+                    Msisdn = cfg.Msisdn,
+                    Network = cfg.Network,
+                    Provider = cfg.Provider,
+                    PortingConsent = cfg.PortingConsent ?? false,
+                    Firstname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Firstname : data.Customer.Firstname,
+                    Surname = data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting ? data.MnpCustomer.Surname : data.Customer.Surname,
                     BirthDate =
                     data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting
-                    ? data.Mnp.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
+                    ? data.MnpCustomer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                     : data.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso)
                 };
 
@@ -123,15 +125,15 @@
                     /*
                         2021-11-19 sm for belatedPorting maybe the customer will wish a new number, if not remains the same
                      */
-                    if (!string.IsNullOrEmpty(data.Mnp.PortingNumber))
-                        order.Mnp.Msisdn = data.Mnp.PortingNumber;
+                    if (!string.IsNullOrEmpty(data.Config.First().PortingNumber))
+                        order.Mnp.Msisdn = data.Config.First().PortingNumber;
                 }
 
-                if (data.Mnp.DifferentCustomer)
+                if (data.DifferentCustomer == true)
                 {
-                    order.Mnp.Firstname = data.Mnp.Customer.Firstname;
-                    order.Mnp.Surname = data.Mnp.Customer.Surname;
-                    order.Mnp.BirthDate = data.Mnp.Customer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
+                    order.Mnp.Firstname = data.MnpCustomer.Firstname;
+                    order.Mnp.Surname = data.MnpCustomer.Surname;
+                    order.Mnp.BirthDate = data.MnpCustomer.Birthday.Value.ToString(Defaults.DefaultDateFormatIso);
                 }
 
                 if (data.ActivationType == Easy.Domain.Common.Enums.EActivationType.belatedPorting)
@@ -175,20 +177,20 @@
                 if (!data.IsUpdateContract() && data.ActivationType != EActivationType.portDefault
                     && data.ActivationType != EActivationType.belatedPorting)
                 {
-                    if (!data.Customer.Ident.ValidFrom.HasValue)
+                    if (!data.Customer.Identification.ValidFrom.HasValue)
                     {
                         throw new EasyException(ErrorCodes.Container.Otelo.OteloInvalidIdentDate);
                     }
 
                     order.RetailerIdentification = new Model.Customer.Identification()
                     {
-                        Authority = data.Customer.Ident.Authority,
-                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium),
-                        Number = data.Customer.Ident.Number,
-                        Nationality = data.Customer.Ident.Nationality,
-                        ValidFrom = data.Customer.Ident.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
-                        ValidTo = data.Customer.Ident.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
-                        IdentPerson = data.Customer.Ident.IdentPerson,
+                        Authority = data.Customer.Identification.Authority,
+                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Identification.Medium),
+                        Number = data.Customer.Identification.Number,
+                        Nationality = data.Customer.Identification.Nationality,
+                        ValidFrom = data.Customer.Identification.ValidFrom.Value.ToString(Defaults.DefaultDateFormatIso),
+                        ValidTo = data.Customer.Identification.ValidTo.Value.ToString(Defaults.DefaultDateFormatIso),
+                        IdentPerson = data.Customer.Identification.IdentPerson,
                         //Method = Domain.Model.Customer.EIdMethodType.store
                     };
                 }
@@ -203,9 +205,9 @@
 
                     order.DeferredIdentification = new Model.Customer.Identification()
                     {
-                        Nationality = data.Customer.Ident.Nationality,
+                        Nationality = data.Customer.Identification.Nationality,
                         Method = Domain.Model.Customer.EIdMethodType.store,
-                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Ident.Medium)
+                        Medium = (Domain.Model.Customer.EIdCardMedium)Enum.Parse(typeof(Domain.Model.Customer.EIdCardMedium), data.Customer.Identification.Medium)
                     };
                     order.RetailerIdentification = null; // we remove this because otelo does not like when we pass both of them (retailer_identif + deffered_ident)
                 }
@@ -246,7 +248,7 @@
                     target.HardwareInfo = new Model.Store.Hardware()
                     {
                         HardwareClassName = tree.Children[0].Children[0].Id,
-                        Imei = order.Config.Imei
+                        Imei = order.Config.First().Imei
                     };
             }
 

@@ -5,5 +5,7 @@
     public interface IStoreWebService
     {
         BrandDTO GetBrandPortfolio(string brand);
+
+        public AccountDTO GetAccountFullInfo(string voId);
     }
 }

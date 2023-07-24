@@ -5,7 +5,7 @@
     /// <summary>
     /// This class will be used to idetify a customer ordering products etc.
     /// </summary>
-    public class Identification
+    public class IdentificationDTO
     {
         /// <summary>
         /// Represents the number of the ID card or passport

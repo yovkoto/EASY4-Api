@@ -8,7 +8,7 @@
     using Newtonsoft.Json;
     using Newtonsoft.Json.Converters;
 
-    public class Address : BaseModel<string>, IHasBrand
+    public class Address : BaseModel<string>, IHasBrand, IHasAddress
     {
         [Required]
         public string Street { get; set; }

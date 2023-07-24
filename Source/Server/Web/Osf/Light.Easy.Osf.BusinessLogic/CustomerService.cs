@@ -70,11 +70,10 @@ namespace Light.Easy.Osf.BusinessLogic
 
                 await this.LoadProducts(brand, res);
 
-                // keep for tillmann
-                if (brand == BrandKeys.Vodafone)
-                {
-                    await this.LoadNBA(brand, res, context.Principal.VoId);
-                }
+                // if brand is vf only then call NBA
+                //keep for tillmann
+                 await this.LoadTariffTips(brand, res);
+
             }
 
             return res;
@@ -218,14 +217,14 @@ namespace Light.Easy.Osf.BusinessLogic
                     {
                     new NBAAccount
                     {
-                        AccountID = model.CustomerId.Substring(3),
-                        SI = "MobileBAN",
-                    },
+                        AccountID = "115531536",
+                        SI = "MobileBAN"
+                    }
                 },
-                VOID = currentDealer.Id,
-                SCClassification = settings.SCCassification,
-                ContainerName = settings.ContainerName,
-                Channel = channel,
+                VOID = "12345678",
+                SCClassification = "SK",
+                ContainerName = "ACC_PI10_SP2_OSF",
+                Channel = "OSF",
                 Direction = "Inbound"
             };
 

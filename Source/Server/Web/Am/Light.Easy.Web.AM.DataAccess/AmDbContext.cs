@@ -46,6 +46,10 @@
 
         public DbSet<Role> Role { get; set; }
 
+        public DbSet<PortalAccessRules> PortalAccessRules { get; set; }
+
+        public DbSet<PortalAccessRoles> PortalAccessRoles { get; set; }
+
         public DbSet<Membership> Membership { get; set; }
 
         public DbSet<SalutationType> SalutationType { get; set; }
@@ -77,6 +81,7 @@
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AmDbContext).Assembly);
+            /*
             modelBuilder.Entity<ApplicationType>()
                 .HasData(new ApplicationType
                 {
@@ -84,6 +89,7 @@
                     Name = Constants.ApplicationTypes.ContractManager,
                     Key = Constants.ApplicationTypes.Keys[Constants.ApplicationTypes.ContractManager],
                 });
+            */
 
             modelBuilder.Entity<User>()
                 .HasMany(u => u.UserSubstitutionSources)

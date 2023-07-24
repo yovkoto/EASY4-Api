@@ -5,5 +5,6 @@
 
     public interface IBookingRepository : IReadWriteRepository<Process>
     {
+        void RemoveProduct(Product product);
     }
 }

@@ -63,10 +63,10 @@
                 .AddScoped<IOptionRepository, OptionRepository>()
                 .AddScoped<ICustomerRepository, CustomerRepository>()
                 .AddScoped<IContractManager, ContractManagerService>()
-                .AddScoped<IMnpRepository, MnpRepository>()
+                .AddScoped<IOrderConfigRepository, OrderConfigRepository>()
                 .AddScoped<IPaymentRepository, PaymentRepository>()
 #if DEBUG
-                .AddScoped<IBookingService, BookingService2>()
+                .AddScoped<IBookingService, BookingService>()
 #else 
                 .AddScoped<IBookingService, BookingService>()
 #endif

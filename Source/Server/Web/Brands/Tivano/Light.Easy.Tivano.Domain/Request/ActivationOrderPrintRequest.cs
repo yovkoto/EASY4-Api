@@ -12,10 +12,10 @@
 
     public class ActivationOrderPrintRequest : ApiRequest
     {
-        public ActivationOrderPrintRequest(OperationContext context)
+        public ActivationOrderPrintRequest(OperationContext context,ProcessDTO process)
         {
             this.Method = System.Net.Http.HttpMethod.Put;
-            var m = context.Model as ProcessDTO;
+            var m = process;
             string xmlData = "";
 
             var mappedOrderToXML = ActivationOrderPrintRequestXML.MapOrderToXML(m, context.Principal);
