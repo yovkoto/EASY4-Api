@@ -180,7 +180,7 @@
                 SupportData = sum.order
             };
             var opJson = JsonConvert.SerializeObject(op);
-            var cs = cableService.ContractSummary(op);
+            //var cs = cableService.ContractSummary(op);
         }
     }
 }

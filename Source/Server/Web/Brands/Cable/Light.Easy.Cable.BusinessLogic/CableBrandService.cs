@@ -121,13 +121,6 @@
             return await Task.FromResult(adr.Data);
         }
 
-        public DocumentDTO ContractSummary(OperationContext context)
-        {
-            var prod = this.brandApiService.Run<ContractSummaryResponse, Domain.Model.ContractSummary>(this.PrepareRequest(new ContractSummaryRequest(context)));
-
-            return new DocumentDTO();
-        }
-
         /// <summary>
         /// Dummy method for further development
         /// </summary>
