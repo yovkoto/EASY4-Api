@@ -81,7 +81,8 @@
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
         public async Task<IActionResult> Add([FromBody] UserDTO model)
         {
-            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(async () =>
+            return await EasyWrapper<UserDTO>.RunAutoAsync<UserDTO, object>(
+                async () =>
             {
                 var currentUser = EasyPrincipal.FromContext(HttpContext);
 
@@ -103,6 +104,39 @@
                 return userDto;
             },
             null, null);
+        }
+
+        [HttpPost]
+        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
+        public async Task<IActionResult> AddRange([FromBody] IEnumerable<UserDTO> models)
+        {
+            return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
+                async () =>
+                {
+                    EasyPrincipal currentUser = EasyPrincipal.FromContext(HttpContext);
+
+                    List<UserDTO> addedUsers = new List<UserDTO>();
+                    EasyList<UserDTO> users = new EasyList<UserDTO>();
+
+                    foreach (UserDTO user in models)
+                    {
+                        if (currentUser.IsDealer && !this.userService.IsAllowedToAddUser(EasyPrincipal.FromClaims(this.User), user.Void))
+                        {
+                            this.logger.LogError($"User: {this.User.Identity.Name} is not allowed to create new users in {user.Void}");
+                            throw new EasyException(ErrorCodes.Container.Am.AddUserForbidden);
+                        }
+
+                        UserDTO userDto = await this.userService.Add(user);
+                        addedUsers.Add(userDto);
+
+                        this.logger.LogInformation($"Successfully added user: {user.Username}");
+                    }
+
+                    users.Data = addedUsers;
+
+                    return users;
+                },
+                null, null);
         }
 
         [HttpGet("{id}")]
