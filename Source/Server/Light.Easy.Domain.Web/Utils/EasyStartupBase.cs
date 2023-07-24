@@ -43,6 +43,26 @@
     using Serilog;
     using StackExchange.Redis.Extensions.Core.Configuration;
     using StackExchange.Redis.Extensions.Newtonsoft;
+    using StackExchange.Redis.Extensions.Core.Configuration;
+    using MassTransit.Azure.Storage.MessageData;
+    using Newtonsoft.Json.Serialization;
+    using Light.Easy.Domain.Web.Mvc.Controllers;
+    using Light.Easy.Domain.Common.Extensions;
+    using Light.Easy.Domain.Web.Utils;
+    using Light.Easy.Connectivity.Domain.ContractManager;
+    using Light.Easy.Domain.Shared.Models.Auth;
+    using Light.Easy.Domain.Web.Filters;
+    using Newtonsoft.Json.Converters;
+    using MassTransit.Definition;
+    using Microsoft.AspNetCore.HttpOverrides;
+    using System.IdentityModel.Tokens.Jwt;
+    using Microsoft.AspNetCore.Mvc;
+    using Microsoft.AspNetCore.Authorization;
+    using Light.Easy.Domain.Web.Utils.NameFormatters;
+    using MongoDB.Bson;
+    using MongoDB.Bson.Serialization.Serializers;
+    using MongoDB.Bson.Serialization;
+    using Microsoft.AspNetCore.Server.Kestrel.Core;
 
     public class EasyStartupBase
     {
@@ -210,6 +230,11 @@
             services.Configure<ApiBehaviorOptions>(opt =>
             {
                 opt.SuppressModelStateInvalidFilter = true;
+            });
+
+            services.Configure<KestrelServerOptions>(options =>
+            {
+                options.Limits.MaxRequestBodySize = long.MaxValue;
             });
 
             JsonConvert.DefaultSettings = JsonHelper.GetDefault;

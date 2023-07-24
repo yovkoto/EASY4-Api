@@ -151,7 +151,6 @@
         }
 
         [Security(SecurityRuleIp.Rules.Light, ESecurityType.valdiateIp)]
-
         [HttpGet("[action]")]
         public async Task<IActionResult> Export()
         {

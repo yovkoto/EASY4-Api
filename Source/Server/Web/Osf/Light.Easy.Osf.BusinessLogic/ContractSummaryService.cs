@@ -871,7 +871,7 @@
 
                     bool inOptions = product.Options != null && product.Options.Select(x => x.OsfKey).ToList().Contains(m.SourceId);
 
-                    if (m.TargetId != "KONENUMBERrc1_5") //v.g. find a batter way before 11.04.2022
+                    if (m.TargetId != "KONENUMBERrc1_5") 
                     {
                         if ((m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelected || m.ContractSummaryType == EOsfContractSummaryType.DiscountDynamicOptionSelectedLeaveAsOption)
                         && !inOptions)  // s.m. not in the options list and type needs to be selected
@@ -1172,7 +1172,7 @@
             IOsfWithPrice inBasket = null;
             var source = this.pcatService.GetProductAsync(map.SourceId).Result;
             var target = map.TargetId == null ? null : this.pcatService.GetProductAsync(map.TargetId).Result;
-
+           
             // 2023-01-31 sm workarround for conditional
             if (target == null && map.ContractSummaryType == EOsfContractSummaryType.ConditionalOption)
             {

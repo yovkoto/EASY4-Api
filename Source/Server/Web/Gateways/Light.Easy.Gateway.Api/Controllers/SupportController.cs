@@ -27,15 +27,14 @@
         }
 
         [HttpGet("alltypes")]
+        [AllowAnonymous]
         public async Task<GetTypesResponse> GetAllTypes()
         {
             var data = await this.cache.GetObjectAsync<GetTypesResponse>(this.key);
             if (data == null)
             {
                 var client = this.bus.CreateRequestClient<GetTypesRequest>();
-                using var req = client.Create(new GetTypesRequest
-                {
-                });
+                using var req = client.Create(new GetTypesRequest{ });
 
                 var response = await req.GetResponse<GetTypesResponse>();
                 await this.cache.SetObjectAsync(this.key, response.Message);
@@ -47,7 +46,7 @@
             }
         }
 
-        [HttpGet("brandsCache")]
+        [HttpGet("brands")]
         public async Task<GetBrandsCacheResponse> GetBrandsCache()
         {
             //most probably this needs to be done with a request to epm MS where a new endpoint for fetching this so at least the cache key will be dynamic
@@ -62,7 +61,6 @@
                                        Constants.ErrorCodes.Database.NotFound,
                                        "No export brands json in redis");
             }
-
 
             var client = this.bus.CreateRequestClient<GetBrandsCacheRequest>();
             using var req = client.Create(new GetBrandsCacheRequest

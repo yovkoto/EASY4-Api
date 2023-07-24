@@ -88,6 +88,14 @@ spec:
         if ($host = base.tradelight.net) {
           set $allowed "true";
         }
+
+        if ($host = bo3.tradelight.net) {
+          set $allowed "true";
+        }
+
+        if ($remote_addr = 212.211.191.99) { # digitalsigner external callbacks
+          set $allowed_ip 1;
+        }
         
         if ($remote_addr = 127.0.0.1) { # localhost
           set $allowed_ip 1;
@@ -412,6 +420,17 @@ spec:
                 port:
                   name: web
 
+      - host: bo3.tradelight.net
+        http:
+          paths:
+            - path: /(.*)
+              pathType: Prefix
+              backend:
+                service:
+                  name: bo3-service
+                  port:
+                    name: web
+
       # - host: easy4-maps.tradelight.net
       #   http:
       #     paths:
@@ -441,6 +460,7 @@ spec:
             - easy4-am.tradelight.net
             - easy4-io.tradelight.net
             - easy4-sign.tradelight.net
+            - bo3.tradelight.net
             # - easy4-maps.tradelight.net
             # - easy4-tivano.tradelight.net
           secretName: easy4-cert

@@ -1,29 +1,20 @@
 ﻿namespace Light.Easy.Gateway.Api.Controllers.Public
 {
+    using Light.Easy.Domain.Common.Configuration;
     using Light.Easy.Domain.Common.Context;
     using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Extensions.Configuration;
+    using System.Collections.Generic;
 
     [ApiController]
     [Route("[controller]")]
     public class App : Controller
     {
-        private readonly IConfiguration _configuration;
-
-        public App(IConfiguration configuration)
-        {
-            _configuration = configuration;
-        }
-
         [HttpGet("[action]")]
         public IActionResult Start()
         {
-            var containersConfiguration = ContainerContext.Current.Configuration.Global.Containers;
+            List<EasyContainer> containersConfiguration = ContainerContext.Current.Configuration.Global.Containers;
 
-            if (containersConfiguration == null)
-                return NotFound("Containers not found in appsettings.json.");
-
-            return Ok(containersConfiguration);
+            return containersConfiguration == null ? NotFound("Containers not found in appsettings.json.") : (IActionResult)Ok(containersConfiguration);
         }
     }
 }

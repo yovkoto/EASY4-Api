@@ -12,7 +12,7 @@
         public const string TypeSchema = "type";
     }
 
-    public class BaseEntity<T> : IDirty
+    public class BaseEntity<T> : IDirty, IEntity
     {
         [JsonProperty("id")]
         public T Id { get; set; }
@@ -38,7 +38,9 @@
             }
         }
 
-        public object GetId() { return this.Id; }
+        public object GetId() => this.Id;
+
+        public string GetKey() => this.Id == null ? null : this.Id.ToString();
     }
 
     public class EntityCreated

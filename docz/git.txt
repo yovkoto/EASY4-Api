@@ -433,8 +433,10 @@ pod "nginx-ingress-ingress-nginx-controller-6ddd876d87-wfnp5" deleted
 
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-git reset --hard HEAD~10
+git reset --hard HEAD~x
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+k config use-context k8s-prod
+k port-forward svc/mongodb 27017:27017
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #edit directly
