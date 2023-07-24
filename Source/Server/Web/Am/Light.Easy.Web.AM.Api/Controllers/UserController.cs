@@ -62,7 +62,8 @@
                 _void = currentUser.VoId;
             }
 
-            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(async () =>
+            return await EasyWrapper<VoidResponseDTO>.RunAutoAsync<VoidResponseDTO, object>(
+                async () =>
             {
                 this.logger.LogInformation($"Attempting to activate user: {model.Username}");
                 await this.userService.ActivateUser(model, _void);
@@ -107,7 +108,7 @@
         }
 
         [HttpPost]
-        [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl)]
+        [AuthorizeRoles(Roles.PortalAdministrator)]
         public async Task<IActionResult> AddRange([FromBody] IEnumerable<UserDTO> models)
         {
             return await EasyWrapper<EasyList<UserDTO>>.RunAutoAsync<EasyList<UserDTO>, object>(
@@ -130,6 +131,9 @@
                         addedUsers.Add(userDto);
 
                         this.logger.LogInformation($"Successfully added user: {user.Username}");
+
+                        UserActivationRequest activationRequest = this.MapToUserActivationRequest(userDto);
+                        await this.Activate(activationRequest);
                     }
 
                     users.Data = addedUsers;
@@ -138,6 +142,17 @@
                 },
                 null, null);
         }
+
+        private UserActivationRequest MapToUserActivationRequest(UserDTO userDTO)
+        {
+            return new UserActivationRequest
+            {
+                Id = userDTO.Id,
+                Username = userDTO.Username,
+                Void = userDTO.Void,
+            };
+        }
+
 
         [HttpGet("{id}")]
         [AuthorizeRoles(Roles.PortalAdministrator, Roles.Positions.Vb, Roles.Positions.Vl, Roles.Positions.Hl, Roles.Positions.Bo)]
